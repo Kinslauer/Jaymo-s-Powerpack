@@ -682,7 +682,8 @@ public final class Downed {
 		// ((0.7.453) a rider may come too: he gets down at their side)
 		// (a vampire at night never tends the downed: Morven knelt by the one he'd fed on, got them up and fed again)
 		// (one in a bout has no target, but is fighting all the same: called to someone downed, they stopped striking)
-		return v.isAlive() && v != body && !v.isBaby() && !bout(v) && sameSide(v, body) && !FieldMedics.busy(v)
+		// (nor one of the Bellwardens, who've come to put them there, nor anybody in their cells)
+		return v.isAlive() && v != body && !v.isBaby() && !ShellHunters.theirs(v) && !bout(v) && sameSide(v, body) && !FieldMedics.busy(v)
 			&& !(Vampires.isVampire(v) && Vampires.night(v.level().getOverworldClockTime())) && !VampireAlarm.defending(v) && !isDowned(v) && !v.isSleeping() && (!v.isPassenger() || Cavalry.mounted(v)) && !v.isNoAi() && v.getTarget() == null
 			&& (!Frights.afraid(v.getUUID()) || Temperaments.fearless(v)) && !McaCompat.panicking(v) && v.level() == body.level()
 			&& v.distanceToSqr(body) < Temperaments.helpRange(v) * Temperaments.helpRange(v) * 1.5;

@@ -61,7 +61,7 @@ public final class PoseTakeover {
 	 * climbing, staggering, bashing, mid-draw/holster, casting ki, or a Kitchen or Kingdoms pose. Fighting stances yield to it.
 	 */
 	public static boolean mobPosedOtherwise(LivingEntityRenderState s) {
-		return com.jaymospowers.client.wounds.DownedPose.down(s) || s.getData(FreefallPose.KEY) != null || com.jaymospowers.client.wounds.TrippedPose.tripped(s)
+		return com.jaymospowers.client.finisher.ScenePose.on(s) || com.jaymospowers.client.wounds.DownedPose.down(s) || s.getData(FreefallPose.KEY) != null || com.jaymospowers.client.wounds.TrippedPose.tripped(s)
 			|| s.getData(CarryPose.HELD_KEY) != null || s.getData(CarryPose.THROWN_KEY) != null
 			|| s.getData(WebRagdoll.KEY) != null || s.getData(com.jaymospowers.client.power.web.WebHeldGrabPose.KEY) != null
 			|| com.jaymospowers.client.pets.PetPoses.posed(s) || s.getData(MountClimbPose.KEY) != null || NpcClimbPose.active(s)
@@ -343,7 +343,7 @@ public final class PoseTakeover {
 			|| s.getData(com.jaymospowers.client.freerun.RunPose.SLIDE) != null || s.getData(com.jaymospowers.client.freerun.BalancePose.KEY) != null || s.getData(com.jaymospowers.client.water.SwimStrokePose.KEY) != null || s.getData(com.jaymospowers.client.freerun.UpRunPose.KEY) != null || s.getData(com.jaymospowers.client.freerun.BarHangPose.KEY) != null || s.getData(MeditatePose.KEY) != null || EmotePose.on(s) || s.getData(com.jaymospowers.client.wounds.TendPose.KEY) != null || s.getData(CrouchPose.KEY) != null || s.getData(FreefallPose.KEY) != null
 			|| com.jaymospowers.client.fight.EvadePose.takesOver(s)
 			|| s.getData(com.jaymospowers.client.freerun.moves.RunMovesPose.KEY) != null
-			|| s.getData(com.jaymospowers.client.finisher.FinisherPose.KEY) != null
+			|| s.getData(com.jaymospowers.client.finisher.FinisherPose.KEY) != null || com.jaymospowers.client.finisher.ScenePose.on(s)
 			|| s.getData(com.jaymospowers.client.wounds.VictimPose.KEY) != null
 			|| s.getData(com.jaymospowers.client.armory.RockThrowPose.KEY) != null
 			|| com.jaymospowers.client.wounds.TrippedPose.tripped(s)

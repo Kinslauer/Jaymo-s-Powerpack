@@ -5702,3 +5702,8 @@ Andy's pick: big schools show as dark patches moving under the water.
 - Water or rain puts burning bones out, and they stay to be picked for charcoal, bone and ash. Bodies without a skeleton still shrink to an ashen body.
 - `AshPileBlock#pile`, `#wind`; `CharredBones#burn`; `CorpseEntity#bareBones`, `#bonesToAsh`; `AshTests`.
 - Built; not played.
+
+## 0.10.53 (2027-01-01): a body thrown down dead starts out lying as it landed (#4614)
+
+- A mob killed by one of Powers' two-body finishers goes limp from how it was lying, instead of standing up to topple over.
+- `MobRagdolls#knock`, `Corpses#lyingFrom`.

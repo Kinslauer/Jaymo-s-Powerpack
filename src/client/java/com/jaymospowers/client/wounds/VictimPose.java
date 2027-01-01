@@ -125,7 +125,7 @@ public final class VictimPose {
 				case CRUSH -> ExecutionReact.Blow.CRUSH;
 				case SHOT, BOLT, BLAST -> ExecutionReact.Blow.SHOT;
 				case SNAP -> ExecutionReact.Blow.CHOKE;
-				case KI, POWER, HOLD, SILENT -> null;
+				case KI, POWER, HOLD, SILENT, SCENE -> null;
 			};
 		};
 	}

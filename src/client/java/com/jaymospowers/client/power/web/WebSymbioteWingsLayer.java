@@ -44,7 +44,7 @@ final class WebSymbioteWingsLayer extends RenderLayer<AvatarRenderState, PlayerM
 	/** Upward/forward 3D airfoil camber at the mid-rib knuckle (model pixels). */
 	private static final double CAMBER_Y = -4.2, CAMBER_Z = -3.8;
 	/** The wings are drawn this much bigger on the big body. */
-	static final float BIG_BODY_SCALE = 1.28F;
+	static final float BIG_BODY_SCALE = 1.9F;
 
 	// the joints, spread (S shoulder, E elbow, W wrist, F1-F5 curved rib tips from outermost in, B hip) and folded (on the back)
 	private static final Vec3 S = new Vec3(3.2, 2.5, 2.8);

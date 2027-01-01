@@ -320,7 +320,7 @@ def big_sheet(lift):
     game = pb.Game()
     btex = pb.textures()
     tendril = Tex(Image.open(ENTITY / "web_symbiote_tendril.png"), (32, 32))
-    size, zoom, centre = (440, 700), 9.5, (0, -2)
+    size, zoom, centre = (440, 700), 6.6, (0, -14)
     tiles = []
     for yaw, name in ((0, "front"), (35, "three-quarter"), (90, "side"), (180, "back")):
         polys = pb.body_polys(game, btex, game.jaw_rest) + tendril_polys(None, tendril, None, big=True, neck=-game.body_lift)

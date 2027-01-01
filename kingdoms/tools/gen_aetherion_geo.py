@@ -48,6 +48,8 @@ IDLE_LEN, WALK_LEN, LAND_LEN = 8.0, 1.2, 0.85
 BITE_LEN, SWEEP_LEN, CATACLYSM_LEN = 0.7, 1.0, 3.5
 FLY_LEN = math.tau / 0.32 / 20.0
 GLIDE_LEN = 4.0
+# how long a held pose's clip is (seconds): GeckoLib steps over a clip shorter than the time between two frames and never settles into it
+HELD = 2.0
 
 ROWS = {row[0]: row for row in art.GEOMETRY}
 REST = {name: tuple(row[4][3:6]) for name, row in ROWS.items()}
@@ -348,6 +350,8 @@ class Anim:
             keyframes = []
             for channel, keys in channels.items():
                 for index, (time, value, interpolation) in enumerate(keys):
+                    if channel == "rotation":
+                        value = (-value[0], -value[1], value[2])  # Blockbench and GeckoLib turn x and y the other way from a ModelPart
                     keyframes.append({
                         "channel": channel,
                         "data_points": [{"x": round(value[0], 5), "y": round(value[1], 5), "z": round(value[2], 5)}],
@@ -406,8 +410,8 @@ def build_animations():
     land.key(LAND_LEN, model_pose())
     animations.append(land)
 
-    animations.append(Anim("sit", 0.05, "loop").key(0.0, model_pose(sit=1.0), "linear"))
-    animations.append(Anim("crash", 0.05, "loop").key(0.0, model_pose(crash=1.0), "linear"))
+    animations.append(Anim("sit", HELD, "loop").key(0.0, model_pose(sit=1.0), "linear"))
+    animations.append(Anim("crash", HELD, "loop").key(0.0, model_pose(crash=1.0), "linear"))
 
     bite_bones = set(NECK + ["head", "jaw"])
     bite = Anim("bite", BITE_LEN, "once")

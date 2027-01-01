@@ -22616,3 +22616,47 @@ Andy's Pangaea picks, 2026-12-31.
 - The cuts are mono now, so you hear them from where the blades meet, trimmed to start on the hit and peak-matched. The two old parry rings were stereo (heard at full volume from anywhere in range) and are mono now too.
 - New sound event `guard.block` (subtitle "Blow blocked"); `guard.parry` has 9 variations. Code: `fight/Contact.edges(..., guarded)`, called from `Guard.met` and `Guard.ring`.
 - Built; not played.
+
+## 0.41.93 (2027-01-01): the Big Suit is The Wound - a new five block body, hands and feet that bend, glowing veins (#4607)
+
+- **The Big Suit has a new body** (Andy: "the big suit didnt look nearly menacing enough in the black reef film"). It stands nearly
+  five blocks tall instead of a little over three: a closed chest of broad muscle, boulder shoulders, forearms heavier than its
+  thighs, bone claws on its hands and feet. Its head is the one it had, bigger to match. Mobs the black or white
+  symbiote takes wear it too. The red symbiote keeps its slender body.
+- **Veins of light run through it**: from under the breastbone out over the chest to the shoulders, down the arms, the
+  belly, the spine and the legs. Violet on the black symbiote, pale gold on the white. They beat like a heart, and
+  faster while it roars or eats. Low-end mode leaves them off.
+- **Its hands and feet bend**: wrists, fingers, thumbs, ankles and toes. Hands hang loose and work, splay for a roar, close to
+  punch, hook into a wall and go to whatever you're holding. Feet roll from heel to toe. Running, it goes down on its hands.
+- **Small tendrils of its own** sway off its shoulders and forearms while its big ones are out.
+- Under a low ceiling it is drawn smaller so it fits, and in first person (First-person Model) your eyes stay at its neck.
+  Your real size, speed and reach are the same as before.
+- What you hold is drawn in its hand now; it used to hang halfway down its arm.
+- Classes: `WebHulk`, `WebHulkMesh` and `web_symbiote_hulk*.png` (both from `tools/gen_web_hulk.py`), new `WebHulkLimbs` and
+  `WebHulkHandMixin`, `WebSuitGrowth`, `WebBrutePose`, `WebBigHead` and the layers drawn on the big body.
+- Not played. The body, its veins and 45 poses were drawn outside the game from these files and looked over. Not looked at:
+  armour and capes on it, executions, riding, the costume emblem on its chest, how the veins look through shader packs.
+
+## 0.41.94 (2027-01-01): web slingers have fourteen finishers of their own (#4614)
+
+- **Fourteen bare-handed finishers for web slingers** (Andy's picks from the Spider-Man 2 videos, 2027-01-01), each with both bodies acting it out together: both feet, up and over, knee and elbow, caught kick, sweep and cartwheel, backflip kick, shoulder throw-down, off the wall, whirl and let go, swing through, up and away, out of the air, off the shoulders, heel drop. With the symbiote's suit on, its own executions play as before.
+- **Hold Shift and left click to kill, Shift and right click to leave them webbed up and out cold**: the same move either way. It works on anyone down or with their guard broken, and, for 8 of your hit streak, on any foe on their feet who isn't a boss. At 16, the whirl and the sweep take a second foe with the first.
+- **The spot picks the move**: both of you in the air, a wall behind you to run up, something overhead to swing from, other foes close by, or you behind them. Otherwise it's any of yours, never the same twice running. With no room for any, what you did before plays instead (cocooned, kneed, or wrapped and slammed).
+- **Four from the start, the rest as your web powers grow**, the last two with Mastery's first ranks.
+- The whirl throws down whoever it goes through, and the sweep takes the legs of anyone in line behind.
+- They take about a second mid-fight, and the full move with the execution camera on a fight's last foe. That camera now takes these from the side in one long shot, going round a little.
+- They're never named on screen. The rack's Executions page (bare hands) has a **Web** tab that shows each on a husk and switches it on or off.
+- The body really ends up where you put it and lies the way it landed.
+- `core/finisher/scene` (`Scene`, `WebScenes`, `Stage`), `WebFinishers`, `Finishers.Kind#scene`, `ScenePose` and its three mixins; `tools/scene_preview.py` draws any of them as a strip; `WebFinishersTests`, `SceneShots`.
+- Filmed in a test window on a husk and (spared) a vindicator. Not tried: MCA villagers, GeckoLib foes, another player as the foe, and a real fight. Not played.
+- Cost: a body drawn looks at one list, empty unless a scene is playing. Laying a stage casts up to a few hundred rays and boxes, once, on the press.
+
+## 0.41.95 (2027-01-01): the Bellwardens: people who hunt symbiotes once the sky has broken (#4616)
+
+- **Ringing fists** (`ShellHunted`, called by Jaymo's Kingdoms' `ShellHunters`): each blow is a loud noise to a symbiote, and knocks it half off you for
+  three seconds (`WebSymbioteJar#ring`): its powers don't answer. It then keeps its hold for five seconds, so they can't hold you without powers for good.
+- **Rung off you**: brought down by them, your symbiote goes into a sealed canister they carry away. Nothing is lost for good but some of its bond: it
+  ends up in a tank in their hall, or falls out of whoever you beat on the way.
+- **Gone bad** (`Taken#LOCKED_UP`): some of those in their cells turn when they're let out. Beat them down or ring a bell, and they're themselves again.
+- Operators: `/blackshell hunters` brings a band, `/blackshell hunters hall` digs their hall the way you're looking.
+- Built, with game tests in Kingdoms; not played.

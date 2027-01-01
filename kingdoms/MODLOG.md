@@ -33034,3 +33034,27 @@ them but the server.
 ## 0.28.30 (2027-01-01): game tests for ash (#4610)
 
 - Nothing to see in play: two game tests for Kitchen's ash (`AshTests`). A burned pig goes flesh, burning bones, then ash, and the wind takes ash in the open but not under a roof.
+
+## 0.28.31 (2027-01-01): four dragons' poses the right way round (#4617)
+
+- **Notus and Boreas stand on four feet again.** On the ground they had been rearing straight up on their tails with their wings crossed over their heads. Standing, walking, sitting, crashed, landing, biting and sweeping now look as they were drawn: level, neck up, wings folded over the back. Their wingbeat is unchanged, and the tail streams out a little straighter in a glide.
+- **Aetherion** flies with its neck stretched ahead instead of bent up and back, and folds its wings back along its sides on the ground.
+- **Zephyrus** no longer stands with its folded wings straight up like boards, and holds its head, legs and tail as its old model did.
+- Cause: these poses were written with turns the Java way round, and Blockbench and GeckoLib turn a part's x and y the other way. `gen_fire_dragon_geo.py`, `gen_zephyrus_geo.py` and `gen_aetherion_geo.py` now turn them round as they write them, and the animation files are written again. `tools/bbmodel_bake.py --blockbench-keys` previews a model the way GeckoLib plays it.
+- Aetherion's sitting and crashed poses last 2 seconds a loop instead of one frame, so a slow screen holds them (Notus, Boreas and Zephyrus had this already).
+- Checked against GeckoLib 5.5.7's own code and in offline renders; not played. Zephyrus's folded wings still sink into the ground, as its old model's did.
+
+## 0.28.32 (2027-01-01): the Bellwardens: people who hunt symbiotes once the sky has broken (#4616)
+
+- **They come for you** (`ShellHunters`): for 20 days after the Reef King's sky breaks, or till their hall is broken, a band of three to five in heavy plate
+  with bell-metal knuckles comes every day or two for one person wearing a symbiote. Their fists ring it loose, and now and then one slams the ground and
+  knocks everybody near off their feet. On the way they go for anybody else one has taken.
+- **They take you too**: brought down, you're bound and carried off over a shoulder, and wake on a chain in a cell. Your weapons and tools are in the barrel
+  by the anvil. Everything that gets you out of a camp's chains works here; off the chain, the watch comes after you.
+- **And anybody sheltering a host**: stay within six blocks of one after they've told you to step away, or strike one of them, and they take you as well.
+  Townsfolk who stand up to them are carried off too, and go home again once you let them out.
+- **Their hall**: dug into a hillside 300 to 700 blocks off. A great bell, six tanks (yours is in one), three cells and a few on watch. Beat the band and the last of
+  them walk home, so you can follow. Somebody in the cells may have gone bad, and fights you once they're out.
+- Nobody they take dies of it. Two or three people are in the cells when it's dug, and four more at most wait to go in them.
+- Cost: nothing while no band is out; five people thinking once a tick while one is.
+- Built, with game tests; not played.

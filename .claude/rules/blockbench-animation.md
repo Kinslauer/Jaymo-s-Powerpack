@@ -20,13 +20,16 @@ a model posed in Java) without changing how it looks.
    with `channel`, `data_points`, `time` and `interpolation`), and writes `kingdoms/art/<mob>.bbmodel`. Then it runs
    `tools/bbmodel_geckolib.py` on that file. Andy can still open the result in Blockbench, but the script is the
    source: change the numbers there and run it again.
-2. **Units and signs.** In a "free" or "modded entity" project, keyframe values are the game's way: degrees as a
-   `ModelPart`'s angles, positions with x and y turned round (+y is up). A bone's resting angle in the game is the
-   Blockbench rotation with x and y negated. Keyframes are *added* to the resting pose, so to hold a part at an
-   absolute angle `a`, key `a - rest`. Old Java posing code turns straight into keyframes this way: `part.xRot += d`
-   becomes a key of `d`, `part.xRot = a` a key of `a - rest`, and `top.y -= 19` a position y of +19.
+2. **Units and signs.** Blockbench and GeckoLib turn a part's x and y the other way round from a `ModelPart` (z the
+   same). Keep the script's own numbers the game's way (degrees as a `ModelPart`'s angles, +y up for positions) and
+   **negate a rotation's x and y as the keyframe is written** into a "free" or "modded entity" project
+   (`gen_fire_dragon_geo.py`'s `other_way`); turn a source animation's rotations round as you read them. Miss it and the
+   dragon stands reared on its tail in game while the plain preview looks right. A bone's resting angle in the game is
+   the Blockbench rotation with x and y negated. Keyframes are *added* to the resting pose, so to hold a part at an
+   absolute angle `a`, key `a - rest`. Old Java posing code turns into keys this way: `part.xRot += d` is `d`,
+   `part.xRot = a` is `a - rest`, and `top.y -= 19` a position y of +19 (then x and y negated for rotations).
 3. **Check every pose against the old one before writing Java.** Bake to scratch (`tools/bbmodel_bake.py <art> <scratch>
-   <mob>`) and render with `tools/bbmodel_preview.py <scratch> <mob> out.png <anim> <seconds> <texture>`. The old
+   <mob> --blockbench-keys`, which turns keys the way GeckoLib does) and render with `tools/bbmodel_preview.py <scratch> <mob> out.png <anim> <seconds> <texture>`. The old
    code's pose renders with the `POSE` variable (`bone:=x:y:z` sets an angle, `bone=x:y:z` adds, `bone@=x:y:z` moves
    the pivot), so you can put the two side by side. Pass `--drop` to the bake too, for any bone the GeckoLib files leave out.
 4. **Controllers.** A `move` controller picks the looping animation every frame from the entity's own client-side

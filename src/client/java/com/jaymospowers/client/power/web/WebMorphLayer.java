@@ -90,9 +90,11 @@ public final class WebMorphLayer extends RenderLayer<AvatarRenderState, PlayerMo
 	/** The whip-blade's links, and the hook claw's prongs. */
 	private static final int WHIP_LINKS = 6, HOOK_PRONGS = 3;
 	/** The hand, in the arm's own space (pixels; the big body's arms are longer). */
-	private static final float HAND_Y = 10.0F, HULK_HAND_Y = 17.0F;
+	private static final float HAND_Y = 10.0F, HULK_HAND_Y = WebHulkMesh.ELBOW_Y + WebHulkMesh.WRIST_Y + WebHulkMesh.PALM_Y;
+	/** How far out from the shoulder's line the big body's hand is (pixels), and how much further the lumps coursing over its body run. */
+	private static final float HULK_HAND_X = WebHulkMesh.ELBOW_X + WebHulkMesh.WRIST_X, HULK_COURSE = 1.8F;
 	/** The arm's own half-width (pixels; wide, slim), and how much wider the big body's is. */
-	private static final float ARM_HALF = 2.0F, ARM_HALF_SLIM = 1.5F, HULK_ARM = 1.5F;
+	private static final float ARM_HALF = 2.0F, ARM_HALF_SLIM = 1.5F, HULK_ARM = 2.4F;
 
 	// ---- (0.16.7) Living Armor's engulfed arm ----
 	/** The weapon's size on the engulfed arm, against the plain suit's (every head scales with it). */
@@ -336,9 +338,9 @@ public final class WebMorphLayer extends RenderLayer<AvatarRenderState, PlayerMo
 		boolean hulk = WebSuitGrowth.bigBody(state);
 		// (the arm as it's drawn: MCA's look is wide whatever the skin)
 		boolean slim = com.jaymospowers.client.BodyFit.slim(parent, state);
-		float handX = -s.side() * (slim ? 0.5F : 1.0F);
 		// (the red strain's slender body has longer, thinner arms: WebSlender)
 		boolean slender = hulk && WebSuitGrowth.slender(state);
+		float handX = -s.side() * (hulk && !slender ? HULK_HAND_X : slim ? 0.5F : 1.0F);
 		float handY = slender ? WebSlender.HAND_Y : hulk ? HULK_HAND_Y : HAND_Y;
 		float grow = formed(s.age());
 		// the engulfed arm: its heads bigger, its cord thicker (less so in your own first-person view)
@@ -474,6 +476,7 @@ public final class WebMorphLayer extends RenderLayer<AvatarRenderState, PlayerMo
 			poseStack.pushPose();
 			parent.root().translateAndRotate(poseStack);
 			parent.body.translateAndRotate(poseStack);
+			WebHulk.enlarge(poseStack, state, HULK_COURSE);
 			collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(WebStrainLook.texture(WebTubes.TEXTURE, state)), (pose, buffer) -> {
 				for (int i = 0; i < COURSES.length; i++) {
 					float[] c = COURSES[i];
@@ -488,9 +491,9 @@ public final class WebMorphLayer extends RenderLayer<AvatarRenderState, PlayerMo
 			});
 			poseStack.popPose();
 		}
-		float handX = -g.side() * (slim ? 0.5F : 1.0F);
 		// (the red strain's slender body has longer, thinner arms: WebSlender)
 		boolean slender = hulk && WebSuitGrowth.slender(state);
+		float handX = -g.side() * (hulk && !slender ? HULK_HAND_X : slim ? 0.5F : 1.0F);
 		float handY = slender ? WebSlender.HAND_Y : hulk ? HULK_HAND_Y : HAND_Y;
 		float outer = -g.side() * (slim ? 2.6F : 3.1F);
 		float swell = swollen(g);

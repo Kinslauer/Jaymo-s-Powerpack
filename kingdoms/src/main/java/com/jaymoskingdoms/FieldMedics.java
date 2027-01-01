@@ -109,7 +109,7 @@ public final class FieldMedics {
 
 	/** On their feet and free to help. */
 	private static boolean able(PathfinderMob m) {
-		return m.isAlive() && !m.isRemoved() && !m.isBaby() && !m.isNoAi() && !Downed.isDowned(m) && !Downed.helping(m)
+		return m.isAlive() && !m.isRemoved() && !m.isBaby() && !m.isNoAi() && !Downed.isDowned(m) && !Downed.helping(m) && !ShellHunters.theirs(m)
 			&& !m.isSleeping() && Temperaments.humanoid(m) && !Grapples.busy(m) && !Grapples.held(m) && !Scavengers.busy(m) && !Ambushes.hiding(m);
 	}
 
@@ -183,7 +183,7 @@ public final class FieldMedics {
 		boolean busy = medic.job != null;
 		if (!(body.level() instanceof ServerLevel level) || !body.isAlive() || body.isRemoved() || !Downed.isDowned(body)
 			|| !(busy ? helper.isAlive() && !helper.isRemoved() && !Downed.isDowned(helper) : able(helper)) || helper.level() != body.level()
-			|| helper.distanceToSqr(body) > GIVE_UP * GIVE_UP && !(busy && medic.job.act == Rescue.Act.FIGHT) || body.isPassenger()
+			|| ShellHunters.carried(body) || helper.distanceToSqr(body) > GIVE_UP * GIVE_UP && !(busy && medic.job.act == Rescue.Act.FIGHT) || body.isPassenger()
 			|| body.isOnFire() || Downed.tended(body)) {
 			release(body);
 			return;

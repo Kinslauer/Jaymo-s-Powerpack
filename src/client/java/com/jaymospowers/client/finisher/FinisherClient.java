@@ -44,6 +44,7 @@ public final class FinisherClient {
 	public static void register() {
 		ClientTickEvents.END_CLIENT_TICK.register(FinisherClient::tick);
 		FinisherApproach.register();
+		ScenePose.register();
 		// (a player held down for questioning, and the one asking: their screens)
 		QuestionScreen.register();
 	}
