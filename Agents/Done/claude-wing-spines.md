@@ -30,5 +30,7 @@ owns:
 
 ## Done
 - Built with all of Andy's picks and pushed to #4615 (takes over from #4602). Full build passes. Seen in offline renders, not in the game.
-- Andy is looking at the finished wings, Xanu's above all, before it merges.
 - 2027-01-01 04:01 PR #4615 is merged into master; moved to Agents/Done.
+- Andy on the first armour: "the dimensional open void looks great, but the spines should really form the pauldrons, vambraces etc." So each of Convergence's spines now broadens into a plate (`SpinePlate`).
+- #4615 merged 2027-01-01 (squash 9dd8707cad) after Andy picked "Merge it all". #4602 closed, all of it is in #4615.
+- Not seen in the game yet: the End sky shader, frame cost, how others see a cast.
