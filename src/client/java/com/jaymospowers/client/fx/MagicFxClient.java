@@ -119,8 +119,10 @@ public final class MagicFxClient {
 	}
 
 	public static void init() {
+		ParticleProviderRegistry.getInstance().register(MagicFx.DROP, sprites -> (options, level, x, y, z, xd, yd, zd, random) ->
+			new Mote(level, x, y, z, xd, yd, zd, options.color(), options.size(), sprites, true));
 		ParticleProviderRegistry.getInstance().register(MagicFx.MOTE, sprites -> (options, level, x, y, z, xd, yd, zd, random) ->
-			new Mote(level, x, y, z, xd, yd, zd, options.color(), options.size(), sprites));
+			new Mote(level, x, y, z, xd, yd, zd, options.color(), options.size(), sprites, false));
 		ParticleProviderRegistry.getInstance().register(MagicFx.MIASMA, sprites -> (options, level, x, y, z, xd, yd, zd, random) ->
 			new Miasma(level, x, y, z, xd, yd, zd, options.color(), options.size(), sprites));
 		ParticleProviderRegistry.getInstance().register(MagicFx.SPARK, sprites -> (options, level, x, y, z, xd, yd, zd, random) ->
@@ -937,7 +939,7 @@ public final class MagicFxClient {
 		private final SpriteSet sprites;
 		private final float fullSize, phase;
 
-		Mote(ClientLevel level, double x, double y, double z, double xd, double yd, double zd, int color, float size, SpriteSet sprites) {
+		Mote(ClientLevel level, double x, double y, double z, double xd, double yd, double zd, int color, float size, SpriteSet sprites, boolean drop) {
 			super(level, x, y, z, sprites.first());
 			this.sprites = sprites;
 			this.xd = xd;
@@ -950,7 +952,11 @@ public final class MagicFxClient {
 			this.quadSize = this.fullSize;
 			this.lifetime = Math.round((LIFE_MIN + this.random.nextInt(LIFE_MAX - LIFE_MIN + 1)) * Mth.clamp(size, 1.0F, 2.0F));
 			this.phase = this.random.nextFloat() * Mth.TWO_PI;
-			int c = mix(color, 0xFFFFFF, WHITEN);
+			if (drop) {
+				this.gravity = 0.85F;
+				this.lifetime = 9 + this.random.nextInt(5);
+			}
+			int c = drop ? color : mix(color, 0xFFFFFF, WHITEN);
 			this.setColor((c >> 16 & 0xFF) / 255.0F, (c >> 8 & 0xFF) / 255.0F, (c & 0xFF) / 255.0F);
 			this.alpha = 1.0F;
 			this.setSpriteFromAge(sprites);

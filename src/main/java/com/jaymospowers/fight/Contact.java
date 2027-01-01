@@ -3,6 +3,7 @@ package com.jaymospowers.fight;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.ArmourKind;
 import com.jaymospowers.core.Dismember;
+import com.jaymospowers.power.darktide.DarktideBlade;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -19,7 +20,27 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /** Only send the point of contact. Each viewer chooses a spark budget and whether to hold a pose. */
-public record Contact(int first, int second, Vec3 at, int sparks) implements CustomPacketPayload {
+public record Contact(int first, int second, Vec3 at, int effect) implements CustomPacketPayload {
+	// The high bit of the existing count byte marks ink, including binds without entity ids.
+	private static final int INK = 0x80;
+
+	public int count() {
+		return effect & (INK - 1);
+	}
+
+	public boolean ink() {
+		return (effect & INK) != 0;
+	}
+
+	private static boolean water(LivingEntity body) {
+		Swing swing = Swing.of(body);
+		return DarktideBlade.is(swing != null && swing.state != Swing.State.IDLE ? swing.striker() : body.getMainHandItem());
+	}
+
+	public static void splash(ServerLevel level, Vec3 at) {
+		new Contact(-1, -1, at, INK | 6).send(level);
+	}
+
 	public static final Type<Contact> TYPE = new Type<>(JaymosPowers.id("fight_contact"));
 	/**
 	 * A blade or shield meeting a guard, one cut picked at random each time (Andy, 2027-01-01: "put over our blocking and
@@ -34,7 +55,7 @@ public record Contact(int first, int second, Vec3 at, int sparks) implements Cus
 		buf.writeDouble(p.at.x);
 		buf.writeDouble(p.at.y);
 		buf.writeDouble(p.at.z);
-		buf.writeByte(p.sparks);
+		buf.writeByte(p.effect);
 	}, buf -> new Contact(buf.readVarInt(), buf.readVarInt(), new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble()), buf.readUnsignedByte()));
 
 	@Override
@@ -53,8 +74,8 @@ public record Contact(int first, int second, Vec3 at, int sparks) implements Cus
 	}
 
 	/** Two blades grinding at {@code at}: a few sparks, and no pose held for them. */
-	static void grind(ServerLevel level, Vec3 at) {
-		new Contact(-1, -1, at, 3).send(level);
+	static void grind(LivingEntity a, LivingEntity b, Vec3 at) {
+		new Contact(-1, -1, at, water(a) || water(b) ? INK | 3 : 3).send((ServerLevel) a.level());
 	}
 
 	private static boolean fist(LivingEntity body) {
@@ -63,7 +84,7 @@ public record Contact(int first, int second, Vec3 at, int sparks) implements Cus
 	}
 
 	static void wall(LivingEntity owner, Vec3 at) {
-		new Contact(owner.getId(), owner.getId(), at, fist(owner) ? 0 : 4).send((ServerLevel) owner.level());
+		new Contact(owner.getId(), owner.getId(), at, fist(owner) ? 0 : water(owner) ? INK | 4 : 4).send((ServerLevel) owner.level());
 	}
 
 	static void edges(LivingEntity attacker, LivingEntity defender, Vec3 at, boolean parry) {
@@ -77,7 +98,9 @@ public record Contact(int first, int second, Vec3 at, int sparks) implements Cus
 		}
 		boolean arms = Guard.bare(defender) || Evade.shouldered(defender);
 		boolean fist = arms || fist(attacker) || fist(defender);
-		new Contact(attacker.getId(), defender.getId(), at, fist ? 0 : parry ? 12 : 8).send(level);
+		int count = parry ? 12 : 8;
+		boolean wet = water(attacker) || !arms && water(defender);
+		new Contact(attacker.getId(), defender.getId(), at, wet ? INK | count : fist ? 0 : count).send(level);
 		if (arms) {
 			// (a blow taken on the forearms: a dull leathery thud, never a punch landing)
 			level.playSound(null, at.x, at.y, at.z, SoundEvents.WOOL_HIT, SoundSource.PLAYERS, 0.9F, parry ? 0.85F : 0.55F);
@@ -115,7 +138,7 @@ public record Contact(int first, int second, Vec3 at, int sparks) implements Cus
 		boolean metal = armour == ArmourKind.PLATE || armour == ArmourKind.MAIL || ArmourKind.metalBody(target);
 		boolean blunt = swing.style == Style.MACE || swing.style == Style.HAMMER || swing.style == Style.STAFF;
 		ServerLevel level = (ServerLevel) target.level();
-		new Contact(swing.owner.getId(), target.getId(), at, metal ? 6 : 0).send(level);
+		new Contact(swing.owner.getId(), target.getId(), at, DarktideBlade.is(swing.striker()) ? INK | 6 : metal ? 6 : 0).send(level);
 		level.playSound(null, at.x, at.y, at.z, metal ? SoundEvents.METAL_HIT : armour == ArmourKind.CLOTH ? SoundEvents.WOOL_HIT
 			: blunt ? SoundEvents.IRON_GOLEM_ATTACK : SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 0.85F, 1.35F - 0.55F * swing.style.drag);
 	}

@@ -1,7 +1,8 @@
 """Polearm lengths in hand (Andy, 2026-12-17: "standardize ... polearm length on anything that looks like this").
 
 Every pole weapon is drawn in the hand at its kind's length (blocks, tip to butt): spears, pikes and lances
-SPEAR, the axe- and blade-headed polearms HAFTED, staves and the twinblade STAFF, the thick-headed harpoons HARPOON.
+SPEAR, the axe- and blade-headed polearms HAFTED, staves and the twinblade STAFF, the thick-headed harpoons HARPOON
+and the whaler's own WHALING.
 The script measures each in-hand model as it is drawn (a flat sprite by its opaque pixels' diagonal, a cube model by its
 two furthest corners, since one may be drawn corner to corner like a sprite) and scales its third- and first-person
 display to the length about the middle of the fist, so the hand keeps hold of the same point of the shaft.
@@ -15,7 +16,7 @@ needs them unpacked under /tmp/wm/assets and /tmp/vanilla/assets.
 """
 import argparse, copy, glob, itertools, json, math, os, sys, zipfile
 
-SPEAR, HAFTED, STAFF, HARPOON = 3.0, 2.6, 2.3, 2.5
+SPEAR, HAFTED, STAFF, HARPOON, WHALING = 3.0, 2.6, 2.3, 2.5, 1.8
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'blockbench'))
 from display import GRIP_ANCHOR
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -62,6 +63,7 @@ def table():
 		rows.append((f'{a}/{m}_quarterstaff.json', STAFF))
 	rows.append((f'{P}/jaymospowers/models/item/tinkering/pike_tool.json', SPEAR))
 	rows.append((f'{K}/jaymoskingdoms/models/item/harpoon.json', HARPOON))
+	rows.append((f'{K}/jaymoskingdoms/models/item/whaling_harpoon.json', WHALING))
 	rows.append((f'{P}/minecraft/models/item/spear_in_hand.json', SPEAR))
 	j = f'{H}/jaymospowers/models/item/held_3d/jmb'
 	rows.append((f'{j}/glaive_template.json', HAFTED))
