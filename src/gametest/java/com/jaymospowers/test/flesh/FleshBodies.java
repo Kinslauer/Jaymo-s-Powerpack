@@ -32,8 +32,54 @@ final class FleshBodies {
 	private FleshBodies() {
 	}
 
+	private static final String MCA = "net.conczin.mca.", BRIDGE = KINGDOMS + "McaBridge";
+	private static boolean looked;
+
+	/** MCA's look, a new villager's as Kingdoms draws one, grown to the middle of every gene; its hair to the shoulder blades. */
+	private static void mca(final ServerPlayer player, final int gender) {
+		if (!Mods.has(BRIDGE) || !Mods.has(MCA + "MCAClient")) {
+			throw new Cannot("MCA isn't there");
+		}
+		looked = true;
+		if (!Boolean.TRUE.equals(Mods.call(BRIDGE, "fateLook", player, gender, null))) {
+			throw new Cannot("MCA gave no look");
+		}
+		final net.minecraft.nbt.CompoundTag look = ((net.minecraft.nbt.CompoundTag) Mods.on(Mods.call(MCA + "server.world.data.PlayerSaveData", "get", player), "getEntityData")).copy();
+		final net.minecraft.nbt.CompoundTag own = look.contains("MCAData") ? look.getCompoundOrEmpty("MCAData") : look;
+		for (String gene : List.copyOf(own.keySet())) {
+			if (gene.startsWith("Gene") && !gene.equals("Gender")) {
+				own.putFloat(gene, 0.5F);
+			}
+		}
+		Mods.must(BRIDGE, "setLook", player, look);
+	}
+
+	/** (drawing thread) the plain skin again. */
+	static void plainSeen(final java.util.UUID who) {
+		if (Mods.has(MCA + "MCAClient")) {
+			((Map<?, ?>) Mods.field(MCA + "MCAClient", "playerData")).remove(who);
+		}
+	}
+
+	/** Loose, straight hair to the shoulder blades on whoever has none of their own (MCA's folk have). */
+	private static void hair(final LivingEntity body) {
+		if (!(body instanceof ServerPlayer player)) {
+			return;
+		}
+		if (!Mods.has(KINGDOMS + "HairGrowth") || !Boolean.TRUE.equals(Mods.field(KINGDOMS + "HairGrowth", "IHG"))) {
+			throw new Cannot("Immersive Hair Growth isn't there");
+		}
+		Mods.must(KINGDOMS + "HairGrowth", "pick", player, Mods.make(KINGDOMS + "HairGrowth$Pick", 12.0F, 0, Mods.make(KINGDOMS + "HairGrowth$Shape", "straight", 0, 0, -1, 0x5A3A22)));
+	}
+
 	/** Plain again, whatever the last case made of them. */
 	static void plain(final ServerPlayer player) {
+		if (looked) {
+			looked = false;
+			final Object saved = Mods.call(MCA + "server.world.data.PlayerSaveData", "get", player);
+			Mods.on(saved, "resetEntityData");
+			Mods.on(saved, "setEntityDataSet", false);
+		}
 		for (String[] each : FORMS) {
 			if (Mods.has(each[0])) {
 				Mods.attach(player, each[0], each[1], null);
@@ -149,6 +195,11 @@ final class FleshBodies {
 		final String kind = dot < 0 ? body : body.substring(0, dot), form = dot < 0 ? "" : body.substring(dot + 1);
 		switch (kind) {
 			case "slim", "wide" -> Force.arms = kind.equals("slim") ? PlayerModelType.SLIM : PlayerModelType.WIDE;
+			case "mca" -> {
+				Force.arms = form.endsWith("slim") ? PlayerModelType.SLIM : PlayerModelType.WIDE;
+				mca(player, form.startsWith("female") ? 1 : 0);
+				return 10;
+			}
 			case "heritage" -> attach(player, KINGDOMS + "Heritage", "HERITAGE", form);
 			case "biobuilt" -> {
 				final String[] bits = form.split("\\.");
@@ -248,6 +299,27 @@ final class FleshBodies {
 
 	private static Look look(final String name, final String source, final boolean isPlayer) {
 		final Look look = new Look();
+		switch (name) {
+			case "back.backpack" -> {
+				if (!isPlayer) {
+					throw new Cannot("only players wear a backpack");
+				}
+				look.put = body -> Mods.must(POWERS + "backpack.Backpack", "putOn", body, new ItemStack((Item) Mods.field(POWERS + "backpack.Backpack", "ITEM")));
+				return look;
+			}
+			case "cape.player" -> {
+				if (!isPlayer) {
+					throw new Cannot("a player's cape");
+				}
+				Force.cape = true;
+				return look;
+			}
+			case "hair" -> {
+				look.put = FleshBodies::hair;
+				return look;
+			}
+			default -> { }
+		}
 		if (!name.contains(".")) {
 			throw new Cannot("no way to put on " + name);
 		}

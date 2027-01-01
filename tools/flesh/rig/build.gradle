@@ -20,8 +20,10 @@ repositories {
 def extras = [
 	// (GeckoLib armour, on its wearer's pose)
 	worn: ["maven.modrinth:fantasy_armor:4VFDvfvz"],
+	// (the 3D hair Kingdoms puts on people)
+	all: ["curse.maven:immersive-hair-growth-1810536:9738266"],
 	// (animals the census counts)
-	wild: ["curse.maven:codxlib-1633207:8893340", "curse.maven:alexs-mobs-continued-1635121:9256210", "curse.maven:cube-animals-1550917:9411257",
+	wild: ["curse.maven:immersive-hair-growth-1810536:9738266", "curse.maven:codxlib-1633207:8893340", "curse.maven:alexs-mobs-continued-1635121:9256210", "curse.maven:cube-animals-1550917:9411257",
 		"maven.modrinth:naturalist:35ZJ5hlX", "maven.modrinth:bear-minimum:L6rn1t3T", "maven.modrinth:resourceful-lib:P6Jq77km",
 		"maven.modrinth:friends-and-foes:RT5VU8LW", "maven.modrinth:puzzles-lib:68hLXNWE", "maven.modrinth:mutant-monsters:XNliGY5t",
 		"maven.modrinth:re-animal:dcNJpLZ7", "maven.modrinth:shatterbyte-lib:yGChlg17", "maven.modrinth:alexs-caves-continued:dq5bmMF9"]

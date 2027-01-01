@@ -113,6 +113,7 @@ final class FleshCensus {
 			Force.nothing();
 			FleshTable.nothing();
 			FleshClips.stop();
+			FleshBodies.plainSeen(client.player.getUUID());
 			if (client.player.isDeadOrDying()) {
 				client.player.respawn();
 				client.gui.setScreen(null);

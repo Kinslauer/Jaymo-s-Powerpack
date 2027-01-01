@@ -26,6 +26,16 @@ public final class FleshClips implements ClientModInitializer {
 		return (PlayerAnimationController) PlayerAnimationAccess.getPlayerAnimationLayer(Minecraft.getInstance().player, LAYER);
 	}
 
+	/** The clip the census calls {@code name}: its id and its length (ticks), or null. */
+	static Object[] find(final String name) {
+		for (Map.Entry<Identifier, Animation> each : PlayerAnimResources.getAnimations().entrySet()) {
+			if (Names.same(each.getKey().getNamespace() + "." + each.getKey().getPath(), name)) {
+				return new Object[] {each.getKey(), (float) each.getValue().length()};
+			}
+		}
+		return null;
+	}
+
 	/** Starts the clip the census calls {@code name} ("namespace.clip"); how long it is (ticks), or -1 if the game has none such. */
 	static int play(final String name) {
 		for (Map.Entry<Identifier, Animation> each : PlayerAnimResources.getAnimations().entrySet()) {

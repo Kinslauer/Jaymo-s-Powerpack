@@ -84,11 +84,26 @@ public final class FleshMoves {
 		switch (family) {
 			case "state" -> state(play, rest, isPlayer, body, me);
 			case "clip" -> {
-				if (!isPlayer) {
-					throw new Cannot("a player clip on a mob: the library only moves players");
-				}
 				final int[] length = new int[1];
 				play.ticks = MOST;
+				if (!isPlayer) {
+					// (Kingdoms plays them on folk with arms and legs of their own: on any other body nothing moves, and it's told so)
+					if (!Mods.has(KINGDOMS + "client.PalMobAnimator")) {
+						throw new Cannot("a player clip on a mob: only Kingdoms plays them there");
+					}
+					play.client = t -> {
+						if (t == 0) {
+							final Object[] found = FleshClips.find(rest);
+							if (found == null) {
+								throw new Cannot("the game has no clip " + rest);
+							}
+							length[0] = Math.max(1, (int) Math.ceil((Float) found[1]));
+							Mods.must(KINGDOMS + "client.PalMobAnimator", "play", body.get().getId(), String.valueOf(found[0]), length[0], false, 0.0F, 0, false);
+							play.ticks = Math.clamp(length[0] + 3, 10, LONGEST);
+						}
+					};
+					return play;
+				}
 				play.client = t -> {
 					if (t == 0) {
 						length[0] = FleshClips.play(rest);
@@ -102,7 +117,8 @@ public final class FleshMoves {
 			}
 			case "geo" -> {
 				if (isPlayer) {
-					throw new Cannot("a GeckoLib clip of a player's body: no one way to start it");
+					playerKeyframes(play, move, rest, body, me);
+					return play;
 				}
 				play.client = t -> {
 					if (t == 0) {
@@ -172,6 +188,54 @@ public final class FleshMoves {
 			default -> throw new Cannot("no driver for " + family);
 		}
 		return play;
+	}
+
+	/**
+	 * A Bedrock clip our code reads for the player's own body: climbs onto and off mounts and ledges by their own pose classes, any
+	 * other laid on the finished pose by the same blend the element powers use, whatever power would begin it.
+	 */
+	private static void playerKeyframes(final Play play, final JsonObject move, final String name, final java.util.function.Supplier<LivingEntity> body, final java.util.function.Supplier<ServerPlayer> me) {
+		final int dot = name.indexOf('.');
+		final String file = dot < 0 ? name : name.substring(0, dot), clip = name.substring(dot + 1);
+		if (!Mods.POWERS) {
+			throw new Cannot("only Powers reads this clip");
+		}
+		if (file.startsWith("player_mount_")) {
+			for (Object kind : enums(POWERS + "core.MountClimb$Kind")) {
+				if (Names.same((String) Mods.get(kind, "clip"), file)) {
+					final int ticks = Math.max(1, Math.round((Float) Mods.get(kind, "seconds") * 20.0F));
+					final JsonObject row = com.google.gson.JsonParser.parseString(("{'ticks':" + (ticks + 4) + ",'note':'no mount there','steps':[{'from':0,'to':" + ticks + ",'state':'" + POWERS
+						+ "client.MountClimbPose.KEY','value':{'make':'" + POWERS + "client.MountClimbPose$State','with':[{'enum':'" + POWERS + "core.MountClimb$Kind." + ((Enum<?>) kind).name()
+						+ "'},'=t/" + ticks + "',{'vec':[0,0,0]},null,0]}}]}").replace('\'', '"')).getAsJsonObject();
+					FleshTable.play(play, row, clip, true, body, me);
+					return;
+				}
+			}
+			throw new Cannot("no climb plays " + file);
+		}
+		if (file.startsWith("player_freerun_")) {
+			FleshTable.play(play, FleshTable.row("class", POWERS + "client.LedgePose"), clip, true, body, me);
+			return;
+		}
+		play.client = t -> {
+			if (t == 0) {
+				Force.limbs = Mods.call(POWERS + "client.KeyframeClip", "load", "jaymospowers", file, clip);
+				if (Force.limbs == null) {
+					throw new Cannot("the game has no clip " + name);
+				}
+				play.ticks = Math.clamp(Math.round((Float) Mods.on(Force.limbs, "length") * 20.0F) + 3, 10, LONGEST);
+				play.note = "the clip laid on the body, not its power cast";
+			}
+			Force.share = t / Math.max(1.0F, play.ticks - 3.0F);
+		};
+	}
+
+	private static Object[] enums(final String type) {
+		try {
+			return Class.forName(type).getEnumConstants();
+		} catch (ClassNotFoundException e) {
+			throw new Cannot("no " + type);
+		}
 	}
 
 	private static Step once(final Runnable what) {

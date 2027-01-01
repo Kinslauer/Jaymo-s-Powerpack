@@ -3,7 +3,7 @@
 "old" is a commit; "new" a pushed branch, tag or commit, or null for old alone. "cases" are ids of cases.json (globs).
 "census" also plays cases of tools/flesh/census.json, only dumped: {"ref": where that file is, "ids": globs (default all),
 "geo": true for five of every GeckoLib body instead (its model at rest, idle, walking, a blow, limp; "also": ids beside them),
-"sample": this many of them, drawn from every kind of move with a fixed seed (default all), "jobs": for each side, "sides": default ["old"]}."""
+"sample": this many of them, drawn from every kind of move with a fixed seed (default all), "each": {glob: this many more of it}, "jobs": for each side, "sides": default ["old"]}."""
 import collections
 import fnmatch
 import json
@@ -56,10 +56,16 @@ def census_cases():
         most = census["sample"]
         few = [i for kind in sorted(kinds) for i in kinds[kind][:max(1, most // (2 * len(kinds)))]]
         ids = sorted((few + [i for i in ids if i not in set(few)])[:most])
+    for glob, count in census.get("each", {}).items():
+        these = sorted(fnmatch.filter(found, glob))
+        random.Random(glob).shuffle(these)
+        ids = sorted({*ids, *these[:count]})
     # (one body's cases together)
     return rig_cases(data, found, ids)
 
 
+# (animals of mods the build leaves out: tools/flesh/rig/build.gradle, "wild")
+WILD = {"alexsmobs", "naturalist", "cubeanimals", "reanimal", "friendsandfoes", "bearminimum", "mutantmonsters", "alexscaves"}
 BLOW = ["attack", "melee", "bite", "slam", "swipe", "strike", "claw", "punch", "smash", "stomp", "slash", "swing", "cast", "shoot", "charge"]
 
 
@@ -84,7 +90,7 @@ def rig_cases(data, found, ids):
     return [{"id": i, "census": True, "body": {"key": found[i][0], "id": data["bodies"][found[i][0]].get("id", "")}, "worn": found[i][1], "held": found[i][2],
              **worn(data["worn"].get(found[i][1], {})),
              # (Kitchen alone, or everything)
-             "mods": "kitchen" if found[i][3].startswith("vanilla_plus.") else "all",
+             "mods": "kitchen" if found[i][3].startswith("vanilla_plus.") else "wild" if found[i][0].split(".")[0] in WILD else "all",
              "move": {"key": found[i][3], "from": source(found[i][3])}} for i in ids]
 
 
@@ -125,8 +131,9 @@ for ref in refs:
         jobs = max(1, min(census.get("jobs", 8), 8))
         plain = [c for c in counted if c["mods"] == "kitchen"]
         full = [c for c in counted if c["mods"] == "all"]
+        beasts = [c for c in counted if c["mods"] == "wild"]
         # (Kitchen alone is a game of its own, and by far the fewer)
-        hands = max(1, jobs - bool(plain and jobs > 1))
+        hands = max(1, jobs - bool(plain and jobs > 1) - bool(beasts and jobs > 2))
         if census.get("geo"):
             bodies = sorted({c["body"]["key"] for c in full})
             for n in range(hands):
@@ -136,6 +143,8 @@ for ref in refs:
                 job(ref, "all", n, full[n::hands], True)
         if plain:
             job(ref, "kitchen", 0, plain, True)
+        if beasts:
+            job(ref, "wild", 0, beasts, True)
     each = request.get("cases_per_job", 4)
     for mods in sorted({c["mods"] for c in wanted}):
         mine = [c for c in wanted if c["mods"] == mods]

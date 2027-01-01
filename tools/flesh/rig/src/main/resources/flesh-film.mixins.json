@@ -12,6 +12,7 @@
 		"ForcedBlockbenchMixin",
 		"ForcedBoxingMixin",
 		"ForcedKeyframesMixin",
+		"ForcedLimbsMixin",
 		"ForcedRestMixin",
 		"ForcedSkinMixin",
 		"ForcedSuitClipMixin",

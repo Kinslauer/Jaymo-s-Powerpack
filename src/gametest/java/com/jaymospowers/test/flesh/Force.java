@@ -21,6 +21,11 @@ public final class Force {
 	/** A shadowboxing move (our enum constant). */
 	public static Object boxing;
 	public static net.minecraft.world.entity.player.PlayerModelType arms;
+	/** Our KeyframeClip laid on the player's limbs, and how far through it is (0 to 1). */
+	public static Object limbs;
+	public static float share;
+	/** The player's skin has a cape. */
+	public static boolean cape;
 	/** Seconds into the move. */
 	public static float seconds;
 	/** How long the forced Blockbench clip is (seconds), once it has been played. */
@@ -36,6 +41,9 @@ public final class Force {
 	static void nothing() {
 		clip = suitClip = null;
 		keys = null;
+		limbs = null;
+		cape = false;
+		share = 0.0F;
 		suit = boxing = null;
 		bauble = null;
 		arms = null;
@@ -86,6 +94,13 @@ public final class Force {
 			}
 		}
 		return null;
+	}
+
+	/** The player's model has been posed by all there is. */
+	public static void limbs(final net.minecraft.client.model.HumanoidModel<?> model) {
+		if (limbs != null && Boolean.TRUE.equals(Mods.call("com.jaymospowers.client.fx.AvatarCastingPoses", "apply", model, limbs, share, 1.0F))) {
+			played++;
+		}
 	}
 
 	/** As {@link #blockbench}, for vanilla's keyframes. */

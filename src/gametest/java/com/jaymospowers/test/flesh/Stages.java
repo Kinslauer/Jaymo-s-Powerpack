@@ -55,6 +55,15 @@ final class Stages {
 					}
 				}
 			}
+			// a hillside, half a block up each step ahead (+z), flat at its foot and its top
+			case "slope" -> {
+				for (BlockPos p : BlockPos.betweenClosed(at.offset(-9, 0, -7), at.offset(9, 6, OUT))) {
+					final int half = Math.min(13, p.getZ() - at.getZ() + 7) - 2 * (p.getY() - at.getY());
+					if (half > 0) {
+						level.setBlock(p, half > 1 ? checker(p) : ((p.getX() + p.getZ() & 1) == 0 ? Blocks.STONE_SLAB : Blocks.POLISHED_ANDESITE_SLAB).defaultBlockState(), 2);
+					}
+				}
+			}
 			default -> throw new IllegalStateException("No such ground: " + kind);
 		}
 	}
