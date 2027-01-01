@@ -29,11 +29,6 @@ final class Xanu {
 
 	private Xanu() {}
 
-	/** This one is drawn as Xanu, not in a strain's own body. */
-	static boolean is(LivingEntity entity) {
-		return entity.getAttached(ReefKing.WINGED) != null;
-	}
-
 	static boolean extract(LivingEntity entity, AvatarRenderState body) {
 		Boolean spread = entity.getAttached(ReefKing.WINGED);
 		Float start = body.getData(RALLY);

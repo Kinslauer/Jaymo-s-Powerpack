@@ -624,7 +624,7 @@ public final class WebHulk {
 	public static void extractFit(net.minecraft.world.entity.LivingEntity entity, net.minecraft.client.renderer.entity.state.LivingEntityRenderState state) {
 		boolean host = !(entity instanceof net.minecraft.world.entity.player.Player);
 		AvatarRenderState body = host ? state.getData(WebHostBody.BODY) : null;
-		boolean big = host ? body != null && body.getData(WebHostBody.INTERMEDIARY) == null && !Xanu.is(entity)
+		boolean big = host ? body != null && body.getData(WebHostBody.INTERMEDIARY) == null && entity.getAttached(com.jaymospowers.power.web.ReefKing.WINGED) == null
 			: com.jaymospowers.power.web.WebSymbiote.bulked((net.minecraft.world.entity.player.Player)entity);
 		if (!big || com.jaymospowers.power.web.WebSymbioteStrains.of(entity) == com.jaymospowers.power.web.WebSymbioteStrain.RED) {
 			state.setData(FIT, null);
