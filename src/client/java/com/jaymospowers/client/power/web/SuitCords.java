@@ -45,7 +45,7 @@ final class SuitCords {
 	static final int MOST = 40;
 
 	/** What was on whoever it's torn off, kept while it comes away. */
-	private static final Map<Player, WebSymbioteStrain> TORN = new WeakHashMap<>();
+	private static final Map<LivingEntity, WebSymbioteStrain> TORN = new WeakHashMap<>();
 
 	/** One cord: its points, how thick at the first and the last, and the swatch of it. */
 	private record Cord(Vec3[] points, double from, double to, int swatch) {
@@ -65,34 +65,41 @@ final class SuitCords {
 			return;
 		}
 		for (Player player : level.players()) {
-			SuitFinishers.Others others = player.getAttached(SuitFinishers.OTHERS);
-			Finishers.Finish finish = Stage.of(player) == null ? null : Finishers.of(player);
-			boolean doing = finish != null && finish.type().suit();
-			if (!doing && others == null) {
-				continue;
-			}
-			Vec3 camera = context.levelState().cameraRenderState.pos;
-			if (player.position().distanceToSqr(camera) > FAR * FAR) {
-				continue;
-			}
-			float partial = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-			List<Cord> mine = new ArrayList<>(), theirs = new ArrayList<>();
-			float time = level.getGameTime() + partial;
-			if (doing && level.getEntity(finish.target()) instanceof LivingEntity foe) {
-				float t = ScenePose.time(player, partial);
-				if (t >= 0.0F) {
-					doing(player, foe, finish.type(), t, time, partial, mine, theirs);
-				}
-			}
-			if (others != null) {
-				others(player, others, time, partial, doing, mine);
-			}
-			draw(context, level, camera, mine, WebSymbioteStrains.of(player));
-			draw(context, level, camera, theirs, TORN.getOrDefault(player, WebSymbioteStrain.BLACK));
+			drawn(context, minecraft, level, player);
 		}
+		// (and a mob a symbiote has taken, doing one to somebody)
+		ScenePose.mobs(mob -> drawn(context, minecraft, level, mob));
 	}
 
-	private static void doing(Player player, LivingEntity foe, Finishers.Kind kind, float t, float time, float partial, List<Cord> mine, List<Cord> theirs) {
+	/** One of them's tendrils. */
+	private static void drawn(LevelRenderContext context, Minecraft minecraft, ClientLevel level, LivingEntity player) {
+		SuitFinishers.Others others = player.getAttached(SuitFinishers.OTHERS);
+		Finishers.Finish finish = Stage.of(player) == null ? null : Finishers.of(player);
+		boolean doing = finish != null && finish.type().tendrils();
+		if (!doing && others == null) {
+			return;
+		}
+		Vec3 camera = context.levelState().cameraRenderState.pos;
+		if (player.position().distanceToSqr(camera) > FAR * FAR) {
+			return;
+		}
+		float partial = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+		List<Cord> mine = new ArrayList<>(), theirs = new ArrayList<>();
+		float time = level.getGameTime() + partial;
+		if (doing && level.getEntity(finish.target()) instanceof LivingEntity foe) {
+			float t = ScenePose.time(player, partial);
+			if (t >= 0.0F) {
+				doing(player, foe, finish.type(), t, time, partial, mine, theirs);
+			}
+		}
+		if (others != null) {
+			others(player, others, time, partial, doing, mine);
+		}
+		draw(context, level, camera, mine, WebSymbioteStrains.of(player));
+		draw(context, level, camera, theirs, TORN.getOrDefault(player, WebSymbioteStrain.BLACK));
+	}
+
+	private static void doing(LivingEntity player, LivingEntity foe, Finishers.Kind kind, float t, float time, float partial, List<Cord> mine, List<Cord> theirs) {
 		Stage stage = Stage.of(player);
 		Vec3 middle = ScenePose.middle(foe, partial);
 		if (stage == null || middle == null) {
@@ -127,6 +134,7 @@ final class SuitCords {
 					bent(mine, root, root.lerp(floor, 0.45).add(0.0, 1.7, 0.0), floor.add(0.0, 0.05, 0.0), last, 0.14, 0.03, time, 9, 0.02, WebTubes.SHEEN);
 				}
 			}
+			case T_SUIT_FIST, T_SUIT_HEEL, T_SUIT_WEAPON -> wrapped(player, foe, t, time, partial, 1.5F, 6.0F, 26.0F, 33.0F, 2, 5.2F, mine);
 			case Y_TEAR -> tear(player, foe, t, time, partial, mine, theirs);
 			default -> {
 			}
@@ -134,7 +142,7 @@ final class SuitCords {
 	}
 
 	/** Four out of the back and round them, and {@code loops} loops of it about the body, {@code wide} pixels across from its middle. */
-	private static void wrapped(Player player, LivingEntity foe, float t, float time, float partial, float from, float on, float off, float gone, int loops, float wide,
+	private static void wrapped(LivingEntity player, LivingEntity foe, float t, float time, float partial, float from, float on, float off, float gone, int loops, float wide,
 		List<Cord> out) {
 		float grown = in(t, from, on) * (1.0F - in(t, off, gone));
 		for (int i = 0; i < ROOTS.length; i++) {
@@ -180,7 +188,7 @@ final class SuitCords {
 	}
 
 	/** Two more over the shoulders and down beside whoever's lying at {@code floor}. */
-	private static void held(List<Cord> out, Player player, Vec3 floor, float grown, float time, float partial) {
+	private static void held(List<Cord> out, LivingEntity player, Vec3 floor, float grown, float time, float partial) {
 		for (int i = 0; i < 2; i++) {
 			Vec3 root = ScenePose.torso(player, ROOTS[i][0], ROOTS[i][1], ROOTS[i][2], partial);
 			Vec3 over = ScenePose.torso(player, Math.signum(ROOTS[i][0]) * 9.0F, -14.0F, -2.0F, partial);
@@ -206,7 +214,7 @@ final class SuitCords {
 	}
 
 	/** Two of your own on their shoulders, and what's on them drawn out in strings to both your hands till it comes away. */
-	private static void tear(Player player, LivingEntity foe, float t, float time, float partial, List<Cord> mine, List<Cord> theirs) {
+	private static void tear(LivingEntity player, LivingEntity foe, float t, float time, float partial, List<Cord> mine, List<Cord> theirs) {
 		if (t < 30.0F) {
 			TORN.put(player, WebSymbioteStrains.of(foe));
 		}
@@ -237,7 +245,7 @@ final class SuitCords {
 		}
 	}
 
-	private static void others(Player player, SuitFinishers.Others others, float time, float partial, boolean doing, List<Cord> out) {
+	private static void others(LivingEntity player, SuitFinishers.Others others, float time, float partial, boolean doing, List<Cord> out) {
 		float age = time - others.since();
 		for (int id : others.ids()) {
 			if (!(player.level().getEntity(id) instanceof LivingEntity other) || other.isRemoved()) {

@@ -544,7 +544,30 @@ public final class Finishers {
 		/** Lifted and hammered into the ground. */
 		O_HAMMER(66, new int[] {18, 32, 48}, Strike.SCENE),
 		/** Once round with the arms out. */
-		O_SPIN(50, new int[] {16, 27}, Strike.SCENE);
+		O_SPIN(50, new int[] {16, 27}, Strike.SCENE),
+		// ---- a web slinger's on what isn't a person's size or shape (Wilds; acted out in scene/WildScenes) -----------------
+		/** Yanked out of the air and smashed on the ground. */
+		F_YANK(42, new int[] {24}, Strike.SCENE),
+		/** Ridden down, its jaws webbed shut. */
+		F_RIDE(58, new int[] {15, 42}, Strike.SCENE),
+		/** On to a big one's back, beaten from there, and off it as it falls (or, a boss, as it reels): one on all fours, one on two feet. */
+		F_MOUNT(74, new int[] {28, 37, 48, 58}, Strike.SCENE),
+		F_MOUNT_REEL(74, new int[] {28, 37, 48, 58}, Strike.SCENE),
+		F_CLIMB(76, new int[] {32, 41, 50, 60}, Strike.SCENE),
+		F_CLIMB_REEL(76, new int[] {32, 41, 50, 60}, Strike.SCENE),
+		// ---- two players together (Together; acted out in scene/TogetherScenes): how the first lifts, how the second strikes
+		T_HAND_FIST(64, new int[] {27, 31}, Strike.SCENE),
+		T_HAND_HEEL(64, new int[] {27, 31}, Strike.SCENE),
+		T_HAND_WEAPON(64, new int[] {27, 31}, Strike.SCENE),
+		T_WEB_FIST(64, new int[] {27, 31}, Strike.SCENE),
+		T_WEB_HEEL(64, new int[] {27, 31}, Strike.SCENE),
+		T_WEB_WEAPON(64, new int[] {27, 31}, Strike.SCENE),
+		T_SUIT_FIST(64, new int[] {27, 31}, Strike.SCENE),
+		T_SUIT_HEEL(64, new int[] {27, 31}, Strike.SCENE),
+		T_SUIT_WEAPON(64, new int[] {27, 31}, Strike.SCENE),
+		T_ARMS_FIST(64, new int[] {27, 31}, Strike.SCENE),
+		T_ARMS_HEEL(64, new int[] {27, 31}, Strike.SCENE),
+		T_ARMS_WEAPON(64, new int[] {27, 31}, Strike.SCENE);
 
 		/** (0.15.148) The tick the whip's crack lands round the neck. */
 		public static final int WHIP_CRACK = 8;
@@ -616,6 +639,30 @@ public final class Finishers {
 		/** One of the Octo Core's arms' ({@link com.jaymospowers.rig.ArmFinishers}). */
 		public boolean arms() {
 			return this.name().startsWith("O_");
+		}
+
+		/** One of those on something flying, a beast or a big one ({@link Wilds}). */
+		public boolean wild() {
+			return this.name().startsWith("F_");
+		}
+
+		/** One two players do together ({@link Together}). */
+		public boolean together() {
+			return this.name().startsWith("T_");
+		}
+
+		/** One a boss reels from and lives through. */
+		public boolean reels() {
+			return this.name().endsWith("_REEL");
+		}
+
+		/** Whoever does it has the symbiote's tendrils out for it, or the Octo Core's arms: drawn from them to the foe. */
+		public boolean tendrils() {
+			return suit() || this.name().startsWith("T_SUIT_");
+		}
+
+		public boolean armsOut() {
+			return arms() || this.name().startsWith("T_ARMS_");
 		}
 
 		/** One of the stealth kills: taken from behind on their feet, or ({@link #sleeper}) asleep from any side. */
@@ -1317,7 +1364,7 @@ public final class Finishers {
 			}
 		}
 		if (lands && !scene.held) {
-			com.jaymospowers.core.wounds.DownedLie.layAs(body, scene.faceUp, stage.yaw() + scene.headWay);
+			com.jaymospowers.core.wounds.DownedLie.layAs(body, scene.faceUp, stage.yaw() + (stage.left() ? -scene.headWay : scene.headWay));
 		}
 	}
 
@@ -1372,6 +1419,10 @@ public final class Finishers {
 			walked(player, body);
 			if (!there && standable(level, player, spot)) {
 				player.teleportTo(level, spot.x, spot.y, spot.z, java.util.Set.of(), player.getYRot(), player.getXRot(), false);
+			}
+			if (standingBroken(body) && finishable(player, body) && Together.begin(level, player, body, !w.kind().knockout())) {
+				// (a friend came in on them meanwhile)
+				continue;
 			}
 			face(player, aimedAt(body, w.kind()));
 			play(level, player, body, w.kind());
@@ -1703,6 +1754,10 @@ public final class Finishers {
 			LivingEntity body = sweep.body();
 			if (player.isAlive() && !Downed.isDowned(player) && !busy(player) && body.isAlive() && body.level() == level
 				&& player.distanceTo(body) <= MAX_DISTANCE && finishable(player, body)) {
+				if (!sweep.question() && Together.begin(level, player, body, !sweep.spare())) {
+					// (a friend came in on them as they went down)
+					continue;
+				}
 				if (sweep.spare()) {
 					spare(level, player, body, sweep.question());
 				} else {
@@ -1761,6 +1816,11 @@ public final class Finishers {
 			return false;
 		}
 		body.setHealth(body.getHealth() - share);
+		Finish finish = of(player);
+		if (finish != null && finish.type().reels()) {
+			// (beaten from its own back: it reels where it stands)
+			return true;
+		}
 		Vec3 away = body.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
 		away = away.lengthSqr() < 1.0E-4 ? player.getLookAngle().multiply(1.0, 0.0, 1.0).normalize() : away.normalize();
 		body.push(away.x * BOSS_THROW, 0.35, away.z * BOSS_THROW);
@@ -2127,6 +2187,10 @@ public final class Finishers {
 				}
 				return;
 			}
+			// (a friend's holding with you, so that's what you both want)
+			if (finishable(player, body) && Together.begin(level, player, body, true)) {
+				return;
+			}
 			if (Ambushes.begin(level, player, body, false)) {
 				return;
 			}
@@ -2162,6 +2226,10 @@ public final class Finishers {
 		if (question ? questionTakedown(player, body) : outColdTakedown(player, body)) {
 			if (!question && com.jaymospowers.rig.ArmFinishers.offersSpare(player, body)) {
 				com.jaymospowers.rig.ArmFinishers.fromGrip(level, player, body, true);
+				return;
+			}
+			// (a friend's holding with you, so that's what you both want)
+			if (!question && finishable(player, body) && Together.begin(level, player, body, false)) {
 				return;
 			}
 			if (!question && Ambushes.begin(level, player, body, true)) {
@@ -2381,7 +2449,7 @@ public final class Finishers {
 	private static boolean holds(ServerLevel level, Playing p, Kind kind, int t) {
 		ServerPlayer player = p.player();
 		LivingEntity body = p.body();
-		boolean present = present(level, p);
+		boolean present = present(level, p) && (!kind.together() || t >= kind.kill() || Together.mate(player) != null);
 		if (present && (t < kind.kill() || kind.questioning()) && ExecutionLock.broken(level, body, kind.scene())) {
 			// (Andy, 2026-12-02) moved off your spot, or thrown off: you hit the ground, and they're spared
 			over(p, kind);
@@ -2702,7 +2770,8 @@ public final class Finishers {
 			// torn down the middle, head to groin: the two halves go down to either side
 			Dismember.tearInTwo(body, player);
 		}
-		Downed.execute(level, body, player);
+		ServerPlayer mate = kind.together() ? Together.mate(player) : null;
+		Downed.execute(level, body, mate == null ? player : mate);
 		if (kind.stealth() || kind.unseen() || kind == Kind.D_HIDDEN_BLADE) {
 			// (Kingdoms' Stealth experience, and Into the Dark; the hidden blade's drop kill is an assassination too)
 			player.addTag(STEALTH_KILL_TAG);
@@ -2848,7 +2917,36 @@ public final class Finishers {
 		}
 	}
 
-	private static void root(LivingEntity entity, boolean on) {
+	// ---- two of them at it ({@link Together}) ---------------------------------------------------------------------------------
+
+	/** Whether {@code player} has only just begun on {@code body}, with no blow landed yet. */
+	static boolean early(ServerPlayer player, LivingEntity body) {
+		Playing p = PLAYING.get(player.getUUID());
+		Finish finish = of(player);
+		return p != null && finish != null && p.body() == body && finish.type().beats.length > 0 && p.done < finish.type().beats[0] - 1;
+	}
+
+	/** {@code player}'s move dropped as it stands, for the one that takes its place. */
+	static void cutShort(ServerPlayer player) {
+		Playing p = PLAYING.remove(player.getUUID());
+		if (p != null) {
+			end(player, p.body());
+		}
+	}
+
+	/** {@code player} held in beside whoever's doing {@code finish}, or let go again (null). */
+	static void beside(ServerPlayer player, @Nullable Finish finish) {
+		if (finish == null) {
+			player.removeAttached(FINISHING);
+		} else {
+			player.setAttached(FINISHING, finish);
+			player.stopUsingItem();
+			player.setSprinting(false);
+		}
+		root(player, finish != null);
+	}
+
+	public static void root(LivingEntity entity, boolean on) {
 		AttributeInstance speed = entity.getAttribute(Attributes.MOVEMENT_SPEED);
 		AttributeInstance jump = entity.getAttribute(Attributes.JUMP_STRENGTH);
 		if (on) {

@@ -22759,3 +22759,63 @@ Andy's Pangaea picks, 2026-12-31.
 - The plates move with the arms and legs, and when the wings open each one shrinks into its spine as the spine lifts away.
 - Code: `SpineArmour` (loads the plates, in place of `SpinePlate`), `ArsenalWings`, `tools/arsenal_armour.py` (cuts and paints them).
 - Seen in offline renders of the real drawing code, not in the game.
+
+## 0.42.6 (2027-01-01): finish someone together, yank down fliers, ride down wolves, climb the big ones, and have it done to you (#4633)
+
+- Two players beside one foe who's down or has their guard broken, both holding Shift + left click: the one who held first lifts them, the other puts them down, then a fist bump. Each does it their own way: a hand, web lines, the symbiote's tendrils or the Octo Core's arms to lift; a fist, a web slinger's heel or the weapon in hand to strike. Both holding Shift + right click leaves them out cold instead. You can still join in the first half second after a friend has started on their own.
+- Web slingers, bare hands, on their feet: a phantom, bat or vex up to 12 blocks off is yanked out of the air and smashed on the ground. A wolf is leapt on, pinned and its jaws webbed shut; spared, it lies out cold, and can't bite for 30 seconds. Both are there for the taking at half health or less (a bat always), as well as when they're broken or for a hit streak of 8. Nobody's pet.
+- A ravager, a giant or a boss with its guard broken (or for the streak, if it's no boss): up on to its back, beaten from there, and off it as it falls. A boss takes the heavy blow any finisher is to it and reels; the last of those brings it down. Bosses can't be spared.
+- Done to you: somebody a symbiote has taken uses the tendrils' finishers, and somebody gifted with the Web the web slinger's. Only when you're downed, or on your feet with one heart or less left and they're already on you. Mash Sneak to get out of it; a hit on them, a taunt or a friend stops it too. People who'd spare or arrest you still do.
+- They come with the web power's abilities: fliers at one, wolves at two, the big ones at three. Nothing is named on screen.
+- `core/finisher/Wilds` and `Together`, `scene/WildScenes` and `TogetherScenes`, `core/wounds/MobScenes`, `power/web/WebMuzzle`; `WildFinishersTests`, `TogetherFinishersTests`, `MobFinishersTests`.
+
+## 0.42.7 (2027-01-01): symbiote bodies: white, red and black, and a red body that writhes (#4618)
+
+- **The forms are white, red or black** (Andy), all but Netherrack and Voidborn: each keeps its own shading, by material,
+  in its strain's colour (`tools/symbiote_colours.py`, which paints from the art as it was first committed).
+- **Golden Knight is white and gold, Prince white and red** (Andy, 2027-01-01): gold accents and eyes in place of the
+  knight's red; Prince's black skin is white now, its markings, spiral and fists red.
+  So an evoker with a black symbiote takes Eclipse, and Prince is for white ones (Andy).
+- **Tongues that hang** (Andy: the old ones "look like carrot noses on a snowman"): every form with a tongue has a broad,
+  flat one now, grooved and wet, that falls over the jaw and lifts at its tip (`tools/symbiote_tongues.py`). Same bones, so
+  it moves as it did. `tools/symbiote_colours.py` runs it after itself.
+- **The glow fits each body now**: most glow textures were drawn for another layout and lit random patches of skin (the
+  neon blocks on Biohazard, Nexus, Nyctus and Juggernaut). Only eyes glow, and Biohazard's ooze, Nyctus's seams and
+  Plasma's sparks. Febris's reveal stages were for another layout too: made again.
+- **Beithir is an imp demon**: horns, bat wings, a barbed tail (`tools/beithir_imp_demon.py`).
+- **Veyl is gone**: a wandering trader takes Maul (red), Negative (white) or Vaelthorn (black); cherry groves Vaelthorn.
+- **The red strain's full-size body** (`WebSlenderFlesh`, `tools/gen_web_slender.py`): ropes of muscle wound round the
+  trunk and limbs slide, swell and lash; sinews stretch between the trunk and the arms and thighs; the strands on its skin
+  writhe; its trunk twists with the tendril that strikes. Sixteen more tendrils between the twelve, all of them leaner
+  and cut from the body's own veined skin. Low-end mode leaves the ropes and sinews out.
+- Built, and looked over in offline renders; not played.
+
+## 0.42.8 (2027-01-01): the suits' faults: bare arms, gaps at the waist, and the All-Black won from Xanu (#4618)
+
+- **Sleeves lie on the arms** (Ravok, Agent, Negative, Vaelthorn, Golden Knight, Hyperion, All-Black, and the nano
+  suit): a strip of the wearer's arm showed down the outside. A model's right is Minecraft's left, so its arms and
+  legs went on inside out, by pivots that don't all sit on the joints. They go on the matching side now, lined up by the
+  limb's main box (`SymbioteBbModel.matchPlayerPart`, `limbAnchorX`). The nano blade stays on the right arm.
+- **No lines of skin between the pieces**: Ravok's, Negative's and Golden Knight's bodies hung a pixel high and left a
+  line at the waist; Vaelthorn stopped short at the shoulders and heels; the top of a thigh showed on a stride.
+- **Febris and Nexus stand on their own joints** (`JOINTED_BODY`, `submitJointed`): whole bodies with no animations of
+  their own, they were hung piece by piece on the wearer's shorter limbs and came apart at the waist. Their arms, legs,
+  elbows and knees turn with the wearer's, the wearer's own body is hidden, and all four of Febris's legs are drawn.
+- **The All-Black is the prize for beating Xanu** (Andy: it "should be a reward for beating xanu", and it "isnt supposed to
+  have a helmet"): whoever drew his blood has it for good when he goes down (`AllBlack`, `ReefKing.beaten`). It's their
+  Living Armor from then on, wherever they are, over a black or red symbiote, in first person too. The wearer's own head
+  stays bare. A switch in the symbiote's Settings puts it away; the switch is only there once it's won. Mobs don't wear it
+  any more: wither skeletons take Reaper and the heavily armoured take Juggernaut. Op test:
+  `/blackshell allblack`.
+- **Luxumbra and Faesaral are gone** (Andy). In their place: Nyctus for a host with Darktide, Vespera for one with Dawn,
+  Eclipse for the Ascended with a black symbiote; and for the young Agent (black), Negative (white) or Maul (red).
+- **First person**: Living Armor's arm was drawn beside the hand, not on it, and so were the strands that crawl over it.
+  Both are taken to the arm now (`WebSymbioteHand`).
+- Looked over in offline renders, standing and walking; not played. Look first at the arm in first person.
+
+## 0.42.9 (2027-01-01): the rising drop kick really pulls them in (#4629)
+
+- **Rising drop kick** (tap Yank on a webbed foe): the pull now moves the foe. It used to do nothing at all, so the kick only landed on a foe already within 4.5 blocks. Two things held it back:
+  - the web's own hold stopped every sideways move, the web's pull too. `WebHaul.steer` now marks what it is carrying and `Webbed`'s hold lets that through; let go, the web holds as before.
+  - a foe shot into a cocoon is put back on its spot every tick. The kick tears it out first (`WebStrength.unbind`), as the fists' last blow does.
+- The other hauls on a webbed foe (the symbiote's counters, the creatures it rides) move it now too.

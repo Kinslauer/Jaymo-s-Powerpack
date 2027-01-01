@@ -49,6 +49,14 @@ public final class Scene {
 	public final String name;
 	public final int length, kill;
 	public final Actor me = new Actor(), foe = new Actor();
+	/** A second one doing it with them, faced the way {@link #me} is ({@code TogetherScenes}); no keys: there's nobody else in it. */
+	public final Actor mate = new Actor();
+	/**
+	 * What the foe's own body turns about, off its feet (blocks): a person's middle, or for one of another shape
+	 * {@link #HALF} (half its own height, whatever it is) or 0 (its feet: a big one going over).
+	 */
+	public float pivot = MIDDLE;
+	public static final float HALF = -1.0F;
 	public final List<Line> lines = new ArrayList<>();
 	/** How far the body ends lying: face up, and which way its head points (degrees right of straight ahead). */
 	public boolean faceUp = true;
@@ -85,6 +93,17 @@ public final class Scene {
 	Scene holds() {
 		this.held = true;
 		return this;
+	}
+
+	/** The foe isn't a person's shape: turned about {@code pivot}, its limbs its own. */
+	Scene wild(float pivot) {
+		this.pivot = pivot;
+		return this;
+	}
+
+	/** Whether the foe isn't a person's shape. */
+	public boolean wild() {
+		return this.pivot != MIDDLE;
 	}
 
 	/** One body's keys. Each new key starts as a copy of the last, so a key says only what changes. */
@@ -290,6 +309,14 @@ public final class Scene {
 			this.slopes = in;
 			this.slopesOut = out;
 		}
+	}
+
+	/** A key seen from the other side: what was to the right is to the left. The arms and legs stay whose they were. */
+	public static float[] mirrored(float[] key) {
+		for (int c : new int[] {SIDE, TURN, ROLL, ORBIT, TWIST}) {
+			key[c] = -key[c];
+		}
+		return key;
 	}
 
 	/**

@@ -65,7 +65,7 @@ import org.jspecify.annotations.Nullable;
  * A slam, spears or a swing of the blade that catch nobody, a heavy blow ({@link #HEAVY_BLOW}) while it draws back, or the anti's pale wash leave it
  * reeling for {@link #STAGGER_TICKS}, taking {@link #STAGGERED_TAKEN} as much. Below {@link #FRENZY_AT} it is faster and its moves
  * run on. It goes down, not dies (a raider's body: {@link Downed}); downed, the black leaves the body and its living blade
- * ({@link LivingBlade}) falls at its feet. It rises again after {@link ReefWorld#KING_REST}.
+ * ({@link LivingBlade}) falls at its feet, and whoever bled it has won the {@link AllBlack}. It rises again after {@link ReefWorld#KING_REST}.
  */
 public final class ReefKing {
 	// ---- tuning ----
@@ -147,6 +147,8 @@ public final class ReefKing {
 		/** The star has lit somebody already; who has been torn from; and the ride. */
 		boolean lit, rode;
 		final Set<UUID> torn = new HashSet<>();
+		/** The players who have drawn his blood: the All-Black is theirs when he's down. */
+		final Set<UUID> bled = new HashSet<>();
 		final KingRide ride = new KingRide();
 		@Nullable Vec3 aim;
 		@Nullable ServerBossEvent bar;
@@ -164,6 +166,7 @@ public final class ReefKing {
 	static void register() {
 		KingsWhite.register();
 		KingTug.register();
+		AllBlack.register();
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof Mob body && KingSeized.kneeling(body)) body.setAttached(WINGED, false);
 			if (entity instanceof Mob mob && mob.hasAttached(KING)) {
@@ -202,6 +205,9 @@ public final class ReefKing {
 			Fight fight = FIGHTS.get(king);
 			if (fight == null) {
 				return;
+			}
+			if (source.getEntity() instanceof ServerPlayer player && taken > 0.0F) {
+				fight.bled.add(player.getUUID());
 			}
 			if (source.getEntity() instanceof ServerPlayer player && starred(player) && taken > 0.0F && king.isAlive()) {
 				king.setHealth(Math.max(1.0F, king.getHealth() - taken * LIGHT_MORE));
@@ -959,6 +965,11 @@ public final class ReefKing {
 		for (ServerPlayer player : level.players()) {
 			giveBack(player);
 			KingsWhite.loose(player);
+		}
+		for (UUID id : fight.bled) {
+			if (level.getServer().getPlayerList().getPlayer(id) instanceof ServerPlayer player) {
+				AllBlack.win(player);
+			}
 		}
 		king.removeAttached(KING);
 		king.removeAttached(WINGED);

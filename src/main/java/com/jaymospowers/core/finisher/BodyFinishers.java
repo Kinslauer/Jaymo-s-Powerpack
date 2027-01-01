@@ -32,6 +32,7 @@ public final class BodyFinishers {
 	}
 
 	static void register() {
+		Together.register();
 		ServerLivingEntityEvents.ALLOW_DAMAGE.addPhaseOrdering(HELD_PHASE, Event.DEFAULT_PHASE);
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(HELD_PHASE, (victim, source, amount) -> !(source.getEntity() instanceof LivingEntity by)
 			|| !(has(by, victim) && !Downed.finishing(victim) || has(victim, by)));
@@ -43,7 +44,7 @@ public final class BodyFinishers {
 	 */
 	private static boolean has(LivingEntity player, LivingEntity body) {
 		Finishers.Finish finish = player instanceof ServerPlayer ? Finishers.of((Player)player) : null;
-		return finish != null && finish.type().scene() && finish.target() == body.getId() && !Mortality.boss(body);
+		return finish != null && finish.type().scene() && finish.target() == body.getId() && (finish.type().wild() || !Mortality.boss(body));
 	}
 
 	/** Whether {@code player} has any of these to spend a hit streak on. Either side. */
@@ -113,6 +114,11 @@ public final class BodyFinishers {
 	static void tick(ServerLevel level, ServerPlayer player, LivingEntity body, Kind kind, int t, boolean present) {
 		player.resetFallDistance();
 		body.resetFallDistance();
+		if (kind.together()) {
+			Together.tick(level, player, kind, t);
+		} else if (kind.wild()) {
+			Wilds.tick(level, body, kind, t);
+		}
 		if (kind.suit()) {
 			SuitFinishers.tick(level, player, body, kind, t);
 		} else if (kind.arms()) {
@@ -123,7 +129,11 @@ public final class BodyFinishers {
 	}
 
 	static void blow(ServerLevel level, ServerPlayer player, LivingEntity body, Kind kind, int beat, boolean last) {
-		if (kind.suit()) {
+		if (kind.together()) {
+			Together.blow(level, player, body, kind, beat, last);
+		} else if (kind.wild()) {
+			Wilds.blow(level, player, body, kind, beat, last);
+		} else if (kind.suit()) {
 			SuitFinishers.blow(level, player, body, kind, beat, last);
 		} else if (kind.arms()) {
 			ArmFinishers.blow(level, player, body, kind, beat, last);
@@ -135,5 +145,6 @@ public final class BodyFinishers {
 	static void ended(ServerPlayer player, LivingEntity body) {
 		WebFinishers.ended(player);
 		SuitFinishers.ended(player);
+		Together.ended(player);
 	}
 }

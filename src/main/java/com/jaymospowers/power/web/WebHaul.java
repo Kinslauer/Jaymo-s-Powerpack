@@ -1,5 +1,8 @@
 package com.jaymospowers.power.web;
 
+import java.util.Collections;
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -29,6 +32,9 @@ public final class WebHaul {
 	/** The burst at a slam: puffs of black mass, of the ground's dust, and smoke. */
 	static final int BURST_MASS = 40, BURST_DUST = 30, BURST_SMOKE = 10;
 
+	/** When each thing being hauled was last steered (the server's game time). */
+	private static final Map<Entity, Long> HAULED = Collections.synchronizedMap(new WeakHashMap<>());
+
 	private WebHaul() {
 	}
 
@@ -54,6 +60,13 @@ public final class WebHaul {
 		}
 		push(target, gap);
 		target.resetFallDistance();
+		HAULED.put(target, target.level().getGameTime());
+	}
+
+	/** Whether a haul is carrying it along now: web on it doesn't hold it back from that ({@code WebbedLivingEntityMixin}). */
+	public static boolean hauled(Entity target) {
+		Long at = HAULED.get(target);
+		return at != null && target.level().getGameTime() - at <= 1L;
 	}
 
 	/** Sets its motion (a player's own client has to be told). */
