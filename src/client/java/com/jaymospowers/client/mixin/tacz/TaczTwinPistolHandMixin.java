@@ -32,25 +32,42 @@ abstract class TaczTwinPistolHandMixin {
 	@Inject(method = "submitArmWithItem", at = @At("HEAD"), cancellable = true, require = 0)
 	private void jaymospowers$bracePistol(ArmedEntityRenderState state, ItemStackRenderState item, ItemStack stack, HumanoidArm arm, PoseStack pose,
 		SubmitNodeCollector collector, int light, CallbackInfo ci) {
-		if (arm != HumanoidArm.LEFT || item.isEmpty() || !TaczOneHand.brace(state.rightHandItemStack, state.leftHandItemStack)
+		if (item.isEmpty() || !TaczOneHand.brace(state.rightHandItemStack, state.leftHandItemStack)
 			|| FirstPersonCompat.isCameraBody(state) && !com.jaymospowers.client.armory.GunOnBack.shown()) {
 			return;
+		}
+		boolean traded = false;
+		if (state instanceof net.minecraft.client.renderer.entity.state.AvatarRenderState avatar && net.minecraft.client.Minecraft.getInstance().level != null
+			&& net.minecraft.client.Minecraft.getInstance().level.getEntity(avatar.id) instanceof net.minecraft.world.entity.LivingEntity who) {
+			// (traded to be loaded, each is still seen in its own hand)
+			traded = com.jaymospowers.armory.TwinGuns.traded(who);
+			if ((arm == state.mainArm) == traded && TaczOneHand.reloading(who)) {
+				// in the belt (TaCZ draws it there, TaczOffhandPistolMixin): this hand works the other's ramrod
+				ci.cancel();
+				return;
+			}
+		}
+		if (!traded && arm != HumanoidArm.LEFT) {
+			return;
+		}
+		if (traded) {
+			item = arm == HumanoidArm.LEFT ? state.rightHandItemState : state.leftHandItemState;
 		}
 		if (!(((RenderLayer<?, ?>)(Object)this).getParentModel() instanceof ArmedModel armed)) {
 			return;
 		}
-		jaymospowers$drawLeft(armed, state, item, pose, collector, light);
+		jaymospowers$draw(armed, state, item, arm, pose, collector, light);
 		ci.cancel();
 	}
 
 	@SuppressWarnings({"unchecked", "rawtypes"})
 	@org.spongepowered.asm.mixin.Unique
-	private static void jaymospowers$drawLeft(ArmedModel armed, ArmedEntityRenderState state, ItemStackRenderState item, PoseStack pose, SubmitNodeCollector collector, int light) {
+	private static void jaymospowers$draw(ArmedModel armed, ArmedEntityRenderState state, ItemStackRenderState item, HumanoidArm arm, PoseStack pose, SubmitNodeCollector collector, int light) {
 		pose.pushPose();
-		armed.translateToHand(state, HumanoidArm.LEFT, pose);
+		armed.translateToHand(state, arm, pose);
 		pose.rotateDegrees(Axis.XP, -90.0F);
 		pose.rotateDegrees(Axis.YP, 180.0F);
-		pose.translate(-1.0F / 16.0F, 2.0F / 16.0F, -10.0F / 16.0F);
+		pose.translate((arm == HumanoidArm.LEFT ? -1.0F : 1.0F) / 16.0F, 2.0F / 16.0F, -10.0F / 16.0F);
 		TaczOneHand.drawingLeft = true;
 		try {
 			item.submit(pose, collector, light, OverlayTexture.NO_OVERLAY, state.outlineColor);

@@ -31,11 +31,24 @@ public final class TaczReloadPaceClient {
 		return pace;
 	}
 
+	/** The drill {@code name} (TaCZ's reload) should be instead, as you lie with a long gun or hold a pistol in each hand; null for itself. */
+	public static @Nullable String clip(String name) {
+		LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
+		if (player == null || !"reload_empty".equals(name)) {
+			return null;
+		}
+		return com.jaymospowers.armory.TwinGuns.brace(player) ? "reload_twin" : TaczReloadPace.ramrodLyingDown(player) ? "reload_prone" : null;
+	}
+
 	private static float look(@Nullable LocalPlayer player) {
 		if (player == null || broken) {
 			return 1.0F;
 		}
 		float onGun = TaczReloadPace.pace(player.getMainHandItem());
+		if (com.jaymospowers.armory.TwinGuns.brace(player) && !com.jaymospowers.armory.FlintlockString.isPistol(player.getMainHandItem())) {
+			// (a pistol with no drill of its own for it: its usual one, slower)
+			onGun *= TaczReloadPace.TWIN;
+		}
 		if (onGun == 1.0F) {
 			return 1.0F;
 		}

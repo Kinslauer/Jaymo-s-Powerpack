@@ -150,8 +150,31 @@ public final class TwinGunsView {
 		}
 	}
 
+	/** As one's loaded, the other goes down to the belt this far (blocks), turned muzzle down this far (degrees), over this many ticks. */
+	private static final float BELT_DOWN = 0.75F, BELT_TURN = 55.0F, BELT_TICKS = 7.0F;
+	/** How far the right and the left hand's are in the belt. */
+	private static final float[] BELT = new float[2], BELT_BEFORE = new float[2];
+	/** The two have traded hands to load the left one's ({@link TwinGuns#traded}): TaCZ's gun is drawn on the left, and ours on the right. */
+	private static boolean traded;
+
+	/** Whether either is in the belt, or nearly: its hand is free, and it can't fire. */
+	static boolean sheathed() {
+		return BELT[0] > 0.6F || BELT[1] > 0.6F;
+	}
+
+	/** Whether the gun being drawn now has the other hand at work on it. */
+	public static boolean helped() {
+		return !drawing && BELT[traded ? 0 : 1] > 0.6F;
+	}
+
 	/** Each tick with one in each hand (or not: they come level at once). */
 	static void tick(LocalPlayer player, boolean brace) {
+		traded = brace && TwinGuns.traded(player);
+		boolean loading = brace && TwinGunsClient.handsFull(player);
+		for (int i = 0; i < 2; i++) {
+			BELT_BEFORE[i] = BELT[i];
+			BELT[i] = !brace ? 0.0F : Mth.clamp(BELT[i] + (loading && (i == 0) == traded ? 1.0F : -1.0F) / BELT_TICKS, 0.0F, 1.0F);
+		}
 		cantBefore = cant;
 		boolean low = brace && !player.isVisuallySwimming() && (player.isCrouching() || Kneel.crouched(player));
 		crossBefore = cross;
@@ -183,6 +206,10 @@ public final class TwinGunsView {
 			return;
 		}
 		pose.pushPose();
+		traded = TwinGuns.traded(player);
+		if (traded && !drawing) {
+			pose.scale(-1.0F, 1.0F, 1.0F);
+		}
 		float aim = 0.0F;
 		if (aiming != null && operatorOf != null) {
 			try {
@@ -190,6 +217,14 @@ public final class TwinGunsView {
 			} catch (ReflectiveOperationException | RuntimeException e) {
 				// held as from the hip
 			}
+		}
+		int hand = drawing != traded ? 1 : 0;
+		float b = Mth.lerp(partialTick, BELT_BEFORE[hand], BELT[hand]);
+		if (b > 0.0F) {
+			b = b * b * (3.0F - 2.0F * b);
+			pose.translate(GunHandling.GRIP_X, GunHandling.GRIP_Y - BELT_DOWN * b, GunHandling.GRIP_Z);
+			pose.rotateDegrees(Axis.XP, -BELT_TURN * b);
+			pose.translate(-GunHandling.GRIP_X, -GunHandling.GRIP_Y, -GunHandling.GRIP_Z);
 		}
 		pose.translate(AIM_OUT * aim, -AIM_DOWN * aim, 0.0F);
 		float x0 = Mth.lerp(partialTick, crossBefore, cross);
@@ -283,7 +318,8 @@ public final class TwinGunsView {
 
 	/** TaCZ has just drawn the right hand's gun with {@code renderer}: draw the left hand's. */
 	public static void afterRight(Object renderer, LocalPlayer player, PoseStack pose, Object buffers, int light, float partialTick) {
-		if (drawing || !TwinGuns.brace(player) || !look(renderer)) {
+		int hand = traded ? 0 : 1;
+		if (drawing || BELT[hand] >= 1.0F && BELT_BEFORE[hand] >= 1.0F || !TwinGuns.brace(player) || !look(renderer)) {
 			return;
 		}
 		ItemStack gun = player.getOffhandItem();
@@ -299,7 +335,9 @@ public final class TwinGunsView {
 				tryInit.invoke(renderer, gun, player, partialTick);
 			}
 			right = trade(leftShot);
-			pose.scale(-1.0F, 1.0F, 1.0F);
+			if (!traded) {
+				pose.scale(-1.0F, 1.0F, 1.0F);
+			}
 			renderFirstPerson.invoke(renderer, player, gun, ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, pose, buffers, light, partialTick);
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			Throwable why = e.getCause() == null ? e : e.getCause();

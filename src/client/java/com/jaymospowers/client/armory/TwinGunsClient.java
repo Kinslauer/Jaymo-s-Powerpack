@@ -3,7 +3,6 @@ package com.jaymospowers.client.armory;
 import com.jaymospowers.power.arsenal.ArsenalLeaning;
 import com.jaymospowers.client.fight.GuardKeyClient;
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.armory.FlintlockString;
 import com.jaymospowers.armory.GunBlast;
 import com.jaymospowers.armory.TaczGuns;
 import com.jaymospowers.armory.TwinGuns;
@@ -184,7 +183,8 @@ public final class TwinGunsClient {
 			}
 		}
 		aim(player, player.isShiftKeyDown());
-		boolean free = free(minecraft, player), firing = false;
+		// (traded to be loaded, each button would fire the other hand's)
+		boolean free = free(minecraft, player) && pending == 0 && !TwinGuns.traded(player), firing = false;
 		for (int i = 0; i < 2; i++) {
 			boolean down = keys[i].isDown(), pressed = down && !DOWN[i];
 			while (keys[i].consumeClick()) {
@@ -218,7 +218,7 @@ public final class TwinGunsClient {
 					DRY[i] = true;
 					dry(player, gun);
 				}
-			} else if (off ? !com.jaymospowers.armory.OverhaulJams.jammed(gun) && !busy(player) && !sprinting(player) && left(player, gun) : right(player)) {
+			} else if (off ? !TwinGunsView.sheathed() && !com.jaymospowers.armory.OverhaulJams.jammed(gun) && !busy(player) && !sprinting(player) && left(player, gun) : right(player)) {
 				SPENT[i] = true;
 				KEPT[i] = 0;
 			}
@@ -387,7 +387,7 @@ public final class TwinGunsClient {
 
 	/** One that loads itself in the off hand, so it isn't traded in to reload. */
 	private static boolean loadsItself(ItemStack gun) {
-		return ArsenalFlintlock.isTacz(gun) || FlintlockString.isPistol(gun);
+		return ArsenalFlintlock.isTacz(gun);
 	}
 
 	/** R pressed with TaCZ's reload: true when it's taken here instead (the off hand's pistol traded in to be reloaded). */
@@ -395,6 +395,10 @@ public final class TwinGunsClient {
 		if (!TwinGuns.brace(player)) {
 			chain = false;
 			return false;
+		}
+		if (pending > 0 || TwinGuns.traded(player)) {
+			// the left one's turn already: only our own asking gets through, and a jam's clearing
+			return pending > 0;
 		}
 		ItemStack main = player.getMainHandItem(), off = player.getOffhandItem();
 		if (com.jaymospowers.armory.OverhaulJams.jammed(main)) {
@@ -408,12 +412,51 @@ public final class TwinGunsClient {
 			chain = offShort;
 			return false;
 		}
-		if (offShort && pending == 0) {
-			ClientPlayNetworking.send(new TwinGuns.Swap());
-			pending = 40;
+		if (offShort) {
+			trade(player);
 			return true;
 		}
 		return false;
+	}
+
+	/**
+	 * After the trade, the left one comes up and the right one goes to the belt for this long before it's loaded: TaCZ starts a gun's
+	 * animations over as it changes hands, and a reload begun before then isn't seen. Loaded, they're traded back after this long (ticks).
+	 */
+	private static final int SETTLE = 8, REST = 3;
+	private static int settled, rest;
+	private static @Nullable Method canReload, needCheckAmmo;
+
+	/** The left hand's is to be loaded: the two trade hands on the server, and are drawn mirrored until they're traded back ({@link TwinGuns#traded}). */
+	private static void trade(LocalPlayer player) {
+		if (!com.jaymospowers.armory.OverhaulJams.jammed(player.getOffhandItem()) && !canLoad(player, player.getOffhandItem())) {
+			return;
+		}
+		ClientPlayNetworking.send(new TwinGuns.Swap());
+		pending = 40;
+		settled = 0;
+	}
+
+	/** Whether TaCZ finds anything on you to load {@code gun} with. */
+	private static boolean canLoad(LocalPlayer player, ItemStack gun) {
+		try {
+			if (canReload == null || needCheckAmmo == null) {
+				canReload = Class.forName("com.tacz.guns.api.item.gun.AbstractGunItem").getMethod("canReload", LivingEntity.class, ItemStack.class);
+				needCheckAmmo = Class.forName("com.tacz.guns.api.entity.IGunOperator").getMethod("needCheckAmmo");
+			}
+			return !Boolean.TRUE.equals(needCheckAmmo.invoke(operatorOf.invoke(null, player))) || Boolean.TRUE.equals(canReload.invoke(gun.getItem(), player, gun));
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return true;
+		}
+	}
+
+	/** With nothing to load it with, TaCZ begins no reload: after this long (ticks) without one the left pistol comes back up. */
+	private static final int NO_RELOAD = 15;
+	private static int idle;
+
+	/** Whether one hand is at work on the other's pistol, its own in the belt. */
+	static boolean handsFull(LocalPlayer player) {
+		return chain || pending > 0 || TaczOneHand.reloading(player);
 	}
 
 	private static void tick(Minecraft minecraft) {
@@ -428,18 +471,29 @@ public final class TwinGunsClient {
 			TwinGunsView.putAway();
 			return;
 		}
+		idle = chain && !busy(player) && !TaczOneHand.reloading(player) ? idle + 1 : 0;
+		if (idle > NO_RELOAD) {
+			chain = false;
+		}
 		if (chain && !busy(player) && TwinGuns.full(player.getMainHandItem())) {
 			chain = false;
 			if (!TwinGuns.full(player.getOffhandItem()) && pending == 0) {
-				ClientPlayNetworking.send(new TwinGuns.Swap());
-				pending = 40;
+				trade(player);
 			}
+		}
+		boolean traded = TwinGuns.traded(player);
+		rest = !traded || pending > 0 || busy(player) || TaczOneHand.reloading(player) ? Math.min(rest, 0) : rest + 1;
+		if (rest > REST) {
+			// the left one's loaded (or you stopped): each goes back to its own hand
+			rest = -20;
+			ClientPlayNetworking.send(new TwinGuns.Swap());
 		}
 		if (pending > 0) {
 			pending--;
 			// the traded one is in the main hand once the server's said so, and TaCZ has drawn it
-			if (!TwinGuns.full(player.getMainHandItem()) && !busy(player)) {
+			if (traded && ++settled >= SETTLE && !busy(player)) {
 				pending = 0;
+				rest = 0;
 				try {
 					clientReload.invoke(clientOperatorOf.invoke(null, player));
 				} catch (ReflectiveOperationException | RuntimeException e) {

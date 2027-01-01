@@ -9,8 +9,12 @@ import java.util.Optional;
 import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
@@ -18,6 +22,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -37,7 +42,9 @@ import org.jspecify.annotations.Nullable;
  * four-pistol string, which leaves the off hand's shots alone.</li>
  * </ul>
  * R reloads both, one after the other: the client asks for the two to trade hands ({@link Swap}) once the main one's
- * full, and reloads the other the usual way. The cyclebow (a pistol to TaCZ) isn't one: its bolts go with its own shot.
+ * full, and reloads the other the usual way, then trades them back. TaCZ only loads the main hand; while they're traded
+ * ({@link #traded}) everybody sees it mirrored, each pistol still in its own hand and the right hand loading the left one's
+ * (Andy, 2026-12-31: "so the right hand reloads the left weapon, and the left reloads the right as now"). The cyclebow (a pistol to TaCZ) isn't one: its bolts go with its own shot.
  * <p>
  * Aiming a brace (Andy, 2026-12-31: "both weapons should move toward the center when you aim [...] so you get a more precise
  * than hipfire, but never as accurate as a single weapon. thats the tradeoff", then "when you sneak the aim tightens, but thats
@@ -69,6 +76,23 @@ public final class TwinGuns {
 		@Override
 		public Type<Swap> type() {
 			return TYPE;
+		}
+	}
+
+	/** The two have traded hands so the left one's can be loaded: the hotbar slot it was done in. Synced to everybody, never saved. */
+	private static final AttachmentType<Integer> TRADED = AttachmentRegistry.create(JaymosPowers.id("twin_traded"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
+
+	/** Whether {@code who}'s main pistol is really the other hand's, traded in to be loaded: drawn in that hand. */
+	public static boolean traded(@Nullable Object who) {
+		return who instanceof Player player && player.hasAttached(TRADED);
+	}
+
+	/** Once a tick for each player: a trade is over when either pistol or the slot has changed. */
+	static void tick(ServerPlayer player) {
+		Integer slot = player.getAttached(TRADED);
+		if (slot != null && (slot != player.getInventory().getSelectedSlot() || !player.isAlive() || !brace(player))) {
+			player.removeAttached(TRADED);
 		}
 	}
 
@@ -333,6 +357,11 @@ public final class TwinGuns {
 		ItemStack main = player.getMainHandItem(), off = player.getOffhandItem();
 		player.setItemInHand(InteractionHand.MAIN_HAND, off);
 		player.setItemInHand(InteractionHand.OFF_HAND, main);
+		if (player.hasAttached(TRADED)) {
+			player.removeAttached(TRADED);
+		} else {
+			player.setAttached(TRADED, player.getInventory().getSelectedSlot());
+		}
 		// (their shot timings trade too)
 		OffTiming timing = OFF.remove(player);
 		look();

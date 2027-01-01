@@ -13,6 +13,7 @@
 		"TaczBulletAmmoAnimMixin",
 		"TaczGunKeysMixin",
 		"TaczReloadAnimPaceMixin",
+		"TaczReloadClipMixin",
 		"TaczAimHasteClientMixin",
 		"TaczTwinPistolHandMixin",
 		"TaczOffhandPistolMixin",

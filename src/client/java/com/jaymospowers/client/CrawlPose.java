@@ -935,10 +935,21 @@ public final class CrawlPose {
 		net.minecraft.world.entity.Entity who = Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.getEntity(state.id);
 		float ram = com.jaymospowers.client.armory.TaczOneHand.ramming(who);
 		if (rightArm && leftArm && twoHanded(state)) {
-			LongGunHold hold = LongGunHold.of(x, z, mainRight, back, ram);
-			state.setData(HOLD_KEY, hold);
+			float passing = com.jaymospowers.client.armory.TaczOneHand.passing(who);
+			float length = LongGunHold.length(com.jaymospowers.armory.TaczGuns.flintlockName(mainRight ? state.rightHandItemStack : state.leftHandItemStack));
+			LongGunHold hold = LongGunHold.of(x, z, mainRight, back, Float.isNaN(passing) ? ram : Float.NaN, Float.NaN, length);
 			f.mix(PoseBlend.RIGHT_ARM, hold.right().x, hold.right().y, hold.right().z, 1.0F);
 			f.mix(PoseBlend.LEFT_ARM, hold.left().x, hold.left().y, hold.left().z, 1.0F);
+			if (!Float.isNaN(passing)) {
+				// (past the springs: they'd trail behind the gun, and it's placed by where the arm is)
+				LongGunHold at = LongGunHold.of(x, z, mainRight, back, Float.NaN, passing, length);
+				for (int i = 0; i < 3; i++) {
+					f.shake(PoseBlend.RIGHT_ARM + i, at.right().get(i) - hold.right().get(i));
+					f.shake(PoseBlend.LEFT_ARM + i, at.left().get(i) - hold.left().get(i));
+				}
+				hold = at;
+			}
+			state.setData(HOLD_KEY, hold);
 			float kick = com.jaymospowers.client.armory.TaczOneHand.jump(who, !mainRight) * 0.5F;
 			f.shake(PoseBlend.RIGHT_ARM, -kick);
 			f.shake(PoseBlend.LEFT_ARM, -kick);
@@ -952,6 +963,7 @@ public final class CrawlPose {
 			f.mix(PoseBlend.LEFT_ARM, x, 0.0F, z - in * GUN_IN, t);
 			f.shake(PoseBlend.LEFT_ARM, -com.jaymospowers.client.armory.TaczOneHand.jump(who, true));
 		}
+		mainRight ^= com.jaymospowers.armory.TwinGuns.traded(who);
 		if (!Float.isNaN(ram) && (mainRight ? leftArm : rightArm)) {
 			// loading a pistol: the other hand comes across to its muzzle and works the ramrod
 			state.setData(LOADING_KEY, Boolean.TRUE);

@@ -70,6 +70,8 @@ public final class TaczOneHand {
 		if (holdName == null || stopAll == null) {
 			return false;
 		}
+		again(who);
+		mirror(who);
 		try {
 			if (!brace(who.getMainHandItem(), who.getOffhandItem()) && !NAME.equals(holdName.invoke(display))) {
 				return false;
@@ -95,10 +97,81 @@ public final class TaczOneHand {
 			if ("CLIENT".equals(String.valueOf(event.getClass().getMethod("getLogicalSide").invoke(event)))
 				&& event.getClass().getMethod("getEntity").invoke(event) instanceof LivingEntity who) {
 				RELOADS.put(who, Util.getMillis());
+				PLAYED.put(who, Util.getMillis());
+				if (replay == null) {
+					clientSide = event.getClass().getMethod("getLogicalSide").invoke(event);
+					Class<?> manager = Class.forName("com.tacz.guns.compat.playeranimator.animation.AnimationManager");
+					reloads = manager.getConstructor().newInstance();
+					reloadEvent = event.getClass().getConstructor(LivingEntity.class, ItemStack.class, clientSide.getClass());
+					replay = manager.getMethod("onReload", event.getClass());
+				}
 			}
 		} catch (ReflectiveOperationException e) {
 			// our hold stays up through it
 		}
+	}
+
+	/** TaCZ plays its reload from outside once, 2.4 seconds: a longer one of ours plays it again after this long (ms: it won't begin again before it's over), until this little is left. */
+	private static final long AGAIN = 2450L, NEARLY = 400L;
+	/** When each player's outside reload last began to play (ms). */
+	private static final Map<LivingEntity, Long> PLAYED = new WeakHashMap<>();
+	private static @Nullable Object clientSide, reloads;
+	private static java.lang.reflect.@Nullable Constructor<?> reloadEvent;
+	private static @Nullable Method replay;
+
+	/** Who has TaCZ's animations turned left for right now. */
+	private static final java.util.Set<LivingEntity> MIRRORED = java.util.Collections.newSetFromMap(new WeakHashMap<>());
+
+	/** As {@code who}'s right hand loads the left one's pistol, the animation that has it the other way about is mirrored. */
+	private static void mirror(LivingEntity who) {
+		boolean traded = TwinGuns.traded(who);
+		if (traded == MIRRORED.contains(who) || !(who instanceof net.minecraft.world.entity.Avatar avatar)) {
+			return;
+		}
+		if (traded) {
+			MIRRORED.add(who);
+		} else {
+			MIRRORED.remove(who);
+		}
+		try {
+			TwinMirror.set(avatar, traded);
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			com.jaymospowers.JaymosPowers.LOGGER.debug("Couldn't mirror a TaCZ animation: {}", e.toString());
+		}
+	}
+
+	/** {@code who}'s hands stay at work through a reload longer than TaCZ's animation of it. */
+	private static void again(LivingEntity who) {
+		Long played = PLAYED.get(who);
+		long now = Util.getMillis();
+		if (played == null || now - played < AGAIN) {
+			return;
+		}
+		PLAYED.remove(who);
+		ItemStack gun = who.getMainHandItem();
+		if (replay == null || reloadEvent == null || !reloading(who) || TaczGuns.flintlockName(gun).isEmpty() && !brace(gun, who.getOffhandItem())) {
+			return;
+		}
+		try {
+			Object state = reloadState == null || operatorOf == null ? null : reloadState.invoke(operatorOf.invoke(null, who));
+			// (the count is to the ball going in; what's left after it is counted again)
+			if (state != null && state.getClass().getMethod("getCountDown").invoke(state) instanceof Long left
+				&& (left > NEARLY || String.valueOf(state.getClass().getMethod("getStateType").invoke(state)).endsWith("FEEDING"))) {
+				replay.invoke(reloads, reloadEvent.newInstance(who, gun, clientSide));
+				PLAYED.put(who, now);
+			}
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			// it plays the once
+		}
+	}
+
+	/** How far {@code who} is through loading a long gun lying down (0 to 1, {@code TaczReloadPace.PRONE}), or NaN when they aren't. */
+	public static float passing(@Nullable Object who) {
+		if (!(who instanceof LivingEntity living) || !reloading(living) || !com.jaymospowers.armory.TaczReloadPace.ramrodLyingDown(living)) {
+			return Float.NaN;
+		}
+		Long began = RELOADS.get(living);
+		return began == null ? Float.NaN : Mth.clamp((Util.getMillis() - began) / (1000.0F * com.jaymospowers.armory.TaczReloadPace.lyingSeconds(living)), 0.0F, 1.0F);
 	}
 
 	/** One stroke of the ramrod, lying down (seconds). */
@@ -114,7 +187,7 @@ public final class TaczOneHand {
 	}
 
 	/** Whether {@code who} is reloading a TaCZ gun. */
-	static boolean reloading(LivingEntity who) {
+	public static boolean reloading(LivingEntity who) {
 		Long began = RELOADS.get(who);
 		if (began != null && Util.getMillis() - began < RELOAD_SOON) {
 			return true;

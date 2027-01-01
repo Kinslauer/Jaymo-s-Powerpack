@@ -24,8 +24,7 @@
 - **From outside, both pistols show**: TaCZ draws nothing for a gun in a left hand, so the second pistol was never seen, on players
   or anyone else (`TaczTwinLeftGunMixin`).
 - **One pistol is held in one hand on players too**: TaCZ's rifle animation was posing players whatever hold a gun asked for, so
-  only villagers and mobs had the one-handed hold (`TaczOneHandAnimMixin`). Each shot jumps the arm that fired. Reloading keeps
-  TaCZ's own animation.
+  only villagers and mobs had the one-handed hold (`TaczOneHandAnimMixin`). Each shot jumps the arm that fired.
 - **Each hand works by itself** (Andy, 2026-12-31: "each hand needs to be operable separately to do the new honeycomb fire"): each has
   its own shot mark (`GunBlast.Shot`), its own reload in the Far stance (two quick shots used to leave one pistol spent), and its own
   kick and arm. Honeycomb's and Twosome Time's shots now kick the pistol that fired; before, neither moved.
@@ -69,4 +68,19 @@
   in first person"): its arm ran straight back from the barrel, right behind the stock. It now comes in from the lower left. Every
   two-handed old gun, standing, aiming and through the reload (`LEFT_ARM_HIP` in `tools/gen_tacz_flintlocks.py`).
 - **Reloading shows from outside**: our one-handed hold stopped TaCZ's reload animation as it began, so a pistol was loaded standing still.
-  Lying down the free hand now works the ramrod, for a pistol or a long gun (`TaczOneHand.ramming`).
+  TaCZ's lasts 2.4 seconds; our longer ones now play it again until they're done.
+- **Two pistols are loaded by hand, one at a time** (Andy: "the other hand should sheathe the weapon, and then be used on the ramrod and
+  frizzen, same for the other pistol, so reloads take longer, but you have a lot of firepower"; "the right hand reloads the left weapon,
+  and the left reloads the right as now"): R puts the left one in the belt, and that hand cocks, primes, shuts the frizzen and rams the
+  right one. Then the right one goes in the belt and the right hand loads the left one the same way. 3.4 seconds each, where one pistol
+  alone takes 2.45 (`reload_twin`, `TaczReloadPace.TWIN`). The ramrod used to move with no hand on it, and the second pistol sat still
+  while it loaded. From outside it's the same, the spare one at the belt. Each pistol ends in the hand it began in. Two modern pistols
+  are sheathed and slowed too.
+  - TaCZ only loads the main hand, so the two do trade places for it, and are drawn mirrored meanwhile, for everybody (`TwinGuns.traded`).
+  - A flintlock in one hand no longer loads itself while the other is loaded. A Void Flintlock still does, by its power.
+  - A pistol is held further out to be loaded, so the hand at work doesn't hide it.
+- **Lying down, a long gun is passed back hand over hand to be loaded** (Andy: "hand over hand passed so you can reach the ramrod, tip it
+  over and reload all while prone. taking the most time, so you should probably stand to reload"): primed, pulled back along your side
+  in three grips, clear of your legs, tipped over with the ramrod on top, charged, rammed, righted and passed out again (`reload_prone`). It takes 2.4 times
+  as long as standing: a musket 7.6 seconds, an arquebus 9.5, a handgonne 14.3, a musketoon 16.7. Seen from outside too
+  (`LongGunHold`). Getting up half way through doesn't hurry it.

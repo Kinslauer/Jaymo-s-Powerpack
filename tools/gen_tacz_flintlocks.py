@@ -1144,15 +1144,17 @@ def shoot_touch(kick):
 
 TILT_PAN, TILT_BORE, TILT_TOP = [0.12, -0.2, -0.5], [-0.35, 0.3, -1.0], [-0.7, 0.7, 0.25]
 UP_MUZZLE, UP_BORE, UP_TOP = [0.04, 0.02, -0.58], [-0.06, 1.0, 0.1], [0.3, 0.0, -1.0]
+SMALL_PAN, SMALL_MUZZLE, SMALL_BORE, SMALL_MOUTH = [0.16, -0.2, -0.85], [0.12, -0.16, -1.0], [-0.05, 0.85, -0.5], [-0.1, -0.3, -0.8]
 MOUTH = [0.06, -0.15, -0.5]   # where the cartridge is bitten open: low in front of the face, so the arm stays clear
 
 
-def reload(rig, s, length):
-    """The whole drill, at {@code length} seconds (written for 4 s and scaled): see the module doc."""
-    sc = length / 4.0
+def reload(rig, s, length, lead=0.0, tail=0.0):
+    """The whole drill, at {@code length} seconds (written for 4 s and scaled): see the module doc. {@code lead} and {@code tail}
+    seconds of it the gun is only held, the other hand being busy."""
+    sc = (length - lead - tail) / 4.0
 
     def T(t):
-        return r4(t * sc)
+        return r4(lead + t * sc)
 
     m = rig
     rgrip, lgrip = grip_points(s)
@@ -1160,16 +1162,19 @@ def reload(rig, s, length):
     # where the gun goes, solved from where it should be seen (view space: x right, y up, -z ahead):
     # half-cocking and priming, the lock rolled up towards you at the lower right, the muzzle off to the left
     # (the handgonne's touch-hole)
-    tilt_rot, tilt_pos = solve_gun(m.geo, m.base, getattr(s, "pan_point", PAN), TILT_PAN, TILT_BORE, TILT_TOP)
+    # (a pistol further out, leaning away, so the hand at work doesn't hide it)
+    small = pistol(s)
+    tilt_rot, tilt_pos = solve_gun(m.geo, m.base, getattr(s, "pan_point", PAN), SMALL_PAN if small else TILT_PAN, TILT_BORE, TILT_TOP)
     # loading, the gun up on end in front of you, its muzzle just below your eyes, the lock side towards you
-    up_rot, up_pos = solve_gun(m.geo, m.base, (0.0, BORE, s.muzzle), UP_MUZZLE, UP_BORE, UP_TOP)
+    up_rot, up_pos = solve_gun(m.geo, m.base, (0.0, BORE, s.muzzle), SMALL_MUZZLE if small else UP_MUZZLE, SMALL_BORE if small else UP_BORE, UP_TOP)
     zero = [0, 0, 0]
     # ramrod moves (in the gun's frame): drawn clear of its pipes, turned head-down, rammed, and back
     out_z = -(s.rod_len + 1.0)
     bore_dy = BORE - s.rod_y
     ram_deep = getattr(s, "ram_deep", s.rod_len - 2.0)
     gun_keys = [
-        (0.0, zero, zero), (T(0.35), tilt_rot, tilt_pos), (T(1.05), tilt_rot, tilt_pos), (T(1.45), up_rot, up_pos),
+        (0.0, zero, zero), *([(T(0.0), zero, zero)] if lead else []), (T(0.35), tilt_rot, tilt_pos), (T(1.05), tilt_rot, tilt_pos),
+        (T(1.45), up_rot, up_pos),
         (T(3.4), up_rot, up_pos), (T(3.75), tilt_rot, tilt_pos), (T(3.95), zero, zero), (r4(length), zero, zero)]
     flip = [-180, 0, 0]
     rod_keys = [
@@ -1188,7 +1193,7 @@ def reload(rig, s, length):
     pan = (PAN[0] - 0.5, PAN[1] + 0.25, PAN[2]) if kind != "touch" else (0.0, TOUCH_HOLE[1] + 0.75, TOUCH_HOLE[2])
     hammer = getattr(s, "cock_point", (TUMBLER[0] - 0.25, TUMBLER[1] + 2.0, TUMBLER[2] + 0.5))
     # (the early guns have no cartridge to bite: their powder is poured from a flask, held up by the lock to prime)
-    mouth = MOUTH if kind == "flint" else FLASK_UP
+    mouth = SMALL_MOUTH if small else MOUTH if kind == "flint" else FLASK_UP
 
     # right hand: on the wrist, thumb to the cock (half-cock), then up the barrel to steady the gun on end, on the
     # rod to draw and ram it, back to the wrist for full cock
@@ -1281,6 +1286,135 @@ def reload(rig, s, length):
             "sound_effects": {f"{t:.4g}": {"effect": f"{NS}:flintlock/{n}"} for t, n in sorted(sounds.items())}}
 
 
+# a reload's share of its usual speed (TaczReloadPace has the same two): lying down with a long gun, and with a pistol in each
+# hand, one put in the belt for it ({@code TWIN_LEAD} seconds) and taken out again
+PRONE_PACE, TWIN_PACE, TWIN_LEAD, TWIN_TAIL = 0.42, 0.72, 0.5, 0.3
+# the muzzle before your face, which way the gun then points, and its top, righted and tipped over (view space)
+PRONE_MUZZLE, PRONE_BORE, PRONE_TOP, PRONE_UNDER = [0.06, -0.24, -0.85], [-0.24, 0.05, -1.0], [-0.55, 0.8, 0.1], [-0.35, -0.9, 0.0]
+
+
+def reload_prone(rig, s, length):
+    """Lying down (Andy, 2026-12-31: "the long gun must be hand over hand passed so you can reach the ramrod, tip it over and reload
+    all while prone. taking the most time"), written for 8 s and scaled: the lock is primed where it is, the gun passed back along
+    your side hand over hand till its muzzle is before your face, tipped over with the ramrod up, charged and rammed by feeding the
+    rod down hand over hand too, then righted and passed out ahead again."""
+    sc = length / 8.0
+
+    def T(t):
+        return r4(t * sc)
+
+    kind = lock_kind(s)
+    rgrip, lgrip = grip_points(s)
+    zero = [0, 0, 0]
+    tilt = solve_gun(rig.geo, rig.base, getattr(s, "pan_point", PAN), [0.14, -0.24, -0.85], TILT_BORE, TILT_TOP)
+    mouth_end = (0.0, BORE, s.muzzle)
+    bore = unit(PRONE_BORE)
+    # how far ahead the muzzle is at the hip, and so how far the gun has to come back
+    far = -point(rig.geo, rig.pose(), "gun", mouth_end, rig.base)[2] + PRONE_MUZZLE[2]
+
+    def at(f, top):
+        """The gun with {@code f} of the way still to come back."""
+        return solve_gun(rig.geo, rig.base, mouth_end, [PRONE_MUZZLE[i] + bore[i] * far * f for i in range(3)], PRONE_BORE, top)
+
+    level, one, two, near, over = at(1.0, PRONE_TOP), at(0.66, PRONE_TOP), at(0.33, PRONE_TOP), at(0.0, PRONE_TOP), at(0.0, PRONE_UNDER)
+    gun = [(0.0, zero, zero), (T(0.45), *tilt), (T(1.5), *tilt), (T(1.75), *level), (T(2.2), *one), (T(2.35), *one), (T(2.75), *two),
+           (T(2.9), *two), (T(3.3), *near), (T(3.4), *near), (T(3.7), *over), (T(6.35), *over), (T(6.6), *near), (T(6.7), *near),
+           (T(7.05), *two), (T(7.15), *two), (T(7.5), *level), (T(7.85), zero, zero), (r4(length), zero, zero)]
+    out_z, bore_dy, flip = -(s.rod_len + 1.0), BORE - s.rod_y, [0, 180, 0]
+    deep = getattr(s, "ram_deep", s.rod_len - 2.0)
+    # (turned end for end flat across the front of you, held by its middle: lying down there's no room to swing it upright)
+    pivot = rig.geo.bones["ramrod"].pivot[2]
+    across = [pivot - (s.rod_head + s.rod_len / 2.0), bore_dy / 2.0, s.muzzle - 9.0 - pivot]
+    rod = [(0.0, zero, zero), (T(4.35), zero, zero), (T(4.55), zero, [0, 0, out_z * 0.5]), (T(4.62), zero, [0, 0, out_z * 0.5]),
+           (T(4.78), zero, [0, 0, out_z]), (T(4.9), [0, 90, 0], across), (T(5.02), flip, [0, bore_dy, 0]), (T(5.18), flip, [0, bore_dy, deep * 0.5]),
+           (T(5.26), flip, [0, bore_dy, deep * 0.5]), (T(5.4), flip, [0, bore_dy, deep]), (T(5.5), flip, [0, bore_dy, deep * 0.75]),
+           (T(5.6), flip, [0, bore_dy, deep]), (T(5.72), flip, [0, bore_dy, deep * 0.5]), (T(5.78), flip, [0, bore_dy, deep * 0.5]),
+           (T(5.9), flip, [0, bore_dy, 0]), (T(5.98), [0, 90, 0], across), (T(6.08), zero, [0, 0, out_z]), (T(6.3), zero, zero), (r4(length), zero, zero)]
+    drill = Drill(rig, length, gun, rod)
+
+    def barrel(z):
+        return "gun", (0.0, BORE - 1.5, z)
+
+    def on_rod(f):
+        """A point of the rod, 0 its head and 1 its tail."""
+        return "ramrod", (0.0, s.rod_y, s.rod_head + s.rod_len * f)
+
+    hold, steady = lgrip[2], s.muzzle + 3.5
+    half = (hold + steady) / 2.0
+    cradle = ("gun", (1.0, BORE + 1.25, s.muzzle + 9.0))
+    pan = (PAN[0] - 0.5, PAN[1] + 0.25, PAN[2]) if kind != "touch" else (0.0, TOUCH_HOLE[1] + 0.75, TOUCH_HOLE[2])
+    hammer = getattr(s, "cock_point", (TUMBLER[0] - 0.25, TUMBLER[1] + 2.0, TUMBLER[2] + 0.5)) if kind != "touch" else rgrip
+    mouth = MOUTH if kind == "flint" else FLASK_UP
+    muzzle = (0.0, BORE, s.muzzle - 0.5)
+    r_arm, r_in = RIGHT_ARM_HIP[0], [-0.6, 0.75, 0.0]
+    l_arm, l_in = LEFT_ARM_HIP
+    # (from your shoulders down by the ground up to the gun: the arms' ends stay below the view)
+    pull_r, pull_l = [-0.35, 0.75, -0.75], [0.45, 0.75, -0.75]
+    rod_arm, rod_in = [-0.15, 1.0, -0.35], [-0.6, 0.0, 0.8]
+    drill.right = [
+        (0.0, ("gun", rgrip), r_arm, r_in), (T(0.35), ("gun", hammer), [-0.3, 0.05, -1.0], r_in),
+        (T(0.5), ("gun", hammer), [-0.3, 0.05, -1.0], r_in), (T(0.7), ("gun", rgrip), r_arm, r_in), (T(1.75), ("gun", rgrip), r_arm, r_in),
+        # passed back: the right reaches past the left as the left pulls, pulls in its turn, and keeps hold as it comes near
+        (T(2.0), [0.3, -0.3, -0.6], pull_r, r_in), (T(2.2), barrel(half), pull_r, r_in), (T(2.9), barrel(half), pull_r, r_in),
+        (T(3.1), barrel((half + steady) / 2.0), pull_r, r_in), (T(4.2), barrel((half + steady) / 2.0), pull_r, r_in),
+        (T(4.35), on_rod(0.0), rod_arm, rod_in), (T(4.55), on_rod(0.1), rod_arm, rod_in), (T(4.62), on_rod(0.55), rod_arm, rod_in),
+        (T(4.78), on_rod(0.6), rod_arm, rod_in), (T(4.9), on_rod(0.5), rod_arm, rod_in), (T(5.02), on_rod(0.45), rod_arm, rod_in), (T(5.18), on_rod(0.6), rod_arm, rod_in),
+        (T(5.26), on_rod(0.94), rod_arm, rod_in), (T(5.5), on_rod(0.94), rod_arm, rod_in), (T(5.72), on_rod(0.94), rod_arm, rod_in),
+        (T(5.78), on_rod(0.6), rod_arm, rod_in), (T(5.9), on_rod(0.45), rod_arm, rod_in), (T(5.98), on_rod(0.5), rod_arm, rod_in), (T(6.08), on_rod(0.6), rod_arm, rod_in),
+        (T(6.3), on_rod(0.0), rod_arm, rod_in), (T(6.55), barrel(half), pull_r, r_in), (T(7.05), barrel(half), pull_r, r_in),
+        (T(7.3), ("gun", rgrip), r_arm, r_in), (T(7.55), ("gun", rgrip), r_arm, r_in), (T(7.65), ("gun", hammer), [-0.3, 0.05, -1.0], r_in),
+        (T(7.75), ("gun", hammer), [-0.3, 0.05, -1.0], r_in), (T(7.9), ("gun", rgrip), r_arm, r_in), (r4(length), ("gun", rgrip), r_arm, r_in)]
+    pouch, thumb = [0.1, -0.55, -0.5], [0.3, 0.3, -1.0]
+    drill.left = [
+        (0.0, ("gun", lgrip), l_arm, l_in), (T(0.5), ("gun", lgrip), l_arm, l_in), (T(0.7), pouch, [0.3, 0.6, -0.6], [0.0, 0.5, 0.8]),
+        (T(0.85), mouth, [0.35, 0.5, -0.6], [0.0, 0.3, 1.0]), (T(1.0), mouth, [0.35, 0.5, -0.6], [0.0, 0.3, 1.0]),
+        (T(1.15), ("gun", pan), thumb, [0.0, 1.0, 0.3]), (T(1.35), ("gun", pan), thumb, [0.0, 1.0, 0.3]),
+        (T(1.45), ("gun", (pan[0], pan[1] + 1.0, pan[2] - 0.5)), thumb, [0.0, 1.0, 0.3]), (T(1.75), barrel(hold), pull_l, l_in),
+        (T(2.35), barrel(hold), pull_l, l_in), (T(2.55), barrel(steady), pull_l, l_in), (T(2.9), barrel(steady), pull_l, l_in),
+        (T(3.4), barrel(steady), pull_l, l_in), (T(3.6), pouch, [0.3, 0.6, -0.6], [0.0, 0.5, 0.8]),
+        (T(3.85), ("gun", muzzle), [0.35, 0.6, -0.7], [-1.0, 0.2, 0.0]), (T(4.15), ("gun", muzzle), [0.35, 0.6, -0.7], [-1.0, 0.2, 0.0]),
+        # (steadied from below while the ramrod, now on top, is worked: clear of the muzzle)
+        (T(4.35), cradle, pull_l, l_in), (T(6.3), cradle, pull_l, l_in), (T(6.7), barrel(steady), pull_l, l_in), (T(7.05), barrel(steady), pull_l, l_in),
+        (T(7.15), barrel(hold), pull_l, l_in), (T(7.5), barrel(hold), pull_l, l_in), (T(7.85), ("gun", lgrip), l_arm, l_in),
+        (r4(length), ("gun", lgrip), l_arm, l_in)]
+    # the cartridge: in the fist to prime, held in the teeth while the gun's passed back, and in the fist again to load
+    cart, rootm, rp = rig.geo.bones["cartridge"].pivot, bone_matrix(rig.geo, rig.pose(), "root", rig.base), rig.geo.bones["root"].pivot
+    frames = []
+    for t in drill.times:
+        if T(0.7) <= t <= T(4.15):
+            loc = tp.apply(parent_inverse(rootm), drill.hand_at(drill.left, t, drill.pose(t))[0])
+            frames.append((t, [rp[0] + loc[0] * 16.0 - cart[0], rp[1] - loc[1] * 16.0 - cart[1] + 0.5, rp[2] + loc[2] * 16.0 - cart[2]]))
+    gone = [0, 0, 0]
+    cart_scale = [(0.0, gone), (T(0.69), gone), (T(0.7), [1, 1, 1]), (T(1.45), [1, 1, 1]), (T(1.5), gone), (T(3.59), gone),
+                  (T(3.6), [1, 1, 1]), (T(4.05), [1, 1, 1]), (T(4.15), gone)]
+    # the lock's keys are written on the standing drill's times
+    lock = [(0.0, 0.0), (0.3, 0.4), (0.38, 0.5), (0.85, 1.15), (0.98, 1.35), (1.02, 1.38), (1.1, 1.46), (3.82, 7.67), (3.9, 7.75), (4.0, 8.0)]
+
+    def lock_time(t):
+        i = next(i for i in range(len(lock) - 1) if t <= lock[i + 1][0])
+        (a, x), (b, y) = lock[i], lock[i + 1]
+        return T(x + (y - x) * (t - a) / (b - a))
+
+    hide = [0, 0, 0]
+    sounds = {T(0.48): "half_cock", T(0.85): "cartridge" if kind == "flint" else "flask", T(1.2): "prime", T(1.46): "frizzen",
+              T(2.2): "rod_home", T(2.75): "rod_home", T(3.3): "rod_home", T(3.9): "pour", T(4.4): "rod_draw", T(5.4): "ram", T(5.6): "ram",
+              T(5.95): "rod_draw", T(6.3): "rod_home", T(7.05): "rod_home", T(7.75): "cock"}
+    if kind == "touch":
+        for t in (T(0.48), T(1.46), T(7.75)):
+            del sounds[t]
+    return {"animation_length": r4(length), "loop": "hold_on_last_frame", "bones": {
+        **drill.bones(),
+        **lock_reload_keys(kind, lock_time),
+        "pan_powder": {"position": keys([(0, [0, -0.5, 0]), (T(1.15), [0, -0.5, 0]), (T(1.35), [0, 0, 0])], False)},
+        "cartridge": {"position": keys([(0.0, gone)] + frames + [(T(4.2), gone)], False), "scale": keys(cart_scale, False)},
+        "pan_spark": {"position": {"0": hide}}, "pan_flash": {"position": {"0": hide}}, "pan_smoke": {"position": {"0": hide}},
+        "camera": {"rotation": keys([(0, [0, 0, 0]), (T(0.5), [-1.0, 0.6, 1.2]), (T(2.0), [0.5, -0.8, -0.8]), (T(2.6), [-0.6, 0.6, 0.8]),
+                                     (T(3.2), [0.4, -0.6, -0.6]), (T(3.9), [-1.6, 0.3, 0.8]), (T(5.4), [-2.0, 0.2, 0.5]), (T(6.4), [-1.0, 0.4, 0.6]),
+                                     (T(7.0), [0.4, -0.5, -0.6]), (T(8.0), [0, 0, 0])])},
+        "constraint": {"rotation": [0.2, 0.2, 0.1], "position": [0.1, 0.1, 0.2]},
+    }, "sound_effects": {f"{t:.4g}": {"effect": f"{NS}:flintlock/{n}"} for t, n in sorted(sounds.items())}}
+
+
 FLASK_UP = [0.12, -0.3, -0.55]  # the powder flask held up by the lock, low before you, to prime the pan
 
 
@@ -1339,23 +1473,23 @@ def pistol_reload_hands(s, T, rgrip, hammer, pan, muzzle, rod_head, rod_grip, mo
     arm, r_in = PISTOL_RIGHT
     right = [(0.0, ("gun", rgrip), arm, r_in), (T(4.0), ("gun", rgrip), arm, r_in)]
     rest, rest_arm, rest_in = LEFT_REST
-    thumb, thumb_in = [0.15, 0.35, -1.0], [0.0, 1.0, 0.3]
-    rod, rod_in = [0.3, 0.9, -0.6], [0.6, 0.0, 0.8]
-    ram, ram_in = [0.2, 0.7, -0.8], [0.6, 0.0, 0.8]
+    thumb, thumb_in = [0.7, 0.5, -0.8], [0.0, 1.0, 0.3]
+    rod, rod_in = [0.5, 1.0, -0.4], [0.6, 0.0, 0.8]
+    ram, ram_in = [0.5, 0.9, -0.5], [0.6, 0.0, 0.8]
     left = [
         (0.0, rest, rest_arm, rest_in),
         (T(0.12), rest, rest_arm, rest_in),
         (T(0.28), ("gun", hammer), thumb, thumb_in),
         (T(0.4), ("gun", hammer), thumb, thumb_in),
         (T(0.5), [0.1, -0.55, -0.5], [0.3, 0.6, -0.6], [0.0, 0.5, 0.8]),
-        (T(0.62), mouth, [0.35, 0.5, -0.6], [0.0, 0.3, 1.0]),
-        (T(0.75), mouth, [0.35, 0.5, -0.6], [0.0, 0.3, 1.0]),
-        (T(0.9), ("gun", pan), [0.3, 0.3, -1.0], [0.0, 1.0, 0.3]),
-        (T(1.0), ("gun", pan), [0.3, 0.3, -1.0], [0.0, 1.0, 0.3]),
-        (T(1.08), ("gun", (pan[0], pan[1] + 1.0, pan[2] - 0.5)), [0.3, 0.3, -1.0], [0.0, 1.0, 0.3]),
-        (T(1.45), ("gun", muzzle), [0.25, 0.25, -1.0], [-1.0, 0.2, 0.0]),
-        (T(1.8), ("gun", muzzle), [0.25, 0.25, -1.0], [-1.0, 0.2, 0.0]),
-        (T(2.05), ("ramrod", rod_head), [0.4, 0.5, -1.0], rod_in),
+        (T(0.62), mouth, [0.6, 0.6, -0.6], [0.0, 0.3, 1.0]),
+        (T(0.75), mouth, [0.6, 0.6, -0.6], [0.0, 0.3, 1.0]),
+        (T(0.9), ("gun", pan), [0.75, 0.5, -0.7], [0.0, 1.0, 0.3]),
+        (T(1.0), ("gun", pan), [0.75, 0.5, -0.7], [0.0, 1.0, 0.3]),
+        (T(1.08), ("gun", (pan[0], pan[1] + 1.0, pan[2] - 0.5)), [0.75, 0.5, -0.7], [0.0, 1.0, 0.3]),
+        (T(1.45), ("gun", muzzle), [0.75, 0.5, -0.6], [-1.0, 0.2, 0.0]),
+        (T(1.8), ("gun", muzzle), [0.75, 0.5, -0.6], [-1.0, 0.2, 0.0]),
+        (T(2.05), ("ramrod", rod_head), [0.75, 0.55, -0.7], rod_in),
         (T(2.2), ("ramrod", rod_grip), rod, rod_in),
         (T(2.6), ("ramrod", rod_grip), rod, rod_in),
         (T(2.72), ("ramrod", rod_grip), ram, ram_in),
@@ -1363,7 +1497,7 @@ def pistol_reload_hands(s, T, rgrip, hammer, pan, muzzle, rod_head, rod_grip, mo
         (T(2.92), ("ramrod", rod_grip), ram, ram_in),
         (T(3.05), ("ramrod", rod_grip), rod, rod_in),
         (T(3.2), ("ramrod", rod_grip), rod, rod_in),
-        (T(3.4), ("ramrod", rod_head), [0.4, 0.5, -1.0], rod_in),
+        (T(3.4), ("ramrod", rod_head), [0.75, 0.55, -0.7], rod_in),
         (T(3.78), ("gun", hammer), thumb, thumb_in),
         (T(3.9), ("gun", hammer), thumb, thumb_in),
         (T(4.0), rest, rest_arm, rest_in),
@@ -1862,6 +1996,10 @@ def animations(model, s, g):
     if pistol(s):
         anims["draw"] = holster(rig, s, g["draw"], True)
         anims["put_away"] = holster(rig, s, g["put_away"], False)
+        # one of two: the free hand puts its own in the belt first, and takes it out again after
+        anims["reload_twin"] = reload(rig, s, g["reload"][1] / TWIN_PACE - 0.05, TWIN_LEAD, TWIN_TAIL)
+    elif g["ammo"] != "blaze_charge":
+        anims["reload_prone"] = reload_prone(rig, s, g["reload"][1] / PRONE_PACE - 0.05)
     # the hidden bones stay hidden in the held poses (spark, flash, smoke buried; static_idle sets nothing else)
     return {"format_version": "1.8.0", "animations": anims}
 
@@ -2547,6 +2685,14 @@ def renders(name):
             ("Third person from the right: held out in the one hand", "tpr:static_idle@0"),
             ("Spent at the hip (cock down, pan open)", f"fp:{spent}"),
         ]
+        long = g["reload"][1] / TWIN_PACE - 0.05
+        poses += [(f"Two pistols, this one loaded: {lbl}", f"fp:{spent}+reload_twin@{long * u:.3f}") for lbl, u in
+                  (("the cartridge", 0.3), ("the frizzen shut", 0.37), ("ramming", 0.75))]
+    elif "tactical" not in g and g["ammo"] != "blaze_charge":
+        long = (g["reload"][1] / PRONE_PACE - 0.05) / 8.0
+        poses += [(f"Reload lying down: {lbl}", f"fp:{spent}+reload_prone@{long * t:.3f}") for lbl, t in
+                  (("passed back, the left pulls", 1.95), ("the left reaches past", 2.6), ("the muzzle at hand", 3.3), ("tipped over, charged", 4.0),
+                   ("the ramrod drawn", 4.75), ("rammed", 5.4), ("passed out again", 7.1))]
     if g.get("melee_clips"):
         poses += [("Butt-stroke 0.22 s, first person", "fp:static_idle@0+melee_stock@0.22"),
                   ("Butt-stroke 0.22 s, seen from outside", "out:static_idle@0+melee_stock@0.22")]
