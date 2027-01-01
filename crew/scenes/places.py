@@ -342,6 +342,7 @@ def gas_lamps(c):
 
 @scene("siege-tower", prs=[3772],
        needs="A siege tower goes up under seven hammer strikes, carries a player to its top and onto the wall, and lets them down behind it")
+@in_survival
 def siege_tower(c):
     c.stage()
     x, y, z = c.centre

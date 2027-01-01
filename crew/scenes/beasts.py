@@ -202,7 +202,8 @@ def storm_titan(c):
     def stage():
         stages.append(number(c.op(f"data get entity {titan} Stage")) or 0)
         return max(stages)
-    c.film("worn down, it stops twice to change: a little bigger, glowing veins, a banner naming the new stage", 36, lambda c: fight(c, "storm_titan", 35, 60, stop=lambda: stage() == 2, stay=True))
+    for part in ("worn down, it stops twice to change: a little bigger, glowing veins, a banner naming the new stage", "the same fight goes on, to the second change if that wasn't seen yet"):
+        c.film(part, 18, lambda c: fight(c, "storm_titan", 17.5, 60, stop=lambda: stage() == 2, stay=True))
     c.check("it reached its third stage", stage() == 2, f"highest seen, counted from 0: {max(stages)}")
     c.film("third stage: a ring of storm with gaps in it, and a hint above the hotbar how to live through it", 20, lambda c: fight(c, "storm_titan", 19))
     c.film("the last blows: the titan dies, seen by its own camera", 12, lambda c: (fight(c, "storm_titan", 40, 60, stop=lambda: fallen(c, "storm_titan")), time.sleep(3)))
@@ -212,6 +213,7 @@ def storm_titan(c):
 
 
 @scene("night-lich", prs=[3416], needs="Four soul stars on four altars call the Night Lich, who fights from the air with comets, frost and phantoms")
+@in_survival
 def night_lich(c):
     c.stage()
     c.view("first")

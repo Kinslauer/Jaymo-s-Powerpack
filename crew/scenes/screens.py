@@ -354,6 +354,7 @@ def journal(c):
 
 @scene("body-loot-screen", prs=[2960, 3506],
        needs="Sneak and right-click a body: its loot screen opens with its arrows in it, an arrow is pulled from there, and its armour can be taken off and put back on")
+@in_survival
 def body_loot(c):
     c.stage()
     c.op("gamemode survival @s")
@@ -415,6 +416,7 @@ def body_loot(c):
 
 
 @scene("trash-tab", prs=[4401], needs="With something in hand, the very edge of the inventory's trash tab takes it, and the tab lights up")
+@in_survival
 def trash_tab(c):
     c.stage()
     c.op("gamemode survival @s")

@@ -16,6 +16,8 @@ Once the floor is laid the game runs in slow motion (Clock), so that a computer 
 blow, and films are played back at true speed. All times in a scene are the game's: time.sleep(1) is 20 ticks, however long
 they take. What goes by the computer's own clock instead of ticks looks too quick in a film.
 """
+import functools
+import inspect
 import json
 import os
 import re
@@ -50,9 +52,20 @@ time = Clock()
 def scene(name, prs=(), needs="", fixed=False):
     """fixed: this branch mends it, so it is played in the pack as it is too, and the two are seen side by side."""
     def keep(f):
-        SCENES[name] = dict(name=name, prs=[int(p) for p in prs], needs=needs, fixed=fixed, run=f, file=os.path.basename(f.__code__.co_filename))
+        SCENES[name] = dict(name=name, prs=[int(p) for p in prs], needs=needs, fixed=fixed, run=f, file=os.path.basename(inspect.unwrap(f).__code__.co_filename))
         return f
     return keep
+
+
+def in_survival(play):
+    """Under @scene, for one played in survival: back in creative at the end, however it ended."""
+    @functools.wraps(play)
+    def to_the_end(c):
+        try:
+            play(c)
+        finally:
+            c.op("gamemode creative @s")
+    return to_the_end
 
 
 class Cast:

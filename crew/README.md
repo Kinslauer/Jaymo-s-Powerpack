@@ -11,6 +11,8 @@ buttons, films what happens and writes down what it saw. Nothing in here ships i
 | `newcomer.py` | A newcomer's first minutes: signing in, the story, the first step into the world. Timed. |
 | `scene.py` | What scenes are made of, and what plays them: `python3 crew/scene.py` lists them, `python3 crew/scene.py --enter <names>` joins and plays them. |
 | `scenes/*.py` | The scenes, one file for each subject. |
+| `pretend.py` | Plays scenes dry, in seconds, without Minecraft: `python3 crew/pretend.py <scene or file>...`, and again with `--dead` (nothing ever happens). |
+| `known.py`, `vanilla.txt` | What `pretend.py` checks names against: our keys, ids, commands and fields read from the source, and Minecraft's own names. |
 | `page.py` | The film page: `python3 crew/page.py <out> <films folder>...`, each with `report.json` and `verdicts.json`. |
 | `play-now.txt` | Which scenes the next push plays on GitHub. Empty: all of them. |
 | `crew.py` | One step by hand: `crew.py "state ;; shot here ;; press Begin Journey"`. |
@@ -44,3 +46,8 @@ The `world` job makes land and plays one newcomer through the opening, once. The
 One scene plays one thing a player would do. `check()` only what a computer can tell (something is there, a number moved, a screen
 opened), and `film()` the rest: how it looks is judged from the film. Name the pull requests it plays in `prs`. A scene must fail
 when the thing is broken; if it can't tell, say so in `note()`.
+
+Play it dry before the real game gets it: `python3 crew/pretend.py my-scene`, then `python3 crew/pretend.py --dead my-scene`. The first
+finds what would sink it (Python errors, keys, ids, commands, classes and endpoints that don't exist, clips over half a minute, keys
+left held, no `check()`), the second whether it can tell that the thing is broken. Neither says anything about the pack itself.
+A scene played in survival takes `@in_survival` under `@scene`, which puts creative back however the scene ends.

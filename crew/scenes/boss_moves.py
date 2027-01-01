@@ -45,7 +45,7 @@ def nehemoth(c):
         blows, was = [], [health()]
 
         def fight(c):
-            end = time.time() + 40
+            end = time.time() + 20
             while time.time() < end and len(blows) < 10:
                 near = c.near("nehemoth")
                 if c.state()["pos"][1] < c.centre[1]:
@@ -59,7 +59,8 @@ def nehemoth(c):
                     blows.append((round(was[0] - now, 1), near[0]["dist"] if near else None))
                 was[0] = now
                 time.sleep(.1)
-        c.film("it roars once, then fights the player: every blow that lands comes with a swipe you can see, two heavy ones or one quick, from the left and from the right", 40, fight)
+        c.film("it roars once, then fights the player: every blow that lands comes with a swipe you can see, two heavy ones or one quick, from the left and from the right", 20, fight)
+        c.film("the same fight goes on: every blow still comes with a swipe you can see", 20, fight)
         c.check("it struck the player again and again", len(blows) >= 4, blows)
         c.note("the swipes themselves can only be judged from the film: an arm must cross in front of it before each blow")
     finally:
