@@ -66,6 +66,8 @@ public final class ClosingLungeTests {
 		foe.setBaby(false);
 		foe.setNoAi(true);
 		stand(helper, foe, x, y, z, 180.0F);
+		// (a husk burns by day here, and a burn on the tick a blow lands would be taken for what hurt it)
+		foe.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, MobEffectInstance.INFINITE_DURATION, 0, true, false, false));
 		return foe;
 	}
 
@@ -248,10 +250,7 @@ public final class ClosingLungeTests {
 		McaBridge.arm(guard, EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
 		guard.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
 		// (near enough to lunge from where he stands: on his way in he is only there for a few ticks)
-		// A burn on the impact tick can replace the sword as the last damage source.
-		Husk target = foe(helper, 3.5, 1, 5.2);
-		target.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 300, 0, true, false, false));
-		lands(helper, guard, target);
+		lands(helper, guard, foe(helper, 3.5, 1, 5.2));
 	}
 
 	@GameTest(environment = "jaymoskingdoms-test:lunges", maxTicks = 200)
