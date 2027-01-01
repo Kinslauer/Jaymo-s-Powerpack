@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 
-/** The Hind's men and their bosun's anchor ({@link HindsMen}, {@link BosunAnchor}). */
+/** The Hind's men and their bosun's anchor ({@link HindsMen}, {@link BosunAnchor}), apart from everyone else's tests: nine armed drowned are bad neighbours. */
 public final class HindsMenTests {
 	private static void check(GameTestHelper helper, boolean ok, String what) {
 		if (!ok) {
@@ -39,7 +39,7 @@ public final class HindsMenTests {
 	}
 
 	/** Nine come up, the captain, the bosun with his anchor and the rest in their clothes, and nobody starts on them. */
-	@GameTest
+	@GameTest(environment = "jaymoskingdoms-test:hinds_men")
 	public void theHindsMenComeUpNineStrong(final GameTestHelper helper) {
 		floor(helper);
 		ServerLevel level = helper.getLevel();
@@ -58,7 +58,7 @@ public final class HindsMenTests {
 	}
 
 	/** At the burying ground each stroke lays one down, the captain last, and the bosun's anchor is left lying. */
-	@GameTest(maxTicks = 400)
+	@GameTest(environment = "jaymoskingdoms-test:hinds_men", maxTicks = 400)
 	public void nineStrokesLayNineMenDown(final GameTestHelper helper) {
 		floor(helper);
 		ServerLevel level = helper.getLevel();
@@ -91,7 +91,7 @@ public final class HindsMenTests {
 	}
 
 	/** Thrown, the anchor bites who it meets, drags them to the thrower, and is whole in the hand again. */
-	@GameTest(maxTicks = 200)
+	@GameTest(environment = "jaymoskingdoms-test:hinds_men", maxTicks = 200)
 	public void theAnchorDragsItsCatchIn(final GameTestHelper helper) {
 		floor(helper);
 		Drowned thrower = helper.spawn(EntityTypes.DROWNED, new BlockPos(1, 1, 1));
@@ -101,8 +101,9 @@ public final class HindsMenTests {
 		Mob prey = helper.spawn(EntityTypes.COW, new BlockPos(1, 1, 7));
 		prey.getGoalSelector().removeAllGoals(goal -> true);
 		double far = prey.distanceTo(thrower);
-		check(helper, BosunAnchor.cast(thrower, 6.0F, 0.0F) && BosunAnchor.hasOut(thrower), "it's thrown");
-		check(helper, !BosunAnchor.cast(thrower, 6.0F, 0.0F), "and can't be thrown twice");
+		// (from the eyes, down at a cow: level, it goes over its back)
+		check(helper, BosunAnchor.cast(thrower, 9.0F, 0.0F) && BosunAnchor.hasOut(thrower), "it's thrown");
+		check(helper, !BosunAnchor.cast(thrower, 9.0F, 0.0F), "and can't be thrown twice");
 		helper.runAfterDelay(80, () -> {
 			check(helper, prey.getHealth() < prey.getMaxHealth(), "the cow's hurt");
 			check(helper, prey.distanceTo(thrower) < far - 2.0, "and dragged in: from " + far + " to " + prey.distanceTo(thrower));
