@@ -5,6 +5,7 @@ import com.jaymospowers.client.LowEndMode;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.fight.Contact;
 import com.jaymospowers.fight.FightModules;
+import com.jaymospowers.power.darktide.DarktideLooks;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;
@@ -24,7 +25,7 @@ final class ContactClient {
 			float partial = context.client().getDeltaTracker().getGameTimeDeltaPartialTick(false);
 			hold(level.getEntity(hit.first()), partial);
 			hold(level.getEntity(hit.second()), partial);
-			if (hit.sparks() == 0) {
+			if (hit.count() == 0) {
 				return;
 			}
 			long now = level.getGameTime() / 20;
@@ -33,11 +34,19 @@ final class ContactClient {
 				used = 0;
 			}
 			boolean low = LowEndMode.on();
-			int count = Math.min((low ? 12 : 48) - used, Math.round(FlashSettings.flash(1) * hit.sparks() / (low ? 3 : 1)));
+			int count = Math.min((low ? 12 : 48) - used, Math.round(FlashSettings.flash(1) * hit.count() / (low ? 3 : 1)));
 			Vec3 at = hit.at();
 			for (int i = 0; i < count; i++) {
-				level.addParticle(MagicFx.spark(0xFFD78A, 0.8F), at.x, at.y, at.z, level.getRandom().nextGaussian() * 0.12,
-					level.getRandom().nextDouble() * 0.15, level.getRandom().nextGaussian() * 0.12);
+				if (hit.ink()) {
+					boolean foam = i % 4 == 1;
+					int color = foam ? DarktideLooks.DROP : i % 2 == 0 ? DarktideLooks.INK : DarktideLooks.DEEP;
+					level.addParticle(new MagicFx.Wisp(color, foam ? 0.55F : 1.1F, MagicFx.KIND_DROP), at.x, at.y, at.z,
+						level.getRandom().nextGaussian() * 0.085, 0.08 + level.getRandom().nextDouble() * 0.14,
+						level.getRandom().nextGaussian() * 0.085);
+				} else {
+					level.addParticle(MagicFx.spark(0xFFD78A, 0.8F), at.x, at.y, at.z, level.getRandom().nextGaussian() * 0.12,
+						level.getRandom().nextDouble() * 0.15, level.getRandom().nextGaussian() * 0.12);
+				}
 				used++;
 			}
 		});

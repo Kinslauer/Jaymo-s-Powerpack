@@ -72,7 +72,7 @@ public final class MagicFx {
 	public static final int BLAST_MOTES = 24;
 
 	/** The particles a {@link Wisp} can be. */
-	public static final int KIND_MOTE = 0, KIND_MIASMA = 1, KIND_SPARK = 2, KIND_RUNE = 3;
+	public static final int KIND_MOTE = 0, KIND_MIASMA = 1, KIND_SPARK = 2, KIND_RUNE = 3, KIND_DROP = 4;
 
 	/**
 	 * One of the particles (a mote, a puff of miasma, a spark, a rune): {@code color} 0xRRGGBB, {@code size} on redstone
@@ -95,11 +95,13 @@ public final class MagicFx {
 				case KIND_MIASMA -> MIASMA;
 				case KIND_SPARK -> SPARK;
 				case KIND_RUNE -> RUNE;
+				case KIND_DROP -> DROP;
 				default -> MOTE;
 			};
 		}
 	}
 
+	public static final ParticleType<Wisp> DROP = register("magic_drop", KIND_DROP);
 	public static final ParticleType<Wisp> MOTE = register("magic_mote", KIND_MOTE);
 	public static final ParticleType<Wisp> MIASMA = register("magic_miasma", KIND_MIASMA);
 	public static final ParticleType<Wisp> SPARK = register("magic_spark", KIND_SPARK);
