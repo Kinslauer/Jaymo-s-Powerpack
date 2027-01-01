@@ -933,3 +933,161 @@ def gravity_limp(c):
         c.let_go("key.jaymospowers.ability_1")
         c.op("power clear @s")
         rest(c)
+
+
+# ---- the nanites' mobs and the lava leviathan
+NANITE, STRAIN = f'{ATTACHED}."jaymosnanites:nanite_mob"', f'{ATTACHED}."jaymosnanites:wild_strain"'
+
+
+@scene("nanites-in-the-wild", prs=[3978, 3979],
+       needs="Nanite mobs show loose cubes, a seeking swarm sinks into a pig, a Naniteball bites a husk, and wild amethyst nanites take a player who has none")
+def nanites_wild(c):
+    c.stage()
+    x, y, z = c.centre
+    c.view("first")
+    c.op("nanites reset @s")
+    c.op("crewforget jaymosnanites:wild_spared")
+    made = f'NoAI:1b,{ATTACHED}:{{"jaymosnanites:nanite_mob":1b}}'
+    try:
+        put(c, "minecraft:husk", "crew_n1", -2, 4, made)
+        put(c, "minecraft:cow", "crew_n2", 0, 4, made, turned=90)
+        put(c, "minecraft:husk", "crew_plain", 2, 4, "NoAI:1b")
+        c.hud(False)
+        c.look(0, 8)
+        c.film("a husk and a cow with patches of their skin breaking up into small loose cubes and a glint that pulses from black to amethyst, beside a plain husk. Broken would be three plain creatures", 5)
+        c.hud(True)
+        c.check("the nanite husk is one and the plain one isn't", data(c, "crew_n1", NANITE) == "1b" and not data(c, "crew_plain", NANITE),
+                (data(c, "crew_n1", NANITE), data(c, "crew_plain", NANITE)))
+        for t in ("crew_n1", "crew_n2"):
+            c.op(f"kill {who(t)}")
+        c.op(f"tp {who('crew_plain')} ~ ~ ~6 180 0")
+        c.op("item replace entity @s weapon.mainhand with jaymosnanites:naniteball 4")
+        full, hp = body(c, "crew_plain"), []
+
+        def throws(c):
+            gaze(c, "crew_plain", 1.2)
+            time.sleep(.4)
+            c.use()
+            for _ in range(10):
+                time.sleep(.4)
+                hp.append(body(c, "crew_plain"))
+        c.film("a Naniteball thrown at the husk: it splats, grey cubes crawl over it and bite it for two seconds", 5, throws)
+        bitten = [h for h in hp if h is not None]
+        c.check("the nanites bite it more than once", full and len(set(bitten + [full])) >= 3, (full, hp))
+        c.op("kill @e[type=!minecraft:player,distance=..40]")
+        time.sleep(1)
+
+        put(c, "minecraft:pig", "crew_pig", 2, 6)
+        c.op('summon jaymosnanites:nanite_swarm ~-3 ~1 ~6 {Seeker:1b,PersistenceRequired:1b,Tags:["crew_swarm"]}')
+        tagged(c, "crew_swarm")
+        sunk = []
+
+        def sinks(c):
+            end = time.time() + 16
+            while time.time() < end and not sunk:
+                gaze(c, "crew_pig", .5)
+                if data(c, "crew_pig", NANITE) == "1b":
+                    sunk.append(True)
+                time.sleep(.4)
+            time.sleep(1.5)
+        c.film("a cloud of grey cubes flies to a pig and sinks into it, and the pig breaks up into cubes here and there from then on", 8, sinks)
+        c.check("the pig is a nanite mob now", sunk, data(c, "crew_pig", NANITE))
+        c.check("the swarm is gone into it", sunk and not spot(c, "crew_swarm"), spot(c, "crew_swarm"))
+        c.op("kill @e[type=!minecraft:player,distance=..40]")
+        time.sleep(1)
+
+        fighter(c, "minecraft:air")
+        c.op(f'summon jaymosnanites:nanite_swarm ~ ~1 ~10 {{PersistenceRequired:1b,Tags:["crew_wild"],{ATTACHED}:{{"jaymosnanites:wild_strain":0}}}}')
+        tagged(c, "crew_wild")
+        mine = lambda: c.op(f"data get entity @s {STRAIN}")
+        taken = []
+
+        def hunted(c):
+            end = time.time() + 15
+            while time.time() < end and not taken:
+                gaze(c, "crew_wild", .3)
+                if "data: 0" in mine():
+                    taken.append(True)
+                time.sleep(.4)
+            c.calm(1)
+            c.view("front")
+            time.sleep(3)
+        c.film("a near-black swarm with an amethyst pulse comes straight for the player and pours into him; seen from the front, a dark suit with the same pulse creeps over him", 10, hunted)
+        c.check("the wild nanites are in the player", taken, mine())
+    finally:
+        c.calm(1)
+        c.view("first")
+        c.op("nanites reset @s")
+        c.until(lambda: "data: 0" not in c.op(f"data get entity @s {STRAIN}"), 5)
+        c.op("kill @e[type=!minecraft:player,distance=..60]")
+        rest(c)
+
+
+@scene("nethermaw-ride-and-dive", prs=[3743],
+       needs="The Nethermaw swims a lava sea with the player on its back, steel does nothing to it, and it smokes and roars before it dives and takes him down")
+def nethermaw(c):
+    c.stage(size=40)
+    x, y, z = c.centre
+    c.view("first")
+    c.op("kingdom bossintro reset")
+    c.op(f"fill {x - 40} {y + 1} {z - 40} {x + 40} {y + 3} {z + 40} minecraft:basalt outline")
+    c.op(f"fill {x - 39} {y + 1} {z - 39} {x + 39} {y + 3} {z + 39} minecraft:lava")
+    c.op("effect give @s minecraft:fire_resistance 900 0 true")
+    c.op(f"fill {x - 32} {y + 4} {z - 2} {x - 30} {y + 4} {z + 2} minecraft:basalt")
+    c.op(f"tp @s {x - 31} {y + 5} {z} -90 10")
+    maw = "@e[type=jaymoskingdoms:nethermaw,limit=1,sort=nearest,distance=..160]"
+    says = lambda: c.op("nethermaw status")
+    at = lambda: next((n["pos"] for n in c.near("jaymoskingdoms:nethermaw", 128) if n["kind"].endswith(":nethermaw")), None)
+    filming = lambda: str(c.peek(INTRO, "running")) == "true"
+    seen = {}
+    try:
+        c.op(f"summon jaymoskingdoms:nethermaw {x} {y + 2} {z}")
+        here = c.until(at, 12)
+        if not c.check("a Nethermaw is in the lava", here, says()):
+            return
+        c.until(filming, 6, .2)
+        c.film("its first sight: the camera leaves the player for a whale of black rock and glowing vents, thirty blocks long, in the lava", 6)
+        c.key("key.jaymospowers.skip_cinematic", 150)
+        c.until(lambda: not filming(), 6)
+        c.op(f"data modify entity {maw} Rotation set value [-90f,0f]")
+        full = number(c.op(f"data get entity {maw} Health"))
+        c.op(f"damage {maw} 20 minecraft:player_attack by @s")
+        c.check("steel does it no harm", full and number(c.op(f"data get entity {maw} Health")) == full, (full, c.op(f"data get entity {maw} Health")))
+
+        here = at() or here
+        c.op(f"tp @s {here[0]} {here[1] + 11} {here[2]} -90 20")
+        ride = []
+
+        def rides(c):
+            time.sleep(2.5)
+            for _ in range(12):
+                me, it = c.state()["pos"], at()
+                if it:
+                    ride.append((round(me[0] - it[0], 1), round(me[1] - it[1], 1), round(me[2] - it[2], 1), round(it[0], 1), round(it[2], 1)))
+                time.sleep(.5)
+        c.film("the player stands on the back of the great thing as it swims on through the lava, and goes along with it", 9, rides)
+        went = math.dist(ride[0][3:], ride[-1][3:]) if len(ride) > 1 else 0
+        slid = math.dist(ride[0][:3], ride[-1][:3]) if len(ride) > 1 else 99
+        c.check("its back holds the player up over the lava", ride and min(r[1] for r in ride) > 1, ride)
+        c.check("it swims, and carries him along", went > 2 and slid < 3, (round(went, 1), round(slid, 1)))
+        top = at()
+        states = []
+
+        def dives(c):
+            c.op("nethermaw dive")
+            end = time.time() + 20
+            while time.time() < end:
+                states.append(says().split("Nethermaw: ")[-1].split(" ")[0])
+                if "submerged" in states[-1]:
+                    break
+                time.sleep(.6)
+            seen["deep"] = at()
+        c.film("it smokes from its vents, roars and grumbles for eight seconds, then goes down under the lava, and the player with it", 18, dives)
+        c.check("it gives its warning, then dives", "warning" in states and "diving" in states and states.index("warning") < states.index("diving"), sorted(set(states), key=states.index))
+        c.check("it is well under where it swam", top and seen.get("deep") and seen["deep"][1] < top[1] - 4, (top, seen.get("deep")))
+        c.check("the player is in the lava now", c.state()["pos"][1] < y + 4.5, c.state()["pos"])
+    finally:
+        c.op("kill @e[type=jaymoskingdoms:nethermaw,distance=..160]")
+        c.op(f"fill {x - 40} {y + 1} {z - 40} {x + 40} {y + 4} {z + 40} minecraft:air")
+        c.op(f"tp @s {x} {y + 1} {z} 0 0")
+        rest(c)
