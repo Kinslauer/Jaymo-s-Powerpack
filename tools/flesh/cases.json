@@ -1,0 +1,22 @@
+[
+	{"id": "a_bash_front", "mods": "kitchen", "body": "minecraft:vindicator", "ground": "flat", "move": "Bash.bash, full, from the front",
+		"shover": {"from": 0, "held": "minecraft:iron_axe"}, "ticks": 80, "stills": [0, 14, 20, 30, 50, 79],
+		"do": [{"at": 10, "act": "bash", "share": 1.0}]},
+	{"id": "a_bash_side", "mods": "kitchen", "body": "minecraft:vindicator", "ground": "flat", "move": "Bash.bash, full, from its right side",
+		"shover": {"from": 90, "held": "minecraft:iron_axe"}, "ticks": 80, "stills": [0, 14, 20, 30, 50, 79],
+		"do": [{"at": 10, "act": "bash", "share": 1.0}]},
+	{"id": "a_bash_stairs", "mods": "kitchen", "body": "minecraft:vindicator", "ground": "stairs", "move": "Bash.bash, full, from the front, backwards down stairs",
+		"shover": {"from": 0, "held": "minecraft:iron_axe"}, "ticks": 100, "stills": [0, 14, 20, 30, 50, 99], "distance": 6.5,
+		"elevations": {"front": 45, "45": 30},
+		"do": [{"at": 10, "act": "bash", "share": 1.0}]},
+	{"id": "a_guard_front", "mods": "powers", "body": "minecraft:vindicator", "ground": "flat", "move": "Powers' shield bash (guard up, attack), from the front",
+		"shover": {"from": 0, "held": "minecraft:iron_sword", "off": "minecraft:shield"}, "ticks": 90, "stills": [0, 24, 30, 36, 50, 89],
+		"do": [{"at": 0, "act": "key", "key": "use", "for": 50}, {"at": 14, "act": "key", "key": "attack"}]},
+	{"id": "a_guard_side", "mods": "powers", "body": "minecraft:vindicator", "ground": "flat", "move": "Powers' shield bash (guard up, attack), from its right side",
+		"shover": {"from": 90, "held": "minecraft:iron_sword", "off": "minecraft:shield"}, "ticks": 90, "stills": [0, 24, 30, 36, 50, 89],
+		"do": [{"at": 0, "act": "key", "key": "use", "for": 50}, {"at": 14, "act": "key", "key": "attack"}]},
+	{"id": "a_guard_stairs", "mods": "powers", "body": "minecraft:vindicator", "ground": "stairs", "move": "Powers' shield bash (guard up, attack), from the front, backwards down stairs",
+		"shover": {"from": 0, "held": "minecraft:iron_sword", "off": "minecraft:shield"}, "ticks": 110, "stills": [0, 24, 30, 36, 50, 109], "distance": 6.5,
+		"elevations": {"front": 45, "45": 30},
+		"do": [{"at": 0, "act": "key", "key": "use", "for": 50}, {"at": 14, "act": "key", "key": "attack"}]}
+]

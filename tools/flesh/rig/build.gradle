@@ -1,0 +1,48 @@
+// The film rig (tools/flesh, test only): a real client with our mods as built jars, so one build of them films every case.
+// FLESH_MODS is the folder of jars, FLESH_CASES the case list, FLESH_OUT where films and dumps go. Run on GitHub by
+// .github/workflows/flesh-film.yml, never shipped.
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+repositories {
+	mavenCentral()
+	exclusiveContent {
+		forRepository { maven { url = "https://api.modrinth.com/maven" } }
+		filter { includeGroup "maven.modrinth" }
+	}
+}
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	// (the running game gets it from FLESH_MODS)
+	compileOnly "maven.modrinth:geckolib:kSxHvs99"
+}
+sourceSets {
+	main {
+		java {
+			srcDirs = [file("../../../src/gametest/java")]
+			include "com/jaymospowers/test/flesh/**"
+		}
+	}
+}
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+loom {
+	mods {
+		"flesh-film" { sourceSet sourceSets.main }
+	}
+	runs {
+		film {
+			client()
+			name "Film"
+			source sourceSets.main
+			runDir "run"
+			vmArg "-Xmx5G"
+			property "fabric.client.gametest"
+			property "fabric.addMods", System.getenv("FLESH_MODS") ?: ""
+		}
+	}
+}

@@ -1,0 +1,13 @@
+// Added to the end of a filmed version's own build.gradle by prepare_ref.py: its jar and the mods its game tests run with,
+// in flesh-mods/ beside it.
+tasks.register("fleshMods", Copy) {
+	from tasks.named("jar")
+	if (configurations.findByName("gametestMods") != null) {
+		from configurations.gametestMods
+	}
+	if (project.name == "jaymos-powers") {
+		from tinkeringJar
+	}
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+	into layout.projectDirectory.dir("flesh-mods")
+}

@@ -1,0 +1,26 @@
+{
+	"required": true,
+	"package": "com.jaymospowers.test.flesh.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"BlockModelSubmitMixin",
+		"CameraMixin",
+		"ClockMixin",
+		"CustomSubmitMixin",
+		"DispatcherMixin",
+		"FreeDrawMixin",
+		"GeoBoneMixin",
+		"GeoCubeMixin",
+		"GoalsAccessor",
+		"ItemDrawMixin",
+		"ItemStateMixin",
+		"ItemSubmitMixin",
+		"ModelDrawMixin",
+		"ModelSubmitMixin",
+		"PartAccessor",
+		"PartMixin",
+		"TiltMixin",
+		"ViewMixin"
+	],
+	"injectors": { "defaultRequire": 1 }
+}

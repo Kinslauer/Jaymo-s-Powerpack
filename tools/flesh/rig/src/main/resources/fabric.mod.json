@@ -1,0 +1,12 @@
+{
+	"schemaVersion": 1,
+	"id": "flesh-film",
+	"version": "1.0.0",
+	"name": "Flesh film rig (test only)",
+	"environment": "client",
+	"entrypoints": {
+		"fabric-client-gametest": ["com.jaymospowers.test.flesh.FleshShots"]
+	},
+	"depends": { "jaymoskitchen": "*", "geckolib": "*" },
+	"mixins": ["flesh-film.mixins.json"]
+}

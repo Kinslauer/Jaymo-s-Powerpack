@@ -1,0 +1,482 @@
+package com.jaymospowers.test.flesh;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.jaymospowers.test.flesh.Recorder.Box;
+import com.jaymospowers.test.flesh.mixin.GoalsAccessor;
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.zip.GZIPOutputStream;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.CloudStatus;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Test-only film set for bodies (tools/flesh/README.md says what its dump holds). Plays each case in the file FLESH_CASES
+ * names, films it from fixed cameras (a picture a tick, however slowly they're drawn) and writes every box the game drew
+ * for the body. Runs only with FLESH_CASES set; films and dumps land in FLESH_OUT. Cases: tools/flesh/cases.json.
+ */
+@SuppressWarnings("UnstableApiUsage")
+public class FleshShots implements FabricClientGameTest {
+	private static final int WIDTH = 854, HEIGHT = 480;
+	/** The cameras: degrees round from the body's front, up, and how much nearer (1) or farther they stand. */
+	private static final Map<String, double[]> VIEWS = new LinkedHashMap<>();
+
+	static {
+		VIEWS.put("film", new double[] {-50, 12, 1.1});
+		VIEWS.put("front", new double[] {0, 0, 1});
+		VIEWS.put("45", new double[] {45, 0, 1});
+		VIEWS.put("side", new double[] {90, 0, 1});
+		VIEWS.put("back", new double[] {180, 0, 1});
+	}
+
+	private ClientGameTestContext context;
+	private TestServerContext server;
+	private Path out;
+	private int floor;
+
+	@Override
+	public void runTest(final ClientGameTestContext context) {
+		final String cases = System.getenv("FLESH_CASES");
+		if (cases == null) {
+			return;
+		}
+		this.context = context;
+		this.out = Path.of(System.getenv("FLESH_OUT"));
+		context.getInput().resizeWindow(WIDTH, HEIGHT);
+		final List<String> failed = new ArrayList<>();
+		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			world.getConnection().waitForChunksRender();
+			Files.createDirectories(this.out);
+			this.server = world.getServer();
+			for (String command : List.of("time set noon", "weather clear", "gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false",
+				"gamerule send_command_feedback false", "gamemode survival @a", "effect give @a minecraft:resistance infinite 4 true",
+				"effect give @a minecraft:saturation infinite 0 true")) {
+				this.server.runCommand(command);
+			}
+			this.floor = this.server.computeOnServer(s -> player(s).getBlockY());
+			context.runOnClient(client -> {
+				if (!client.gui.hud.isHidden()) {
+					client.gui.hud.toggle();
+				}
+				final Options o = client.options;
+				o.setCameraType(CameraType.THIRD_PERSON_BACK);
+				o.cloudStatus().set(CloudStatus.OFF);
+				o.bobView().set(false);
+				o.fovEffectScale().set(0.0);
+				o.fov().set(50);
+				o.framerateLimit().set(260);
+				o.enableVsync().set(false);
+				FleshClock.start();
+			});
+			int plot = 0;
+			for (JsonElement each : JsonParser.parseString(Files.readString(Path.of(cases))).getAsJsonArray()) {
+				final JsonObject one = each.getAsJsonObject();
+				final long began = System.nanoTime();
+				try {
+					this.play(one, ++plot);
+					System.out.println("[flesh] filmed " + text(one, "id", "") + " in " + (System.nanoTime() - began) / 1_000_000_000L + " s");
+				} catch (IllegalStateException | IOException | InterruptedException e) {
+					// (one bad case doesn't cost the others theirs)
+					failed.add(text(one, "id", "") + ": " + e);
+					e.printStackTrace(System.out);
+				}
+			}
+			FleshCamera.on = false;
+		} catch (IOException e) {
+			throw new IllegalStateException(e);
+		}
+		if (!failed.isEmpty()) {
+			throw new IllegalStateException("Not filmed: " + failed);
+		}
+		System.out.println("[flesh] done");
+	}
+
+	private void play(final JsonObject one, final int plot) throws IOException, InterruptedException {
+		final String id = text(one, "id", "case");
+		final String kind = text(one, "body", "minecraft:vindicator");
+		final boolean isPlayer = kind.equals("player");
+		final BlockPos at = new BlockPos(plot * 48, this.floor, 0);
+		final List<KeyMapping> held = new ArrayList<>();
+		final ServerPlayer[] me = new ServerPlayer[1];
+		// the set
+		this.server.runCommand("clear @a");
+		this.server.runOnServer(s -> {
+			me[0] = player(s);
+			me[0].level().getEntitiesOfClass(Entity.class, me[0].getBoundingBox().inflate(80.0), e -> !(e instanceof Player)).forEach(Entity::discard);
+			me[0].teleportTo(at.getX() + 0.5, at.getY() + 12, at.getZ() - 12.5);
+		});
+		this.context.waitTicks(10);
+		this.server.runOnServer(s -> Stages.build(me[0].level(), at, text(one, "ground", "flat")));
+		final double top = this.server.computeOnServer(s -> Stages.top(me[0].level(), at.getX() + 0.5, at.getZ() + 0.5, at.getY() + 8));
+		final Vec3 stand = new Vec3(at.getX() + 0.5, top, at.getZ() + 0.5);
+		final JsonObject shover = one.has("shover") ? one.getAsJsonObject("shover") : null;
+		// the body stands facing south (+z); whoever shoves it stands off at their own angle round it, facing it
+		final int body = this.server.computeOnServer(s -> {
+			final ServerLevel level = me[0].level();
+			if (isPlayer) {
+				place(me[0], stand, 0.0F);
+				return me[0].getId();
+			}
+			me[0].teleportTo(stand.x, stand.y + 6, stand.z - 14);
+			return 0;
+		});
+		if (!isPlayer) {
+			this.server.runCommand("summon " + kind + " " + stand.x + " " + stand.y + " " + stand.z + " " + text(one, "nbt",
+				"{Tags:[\"flesh\"],Silent:1b,PersistenceRequired:1b,Rotation:[0f,0f]}"));
+		}
+		final String who = isPlayer ? "@p" : "@e[tag=flesh,limit=1,sort=nearest,x=" + stand.x + ",y=" + stand.y + ",z=" + stand.z + "]";
+		if (one.has("items")) {
+			for (Map.Entry<String, JsonElement> item : one.getAsJsonObject("items").entrySet()) {
+				this.server.runCommand("item replace entity " + who + " " + item.getKey() + " with " + item.getValue().getAsString());
+			}
+		}
+		final int watched = isPlayer ? body : this.server.computeOnServer(s -> {
+			final LivingEntity found = near(me[0], stand);
+			if (found instanceof Mob mob) {
+				// it does only what the case tells it to, but moves, falls and is pushed as in play
+				((GoalsAccessor) mob).flesh$goals().removeAllGoals(goal -> true);
+				((GoalsAccessor) mob).flesh$targets().removeAllGoals(goal -> true);
+				mob.getBrain().removeAllBehaviors();
+			}
+			found.snapTo(stand.x, stand.y, stand.z, 0.0F, 0.0F);
+			found.setYBodyRot(0.0F);
+			found.setYHeadRot(0.0F);
+			return found.getId();
+		});
+		if (shover != null) {
+			if (shover.has("held")) {
+				this.server.runCommand("item replace entity @p weapon.mainhand with " + shover.get("held").getAsString());
+			}
+			if (shover.has("off")) {
+				this.server.runCommand("item replace entity @p weapon.offhand with " + shover.get("off").getAsString());
+			}
+			this.server.runOnServer(s -> {
+				final double angle = Math.toRadians(number(shover, "from", 0)), gap = number(shover, "gap", 1.5);
+				final double x = stand.x - Math.sin(angle) * gap, z = stand.z + Math.cos(angle) * gap;
+				place(me[0], new Vec3(x, Stages.top(me[0].level(), x, z, at.getY() + 12), z), (float) number(shover, "from", 0) + 180.0F);
+			});
+		}
+		final int other = shover != null ? this.context.computeOnClient(client -> client.player.getId()) : -1;
+		if (shover != null || isPlayer) {
+			if (!"none".equals(text(one, "fight", "on"))) {
+				this.fightMode();
+			}
+		}
+		final JsonObject elevations = one.has("elevations") ? one.getAsJsonObject("elevations") : new JsonObject();
+		final double distance = number(one, "distance", 5.0), middle = number(one, "middle", 1.0);
+		final String[] views = text(one, "views", String.join(",", VIEWS.keySet())).split(",");
+		this.context.runOnClient(client -> {
+			Recorder.WATCHED.clear();
+			Recorder.WATCHED.add(watched);
+			if (other >= 0) {
+				Recorder.WATCHED.add(other);
+			}
+			Recorder.SKIPPED.clear();
+			aim(views[0], stand, middle, distance, elevations);
+		});
+		this.context.waitTicks(20);
+		// every camera looks a few times first, so the land each sees is ready
+		for (int i = 0; i < 4; i++) {
+			this.context.waitTicks(2);
+			this.context.runOnClient(client -> {
+				tidy(client);
+				for (String view : views) {
+					aim(view, stand, middle, distance, elevations);
+					Film.draw(client);
+				}
+			});
+		}
+		final int ticks = (int) number(one, "ticks", 80);
+		final JsonArray moves = one.has("do") ? one.getAsJsonArray("do") : new JsonArray();
+		final List<Film> films = new ArrayList<>();
+		for (String view : views) {
+			films.add(new Film(view, this.out.resolve(id + "." + view + ".mp4"), WIDTH, HEIGHT));
+		}
+		final List<Integer> stills = new ArrayList<>();
+		if (one.has("stills")) {
+			one.getAsJsonArray("stills").forEach(e -> stills.add(e.getAsInt()));
+		}
+		// the empty set, for checking the boxes against the picture
+		this.context.runOnClient(client -> {
+			Recorder.HIDDEN.addAll(Recorder.WATCHED);
+			for (String view : views) {
+				aim(view, stand, middle, distance, elevations);
+				Film.draw(client);
+				this.still(client, id + "." + view + ".empty.png");
+			}
+			Recorder.HIDDEN.clear();
+		});
+		final String ground = this.server.computeOnServer(s -> Stages.boxes(me[0].level(), at));
+		final String armour = this.server.computeOnServer(s -> {
+			final LivingEntity living = (LivingEntity) me[0].level().getEntity(watched);
+			return String.join(",", List.of(net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+				net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET).stream().map(living::getItemBySlot)
+				.filter(i -> !i.isEmpty()).map(i -> String.valueOf(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(i.getItem()))).toList());
+		});
+		final String hand = this.server.computeOnServer(s -> String.valueOf(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(
+			((LivingEntity) me[0].level().getEntity(watched)).getMainHandItem().getItem())));
+		try (Writer dump = gz(id + ".jsonl.gz"); Writer second = other >= 0 && other != watched ? gz(id + ".shover.jsonl.gz") : null; Writer cameras = gz(id + ".views.jsonl.gz")) {
+			final String commit = System.getenv().getOrDefault("FLESH_COMMIT", "");
+			dump.write(head(id, kind, armour, hand, text(one, "move", ""), commit, ground));
+			if (second != null) {
+				second.write(head(id, "player", "", "", "shover", commit, ground));
+			}
+			for (int tick = 0; tick < ticks; tick++) {
+				for (JsonElement each : moves) {
+					final JsonObject move = each.getAsJsonObject();
+					if ((int) number(move, "at", 0) == tick) {
+						this.act(move, me[0], watched, held);
+					}
+					if (move.has("for") && (int) (number(move, "at", 0) + number(move, "for", 0)) == tick) {
+						this.letGo(text(move, "key", ""), held);
+					}
+				}
+				this.context.waitTicks(1);
+				final int f = tick;
+				final String state = this.server.computeOnServer(s -> me[0].level().getEntity(watched) instanceof LivingEntity living ? Mods.state(living) : "dead");
+				final String otherState = second == null ? "" : this.server.computeOnServer(s -> Mods.state(me[0]));
+				final StringBuilder line = new StringBuilder(), otherLine = new StringBuilder(), looks = new StringBuilder();
+				this.context.runOnClient(client -> {
+					tidy(client);
+					for (int v = 0; v < views.length; v++) {
+						aim(views[v], stand, middle, distance, elevations);
+						// one who'd stand between this camera and the body is left out of its picture
+						final boolean blocked = other >= 0 && number(shover, "from", 0) == VIEWS.get(views[v])[0];
+						if (blocked) {
+							Recorder.HIDDEN.add(other);
+						}
+						if (v == 0) {
+							Recorder.begin();
+						}
+						Film.draw(client);
+						if (v == 0) {
+							Recorder.end();
+							frame(line, f, state, client.level.getEntity(watched), watched);
+							if (otherState.length() > 0) {
+								frame(otherLine, f, otherState, client.level.getEntity(other), other);
+							}
+						}
+						Recorder.HIDDEN.clear();
+						looks.append("{\"f\":").append(f).append(",\"view\":\"").append(views[v]).append("\",\"without_shover\":").append(blocked).append(",\"camera\":[")
+							.append(Recorder.camera.x).append(',').append(Recorder.camera.y).append(',').append(Recorder.camera.z).append("],\"vp\":[");
+						for (int r = 0; r < 4; r++) {
+							for (int c = 0; c < 4; c++) {
+								looks.append(r + c == 0 ? "" : ",").append(Recorder.view.get(c, r));
+							}
+						}
+						looks.append("]}\n");
+						films.get(v).take(client, stills.contains(f) ? this.out.resolve(id + "." + views[v] + "." + String.format(java.util.Locale.ROOT, "%03d", f) + ".png") : null);
+					}
+				});
+				dump.write(line.toString());
+				if (second != null) {
+					second.write(otherLine.toString());
+				}
+				cameras.write(looks.toString());
+			}
+		} finally {
+			for (KeyMapping key : List.copyOf(held)) {
+				this.context.getInput().releaseKey(key);
+			}
+			for (int i = 0; i < 200 && !this.context.computeOnClient(client -> films.stream().allMatch(Film::done)); i++) {
+				this.context.waitTick();
+			}
+			for (Film film : films) {
+				film.close();
+			}
+		}
+		if (!films.stream().allMatch(Film::done)) {
+			throw new IllegalStateException("Pictures lost");
+		}
+		this.context.runOnClient(client -> System.out.println("[flesh] " + id + " drawn but not in the dump: " + Recorder.SKIPPED));
+	}
+
+	private void still(final Minecraft client, final String name) {
+		net.minecraft.client.Screenshot.takeScreenshot(client.gameRenderer.mainRenderTarget(), image -> {
+			try (image) {
+				image.writeToFile(this.out.resolve(name));
+			} catch (IOException e) {
+				throw new IllegalStateException(e);
+			}
+		});
+	}
+
+	// ---- what happens
+
+	private void act(final JsonObject move, final ServerPlayer me, final int body, final List<KeyMapping> held) {
+		final String what = text(move, "act", "");
+		switch (what) {
+			// (Kitchen without Powers) the bash as its key would do it
+			case "bash" -> this.server.runOnServer(s -> Mods.must("com.jaymoskitchen.pw.combat.Bash", "bash", me, (float) number(move, "share", 1.0)));
+			case "kick" -> this.server.runOnServer(s -> Mods.must("com.jaymoskitchen.pw.combat.Bash", "kick", me));
+			case "key" -> {
+				final KeyMapping key = this.key(text(move, "key", ""));
+				if (move.has("for")) {
+					this.context.getInput().holdKey(key);
+					held.add(key);
+				} else {
+					this.context.getInput().pressKey(key);
+				}
+			}
+			case "walk" -> this.server.runOnServer(s -> {
+				final Mob mob = (Mob) me.level().getEntity(body);
+				mob.getNavigation().moveTo(mob.getX() + number(move, "x", 0), mob.getY(), mob.getZ() + number(move, "z", 0), number(move, "speed", 1.0));
+			});
+			case "swing" -> this.server.runOnServer(s -> {
+				final Mob mob = (Mob) me.level().getEntity(body);
+				mob.setAggressive(true);
+				mob.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+			});
+			case "aggressive" -> this.server.runOnServer(s -> ((Mob) me.level().getEntity(body)).setAggressive(true));
+			case "limp" -> this.server.runOnServer(s -> {
+				final Entity entity = me.level().getEntity(body);
+				final double x = number(move, "x", 0), y = number(move, "y", 0.2), z = number(move, "z", -0.4);
+				if (entity instanceof ServerPlayer player) {
+					Mods.must("com.jaymoskitchen.ragdoll.LivingRagdolls", "knock", player, x, y, z);
+				} else {
+					Mods.must("com.jaymoskitchen.ragdoll.MobRagdolls", "thrown", entity, x, y, z);
+				}
+			});
+			case "command" -> this.server.runCommand(text(move, "command", ""));
+			default -> throw new IllegalStateException("No such act: " + what);
+		}
+	}
+
+	private void letGo(final String name, final List<KeyMapping> held) {
+		final KeyMapping key = this.key(name);
+		this.context.getInput().releaseKey(key);
+		held.remove(key);
+	}
+
+	private KeyMapping key(final String name) {
+		return this.context.computeOnClient(client -> switch (name) {
+			case "forward" -> client.options.keyUp;
+			case "back" -> client.options.keyDown;
+			case "left" -> client.options.keyLeft;
+			case "right" -> client.options.keyRight;
+			case "sneak" -> client.options.keyShift;
+			case "sprint" -> client.options.keySprint;
+			case "jump" -> client.options.keyJump;
+			case "attack" -> client.options.keyAttack;
+			case "use" -> client.options.keyUse;
+			default -> throw new IllegalStateException("No such key: " + name);
+		});
+	}
+
+	/** The player ready to fight, as either pack has it. */
+	@SuppressWarnings("unchecked")
+	private void fightMode() {
+		if (Mods.POWERS) {
+			this.context.runOnClient(client -> {
+				if (!Boolean.TRUE.equals(Mods.call("com.jaymospowers.client.fight.FightModeClient", "active"))) {
+					Mods.call("com.jaymospowers.client.fight.FightModeClient", "engage");
+				}
+			});
+		} else {
+			this.server.runOnServer(s -> ((AttachmentTarget) player(s)).setAttached((AttachmentType<Boolean>) Mods.field("com.jaymoskitchen.pw.combat.CombatStance", "MODE"), true));
+		}
+	}
+
+	private static void tidy(final Minecraft client) {
+		Mods.call(Mods.POWERS ? "com.jaymospowers.client.KeyClashes" : "com.jaymoskitchen.pw.client.KeyClashes", "skipAll");
+		if (client.gui.screen() != null) {
+			client.gui.setScreen(null);
+		}
+	}
+
+	private static void aim(final String view, final Vec3 stand, final double middle, final double distance, final JsonObject elevations) {
+		final double[] v = VIEWS.get(view);
+		FleshCamera.round(stand.x, stand.y + middle, stand.z, 0.0F, v[0], number(elevations, view, v[1]), distance * v[2]);
+	}
+
+	private static void place(final ServerPlayer player, final Vec3 at, final float yaw) {
+		player.teleportTo(player.level(), at.x, at.y, at.z, java.util.Set.of(), yaw, 0.0F, true);
+	}
+
+	private static LivingEntity near(final ServerPlayer player, final Vec3 at) {
+		return player.level().getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(3.0), e -> !(e instanceof Player) && e.entityTags().contains("flesh")).getFirst();
+	}
+
+	private static ServerPlayer player(final MinecraftServer server) {
+		return server.getPlayerList().getPlayers().getFirst();
+	}
+
+	// ---- writing it down
+
+	private Writer gz(final String name) throws IOException {
+		return new PrintWriter(new java.io.OutputStreamWriter(new GZIPOutputStream(Files.newOutputStream(this.out.resolve(name))), StandardCharsets.UTF_8));
+	}
+
+	private static String head(final String id, final String body, final String armour, final String held, final String move, final String commit, final String ground) {
+		return "{\"v\":1,\"case\":\"" + id + "\",\"body\":\"" + body + "\",\"armour\":\"" + armour + "\",\"held\":\"" + held + "\",\"move\":\"" + move + "\",\"seed\":1,\"commit\":\""
+			+ commit + "\",\"fps\":20,\"ground\":" + ground + "}\n";
+	}
+
+	private static void frame(final StringBuilder to, final int f, final String state, final Entity entity, final int id) {
+		final Vec3 at = entity == null ? Vec3.ZERO : entity.position();
+		final float yaw = entity instanceof LivingEntity living ? living.yBodyRot : 0.0F;
+		to.append("{\"f\":").append(f).append(",\"t\":").append(f).append(",\"state\":\"").append(state).append("\",\"root\":[").append(round(at.x)).append(',').append(round(at.y))
+			.append(',').append(round(at.z)).append("],\"yaw\":").append(round(yaw)).append(",\"cubes\":[");
+		boolean first = true;
+		for (Box box : Recorder.BOXES) {
+			if (box.entity() != id) {
+				continue;
+			}
+			to.append(first ? "" : ",").append("{\"p\":\"").append(box.path()).append("\",\"l\":\"").append(box.layer()).append("\",\"k\":\"").append(box.texture().replace("\"", ""))
+				.append("\",\"n\":").append(box.n()).append(",\"b\":[");
+			for (int i = 0; i < 6; i++) {
+				to.append(i == 0 ? "" : ",").append(round(box.bounds()[i]));
+			}
+			to.append("],\"m\":[");
+			for (int i = 0; i < 12; i++) {
+				to.append(i == 0 ? "" : ",").append(round(box.matrix()[i]));
+			}
+			to.append("]}");
+			first = false;
+		}
+		to.append("]}\n");
+	}
+
+	static double round(final double value) {
+		return Math.round(value * 1.0E5) / 1.0E5;
+	}
+
+	static String text(final JsonObject from, final String key, final String otherwise) {
+		return from.has(key) ? from.get(key).getAsString() : otherwise;
+	}
+
+	static double number(final JsonObject from, final String key, final double otherwise) {
+		return from.has(key) ? from.get(key).getAsDouble() : otherwise;
+	}
+}

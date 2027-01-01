@@ -1,0 +1,415 @@
+package com.jaymospowers.test.flesh;
+
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.cache.model.GeoQuad;
+import com.geckolib.cache.model.GeoVertex;
+import com.geckolib.cache.model.cuboid.CuboidGeoBone;
+import com.geckolib.cache.model.cuboid.GeoCube;
+import com.jaymospowers.test.flesh.mixin.PartAccessor;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+
+/**
+ * Test-only: every box the game draws for the bodies being watched, while {@link #on}. The mixins beside it call in from
+ * where vanilla parts, GeckoLib cubes, items and free geometry turn into vertices, after every pose has been put on.
+ * Render thread only.
+ */
+public final class Recorder {
+	/** A box drawn: whose, its bone path, layer, texture, number in the bone, its own bounds (blocks) and its 3x4 matrix to the world. */
+	public record Box(int entity, String path, String layer, String texture, int n, float[] bounds, double[] matrix) {
+	}
+
+	/** Whose drawing something was submitted in, and whether it's an item held or worn by them. */
+	public record Tag(int entity, boolean item) {
+	}
+
+	public static boolean on;
+	/** The entities watched: always drawn, and the only ones recorded. */
+	public static final Set<Integer> WATCHED = new HashSet<>();
+	/** Entities left out of the picture just now (one in the way of a camera). */
+	public static final Set<Integer> HIDDEN = new HashSet<>();
+	public static final List<Box> BOXES = new ArrayList<>();
+	/** What was drawn for a watched body but couldn't be turned into boxes, and how often: said in the dump's log. */
+	public static final Map<String, Integer> SKIPPED = new HashMap<>();
+
+	/** Render states are made anew or used again each frame: the last entity read into each. */
+	public static final Map<Object, Entity> STATES = Collections.synchronizedMap(new WeakHashMap<>());
+	private static final Deque<Integer> DRAWING = new ArrayDeque<>();
+	private static int inItem;
+	private static final Map<Object, Tag> TAGS = new IdentityHashMap<>();
+	private static final Map<ModelPart, String> PATHS = new WeakHashMap<>();
+	private static final Set<String> SEEN = new HashSet<>();
+	private static Tag now;
+	private static String texture = "", bodyModelKey = "";
+	private static RenderType type;
+	private static GeoBone bone;
+	private static int drawn;
+	private static final Map<Integer, Object> BODY = new HashMap<>();
+	/** The camera's place, which the drawing leaves out of every matrix, and its projection times view. */
+	public static Vec3 camera = Vec3.ZERO;
+	public static Matrix4f view = new Matrix4f();
+
+	private Recorder() {
+	}
+
+	public static void begin() {
+		BOXES.clear();
+		SEEN.clear();
+		TAGS.clear();
+		BODY.clear();
+		DRAWING.clear();
+		inItem = 0;
+		now = null;
+		on = true;
+	}
+
+	public static void end() {
+		on = false;
+		TAGS.clear();
+		now = null;
+	}
+
+	// ---- submitting
+
+	public static void drawing(final Object state) {
+		if (on) {
+			final Entity entity = STATES.get(state);
+			DRAWING.push(entity == null ? -1 : entity.getId());
+		}
+	}
+
+	public static void drawn() {
+		if (on && !DRAWING.isEmpty()) {
+			DRAWING.pop();
+		}
+	}
+
+	public static void item(final int step) {
+		if (on) {
+			inItem += step;
+		}
+	}
+
+	/** Something was submitted: remember in whose drawing. */
+	public static void submitted(final Object submit) {
+		if (on && !DRAWING.isEmpty() && WATCHED.contains(DRAWING.peek())) {
+			TAGS.put(submit, new Tag(DRAWING.peek(), inItem > 0));
+		}
+	}
+
+	// ---- drawing
+
+	private static final Pattern TEXTURE = Pattern.compile("[a-z0-9_.-]+:[A-Za-z0-9_/.-]+");
+
+	public static boolean start(final Object submit, final RenderType renderType) {
+		now = on ? TAGS.get(submit) : null;
+		if (now == null) {
+			return false;
+		}
+		type = renderType;
+		texture = "";
+		if (renderType != null) {
+			final Matcher found = TEXTURE.matcher(String.valueOf(renderType));
+			while (found.find()) {
+				if (!found.group().contains("glint") && (texture.isEmpty() || found.group().endsWith(".png") && !texture.endsWith(".png"))) {
+					texture = found.group();
+				}
+			}
+			if (texture.isEmpty()) {
+				texture = String.valueOf(renderType).split("[\\[{]")[0];
+			}
+		}
+		drawn = 0;
+		return true;
+	}
+
+	/** A whole model starts: the first a body draws is its own. */
+	public static void model(final Object model) {
+		if (now != null && !now.item) {
+			BODY.putIfAbsent(now.entity, model);
+			bodyModelKey = BODY.get(now.entity) == model ? "body" : "";
+		}
+	}
+
+	public static void stop() {
+		now = null;
+		bodyModelKey = "";
+	}
+
+	private static String layer() {
+		final String t = texture.toLowerCase(java.util.Locale.ROOT);
+		if (now.item) {
+			return "held";
+		}
+		if (bodyModelKey.equals("body")) {
+			return "body";
+		}
+		if (t.contains("cape")) {
+			return "cape";
+		}
+		if (t.contains("wings") || t.contains("elytra")) {
+			return "wing";
+		}
+		if (t.contains("equipment") || t.contains("armor") || t.contains("armour")) {
+			return "armour";
+		}
+		return "other";
+	}
+
+	/** The path of {@code part}: read down from its model's root the first time, and again when a part has been added since. */
+	public static void paths(final ModelPart root) {
+		if (now != null) {
+			walk(root, "root");
+		}
+	}
+
+	private static void walk(final ModelPart part, final String path) {
+		PATHS.put(part, path);
+		for (Map.Entry<String, ModelPart> child : ((PartAccessor) (Object) part).flesh$children().entrySet()) {
+			walk(child.getValue(), path + "/" + child.getKey());
+		}
+	}
+
+	public static void part(final ModelPart part, final ModelPart.Cube cube, final PoseStack.Pose pose) {
+		if (now == null) {
+			return;
+		}
+		int n = -1;
+		final List<ModelPart.Cube> cubes = ((PartAccessor) (Object) part).flesh$cubes();
+		for (int i = 0; i < cubes.size(); i++) {
+			if (cubes.get(i) == cube) {
+				n = i;
+			}
+		}
+		final float[] b = empty();
+		for (ModelPart.Polygon polygon : cube.polygons) {
+			for (ModelPart.Vertex vertex : polygon.vertices()) {
+				grow(b, vertex.worldX(), vertex.worldY(), vertex.worldZ());
+			}
+		}
+		add(PATHS.getOrDefault(part, "loose"), layer(), n, b, pose.pose());
+	}
+
+	public static void bone(final GeoBone drawing) {
+		bone = drawing;
+	}
+
+	public static void geo(final GeoCube cube, final PoseStack poseStack) {
+		if (now == null) {
+			return;
+		}
+		int n = 0;
+		if (bone instanceof CuboidGeoBone cuboid) {
+			for (int i = 0; i < cuboid.cubes.length; i++) {
+				if (cuboid.cubes[i] == cube) {
+					n = i;
+				}
+			}
+		}
+		final StringBuilder path = new StringBuilder();
+		for (GeoBone up = bone; up != null; up = up.parent()) {
+			path.insert(0, "/" + up.name());
+		}
+		final float[] b = empty();
+		for (GeoQuad quad : cube.quads()) {
+			if (quad != null) {
+				for (GeoVertex vertex : quad.vertices()) {
+					grow(b, vertex.posX(), vertex.posY(), vertex.posZ());
+				}
+			}
+		}
+		final String t = texture.toLowerCase(java.util.Locale.ROOT);
+		final String layer = now.item ? "held" : t.contains("armor") || t.contains("armour") || t.contains("equipment") ? "armour" : "body";
+		add("geo" + path, layer, n, b, poseStack.last().pose());
+	}
+
+	public static void item(final List<BakedQuad> quads, final PoseStack.Pose pose) {
+		final List<float[]> corners = new ArrayList<>(quads.size());
+		for (BakedQuad quad : quads) {
+			final float[] q = new float[12];
+			for (int i = 0; i < 4; i++) {
+				q[i * 3] = quad.position(i).x();
+				q[i * 3 + 1] = quad.position(i).y();
+				q[i * 3 + 2] = quad.position(i).z();
+			}
+			corners.add(q);
+		}
+		if (!quads.isEmpty()) {
+			texture = String.valueOf(quads.getFirst().materialInfo().sprite().contents().name());
+		}
+		final List<Quads.Piece> pieces = Quads.pieces(corners);
+		for (int i = 0; i < pieces.size(); i++) {
+			add("item", layer(), i, pieces.get(i).bounds(), new Matrix4f(pose.pose()).mul(pieces.get(i).axes()));
+		}
+	}
+
+	/** Free geometry (our own meshes): its corners caught on the way to the buffer, unless it draws parts or GeckoLib cubes. */
+	public static VertexConsumer listen(final VertexConsumer to) {
+		return now == null ? to : new Catcher(to);
+	}
+
+	public static void free(final VertexConsumer consumer, final PoseStack.Pose pose) {
+		if (now == null || !(consumer instanceof Catcher caught) || drawn > 0 || caught.size == 0) {
+			return;
+		}
+		if (type == null || !"QUADS".equals(String.valueOf(type.primitiveTopology())) || caught.size > 4 * 3000) {
+			SKIPPED.merge("geometry " + texture, 1, Integer::sum);
+			return;
+		}
+		final Matrix4f back = new Matrix4f(pose.pose()).invert();
+		final List<float[]> quads = new ArrayList<>();
+		final org.joml.Vector3f at = new org.joml.Vector3f();
+		for (int i = 0; i + 4 <= caught.size; i += 4) {
+			final float[] q = new float[12];
+			for (int c = 0; c < 4; c++) {
+				back.transformPosition(caught.at[(i + c) * 3], caught.at[(i + c) * 3 + 1], caught.at[(i + c) * 3 + 2], at);
+				q[c * 3] = at.x;
+				q[c * 3 + 1] = at.y;
+				q[c * 3 + 2] = at.z;
+			}
+			quads.add(q);
+		}
+		final List<Quads.Piece> pieces = Quads.pieces(quads);
+		if (pieces.size() > 256) {
+			SKIPPED.merge("geometry in over 256 pieces " + texture, 1, Integer::sum);
+			return;
+		}
+		for (int i = 0; i < pieces.size(); i++) {
+			add("free", layer(), i, pieces.get(i).bounds(), new Matrix4f(pose.pose()).mul(pieces.get(i).axes()));
+		}
+	}
+
+	public static void skipped(final String what) {
+		if (now != null) {
+			SKIPPED.merge(what + " " + texture, 1, Integer::sum);
+		}
+	}
+
+	private static float[] empty() {
+		return new float[] {1e9F, 1e9F, 1e9F, -1e9F, -1e9F, -1e9F};
+	}
+
+	static void grow(final float[] b, final float x, final float y, final float z) {
+		b[0] = Math.min(b[0], x);
+		b[1] = Math.min(b[1], y);
+		b[2] = Math.min(b[2], z);
+		b[3] = Math.max(b[3], x);
+		b[4] = Math.max(b[4], y);
+		b[5] = Math.max(b[5], z);
+	}
+
+	private static void add(final String path, final String layer, final int n, final float[] b, final Matrix4f m) {
+		drawn++;
+		int flat = 0;
+		for (int i = 0; i < 3; i++) {
+			flat += b[i + 3] - b[i] < 1.0E-5F ? 1 : 0;
+		}
+		if (flat > 1 || b[3] < b[0] || Math.abs(m.determinant3x3()) < 1.0E-9F) {
+			return;
+		}
+		final double[] out = {m.m00(), m.m10(), m.m20(), m.m30() + camera.x, m.m01(), m.m11(), m.m21(), m.m31() + camera.y, m.m02(), m.m12(), m.m22(),
+			m.m32() + camera.z};
+		// (a glint, an outline, or paint over the skin draws the same box in the same place again)
+		final StringBuilder key = new StringBuilder().append(now.entity).append(path).append('#').append(n).append(now.item);
+		for (double v : out) {
+			key.append(',').append(Math.round(v * 2000.0));
+		}
+		for (float v : b) {
+			key.append(',').append(Math.round(v * 2000.0F));
+		}
+		if (SEEN.add(key.toString())) {
+			BOXES.add(new Box(now.entity, path, layer, texture, n, b, out));
+		}
+	}
+
+	/** Passes vertices on and keeps where they were. */
+	private static final class Catcher implements VertexConsumer {
+		private final VertexConsumer to;
+		float[] at = new float[96];
+		int size;
+
+		Catcher(final VertexConsumer to) {
+			this.to = to;
+		}
+
+		@Override
+		public VertexConsumer addVertex(final float x, final float y, final float z) {
+			if (this.at.length < this.size * 3 + 3) {
+				this.at = java.util.Arrays.copyOf(this.at, this.at.length * 2);
+			}
+			this.at[this.size * 3] = x;
+			this.at[this.size * 3 + 1] = y;
+			this.at[this.size * 3 + 2] = z;
+			this.size++;
+			this.to.addVertex(x, y, z);
+			return this;
+		}
+
+		@Override
+		public VertexConsumer setColor(final int r, final int g, final int b, final int a) {
+			this.to.setColor(r, g, b, a);
+			return this;
+		}
+
+		@Override
+		public VertexConsumer setColor(final int color) {
+			this.to.setColor(color);
+			return this;
+		}
+
+		@Override
+		public VertexConsumer setUv(final float u, final float v) {
+			this.to.setUv(u, v);
+			return this;
+		}
+
+		@Override
+		public VertexConsumer setUv1(final int u, final int v) {
+			this.to.setUv1(u, v);
+			return this;
+		}
+
+		@Override
+		public VertexConsumer setUv2(final int u, final int v) {
+			this.to.setUv2(u, v);
+			return this;
+		}
+
+		@Override
+		public VertexConsumer setUv3(final float u, final float v) {
+			this.to.setUv3(u, v);
+			return this;
+		}
+
+		@Override
+		public VertexConsumer setNormal(final float x, final float y, final float z) {
+			this.to.setNormal(x, y, z);
+			return this;
+		}
+
+		@Override
+		public VertexConsumer setLineWidth(final float width) {
+			this.to.setLineWidth(width);
+			return this;
+		}
+	}
+}

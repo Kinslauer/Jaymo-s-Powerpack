@@ -1,0 +1,151 @@
+# Test only, never merged: films bodies in a real client and dumps what the game draws (tools/flesh/README.md). Each push to
+# this branch films what tools/flesh/film-request.json asks for: the old version and, if named, a new one, with the same rig.
+name: Flesh film
+on:
+  push:
+    branches: [claude/flesh-film-probe]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      builds: ${{ steps.plan.outputs.builds }}
+      films: ${{ steps.plan.outputs.films }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/flesh/film_plan.py
+
+  # Each version's jars, built once and kept for later runs (by commit and by how the rig readies it).
+  build:
+    name: Build ${{ matrix.side }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.builds) }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: have
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          name="flesh-mods-${{ matrix.sha }}-${{ hashFiles('tools/flesh/prepare_ref.py', 'tools/flesh/rig/mods.gradle') }}"
+          name="${name:0:70}"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          kept="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$name" --jq '[.artifacts[] | select(.expired | not)][0].workflow_run.id // empty')"
+          echo "run=$kept" >> "$GITHUB_OUTPUT"
+      - if: steps.have.outputs.run != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ steps.have.outputs.name }}
+          run-id: ${{ steps.have.outputs.run }}
+          github-token: ${{ github.token }}
+          path: mods
+      - if: steps.have.outputs.run == ''
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+          path: ref
+      - if: steps.have.outputs.run == ''
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - if: steps.have.outputs.run == ''
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - if: steps.have.outputs.run == ''
+        name: Build the jars
+        run: |
+          python3 tools/flesh/prepare_ref.py ref
+          export GITHUB_WORKSPACE="$PWD/ref"
+          for try in 1 2 3 4 5; do (cd ref && sh ./gradlew --version --no-daemon) && break; sleep $((try * 20)); done
+          (cd ref/kitchen && bash ../tools/ci_gradle.sh fleshMods --no-daemon --stacktrace)
+          (cd ref && bash tools/ci_gradle.sh fleshMods --no-daemon --stacktrace)
+          mkdir -p mods && cp ref/flesh-mods/*.jar ref/kitchen/flesh-mods/*.jar mods/
+          ls -la mods
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mods-${{ matrix.sha }}
+          path: mods
+          retention-days: 1
+          compression-level: 0
+      - if: steps.have.outputs.run == ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.have.outputs.name }}
+          path: mods
+          retention-days: 5
+          compression-level: 0
+
+  film:
+    name: Film ${{ matrix.side }} ${{ matrix.mods }} ${{ matrix.part }}
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix: ${{ fromJSON(needs.plan.outputs.films) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: mods-${{ matrix.sha }}
+          path: mods
+      - name: Software Vulkan, ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers ffmpeg python3-numpy python3-pil
+      - name: Pick the mods and cases
+        run: |
+          mkdir -p play out
+          if [ "${{ matrix.mods }}" = kitchen ]; then
+            cp mods/jaymos-kitchen-*.jar mods/balm-*.jar mods/cooking-for-blockheads-*.jar mods/geckolib-*.jar mods/player-animation-library-*.jar play/
+          else
+            cp mods/*.jar play/
+          fi
+          ls play
+          python3 - "${{ matrix.ids }}" <<'P'
+          import json, sys
+          ids = sys.argv[1].split(",")
+          json.dump([c for c in json.load(open("tools/flesh/cases.json")) if c["id"] in ids], open("play-cases.json", "w"))
+          P
+      - name: Film
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          FLESH_COMMIT: ${{ matrix.sha }}
+        run: |
+          export FLESH_MODS="$PWD/play" FLESH_CASES="$PWD/play-cases.json" FLESH_OUT="$PWD/out"
+          for try in 1 2 3 4 5; do sh ./gradlew --version --no-daemon && break; sleep $((try * 20)); done
+          xvfb-run -a -s "-screen 0 1280x1024x24" sh ./gradlew -p tools/flesh/rig runFilm --no-daemon --stacktrace
+      - name: Check the boxes against the pictures
+        if: always()
+        run: python3 tools/flesh/prove_dump.py out | tee out/proof.txt; exit ${PIPESTATUS[0]}
+      - name: Keep the log
+        if: always()
+        run: |
+          tail -c 400000 tools/flesh/rig/run/logs/latest.log > out/game-log.txt || true
+          cp tools/flesh/rig/run/crash-reports/*.txt out/ 2>/dev/null || true
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: film-${{ matrix.side }}-${{ matrix.mods }}-${{ matrix.part }}
+          path: out
+          retention-days: 5

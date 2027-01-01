@@ -1,0 +1,91 @@
+package com.jaymospowers.test.flesh;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+
+/** Test-only: the ground a case is played on, a checkered floor so a sliding foot shows, and its solid boxes. */
+final class Stages {
+	private static final int OUT = 9;
+
+	private Stages() {
+	}
+
+	static void build(final ServerLevel level, final BlockPos at, final String kind) {
+		for (BlockPos p : BlockPos.betweenClosed(at.offset(-OUT, -1, -OUT), at.offset(OUT, 9, OUT))) {
+			final int y = p.getY() - at.getY();
+			level.setBlock(p, y >= 0 ? Blocks.AIR.defaultBlockState() : checker(p), 2);
+		}
+		switch (kind) {
+			case "flat" -> { }
+			// up towards the body's front (+z): shoved from there, it goes backwards down them
+			case "stairs" -> {
+				for (int z = -3; z <= 2; z++) {
+					for (int x = -1; x <= 1; x++) {
+						final BlockPos p = at.offset(x, z + 3, z);
+						for (int y = 0; y < z + 3; y++) {
+							level.setBlock(at.offset(x, y, z), checker(at.offset(x, y, z)), 2);
+						}
+						final BlockState stair = ((x + z & 1) == 0 ? Blocks.QUARTZ_STAIRS : Blocks.SMOOTH_QUARTZ_STAIRS).defaultBlockState();
+						level.setBlock(p, stair.setValue(StairBlock.FACING, Direction.SOUTH), 2);
+					}
+				}
+			}
+			default -> throw new IllegalStateException("No such ground: " + kind);
+		}
+	}
+
+	private static BlockState checker(final BlockPos p) {
+		return ((p.getX() + p.getY() + p.getZ() & 1) == 0 ? Blocks.STONE.defaultBlockState() : Blocks.POLISHED_ANDESITE.defaultBlockState());
+	}
+
+	/** How high someone standing here (a block wide hitbox's middle) has their feet. */
+	static double top(final ServerLevel level, final double x, final double z, final int from) {
+		double top = -1.0E9;
+		final AABB column = new AABB(x - 0.3, level.getMinY(), z - 0.3, x + 0.3, from, z + 0.3);
+		for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(x - 0.3, from - 16, z - 0.3), BlockPos.containing(x + 0.3, from, z + 0.3))) {
+			for (AABB box : level.getBlockState(p).getCollisionShape(level, p).toAabbs()) {
+				final AABB here = box.move(p);
+				if (here.intersects(column)) {
+					top = Math.max(top, here.maxY);
+				}
+			}
+		}
+		return top;
+	}
+
+	/** The solid boxes of the set, whole blocks in a row joined, as the dump's first line wants them. */
+	static String boxes(final ServerLevel level, final BlockPos at) {
+		final List<AABB> out = new ArrayList<>();
+		for (int y = -1; y <= 9; y++) {
+			for (int z = -OUT; z <= OUT; z++) {
+				AABB run = null;
+				for (int x = -OUT; x <= OUT; x++) {
+					final BlockPos p = at.offset(x, y, z);
+					for (AABB box : level.getBlockState(p).getCollisionShape(level, p).toAabbs()) {
+						final AABB here = box.move(p);
+						if (run != null && run.maxX == here.minX && run.minY == here.minY && run.maxY == here.maxY && run.minZ == here.minZ && run.maxZ == here.maxZ) {
+							run = new AABB(run.minX, run.minY, run.minZ, here.maxX, run.maxY, run.maxZ);
+							out.set(out.size() - 1, run);
+						} else {
+							run = here;
+							out.add(run);
+						}
+					}
+				}
+			}
+		}
+		final StringBuilder text = new StringBuilder("[");
+		for (AABB b : out) {
+			text.append(text.length() == 1 ? "" : ",").append('[').append(b.minX).append(',').append(b.minY).append(',').append(b.minZ).append(',').append(b.maxX).append(',')
+				.append(b.maxY).append(',').append(b.maxZ).append(']');
+		}
+		return text.append(']').toString();
+	}
+}
