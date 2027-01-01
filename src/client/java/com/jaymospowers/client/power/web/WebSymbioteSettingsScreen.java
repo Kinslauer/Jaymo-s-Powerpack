@@ -1,7 +1,10 @@
 package com.jaymospowers.client.power.web;
 
 import com.jaymospowers.client.UiStyle;
+import com.jaymospowers.power.web.AllBlack;
 import com.jaymospowers.power.web.WebSymbioteSettings.Setting;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -44,12 +47,21 @@ public final class WebSymbioteSettingsScreen extends Screen {
 		minecraft.gui.setScreen(parent);
 	}
 
+	/** The settings with a row here: the All-Black's only once it's been won. */
+	private List<Setting> rows() {
+		List<Setting> rows = new ArrayList<>(List.of(Setting.values()));
+		if (minecraft.player == null || !AllBlack.won(minecraft.player)) {
+			rows.remove(Setting.ALL_BLACK);
+		}
+		return rows;
+	}
+
 	private int left() {
 		return (width - W) / 2;
 	}
 
 	private int height() {
-		return UiStyle.HEADER + (Setting.values().length + VISUAL_ROWS) * ROW_H + 22;
+		return UiStyle.HEADER + (rows().size() + VISUAL_ROWS) * ROW_H + 22;
 	}
 
 	private int top() {
@@ -62,10 +74,10 @@ public final class WebSymbioteSettingsScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
-		int n = Setting.values().length;
+		int n = rows().size();
 		for (int i = 0; i < n; i++) {
 			if (UiStyle.over((int)event.x(), (int)event.y(), left() + 4, rowY(i), W - 8, ROW_H - 2)) {
-				WebSymbioteSettingsClient.toggle(Setting.values()[i]);
+				WebSymbioteSettingsClient.toggle(rows().get(i));
 				return true;
 			}
 		}
@@ -91,13 +103,13 @@ public final class WebSymbioteSettingsScreen extends Screen {
 		UiStyle.panel(graphics, x, y, W, height(), ACCENT);
 		UiStyle.header(graphics, font, x, y, W, null, title, Component.translatable("gui.jaymospowers.web_symbiote.settings.subtitle"), ACCENT, 0);
 		// (Andy's menu picks, 2026-12-03) each setting's name and switch; what it does is the row's hover box
-		Setting[] all = Setting.values();
+		List<Setting> all = rows();
 		String hovered = null;
-		for (int i = 0; i < all.length; i++) {
-			String id = all[i].name().toLowerCase(Locale.ROOT);
+		for (int i = 0; i < all.size(); i++) {
+			String id = all.get(i).name().toLowerCase(Locale.ROOT);
 			int ry = rowY(i);
 			boolean over = UiStyle.over(mouseX, mouseY, x + 4, ry, W - 8, ROW_H - 2);
-			boolean off = WebSymbioteSettingsClient.isOff(all[i]);
+			boolean off = WebSymbioteSettingsClient.isOff(all.get(i));
 			UiStyle.row(graphics, x + 4, ry, x + W - 4, ry + ROW_H - 2, i, over);
 			int textW = W - 20 - SWITCH_W - 8;
 			UiStyle.line(graphics, font, Component.translatable("gui.jaymospowers.web_symbiote.settings." + id), x + 10, ry + 7, textW, UiStyle.TEXT);
@@ -107,7 +119,7 @@ public final class WebSymbioteSettingsScreen extends Screen {
 			drawSwitch(graphics, x + W - 10 - SWITCH_W, ry, SWITCH_W, !off,
 				Component.translatable("gui.jaymospowers.web_symbiote.settings." + (off ? "off" : "on")));
 		}
-		int n = all.length;
+		int n = all.size();
 		// Suit model selector row
 		int mry = rowY(n);
 		boolean overModel = UiStyle.over(mouseX, mouseY, x + 4, mry, W - 8, ROW_H - 2);

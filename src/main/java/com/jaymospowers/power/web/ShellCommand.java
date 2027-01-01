@@ -207,6 +207,15 @@ final class ShellCommand {
 				ReefCrown.give(player);
 				return say(c.getSource(), "You're the Reef's King.");
 			}))
+			.then(Commands.literal("allblack").executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				if (AllBlack.won(player)) {
+					AllBlack.lose(player);
+					return say(c.getSource(), "The All-Black isn't yours any more.");
+				}
+				AllBlack.win(player);
+				return say(c.getSource(), "It's yours, as if you'd beaten him. Put on Living Armor, with a black or red symbiote.");
+			}))
 			.then(Commands.literal("star").executes(c -> {
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				if (StarHost.is(player)) {
