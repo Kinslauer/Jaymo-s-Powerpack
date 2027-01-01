@@ -22650,3 +22650,13 @@ Andy's Pangaea picks, 2026-12-31.
 - `core/finisher/scene` (`Scene`, `WebScenes`, `Stage`), `WebFinishers`, `Finishers.Kind#scene`, `ScenePose` and its three mixins; `tools/scene_preview.py` draws any of them as a strip; `WebFinishersTests`, `SceneShots`.
 - Filmed in a test window on a husk and (spared) a vindicator. Not tried: MCA villagers, GeckoLib foes, another player as the foe, and a real fight. Not played.
 - Cost: a body drawn looks at one list, empty unless a scene is playing. Laying a stage casts up to a few hundred rays and boxes, once, on the press.
+
+## 0.41.95 (2027-01-01): the Bellwardens: people who hunt symbiotes once the sky has broken (#4616)
+
+- **Ringing fists** (`ShellHunted`, called by Jaymo's Kingdoms' `ShellHunters`): each blow is a loud noise to a symbiote, and knocks it half off you for
+  three seconds (`WebSymbioteJar#ring`): its powers don't answer. It then keeps its hold for five seconds, so they can't hold you without powers for good.
+- **Rung off you**: brought down by them, your symbiote goes into a sealed canister they carry away. Nothing is lost for good but some of its bond: it
+  ends up in a tank in their hall, or falls out of whoever you beat on the way.
+- **Gone bad** (`Taken#LOCKED_UP`): some of those in their cells turn when they're let out. Beat them down or ring a bell, and they're themselves again.
+- Operators: `/blackshell hunters` brings a band, `/blackshell hunters hall` digs their hall the way you're looking.
+- Built, with game tests in Kingdoms; not played.
