@@ -152,7 +152,11 @@ public final class SymbioteMutationResolver {
 			return SymbioteModelSpec.NEXUS;
 		}
 		if (entity instanceof Evoker) {
-			return strain == WebSymbioteStrain.RED ? SymbioteModelSpec.REAPER : SymbioteModelSpec.PRINCE;
+			return switch (strain) {
+				case RED -> SymbioteModelSpec.REAPER;
+				case WHITE -> SymbioteModelSpec.PRINCE;
+				default -> SymbioteModelSpec.ECLIPSE;
+			};
 		}
 		if (entity instanceof Witch) {
 			return strain == WebSymbioteStrain.RED ? SymbioteModelSpec.CYANIDE : SymbioteModelSpec.FEBRIS;

@@ -3,6 +3,7 @@
   in its strain's colour (`tools/symbiote_colours.py`, which paints from the art as it was first committed).
 - **Golden Knight is white and gold, Prince white and red** (Andy, 2027-01-01): gold accents and eyes in place of the
   knight's red; Prince's black skin is white now, its markings, spiral and fists red.
+  So an evoker with a black symbiote takes Eclipse, and Prince is for white ones (Andy).
 - **The glow fits each body now**: most glow textures were drawn for another layout and lit random patches of skin (the
   neon blocks on Biohazard, Nexus, Nyctus and Juggernaut). Only eyes glow, and Biohazard's ooze, Nyctus's seams and
   Plasma's sparks. Febris's reveal stages were for another layout too: made again.
