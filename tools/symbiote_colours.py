@@ -1,5 +1,6 @@
 """Paints the symbiote forms in white, red or black (Andy, 2026-12-31: "they all should now be either white, red or
-black. except for netherrack and voidborn"). Beithir (tools/beithir_imp_demon.py) and Xanu (tools/xanu_model.py) have their
+black. except for netherrack and voidborn"; 2027-01-01: gold, not red, on Golden Knight's white, and Prince white with
+red). Beithir (tools/beithir_imp_demon.py) and Xanu (tools/xanu_model.py) have their
 own generators.
 
 Works from the original art as it was committed (SOURCE), so it can be run again after changing a colour below:
@@ -33,7 +34,10 @@ RAMPS = {
     "black": [(7, 7, 10), (13, 13, 17), (21, 21, 27), (31, 31, 38), (43, 43, 52), (61, 61, 71), (90, 91, 102)],
     "red": [(30, 4, 8), (62, 7, 12), (98, 11, 16), (138, 17, 20), (174, 23, 24), (203, 34, 31), (228, 56, 46)],
     "dark_red": [(17, 4, 7), (34, 5, 9), (55, 7, 12), (80, 9, 14), (108, 13, 17), (140, 20, 22), (178, 34, 32)],
+    "gold": [(140, 92, 12), (176, 122, 16), (206, 148, 22), (228, 172, 32), (242, 194, 48), (250, 212, 78), (255, 232, 130)],
     "white": [(74, 72, 78), (116, 114, 120), (156, 154, 158), (190, 188, 190), (214, 212, 212), (234, 232, 230), (250, 248, 245)],
+    # a white skin whose own darks were black: its shading kept, never down to slate
+    "pale": [(128, 126, 132), (156, 154, 159), (180, 178, 182), (202, 200, 202), (220, 218, 217), (236, 234, 232), (250, 248, 245)],
     # one material running from skin to what shines through it
     "black_to_red": [(8, 8, 11), (20, 16, 21), (38, 18, 23), (78, 12, 18), (136, 15, 19), (192, 26, 26), (236, 58, 46)],
     "black_to_white": [(9, 9, 12), (20, 20, 25), (34, 34, 41), (58, 57, 65), (150, 148, 152), (220, 218, 218), (250, 248, 245)],
@@ -49,7 +53,7 @@ RULES = {
     "cyanide": {(140, 220): "red", (220, 280): "black", (300, 30): "dark_red"},
     "eclipse": {(0, 60): "black_to_white"},
     "febris": {(20, 50): "black", (345, 20): "red", (50, 160): "dark_red"},
-    "golden_knight": {(20, 70): "red"},
+    "golden_knight": {(20, 70): "gold"},
     "hybrid": {(210, 335): "black", (335, 20): "red"},
     "hyperion": {(330, 12): "white", (310, 330): "white", (250, 310): "black", (12, 70): "red"},
     "juggernaut": {(330, 20): "red"},
@@ -62,7 +66,7 @@ RULES = {
     "plasma": {(255, 330): "red"},
     "praetyr": {(50, 180): "black", (310, 20): "red"},
     "predator": {(310, 330, 0.6): "red", (330, 30): "red", (280, 330): "black"},
-    "prince": {(30, 70): "black_to_white", (330, 20): "red"},
+    "prince": {(30, 70, 0.35): "red", (30, 70): "pale", (330, 20): "red"},
     "reaper": {(250, 320): "black", (320, 20): "red"},
     "thalasel": {(305, 345): "red", (230, 305): "black", (15, 60): "white", (345, 15): "dark_red"},
     "vaelthorn": {(230, 300): "black", (10, 60): "white"},
@@ -71,6 +75,8 @@ RULES = {
 }
 # how strong a hue has to be to count as one (else it is a grey): 0.18 but for the pale eyes in a strong skin
 PLAIN = {"cyanide": 0.5}
+# forms whose skin runs down into black: a pixel too dark to have a hue goes with the material of this hue
+DARK = {"prince": 50}
 # what glows besides the eyes: the brightest of these materials (from this far up its ramp)
 GLOW = {"biohazard": ((60, 150), 0.96), "plasma": ((255, 330), 0.9), "nyctus": ((335, 20), 0.55)}
 # faces at least this big each way (texels) are shaded; the light's edge, the shaded edge and the foot of the face (of the ramp)
@@ -181,6 +187,9 @@ def skin(form, pixels, light):
     value = 0.5 * v + 0.5 * (pixels[..., :3] @ [0.299, 0.587, 0.114]) / 255.0
     plain = (s < PLAIN.get(form, 0.18)) | (v < 0.07)
     out = grey(np.clip(np.where(plain, v, value) + light * 0.45, 0, 1))
+    if form in DARK:
+        deep = solid & (v < 0.07)
+        h, plain = np.where(deep, DARK[form], h), plain & ~deep
     where, taken = {}, np.zeros(h.shape, bool)
     for span, name in RULES[form].items():
         mine = solid & ~plain & ~taken & within(h, span, v)
