@@ -8,6 +8,7 @@
 - **Shoved off a height**: a mob shoved, bashed or kicked off a drop of three blocks or more goes limp and tumbles down it, and is
   hurt by the landing as before. It used to fall standing up. Players keep their own chance of being floored. (`ShovedOff`)
 - **Falling**: someone who goes limp while catching themselves falls out of the pose they were in, without a jump.
+- **Animals** that go limp while catching themselves do the same, and nobody hops up by a foot's thickness as they go limp.
 - **Held things**: an elbow bends with a weapon or a shield in the hand, and it stays in the fist.
 - **Hurt legs and shields**: with Jaymo's Powers, a mob with a badly hurt leg limps on planted feet. Anyone standing behind a
   raised shield sets their legs. With Entity Model Features installed, the game's own mobs are left as they were.

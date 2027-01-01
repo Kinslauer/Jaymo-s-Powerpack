@@ -7,6 +7,7 @@ import com.jaymoskitchen.ragdoll.LevelRagdollWorld;
 import com.jaymoskitchen.ragdoll.LivingRagdolls;
 import com.jaymoskitchen.ragdoll.MeasuredRig;
 import com.jaymoskitchen.ragdoll.MobRagdolls;
+import com.jaymoskitchen.ragdoll.RagdollBody;
 import com.jaymoskitchen.ragdoll.RagdollRig;
 import com.jaymoskitchen.ragdoll.RagdollShapes;
 import com.jaymoskitchen.ragdoll.balance.BalanceBody;
@@ -62,7 +63,12 @@ final class BeastClient {
 	/** How far round its head goes from the way the trunk is drawn, and how far in a tick (degrees). */
 	private static final float NECK = 75.0F, NECK_TURNS = 20.0F;
 
+	/** A body gone limp is waited for this long (ticks): the word of it and its ragdoll's first points may come apart. */
+	private static final int LEFT_TICKS = 5;
+
 	private static final Int2ObjectMap<Track> TRACKS = new Int2ObjectOpenHashMap<>();
+	/** The bodies that went limp while they were catching their balance: their ragdolls take over from them ({@link #leaving}). */
+	private static final Int2ObjectMap<Track> LEFT = new Int2ObjectOpenHashMap<>();
 	/** The bodies drawn since the last tick with a hurt leg. */
 	private static final IntSet SEEN = new IntOpenHashSet();
 
@@ -130,6 +136,12 @@ final class BeastClient {
 		private float weight, weightO, gate = 1.0F, gateO = 1.0F;
 		/** Which way its head is turned from the way the trunk is drawn (degrees). */
 		private float neck, neckO;
+		/** How far down the game has it looking (degrees). */
+		private float nods;
+		/** When its latest pose is the one to be drawn ({@link ClientRagdolls#clock}). */
+		double until;
+		/** How long ago it went limp (ticks). */
+		private int left;
 
 		Track(LivingEntity entity, BeastBuild build, int seed) {
 			this.build = build;
@@ -141,6 +153,7 @@ final class BeastClient {
 			this.ground = new RagdollGround(new LevelRagdollWorld(entity.level(), entity));
 			this.tickCount = entity.tickCount;
 			this.neck = this.neckO = Mth.wrapDegrees(entity.yHeadRot - entity.yBodyRot);
+			this.nods = entity.getXRot();
 			at(entity);
 		}
 
@@ -191,6 +204,8 @@ final class BeastClient {
 				return false;
 			}
 			at(entity);
+			this.nods = entity.getXRot();
+			this.until = ClientRagdolls.clock() + 1.0;
 			hurt(entity);
 			this.body.tickFollowed(this.ground, this.x, this.y, this.z, entity.yBodyRot);
 			float lag = (float) (this.body.yaw() - entity.yBodyRot);
@@ -221,6 +236,18 @@ final class BeastClient {
 		/** Which way its head is turned from the way the trunk is drawn this frame (degrees). */
 		float neck(float partial) {
 			return Mth.lerp(partial, this.neckO, this.neck);
+		}
+
+		/** Its latest pose as a ragdoll of {@code rig}, for that to be drawn falling out of. */
+		RagdollBody handover(RagdollRig rig) {
+			return this.body.handover(rig, this.neck, this.nods);
+		}
+
+		/** What that ragdoll's points can't say of the pose, {@code share} of it showing. */
+		BeastDraw.Leaves leaves(float share) {
+			double[] folds = new double[4], turns = new double[24], joints = new double[12];
+			this.body.rest(this.neck, this.nods, folds, turns, joints);
+			return new BeastDraw.Leaves(this.build, (float) this.pixel, folds, turns, joints, share);
 		}
 
 		/** Nothing of it shows, this tick or the last. */
@@ -315,10 +342,19 @@ final class BeastClient {
 
 	static void forget(int id) {
 		TRACKS.remove(id);
+		LEFT.remove(id);
+	}
+
+	/** As {@link BalanceClient#leaving}, for one on four legs. */
+	static @Nullable Track leaving(int id) {
+		Track track = TRACKS.remove(id);
+		Track left = LEFT.remove(id);
+		return track != null ? track : left;
 	}
 
 	static void clear() {
 		TRACKS.clear();
+		LEFT.clear();
 		SEEN.clear();
 	}
 
@@ -357,16 +393,24 @@ final class BeastClient {
 
 	/** Once a client tick, after the entities' own. */
 	static void tick(Minecraft minecraft) {
-		if (TRACKS.isEmpty() && SEEN.isEmpty()) {
+		if (TRACKS.isEmpty() && LEFT.isEmpty() && SEEN.isEmpty()) {
 			return;
 		}
 		if (minecraft.level == null) {
 			clear();
 			return;
 		}
+		LEFT.values().removeIf(track -> ++track.left > LEFT_TICKS);
 		for (Iterator<Int2ObjectMap.Entry<Track>> all = TRACKS.int2ObjectEntrySet().iterator(); all.hasNext();) {
 			Int2ObjectMap.Entry<Track> e = all.next();
-			if (!(minecraft.level.getEntity(e.getIntKey()) instanceof LivingEntity entity) || !onFours(entity) || !e.getValue().tick(entity)) {
+			if (!(minecraft.level.getEntity(e.getIntKey()) instanceof LivingEntity entity)) {
+				all.remove();
+			} else if (!onFours(entity)) {
+				if (MobRagdolls.isLimp(entity) || LivingRagdolls.isLimp(entity)) {
+					LEFT.put(e.getIntKey(), e.getValue());
+				}
+				all.remove();
+			} else if (!e.getValue().tick(entity)) {
 				all.remove();
 			}
 		}

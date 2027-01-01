@@ -2,6 +2,7 @@ package com.jaymoskitchen.client.ragdoll;
 
 import com.jaymoskitchen.client.MotionPrefs;
 import com.jaymoskitchen.freerun.KitchenFreerun;
+import com.jaymoskitchen.ragdoll.balance.BeastBuild;
 import com.jaymoskitchen.ragdoll.balance.BeastPose;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -46,6 +47,14 @@ final class BeastDraw {
 			this.pixel = pixel;
 			this.world = world;
 		}
+	}
+
+	/**
+	 * What a ragdoll's points can't say of the balance it fell out of: its legs' folds (radians), how each leg and the head is
+	 * turned ({@link com.jaymoskitchen.ragdoll.balance.BeastBody#rest}), and its joints' way out of their sockets (blocks, on the
+	 * trunk's axes). All of it goes out of the ragdoll's first moments ({@link #leave}).
+	 */
+	record Leaves(BeastBuild build, float world, double[] folds, double[] turns, double[] joints, float share) {
 	}
 
 	static final RenderStateDataKey<Frame> KEY = RenderStateDataKey.create(() -> "jaymoskitchen:beast_balance");
@@ -94,6 +103,11 @@ final class BeastDraw {
 		state.setData(KEY, frame);
 	}
 
+	/** How much of a body's pose shows while nothing else has it. */
+	static float shown(BeastClient.Track track, float partial) {
+		return track.share(partial) * (MotionPrefs.reduced() ? REDUCED : 1.0F);
+	}
+
 	static boolean on(EntityRenderState state) {
 		return state.getData(KEY) != null;
 	}
@@ -114,7 +128,7 @@ final class BeastDraw {
 			frame.track.hide();
 			return;
 		}
-		lean(frame, frame.track.share(frame.partial) * (MotionPrefs.reduced() ? REDUCED : 1.0F), frame.track.build.pivotY(), frame.track.build.pivotZ());
+		lean(frame, shown(frame.track, frame.partial), frame.track.build.pivotY(), frame.track.build.pivotZ());
 		if (frame.share <= 0.0F) {
 			return;
 		}
@@ -201,21 +215,66 @@ final class BeastDraw {
 	static void fold(Model<?> model, Object renderState) {
 		Frame frame = frame(renderState);
 		if (frame == null) {
+			RagdollPose limp = renderState instanceof EntityRenderState state ? state.getData(RagdollPose.KEY) : null;
+			if (limp != null && limp.leaves != null) {
+				fold(model.root(), limp.leaves.build, limp.leaves.world, limp.leaves.folds, limp.leaves.share * limp.left);
+			}
 			return;
 		}
-		ModelPart root = model.root();
+		fold(model.root(), frame.track.build, frame.world, frame.pose.bend, frame.share);
+	}
+
+	private static void fold(ModelPart root, BeastBuild build, float world, double[] folds, float share) {
 		for (int i = 0; i < 4; i++) {
 			if (root.hasChild(LEGS[i])) {
-				float bend = (float) frame.pose.bend[i] * frame.share;
-				bend(root.getChild(LEGS[i]), Math.abs(bend) < LEAST ? i < 2 ? LEAST : -LEAST : bend, knee(root.getChild(LEGS[i]), frame, i));
+				float bend = (float) folds[i] * share;
+				bend(root.getChild(LEGS[i]), Math.abs(bend) < LEAST ? i < 2 ? LEAST : -LEAST : bend, knee(root.getChild(LEGS[i]), build, world, i));
 			}
 		}
 	}
 
+	/**
+	 * A ragdoll that took over from a balance, its parts turned to where its own points are: {@code left} of the way back to how
+	 * the balance had them. Each goes round its joint the short way (a foot carried straight across would pass its own hip, and
+	 * the leg whip round), and each leg hangs from the joint the balance had it on.
+	 */
+	static void leave(ModelPart root, Leaves leaves, float left) {
+		float share = leaves.share * left, w = leaves.world;
+		if (share <= 0.0F || !legs(root)) {
+			return;
+		}
+		if (root.hasChild("head")) {
+			ModelPart head = root.getChild("head");
+			turn(head, turn(head).slerp(turn(leaves.turns, 16), share));
+		} else {
+			for (String name : HEADS) {
+				if (root.hasChild(name)) {
+					// (one the ragdoll doesn't move: it hangs loose from however it's held)
+					ModelPart head = root.getChild(name);
+					turn(head, new Quaternionf().slerp(turn(leaves.turns, 20), share).mul(turn(head)));
+					break;
+				}
+			}
+		}
+		for (int i = 0; i < 4; i++) {
+			ModelPart leg = root.getChild(LEGS[i]);
+			PartPose rest = leg.getInitialPose();
+			var build = leaves.build;
+			Quaternionf turn = turn(leg).slerp(turn(leaves.turns, i * 4), share);
+			turn(leg, turn);
+			Vector3f joint = new Vector3f((float) build.legAt(i, 0) / w, ORIGIN - (float) build.legAt(i, 1) / w, (float) -build.legAt(i, 2) / w);
+			Vector3f at = turn.transform(new Vector3f(rest.x(), rest.y(), rest.z()).sub(joint)).add(joint)
+				.add((float) leaves.joints[i * 3] / w, (float) -leaves.joints[i * 3 + 1] / w, (float) -leaves.joints[i * 3 + 2] / w);
+			at.sub(leg.x, leg.y, leg.z).mul(share);
+			leg.x += at.x;
+			leg.y += at.y;
+			leg.z += at.z;
+		}
+	}
+
 	/** How far down the model's own leg {@code i} its knee is (pixels): its pivot isn't always as high as the joint. */
-	static float knee(ModelPart leg, Frame frame, int i) {
-		var build = frame.track.build;
-		return ORIGIN - (float) (build.legAt(i, 1) - build.joint(i)) / frame.world - leg.getInitialPose().y();
+	static float knee(ModelPart leg, BeastBuild build, float world, int i) {
+		return ORIGIN - (float) (build.legAt(i, 1) - build.joint(i)) / world - leg.getInitialPose().y();
 	}
 
 	private static void bend(ModelPart leg, float bend, float joint) {

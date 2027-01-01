@@ -109,6 +109,9 @@ public final class BalanceClient {
 		private float weight, weightO, gate = 1.0F, gateO = 1.0F, arms, armsO;
 		private boolean hid, armsSeen, armsBusy;
 
+		/** When its latest pose is the one to be drawn ({@link ClientRagdolls#clock}). */
+		double until;
+
 		Track(LivingEntity entity, int seed) {
 			double height = entity.getDimensions(Pose.STANDING).height(), width = entity.getDimensions(Pose.STANDING).width();
 			this.build = Build.of(height, width).pixel(BalanceDraw.pixel(entity, height));
@@ -164,6 +167,7 @@ public final class BalanceClient {
 				return true;
 			}
 			this.tickCount = entity.tickCount;
+			this.until = ClientRagdolls.clock() + 1.0;
 			if (this.useless || entity.distanceToSqr(this.x, this.y, this.z) > PUT * PUT) {
 				return false;
 			}

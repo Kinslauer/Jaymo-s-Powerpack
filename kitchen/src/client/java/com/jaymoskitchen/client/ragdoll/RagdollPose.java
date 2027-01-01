@@ -85,6 +85,9 @@ public final class RagdollPose {
 	private float[] straight;
 	private float lying;
 	private boolean looseGrounded;
+	/** What is {@link #left} (1 to 0) of the balance a body on four legs fell out of, besides where its points are; null for none. */
+	BeastDraw.Leaves leaves;
+	float left;
 
 	private RagdollPose(Matrix4f body, Limb[] limbs, float[] angles, RagdollRig.Shape shape, float curl) {
 		this.body = body;
@@ -564,6 +567,9 @@ public final class RagdollPose {
 			part.xRot = angles[l * 3];
 			part.yRot = angles[l * 3 + 1];
 			part.zRot = angles[l * 3 + 2];
+		}
+		if (leaves != null) {
+			BeastDraw.leave(root, leaves, left);
 		}
 		bendLimbs(root);
 		if (curl > 0.0F) {

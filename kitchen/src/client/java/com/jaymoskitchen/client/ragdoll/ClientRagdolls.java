@@ -111,31 +111,47 @@ public final class ClientRagdolls {
 		 */
 		private double[] from, going;
 		private final float[] bentBy = new float[4];
-		/** When the first frame of it was drawn ({@link #clock}), or under 0 if none has been. */
+		/** What the points can't say of the pose of one on four legs; null for a person. */
+		private BeastDraw.Leaves leaves;
+		/** When the body was where it's taken over from ({@link #clock}), or under 0 if that's the first frame drawn. */
 		private double started;
-		/** How long (ticks) the balance's pose takes to go out of it. */
-		private static final double HAND_OVER = 5.0;
+		/** Only the ragdoll's first points have come: how it moves isn't known yet, so it goes on as it was going. */
+		private boolean alone;
+		/** When it was seen to move, its way off the ragdoll is measured again, and goes out over the rest of the time. */
+		private double over;
+		/** The ragdoll's first points. */
+		private double[] origin;
+		/** How long (ticks) the balance's pose takes to go out of it; longer for a beast, whose legs fold up under it far further. */
+		private static final double HAND_OVER = 5.0, BEAST_HAND_OVER = 8.0;
 
-		/** {@code loose}: the balancing body as a ragdoll of this rig, in its last pose; {@code share}: how much of it was showing. */
-		void handOver(RagdollBody loose, float share) {
+		/**
+		 * {@code loose}: the balancing body as a ragdoll of this rig, in its last pose, which was the one to be drawn at
+		 * {@code when} ({@link #clock}); {@code share}: how much of it was showing; {@code leaves}: the rest of a beast's pose.
+		 */
+		void handOver(RagdollBody loose, float share, double when, BeastDraw.Leaves leaves) {
 			if (loose.rig.count != rig.count || !(share > 0.0F)) {
 				return;
 			}
 			double[] off = new double[now.length], speed = new double[now.length];
+			double raised = 0.0;
+			for (int i = 0; i < rig.count; i++) {
+				// (a ragdoll stands on its points' thickness, so it's that much over where its body was drawn)
+				raised = Math.max(raised, rig.radius[i] - rig.restY[i]);
+			}
 			for (int i = 0; i < rig.count; i++) {
 				off[i * 3] = (loose.x[i] - now[i * 3]) * share;
-				off[i * 3 + 1] = (loose.y[i] - now[i * 3 + 1]) * share;
+				off[i * 3 + 1] = (loose.y[i] - now[i * 3 + 1]) * share - raised;
 				off[i * 3 + 2] = (loose.z[i] - now[i * 3 + 2]) * share;
-				speed[i * 3] = (loose.x[i] - loose.px[i]) * share;
-				speed[i * 3 + 1] = (loose.y[i] - loose.py[i]) * share;
-				speed[i * 3 + 2] = (loose.z[i] - loose.pz[i]) * share;
+				speed[i * 3] = loose.x[i] - loose.px[i];
+				speed[i * 3 + 1] = loose.y[i] - loose.py[i];
+				speed[i * 3 + 2] = loose.z[i] - loose.pz[i];
 			}
 			for (int i = 0; i < off.length; i++) {
 				if (!Double.isFinite(off[i] + speed[i])) {
 					return;
 				}
 			}
-			for (int i = 0; i < 4; i++) {
+			for (int i = 0; i < 4 && rig.shape == RagdollRig.Shape.HUMANOID; i++) {
 				// two equal halves, so a hand this near its shoulder is an elbow bent this far: forward, a knee back
 				int root = (i < 2 ? RagdollRig.R_SHOULDER : RagdollRig.R_HIP) + i % 2, tip = (i < 2 ? RagdollRig.R_HAND : RagdollRig.R_FOOT) + i % 2;
 				double whole = Math.hypot(Math.hypot(rig.restX[tip] - rig.restX[root], rig.restY[tip] - rig.restY[root]), rig.restZ[tip] - rig.restZ[root]);
@@ -143,35 +159,85 @@ public final class ClientRagdolls {
 				double bend = whole > 1.0E-4 ? 2.0 * Math.acos(Math.min(1.0, near / whole)) : 0.0;
 				bentBy[i] = (float) ((i < 2 ? -bend : bend) - (bendNow == null || bendNow.length < 4 ? 0.0F : bendNow[i])) * share;
 			}
+			for (int i = 0; i < 5 && leaves != null; i++) {
+				// (a beast's legs and head are turned out of it, not carried: see BeastDraw#leave)
+				int root = i < 4 ? RagdollRig.FRONT_RIGHT + i : RagdollRig.SNOUT, tip = i < 4 ? RagdollRig.FR_FOOT + i : RagdollRig.MUZZLE;
+				System.arraycopy(off, root * 3, off, tip * 3, 3);
+				System.arraycopy(speed, root * 3, speed, tip * 3, 3);
+			}
 			from = off;
 			going = speed;
-			started = -1.0;
+			this.leaves = leaves;
+			origin = now.clone();
+			alone = true;
+			moved = false;
+			over = leaves == null ? HAND_OVER : BEAST_HAND_OVER;
+			// (long ago, it has been drawn some other way since)
+			started = clock - when > 1.0 ? -1.0 : when;
 		}
 
-		/** How far through the hand-over this frame is (0 to 1), or 1 if there's none. */
+		/** How much of the balance's pose is left this frame (1 to 0). */
 		private double handed(float partialTicks) {
 			if (from == null) {
-				return 1.0;
+				return 0.0;
 			}
 			double time = clock + partialTicks;
 			if (started < 0.0) {
 				started = time;
 			}
-			double u = (time - started) / HAND_OVER;
-			if (u >= 1.0) {
-				from = going = null;
+			if (alone) {
 				return 1.0;
 			}
-			return Math.max(0.0, u);
+			double u = Math.max(0.0, (time - started) / over);
+			if (u >= 1.0) {
+				from = going = null;
+				leaves = null;
+				return 0.0;
+			}
+			return (2.0 * u - 3.0) * u * u + 1.0;
 		}
+
+		/** Its ragdoll has moved: from this frame on it eases from where it's drawn, going as it goes, onto that. */
+		private void met(float partialTicks) {
+			double time = clock + partialTicks, on = coasted(time);
+			for (int i = 0; i < from.length; i++) {
+				double moves = now[i] - before[i];
+				from[i] += origin[i] + going[i] * on - before[i] - moves * partialTicks;
+				going[i] -= moves;
+			}
+			over = Math.max(over - Math.max(0.0, on), 3.0);
+			started = time;
+			alone = false;
+		}
+
+		/** How long it has gone on by itself (ticks). */
+		private double coasted(double time) {
+			return Math.max(-1.0, Math.min(COASTS, time - started));
+		}
+
+		/** The ragdoll's second points are in: the next frame drawn measures it against them. */
+		private boolean moved;
+		/** The longest it goes on by itself, its ragdoll not heard of again (ticks). */
+		private static final double COASTS = 2.0;
 
 		/** Every point as it's drawn: {@link #points}, out of the balance it fell from over its first moments. */
 		public double[] drawn(float partialTicks) {
 			double[] out = points(partialTicks);
-			double u = handed(partialTicks);
-			if (u < 1.0) {
+			if (from != null && alone) {
+				double time = clock + partialTicks;
+				if (started < 0.0) {
+					started = time;
+				}
+				// (or nothing more has come: it lies still, and is eased onto that)
+				if (moved || time - started >= COASTS) {
+					met(partialTicks);
+				}
+			}
+			double left = handed(partialTicks);
+			if (left > 0.0) {
 				// starts where the body was, moving as it moved, and ends on the ragdoll
-				double left = (2.0 * u - 3.0) * u * u + 1.0, on = ((u - 2.0) * u + 1.0) * u * HAND_OVER;
+				double time = clock + partialTicks, u = (time - started) / over;
+				double on = alone ? coasted(time) : u <= 0.0 ? 0.0 : ((u - 2.0) * u + 1.0) * u * over;
 				for (int i = 0; i < out.length; i++) {
 					out[i] += from[i] * left + going[i] * on;
 				}
@@ -179,15 +245,23 @@ public final class ClientRagdolls {
 			return out;
 		}
 
+		/** What is left of the rest of the balance's pose, for a body on four legs. */
+		void leaves(RagdollPose pose, float partialTicks) {
+			float left = leaves == null ? 0.0F : (float) handed(partialTicks);
+			if (left > 0.0F) {
+				pose.leaves = leaves;
+				pose.left = left;
+			}
+		}
+
 		/** {@link #bends} as they're drawn, likewise. */
 		public float[] drawnBends(float partialTicks) {
 			float[] out = bends(partialTicks);
-			double u = handed(partialTicks);
-			if (u < 1.0) {
+			double left = handed(partialTicks);
+			if (left > 0.0 && rig.shape == RagdollRig.Shape.HUMANOID) {
 				if (out == null || out.length < 4) {
 					out = new float[4];
 				}
-				double left = (2.0 * u - 3.0) * u * u + 1.0;
 				for (int i = 0; i < 4; i++) {
 					out[i] += bentBy[i] * (float) left;
 				}
@@ -379,6 +453,10 @@ public final class ClientRagdolls {
 	private ClientRagdolls() {
 	}
 
+	static long clock() {
+		return clock;
+	}
+
 	public static void register() {
 		ClientPlayNetworking.registerGlobalReceiver(RagdollNet.Pose.TYPE, (payload, ctx) -> put(payload.entity(), payload.snapshot()));
 		ClientTickEvents.START_CLIENT_TICK.register(ClientRagdolls::tick);
@@ -473,6 +551,7 @@ public final class ClientRagdolls {
 		} else {
 			System.arraycopy(track.now, 0, track.before, 0, track.now.length);
 			fill(track.now, snapshot);
+			track.moved = true;
 			track.bend(snapshot.bendRadians(), false);
 		}
 		track.fresh = true;
@@ -493,6 +572,7 @@ public final class ClientRagdolls {
 		} else {
 			System.arraycopy(track.now, 0, track.before, 0, track.now.length);
 			copy(track.now, body);
+			track.moved = true;
 			track.bend(body.bends(), false);
 		}
 		track.fresh = true;
@@ -502,6 +582,14 @@ public final class ClientRagdolls {
 
 	/** A ragdoll beginning: if its body was catching its balance as it went, it's drawn falling out of that pose. */
 	private static void handOver(int id, Track track) {
+		if (track.rig.shape == RagdollRig.Shape.QUADRUPED) {
+			BeastClient.Track beast = BeastClient.leaving(id);
+			if (beast != null && !beast.useless) {
+				float share = BeastDraw.shown(beast, 1.0F);
+				track.handOver(beast.handover(track.rig), share, beast.until, beast.leaves(share));
+			}
+			return;
+		}
 		BalanceClient.Track balance = track.rig.shape == RagdollRig.Shape.HUMANOID ? BalanceClient.leaving(id) : null;
 		Minecraft minecraft = Minecraft.getInstance();
 		if (balance == null || minecraft.getCameraEntity() != null && minecraft.getCameraEntity().getId() == id
@@ -509,7 +597,7 @@ public final class ClientRagdolls {
 			// (your own body in first person wasn't drawn with it)
 			return;
 		}
-		track.handOver(balance.body.handover(track.rig), BalanceDraw.shown(balance, 1.0F));
+		track.handOver(balance.body.handover(track.rig), BalanceDraw.shown(balance, 1.0F), balance.until, null);
 	}
 
 	/** How far the middle of a sent body's points is from {@code entity} (blocks). */

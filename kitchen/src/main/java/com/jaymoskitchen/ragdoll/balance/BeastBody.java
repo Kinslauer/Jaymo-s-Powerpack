@@ -1,5 +1,8 @@
 package com.jaymoskitchen.ragdoll.balance;
 
+import com.jaymoskitchen.ragdoll.RagdollBody;
+import com.jaymoskitchen.ragdoll.RagdollRig;
+
 /**
  * A body on four legs keeping its balance: shoved, its trunk gives, rolls and swings round over the feet that stand, and
  * the legs on the side it goes to step out under it, one or a diagonal pair at a time; driven faster than that it bounds. On
@@ -1227,6 +1230,131 @@ public final class BeastBody {
 	/** The way it faces (degrees): the way it was last told, or still coming round to that. */
 	public double yaw() {
 		return yaw;
+	}
+
+	// ---- Going limp ----
+
+	/**
+	 * A ragdoll of {@code rig} in the pose of the latest tick, moving as it moves now: {@link BalanceBody#handover} for a body
+	 * on four legs. A ragdoll's legs are a way each, from trunk to foot: here that of their upper halves, as they're drawn.
+	 * What its points can't say is in {@link #rest}. Allocates; meant for the moment it falls.
+	 *
+	 * @param looks which way the game has its head turned from the way the trunk faces, and {@code nods} how far down (degrees)
+	 */
+	public RagdollBody handover(RagdollRig rig, double looks, double nods) {
+		if (rig.shape != RagdollRig.Shape.QUADRUPED) {
+			return RagdollBody.standing(rig, now.rootX, now.rootY, now.rootZ, (float) now.yaw);
+		}
+		RagdollBody body = new RagdollBody(rig);
+		BeastPose pose = new BeastPose();
+		was.pose(build, pose);
+		points(pose, rig, looks, nods, body.px, body.py, body.pz);
+		now.pose(build, pose);
+		points(pose, rig, looks, nods, body.x, body.y, body.z);
+		for (int i = 0; i < 4; i++) {
+			along(body, RagdollRig.FR_FOOT + i, RagdollRig.FRONT_RIGHT + i, 0.3);
+		}
+		along(body, RagdollRig.MUZZLE, RagdollRig.SNOUT, 0.6);
+		return body;
+	}
+
+	/**
+	 * The rest of the pose {@link #handover} gives: how far each leg is folded, the lower half about its own x (as
+	 * {@link BeastPose#bend}), into {@code folds}; the whole turn of each leg, then of the head with its look, and then of what
+	 * the balance does to the head alone, as the trunk sees them (body space, four numbers each), into {@code turns}; and how
+	 * far each joint is from where the trunk would have it, on the trunk's own axes (blocks, three each), into {@code joints}.
+	 */
+	public void rest(double looks, double nods, double[] folds, double[] turns, double[] joints) {
+		BeastPose pose = new BeastPose();
+		now.pose(build, pose);
+		double[] at = new double[3];
+		for (int i = 0; i < 4; i++) {
+			folds[i] = pose.bend[i];
+			Quat.from(pose.turn, 0, pose.legTurn, i * 4, turns, i * 4);
+			placed(pose, build.x[i], build.y[i], build.z[i], at);
+			for (int k = 0; k < 3; k++) {
+				at[k] = (k == 0 ? build.x[i] + pose.legX[i] : k == 1 ? build.y[i] + pose.legY[i] : build.z[i] + pose.legZ[i]) - at[k];
+			}
+			double[] back = {-pose.turn[0], -pose.turn[1], -pose.turn[2], pose.turn[3]};
+			Quat.rotate(back, 0, at, 0);
+			System.arraycopy(at, 0, joints, i * 3, 3);
+		}
+		head(pose, looks, nods, turns, 16);
+		Quat.copy(pose.head, 0, turns, 20);
+	}
+
+	/** The head's whole turn on the trunk, the way the game has it looking and the balance's own over that. */
+	private static void head(BeastPose pose, double looks, double nods, double[] out, int o) {
+		double[] a = new double[4], b = new double[4];
+		Quat.turn(0.0, -Math.toRadians(looks), 0.0, a, 0);
+		Quat.turn(Math.toRadians(nods), 0.0, 0.0, b, 0);
+		Quat.mul(a, 0, b, 0, b, 0);
+		Quat.mul(pose.head, 0, b, 0, out, o);
+	}
+
+	/** Where the trunk has a place of its own at rest (body space), body space. */
+	private void placed(BeastPose pose, double x, double y, double z, double[] out) {
+		out[0] = x;
+		out[1] = y - build.midY;
+		out[2] = z - build.midZ;
+		Quat.rotate(pose.turn, 0, out, 0);
+		out[0] += pose.x;
+		out[1] += pose.y + build.midY;
+		out[2] += pose.z + build.midZ;
+	}
+
+	private void points(BeastPose pose, RagdollRig rig, double looks, double nods, double[] x, double[] y, double[] z) {
+		double[] v = new double[3], q = new double[4];
+		double raise = 0.0;
+		for (int i = 0; i < rig.count; i++) {
+			raise = Math.max(raise, rig.radius[i] - rig.restY[i]);
+		}
+		for (int i = 0; i < rig.count; i++) {
+			if (i == RagdollRig.MUZZLE || i >= RagdollRig.FR_FOOT && i <= RagdollRig.BL_FOOT) {
+				continue;
+			}
+			placed(pose, rig.restX[i], rig.restY[i], rig.restZ[i], v);
+			x[i] = v[0];
+			y[i] = v[1];
+			z[i] = v[2];
+		}
+		for (int i = 0; i < 4; i++) {
+			int root = RagdollRig.FRONT_RIGHT + i, tip = RagdollRig.FR_FOOT + i;
+			v[0] = v[2] = 0.0;
+			v[1] = -far(rig, root, tip);
+			Quat.rotate(pose.legTurn, i * 4, v, 0);
+			x[tip] = x[root] + v[0];
+			y[tip] = y[root] + v[1];
+			z[tip] = z[root] + v[2];
+		}
+		head(pose, looks, nods, q, 0);
+		Quat.mul(pose.turn, 0, q, 0, q, 0);
+		v[0] = v[1] = 0.0;
+		v[2] = far(rig, RagdollRig.SNOUT, RagdollRig.MUZZLE);
+		Quat.rotate(q, 0, v, 0);
+		x[RagdollRig.MUZZLE] = x[RagdollRig.SNOUT] + v[0];
+		y[RagdollRig.MUZZLE] = y[RagdollRig.SNOUT] + v[1];
+		z[RagdollRig.MUZZLE] = z[RagdollRig.SNOUT] + v[2];
+		double a = Math.toRadians(pose.yaw), sn = Quat.sin(a), cs = Quat.cos(a);
+		for (int i = 0; i < rig.count; i++) {
+			double bx = x[i], bz = z[i];
+			x[i] = pose.rootX + bx * cs - bz * sn;
+			y[i] += pose.rootY + raise;
+			z[i] = pose.rootZ + bx * sn + bz * cs;
+		}
+	}
+
+	private static double far(RagdollRig rig, int a, int b) {
+		double x = rig.restX[a] - rig.restX[b], y = rig.restY[a] - rig.restY[b], z = rig.restZ[a] - rig.restZ[b];
+		return Math.sqrt(x * x + y * y + z * z);
+	}
+
+	/** Leaves point {@code p} only the share {@code keep} of its speed past point {@code root}'s. */
+	private static void along(RagdollBody body, int p, int root, double keep) {
+		double x = body.x[root] - body.px[root], y = body.y[root] - body.py[root], z = body.z[root] - body.pz[root];
+		body.px[p] = body.x[p] - x - (body.x[p] - body.px[p] - x) * keep;
+		body.py[p] = body.y[p] - y - (body.y[p] - body.py[p] - y) * keep;
+		body.pz[p] = body.z[p] - z - (body.z[p] - body.pz[p] - z) * keep;
 	}
 
 	/** How hard it is fighting for its balance, 0 to 1. */
