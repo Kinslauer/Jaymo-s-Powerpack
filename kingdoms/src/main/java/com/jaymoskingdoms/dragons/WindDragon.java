@@ -316,8 +316,11 @@ public abstract class WindDragon extends AbstractHorse {
 		place(DragonPart.Kind.TAIL_TIP, out, base.add(ahead.scale(-w * 1.5)).add(0.0, h * 0.35, 0.0), w * 0.35F, Math.max(0.5F, h * 0.25F));
 		boolean wings = out && flies() && airborne();
 		Vec3 wingY = base.add(0.0, h * 0.7, 0.0);
-		place(DragonPart.Kind.LEFT_WING, wings, wingY.add(side.scale(w * 1.1)), w * 0.8F, 0.6F);
-		place(DragonPart.Kind.RIGHT_WING, wings, wingY.add(side.scale(-w * 1.1)), w * 0.8F, 0.6F);
+		// from its flank out to where the fingers thin away
+		double inner = w * 0.7, outer = Math.max(w * 1.5, wingSpan() * this.getScale() * 0.75), wing = (inner + outer) * 0.5;
+		float wide = (float) Math.min(outer - inner, w * 1.3);
+		place(DragonPart.Kind.LEFT_WING, wings, wingY.add(side.scale(wing)), wide, 0.6F);
+		place(DragonPart.Kind.RIGHT_WING, wings, wingY.add(side.scale(-wing)), wide, 0.6F);
 	}
 
 	private void place(DragonPart.Kind kind, boolean out, Vec3 at, float width, float height) {
@@ -508,6 +511,16 @@ public abstract class WindDragon extends AbstractHorse {
 
 	protected double mouthUp(boolean flying) {
 		return flying ? MOUTH_UP_FLYING : MOUTH_UP;
+	}
+
+	/** How far one wing reaches out from its middle in flight, in blocks; 0: not measured, its width gives it. */
+	protected double wingSpan() {
+		return 0.0;
+	}
+
+	/** How far into the air it is, from standing (0) to flying (1): eased on the client, where its riders are seen. */
+	final float aloft() {
+		return this.level().isClientSide() ? this.flyAnim : airborne() ? 1.0F : 0.0F;
 	}
 
 	/** Its riders' seats (0 the rider, 1 the passenger): height, and how far forward (+) or back (-). */
@@ -2081,6 +2094,11 @@ public abstract class WindDragon extends AbstractHorse {
 	/** Client: whether it's roaring or warning someone off now (not just having a stretch). */
 	public boolean roaring() {
 		return this.roarLeft > 0;
+	}
+
+	/** How long it has been at that (ticks). */
+	public int roarAge() {
+		return flareTicks() - this.roarLeft;
 	}
 
 	/** Server: it roars or warns someone off, and if it's on the ground its wings fly open. */

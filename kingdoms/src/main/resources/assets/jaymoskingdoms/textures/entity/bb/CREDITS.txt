@@ -55,8 +55,9 @@ reverent_warplate.png (bbmodels/reverent_warplate.json), and textures/item/rever
 kintsugi.png (bbmodels/kintsugi.json), and dragon/eurus/ and dragon/aeolus/ hide_*.png, marks_*.png:
   Eurus and Aeolus
   "Kintsugi" by eanncrod, https://blockbenchworkshop.com/model/eanncrod/kintsugi
-  Changes: baked to our loader's format; walking, sitting and gliding posed by our own code over its own animations;
-  drawn at 0.28 (Eurus) and 0.75 (Aeolus) size. Aeolus's hides are its texture lifted grey-white in four shades, his
+  Changes: baked to our loader's format without its wings, which are ours, painted from its own hide and seams
+  (wings/kintsugi.json, kingdoms/tools/gen_dragon_wings.py); standing on them, walking, sitting and flying posed by our
+  own code over its own animations; drawn at 0.28 (Eurus) and 0.75 (Aeolus) size. Aeolus's hides are its texture lifted grey-white in four shades, his
   markings its gold seams glowing (gold, the four winds' colours, white-gold, silver); Eurus's hides are it turned
   storm-blue and violet, his markings its seams in electric cyan (kingdoms/tools/gen_kintsugi_dragons.py). Ignivorus
   wore it too until it moved to Saint's Dragons' own model (textures/entity/saints/CREDITS.txt).

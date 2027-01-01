@@ -7,6 +7,7 @@ import com.jaymoskingdoms.client.PowersClimbClient;
 import com.jaymoskingdoms.dragons.WindDragon;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A wind dragon being climbed onto (Jaymo's Powers' mount climb, {@code equestrian.Boarding} decides how): it lowers its
@@ -48,15 +49,23 @@ final class DragonBoarding {
 	/** What its wings are doing this frame, {@code own} of them ours to pose (after {@link #extract}). */
 	static WingBoards.Stance stance(WindDragon dragon, LivingEntityRenderState state, float partialTicks, float own) {
 		PowersClimbClient.Pose climb = state.getOrDefaultGeckolibData(POSE, NONE);
+		return stance(dragon, climb, partialTicks, own);
+	}
+
+	static WingBoards.Stance stance(WindDragon dragon, PowersClimbClient.@Nullable Pose climb, float partialTicks, float own) {
 		return new WingBoards.Stance(Mth.lerp(partialTicks, dragon.flyAnimO, dragon.flyAnim), Mth.lerp(partialTicks, dragon.glideAnimO, dragon.glideAnim),
 			Mth.lerp(partialTicks, dragon.flapPhaseO, dragon.flapPhase), Mth.lerp(partialTicks, dragon.wingsAnimO, dragon.wingsAnim),
-			climb.style() == PowersClimbClient.WING ? climb.amount() : 0.0F, dragon.tickCount + partialTicks, dragon.isBaby(), dragon.grown(), own);
+			climb != null && climb.style() == PowersClimbClient.WING ? climb.amount() : 0.0F, dragon.tickCount + partialTicks, dragon.isBaby(), dragon.grown(), own);
+	}
+
+	static float youngHead(WingBoards.@Nullable Stance wings) {
+		return wings == null ? 1.0F : Mth.lerp(wings.grown(), YOUNG_HEAD, 1.0F);
 	}
 
 	/** A hatchling's head is big for it, and its body catches up as it grows. */
 	static void youngHead(BoneSnapshots snapshots, String head, WingBoards.Stance wings) {
 		if (wings.baby()) {
-			float size = Mth.lerp(wings.grown(), YOUNG_HEAD, 1.0F);
+			float size = youngHead(wings);
 			snapshots.ifPresent(head, b -> b.setScale(size, size, size));
 		}
 	}
