@@ -1,9 +1,9 @@
 ---
-updated: 2027-01-01 11:26
+updated: 2027-01-01 12:15
 ---
 # Open PRs
 
-5 open, as of 2027-01-01 11:26. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+5 open, as of 2027-01-01 12:15. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4642](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4642) The old fight features are back: lunge, circling, stepping back, punishing, flinching, losing heart (draft)
@@ -21,13 +21,13 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 10 passed
 - **Agent:** no agent note
 
-## [#4646](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4646) Sky-watchers 3: the last day by the great gun, and after
-- **Branch:** `claude/project-thread-auz7s5` · **Updated:** 2027-01-01 (today)
+## [#4647](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4647) The full moon festival on Mohknee (draft)
+- **Branch:** `claude/moon-festival` · **Updated:** 2027-01-01 (today)
 - **Checks:** ✅ 10 passed
 - **Agent:** no agent note
 
-## [#4647](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4647) The full moon festival on Mohknee (draft)
-- **Branch:** `claude/moon-festival` · **Updated:** 2027-01-01 (today)
+## [#4648](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4648) Mohknee's animals: monkeys at the stall, cranes on a nest, boar in the paddy (draft)
+- **Branch:** `claude/mohknee-animals` · **Updated:** 2027-01-01 (today)
 - **Checks:** ✅ 10 passed
 - **Agent:** no agent note
 
