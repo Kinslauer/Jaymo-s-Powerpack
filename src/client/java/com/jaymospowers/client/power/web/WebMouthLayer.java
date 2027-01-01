@@ -81,7 +81,12 @@ final class WebMouthLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 		WebHeldGrabPose.applyModel(this.getParentModel(), state);
 		WebExecutionPose.applyModel(this.getParentModel(), state);
 		WebSuitGrowth.shift(this.getParentModel(), state);
+		if (!WebSuitGrowth.slender(state) && WebSuitGrowth.hulkness(state) > 0.0F) {
+			// (with the big body's head, WebBigHead)
+			this.getParentModel().root().translateAndRotate(poseStack);
+		}
 		this.getParentModel().head.translateAndRotate(poseStack);
+		WebHulk.enlarge(poseStack, state, WebHulk.HEAD_SCALE);
 		collector.submitModel(this.model, state, poseStack, RenderTypes.entityCutout(WebStrainLook.texture(TEXTURE, state)), lightCoords,
 			OverlayTexture.NO_OVERLAY, state.outlineColor);
 		Float eating = state.getData(WebSymbioteClient.EATING);

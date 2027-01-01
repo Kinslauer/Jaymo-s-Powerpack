@@ -35,12 +35,12 @@ import org.jspecify.annotations.Nullable;
 public final class SymbioteEmblem {
 	/** The design whose emblem this player's symbiote wears now, on their render state (or null). */
 	static final RenderStateDataKey<CostumeDesign> KEY = RenderStateDataKey.create(() -> "jaymospowers:symbiote_emblem");
-	/** The big body's map (tools/gen_symbiote_emblem_map.py): its scale over the big body's sheet, and where its coordinates start. */
+	/** The big body's map (tools/gen_symbiote_emblem_map.py): where its coordinates start, and how many of its steps a pixel is. */
 	private static final Identifier HULK_MAP = JaymosPowers.id("textures/entity/web_symbiote_hulk_chest.png");
-	private static final float HULK_X0 = -8.0F, HULK_Y0 = 0.0F;
+	private static final float HULK_X0 = -12.75F, HULK_Y0 = 0.0F, HULK_UNIT = 10.0F;
 	private static final int FRONT = 255, BACK = 128;
 	/** Where the emblem sits on the big body (pixels, the body's space): across the pecs and down over the abs; the back the same. */
-	private static final float HULK_LEFT = -6.0F, HULK_RIGHT = 6.0F, HULK_TOP = 0.5F, HULK_BOTTOM = 12.5F;
+	private static final float HULK_LEFT = -9.0F, HULK_RIGHT = 9.0F, HULK_TOP = 1.0F, HULK_BOTTOM = 19.0F;
 	/** The plain suit's overlay: the skin layout at this many texels a pixel, and the emblem over the top of the torso. */
 	private static final int SUIT_SCALE = 4;
 	private static final float SUIT_TOP = 0.0F, SUIT_BOTTOM = 7.5F;
@@ -145,7 +145,7 @@ public final class SymbioteEmblem {
 					if (ARGB.alpha(at) == 0) {
 						continue;
 					}
-					float bx = HULK_X0 + ARGB.red(at) / 16.0F, by = HULK_Y0 + ARGB.green(at) / 16.0F;
+					float bx = HULK_X0 + ARGB.red(at) / HULK_UNIT, by = HULK_Y0 + ARGB.green(at) / HULK_UNIT;
 					float u = (bx - HULK_LEFT) / (HULK_RIGHT - HULK_LEFT);
 					// (seen from behind, the wearer's left is on your left: the back's emblem reads the right way round)
 					if (ARGB.blue(at) < (FRONT + BACK) / 2) {
