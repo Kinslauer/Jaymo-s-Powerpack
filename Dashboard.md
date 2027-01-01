@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 16:55). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-31 19:05). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -18,12 +18,23 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-20 waiting for a bot, 0 being built, 0 in review: see [[Kanban]].
+19 waiting for a bot, 0 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4601 follow Kingdoms' moved gear, faith and training (Powers, Kingdoms, Kitchen, 2027-01-01)
+- [ ] #4603 lookouts in the Blossom watch towers, straw hats on the farmers (Kingdoms, 2026-12-31)
+- [ ] #4600 follow Kingdoms' moved tactics and stealth (Powers, Kingdoms, Kitchen, 2026-12-31)
+- [ ] #4599 quests are marked on the map, but only what you've found (Kingdoms, 2026-12-31)
+- [ ] #4598 A spire that hears everything, under the Reef King's sky (Powers, 2026-12-31)
+- [ ] #4597 puddles of real water, and of blood (Powers, Kingdoms, 2026-12-31)
+- [ ] #4596 follow Kingdoms' moved fighting rules (Powers, Kingdoms, Kitchen, 2026-12-31)
+- [ ] #4595 air combo fixes - web pulls, shared foes, ragdolls (Powers, Kitchen, 2026-12-31)
+- [ ] #4594 a new life starts with a blank map (Kingdoms, 2026-12-31)
+- [ ] #4593 grave-gnawers keep out in the open (Kingdoms, 2026-12-31)
+- [ ] #4592 conduit monuments keep to their own land (Powers, Kingdoms, Kitchen, 2026-12-31)
 - [ ] #4590 Void Arsenal's three Sovereigns, and Xanu gets his Black Reef body (Powers, 2026-12-31)
 - [ ] #4589 follow Kingdoms' moved vampires (Powers, Kingdoms, 2026-12-31)
 - [ ] #4588 follow Kingdoms' moved classes (Powers, Kingdoms, Kitchen, 2026-12-31)
@@ -32,6 +43,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4578 the rest of the powers' moves can go on the skill bar (Powers, Kingdoms, 2026-12-31)
 - [ ] #4577 The Reef King can't be saved by a totem (Powers, 2026-12-31)
 - [ ] #4574 The server no longer stops to wait for land that isn't made yet (Kingdoms, 2026-12-31)
+- [ ] #4573 one of the Patrol knows what job they're on, and Powers' talks flow (Powers, Kingdoms, 2026-12-31)
 - [ ] #4572 hails: middle mouse holds someone till you let them go (Powers, Kingdoms, 2026-12-31)
 - [ ] #4571 symbiote models rework and ZFighter hair body collisions (Powers, 2026-12-31)
 - [ ] #4570 The black gets into the Nether (Powers, 2026-12-31)
@@ -61,6 +73,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4544 A Solmeri's boulder is in their hands (Powers, Kingdoms, 2026-12-31)
 - [ ] #4543 remove Interactive Foliage and SWAY API for now (Powers, 2026-12-31)
 - [ ] #4542 People sitting on stairs, benches and chairs no longer float (Kingdoms, 2026-12-31)
+- [ ] #4541 The Wolf in the Wood (Kingdoms, 2026-12-31)
 - [ ] #4539 After Longbone: who was there, and whether the crew go home (Powers, Kingdoms, 2026-12-31)
 - [ ] #4538 What the Well Was Promised (Kingdoms, 2026-12-31)
 - [ ] #4535 The Lantern That Went Out: nights two and three (Kingdoms, 2026-12-31)
@@ -71,20 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4521 Everyone you free weakens the Reef King, and you can pull your symbiote back (Powers, 2026-12-31)
 - [ ] #4520 Shadows of the Reef King (Powers, 2026-12-31)
 - [ ] #4519 Star-readers say what they've dug out of the ones that fell (Powers, Kingdoms, 2026-12-31)
-- [ ] #4518 Ring a hole in the Reef King's sky (Powers, 2026-12-31)
-- [ ] #4537 UI overhaul step 1: the kit (one HUD look, HUD style setting, title lettering) (Powers, Kingdoms, Kitchen, 2026-12-30)
-- [ ] #4536 Longbone turns over, seen from space (Powers, 2026-12-30)
-- [ ] #4534 Longbone's splinter: Wendle's bit comes out, in time with its breathing (Powers, 2026-12-30)
-- [ ] #4533 Longbone puts its hand up: under it while the rocks come down, and what comes in between the fingers (Powers, 2026-12-30)
-- [ ] #4532 lesson steps for the guided first hour (Powers, Kingdoms, Kitchen, 2026-12-30)
-- [ ] #4531 guided first hour: cutscenes and one road (Kingdoms, 2026-12-30)
-- [ ] #4527 webs bend round corners (Powers, 2026-12-30)
-- [ ] #4523 The first night at the mound happens round you (Kingdoms, 2026-12-30)
-- [ ] #4517 One thing more each night under the Reef King's sky: light draws his drakes, and he takes animals (Powers, 2026-12-30)
-- [ ] #4516 White symbiotes the Reef King turns (Powers, 2026-12-30)
-- [ ] #4514 The pale burst frees whom the Reef King took (Powers, 2026-12-30)
-- [ ] #4513 Costume Table: thirteen ready-made suits (Powers, 2026-12-30)
-- …and 1692 older ones.
+- …and 1705 older ones.
 
 ## Health
 
