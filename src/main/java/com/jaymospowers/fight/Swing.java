@@ -400,7 +400,8 @@ public final class Swing {
 
 	/** {@code hand}: whose button it was, for a weapon in each hand. */
 	static void press(ServerPlayer player, int direction, byte hand) {
-		if (BladeBind.push(player) || BowStance.press(player, direction) || Guard.attack(player) || !ready(player) || Ripostes.locked(player)) {
+		if (BladeBind.push(player) || BowStance.press(player, direction) || Guard.attack(player) || !ready(player) || Ripostes.locked(player)
+			|| Hampered.dazed(player)) {
 			return;
 		}
 		Swing swing = LIVE.computeIfAbsent(player, Swing::new);
