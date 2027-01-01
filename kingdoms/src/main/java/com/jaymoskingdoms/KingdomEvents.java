@@ -577,6 +577,11 @@ public final class KingdomEvents {
 		}
 		Castle.Keep keep = Factions.keep(level.getServer(), faction.id());
 		if (keep == null || keep.posts().isEmpty()) {
+			// (a Blossom village's archer is the lookout in its watch tower)
+			Worker lookout = faction.type() == FactionType.VILLAGE && BlossomVillages.blossom(level, faction) ? TowerWatch.enlist(level, faction) : null;
+			if (lookout != null) {
+				return lookout;
+			}
 			return spawn(level, faction, Folk.GUARD);
 		}
 		if (Workers.inPlace(faction, Folk.ARCHER)) {

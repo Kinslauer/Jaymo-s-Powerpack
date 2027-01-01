@@ -22598,3 +22598,9 @@ Andy's Pangaea picks, 2026-12-31.
 - How: `core/wet/Puddles` holds one water height per world, sent to clients when it has moved 8 of 255, and both sides work out the same rain puddles from it. The blocks are only on clients (`client/wet/PuddlesClient`, `BloodPools`), so nothing is saved in the world. One chunk is gone over a tick, fewer chunks in low-end mode, and a chunk is redrawn once for all its puddles. With Iris, shader packs draw them as water. F3 has a line for them.
 - Not in: puddles from flowing water, and rivers over their banks (that waits for the river fix).
 - Game tests cover where rain lies, paths, the map, the joined edges and lightning. Not played: the look, the sounds, shaders and frame cost are unseen.
+
+## 0.41.90 (2027-01-01): follow Kingdoms' moved gear, faith and training (#4601)
+
+- Nothing changes in play. Where Powers calls Kingdoms by a class's name as text, it has the new folder in it: `SalvageYield`, `FoundQuality`, `RelicCurses`, `WeaponForms`, `GearDemands`, `Patrons`, `Commandments`, `Vows`, `WithinTalk`.
+- **Update Powers and Kingdoms together**: an older one of either doesn't find the other's blessings, vows and gear demands.
+- Built, not played.
