@@ -29,7 +29,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The people calmed when you stand down (Andy, 2026-12-17: "holstering during a fight, or exiting combat mode should calm
- * those who can be, like npcs or friendly pets"). Standing down is Jaymo's Powers' ({@code combat.StandDown}): combat mode
+ * those who can be, like npcs or friendly pets"). Standing down is Jaymo's Powers' ({@code fight.StandDown}): combat mode
  * put off by your own hand, or a weapon put away by Tab's bare hands with combat mode off, and it lasts till your next blow,
  * combat mode back on, or (bare hands) a weapon back in hand. Powers settles your own pets and the wild beasts; here, within
  * {@link #RANGE}, each of the people makes up their mind at their own pace, all within {@link #WAIT} (Andy: "up to 5s"; the
