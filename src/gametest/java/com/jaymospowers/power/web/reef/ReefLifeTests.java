@@ -30,7 +30,8 @@ public final class ReefLifeTests {
 		}
 	}
 
-	@GameTest(maxTicks = 100)
+	/** By themselves: anything fighting in the next test over could beat them free first. */
+	@GameTest(environment = "jaymospowers-test:the_lost", maxTicks = 100)
 	public void theLostAreBeatenFreeAndNeverKilled(final GameTestHelper helper) {
 		floor(helper);
 		final ServerLevel level = helper.getLevel();
@@ -40,7 +41,7 @@ public final class ReefLifeTests {
 		final List<Mob> freed = new ArrayList<>();
 		Taken.FREED.add((mob, by) -> freed.add(mob));
 		helper.runAfterDelay(25, () -> {
-			check(helper, lost.isAlive() && WebInhabit.isHost(lost), "the black shouldn't waste them");
+			check(helper, lost.isAlive() && WebInhabit.isHost(lost), "the black shouldn't waste them (health %s, at %s, removed %s, hurt by %s)", lost.getHealth(), lost.position(), lost.getRemovalReason(), lost.getLastDamageSource());
 			lost.hurtServer(level, level.damageSources().generic(), 1000.0F);
 			check(helper, lost.isAlive() && !Taken.is(lost) && !WebInhabit.isHost(lost) && lost.getHealth() > 1.0F, "beaten down, they should stand up free, not die (health %s)", lost.getHealth());
 			check(helper, freed.contains(lost) && lost.hasAttached(Taken.GOES), "and be waiting to go home");

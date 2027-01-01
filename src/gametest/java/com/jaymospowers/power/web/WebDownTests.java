@@ -69,7 +69,7 @@ public final class WebDownTests {
 		});
 	}
 
-	@GameTest(maxTicks = 320)
+	@GameTest(maxTicks = 420)
 	public void aLimpFoeStaysDownTillItsCutFree(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		Mob foe = husk(helper);
@@ -88,7 +88,8 @@ public final class WebDownTests {
 			check(helper, WebDown.held(foe) && KitchenCompat.limpMob(foe), "still lying there");
 			cutFree(level, foe);
 		});
-		helper.runAfterDelay(270, () -> {
+		// (soon if it lies still, and one still rocking a little by the longest a body ever lies)
+		helper.runAfterDelay(380, () -> {
 			check(helper, !WebDown.held(foe) && !KitchenCompat.limpMob(foe), "cut free, it gets up");
 			helper.succeed();
 		});
