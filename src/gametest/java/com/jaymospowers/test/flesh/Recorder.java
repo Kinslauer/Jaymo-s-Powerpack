@@ -34,8 +34,8 @@ import org.joml.Matrix4f;
  * Render thread only.
  */
 public final class Recorder {
-	/** A box drawn: whose, its bone path, layer, texture, number in the bone, its own bounds (blocks) and its 3x4 matrix to the world. */
-	public record Box(int entity, String path, String layer, String texture, int n, float[] bounds, double[] matrix) {
+	/** A box drawn: whose, its bone path, layer, texture, number in the bone, its own bounds (blocks), the part of them its texture shows (or null: not known) and its 3x4 matrix to the world. */
+	public record Box(int entity, String path, String layer, String texture, int n, float[] bounds, float[] shown, double[] matrix) {
 	}
 
 	/** Whose drawing something was submitted in, and whether it's an item held or worn by them. */
@@ -57,6 +57,7 @@ public final class Recorder {
 	private static int inItem;
 	private static final Map<Object, Tag> TAGS = new IdentityHashMap<>();
 	private static final Map<ModelPart, String> PATHS = new WeakHashMap<>();
+	static final Map<String, float[]> SHOWN = new HashMap<>();
 	private static final Set<String> SEEN = new HashSet<>();
 	private static Tag now;
 	private static String texture = "", bodyModelKey = "";
@@ -214,7 +215,27 @@ public final class Recorder {
 			pieces(path, n * 100, caught, pose);
 			return;
 		}
-		add(path, layer(), n, bounds(cube), pose.pose());
+		add(path, layer(), n, bounds(cube), shown(cube), pose.pose());
+	}
+
+	private static float[] shown(final ModelPart.Cube cube) {
+		return Texels.shown(cube, texture, () -> {
+			final List<Texels.Face> faces = new ArrayList<>();
+			for (ModelPart.Polygon polygon : cube.polygons) {
+				final float[][] corners = new float[4][];
+				for (int i = 0; i < 4; i++) {
+					final ModelPart.Vertex v = polygon.vertices()[i];
+					corners[i] = new float[] {v.worldX(), v.worldY(), v.worldZ(), v.u(), v.v()};
+				}
+				faces.add(new Texels.Face(corners));
+			}
+			return faces;
+		});
+	}
+
+	/** The part of {@code d} between two heights, all zero if there's none. */
+	private static float[] between(final float[] d, final float from, final float to) {
+		return d == null ? null : d[1] >= to || d[4] <= from ? new float[6] : new float[] {d[0], Math.max(d[1], from), d[2], d[3], Math.min(d[4], to), d[5]};
 	}
 
 	private static float[] bounds(final ModelPart.Cube cube) {
@@ -238,15 +259,15 @@ public final class Recorder {
 			final ModelPart.Cube whole = (ModelPart.Cube) read(type, cube, "cube");
 			final float angle = (Float) read(type, cube, "angle"), joint = (Float) read(type, cube, "joint") / 16.0F;
 			final boolean sideways = (Boolean) read(type, cube, "sideways");
-			final float[] b = bounds(whole);
+			final float[] b = bounds(whole), d = shown(whole);
 			if (b[1] < joint) {
-				add(path, layer(), n, new float[] {b[0], b[1], b[2], b[3], Math.min(b[4], joint), b[5]}, pose.pose());
+				add(path, layer(), n, new float[] {b[0], b[1], b[2], b[3], Math.min(b[4], joint), b[5]}, between(d, -1e9F, joint), pose.pose());
 			}
 			if (b[4] > joint + 1.0E-4F) {
 				final float x = (whole.minX + whole.maxX) / 32.0F, z = (whole.minZ + whole.maxZ) / 32.0F;
 				final Matrix4f turned = new Matrix4f(pose.pose()).translate(x, joint, z);
 				(sideways ? turned.rotateZ(angle) : turned.rotateX(angle)).translate(-x, -joint, -z);
-				add(path + "/shin", layer(), n, new float[] {b[0], Math.max(b[1], joint), b[2], b[3], b[4], b[5]}, turned);
+				add(path + "/shin", layer(), n, new float[] {b[0], Math.max(b[1], joint), b[2], b[3], b[4], b[5]}, between(d, joint, 1e9F), turned);
 			}
 		} catch (ReflectiveOperationException e) {
 			throw new IllegalStateException(e);
@@ -289,7 +310,21 @@ public final class Recorder {
 		}
 		final String t = texture.toLowerCase(java.util.Locale.ROOT);
 		final String layer = now.item ? "held" : t.contains("armor") || t.contains("armour") || t.contains("equipment") ? "armour" : "body";
-		add("geo" + path, layer, n, b, poseStack.last().pose());
+		final float[] shown = Texels.shown(cube, texture, () -> {
+			final List<Texels.Face> faces = new ArrayList<>();
+			for (GeoQuad quad : cube.quads()) {
+				if (quad != null) {
+					final float[][] corners = new float[4][];
+					for (int i = 0; i < 4; i++) {
+						final GeoVertex v = quad.vertices()[i];
+						corners[i] = new float[] {v.posX(), v.posY(), v.posZ(), v.texU(), v.texV()};
+					}
+					faces.add(new Texels.Face(corners));
+				}
+			}
+			return faces;
+		});
+		add("geo" + path, layer, n, b, shown, poseStack.last().pose());
 	}
 
 	public static void item(final List<BakedQuad> quads, final PoseStack.Pose pose) {
@@ -308,7 +343,7 @@ public final class Recorder {
 		}
 		final List<Quads.Piece> pieces = Quads.pieces(corners);
 		for (int i = 0; i < pieces.size(); i++) {
-			add("item", layer(), i, pieces.get(i).bounds(), new Matrix4f(pose.pose()).mul(pieces.get(i).axes()));
+			add("item", layer(), i, pieces.get(i).bounds(), null, new Matrix4f(pose.pose()).mul(pieces.get(i).axes()));
 		}
 	}
 
@@ -351,7 +386,7 @@ public final class Recorder {
 			// (a plane with no thickness is paint over something, such as blood on a blade, mostly see-through)
 			final float[] b = pieces.get(i).bounds();
 			final boolean flat = b[3] - b[0] < 1.0E-4F || b[4] - b[1] < 1.0E-4F || b[5] - b[2] < 1.0E-4F;
-			add(path, flat ? "other" : layer(), from + i, b, new Matrix4f(pose.pose()).mul(pieces.get(i).axes()));
+			add(path, flat ? "other" : layer(), from + i, b, null, new Matrix4f(pose.pose()).mul(pieces.get(i).axes()));
 		}
 	}
 
@@ -374,7 +409,7 @@ public final class Recorder {
 		b[5] = Math.max(b[5], z);
 	}
 
-	private static void add(final String path, final String layer, final int n, final float[] b, final Matrix4f m) {
+	private static void add(final String path, final String layer, final int n, final float[] b, final float[] shown, final Matrix4f m) {
 		drawn++;
 		int flat = 0;
 		for (int i = 0; i < 3; i++) {
@@ -394,7 +429,16 @@ public final class Recorder {
 			key.append(',').append(Math.round(v * 2000.0F));
 		}
 		if (SEEN.add(key.toString())) {
-			BOXES.add(new Box(now.entity, path, layer, texture, n, b, out));
+			final String same = now.entity + path + '#' + n + layer;
+			// (a texture with no name for a few frames is still the one it was)
+			final float[] d = shown == null ? SHOWN.get(same) : shown;
+			if (d != null) {
+				SHOWN.put(same, d);
+				if (d[3] <= d[0] && d[4] <= d[1] && d[5] <= d[2]) {
+					return;
+				}
+			}
+			BOXES.add(new Box(now.entity, path, layer, texture, n, b, d, out));
 		}
 	}
 

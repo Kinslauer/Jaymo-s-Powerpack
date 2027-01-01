@@ -7,7 +7,7 @@ drawn), and fails if a view is under the bar.
 
     python prove_dump.py <folder of a film job>
 
-"Boxes, drawn" can't reach 100 %: a skin's outer layer (hat, jacket, robe) is a box whose texels are partly see-through."""
+A box is taken as far as its texture shows ("d"). "Boxes, drawn" still can't reach 100 %: a robe may have holes inside that."""
 import gzip
 import json
 import pathlib
@@ -41,7 +41,7 @@ def hull(points):
 
 
 def project(cube, look, w, h):
-    b, m = cube["b"], np.array(cube["m"]).reshape(3, 4)
+    b, m = cube.get("d", cube["b"]), np.array(cube["m"]).reshape(3, 4)
     corners = np.array([[b[i], b[j], b[k], 1] for i in (0, 3) for j in (1, 4) for k in (2, 5)]).T
     world = m @ corners - np.array(look["camera"])[:, None]
     clip = np.array(look["vp"]).reshape(4, 4) @ np.vstack([world, np.ones(8)])
@@ -69,7 +69,7 @@ def hidden(boxes, cubes, ground, look, w, h):
     for c in cubes:
         m = np.array(c["m"]).reshape(3, 4)
         inv = np.linalg.pinv(m[:, :3])
-        body = np.minimum(body, meet(np.array(c["b"][:3]) - 1e-3, np.array(c["b"][3:]) + 1e-3, inv @ (eye - m[:, 3]), inv @ way))
+        body = np.minimum(body, meet(np.array(c.get("d", c["b"])[:3]) - 1e-3, np.array(c.get("d", c["b"])[3:]) + 1e-3, inv @ (eye - m[:, 3]), inv @ way))
     out = np.zeros_like(boxes)
     out[ys, xs] = land < body - 0.02
     return out

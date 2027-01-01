@@ -66,11 +66,16 @@ final class Mods {
 		}
 	}
 
-	private static boolean is(final String type, final String method, final LivingEntity body) {
+	private static boolean is(final String type, final String method, final Object body) {
 		return Boolean.TRUE.equals(call(type, method, body));
 	}
 
-	/** What the server says {@code body} is doing. */
+	/** Whether the balance engine is drawing {@code body} catching its feet (only the client knows; never in versions without it). */
+	static boolean catching(final net.minecraft.world.entity.Entity body) {
+		return body != null && is("com.jaymoskitchen.client.ragdoll.BalanceClient", "on", body);
+	}
+
+	/** What the server says {@code body} is doing: lying limp, getting up, down, in the air, reeling, or else standing. */
 	static String state(final LivingEntity body) {
 		if (!body.isAlive()) {
 			return "dead";
@@ -81,10 +86,14 @@ final class Mods {
 		if (is("com.jaymoskitchen.ragdoll.GetUp", "rising", body)) {
 			return "rising";
 		}
+		final String wounds = POWERS ? "com.jaymospowers.core.wounds." : "com.jaymoskitchen.pw.core.wounds.";
+		if (is(wounds + "Downed", "isDowned", body) || is(wounds + "Tripped", "tripped", body)) {
+			return "down";
+		}
+		if (!body.onGround() && !body.isPassenger() && !body.isInWater()) {
+			return "airborne";
+		}
 		if (POWERS) {
-			if (is("com.jaymospowers.core.wounds.Downed", "isDowned", body) || is("com.jaymospowers.core.wounds.Tripped", "tripped", body)) {
-				return "down";
-			}
 			return is("com.jaymospowers.fight.Stagger", "reeling", body) ? "staggering" : "standing";
 		}
 		return is("com.jaymoskitchen.pw.combat.Stagger", "reeling", body) ? "staggering" : "standing";

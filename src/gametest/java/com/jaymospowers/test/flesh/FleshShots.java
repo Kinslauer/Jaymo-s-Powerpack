@@ -150,7 +150,7 @@ public class FleshShots implements FabricClientGameTest {
 				place(me[0], stand, 0.0F);
 				return me[0].getId();
 			}
-			me[0].teleportTo(stand.x, stand.y + 6, stand.z - 14);
+			me[0].teleportTo(stand.x, at.getY(), stand.z + 24);
 			return 0;
 		});
 		if (!isPlayer) {
@@ -208,6 +208,7 @@ public class FleshShots implements FabricClientGameTest {
 				Recorder.WATCHED.add(other);
 			}
 			Recorder.SKIPPED.clear();
+			Recorder.SHOWN.clear();
 			client.player.setYBodyRot(client.player.getYRot());
 			aim(views[0], look, distance, one);
 		});
@@ -240,7 +241,7 @@ public class FleshShots implements FabricClientGameTest {
 				net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET).stream().map(living::getItemBySlot)
 				.filter(i -> !i.isEmpty()).map(i -> String.valueOf(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(i.getItem()))).toList());
 		});
-		final String hand = this.server.computeOnServer(s -> String.valueOf(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(
+		final String hand = this.server.computeOnServer(s -> ((LivingEntity) me[0].level().getEntity(watched)).getMainHandItem().isEmpty() ? "" : String.valueOf(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(
 			((LivingEntity) me[0].level().getEntity(watched)).getMainHandItem().getItem())));
 		try (Writer dump = gz(id + ".jsonl.gz"); Writer second = other >= 0 && other != watched ? gz(id + ".shover.jsonl.gz") : null; Writer cameras = gz(id + ".views.jsonl.gz")) {
 			final String commit = System.getenv().getOrDefault("FLESH_COMMIT", "");
@@ -262,6 +263,7 @@ public class FleshShots implements FabricClientGameTest {
 				final int f = tick;
 				final String state = this.server.computeOnServer(s -> me[0].level().getEntity(watched) instanceof LivingEntity living ? Mods.state(living) : "dead");
 				final String otherState = second == null ? "" : this.server.computeOnServer(s -> Mods.state(me[0]));
+				final boolean[] grounds = this.server.computeOnServer(s -> new boolean[] {me[0].level().getEntity(watched) instanceof Entity e && e.onGround(), me[0].onGround()});
 				final StringBuilder line = new StringBuilder(), otherLine = new StringBuilder(), looks = new StringBuilder();
 				this.context.runOnClient(client -> {
 					tidy(client);
@@ -278,9 +280,9 @@ public class FleshShots implements FabricClientGameTest {
 						Film.draw(client);
 						if (v == 0) {
 							Recorder.end();
-							frame(line, f, state, client.level.getEntity(watched), watched);
+							frame(line, f, state, grounds[0], client.level.getEntity(watched), watched);
 							if (otherState.length() > 0) {
-								frame(otherLine, f, otherState, client.level.getEntity(other), other);
+								frame(otherLine, f, otherState, grounds[1], client.level.getEntity(other), other);
 							}
 						}
 						looks.append("{\"f\":").append(f).append(",\"view\":\"").append(views[v]).append("\",\"without_shover\":").append(blocked).append(",\"camera\":[")
@@ -348,6 +350,8 @@ public class FleshShots implements FabricClientGameTest {
 		switch (what) {
 			// (Kitchen without Powers) the bash as its key would do it
 			case "bash" -> this.server.runOnServer(s -> Mods.must("com.jaymoskitchen.pw.combat.Bash", "bash", me, (float) number(move, "share", 1.0)));
+			// (Powers) their guard broken by whoever stands before them, as a worn-down stance or a parry breaks it
+			case "posture" -> this.server.runOnServer(s -> Mods.must("com.jaymospowers.fight.Posture", "breakGuard", me.level().getEntity(body), me, false));
 			case "kick" -> this.server.runOnServer(s -> Mods.must("com.jaymoskitchen.pw.combat.Bash", "kick", me));
 			case "key" -> {
 				final KeyMapping key = this.key(text(move, "key", ""));
@@ -454,10 +458,11 @@ public class FleshShots implements FabricClientGameTest {
 			+ commit + "\",\"fps\":20,\"ground\":" + ground + "}\n";
 	}
 
-	private static void frame(final StringBuilder to, final int f, final String state, final Entity entity, final int id) {
+	private static void frame(final StringBuilder to, final int f, final String state, final boolean grounded, final Entity entity, final int id) {
 		final Vec3 at = entity == null ? Vec3.ZERO : entity.position();
 		final float yaw = entity instanceof LivingEntity living ? living.yBodyRot : 0.0F;
-		to.append("{\"f\":").append(f).append(",\"t\":").append(f).append(",\"state\":\"").append(state).append("\",\"root\":[").append(round(at.x)).append(',').append(round(at.y))
+		to.append("{\"f\":").append(f).append(",\"t\":").append(f).append(",\"state\":\"").append(state.equals("standing") && Mods.catching(entity) ? "staggering" : state)
+			.append("\",\"on_ground\":").append(grounded).append(",\"root\":[").append(round(at.x)).append(',').append(round(at.y))
 			.append(',').append(round(at.z)).append("],\"yaw\":").append(round(yaw)).append(",\"cubes\":[");
 		boolean first = true;
 		for (Box box : Recorder.BOXES) {
@@ -468,6 +473,12 @@ public class FleshShots implements FabricClientGameTest {
 				.append("\",\"n\":").append(box.n()).append(",\"b\":[");
 			for (int i = 0; i < 6; i++) {
 				to.append(i == 0 ? "" : ",").append(round(box.bounds()[i]));
+			}
+			if (box.shown() != null) {
+				to.append("],\"d\":[");
+				for (int i = 0; i < 6; i++) {
+					to.append(i == 0 ? "" : ",").append(round(box.shown()[i]));
+				}
 			}
 			to.append("],\"m\":[");
 			for (int i = 0; i < 12; i++) {
