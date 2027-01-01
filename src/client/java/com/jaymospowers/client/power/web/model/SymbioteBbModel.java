@@ -40,6 +40,16 @@ public final class SymbioteBbModel {
 	private static final Map<Identifier, Optional<SymbioteBbModel>> CACHE = new ConcurrentHashMap<>();
 	private static final float HEAD_PITCH_LIMIT = 65.0F;
 	private static final float HEAD_YAW_LIMIT = 75.0F;
+	/** A wearer's arm runs 3 pixels out from its joint and 1 in, so its middle is this far out. */
+	private static final float ARM_MIDDLE = 1.0F;
+	/** A jointed body's legs are longer than a wearer's, so they swing less for the same stride. */
+	private static final float LEG_SWING = 0.75F;
+	/** ...and less again on four legs, which reach out sideways from the hips. */
+	private static final float FOUR_LEG_SWING = 0.35F;
+	/** How much of a leg's swing back its knee bends by. */
+	private static final float KNEE_BEND = 0.6F;
+	/** How much of an arm's reach forward its elbow bends by, and the most it bends (radians). */
+	private static final float ELBOW_BEND = 0.5F, ELBOW_MOST = 0.35F;
 
 	final float texWidth;
 	final float texHeight;
@@ -48,6 +58,11 @@ public final class SymbioteBbModel {
 	final List<Node> roots;
 	final Map<String, Animation> animations;
 	final @Nullable TorsoBox torsoBox;
+	/** Where the middle of each limb bone's main box is, side to side (by bone, as they're first drawn). */
+	private final Map<String, Float> limbMiddles = new HashMap<>();
+	/** How far the model's lowest box hangs above its own ground (pixels), and whether it goes on four legs. */
+	private final float footGap;
+	private final boolean fourLegged;
 
 	private SymbioteBbModel(float texWidth, float texHeight, Map<String, Bone> bones, Map<String, ElementCube> elements,
 		List<Node> roots, Map<String, Animation> animations, @Nullable TorsoBox torsoBox) {
@@ -58,6 +73,14 @@ public final class SymbioteBbModel {
 		this.roots = roots;
 		this.animations = animations;
 		this.torsoBox = torsoBox;
+		float low = Float.POSITIVE_INFINITY;
+		for (ElementCube cube : elements.values()) {
+			if (cube.visible) {
+				low = Math.min(low, Math.min(cube.from[1], cube.to[1]));
+			}
+		}
+		this.footGap = low == Float.POSITIVE_INFINITY ? 0.0F : Math.max(0.0F, low);
+		this.fourLegged = bones.values().stream().anyMatch(b -> key(b.name).equals("legl2"));
 	}
 
 	/** Clears parsed models (e.g. on resource reload). */
@@ -117,9 +140,37 @@ public final class SymbioteBbModel {
 			local.translate(0.0D, 1.5D, 0.0D);
 			local.scale(scale / 16.0F, -scale / 16.0F, scale / 16.0F);
 			for (Node node : this.roots) {
-				renderAnimatedNode(node, local, buffer, light, anim, animSeconds, headYawDeg, headPitchDeg, skipHead);
+				renderAnimatedNode(node, local, buffer, light, anim, animSeconds, headYawDeg, headPitchDeg, skipHead, null);
 			}
 		});
+	}
+
+	/**
+	 * Submits a full body that has no animations of its own: it stands on its own joints, in its own proportions, and
+	 * its arms, legs, elbows and knees turn as the wearer's limbs do. (The wearer's pose is read now, not when it's
+	 * drawn: by then the same player model may have been posed for somebody else.)
+	 */
+	public void submitJointed(PoseStack poseStack, OrderedSubmitNodeCollector collector, RenderType renderType, int light,
+		PlayerModel wearer, float headYawDeg, float headPitchDeg, float scale, boolean skipHead) {
+		Limbs limbs = new Limbs(turn(wearer.rightArm), turn(wearer.leftArm), turn(wearer.rightLeg), turn(wearer.leftLeg),
+			this.fourLegged ? FOUR_LEG_SWING : LEG_SWING);
+		collector.submitCustomGeometry(poseStack, renderType, (pose, buffer) -> {
+			PoseStack local = fromPose(pose);
+			local.translate(0.0D, 1.5D + jointedDrop(scale), 0.0D);
+			local.scale(scale / 16.0F, -scale / 16.0F, scale / 16.0F);
+			for (Node node : this.roots) {
+				renderAnimatedNode(node, local, buffer, light, null, 0.0D, headYawDeg, headPitchDeg, skipHead, limbs);
+			}
+		});
+	}
+
+	/** How far down a jointed body is set (blocks), so its feet are on the ground. */
+	public float jointedDrop(float scale) {
+		return this.footGap * scale / 16.0F;
+	}
+
+	private static float[] turn(ModelPart part) {
+		return new float[] {part.xRot, part.yRot, part.zRot};
 	}
 
 	/**
@@ -142,7 +193,8 @@ public final class SymbioteBbModel {
 	 */
 	public void submitFirstPersonArm(PoseStack poseStack, OrderedSubmitNodeCollector collector, RenderType renderType, int light,
 		boolean rightArm, float scale) {
-		BoneNode target = findArmBone(this.roots, rightArm);
+		// (the model's own right is the wearer's left: see matchPlayerPart)
+		BoneNode target = findArmBone(this.roots, !rightArm);
 		if (target == null) {
 			return;
 		}
@@ -153,8 +205,8 @@ public final class SymbioteBbModel {
 		collector.submitCustomGeometry(poseStack, renderType, (pose, buffer) -> {
 			PoseStack local = fromPose(pose);
 			local.scale(scale / 16.0F, -scale / 16.0F, scale / 16.0F);
-			// Align the arm bone's Blockbench pivot onto the Minecraft arm joint
-			local.translate(-bone.origin[0], -bone.origin[1], -bone.origin[2]);
+			// Align the sleeve onto the Minecraft arm
+			local.translate(-limbAnchorX(target, rightArm ? -ARM_MIDDLE : ARM_MIDDLE), -bone.origin[1], -bone.origin[2]);
 			for (Node child : target.children) {
 				renderSubtree(child, local, buffer, light);
 			}
@@ -170,7 +222,7 @@ public final class SymbioteBbModel {
 			PoseStack local = fromPose(pose);
 			local.scale(scale / 16.0F, scale / 16.0F, scale / 16.0F);
 			for (Node node : this.roots) {
-				renderAnimatedNode(node, local, buffer, light, anim, animSeconds, 0.0F, 0.0F, false);
+				renderAnimatedNode(node, local, buffer, light, anim, animSeconds, 0.0F, 0.0F, false, null);
 			}
 		});
 	}
@@ -185,7 +237,7 @@ public final class SymbioteBbModel {
 			PoseStack local = fromPose(pose);
 			local.scale(scale / 16.0F, -scale / 16.0F, scale / 16.0F);
 			for (Node node : this.roots) {
-				renderAnimatedNode(node, local, buffer, light, anim, animSeconds, 0.0F, 0.0F, false);
+				renderAnimatedNode(node, local, buffer, light, anim, animSeconds, 0.0F, 0.0F, false, null);
 			}
 		});
 	}
@@ -323,7 +375,8 @@ public final class SymbioteBbModel {
 	}
 
 	private void renderAnimatedNode(Node node, PoseStack stack, VertexConsumer buffer, int light,
-		@Nullable Animation anim, double time, float headYawDeg, float headPitchDeg, boolean skipHead) {
+		@Nullable Animation anim, double time, float headYawDeg, float headPitchDeg, boolean skipHead,
+		@Nullable Limbs limbs) {
 		if (node instanceof ElementNode en) {
 			ElementCube cube = this.elements.get(en.uuid);
 			if (cube != null && cube.visible) {
@@ -350,6 +403,13 @@ public final class SymbioteBbModel {
 			rx -= Mth.clamp(headPitchDeg, -HEAD_PITCH_LIMIT, HEAD_PITCH_LIMIT);
 			ry += Mth.clamp(headYawDeg, -HEAD_YAW_LIMIT, HEAD_YAW_LIMIT);
 		}
+		float[] limb = limbs == null ? null : limbs.turn(key(bone.name));
+		if (limb != null) {
+			// (Minecraft's turns, in a space whose Y runs the other way)
+			rx -= limb[0] * Mth.RAD_TO_DEG;
+			ry += limb[1] * Mth.RAD_TO_DEG;
+			rz -= limb[2] * Mth.RAD_TO_DEG;
+		}
 		stack.pushPose();
 		if (tr.position[0] != 0.0F || tr.position[1] != 0.0F || tr.position[2] != 0.0F) {
 			stack.translate(tr.position[0], tr.position[1], tr.position[2]);
@@ -369,7 +429,7 @@ public final class SymbioteBbModel {
 		}
 		stack.translate(-bone.origin[0], -bone.origin[1], -bone.origin[2]);
 		for (Node child : bn.children) {
-			renderAnimatedNode(child, stack, buffer, light, anim, time, headYawDeg, headPitchDeg, skipHead);
+			renderAnimatedNode(child, stack, buffer, light, anim, time, headYawDeg, headPitchDeg, skipHead, limbs);
 		}
 		stack.popPose();
 	}
@@ -394,7 +454,11 @@ public final class SymbioteBbModel {
 			stack.pushPose();
 			part.translateAndRotate(stack);
 			stack.scale(scale / 16.0F, -scale / 16.0F, scale / 16.0F);
-			stack.translate(-bone.origin[0], -bone.origin[1], -bone.origin[2]);
+			float anchorX = part == parent.rightArm ? limbAnchorX(bn, -ARM_MIDDLE)
+				: part == parent.leftArm ? limbAnchorX(bn, ARM_MIDDLE)
+				: part == parent.rightLeg || part == parent.leftLeg ? limbAnchorX(bn, 0.0F)
+				: bone.origin[0];
+			stack.translate(-anchorX, -bone.origin[1], -bone.origin[2]);
 			for (Node child : bn.children) {
 				renderSubtree(child, stack, buffer, light);
 			}
@@ -403,6 +467,41 @@ public final class SymbioteBbModel {
 		}
 		for (Node child : bn.children) {
 			renderAttachedNode(child, stack, buffer, light, parent, scale, skipHead);
+		}
+	}
+
+	/**
+	 * The spot on a limb (side to side, in the model's pixels) that goes on the wearer's joint, so the limb's main box
+	 * lies on the wearer's limb, whose middle is {@code middle} out from the joint. The models' own pivots don't all
+	 * sit where Minecraft's joints do, and a sleeve hung by its pivot left a strip of bare arm down the side.
+	 */
+	private float limbAnchorX(BoneNode limb, float middle) {
+		Float at = this.limbMiddles.get(limb.uuid);
+		if (at == null) {
+			float[] best = {0.0F, this.bones.get(limb.uuid).origin[0] + middle};
+			biggestBox(limb, best);
+			at = best[1];
+			this.limbMiddles.put(limb.uuid, at);
+		}
+		return at - middle;
+	}
+
+	/** Finds the biggest upright box under this bone: {its volume, its middle side to side}. */
+	private void biggestBox(BoneNode limb, float[] best) {
+		for (Node child : limb.children) {
+			if (child instanceof BoneNode bn) {
+				biggestBox(bn, best);
+				continue;
+			}
+			ElementCube cube = child instanceof ElementNode en ? this.elements.get(en.uuid) : null;
+			if (cube == null || !cube.visible || cube.rotation[0] != 0.0F || cube.rotation[1] != 0.0F || cube.rotation[2] != 0.0F) {
+				continue;
+			}
+			float volume = Math.abs((cube.to[0] - cube.from[0]) * (cube.to[1] - cube.from[1]) * (cube.to[2] - cube.from[2]));
+			if (volume > best[0]) {
+				best[0] = volume;
+				best[1] = (cube.from[0] + cube.to[0]) * 0.5F;
+			}
 		}
 	}
 
@@ -522,15 +621,24 @@ public final class SymbioteBbModel {
 		return "head".equalsIgnoreCase(name);
 	}
 
+	/** A bone's name as it's matched: small letters, no spaces or underscores. */
+	private static String key(String boneName) {
+		return boneName.toLowerCase(Locale.ROOT).replace("_", "").replace(" ", "");
+	}
+
+	/**
+	 * The wearer's part a bone hangs on. Blockbench's right is the other way round from Minecraft's and the models are
+	 * drawn that way (see {@code submitAnimated}), so a model's right arm and leg go on the wearer's left: put on the
+	 * right, they'd sit inside out, leaving the outside of the wearer's arm bare.
+	 */
 	private static @Nullable ModelPart matchPlayerPart(PlayerModel model, String boneName) {
-		String key = boneName.toLowerCase(Locale.ROOT).replace("_", "").replace(" ", "");
-		return switch (key) {
+		return switch (key(boneName)) {
 			case "head" -> model.head;
 			case "body", "torso", "chest" -> model.body;
-			case "rightarm", "armr", "rarm" -> model.rightArm;
-			case "leftarm", "arml", "larm" -> model.leftArm;
-			case "rightleg", "rightleg2", "legr", "rleg" -> model.rightLeg;
-			case "leftleg", "leftleg2", "legl", "lleg" -> model.leftLeg;
+			case "rightarm", "armr", "rarm" -> model.leftArm;
+			case "leftarm", "arml", "larm" -> model.rightArm;
+			case "rightleg", "rightleg2", "legr", "rleg" -> model.leftLeg;
+			case "leftleg", "leftleg2", "legl", "lleg" -> model.rightLeg;
 			default -> null;
 		};
 	}
@@ -905,6 +1013,40 @@ public final class SymbioteBbModel {
 	}
 
 	record TorsoBox(String bodyBoneUuid, float x0, float x1, float y0, float y1, float zFront, float zBack) {
+	}
+
+	/**
+	 * A wearer's limbs as they're turned (radians, Minecraft's way up), for a body that stands on its own joints; the
+	 * model's right is the wearer's left (see {@code matchPlayerPart}).
+	 */
+	record Limbs(float[] rightArm, float[] leftArm, float[] rightLeg, float[] leftLeg, float swing) {
+		/** How far this joint turns, or null if it's none of theirs. */
+		float @Nullable [] turn(String bone) {
+			return switch (bone) {
+				case "rightarm", "armr", "rarm" -> this.leftArm;
+				case "leftarm", "arml", "larm" -> this.rightArm;
+				case "elbowr" -> elbow(this.leftArm);
+				case "elbowl" -> elbow(this.rightArm);
+				// (on four legs the back ones, legl2 and legl3, step with the front one across from them)
+				case "rightleg", "legr", "rleg", "legl2" -> leg(this.leftLeg);
+				case "leftleg", "legl", "lleg", "legl3" -> leg(this.rightLeg);
+				case "kneer" -> knee(this.leftLeg);
+				case "kneel" -> knee(this.rightLeg);
+				default -> null;
+			};
+		}
+
+		private float[] leg(float[] leg) {
+			return new float[] {leg[0] * this.swing, leg[1], leg[2]};
+		}
+
+		private float[] knee(float[] leg) {
+			return new float[] {Math.max(0.0F, leg[0]) * this.swing * KNEE_BEND, 0.0F, 0.0F};
+		}
+
+		private static float[] elbow(float[] arm) {
+			return new float[] {Mth.clamp(arm[0] * ELBOW_BEND, -ELBOW_MOST, 0.0F), 0.0F, 0.0F};
+		}
 	}
 
 	record Face(float[] uv, int rotation) {

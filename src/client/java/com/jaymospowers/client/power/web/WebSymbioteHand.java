@@ -58,7 +58,11 @@ public final class WebSymbioteHand {
 		boolean intermediary = WebSymbiote.armored(player) && !armor;
 		com.jaymospowers.power.web.WebSymbioteStrain strain = com.jaymospowers.power.web.WebSymbioteStrains.of(player);
 		float age = player.tickCount + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+		// (drawn in the arm's own space, so it has to be taken to the arm first: the vanilla sleeve below carries its own pose)
+		poseStack.pushPose();
+		arm.translateAndRotate(poseStack);
 		boolean drewPorted = SymbioteSuitRenderer.submitFirstPersonArm(poseStack, collector, light, strain, intermediary, armor, rightArm, age);
+		poseStack.popPose();
 		if (drewPorted) {
 			return;
 		}

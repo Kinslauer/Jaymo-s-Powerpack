@@ -110,7 +110,7 @@ public final class SymbioteSuitRenderer {
 			return false;
 		}
 		SymbioteModelSpec spec = resolve(state);
-		return spec != null && spec.mode == SymbioteModelSpec.Mode.ANIMATED_BODY;
+		return spec != null && spec.mode != SymbioteModelSpec.Mode.ATTACHED_OVERLAY;
 	}
 
 	/**
@@ -153,6 +153,20 @@ public final class SymbioteSuitRenderer {
 				model.submitAnimated(poseStack, collector.order(3), RenderTypes.eyes(spec.emissiveTexture),
 					LightCoordsUtil.FULL_BRIGHT, anim, animTime, state.yRot, state.xRot, scale * 1.003F, skipHead);
 			}
+		} else if (spec.mode == SymbioteModelSpec.Mode.JOINTED_BODY) {
+			model.submitJointed(poseStack, collector, RenderTypes.entityCutout(tex), lightCoords, parent, state.yRot, state.xRot,
+				spec.scale, skipHead);
+			if (emblem != null) {
+				poseStack.pushPose();
+				poseStack.translate(0.0F, model.jointedDrop(spec.scale), 0.0F);
+				model.submitAnimatedEmblem(poseStack, collector.order(2), RenderTypes.entityCutout(emblem), lightCoords, null, 0.0D,
+					spec.scale);
+				poseStack.popPose();
+			}
+			if (spec.emissiveTexture != null && progress >= 0.85F && !state.isInvisible) {
+				model.submitJointed(poseStack, collector.order(3), RenderTypes.eyes(spec.emissiveTexture), LightCoordsUtil.FULL_BRIGHT,
+					parent, state.yRot, state.xRot, spec.scale * 1.003F, skipHead);
+			}
 		} else {
 			model.submitAttached(poseStack, collector, RenderTypes.entityCutout(tex), lightCoords, parent, spec.scale, skipHead);
 			if (emblem != null) {
@@ -185,6 +199,14 @@ public final class SymbioteSuitRenderer {
 			if (spec.emissiveTexture != null) {
 				model.submitAnimated(poseStack, collector.order(2), RenderTypes.eyes(spec.emissiveTexture),
 					LightCoordsUtil.FULL_BRIGHT, anim, animTime, body.yRot, body.xRot, spec.scale * 1.003F, false);
+			}
+		} else if (spec.mode == SymbioteModelSpec.Mode.JOINTED_BODY) {
+			hostModel.setupAnim(body);
+			model.submitJointed(poseStack, collector.order(1), RenderTypes.entityCutout(spec.texture), lightCoords, hostModel,
+				body.yRot, body.xRot, spec.scale, false);
+			if (spec.emissiveTexture != null) {
+				model.submitJointed(poseStack, collector.order(2), RenderTypes.eyes(spec.emissiveTexture), LightCoordsUtil.FULL_BRIGHT,
+					hostModel, body.yRot, body.xRot, spec.scale * 1.003F, false);
 			}
 		} else {
 			hostModel.setupAnim(body);

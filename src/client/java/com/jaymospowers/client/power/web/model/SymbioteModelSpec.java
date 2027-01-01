@@ -47,7 +47,7 @@ public enum SymbioteModelSpec {
 	REAPER("reaper", Mode.ANIMATED_BODY, 1.0F, true, 11, true),
 	VHARAXIS("vharaxis", Mode.ANIMATED_BODY, 1.0F, true, 11, true),
 	CORPUS("corpus", Mode.ANIMATED_BODY, 1.0F, false, 11, false),
-	FEBRIS("febris", Mode.ATTACHED_OVERLAY, 1.0F, false, 11, false),
+	FEBRIS("febris", Mode.JOINTED_BODY, 1.0F, false, 11, false),
 
 	// --- Royal, knight & slim humanoid bodies ---
 	PRINCE("prince", Mode.ANIMATED_BODY, 1.0F, false, 11, false),
@@ -56,7 +56,7 @@ public enum SymbioteModelSpec {
 	THALASEL("thalasel", Mode.ANIMATED_BODY, 1.0F, true, 11, true),
 	MAEVE("maeve", Mode.ANIMATED_BODY, 1.0F, true, 11, true),
 	MIRRA("mirra", Mode.ANIMATED_BODY, 1.0F, true, 11, true),
-	NEXUS("nexus", Mode.ATTACHED_OVERLAY, 1.02F, true, 11, true),
+	NEXUS("nexus", Mode.JOINTED_BODY, 1.02F, true, 11, true),
 	PLASMA("plasma", Mode.ANIMATED_BODY, 1.0F, true, 11, true),
 	GOLDEN_KNIGHT("golden_knight", Mode.ATTACHED_OVERLAY, 1.02F, true, 11, true),
 	MAUL("maul", Mode.ANIMATED_BODY, 1.0F, true, 11, true),
@@ -69,6 +69,8 @@ public enum SymbioteModelSpec {
 	public enum Mode {
 		/** Full-body Blockbench model animated by its embedded keyframes + player head look. */
 		ANIMATED_BODY,
+		/** Full-body Blockbench model with no keyframes of its own: it stands on its own joints, turned by the wearer's limbs. */
+		JOINTED_BODY,
 		/** Player-limb-attached overlay whose bones follow Minecraft's PlayerModel parts. */
 		ATTACHED_OVERLAY
 	}
