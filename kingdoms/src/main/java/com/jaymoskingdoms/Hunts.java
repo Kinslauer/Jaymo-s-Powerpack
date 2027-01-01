@@ -41,7 +41,7 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * Whoever has a great house's stolen sword ({@link HouseBlades#robbed}) is hunted by that house first, however far off, however
  * it thinks of them, oftener ({@link #BLADE_GAP}, {@link #BLADE_CHANCE}) and by at least {@link #BLADE_LEAST}. It is over
- * once the sword is home.
+ * once the sword is home. Whoever has a named weapon ({@link NamedWeapons#wanted}) is hunted the same way.
  */
 public final class Hunts {
 	/** On a player: when they were last hunted (game time). Saved. */
@@ -157,6 +157,10 @@ public final class Hunts {
 				continue;
 			}
 			Faction robbed = HouseBlades.robbed(server, p);
+			if (robbed == null) {
+				// (a named weapon is hunted for as a house's sword is)
+				robbed = NamedWeapons.wanted(server, p);
+			}
 			long gap = robbed != null ? BLADE_GAP : GAP_TICKS;
 			if (now - p.getAttachedOrElse(HUNTED_AT, -gap) < gap || level.getRandom().nextFloat() >= (robbed != null ? BLADE_CHANCE : CHANCE) || !wild(server, level, p.blockPosition())) {
 				continue;
