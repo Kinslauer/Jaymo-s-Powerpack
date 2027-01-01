@@ -268,8 +268,8 @@ public final class HopeWreathTests {
 		done(helper);
 	}
 
-	/** (Room round it: the circle reaches 8 blocks, over the rooms next door.) */
-	@GameTest(maxTicks = 100, padding = 16)
+	/** (Room round it: the circle reaches 8 blocks, over the rooms next door. Alone: other wreaths' tests beside it shoved the cow off.) */
+	@GameTest(environment = "jaymospowers-test:sanctuary", maxTicks = 100, padding = 16)
 	public void monstersCantStayInASanctuary(final GameTestHelper helper) {
 		final ServerPlayer player = wearer(helper);
 		final Mob husk = still(helper, helper.spawn(EntityTypes.HUSK, new Vec3(6.0, 1.0, 4.0), EntitySpawnReason.MOB_SUMMONED));
