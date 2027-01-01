@@ -85,3 +85,51 @@ Worked out from the code and the numbers, not seen in the game yet:
 - Brightness: the drawn film is lit more warmly than the game at night, so look at a still of L02 before filming the rest.
 
 If a take shows a bug in the game, tell Andy. Don't hide it. Write what you find in this note.
+
+## Filmed on 2027-01-01: where it stands
+
+All 14 shots are filmed in the real game. A rough cut exists (89 s, double speed, graded, **no sound**): `/home/deck/farwatch-film/game/film/hinds-men-rough-v1.mp4`. Checked on still frames only; nobody has watched it at full speed yet.
+
+**Still to do:** lay the sound, watch the whole cut, send the final. `hinds-men-sound.m4a` is the whole 2:21.8 drawn film and the real shoot is only 14 of its shots, so it can't go under as it is: it needs the drawn film's shot times (not in this folder) to be cut up, or a new mix.
+
+Takes used (file `hind-SHOT-tN.mp4`, from and to in raw seconds): L01 t6 0-12, L02 t2 0-12, L03 t3 0-8, L04 t8 0-10, L05 t6 0-8, L06 t2 0-6.2, L07 t2 0-10, L08 t2 1.5-14, L09 t1 0-14, L10a t2 0.2-13.6, L10b t1 0.5-12.5, L10c t2 0-8.4, L11 t1 0-8.4, L12 t2 0-14, L13 t1 0-12, L14 t2 0-18. Grade: gamma 1.3 at night, 1.1 to 1.25 in the dome and at dawn, 1.05 for L14.
+
+Spot: `-1532 72 -2232` in `film1`. `shots/` and `orders/` here are the corrected ones, as filmed.
+
+### Faults, one at a time
+
+| Fault | Why | Changed |
+|---|---|---|
+| Game died when ssh closed | the Deck ends a login's programs | start it with `systemd-run --user --unit=hindfilm` |
+| Kit scripts broke | Windows line ends | strip them on the Deck |
+| Keeper lying down | fainted: 157,422 ticks without sleep | `HindUp` before every shot |
+| Only 10 real pictures a second | the away-from-keyboard frame limit | `HindAwake` |
+| Keeper missing or turned (L03) | the Shoulder Surfing mod | its config, and `HindView` |
+| Captain wouldn't strike (L04) | he lost interest after about 2 s; cause not found | `FightHind parry 5 set` holds his target |
+| Last take's remains in frame | cut halves and bits aren't corpses | `HindClear` takes them too |
+| L07 lens in the ground | the beach behind the gate is a block higher | dug away for the shot, then put back |
+| Back to camera, head cut off (L08) | he was faced too soon after the jump | faced again once the camera is set; frame raised |
+| L09 dome without its motes | particles stop at 32 blocks | camera moved in, fov 62 |
+| Bell hidden behind his head (L10a) | camera behind him | camera in front, low |
+| Speech bubble in L10c | the keeper's daily thought of home | `HindHush` |
+| Bodies scattered (L12) | the Maelstrom's last wave throws them | nine laid in rows before rolling |
+| Keeper behind the post (L14) | where he stood | moved into the gap |
+
+After any Maelstrom shot wait 90 ticks, or the next hold ends the old dome instead of raising one.
+
+### Film-only help used
+
+Turfed beach, plants, palms removed; shader sky and brightness; strangers and stray mobs removed; no block outline; resistance, regeneration, saturation; rested and healed before every shot; weather, disasters, patrols, spawning, thirst, body heat and mob drops off; clock frozen; world tier Hearth; straw hat handed over each shot and taken off as he turns shade; web shooters off; men's health set, men held still or slowed, captain held on target; tale-book roll skipped; Flourish and waits topped up; the shade given by command, not by dying; kills in L10 by command in the keeper's name; the nine in L12 laid out by command; old blood and bodies cleaned between takes; speech bubbles hushed; plain third-person view; away frame limit off; the ultimate's own camera film skipped.
+
+### Not like the drawing
+
+No lighthouse, tiled roofs or body left lying in L08. The game's shade is black with pale edges, with no big glowing eyes in L08. L13 shows a ring, ink and motes, not strands from nine bodies. He held 15 shadows, not nine, because of retakes.
+
+### Left changed in the film copy on the Deck
+
+- `game/config/shouldersurfing-client.toml` (original in `keep-hind-before-2027-01-01/`)
+- `game/config/jaymospowers-films.properties`, new, `films=none`: delete it to get power films back
+- `game/shaderpacks/ComplementaryUnbound_r5.9.3.zip.txt`, new
+- world `film1` and its character (backup in the same keep folder)
+
+The game is closed and the turn was given back.

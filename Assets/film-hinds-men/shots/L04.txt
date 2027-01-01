@@ -1,9 +1,11 @@
 # L04 The captain is parried. Camera taken from the drawn film. NEVER RUN IN THE GAME.
 # --- get ready (not filmed)
 java Stop
+cmd gamemode survival @p
+java HindUp
+cmd item replace entity @p armor.head with jaymoskingdoms:straw_hat
 cmd tick rate 20
-cmd kill @e[tag=hind]
-cmd kill @e[type=minecraft:item]
+java HindClear
 java Wipe
 cmd time set 18000
 cmd powerdebug darktide ready
@@ -11,21 +13,27 @@ cmd powerdebug darktide flow 100
 cmd tp @p {0.2,0,-2.7}
 wait 4
 face {0.2,1.5,-9}
+cmd item replace entity @p weapon.mainhand with minecraft:air
+cmd item replace entity @p weapon.offhand with minecraft:air
+wait 3
 key key.jaymospowers.web_symbiote tap
 wait 15
-cmd summon minecraft:drowned {0.2,0,-5.6} {Tags:["hind","cap"],PersistenceRequired:1b,Rotation:[0f,0f],Health:40f,attributes:[{id:"minecraft:max_health",base:40}],equipment:{mainhand:{id:"jaymoskingdoms:iron_scimitar",count:1}},drop_chances:{mainhand:0.0f}}
+cmd summon minecraft:drowned {0.2,0,-5.6} {Tags:["jaymoskingdoms.rival_rolled","jaymoskingdoms.tale_book_rolled","hind","cap"],PersistenceRequired:1b,NoAI:1b,Rotation:[0f,0f],Health:40f,attributes:[{id:"minecraft:max_health",base:40}],equipment:{mainhand:{id:"jaymoskingdoms:iron_scimitar",count:1}},drop_chances:{mainhand:0.0f}}
 view third
+java HindView
 fov 44
-cam {-2.90,1.55,-1.35} {0.10,1.15,-3.70}
+cam {-3.30,1.50,-2.95} {0.15,1.20,-3.90}
 hud off
 wait 20
 # --- roll
 cmd tick rate 10
 wait 2
 rec @TAKE@
-path 100 {-2.90,1.55,-1.35;0.10,1.15,-3.70} {-2.52,1.36,-1.73;0.15,0.95,-4.10}
-java FightHind parry
-wait 100
+path 100 {-3.30,1.50,-2.95;0.15,1.20,-3.90} {-2.95,1.35,-3.20;0.15,1.05,-4.00}
+java FightHind parry 5 set
+wait 6
+cmd data merge entity @e[tag=cap,limit=1] {NoAI:0b}
+wait 94
 stop
 # --- back to normal
 key key.jaymospowers.ability_1 up

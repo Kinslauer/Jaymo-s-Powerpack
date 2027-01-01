@@ -1,20 +1,26 @@
 # L06 Undertow, seen from above. Camera taken from the drawn film. NEVER RUN IN THE GAME.
 # --- get ready (not filmed)
 java Stop
+cmd gamemode survival @p
+java HindUp
+cmd item replace entity @p armor.head with jaymoskingdoms:straw_hat
 cmd tick rate 20
-cmd kill @e[tag=hind]
-cmd kill @e[type=minecraft:item]
+java HindClear
 java Wipe
 cmd time set 18000
 cmd powerdebug darktide ready
-cmd powerdebug darktide flow 100
+cmd powerdebug darktide flow 85
 cmd tp @p {0.3,0,-3.4}
 wait 4
 face {0.3,1.5,-9}
+cmd item replace entity @p weapon.mainhand with minecraft:air
+cmd item replace entity @p weapon.offhand with minecraft:air
+wait 3
 key key.jaymospowers.web_symbiote tap
 wait 15
-cmd summon minecraft:drowned {0.3,0,-6.0} {Tags:["hind","har"],PersistenceRequired:1b,Rotation:[0f,0f],NoAI:1b,Health:20f,attributes:[{id:"minecraft:max_health",base:20}],equipment:{mainhand:{id:"jaymoskingdoms:harpoon",count:1}},drop_chances:{mainhand:0.0f}}
+cmd summon minecraft:drowned {0.3,0,-6.0} {Tags:["jaymoskingdoms.rival_rolled","jaymoskingdoms.tale_book_rolled","hind","har"],PersistenceRequired:1b,Rotation:[0f,0f],NoAI:1b,Health:20f,attributes:[{id:"minecraft:max_health",base:20}],equipment:{mainhand:{id:"jaymoskingdoms:harpoon",count:1}},drop_chances:{mainhand:0.0f}}
 view third
+java HindView
 fov 49
 cam {0.30,7.60,-5.05} {0.30,0.00,-5.15}
 hud off
@@ -24,8 +30,11 @@ cmd tick rate 10
 wait 2
 rec @TAKE@
 wait 18
+key key.back down
+wait 1
 key key.jaymospowers.ability_1 tap
-wait 42
+key key.back up
+wait 40
 stop
 # --- back to normal
 key key.jaymospowers.ability_1 up
@@ -36,5 +45,6 @@ key key.jaymospowers.guard up
 key key.sneak up
 key key.attack up
 cmd tick rate 20
+key key.back up
 camoff
 hud on

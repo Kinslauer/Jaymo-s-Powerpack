@@ -1,15 +1,24 @@
 # L14 Morning, one more stroke. Camera taken from the drawn film. NEVER RUN IN THE GAME.
 # --- get ready (not filmed)
 java Stop
+cmd gamemode survival @p
+java HindUp
+cmd item replace entity @p armor.head with jaymoskingdoms:straw_hat
 cmd tick rate 20
-cmd kill @e[tag=hind]
-cmd kill @e[type=minecraft:item]
+key key.hotbar.9 tap
+wait 4
+key key.hotbar.1 tap
+wait 4
+java HindClear
 java Wipe
 cmd time set 0
-cmd tp @p {2.2,0,1.6}
+cmd tp @p {4.0,0,2.2}
+wait 4
+face {2.85,3.6,2.8}
 wait 4
 face {2.85,3.6,2.8}
 view third
+java HindView
 fov 46
 cam {-7.80,3.80,11.90} {1.90,1.55,-3.00}
 hud off

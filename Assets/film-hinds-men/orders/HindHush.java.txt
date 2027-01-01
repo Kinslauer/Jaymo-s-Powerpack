@@ -1,0 +1,4 @@
+import net.minecraft.client.Minecraft; import java.util.*;
+/** No speech bubbles in the film: every tick, what anybody is saying is forgotten on this client. Stays on. */
+public class HindHush { public static void run(Minecraft mc, String[] a) { try { String id = "" + System.nanoTime(); System.setProperty("filmrig.hindhush", id); var c = Class.forName("com.jaymoskingdoms.client.SpeechBubbles", true, rig.Rig.class.getClassLoader()); var f = c.getDeclaredField("SAID"); f.setAccessible(true); Map<?, ?> said = (Map<?, ?>) f.get(null); rig.Rig.say("hush, " + said.size() + " talking");
+	net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(m -> { if (id.equals(System.getProperty("filmrig.hindhush"))) said.clear(); }); } catch (Throwable t) { rig.Rig.say("hush failed " + t); } } }

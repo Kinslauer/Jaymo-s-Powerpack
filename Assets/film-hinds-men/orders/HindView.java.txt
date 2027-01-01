@@ -1,0 +1,6 @@
+import net.minecraft.client.Minecraft; import java.lang.reflect.*;
+/** The plain third-person view, not Shoulder Surfing's, which turns him with the camera and hides him when it is squeezed close. */
+public class HindView { public static void run(Minecraft m, String[] a) { m.execute(() -> { try { ClassLoader l = rig.Rig.class.getClassLoader(); Class<?> c = Class.forName("com.github.exopandora.shouldersurfing.client.ShoulderSurfing", true, l); Object s = null; for (Method x : c.getMethods()) if (x.getName().equals("getInstance")) s = x.invoke(null);
+	StringBuilder b = new StringBuilder(); for (Method x : c.getMethods()) if (x.getName().matches("changePerspective|isShoulderSurfing|getPerspective|setShoulderSurfing|toggle.*")) b.append(x.getName()).append(java.util.Arrays.toString(x.getParameterTypes())).append(' ');
+	for (Method x : c.getMethods()) if (x.getName().equals("changePerspective") && x.getParameterCount() == 1) for (Object v : x.getParameterTypes()[0].getEnumConstants()) if (v.toString().equals("THIRD_PERSON_BACK")) x.invoke(s, v);
+	Object on = null; for (Method x : c.getMethods()) if (x.getName().equals("isShoulderSurfing")) on = x.invoke(s); rig.Rig.say("shoulder view on " + on + "  view " + m.options.getCameraType() + "  " + b); } catch (Throwable e) { rig.Rig.say("view err " + e + " " + e.getCause()); } }); } }

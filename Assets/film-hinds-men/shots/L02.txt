@@ -1,33 +1,36 @@
 # L02 Nine at the gate. Camera taken from the drawn film. NEVER RUN IN THE GAME.
 # --- get ready (not filmed)
 java Stop
+cmd gamemode survival @p
+java HindUp
+cmd item replace entity @p armor.head with jaymoskingdoms:straw_hat
 cmd tick rate 20
-cmd kill @e[tag=hind]
-cmd kill @e[type=minecraft:item]
+java HindClear
 java Wipe
 cmd time set 18000
 cmd tp @p {0.4,0,-1.6}
 wait 4
 face {0.4,1.5,-12}
-cmd summon minecraft:drowned {0.3,0,-12.5} {Tags:["hind","cap"],PersistenceRequired:1b,Rotation:[0f,0f],Health:20f,attributes:[{id:"minecraft:max_health",base:20}],equipment:{mainhand:{id:"jaymoskingdoms:iron_scimitar",count:1}},drop_chances:{mainhand:0.0f}}
-cmd summon minecraft:drowned {-1.2,0,-13.6} {Tags:["hind","bos"],PersistenceRequired:1b,Rotation:[0f,0f],Health:20f,attributes:[{id:"minecraft:max_health",base:20}],equipment:{mainhand:{id:"minecraft:iron_axe",count:1}},drop_chances:{mainhand:0.0f}}
-cmd summon minecraft:drowned {1.6,0,-13.4} {Tags:["hind","har"],PersistenceRequired:1b,Rotation:[0f,0f],Health:20f,attributes:[{id:"minecraft:max_health",base:20}],equipment:{mainhand:{id:"jaymoskingdoms:harpoon",count:1}},drop_chances:{mainhand:0.0f}}
-cmd summon minecraft:drowned {-1.5,0,-14.8} {Tags:["hind","h0"],PersistenceRequired:1b,Rotation:[0f,0f],Health:20f,attributes:[{id:"minecraft:max_health",base:20}]}
-cmd summon minecraft:drowned {-0.5,0,-14.8} {Tags:["hind","h1"],PersistenceRequired:1b,Rotation:[0f,0f],Health:20f,attributes:[{id:"minecraft:max_health",base:20}]}
-cmd summon minecraft:drowned {0.5,0,-14.8} {Tags:["hind","h2"],PersistenceRequired:1b,Rotation:[0f,0f],Health:20f,attributes:[{id:"minecraft:max_health",base:20}]}
-cmd summon minecraft:drowned {-1.5,0,-16.0} {Tags:["hind","h3"],PersistenceRequired:1b,Rotation:[0f,0f],Health:20f,attributes:[{id:"minecraft:max_health",base:20}]}
-cmd summon minecraft:drowned {-0.5,0,-16.0} {Tags:["hind","h4"],PersistenceRequired:1b,Rotation:[0f,0f],Health:20f,attributes:[{id:"minecraft:max_health",base:20}]}
-cmd summon minecraft:drowned {0.5,0,-16.0} {Tags:["hind","h5"],PersistenceRequired:1b,Rotation:[0f,0f],Health:20f,attributes:[{id:"minecraft:max_health",base:20}]}
+cmd summon minecraft:drowned {0.3,0,-12.5} {Tags:["jaymoskingdoms.rival_rolled","jaymoskingdoms.tale_book_rolled","hind","cap"],PersistenceRequired:1b,Rotation:[0f,0f],Health:20f,attributes:[{id:"minecraft:max_health",base:20},{id:"minecraft:movement_speed",base:0.09}],equipment:{mainhand:{id:"jaymoskingdoms:iron_scimitar",count:1}},drop_chances:{mainhand:0.0f}}
+cmd summon minecraft:drowned {-1.2,0,-13.6} {Tags:["jaymoskingdoms.rival_rolled","jaymoskingdoms.tale_book_rolled","hind","bos"],PersistenceRequired:1b,Rotation:[0f,0f],Health:20f,attributes:[{id:"minecraft:max_health",base:20},{id:"minecraft:movement_speed",base:0.09}],equipment:{mainhand:{id:"minecraft:iron_axe",count:1}},drop_chances:{mainhand:0.0f}}
+cmd summon minecraft:drowned {1.6,0,-13.4} {Tags:["jaymoskingdoms.rival_rolled","jaymoskingdoms.tale_book_rolled","hind","har"],PersistenceRequired:1b,Rotation:[0f,0f],Health:20f,attributes:[{id:"minecraft:max_health",base:20},{id:"minecraft:movement_speed",base:0.09}],equipment:{mainhand:{id:"jaymoskingdoms:harpoon",count:1}},drop_chances:{mainhand:0.0f}}
+cmd summon minecraft:drowned {-1.5,0,-14.8} {Tags:["jaymoskingdoms.rival_rolled","jaymoskingdoms.tale_book_rolled","hind","h0"],PersistenceRequired:1b,Rotation:[0f,0f],Health:20f,attributes:[{id:"minecraft:max_health",base:20},{id:"minecraft:movement_speed",base:0.09}]}
+cmd summon minecraft:drowned {-0.5,0,-14.8} {Tags:["jaymoskingdoms.rival_rolled","jaymoskingdoms.tale_book_rolled","hind","h1"],PersistenceRequired:1b,Rotation:[0f,0f],Health:20f,attributes:[{id:"minecraft:max_health",base:20},{id:"minecraft:movement_speed",base:0.09}]}
+cmd summon minecraft:drowned {0.5,0,-14.8} {Tags:["jaymoskingdoms.rival_rolled","jaymoskingdoms.tale_book_rolled","hind","h2"],PersistenceRequired:1b,Rotation:[0f,0f],Health:20f,attributes:[{id:"minecraft:max_health",base:20},{id:"minecraft:movement_speed",base:0.09}]}
+cmd summon minecraft:drowned {-1.5,0,-16.0} {Tags:["jaymoskingdoms.rival_rolled","jaymoskingdoms.tale_book_rolled","hind","h3"],PersistenceRequired:1b,Rotation:[0f,0f],Health:20f,attributes:[{id:"minecraft:max_health",base:20},{id:"minecraft:movement_speed",base:0.09}]}
+cmd summon minecraft:drowned {-0.5,0,-16.0} {Tags:["jaymoskingdoms.rival_rolled","jaymoskingdoms.tale_book_rolled","hind","h4"],PersistenceRequired:1b,Rotation:[0f,0f],Health:20f,attributes:[{id:"minecraft:max_health",base:20},{id:"minecraft:movement_speed",base:0.09}]}
+cmd summon minecraft:drowned {0.5,0,-16.0} {Tags:["jaymoskingdoms.rival_rolled","jaymoskingdoms.tale_book_rolled","hind","h5"],PersistenceRequired:1b,Rotation:[0f,0f],Health:20f,attributes:[{id:"minecraft:max_health",base:20},{id:"minecraft:movement_speed",base:0.09}]}
 view third
+java HindView
 fov 41
-cam {-0.55,2.15,1.75} {0.28,1.00,-9.00}
+cam {-1.75,2.15,1.75} {-0.10,1.30,-9.00}
 hud off
 wait 20
 # --- roll
 cmd tick rate 10
 wait 2
 rec @TAKE@
-path 120 {-0.55,2.15,1.75;0.28,1.00,-9.00} {-0.45,2.00,1.20;0.30,0.95,-9.00}
+path 120 {-1.75,2.15,1.75;-0.10,1.30,-9.00} {-1.60,2.00,1.20;-0.10,1.25,-9.00}
 wait 120
 stop
 # --- back to normal

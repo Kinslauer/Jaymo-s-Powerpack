@@ -1,22 +1,28 @@
 # L05 Crescent. Camera taken from the drawn film. NEVER RUN IN THE GAME.
 # --- get ready (not filmed)
 java Stop
+cmd gamemode survival @p
+java HindUp
+cmd item replace entity @p armor.head with jaymoskingdoms:straw_hat
 cmd tick rate 20
-cmd kill @e[tag=hind]
-cmd kill @e[type=minecraft:item]
+java HindClear
 java Wipe
 cmd time set 18000
 cmd powerdebug darktide ready
-cmd powerdebug darktide flow 100
+cmd powerdebug darktide flow 85
 cmd tp @p {0.2,0,-3.4}
 wait 4
 face {0.2,1.5,-9}
+cmd item replace entity @p weapon.mainhand with minecraft:air
+cmd item replace entity @p weapon.offhand with minecraft:air
+wait 3
 key key.jaymospowers.web_symbiote tap
 wait 15
-cmd summon minecraft:drowned {0.2,0,-6.1} {Tags:["hind","bos"],PersistenceRequired:1b,Rotation:[0f,0f],Health:14f,attributes:[{id:"minecraft:max_health",base:14}],equipment:{mainhand:{id:"minecraft:iron_axe",count:1}},drop_chances:{mainhand:0.0f}}
-cmd summon minecraft:drowned {-1.4,0,-6.6} {Tags:["hind","h1"],PersistenceRequired:1b,Rotation:[0f,0f],Health:14f,attributes:[{id:"minecraft:max_health",base:14}]}
-cmd summon minecraft:drowned {1.7,0,-6.7} {Tags:["hind","h2"],PersistenceRequired:1b,Rotation:[0f,0f],Health:14f,attributes:[{id:"minecraft:max_health",base:14}]}
+cmd summon minecraft:drowned {0.2,0,-6.1} {Tags:["jaymoskingdoms.rival_rolled","jaymoskingdoms.tale_book_rolled","hind","bos"],PersistenceRequired:1b,NoAI:1b,Rotation:[0f,0f],Health:10f,attributes:[{id:"minecraft:max_health",base:10}],equipment:{mainhand:{id:"minecraft:iron_axe",count:1}},drop_chances:{mainhand:0.0f}}
+cmd summon minecraft:drowned {-1.4,0,-6.6} {Tags:["jaymoskingdoms.rival_rolled","jaymoskingdoms.tale_book_rolled","hind","h1"],PersistenceRequired:1b,NoAI:1b,Rotation:[0f,0f],Health:10f,attributes:[{id:"minecraft:max_health",base:10}]}
+cmd summon minecraft:drowned {1.7,0,-6.7} {Tags:["jaymoskingdoms.rival_rolled","jaymoskingdoms.tale_book_rolled","hind","h2"],PersistenceRequired:1b,NoAI:1b,Rotation:[0f,0f],Health:10f,attributes:[{id:"minecraft:max_health",base:10}]}
 view third
+java HindView
 fov 46
 cam {-2.45,2.75,-0.75} {0.15,1.05,-4.30}
 hud off
@@ -28,6 +34,7 @@ rec @TAKE@
 path 80 {-2.45,2.75,-0.75;0.15,1.05,-4.30} {-2.19,2.58,-0.92;0.15,0.96,-4.47}
 wait 16
 key key.jaymospowers.ability_2 tap
+cmd execute as @e[tag=hind] run data merge entity @s {NoAI:0b}
 wait 64
 stop
 # --- back to normal

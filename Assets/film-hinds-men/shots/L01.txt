@@ -1,15 +1,18 @@
 # L01 The bell at night, the keeper alone. Camera taken from the drawn film. NEVER RUN IN THE GAME.
 # --- get ready (not filmed)
 java Stop
+cmd gamemode survival @p
+java HindUp
+cmd item replace entity @p armor.head with jaymoskingdoms:straw_hat
 cmd tick rate 20
-cmd kill @e[tag=hind]
-cmd kill @e[type=minecraft:item]
+java HindClear
 java Wipe
 cmd time set 18000
-cmd tp @p {0.9,0,2.1}
+cmd tp @p {-0.3,0,0.4}
 wait 4
-face {0.9,1.5,-12}
+face {-0.3,1.5,-12}
 view third
+java HindView
 fov 46
 cam {-8.90,4.30,13.20} {1.90,1.75,-3.00}
 hud off

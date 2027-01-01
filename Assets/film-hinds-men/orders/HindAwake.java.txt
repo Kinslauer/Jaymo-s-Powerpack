@@ -1,0 +1,4 @@
+import net.minecraft.client.Minecraft;
+/** Turns off the game's own slow-down when nobody touches the keys (30 then 10 pictures a second), for the film copy only. */
+public class HindAwake { public static void run(Minecraft m, String[] a) { m.execute(() -> { try { var o = m.options.inactivityFpsLimit(); Object[] all = o.get().getClass().getEnumConstants(); for (Object v : all) if (v.toString().equals("MINIMIZED")) set(o, v); rig.Rig.say("afk limit " + o.get() + " fps cap " + m.options.framerateLimit().get()); } catch (Throwable e) { rig.Rig.say("awake err " + e); } }); }
+	@SuppressWarnings("unchecked") static <T> void set(net.minecraft.client.OptionInstance<T> o, Object v) { o.set((T) v); } }

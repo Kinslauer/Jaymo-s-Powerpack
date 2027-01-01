@@ -1,9 +1,16 @@
 # L11 The water falls. Camera taken from the drawn film. NEVER RUN IN THE GAME.
 # --- get ready (not filmed)
 java Stop
+cmd gamemode survival @p
+java HindUp
+cmd item replace entity @p armor.head with minecraft:air
 cmd tick rate 20
-cmd kill @e[tag=hind]
-cmd kill @e[type=minecraft:item]
+wait 90
+key key.hotbar.9 tap
+wait 4
+key key.hotbar.1 tap
+wait 4
+java HindClear living
 java Wipe
 cmd time set 18000
 cmd powerdebug darktide ready
@@ -16,6 +23,7 @@ wait 20
 key key.jaymospowers.ultimate up
 wait 80
 view third
+java HindView
 fov 48
 cam {-15.50,6.50,17.50} {0.50,3.00,-1.00}
 hud off

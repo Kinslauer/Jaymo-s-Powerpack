@@ -1,5 +1,18 @@
-# Once after every fresh start. NEVER RUN IN THE GAME.
+cmd gamemode survival @p
+java HindUp
+wait 10
+cmd gamerule minecraft:spawn_patrols false
+cmd gamerule minecraft:spawn_phantoms false
+cmd gamerule minecraft:advance_weather false
+cmd gamerule minecraft:advance_time false
+cmd gamerule minecraft:fire_spread_radius_around_player 0
+cmd gamerule jaymoskingdoms:weather_fronts true
+cmd gamerule jaymoskingdoms:disaster_days 0
+cmd difficulty normal
+cmd kingdom tier set @p hearth
+cmd kingdom tier get @p
 cmd gamerule minecraft:spawn_mobs false
+cmd gamerule minecraft:mob_drops false
 cmd gamerule jaymoskitchen:thirst false
 cmd gamerule jaymoskitchen:body_heat false
 cmd effect give @p minecraft:saturation infinite 0 true
@@ -15,8 +28,14 @@ java Steady
 java Told
 java Holds
 java NoBox
-java Shade off
-keys jaymospowers
-keys key.
-pos
-shot hind-ready
+cmd effect give @p minecraft:resistance infinite 2 true
+cmd wounds heal @p
+cmd wounds mend @p
+cmd clear @p
+cmd item replace entity @p armor.head with jaymoskingdoms:straw_hat
+java HindCast
+noglow on
+java HindAwake
+java HindHush
+java Bright 0.8
+java HindSay 40

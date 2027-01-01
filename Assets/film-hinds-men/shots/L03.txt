@@ -1,27 +1,31 @@
 # L03 He draws the blade of dark water. Camera taken from the drawn film. NEVER RUN IN THE GAME.
 # --- get ready (not filmed)
 java Stop
+cmd gamemode survival @p
+java HindUp
+cmd item replace entity @p armor.head with jaymoskingdoms:straw_hat
 cmd tick rate 20
-cmd kill @e[tag=hind]
-cmd kill @e[type=minecraft:item]
+java HindClear
 java Wipe
 cmd time set 18000
 cmd powerdebug darktide ready
 cmd powerdebug darktide flow 100
-cmd tp @p {0.9,0,2.1}
+cmd tp @p {2.2,0,1.2}
 wait 4
-face {0.9,1.5,-12}
-cmd clear @p
+face {-0.6,1.5,-3}
+cmd item replace entity @p weapon.mainhand with minecraft:air
+cmd item replace entity @p weapon.offhand with minecraft:air
 view third
+java HindView
 fov 42
-cam {-1.75,0.75,0.25} {0.55,1.00,1.95}
+cam {-0.45,0.85,-0.65} {1.90,1.15,1.10}
 hud off
 wait 20
 # --- roll
 cmd tick rate 10
 wait 2
 rec @TAKE@
-path 80 {-1.75,0.75,0.25;0.55,1.00,1.95} {-1.95,1.00,-0.15;0.45,1.30,1.90}
+path 80 {-0.45,0.85,-0.65;1.90,1.15,1.10} {-0.65,1.00,-1.05;1.85,1.30,1.05}
 wait 14
 key key.jaymospowers.web_symbiote tap
 wait 66

@@ -2,18 +2,27 @@
 # The Maelstrom stands 200 ticks (DarktideMaelstrom.TICKS), so the nine strokes are three takes, each under its own dome.
 # --- get ready (not filmed)
 java Stop
+cmd gamemode survival @p
+java HindUp
+cmd item replace entity @p armor.head with minecraft:air
 cmd tick rate 20
+wait 90
+key key.hotbar.9 tap
+wait 4
+key key.hotbar.1 tap
+wait 4
 # the living go down the void, not /kill: that would lay extra bodies in the yard. Bodies from the last part stay.
-cmd execute as @e[tag=hind] at @s run tp @s ~ ~-500 ~
-cmd kill @e[type=minecraft:item]
+java HindHush
+java HindClear at {3.35,0,-1.28} 2.0
 cmd time set 18000
 cmd powerdebug darktide ready
 cmd powerdebug darktide flow 100
 cmd tp @p {2.2,0,1.6}
 wait 4
 face {2.85,3.6,2.8}
-cmd summon minecraft:drowned {3.35,0,-1.28} {Tags:["hind","cap"],PersistenceRequired:1b,Rotation:[0f,0f],NoAI:1b,Health:60f,attributes:[{id:"minecraft:max_health",base:60}],equipment:{mainhand:{id:"jaymoskingdoms:iron_scimitar",count:1}},drop_chances:{mainhand:0.0f}}
+cmd summon minecraft:drowned {3.35,0,-1.28} {Tags:["jaymoskingdoms.rival_rolled","jaymoskingdoms.tale_book_rolled","hind","cap"],PersistenceRequired:1b,Rotation:[0f,0f],NoAI:1b,Health:60f,attributes:[{id:"minecraft:max_health",base:60}],equipment:{mainhand:{id:"jaymoskingdoms:iron_scimitar",count:1}},drop_chances:{mainhand:0.0f}}
 view third
+java HindView
 fov 42
 cam {4.05,2.40,4.75} {2.60,1.75,1.30}
 hud off
@@ -22,6 +31,7 @@ wait 10
 key key.jaymospowers.ultimate down
 wait 20
 key key.jaymospowers.ultimate up
+key key.jaymospowers.skip_cinematic tap
 wait 34
 cam {4.05,2.40,4.75} {2.60,1.75,1.30}
 # --- roll
@@ -31,7 +41,7 @@ rec @TAKE@
 path 84 {4.05,2.40,4.75;2.60,1.75,1.30} {3.95,2.38,4.55;2.60,1.75,1.10}
 wait 20
 key key.use tap
-cmd damage @e[tag=cap,limit=1] 1000 minecraft:player_attack by @p
+cmd damage @e[tag=cap,limit=1,sort=nearest] 1000 minecraft:generic_kill by @p
 wait 64
 stop
 # --- back to normal

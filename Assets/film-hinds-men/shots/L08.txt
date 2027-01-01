@@ -1,27 +1,38 @@
 # L08 His shadow stands up. Camera taken from the drawn film. NEVER RUN IN THE GAME.
 # --- get ready (not filmed)
 java Stop
+cmd gamemode survival @p
+java HindUp
+cmd item replace entity @p armor.head with jaymoskingdoms:straw_hat
 cmd tick rate 20
-cmd kill @e[tag=hind]
-cmd kill @e[type=minecraft:item]
+java HindClear
 java Wipe
+cmd time set 36000
+wait 4
 cmd time set 18000
 cmd powerdebug darktide ready
 cmd tp @p {0.55,0,-1.1}
 wait 4
 face {-1.5,1.5,3}
 view third
+java HindView
 fov 38
-cam {-1.60,0.95,3.00} {0.55,0.60,-1.10}
+cam {-1.60,0.80,3.00} {0.55,0.95,-1.10}
+face {-1.5,1.5,3}
+wait 4
+face {-1.5,1.5,3}
 hud off
 wait 20
 # --- roll
 cmd tick rate 10
 wait 2
 rec @TAKE@
-path 140 {-1.60,0.95,3.00;0.55,0.60,-1.10} {-1.45,0.95,2.55;0.62,0.85,-1.10}
+path 140 {-1.60,0.80,3.00;0.55,0.95,-1.10} {-1.45,0.95,2.55;0.58,1.05,-1.10}
 wait 30
 cmd powerdebug darktide shade
+cmd item replace entity @p armor.head with minecraft:air
+cmd effect clear @p minecraft:darkness
+cmd effect give @p minecraft:saturation infinite 0 true
 wait 110
 stop
 # --- back to normal
