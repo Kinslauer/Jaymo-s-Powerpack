@@ -1,24 +1,24 @@
 ---
-updated: 2027-01-01 13:42
+updated: 2027-01-01 13:58
 ---
 # Open PRs
 
-3 open, as of 2027-01-01 13:42. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+3 open, as of 2027-01-01 13:58. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4642](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4642) The old fight features are back: lunge, circling, stepping back, punishing, flinching, losing heart (draft)
 - **Branch:** `claude/closing-lunge` · **Updated:** 2027-01-01 (today)
-- **Checks:** ⏳ 1 of 10 running
+- **Checks:** ❌ failing: Kingdoms game tests
 - **Agent:** no agent note
 
 ## [#4643](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4643) A shoved person catches their balance, and a broken posture staggers instead of flooring (draft)
 - **Branch:** `claude/bodies-like-flesh` · **Updated:** 2027-01-01 (today)
-- **Checks:** ✅ 10 passed
+- **Checks:** no checks
 - **Agent:** no agent note
 
-## [#4644](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4644) The night crew: AI players that play and film the pack, and mends for what they found (draft)
-- **Branch:** `claude/big-bets-q042ba` · **Updated:** 2027-01-01 (today)
-- **Checks:** ✅ 10 passed
+## [#4652](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4652) Mohknee's hillsides go pink with moss in spring, and its trees stand bare in winter (draft)
+- **Branch:** `claude/pink-moss` · **Updated:** 2027-01-01 (today)
+- **Checks:** ⏳ 3 of 8 running
 - **Agent:** no agent note
 
 ## Work with no PR
