@@ -1,6 +1,7 @@
 package com.jaymospowers.test.flesh.mixin;
 
 import com.jaymospowers.test.flesh.Recorder;
+import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -30,7 +31,7 @@ abstract class DispatcherMixin {
 	}
 
 	@Inject(method = "submit", at = @At("HEAD"))
-	private void flesh$start(final EntityRenderState state, final CallbackInfo ci) {
+	private void flesh$start(final CallbackInfo ci, @Local(argsOnly = true) final EntityRenderState state) {
 		Recorder.drawing(state);
 	}
 

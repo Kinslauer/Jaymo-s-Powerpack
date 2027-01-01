@@ -51,7 +51,7 @@ def project(cube, look, w, h):
 
 def main(folder):
     folder = pathlib.Path(folder)
-    bad = []
+    bad, checked = [], 0
     for views in sorted(folder.glob("*.views.jsonl.gz")):
         case = views.name[:-len(".views.jsonl.gz")]
         looks = {(v["f"], v["view"]): v for v in rows(views)}
@@ -64,6 +64,7 @@ def main(folder):
             found = re.fullmatch(re.escape(case) + r"\.(\w+)\.(\d{3})\.png", still.name)
             if not found:
                 continue
+            checked += 1
             view, f = found[1], int(found[2])
             look = looks[(f, view)]
             shown = np.asarray(Image.open(still).convert("RGB")).astype(int)
@@ -89,8 +90,8 @@ def main(folder):
             over[boxes & ~drawn] = [255, 0, 0]
             over[drawn & ~boxes] = [255, 200, 0]
             Image.fromarray(over.clip(0, 255).astype(np.uint8)).save(still.with_suffix(".proof.png"))
-    print(f"{len(bad)} under the bar" + (": " + ", ".join(bad) if bad else ""))
-    return 1 if bad else 0
+    print(f"{checked} pictures checked, {len(bad)} under the bar" + (": " + ", ".join(bad) if bad else ""))
+    return 1 if bad or not checked else 0
 
 
 if __name__ == "__main__":
