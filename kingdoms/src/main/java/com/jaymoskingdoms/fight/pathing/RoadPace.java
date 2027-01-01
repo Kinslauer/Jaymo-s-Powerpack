@@ -2,6 +2,7 @@ package com.jaymoskingdoms.fight.pathing;
 
 import com.jaymoskingdoms.Careers;
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.fight.combat.FieldWeather;
 import java.util.Collections;
 import java.util.HashSet;
@@ -61,6 +62,10 @@ public final class RoadPace {
 		}
 		Set<LivingEntity> paced = new HashSet<>();
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			// (just carried to land that isn't made yet: there's no ground to go by until it is)
+			if (!Loaded.under(player)) {
+				continue;
+			}
 			if (player.getVehicle() instanceof AbstractHorse horse) {
 				pace(player, 0.0);
 				// in the air (a jump) the pace it had holds
@@ -98,6 +103,9 @@ public final class RoadPace {
 	/** The pace of the ground under {@code who}: the road's bonus, the heavy going's drag, or nothing. */
 	static double going(LivingEntity who) {
 		Level level = who.level();
+		if (!Loaded.under(who)) {
+			return 0.0;
+		}
 		// a snow layer or carpet of leaves is the block at the feet; anything else the one under them
 		BlockState feet = level.getBlockState(who.blockPosition());
 		double deep = FieldWeather.deepSnow(who, feet);
@@ -106,6 +114,11 @@ public final class RoadPace {
 		}
 		if (feet.is(SLOW)) {
 			return SLOW_DRAG;
+		}
+		// (getOnPos reads the block last stood on, which for someone just carried off is land they have left)
+		BlockPos stood = who.mainSupportingBlockPos.orElse(null);
+		if (stood != null && !Loaded.made(level, stood)) {
+			return 0.0;
 		}
 		BlockPos on = who.getOnPos();
 		BlockState under = level.getBlockState(on);

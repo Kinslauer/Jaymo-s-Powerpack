@@ -4,6 +4,7 @@ import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.Factions;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.KarmaMarks;
+import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.player.skills.Skills;
 import com.jaymoskingdoms.Temperaments;
 import com.mojang.serialization.Codec;
@@ -335,6 +336,9 @@ public final class Herds {
 		long ticks = server.getTickCount();
 		if (ticks % EVERY == 0) {
 			for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+				if (!Loaded.under(p)) {
+					continue;
+				}
 				if (p.isSprinting()) {
 					spook(p);
 				}

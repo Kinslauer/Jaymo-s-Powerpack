@@ -78,7 +78,7 @@ public final class HomeLands {
 	/** The harsher lands {@code pos} is in (none: the mild lands). Read where the land is loaded or, past it, from the seed. */
 	public static Set<Land> landsAt(Level level, BlockPos pos) {
 		Set<Land> lands = EnumSet.noneOf(Land.class);
-		Holder<Biome> biome = level.getBiome(pos);
+		Holder<Biome> biome = biome(level, pos);
 		if (snowy(biome)) {
 			lands.add(Land.SNOW);
 		} else if (biome.is(BiomeTags.IS_TAIGA)) {
@@ -126,11 +126,16 @@ public final class HomeLands {
 			return true;
 		}
 		for (int[] d : new int[][] {{COAST_NEAR, 0}, {-COAST_NEAR, 0}, {0, COAST_NEAR}, {0, -COAST_NEAR}}) {
-			if (shore(level.getBiome(pos.offset(d[0], 0, d[1])))) {
+			if (shore(biome(level, pos.offset(d[0], 0, d[1])))) {
 				return true;
 			}
 		}
 		return false;
+	}
+
+	/** The biome at {@code pos}, without loading or making land for it on the server ({@link Loaded#biome}). */
+	private static Holder<Biome> biome(Level level, BlockPos pos) {
+		return level instanceof ServerLevel server ? Loaded.biome(server, pos) : level.getBiome(pos);
 	}
 
 	private static boolean shore(Holder<Biome> biome) {

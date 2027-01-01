@@ -178,6 +178,9 @@ public final class StreetScenes {
 		boolean day = time >= DAY_FROM && time <= DAY_TO, night = time >= NIGHT_FROM && time <= NIGHT_TO;
 		RandomSource random = level.getRandom();
 		for (ServerPlayer player : level.players()) {
+			if (!Loaded.under(player)) {
+				continue;
+			}
 			if (player.isSpectator() || !player.isAlive()) {
 				continue;
 			}

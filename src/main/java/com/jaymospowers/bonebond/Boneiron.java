@@ -3,6 +3,7 @@ package com.jaymospowers.bonebond;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.core.HudBar;
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.fx.MagicFx;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
@@ -156,6 +157,9 @@ public final class Boneiron {
 	private static void tick(MinecraftServer server) {
 		boolean check = server.getTickCount() % CHECK_TICKS == 0;
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (!Loaded.under(player)) {
+				continue;
+			}
 			bond(player);
 			if (check) {
 				apply(player);

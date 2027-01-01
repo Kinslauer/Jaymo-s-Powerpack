@@ -550,6 +550,9 @@ public final class Undertakers {
 
 	/** (0.7.54) Nothing that catches within {@link #CLEAR} blocks of a fire (other fires and campfires aside). */
 	private static boolean safe(ServerLevel level, BlockPos pos) {
+		if (!Loaded.made(level, pos.offset(-CLEAR, 0, -CLEAR), pos.offset(CLEAR, 0, CLEAR))) {
+			return false;
+		}
 		for (BlockPos p : BlockPos.betweenClosed(pos.offset(-CLEAR, -1, -CLEAR), pos.offset(CLEAR, 2, CLEAR))) {
 			BlockState s = level.getBlockState(p);
 			if (s.ignitedByLava() && !s.is(BlockTags.CAMPFIRES) && !s.is(BlockTags.FIRE)) {
@@ -559,8 +562,14 @@ public final class Undertakers {
 		return true;
 	}
 
-	/** Nothing that catches (wood, wool, leaves, grass...) within {@link #CLEAR} blocks of {@code pos}. */
+	/**
+	 * Nothing that catches (wood, wool, leaves, grass...) within {@link #CLEAR} blocks of {@code pos}. Land that isn't made
+	 * yet isn't known to be clear (and isn't waited for: the corpse is looked at again).
+	 */
 	static boolean clear(ServerLevel level, BlockPos pos) {
+		if (!Loaded.made(level, pos.offset(-CLEAR, 0, -CLEAR), pos.offset(CLEAR, 0, CLEAR))) {
+			return false;
+		}
 		for (BlockPos p : BlockPos.betweenClosed(pos.offset(-CLEAR, -1, -CLEAR), pos.offset(CLEAR, 2, CLEAR))) {
 			if (level.getBlockState(p).ignitedByLava()) {
 				return false;
@@ -576,6 +585,9 @@ public final class Undertakers {
 		for (int dx = -SPOT_REACH; dx <= SPOT_REACH; dx++) {
 			for (int dz = -SPOT_REACH; dz <= SPOT_REACH; dz++) {
 				int x = from.getX() + dx, z = from.getZ() + dz;
+				if (!Loaded.made(level, x, z)) {
+					continue;
+				}
 				BlockPos pos = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
 				if (Math.abs(pos.getY() - from.getY()) > 3 || !level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP)
 					|| !level.getFluidState(pos).isEmpty()) {

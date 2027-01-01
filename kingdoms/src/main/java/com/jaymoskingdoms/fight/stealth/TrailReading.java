@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.fight.stealth;
 
+import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.player.skills.ClassForks;
 import com.jaymoskingdoms.player.skills.ClassTrees;
 import com.jaymoskingdoms.player.skills.Classes;
@@ -120,6 +121,9 @@ public final class TrailReading {
 	private static void tick(MinecraftServer server) {
 		boolean laying = server.getTickCount() % RECORD_EVERY == 0;
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (!Loaded.under(player)) {
+				continue;
+			}
 			if (player.isSpectator()) {
 				continue;
 			}

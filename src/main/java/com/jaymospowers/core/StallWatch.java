@@ -6,41 +6,55 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Names what a frozen game was doing. A side thread looks in on the game's thread every {@link #SAMPLE_MS} ms; once it
- * has been stuck in one server tick (or, on a client, gone {@link #STALL_MS} ms without a client tick, which is a frame
- * that long) it takes a sample of that thread's stack each time, and when the thread moves on it writes one
- * {@code [stall]} line to the log: how long, and the stacks it was caught in most, mixin handlers included, so the mod at
- * fault is named.
+ * has gone {@link #STALL_MS} ms without coming round (a server: its main loop, which is the tick and everything done
+ * between ticks; a client: a client tick, so a frame that long) it takes a sample of that thread's stack each time, and
+ * when the thread moves on it writes one {@code [stall]} line to the log: how long, and the stacks it was caught in most,
+ * mixin handlers included, so the mod at fault is named. A stop that goes on is written up while it lasts too
+ * ({@link #SPEAK_MS}), so a server killed in the middle of one has still said where it was.
+ *
+ * <p>The server is watched by its main loop and not by the tick events: console and RCON commands, chunk work and packets
+ * run between ticks, and two stops of over three minutes in a crew run (a {@code /fill} sent over RCON) went unseen
+ * because only the tick itself was timed.
  *
  * <p>Andy's clip of 2026-12-11 froze his game four times in one fight (up to 3.7 s) and the Deck server for 6.4 s as he
  * was carried off, and neither log said why: "Can't keep up" only gives the length. This answers it from the log alone,
- * with nothing to start or upload. It costs nothing while the game runs on time: the side thread reads two numbers.
+ * with nothing to start or upload. It costs nothing while the game runs on time: the side thread reads a number or two.
  */
 public final class StallWatch {
-	/** A freeze is a tick (server) or a gap between client ticks (client) at least this long (ms). */
+	/** A freeze is a turn of the main loop (server) or a gap between client ticks (client) at least this long (ms). */
 	static final long STALL_MS = 1000L;
 	/** How often the side thread looks in (ms); a stall's samples are taken at this pace. */
 	static final long SAMPLE_MS = 100L;
-	/** Samples kept per stall (the rest are counted, not kept), and stack frames shown for each stack written. */
+	/**
+	 * Samples kept per stall, and stack frames shown for each stack written. A stall long enough to fill them keeps every
+	 * other one and samples half as often from there, so what is kept covers the whole of it and not just its start.
+	 */
 	static final int MAX_SAMPLES = 400, FRAMES = 32, KEY_FRAMES = 14, STACKS_SHOWN = 3;
 	/** Stalls written in full each run; past it, one short line each, so a run of freezes can't flood the log. */
 	static final int FULL_REPORTS = 40;
+	/** A stop this long (ms) is written up while it goes on, and again each time it has lasted twice as long. */
+	static final long SPEAK_MS = 10_000L;
 
 	private final String name;
-	/** The thread watched; null until it first beats. */
-	private volatile Thread thread;
-	/** Server: when the tick under way began (nanos), 0 between ticks. Client: when the last client tick ended. */
-	private volatile long since;
-	/** Counts beats, so the side thread can tell the stall it is sampling has ended. */
+	/** The thread watched; null until it first beats, and once its server stops. */
+	private volatile @Nullable Thread thread;
+	/** Server: whose main loop is watched (null on a client, and between servers). */
+	private volatile @Nullable MinecraftServer server;
+	/** Client: counts client ticks. */
 	private volatile long beats;
 
 	// side thread only
-	private long stallBeats = -1L;
-	private long stallStart;
-	private int sampled;
+	private @Nullable Thread seen;
+	private long pulse, pulseAt;
+	private boolean stalled;
+	private int looks, stride = 1;
+	private long speakAt;
 	private final List<StackTraceElement[]> samples = new ArrayList<>();
 	private int reports;
 
@@ -51,14 +65,17 @@ public final class StallWatch {
 		this.name = name;
 	}
 
-	/** Server side: every server tick is timed (this side of a dedicated server and of a singleplayer world). */
+	/** Server side: the main loop is watched from the server's start to its stop (a dedicated server and a singleplayer world). */
 	public static void register() {
-		StallWatch server = new StallWatch("Server thread");
-		ServerTickEvents.START_SERVER_TICK.register(s -> server.begin());
-		ServerTickEvents.END_SERVER_TICK.register(s -> server.end());
-		// (a stopped server's thread is gone: forget it, so a singleplayer world closed mid-tick isn't reported)
-		ServerLifecycleEvents.SERVER_STOPPED.register(s -> server.forget());
-		watch(server);
+		StallWatch watch = new StallWatch("Server thread");
+		ServerLifecycleEvents.SERVER_STARTED.register(s -> {
+			watch.server = s;
+			watch.thread = s.getRunningThread();
+		});
+		// (a server that is stopping saves everything in one go and its loop is over: that is no stall)
+		ServerLifecycleEvents.SERVER_STOPPING.register(s -> watch.forget());
+		ServerLifecycleEvents.SERVER_STOPPED.register(s -> watch.forget());
+		watch(watch);
 	}
 
 	/**
@@ -81,34 +98,17 @@ public final class StallWatch {
 		}
 	}
 
-	/** Server: a tick begins. */
-	private void begin() {
-		if (thread == null) {
-			thread = Thread.currentThread();
-		}
-		since = System.nanoTime();
-		beats++;
-	}
-
-	/** Server: the tick is done; nothing to watch until the next. */
-	private void end() {
-		since = 0L;
-		beats++;
-	}
-
 	/** Client: a client tick is done; the next is due within a frame or two. */
 	private void beat() {
 		if (thread == null) {
 			thread = Thread.currentThread();
 		}
-		since = System.nanoTime();
 		beats++;
 	}
 
 	private void forget() {
 		thread = null;
-		since = 0L;
-		beats++;
+		server = null;
 	}
 
 	private static void run() {
@@ -132,70 +132,124 @@ public final class StallWatch {
 		}
 	}
 
-	/** Side thread: sample the watched thread if it is stuck, and write the stall up once it moves on. */
+	/** Side thread: sample the watched thread if it is stuck, say so if it stays stuck, and write the stall up once it moves on. */
 	private void look() {
-		long beatsNow = beats;
-		if (stallBeats >= 0L && beatsNow != stallBeats) {
-			report(System.nanoTime());
-		}
-		Thread watched = thread;
-		long from = since;
-		if (watched == null || from == 0L) {
-			return;
-		}
 		long now = System.nanoTime();
-		if ((now - from) / 1_000_000L < STALL_MS) {
+		Thread watched = thread;
+		MinecraftServer main = server;
+		// (the main loop sets the time its next tick is due each time round, also while paused, empty or sprinting)
+		long pulseNow = main != null ? main.getNextTickTime() : beats;
+		if (watched != seen || pulseNow != pulse) {
+			if (stalled) {
+				report(now);
+			}
+			seen = watched;
+			pulse = pulseNow;
+			pulseAt = now;
 			return;
 		}
-		if (stallBeats != beatsNow) {
-			stallBeats = beatsNow;
-			stallStart = from;
-			sampled = 0;
+		if (watched == null) {
+			return;
+		}
+		long stuck = now - pulseAt;
+		// (a tick rate turned right down: waiting for a tick that isn't due yet is no stall)
+		long late = main != null ? Math.min(stuck, Util.getNanos() - pulseNow) : stuck;
+		if (late / 1_000_000L < STALL_MS) {
+			return;
+		}
+		if (!stalled) {
+			stalled = true;
+			looks = 0;
+			stride = 1;
+			speakAt = SPEAK_MS;
 			samples.clear();
 		}
-		sampled++;
-		if (samples.size() < MAX_SAMPLES) {
+		if (looks++ % stride == 0) {
 			samples.add(watched.getStackTrace());
+			if (samples.size() >= MAX_SAMPLES) {
+				thin();
+			}
+		}
+		long ms = stuck / 1_000_000L;
+		if (ms >= speakAt) {
+			speakAt = ms * 2;
+			speak(ms);
 		}
 	}
 
-	private void report(long now) {
-		long ms = (now - stallStart) / 1_000_000L;
-		int count = sampled;
-		List<StackTraceElement[]> taken = new ArrayList<>(samples);
-		stallBeats = -1L;
+	/** Keeps every other sample, and takes half as many from here on. */
+	private void thin() {
+		List<StackTraceElement[]> kept = new ArrayList<>();
+		for (int i = 0; i < samples.size(); i += 2) {
+			kept.add(samples.get(i));
+		}
 		samples.clear();
-		sampled = 0;
+		samples.addAll(kept);
+		stride *= 2;
+		looks = 0;
+	}
+
+	/** One line (and, until the full reports run out, its stack) while the thread is still stuck. */
+	private void speak(long ms) {
+		List<Map.Entry<String, List<StackTraceElement[]>>> places = places(samples);
+		if (places.isEmpty()) {
+			return;
+		}
+		StackTraceElement[] most = places.get(0).getValue().get(0);
+		if (reports >= FULL_REPORTS) {
+			JaymosPowers.LOGGER.warn("[stall] {} still stuck after {} ms; mostly in {}", name, ms, first(most));
+			return;
+		}
+		StringBuilder out = new StringBuilder();
+		out.append("[stall] ").append(name).append(" still stuck after ").append(ms).append(" ms. Where it has been most:");
+		frames(out, most);
+		JaymosPowers.LOGGER.warn(out.toString());
+	}
+
+	private void report(long now) {
+		long ms = (now - pulseAt) / 1_000_000L;
+		List<StackTraceElement[]> taken = new ArrayList<>(samples);
+		long every = SAMPLE_MS * stride;
+		stalled = false;
+		samples.clear();
 		if (taken.isEmpty()) {
 			return;
 		}
 		reports++;
-		// the same few frames at the top, taken together: where the thread spent the stall
+		List<Map.Entry<String, List<StackTraceElement[]>>> places = places(taken);
+		if (reports > FULL_REPORTS) {
+			JaymosPowers.LOGGER.warn("[stall] {} stuck about {} ms; mostly in {}", name, ms, first(places.get(0).getValue().get(0)));
+			return;
+		}
+		StringBuilder out = new StringBuilder();
+		out.append("[stall] ").append(name).append(" stuck about ").append(ms).append(" ms (").append(taken.size())
+			.append(" looks, one every ").append(every).append(" ms). Where it was:");
+		for (int i = 0; i < Math.min(STACKS_SHOWN, places.size()); i++) {
+			List<StackTraceElement[]> at = places.get(i).getValue();
+			out.append("\n  ").append(at.size()).append(" of ").append(taken.size()).append(" looks:");
+			frames(out, at.get(0));
+		}
+		JaymosPowers.LOGGER.warn(out.toString());
+	}
+
+	/** The samples by the same few frames at the top, taken together, most first: where the thread spent the stall. */
+	private static List<Map.Entry<String, List<StackTraceElement[]>>> places(List<StackTraceElement[]> taken) {
 		Map<String, List<StackTraceElement[]>> byPlace = new HashMap<>();
 		for (StackTraceElement[] stack : taken) {
 			byPlace.computeIfAbsent(key(stack), k -> new ArrayList<>()).add(stack);
 		}
 		List<Map.Entry<String, List<StackTraceElement[]>>> places = new ArrayList<>(byPlace.entrySet());
 		places.sort((a, b) -> Integer.compare(b.getValue().size(), a.getValue().size()));
-		if (reports > FULL_REPORTS) {
-			JaymosPowers.LOGGER.warn("[stall] {} stuck about {} ms; mostly in {}", name, ms, first(places.get(0).getValue().get(0)));
-			return;
+		return places;
+	}
+
+	private static void frames(StringBuilder out, StackTraceElement[] stack) {
+		for (int f = 0; f < Math.min(FRAMES, stack.length); f++) {
+			out.append("\n    at ").append(stack[f]);
 		}
-		StringBuilder out = new StringBuilder();
-		out.append("[stall] ").append(name).append(" stuck about ").append(ms).append(" ms (").append(count)
-			.append(" looks, one every ").append(SAMPLE_MS).append(" ms). Where it was:");
-		for (int i = 0; i < Math.min(STACKS_SHOWN, places.size()); i++) {
-			List<StackTraceElement[]> at = places.get(i).getValue();
-			out.append("\n  ").append(at.size()).append(" of ").append(taken.size()).append(" looks:");
-			StackTraceElement[] stack = at.get(0);
-			for (int f = 0; f < Math.min(FRAMES, stack.length); f++) {
-				out.append("\n    at ").append(stack[f]);
-			}
-			if (stack.length > FRAMES) {
-				out.append("\n    ... ").append(stack.length - FRAMES).append(" more");
-			}
+		if (stack.length > FRAMES) {
+			out.append("\n    ... ").append(stack.length - FRAMES).append(" more");
 		}
-		JaymosPowers.LOGGER.warn(out.toString());
 	}
 
 	private static String key(StackTraceElement[] stack) {

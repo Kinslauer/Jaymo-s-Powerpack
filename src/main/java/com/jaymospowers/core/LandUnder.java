@@ -1,5 +1,7 @@
 package com.jaymospowers.core;
 
+import java.util.Optional;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -23,6 +25,19 @@ public final class LandUnder {
 	/** every chunk that {@code box}, or one block round it, touches is made and loaded */
 	public static boolean made(ServerLevel level, AABB box) {
 		return Loaded.made(level, Mth.floor(box.minX - MARGIN), Mth.floor(box.minZ - MARGIN), Mth.floor(box.maxX + MARGIN), Mth.floor(box.maxZ + MARGIN));
+	}
+
+	/**
+	 * Lets go of the block {@code player} was last standing on, if its land isn't there any more. The game keeps that place
+	 * until their next step and {@code Entity.getOnPos} reads it, so a player carried a long way off held the whole server
+	 * still for the land they had left (one stop of 119 s, as another mod asked what they stood on). Their next move finds
+	 * the block under them again.
+	 */
+	public static void letGo(ServerPlayer player) {
+		BlockPos on = player.mainSupportingBlockPos.orElse(null);
+		if (on != null && !Loaded.made(player.level(), on.getX(), on.getZ())) {
+			player.mainSupportingBlockPos = Optional.empty();
+		}
 	}
 
 	/** {@code box} may go from {@code x, z} to {@code toX, toZ}: every chunk under it on the way is made */

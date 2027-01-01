@@ -15,6 +15,7 @@ import org.spongepowered.asm.mixin.injection.At;
 abstract class LandUnderTickMixin {
 	@WrapOperation(method = "doTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;tick()V"))
 	private void jaymospowers$landUnder(ServerPlayer self, Operation<Void> original) {
+		LandUnder.letGo(self);
 		if (LandUnder.made(self.level(), self.getBoundingBox())) {
 			original.call(self);
 		}

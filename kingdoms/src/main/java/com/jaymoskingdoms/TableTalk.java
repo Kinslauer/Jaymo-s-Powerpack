@@ -238,6 +238,9 @@ public final class TableTalk {
 			return true;
 		});
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (!Loaded.under(player)) {
+				continue;
+			}
 			if (!seatedAtTable(player)) {
 				SEATED.remove(player.getUUID());
 				continue;

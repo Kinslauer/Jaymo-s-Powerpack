@@ -826,6 +826,9 @@ public final class Heritage {
 		}
 		boolean sizes = McaCompat.LOADED && server.getTickCount() % SIZE_CHECK_EVERY == 0;
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (!Loaded.under(player)) {
+				continue;
+			}
 			Kind kind = of(player);
 			look(player, kind);
 			recallGold(player);

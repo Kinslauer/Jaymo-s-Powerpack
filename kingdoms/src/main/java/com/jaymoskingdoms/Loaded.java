@@ -10,6 +10,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -44,6 +45,15 @@ public final class Loaded {
 			return server.getChunkSource().getChunkNow(x >> 4, z >> 4) != null;
 		}
 		return level.hasChunkAt(x, z);
+	}
+
+	/**
+	 * The land {@code who} stands on is made and loaded. Someone just carried a long way (a teleport, a portal) is over land
+	 * still being made for a while, and every tick's look at the ground they're on then held the whole server still for it:
+	 * a check that goes round the players passes over them until their land is there.
+	 */
+	public static boolean under(Entity who) {
+		return made(who.level(), who.getBlockX(), who.getBlockZ());
 	}
 
 	/**

@@ -2,6 +2,7 @@ package com.jaymospowers.freerun;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Ledge;
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.wounds.Breaks;
 import com.jaymospowers.power.web.WebParkour;
 import com.jaymospowers.power.web.WebWallRun;
@@ -562,6 +563,10 @@ public final class Freerun {
 	public static boolean standingOn(Level level, Player player, TagKey<Block> tag, double x, double z) {
 		double feet = player.getY();
 		BlockPos pos = BlockPos.containing(x, feet - 0.05, z);
+		// (asked every tick of every player: one just carried to new land stands on nothing until it is made)
+		if (!Loaded.made(level, pos.getX(), pos.getZ())) {
+			return false;
+		}
 		for (BlockPos p : new BlockPos[] {pos, pos.below()}) {
 			BlockState state = level.getBlockState(p);
 			if (!state.is(tag)) {

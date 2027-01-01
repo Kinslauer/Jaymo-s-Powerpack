@@ -83,7 +83,9 @@ class Cast:
         crew.op(f"execute in minecraft:overworld run tp {self.me} {x} {y + 1} {z} 0 0")
         self.until(lambda: "pos" in self.state() and abs(self.state()["pos"][0] - x) < 3, 20)
         floor = f"execute in minecraft:overworld run fill {x - size} {y} {z - size} {x + size} {y} {z + size} minecraft:smooth_stone"
-        if not self.until(lambda: "not loaded" not in crew.op(floor), 30, 1):
+        if not self.until(lambda: self.made(x, y, z, size + 1), 120, 1):
+            self.note("the land under the floor was not made in two minutes: no floor laid")
+        elif not self.until(lambda: "not loaded" not in crew.op(floor), 30, 1):
             self.note("the floor could not be laid")
         crew.op(f"time set {time_of_day}")
         crew.op("weather clear 999999")
@@ -92,6 +94,13 @@ class Cast:
         if time_of_day == "noon":      # (a new floor is black until the light is worked out)
             self.until(lambda: self.state().get("light", 0) >= 14, 15)
         time.rate(Clock.PACE)
+
+    def made(self, x, y, z, reach):
+        """Every chunk within `reach` blocks is made and running. /fill only asks whether they are on their way, and then holds
+        the whole server still until they are made (over three minutes, twice); "if loaded" never waits."""
+        steps = sorted({*range(-reach, reach, 16), reach})
+        return all("passed" in crew.op("execute in minecraft:overworld " + " ".join(f"if loaded {x + dx} {y} {z + dz}" for dz in steps))
+                   for dx in steps)
 
     def calm(self, seconds=4):
         """Waits out the windows that open by themselves (key clashes, asked about once a session) and shuts them."""
