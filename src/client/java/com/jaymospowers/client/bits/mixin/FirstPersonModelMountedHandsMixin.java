@@ -28,6 +28,9 @@ abstract class FirstPersonModelMountedHandsMixin {
 	@ModifyReturnValue(method = "showVanillaHands(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)Z", at = @At("RETURN"), remap = false, require = 0)
 	private boolean jaymospowers$mounted(boolean original, ItemStack main, ItemStack off) {
 		LocalPlayer player = Minecraft.getInstance().player;
+		if (com.jaymospowers.client.armory.GunOnBack.shown()) {
+			return false; // (the body's own arms hold it)
+		}
 		return original || player != null && player.isPassenger() && (!main.isEmpty() || !off.isEmpty())
 			|| vanillaHands(main, off);
 	}
@@ -35,7 +38,7 @@ abstract class FirstPersonModelMountedHandsMixin {
 	@ModifyReturnValue(method = "hideArmsAndItems(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)Z",
 		at = @At("RETURN"), remap = false, require = 0)
 	private boolean jaymospowers$shieldHidesBodyArms(boolean original, LivingEntity entity, ItemStack main, ItemStack off) {
-		return original || vanillaHands(main, off);
+		return !com.jaymospowers.client.armory.GunOnBack.shown() && (original || vanillaHands(main, off));
 	}
 
 	/** Vanilla and tower shields keep vanilla's first-person look; bucklers and round shields use the posed body. */

@@ -1,14 +1,16 @@
-Saint's Dragons art and sounds: Stegonaut, Atroxiia, Varasuchus, Ignivorus and Raevyx
-====================================================================================
+Saint's Dragons art and sounds: Stegonaut, Atroxiia, Varasuchus, Ignivorus, Raevyx and Sylvestria
+================================================================================================
 
-The models, animations, textures and sounds of these five dragons are from Saint's Dragons by Leon Saint
+The models, animations, textures and sounds of these six dragons are from Saint's Dragons by Leon Saint
 (CurseForge project 1358098, source https://github.com/LilRicefield/saints-dragons), used in Jaymo's Kingdoms with
 Leon Saint's permission, given to Andy (Kinslauer) on the condition that Leon Saint is credited. They remain
 Leon Saint's work; Jaymo's Kingdoms claims no authorship of them.
 
 Files (copied unchanged by kingdoms/tools/import_saints_art.py from Saint's Dragons 0.9.88):
+  (Sylvestria, and Ignivorus's hatchling's model and animations, from Saint's Dragons 1.0.0)
   geckolib/models/entity/saints/<species>.geo.json         from geo/entity/<species>/<species>.geo.json
   geckolib/animations/entity/saints/<species>.animation.json  from animations/entity/<species>/<species>.animation.json
+  the same two for baby_ignivorus and baby_sylvestria       from geo/ and animations/entity/<species>/baby_<species>
   textures/entity/saints/<species>/*.png                    from textures/entity/<species>/*.png
   sounds/saints/<species>/*.ogg                             from sounds/entity/<species>/*.ogg
   sounds.json events saints.<species>_*                     from its sounds.json (volumes and ranges kept)
@@ -16,7 +18,10 @@ Files (copied unchanged by kingdoms/tools/import_saints_art.py from Saint's Drag
 
 What Jaymo's Kingdoms does with them: draws them at the size of its own dragon bodies, picks which of Saint's
 animations plays from its own dragon behaviour, turns the neck and head where the dragon looks, opens the jaw as it
-breathes and lowers the neck for a rider climbing on. The files themselves are not edited.
+breathes and lowers the neck for a rider climbing on. Zephyrus wears Sylvestria, at 0.65 of its size; two of its four
+hides are Saint's two with a shade laid over them as they're drawn. Jaymo's Powers, beside it in the
+pack, draws the Black Reef's drakes with Raevyx straight from these files, with white eyes of our own laid over as they're
+drawn. The files themselves are not edited.
 
 Not used yet: the effect art Saint's Dragons lists in its CREDIT.md, by Will Tice / unTied Games
 (https://untiedgames.com). Andy has cleared it for use with credit to Will Tice (2026-12-01); any of it brought in is

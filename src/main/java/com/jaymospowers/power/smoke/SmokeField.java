@@ -123,6 +123,8 @@ public final class SmokeField {
 	static final float FIRE_FEED = 1.15F;
 	static final float FIRE_SOOT = 0.3F;
 	static final float LEAF_CLEAN = 0.8F;
+	/** How dark powder smoke is (0 pale to 1 black). */
+	static final float POWDER_SOOT = 0.1F;
 	/** Kinds of block, for the path smoke takes (kept with each block's leak in the step's cache). */
 	static final int PLAIN = 0;
 	static final int CONDUIT = 1;
@@ -343,6 +345,11 @@ public final class SmokeField {
 			}
 		}
 		add(level, at, amount, owner, soot, false);
+	}
+
+	/** A gun's powder smoke: pale, just the {@code amount} given whatever powers its {@code owner} has, and nobody's cloud is taken over. */
+	public static void powder(ServerLevel level, Vec3 at, float amount, @org.jspecify.annotations.Nullable Entity owner) {
+		add(level, at, amount, owner, POWDER_SOOT, true);
 	}
 
 	/**

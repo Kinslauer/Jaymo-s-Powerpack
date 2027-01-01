@@ -62,6 +62,28 @@ public final class FirstPersonCompat {
 		}
 	}
 
+	/** Lying on your back, the body it draws goes under your chin ({@link com.jaymospowers.client.CrawlPose#supineBodyOffset}). */
+	public static void placeOnBack() {
+		if (!LOADED) {
+			return;
+		}
+		try {
+			Class<?> handler = Class.forName("dev.tr7zw.firstperson.api.PlayerOffsetHandler");
+			Object place = Proxy.newProxyInstance(handler.getClassLoader(), new Class<?>[] {handler}, (proxy, method, args) -> switch (method.getName()) {
+				case "applyOffset" -> args[0] instanceof net.minecraft.world.entity.player.Player player && args[1] instanceof Float partial
+					? com.jaymospowers.client.CrawlPose.supineBodyOffset(player, partial, (net.minecraft.world.phys.Vec3) args[3]) : args[3];
+				case "hashCode" -> System.identityHashCode(proxy);
+				case "equals" -> proxy == args[0];
+				case "toString" -> "JaymosPowers lying body handler";
+				default -> null;
+			});
+			MethodHandles.publicLookup().findStatic(Class.forName(API), "registerPlayerHandler", MethodType.methodType(void.class, Object.class))
+				.invoke(place);
+		} catch (Throwable e) {
+			// its API moved: the body lies a little far ahead on the back, nothing worse
+		}
+	}
+
 	private static boolean panoramic() {
 		Minecraft minecraft = Minecraft.getInstance();
 		return minecraft.gameRenderer != null && minecraft.gameRenderer.mainCamera().isPanoramicMode();

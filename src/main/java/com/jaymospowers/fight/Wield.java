@@ -65,7 +65,9 @@ public final class Wield {
 	private static final int CHECK_EVERY = 5;
 
 	/** Which hands a stroke is. */
-	static final byte MAIN = 0, OFF = 1, BOTH = 2;
+	public static final byte MAIN = 0, OFF = 1, BOTH = 2;
+	/** No hand asked for: a pair's take turns. */
+	public static final byte ANY = -1;
 	/** The grip a weapon is in: its own, two hands on a one-hander, one on a great weapon. */
 	static final int OWN = 0, TWO = 1, ONE = 2;
 
@@ -234,6 +236,14 @@ public final class Wield {
 	/** Whether {@code body} fights with a weapon in each hand. Both sides. */
 	public static boolean pair(LivingEntity body) {
 		return FightModules.GRIPS && !body.getOffhandItem().isEmpty() && pairs(body.getMainHandItem()) && pairs(body.getOffhandItem());
+	}
+
+	/**
+	 * Whether each of {@code body}'s hands has a weapon that strikes by itself (Andy, 2026-12-31: "make left click fire the left
+	 * weapon, and right click fire the right, across all dual wield including melee"): a pair, or a fist weapon on each hand.
+	 */
+	public static boolean eachHand(LivingEntity body) {
+		return pair(body) || Fists.pair(body);
 	}
 
 	/** How hard an off-hand blow of {@code body}'s pair lands against the main hand's. */

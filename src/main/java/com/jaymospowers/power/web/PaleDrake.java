@@ -4,6 +4,7 @@ import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
 import com.geckolib.util.GeckoLibUtil;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.fx.MagicFx;
@@ -35,7 +36,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The pale drake inside the black ({@link InsideBlack}): a drake of the Reef's with the black gone out of it, chained down. Once its chains are
  * broken whoever it waits for can climb on, and it takes them where it's told and comes down. It fights nobody, and nobody can hurt it.
- * It's a {@link ReefDrake}'s model and movements (the Black Panther Mod's, CC0 1.0), its skin paled by {@code tools/gen_reef_land.py}.
+ * It wears the Black Panther Mod's symbiote dragon (CC0 1.0), its skin paled by {@code tools/gen_reef_land.py}.
  */
 public class PaleDrake extends Mob implements GeoEntity {
 	// ---- tuning ----
@@ -213,12 +214,13 @@ public class PaleDrake extends Mob implements GeoEntity {
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
 		controllers.add(new AnimationController<PaleDrake>("move", 8, test -> test.setAndContinue(switch (test.animatable().state()) {
 			case CHAINED -> LIES;
-			case FLIES -> ReefDrake.FLY;
-			default -> ReefDrake.HOVER;
+			case FLIES -> FLY;
+			default -> HOVER;
 		})));
 	}
 
-	private static final com.geckolib.animation.RawAnimation LIES = com.geckolib.animation.RawAnimation.begin().thenLoop("animation.grendel_dragon.landed");
+	private static final RawAnimation LIES = RawAnimation.begin().thenLoop("animation.grendel_dragon.landed"),
+		FLY = RawAnimation.begin().thenLoop("animation.grendel_dragon.fly"), HOVER = RawAnimation.begin().thenLoop("animation.grendel_dragon.hover");
 
 	@Override
 	public AnimatableInstanceCache getAnimatableInstanceCache() {

@@ -45,7 +45,12 @@ public final class FlintlockStringClient {
 		ClientPlayNetworking.registerGlobalReceiver(FlintlockString.Drawn.TYPE, (payload, context) -> {
 			target = payload.target();
 			aimLeft = target >= 0 ? AIM_TICKS : 0;
-			fireLeft = FIRE_WINDOW_TICKS;
+			// (a pistol in each hand: each has its own button, TwinGunsClient)
+			boolean brace = com.jaymospowers.armory.TwinGuns.brace(context.player());
+			fireLeft = brace ? 0 : FIRE_WINDOW_TICKS;
+			if (brace) {
+				TwinGunsClient.drawn();
+			}
 			wanted = false;
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(FlintlockStringClient::tick);
