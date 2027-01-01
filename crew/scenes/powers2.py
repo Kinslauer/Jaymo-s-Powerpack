@@ -956,3 +956,251 @@ def unbound(c):
         c.check("and carried him on", math.dist(before, c.state()["pos"]) > 5, (before, c.state()["pos"]))
     c.film("C again: one cloud becomes three smaller ones, and two dart at the husk on their own", 5, lambda c: (time.sleep(.3), c.key(C, 150)), every=60)
     c.check("it split: his own third is smaller", "1.2" in live(), live())
+
+
+# ---- getting about, and throwing things
+@scene("bullet-jump-and-out-of-the-water", prs=[3424, 4419, 3170], needs="Jump and Jump again shoots off low and fast, wind's flight starts in the water, and a swimmer pulls up onto a jetty")
+@in_survival
+def bullet(c):
+    c.stage(size=40); clean(c); c.hearts()
+    x, y, z = c.centre
+    c.op("power set @s wind"); c.op("power level @s 4"); time.sleep(1)
+    c.op("gamemode survival @s")
+    c.op("effect give @s minecraft:resistance 200 4 true"); c.op("effect give @s minecraft:saturation 200 0 true")
+
+    def leap(twice):
+        """How far on he comes down, and how soon."""
+        c.op(f"tp @s {x + .5} {y + 1} {z - 15.5} 0 0"); time.sleep(.8)
+        c.key(JUMP, 60)
+        if twice:
+            time.sleep(.06); c.key(JUMP, 60)
+        far = []
+        end = time.time() + 2.5
+        while time.time() < end:
+            s = c.state()
+            far.append((round(s["pos"][2] - z + 15.5, 1), round(s["pos"][1] - y - 1, 1)))
+            time.sleep(.08)
+        return far
+    c.view("behind"); c.hud(False)
+    plain = leap(False)
+    shot = []
+    c.film("from behind, standing still: one jump, and Jump again at once; he shoots off low along his look like a dart, arms swept back, and lands in a crouch. Broken: a plain double jump straight up", 4,
+           lambda c: shot.extend(leap(True)), every=50)
+    c.check("the second press shot him forward", shot and max(p[0] for p in shot) > 6 and max(p[0] for p in plain) < 2, (plain[-1:], shot[::4]))
+    c.check("and low, not up", shot and max(p[1] for p in shot) < 4, max(p[1] for p in shot) if shot else None)
+    # a pool four deep, a jetty a block over the water at its far side
+    c.op(f"fill {x - 5} {y - 4} {z - 3} {x + 5} {y} {z + 9} minecraft:smooth_stone")
+    c.op(f"fill {x - 4} {y - 3} {z - 2} {x + 4} {y} {z + 8} minecraft:water")
+    fill(c, x - 4, y + 1, z + 6, x + 4, y + 1, z + 8, "minecraft:oak_planks")
+    c.op(f"tp @s {x + .5} {y} {z + 1.5} 0 0"); time.sleep(1)
+    wet = yes(c, "entity @s[nbt={OnGround:0b}]")
+
+    def out(c):
+        c.hold(JUMP); time.sleep(.8)
+        c.hold("key.forward")
+        c.until(lambda: c.state()["pos"][1] >= y + 1.9 and c.state()["ground"], 6, .2)
+        time.sleep(.5)
+        c.let_go("key.forward"); c.let_go(JUMP)
+    c.film("he swims up to the jetty, catches its edge with both hands and pulls himself up onto the planks. Broken: he bobs against it for ever", 8, out, every=60)
+    c.check("out of the water onto the jetty", wet and c.state()["pos"][1] >= y + 1.9, (wet, c.state()["pos"]))
+    c.op(f"tp @s {x + .5} {y - 2} {z + 1.5} 0 -60"); time.sleep(1)
+
+    def rise(c):
+        c.key(R, 200)
+        c.hold("key.forward"); time.sleep(2.5); c.let_go("key.forward")
+    c.film("from under the water he takes off on the wind, out of the pool in a spray and on up. Broken: he stays in the water", 4, rise, every=60)
+    c.check("the wind carried him up out of the water", c.state()["pos"][1] > y + 5, c.state()["pos"])
+    for name in (JUMP, "key.forward"):
+        c.let_go(name)
+    c.hud(True)
+
+
+@scene("ladder-pace-and-wall-grab", prs=[3002, 3242], needs="Ladders at the game's own pace, slower with Sneak, faster with Sprint; and Space in mid-air takes hold of a wall")
+@in_survival
+def ladders(c):
+    c.stage(); clean(c)
+    x, y, z = c.centre
+    c.op("gamemode survival @s"); c.op("effect give @s minecraft:resistance 200 4 true")
+    fill(c, x - 3, y + 1, z + 3, x + 3, y + 24, z + 3, "minecraft:stone_bricks")
+    c.op(f"fill {x} {y + 1} {z + 2} {x} {y + 24} {z + 2} minecraft:ladder[facing=north]")
+    pace = {}
+
+    def climb(name, held=None):
+        c.op(f"tp @s {x + .5} {y + 1} {z + 2.4} 0 0"); time.sleep(.8)
+        c.hold("key.forward"); time.sleep(.3)
+        if held:
+            c.hold(held)
+        time.sleep(1)
+        a, at = c.state()["pos"][1], time.time()
+        time.sleep(1.5)
+        b, bt = c.state()["pos"][1], time.time()
+        for k in (held, "key.forward"):
+            if k:
+                c.let_go(k)
+        pace[name] = round((b - a) / max(bt - at, .1), 2)
+    climb("plain"); climb("sprint", "key.sprint")
+    c.film("crouched on a ladder he climbs it slowly and evenly, hand over hand. Broken: he shoots up it at once", 4, lambda c: climb("sneak", SNEAK), every=60)
+    c.check("a ladder is climbed at about the game's own pace, two to three and a half blocks a second", 1.8 < pace["plain"] < 3.8, pace)
+    c.check("Sprint is faster and Sneak is slower", pace["sprint"] > pace["plain"] * 1.2 and pace["sneak"] < pace["plain"] * .85, pace)
+    # the bare bricks beside it, from the air
+    moves = lambda: peek("net.minecraft.client.Minecraft", "instance.player.deltaMovement")
+    c.op(f"tp @s {x + 2.5} {y + 12} {z + 2.4} 0 0")
+    held = []
+
+    def grab(c):
+        c.hold(JUMP)
+        end = time.time() + 2.5
+        while time.time() < end:
+            held.append(round(c.state()["pos"][1] - y, 1))
+            time.sleep(.1)
+        c.let_go(JUMP)
+    c.view("behind")
+    c.film("falling past a wall with Jump held he takes hold of it and hangs or climbs there by his hands. Broken: he falls to the floor", 4, grab, every=60)
+    c.check("he kept hold of the wall", held and held[-1] > 6, (held[::4], moves()))
+    c.view("first")
+
+
+@scene("thrown-slime-and-thrown-spear", prs=[3734, 3336], needs="A held Q: slime splats, slows and doesn't hurt; a spear goes in, stays in, and slows whoever it's in")
+@in_survival
+def throws(c):
+    c.stage(); clean(c); c.hearts()
+    c.op("gamemode survival @s"); c.op("effect give @s minecraft:resistance 200 4 true")
+    him = foe(c, 0, 7, hp=100, still=True)
+    if not c.check("a husk to throw at", him):
+        return
+    body = "@e[type=minecraft:husk,name=foe,limit=1,sort=nearest]"
+    quick = lambda: float((re.search(r"is ([\d.]+)", c.op(f"attribute {body} minecraft:movement_speed get")) or [0, "0"])[1])
+    had = quick()
+    slow = []
+
+    def throw(c, high=1.2):
+        c.look_at((him["pos"][0], him["pos"][1] + high, him["pos"][2])); time.sleep(.4)
+        c.hold("key.drop"); time.sleep(1.3); c.let_go("key.drop")
+
+    def slime(c):
+        for _ in range(3):
+            if not any("slime_ball" in i for i in [c.state().get("hand") or ""]):
+                break
+            throw(c, 1.7)
+            slow.append(c.until(lambda: quick() < had * .9 and quick(), 1.5, .1))
+            if slow[-1]:
+                break
+    give(c, "minecraft:slime_ball")
+    c.op("item replace entity @s hotbar.0 with minecraft:slime_ball 3"); c.key("key.hotbar.1")
+    c.film("held and let go, a slimeball flies at the husk and bursts on it in green drops. Broken: it drops as an item, or bounces off", 8, slime, every=60)
+    now = again(c, him)
+    c.check("the slime slowed it", any(slow), (had, slow))
+    c.check("and did it no harm", now and now["hp"] >= him["hp"], now)
+    c.op("item replace entity @s hotbar.0 with minecraft:iron_spear")
+    stuck = lambda: "iron_spear" in c.op(f'data get entity {body} "fabric:attachments"."jaymospowers:lodged"')
+    before = (again(c, him) or him)["hp"]
+    c.film("the spear thrown the same way goes into the husk and stays sticking out of it. Broken: it falls off it to the floor, or hangs in the air beside it", 4, throw, every=60)
+    c.check("the spear is stuck in it", c.until(stuck, 3), c.op(f'data get entity {body} "fabric:attachments"')[:300])
+    now = again(c, him)
+    c.check("it was hurt", now and now["hp"] < before, (before, now))
+    c.look_at(now or him)
+    c.op(f"tp @s {him['pos'][0]} {him['pos'][1]} {him['pos'][2] - 2.5} 0 10"); c.hud(False)
+    c.shot("the spear stuck in the husk from near: its point is in the body, the shaft sticks out")
+    c.hud(True)
+
+
+# ---- other places, and who lives there
+@scene("farwatch-hold", prs=[4501, 4504, 4505, 4506], needs="The Farwatch's hold: its hall and people, the front desk's light on the floor, a lift, and a lamp in the Well that says whose it is")
+def farwatch(c):
+    base = 128                              # (HoldLand.BASE)
+    c.op("farwatch hold")
+    try:
+        if not c.check("he stands in the hold", c.until(lambda: "farwatch_hold" in c.state()["world"], 20), c.state()["world"]):
+            return
+        c.until(lambda: c.state()["ground"], 15); c.calm()
+        c.hud(False)
+        c.film("the bay: a great dark hall open to space, four round pads on its floor, people about. Broken: holes in the floor, walls that end in nothing", 5, lambda c: turn(c, 150, -5))
+        c.op(f"tp @s 0.5 {base + 1} -106.5 180 0"); time.sleep(3)
+        c.until(lambda: c.state()["ground"], 10)
+        folk = lambda: c.near("mca:", 48)
+        c.check("there are people in the Long Hall", c.until(lambda: len(folk()) >= 5, 30), len(folk()))
+        turn(c, 0, -5)
+        c.film("the Long Hall: rows of desks with clerks at them, three storeys of offices over them, lamps lit", 4)
+        c.hud(True)
+        # the front desk is the row at z -104, two to seven blocks either side of the middle
+        c.op(f"tp @s 3.5 {base + 1} -106.5 0 20"); time.sleep(.6)
+        c.look_at((3.5, base + 1.6, -103.6)); time.sleep(.5); c.use()
+        menu = lambda: "HoldScreen" in c.screen()["screen"]
+        if c.check("the desk asks where to", c.until(menu, 8), (c.state().get("aim"), c.screen().get("screen"))):
+            c.shot("the front desk's list: nineteen places, a row each, none cut off")
+            w, h = c.screen()["size"]
+            rows = 19                       # (HoldWays.Place, as HoldScreen lays them out)
+            row = max(11, min(16, (h - 38) // rows)); top = max(4, (h - 30 - row * rows) // 2)
+            crew.call("mouse", button="left", x=w / 2, y=top + 22 + row * 2 + row / 2)
+            c.check("it says to follow the light to the table", c.until(lambda: "hold.jaymospowers.follow" in peek("net.minecraft.client.Minecraft", "instance.gui.hud.overlayMessageString"), 5),
+                    peek("net.minecraft.client.Minecraft", "instance.gui.hud.overlayMessageString"))
+            c.film("a line of light runs along the floor from his feet round the desk and off down the hall", 4, lambda c: (c.look(0, 35), time.sleep(1)))
+        c.close()
+        # a lift, on the floor of the Well
+        c.op(f"tp @s 26.5 {base + 1} -25.5 45 0")
+        up = c.until(menu, 10)
+        if c.check("stepping into the lift asks for a floor", up, c.screen().get("screen")):
+            c.shot("the lift's list of thirteen floors, this one in gold")
+            w, h = c.screen()["size"]
+            row = max(11, min(16, (h - 38) // 13)); top = max(4, (h - 30 - row * 13) // 2)
+            crew.call("mouse", button="left", x=w / 2, y=top + 22 + row * 2 + row / 2)
+            # (from the top: the keep, the garden's stair, the sick bay, 27 up)
+            c.check("it took him up to the sick bay's floor", c.until(lambda: abs(c.state()["pos"][1] - base - 28) < 1.5, 12), c.state()["pos"])
+        c.close()
+    finally:
+        c.close()
+        c.hud(True)
+        c.op("execute in minecraft:overworld run tp @s 0 200 0")
+        time.sleep(1)
+
+
+@scene("reef-king-plate-and-blade", prs=[4447, 4577, 4450], needs="The Reef King: steel slides off his black plate, a Star Piece in hand cracks it, and his shadow blades are marked in white first")
+@in_survival
+def reef_king(c):
+    c.stage(size=40); clean(c); c.hearts()
+    c.op("gamemode survival @s"); c.op("effect give @s minecraft:resistance 300 4 true")
+    king = lambda: next(iter(c.near("minecraft:vindicator", 60)), None)
+    try:
+        c.look(0, 0)
+        c.hud(False)
+        c.film("a black burst ten blocks ahead and the Reef King stands there: taller than a man, all in glossy black, a black blade in his hand. Broken: a plain grey vindicator with an axe", 5,
+               lambda c: (time.sleep(.5), c.op("powerdebug xenoform reef king")))
+        first = c.until(king, 5)
+        if not c.check("he has risen, with about a thousand health", first and first["hp"] and first["hp"] > 800, first):
+            return
+        c.hud(True)
+
+        def strike(item):
+            """What one full blow with this takes off him."""
+            c.op(f"item replace entity @s weapon.mainhand with {item}")
+            for _ in range(6):
+                him = king()
+                if not him:
+                    return 0
+                if him["dist"] > 2.8:
+                    c.op(f"execute at @e[type=minecraft:vindicator,distance=..60,limit=1,sort=nearest] run tp @s ^ ^ ^2.4 facing entity @e[type=minecraft:vindicator,distance=..60,limit=1,sort=nearest]")
+                    time.sleep(.4)
+                him = king() or him
+                c.look_at(him); time.sleep(.7)
+                was = (king() or him)["hp"]
+                c.attack(60); time.sleep(.5)
+                now = king()
+                if now and now["hp"] < was:
+                    return round(was - now["hp"], 1)
+            return 0
+        resist = lambda: yes(c, 'entity @e[type=minecraft:vindicator,distance=..60,nbt={active_effects:[{id:"minecraft:resistance"}]}]')
+        c.check("his plate is on", c.until(resist, 6))
+        steel = strike("minecraft:netherite_sword")
+        plated = resist()
+        star = []
+        c.film("a blow with a Star Piece in hand: the black plate bursts off him in shards with a ring of orange light, and his bar turns from white to red. Broken: nothing breaks", 7,
+               lambda c: star.append(strike("jaymospowers:star_piece")), every=60)
+        c.check("a sword left the plate on, the Star Piece cracked it", plated and not resist(), (plated, resist()))
+        open_ = strike("minecraft:netherite_sword")
+        c.check("the same sword bites deeper with the plate off", open_ > steel * 1.5, (steel, star, open_))
+        c.view("behind"); c.hud(False)
+        c.film("he fights: a white mark on the ground first, then a sword swept round him, an axe he leaps with, or a whip that hauls. Broken: blows with no mark, or a blade that hangs in the air", 12, every=80)
+        c.check("no totem on him", yes(c, "entity @e[type=minecraft:vindicator,distance=..80]") and not yes(c, 'entity @e[type=minecraft:vindicator,distance=..80,nbt={equipment:{offhand:{id:"minecraft:totem_of_undying"}}}]'))
+    finally:
+        c.op("kill @e[type=minecraft:vindicator,distance=..120]")
+        c.hud(True)
