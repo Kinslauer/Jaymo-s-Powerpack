@@ -565,3 +565,371 @@ def max_world(c):
         c.op(f"knowledge {knew[1] if knew else 0}")
         c.check("/maxworld undo puts the player's tier back", c.until(lambda: tier() == was, 8) or tier() == was, (was, tier(), said["off"]))
         rest(c)
+
+
+# ---- fish, and small beasts by the tail
+def tank(c, x0, z0, x1, z1, deep):
+    """A glass tank standing on the floor, full of water, its inside from x0, z0 to x1, z1 of the floor's middle; its rim is walked on."""
+    x, y, z = c.centre
+    c.op(f"fill {x + x0 - 1} {y + 1} {z + z0 - 1} {x + x1 + 1} {y + deep} {z + z1 + 1} minecraft:glass")
+    c.op(f"fill {x + x0} {y + 1} {z + z0} {x + x1} {y + deep} {z + z1} minecraft:water")
+
+
+def in_hand(c, tag):
+    """It goes where the player goes: near his hand as he turns right round."""
+    seen = []
+    for yaw in (90, 180, 0):
+        c.look(yaw, 15)
+        time.sleep(.5)
+        at, me = spot(c, tag), c.state()["pos"]
+        seen.append(round(away(at, me), 1))
+    return max(seen) < 2.2, seen
+
+
+@scene("fish-and-fox-by-the-tail", prs=[3880, 3044, 3363],
+       needs="A right click takes a live fish out of the water by the tail and attack held kills it; a fox hung up by its tail drops its catch when shaken")
+def by_the_tail(c):
+    c.stage()
+    x, y, z = c.centre
+    c.view("first")
+    c.op("item replace entity @s weapon.mainhand with minecraft:air")
+    c.op("gamemode survival @s")
+    try:
+        tank(c, -3, 2, 3, 8, 3)
+        c.op(f"tp @s {x + .5} {y + 4} {z + 1.3} 0 40")
+        fish = '{NoAI:1b,PersistenceRequired:1b,NoGravity:1b,Tags:["%s"],Weight:%sf}'
+        c.op(f"summon jaymospowers:catfish {x + 1.2} {y + 3.2} {z + 2.8} {fish % ('crew_struck', 12)}")
+        if not c.check("a catfish lies in the tank", tagged(c, "crew_struck"), c.near("catfish", 20)):
+            return
+        full, hp = body(c, "crew_struck"), []
+        at = spot(c, "crew_struck")
+
+        def struck(c):
+            # (a little beside it: a fish is too small to keep the cross on, and every blow once passed over it)
+            for _ in range(3):
+                c.look_at((at[0] - .45, at[1] + .2, at[2]))
+                time.sleep(.3)
+                c.attack()
+                time.sleep(1.1)
+                hp.append(body(c, "crew_struck"))
+        c.film("the player punches at a catfish just under the water, the cross a little beside it: it flinches, and dies or is hurt", 5, struck)
+        c.check("a blow that takes the fish in hurts it", full and (hp[-1] is None or hp[-1] < full), (full, hp))
+        c.op("kill @e[type=jaymospowers:catfish,distance=..20]")
+        c.op("kill @e[type=minecraft:item,distance=..20]")
+        c.op(f"summon jaymospowers:perch {x + .5} {y + 3.3} {z + 2.6} {fish % ('crew_fish', 1)}")
+        tagged(c, "crew_fish")
+        held = {}
+
+        def takes(c):
+            at = spot(c, "crew_fish")
+            c.look_at(at)
+            time.sleep(.5)
+            c.use()
+            c.until(lambda: (spot(c, "crew_fish") or at)[1] > at[1] + .25, 4, .2)
+            c.op(f"tp @s {x + .5} {y + 1} {z - 4} 180 15")
+            held["fish"] = in_hand(c, "crew_fish")
+            c.view("front")
+            time.sleep(2.5)
+        c.film("a right click at the water with a bare hand: a perch comes up by its tail in the right hand, head down, and flops there. Broken would be a fish floating broadside before the chest, or none", 7, takes)
+        c.check("the fish is in the hand and goes along", held.get("fish") and held["fish"][0], held)
+        c.view("first")
+
+        def knocks(c):
+            c.attack(3200)
+            held["dead"] = c.until(lambda: not body(c, "crew_fish"), 5, .2)
+        c.film("attack held: the fish is knocked dead in the hand", 4, knocks)
+        c.check("attack held kills it in the hand", held.get("fish") and held["fish"][0] and held.get("dead"), body(c, "crew_fish"))
+        c.op("kill @e[type=minecraft:item,distance=..20]")
+        c.op("clear @s")
+
+        c.op(f'summon minecraft:fox {x + .5} {y + 1} {z - 2} {{PersistenceRequired:1b,Tags:["crew_fox"],NoAI:1b,equipment:{{mainhand:{{id:"minecraft:chicken"}}}}}}')
+        c.op(f"tp @s {x + .5} {y + 1} {z - 4} 0 30")
+        tagged(c, "crew_fox")
+
+        def hangs(c):
+            gaze(c, "crew_fox", .4)
+            c.hold("key.sneak"); time.sleep(.4)
+            c.use(1500); time.sleep(1.8)
+            c.let_go("key.sneak")
+            held["fox"] = in_hand(c, "crew_fox")
+            c.view("front")
+            time.sleep(1)
+            c.attack(100)
+            held["shaken"] = c.until(lambda: "passed" in c.op('execute if entity @e[type=minecraft:item,distance=..4,nbt={Item:{id:"minecraft:chicken"}}]') or left(c, "minecraft:chicken"), 4, .2)
+            time.sleep(1)
+        c.film("sneak and right click held at a fox with a chicken in its jaws: it hangs upside down from the right hand by its tail; a click shakes it and the chicken falls out", 8, hangs)
+        c.check("the fox hangs from the hand", held.get("fox") and held["fox"][0], held)
+        c.check("a shake drops what it had in its mouth", held.get("shaken"))
+        c.check("the fox lives through the shake", body(c, "crew_fox"), body(c, "crew_fox"))
+    finally:
+        c.view("first")
+        c.op("kill @e[type=!minecraft:player,distance=..30]")
+        rest(c)
+
+
+@scene("shark-bites-and-pups", prs=[4319],
+       needs="A tiger shark struck in the water turns and bites; a shark pup scooped up in a water bucket keeps its kind and its weight")
+def sharks(c):
+    c.stage()
+    x, y, z = c.centre
+    c.view("first")
+    tank(c, -9, -9, 9, 14, 5)
+    for i, (kind, kg) in enumerate((("porbeagle", 120), ("oceanic_whitetip", 110), ("tiger_shark", 400))):
+        c.op(f'summon jaymospowers:{kind} {x - 5 + 5 * i} {y + 3} {z + 9} {{NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Weight:{kg}f,Rotation:[90f,0f],Tags:["crew_{kind}"]}}')
+    c.op("effect give @s minecraft:water_breathing 900 0 true")
+    c.op("effect give @s minecraft:night_vision 900 0 true")
+    c.op(f"tp @s {x + .5} {y + 2} {z} 0 -5")
+    there = [k for k in ("porbeagle", "oceanic_whitetip", "tiger_shark") if tagged(c, "crew_" + k)]
+    c.check("the three new sharks are in the water", len(there) == 3, there)
+    c.hud(False)
+
+    def along(c):
+        for yaw in range(40, -41, -5):
+            c.look(yaw, -6)
+            time.sleep(.3)
+    c.film("three sharks side on in clear water: the stout dark porbeagle, the whitetip with long white-tipped fins, the striped tiger shark, the biggest. Broken would be one the size of a herring, or black and purple", 6, along)
+    c.hud(True)
+    for k in ("porbeagle", "oceanic_whitetip"):
+        c.op(f"kill {who('crew_' + k)}")
+    fighter(c)
+    c.op("effect give @s minecraft:water_breathing 900 0 true")
+    low, gaps = [life(c)], []
+    try:
+        c.op(f"data merge entity {who('crew_tiger_shark')} {{NoAI:0b,NoGravity:0b}}")
+        c.op(f"damage {who('crew_tiger_shark')} 1 minecraft:player_attack by @s")
+
+        def bites(c):
+            end = time.time() + 18
+            while time.time() < end:
+                at = gaze(c, "crew_tiger_shark", .4)
+                gaps.append(round(away(at, c.state()["pos"]), 1))
+                low.append(life(c))
+                time.sleep(.4)
+        c.film("struck, the tiger shark comes round, bites the player, peels off and comes again", 18, bites)
+        c.check("the shark bites the one who struck it", min(low) < low[0] - .5, (low[0], min(low)))
+        c.check("it peels off and comes back", gaps and min(gaps) < 4 and max(gaps[gaps.index(min(gaps)):]) > min(gaps) + 2, gaps)
+        c.op(f"kill {who('crew_tiger_shark')}")
+        c.op(f'summon jaymospowers:porbeagle {x + .5} {y + 3} {z + 2.6} {{NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Pup:1b,Weight:7f,Tags:["crew_pup"]}}')
+        tagged(c, "crew_pup")
+        c.op("item replace entity @s weapon.mainhand with minecraft:water_bucket")
+        c.op(f"tp @s {x + .5} {y + 2} {z} 0 0")
+        kept = []
+
+        def scoops(c):
+            gaze(c, "crew_pup", .2)
+            time.sleep(.6)
+            c.use()
+            kept.append(c.until(lambda: "passed" in c.op("execute if items entity @s weapon.mainhand jaymospowers:shark_pup_bucket"), 5, .3))
+            time.sleep(1.5)
+        c.film("a right click with a water bucket on a small porbeagle: it is in the bucket, which is named for it", 4, scoops)
+        c.check("the pup is in the bucket", kept and kept[0], c.state().get("hand"))
+        inside = c.op("data get entity @s SelectedItem.components")
+        c.check("the bucket keeps its kind and weight", "porbeagle" in inside and re.search(r"\b7(\.0)?f?\b", inside), inside[-200:])
+    finally:
+        c.op("kill @e[type=!minecraft:player,distance=..40]")
+        rest(c)
+
+
+@scene("school-from-above", prs=[4224, 3047],
+       needs="Eight fish swimming together show from above as one dark patch on the water, and a small perch is still drawn from 30 blocks off")
+def school(c):
+    c.stage()
+    x, y, z = c.centre
+    tank(c, -9, -9, 9, 9, 6)
+    for i in range(8):
+        c.op(f'summon minecraft:cod {x - 1.5 + i % 4} {y + 4} {z + i // 4} {{PersistenceRequired:1b,Tags:["crew_cod"]}}')
+    c.op(f"fill {x - 1} {y + 20} {z - 15} {x + 1} {y + 20} {z - 13} minecraft:glass")
+    c.op(f"tp @s {x + .5} {y + 21} {z - 11.9} 0 52")
+    c.op(f"fill {x - 1} {y + 20} {z - 15} {x + 1} {y + 20} {z - 11} minecraft:glass")
+    c.op(f"tp @s {x + .5} {y + 21} {z - 11} 0 52")
+    c.view("first")
+    shade = lambda: c.peek("com.jaymospowers.client.fishing.SchoolShade", "SCHOOLS") or ""
+    c.check("eight cod swim in the pool", c.until(lambda: len(c.near("minecraft:cod", 48)) == 8, 10), len(c.near("minecraft:cod", 48)))
+    c.hud(False)
+    seen = []
+    c.film("from a height over a pool: a soft dark patch wavers on the water and goes along with the fish under it. Broken would be no patch, or a hard black square", 8,
+           lambda c: seen.extend("School" in shade() or time.sleep(.5) for _ in range(14)))
+    c.check("the fish are shown as a school", any(seen), shade()[:120])
+    c.op("kill @e[tag=crew_cod,distance=..60]")
+    c.check("with the fish gone the patch is gone", any(seen) and c.until(lambda: "School" not in shade(), 6), shade()[:120])
+    c.op(f'summon jaymospowers:perch {x + .5} {y + 5.6} {z + 8} {{NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Weight:1f,Rotation:[90f,0f],Tags:["crew_perch"]}}')
+    c.op("effect give @s minecraft:night_vision 60 0 true")
+    at = tagged(c, "crew_perch")
+    me = c.state()["pos"]
+    c.look_at(at or (x, y + 5, z + 8))
+    c.check("the perch is more than 20 blocks off", at and away(at, me) > 20, at and away(at, me))
+    c.film("a small perch just under the water, seen from over 20 blocks off: a small fish shape is there in the middle of the picture. Broken would be empty water", 4)
+    c.hud(True)
+
+
+# ---- hands on them, and what is left of them
+def server(c, field):
+    """A field the server keeps, as text."""
+    return c.op(f"crewpeek {field}")
+
+
+@scene("grab-man-sized", prs=[3262],
+       needs="F and a tap of attack grabs a zombie, a skeleton and a pillager with bare hands: none of them is too strong any more")
+def grab_man_sized(c):
+    night(c)
+    x, y, z = c.centre
+    c.view("first")
+    held = lambda: "-" in server(c, "com.jaymospowers.fight.Seize HELD_FOES")
+    fighter(c, "minecraft:air")
+    got, words = {}, []
+
+    def grab(kind):
+        def act(c):
+            for _ in range(4):
+                c.op(f"tp {who('crew_' + kind)} ~ ~ ~1.5 180 0")
+                gaze(c, "crew_" + kind, 1.3)
+                time.sleep(.3)
+                c.hold("key.jaymospowers.guard"); time.sleep(.15)
+                c.attack(80)
+                time.sleep(.1)
+                c.let_go("key.jaymospowers.guard")
+                if c.until(held, 1.5, .1):
+                    got[kind] = True
+                    break
+                words.append(line())
+                time.sleep(3)                         # (after a miss no grab starts for a while)
+            if got.get(kind):
+                time.sleep(.6)
+                c.hold("key.sneak"); time.sleep(.2)
+                c.use(900); time.sleep(1.2)
+                c.let_go("key.sneak")
+        return act
+    try:
+        for kind in ("zombie", "skeleton", "pillager"):
+            put(c, f"minecraft:{kind}", "crew_" + kind, 0, 1.6, "attributes:[{id:\"minecraft:max_health\",base:60.0d}],Health:60f")
+            c.film(f"both hands take a {kind}: it hangs limp from them, then is thrown along the look. Broken would be hands closing on air and a grey line that says it is too strong", 5, grab(kind))
+            c.op(f"kill {who('crew_' + kind)}")
+            c.until(lambda: not held(), 4, .2)
+            time.sleep(3)                             # (and after a hold no other starts for three seconds)
+        c.check("all three were taken in the hands", len(got) == 3, got)
+        c.check("no line says one is too strong", got and not any("too_strong" in w for w in words), words)
+    finally:
+        for k in ("key.sneak", "key.jaymospowers.guard"):
+            c.let_go(k)
+        rest(c)
+
+
+@scene("bones-and-heads-taken", prs=[3736, 3545, 3537],
+       needs="A click on a skeleton's loose arm gives one bone, and its second crumbles it; a zombie's head goes into the pack; a husk struck by lightning leaves charred bones")
+def bones_and_heads(c):
+    c.stage()
+    x, y, z = c.centre
+    c.view("first")
+    c.op("gamemode survival @s")
+    c.op("clear @s")
+    bones = lambda: number(c.op("clear @s minecraft:bone 0").replace("Found", "data:")) or 0
+    there = lambda tag: spot(c, tag)
+    try:
+        c.op(f'summon jaymospowers:severed_part ~ ~.2 ~1.6 {{Look:\'{{id:"minecraft:skeleton"}}\',Part:2,BodyHeight:1.99f,Tags:["crew_arm"]}}')
+        if not c.check("a skeleton's arm lies on the floor", tagged(c, "crew_arm"), c.near("severed_part", 10)):
+            return
+        time.sleep(1)
+        counts = []
+
+        def clicks(c):
+            for _ in range(2):
+                gaze(c, "crew_arm", .1)
+                time.sleep(.4)
+                was = bones()
+                c.use()
+                c.until(lambda: bones() > was, 3, .2)
+                counts.append(bones())
+                time.sleep(1.2)
+        c.film("a click on a bare-bone arm: a bone goes into the pack with a clack and a puff of chips and the arm stays; the second click crumbles it", 5, clicks)
+        c.check("one bone a click", counts == [1, 2], counts)
+        c.check("the arm is gone with its second bone", counts and counts[-1] == 2 and not there("crew_arm"), there("crew_arm"))
+
+        c.op("clear @s")
+        c.op(f'summon jaymospowers:severed_part ~ ~.2 ~1.6 {{Look:\'{{id:"minecraft:zombie"}}\',Part:1,BodyHeight:1.95f,Tags:["crew_head"]}}')
+        tagged(c, "crew_head")
+        time.sleep(1)
+        has = lambda: "passed" in c.op("execute if items entity @s container.* minecraft:zombie_head")
+
+        def stows(c):
+            gaze(c, "crew_head", .2)
+            c.hold("key.sneak"); time.sleep(.4)
+            c.use(50); time.sleep(.8)
+            c.let_go("key.sneak")
+            c.until(has, 3, .2)
+        c.film("sneak and a quick right click on a zombie's severed head: it goes from the floor into the pack as a head", 4, stows)
+        c.check("the head is an item in the pack", has(), c.state().get("bag"))
+        c.check("and no more on the floor", has() and not there("crew_head"), there("crew_head"))
+
+        put(c, "minecraft:husk", "crew_husk", 0, 5, "NoAI:1b")
+        left_ = lambda: "passed" in c.op("execute if entity @e[tag=jaymoskitchen.charred_bones,distance=..14]")
+        gaze(c, "crew_husk")
+
+        def burns(c):
+            time.sleep(.6)
+            c.op(f"damage {who('crew_husk')} 400 minecraft:lightning_bolt by @s")
+            c.until(left_, 6, .3)
+            c.look_at((x, y + 1, z + 5))
+        c.film("a husk overkilled by lightning: its flesh goes to grey ash and a charred skeleton falls and lies where it stood. Broken would be nothing left at all", 6, burns)
+        c.check("charred bones lie where it stood", left_(), [n["kind"] for n in c.near("", 14)])
+    finally:
+        c.let_go("key.sneak")
+        c.op("kill @e[type=!minecraft:player,distance=..40]")
+        rest(c)
+
+
+@scene("gravity-holds-them-limp", prs=[4510, 4301],
+       needs="Gravity's Lift holds a husk up limp as a rag doll and drops it, and the corrupted Singularity tears earth up into a shell round what it caught")
+def gravity_limp(c):
+    c.stage()
+    x, y, z = c.centre
+    c.op(f"fill {x - 24} {y} {z - 24} {x + 24} {y} {z + 24} minecraft:dirt")
+    c.op("power set @s gravity")
+    c.op("power corrupt @s")
+    c.op("power ready @s")
+    c.calm(3)
+    c.view("first")
+    put(c, "minecraft:husk", "crew_husk", 0, 7, 'attributes:[{id:"minecraft:max_health",base:200.0d},{id:"minecraft:movement_speed",base:0.0d}],Health:200f')
+    limp = lambda: "Husk" in server(c, "com.jaymoskitchen.ragdoll.MobRagdolls LIMPS")
+    high, seen = [], []
+    full = body(c, "crew_husk")
+
+    def lifts(c):
+        gaze(c, "crew_husk")
+        time.sleep(.4)
+        c.hold("key.jaymospowers.ability_1")
+        for pitch, yaw in ((0, 0), (-25, 0), (-30, 20), (-30, -20), (-30, 20), (-30, 0)):
+            c.look(yaw, pitch)
+            time.sleep(.7)
+            high.append(round((spot(c, "crew_husk") or (0, 0, 0))[1] - y - 1, 1))
+            seen.append(limp())
+        c.let_go("key.jaymospowers.ability_1")
+        time.sleep(2)
+    try:
+        c.film("R held: the husk is pulled off the ground and hangs in the air limp, arms and legs trailing as the player swings his aim, then it is let go, falls and lies. Broken would be a husk standing stiff in the air", 9, lifts)
+        c.check("it is held off the ground", max(high, default=0) > 2, high)
+        c.check("it hangs limp, as a rag doll", any(seen), seen)
+        fell = body(c, "crew_husk")
+        c.check("the fall hurts it", full and fell is not None and fell < full, (full, fell))
+
+        c.op(f"tp {who('crew_husk')} {x} {y + 1} {z + 12} 180 0")
+        c.op("power ready @s")
+        time.sleep(1.5)
+        lumps, before = [], body(c, "crew_husk")
+
+        def hole(c):
+            c.look_at((x, y + 1, z + 12))
+            time.sleep(.4)
+            c.key("key.jaymospowers.ultimate", 120)
+            end = time.time() + 7
+            while time.time() < end:
+                lumps.append(len(c.near("jaymospowers:block_cluster", 40)))
+                time.sleep(.35)
+        c.film("C: a black hole opens over the husk; clods of earth come loose from the floor round it, fly in and pack into a turning ball, which shatters as it bursts", 8, hole)
+        c.check("earth flew in and packed round it (a kingdom's own land is never dug)", max(lumps, default=0) >= 8, lumps)
+        c.check("the clods are gone with the burst", max(lumps, default=0) >= 8 and lumps[-1] < 4, lumps)
+        after = body(c, "crew_husk")
+        c.check("the burst hurts what it caught", before and (after is None or after < before), (before, after))
+    finally:
+        c.let_go("key.jaymospowers.ability_1")
+        c.op("power clear @s")
+        rest(c)

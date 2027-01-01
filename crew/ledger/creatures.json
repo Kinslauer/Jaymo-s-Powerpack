@@ -38,8 +38,7 @@
   "pr": "4510",
   "mod": "powers",
   "title": "Lift and Nadir's Grip hold mobs limp",
-  "is": "later",
-  "why": "not looked at yet"
+  "is": "gravity-holds-them-limp"
  },
  {
   "pr": "4392",
@@ -80,8 +79,7 @@
   "pr": "4301",
   "mod": "powers",
   "title": "the Singularity packs the ground round what it caught",
-  "is": "later",
-  "why": "not looked at yet"
+  "is": "gravity-holds-them-limp"
  },
  {
   "pr": "4305",
@@ -94,8 +92,7 @@
   "pr": "4319",
   "mod": "powers",
   "title": "Porbeagle, oceanic whitetip, tiger shark, shark bites and pups in buckets",
-  "is": "later",
-  "why": "not looked at yet"
+  "is": "shark-bites-and-pups"
  },
  {
   "pr": "4314",
@@ -122,8 +119,7 @@
   "pr": "4224",
   "mod": "powers",
   "title": "big schools show as dark patches on the water",
-  "is": "later",
-  "why": "not looked at yet"
+  "is": "school-from-above"
  },
  {
   "pr": "4236",
@@ -304,8 +300,7 @@
   "pr": "3880",
   "mod": "powers",
   "title": "Grab live fish with right-click or the interact key",
-  "is": "later",
-  "why": "not looked at yet"
+  "is": "fish-and-fox-by-the-tail"
  },
  {
   "pr": "3801",
@@ -351,8 +346,7 @@
   "pr": "3736",
   "mod": "powers",
   "title": "bones and held parts - a skeleton's limb gives bones; heads, limbs and skulls tossed, thrown and stood up by hand",
-  "is": "later",
-  "why": "not looked at yet"
+  "is": "bones-and-heads-taken"
  },
  {
   "pr": "3743",
@@ -414,15 +408,13 @@
   "pr": "3537",
   "mod": "powers",
   "title": "Vaporized creatures leave their bones with Jaymo's Kitchen",
-  "is": "later",
-  "why": "not looked at yet"
+  "is": "bones-and-heads-taken"
  },
  {
   "pr": "3545",
   "mod": "powers",
   "title": "Severed heads go into your pack as head items",
-  "is": "later",
-  "why": "not looked at yet"
+  "is": "bones-and-heads-taken"
  },
  {
   "pr": "3557",
@@ -454,8 +446,7 @@
   "pr": "3363",
   "mod": "powers",
   "title": "hang small animals by the tail: click to shake, hold to kill",
-  "is": "later",
-  "why": "not looked at yet"
+  "is": "fish-and-fox-by-the-tail"
  },
  {
   "pr": "3370",
@@ -503,8 +494,7 @@
   "pr": "3262",
   "mod": "powers",
   "title": "Grabs take man-sized mobs again",
-  "is": "later",
-  "why": "not looked at yet"
+  "is": "grab-man-sized"
  },
  {
   "pr": "3195",
@@ -571,15 +561,13 @@
   "pr": "3044",
   "mod": "powers",
   "title": "fish: blows land, F+M1 tap grab, held by the tail, knock dead in hand",
-  "is": "later",
-  "why": "not looked at yet"
+  "is": "fish-and-fox-by-the-tail"
  },
  {
   "pr": "3047",
   "mod": "powers",
   "title": "fish drawn as far as their bubbles show",
-  "is": "later",
-  "why": "not looked at yet"
+  "is": "school-from-above"
  },
  {
   "pr": "2976",
