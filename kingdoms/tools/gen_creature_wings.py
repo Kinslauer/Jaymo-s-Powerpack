@@ -1,5 +1,5 @@
-"""Paints the winged creatures' wings: the skin wings of the imps, manticores, night horror, vampires and Skyward Valors, the
-feathers of the winged horses and the Avian, and the Faerie's and Sprite's clear panes; and browns the Harpy.
+"""Paints the winged creatures' wings: the skin wings of the imps, manticores, bat horses, night horror, vampires and Skyward
+Valors, the feathers of the winged horses and the Avian, and the Faerie's and Sprite's clear panes; and browns the Harpy.
 
 The shapes are in assets/jaymoskingdoms/wings/<name>.json, which the game reads too (GrownWings, FeatherWings and PaneWings.java).
 A skin is painted flat as in gen_dragon_wings.py, feathers and panes a column to each kind, `dense` texels to a model pixel.
@@ -31,6 +31,7 @@ SKINS = {
 	'zombified_imp': hide('imp', 9, ['2c3a26', '37472d', '435436', '52643f', '617449'], ['2a2620', '3a352b', '52493a'], ['202b1c'], '241a18',
 		ragged=3.2, holes=True),
 	'manticore': hide('manticore', 12, ['3a0a06', '4b0d08', '5d120b', '70180f', '852015'], ['1a0a08', '2a0f0b', '43170f'], ['1c0705'], 'cfc7b4'),
+	'bat_horse': hide('bat_horse', 17, ['241b1b', '302424', '3d2d2b', '4c3733', '60463f'], ['171213', '231b1c', '3b2f2e'], ['191214'], 'b9ab94', ragged=2.0),
 	'vampire': hide('vampire', 31, ['1f0d12', '2a1017', '35141d', '421a24', '55222c'], ['0e0a0c', '171012', '241a1d'], ['17080c'], 'd8d2c2', ragged=2.4),
 	'night_horror': hide('night_horror', 33, ['231a1f', '2f2329', '3c2d33', '4b3a40', '5f4b50'], ['55504f', '7b7674', 'a7a19c'], ['1b1317'], 'd8d2c2',
 		ragged=2.4),

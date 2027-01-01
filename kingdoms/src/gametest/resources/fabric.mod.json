@@ -34,6 +34,7 @@
 			"com.jaymoskingdoms.PackWaterTests",
 			"com.jaymoskingdoms.IslesTests",
 			"com.jaymoskingdoms.monsters.OgreKingTests",
+			"com.jaymoskingdoms.GreatTellTests",
 			"com.jaymoskingdoms.SmithTakesApartTests",
 			"com.jaymoskingdoms.TinkeringTests",
 			"com.jaymoskingdoms.LogCarryTests",

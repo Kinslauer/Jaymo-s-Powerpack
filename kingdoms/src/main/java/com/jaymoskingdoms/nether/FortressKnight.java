@@ -3,7 +3,6 @@ package com.jaymoskingdoms.nether;
 import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.fight.tactics.MobCombat;
-import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.Stacked;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.serialization.Codec;
@@ -215,7 +214,6 @@ public final class FortressKnight {
 		if (d > REACH_FROM && d < REACH_TO && knight.onGround() && now >= REACH_READY.getOrDefault(id, 0L) && knight.hasLineOfSight(foe)
 			&& !MobCombat.swinging(knight)) {
 			REACH_READY.put(id, now + REACH_EVERY);
-			PowersCompat.tellIncoming(knight, foe, 12, true);
 			Vec3 to = foe.position().subtract(knight.position()).multiply(1.0, 0.0, 1.0);
 			if (to.lengthSqr() > 1.0E-4 && MobCombat.lunge(knight, foe)) {
 				knight.setDeltaMovement(to.normalize().scale(Math.min(REACH_SPEED_MOST, d * REACH_SPEED_PER_BLOCK)).add(0.0, REACH_UP, 0.0));
