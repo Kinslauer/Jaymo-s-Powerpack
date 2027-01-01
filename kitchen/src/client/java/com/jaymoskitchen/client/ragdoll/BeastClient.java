@@ -59,6 +59,9 @@ final class BeastClient {
 	/** How badly a leg is hurt, as far as a client is told: only that it's under half. The other of the two is stood on, but shorter. */
 	private static final float HURT = 0.5F, OTHER = 0.3F;
 
+	/** How far round its head goes from the way the trunk is drawn, and how far in a tick (degrees). */
+	private static final float NECK = 75.0F, NECK_TURNS = 20.0F;
+
 	private static final Int2ObjectMap<Track> TRACKS = new Int2ObjectOpenHashMap<>();
 	/** The bodies drawn since the last tick with a hurt leg. */
 	private static final IntSet SEEN = new IntOpenHashSet();
@@ -125,6 +128,8 @@ final class BeastClient {
 		private boolean catching, hurt, hid;
 		private double x, y, z;
 		private float weight, weightO, gate = 1.0F, gateO = 1.0F;
+		/** Which way its head is turned from the way the trunk is drawn (degrees). */
+		private float neck, neckO;
 
 		Track(LivingEntity entity, BeastBuild build, int seed) {
 			this.build = build;
@@ -135,6 +140,7 @@ final class BeastClient {
 			this.body.mayFall(false);
 			this.ground = new RagdollGround(new LevelRagdollWorld(entity.level(), entity));
 			this.tickCount = entity.tickCount;
+			this.neck = this.neckO = Mth.wrapDegrees(entity.yHeadRot - entity.yBodyRot);
 			at(entity);
 		}
 
@@ -187,6 +193,13 @@ final class BeastClient {
 			at(entity);
 			hurt(entity);
 			this.body.tickFollowed(this.ground, this.x, this.y, this.z, entity.yBodyRot);
+			float lag = (float) (this.body.yaw() - entity.yBodyRot);
+			float looks = Mth.wrapDegrees(entity.yHeadRot - entity.yBodyRot), to = looks;
+			if (Math.abs(Mth.wrapDegrees(lag)) > 0.1F) {
+				to = Mth.clamp(Mth.wrapDegrees(looks - lag), -NECK, NECK);
+			}
+			this.neckO = this.neck;
+			this.neck += Mth.clamp(to - this.neck, -NECK_TURNS, NECK_TURNS);
 			this.since++;
 			if (this.body.resting() && this.since > AHEAD || this.since > this.reel + LATEST) {
 				this.catching = false;
@@ -203,6 +216,11 @@ final class BeastClient {
 		/** How much of the pose shows this frame (0 to 1), when nothing else has the body. */
 		float share(float partial) {
 			return Mth.lerp(partial, this.weightO, this.weight) * Mth.lerp(partial, this.gateO, this.gate) * this.body.share(partial);
+		}
+
+		/** Which way its head is turned from the way the trunk is drawn this frame (degrees). */
+		float neck(float partial) {
+			return Mth.lerp(partial, this.neckO, this.neck);
 		}
 
 		/** Nothing of it shows, this tick or the last. */

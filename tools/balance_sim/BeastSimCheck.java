@@ -332,14 +332,14 @@ public final class BeastSimCheck {
 	static final class Tally {
 		int runs, stood, fell, unsettled;
 		final Worst scrape = new Worst(), glide = new Worst(), sunk = new Worst(), wall = new Worst(), clip = new Worst(), flick = new Worst(), turn = new Worst(),
-			bob = new Worst(), hang = new Worst(), apart = new Worst();
+			bob = new Worst(), hang = new Worst(), apart = new Worst(), jolt = new Worst();
 		final Map<String, Double> pairs = new TreeMap<>();
 		final Map<String, String> pairAt = new TreeMap<>();
-		final Map<String, Integer> pairBy = new TreeMap<>();
+		final Map<String, Integer> pairBy = new TreeMap<>(), jolts = new TreeMap<>();
 		final List<String> odd = new ArrayList<>();
 
 		Worst[] all() {
-			return new Worst[] {scrape, glide, sunk, wall, clip, flick, turn, bob, hang, apart};
+			return new Worst[] {scrape, glide, sunk, wall, clip, flick, turn, bob, hang, apart, jolt};
 		}
 
 		void add(Tally t) {
@@ -353,12 +353,14 @@ public final class BeastSimCheck {
 			}
 			t.pairs.forEach((k, v) -> pairs.merge(k, v, Math::max));
 			t.pairBy.forEach((k, v) -> pairBy.merge(k, v, Integer::sum));
+			t.jolts.forEach((k, v) -> jolts.merge(k, v, Integer::sum));
 		}
 	}
 
 	static final String[] WHAT = {"scrapes: ticks a foot within 1 px of the ground moves over 1 px", "slides: stances, as the measurer counts them (over 1 px)",
 		"in the ground over 0.5 px, drawn frames", "in a wall or step over 0.5 px, drawn frames", "overlaps over 0.5 px (leg and leg: past rest; leg and trunk or head: past the game's own walk), two frames running",
-		"knees that reverse over 15 degrees", "a part turning over 40 degrees in a tick", "trunk bobbing", "hanging over 2 px off the ground", "a leg over 1 px out of its socket"};
+		"knees that reverse over 15 degrees", "a part turning over 40 degrees in a tick", "trunk bobbing", "hanging over 2 px off the ground", "a leg over 1 px out of its socket",
+		"turns that jump, as the measurer counts them (15 degrees and 2.5 times the ticks beside it, or there and back)"};
 
 	static void report(String name, Tally t) {
 		System.out.printf(Locale.ROOT, "%n%s: %d runs, stood %d, fell %d, never settled %d%n", name, t.runs, t.stood, t.fell, t.unsettled);
@@ -376,6 +378,11 @@ public final class BeastSimCheck {
 				by.sort((o, q) -> q.getValue() - o.getValue());
 				System.out.println("   by " + by.subList(0, Math.min(24, by.size())));
 			}
+		}
+		if (Boolean.getBoolean("drags") && !t.jolts.isEmpty()) {
+			List<Map.Entry<String, Integer>> by = new ArrayList<>(t.jolts.entrySet());
+			by.sort((o, q) -> q.getValue() - o.getValue());
+			System.out.println("   jumps by " + by.subList(0, Math.min(16, by.size())));
 		}
 		if (!t.odd.isEmpty()) {
 			System.out.println("   odd " + t.odd.subList(0, Math.min(4, t.odd.size())));
@@ -398,6 +405,11 @@ public final class BeastSimCheck {
 		double[] bendLast, bendStep = new double[4], turnLast, rootLast;
 		final double[][][] axisLast = new double[10][3][];
 		double midLast, stepLast;
+		/** Every part's turn in the world the last three ticks (as its axes), and the steps between them. */
+		final double[][][][] turned = new double[3][][][];
+		double[] stepA, stepB;
+		final boolean[] stood = new boolean[4];
+		final String[] did = {"", "", "", ""};
 
 		Watch(Tally t, Beast b, Blocks world, String label, boolean free) {
 			this.t = t;
@@ -442,6 +454,8 @@ public final class BeastSimCheck {
 			if (!shown || falling) {
 				last = null;
 				bendLast = turnLast = null;
+				turned[0] = turned[1] = turned[2] = null;
+				stepA = stepB = null;
 				for (int i = 0; i < 4; i++) {
 					glides(i, when);
 				}
@@ -489,6 +503,7 @@ public final class BeastSimCheck {
 			if (!whole) {
 				return;
 			}
+			jolts(when);
 			double through = 0;
 			for (int i = 0; i < 10; i++) {
 				for (int j = i + 1; j < 10; j++) {
@@ -590,6 +605,50 @@ public final class BeastSimCheck {
 			}
 		}
 
+		static double angle(double[][] a, double[][] b) {
+			double d = 0;
+			for (int k = 0; k < 3; k++) {
+				for (int m = 0; m < 3; m++) {
+					d += a[k][m] * b[k][m];
+				}
+			}
+			return Math.toDegrees(Math.acos(Math.max(-1, Math.min(1, (d - 1) / 2))));
+		}
+
+		/** The turns that are jumps, a tick late: each is judged by the ticks on both sides of it. */
+		void jolts(String when) {
+			double[][][] is = new double[10][3][];
+			for (int n = 0; n < 10; n++) {
+				for (int k = 0; k < 3; k++) {
+					is[n][k] = now.axis[n][k].clone();
+				}
+			}
+			double[] step = null;
+			if (turned[2] != null) {
+				step = new double[10];
+				for (int n = 0; n < 10; n++) {
+					step[n] = b.boxes[n] == null ? 0 : angle(turned[2][n], is[n]);
+				}
+			}
+			for (int n = 0; step != null && stepB != null && n < 10; n++) {
+				double by = stepB[n], near = Math.max(stepA == null ? 0 : stepA[n], step[n]), least = Math.min(by, step[n]);
+				boolean bad = by > 15 + 2.5 * near || by > 120 || least > 15 && angle(turned[1][n], is[n]) < 0.35 * least;
+				t.jolt.see(bad ? by : 0, 15, when + " " + NAMES[n]);
+				if (bad) {
+					t.jolts.merge(b.name + " " + (n < 2 ? NAMES[n] : (n % 2 == 0 ? "upper " : "lower ") + did[(n - 2) / 2]), 1, Integer::sum);
+				}
+			}
+			for (int i = 0; i < 4; i++) {
+				did[i] = (stood[i] ? "down" : "up") + (body.planted(i) ? "-down" : "-up");
+				stood[i] = body.planted(i);
+			}
+			stepA = stepB;
+			stepB = step;
+			turned[0] = turned[1];
+			turned[1] = turned[2];
+			turned[2] = is;
+		}
+
 		void glides(int i, String when) {
 			List<double[]> went = path.get(i);
 			int n = went.size();
@@ -619,6 +678,9 @@ public final class BeastSimCheck {
 		String place = "flat", how = "own";
 		double degrees, speed, lift, height = 0.5, along = 0.4;
 		double pace, paceTurn, turnBy;
+		/** The game turns its body this far (degrees a tick) for so many ticks, as it does one that runs off the other way. */
+		double spins;
+		int spinsFor;
 		int walksAt = 0, ticks = 90, reel, brace, shoveAt = 6;
 		double strength = 0.8;
 		float[] hurt = new float[4];
@@ -749,6 +811,9 @@ public final class BeastSimCheck {
 				}
 				if (k >= c.walksAt) {
 					yaw += (float) c.turnBy;
+					if (k < c.walksAt + c.spinsFor) {
+						yaw += (float) c.spins;
+					}
 				}
 				body.tickFollowed(world, ex, ey, ez, yaw);
 			}
@@ -884,6 +949,16 @@ public final class BeastSimCheck {
 				c.turnBy = r.nextInt(2) * (r.nextDouble() * 4 - 2);
 				c.paceTurn = 0;
 			});
+			MAKES.put("follow: runs off another way, " + how, (c, r, side, root) -> {
+				c.how = how;
+				c.speed = 0.2 + 0.3 * r.nextDouble();
+				c.lift = r.nextInt(2) * 0.36;
+				c.pace = 0.12 + 0.1 * r.nextDouble();
+				c.walksAt = 10 + r.nextInt(8);
+				c.spinsFor = 2 + r.nextInt(2);
+				c.spins = (r.nextBoolean() ? 1 : -1) * (15 + 45 * r.nextDouble());
+				c.paceTurn = c.spins * c.spinsFor;
+			});
 			MAKES.put("follow: shoved in mid stride, " + how, (c, r, side, root) -> {
 				c.how = how;
 				c.speed = 0.2 + 0.3 * r.nextDouble();
@@ -914,6 +989,12 @@ public final class BeastSimCheck {
 			c.pace = 0.03 + 0.1 * r.nextDouble();
 			c.walksAt = 8;
 			c.turnBy = r.nextInt(2) * (r.nextDouble() * 3 - 1.5);
+		});
+		MAKES.put("other: limps along slowly, as filmed", (c, r, side, root) -> {
+			c.hurt[r.nextInt(4)] = 1;
+			c.shove = false;
+			c.pace = 0.05;
+			c.walksAt = 8;
 		});
 		MAKES.put("other: shoved on three", (c, r, side, root) -> {
 			c.hurt[r.nextInt(4)] = 1;

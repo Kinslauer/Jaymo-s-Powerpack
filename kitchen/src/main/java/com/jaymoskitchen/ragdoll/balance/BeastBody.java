@@ -32,9 +32,18 @@ public final class BeastBody {
 	/** The furthest the trunk is held down by feet left below it, as a share of the leg. */
 	private static final double LEFT = 0.45;
 	/** A step takes this many ticks at the least. */
-	private static final int QUICK = 3;
+	private static final int QUICK = 4;
 	/** How high a foot is lifted: of the leg, and at the least, in texels. Under one it would be seen to scrape. */
 	private static final double LIFT = 0.15, CLEARS = 1.6, STUBS = 1.4, HOPS = 1.7;
+	/**
+	 * How high (texels) a foot is in the first tick of its step and in the last before it's down, and how much higher it gets a
+	 * tick between: a knee folds a long way for a little height, and all of it in one tick is seen as a jerk.
+	 */
+	private static final double PICKS = 0.8, SCURRIES = 1.5, SETS = 1.5, RISES = 0.7;
+	/** How much further a leg is drawn up in the air a tick (its own share). */
+	private static final double TUCKS = 0.045;
+	/** How far it turns in a tick (degrees): the game can spin a body that runs off right round in two or three. */
+	private static final double TURNS = 18.0;
 	/** Less hurt than this a leg goes as a sound one does; more than that it's carried. */
 	private static final double LAME = 0.05, CARRIED = 0.5;
 	/** Ticks of even walking till the game's gait has it back, and of standing in place; and of giving way. */
@@ -316,7 +325,12 @@ public final class BeastBody {
 		rx = x;
 		ry = y;
 		rz = z;
-		this.yaw = this.yaw + Figure.wrap(yaw - this.yaw);
+		double round = Figure.wrap(yaw - this.yaw);
+		this.yaw += resting ? round : bound(round, TURNS);
+		if (!resting && Math.abs(round) > TURNS + 2.0) {
+			// (still coming round to the way the game has it: that one's walk can't have it back yet)
+			evenly = 0;
+		}
 		tick(ground);
 		return state;
 	}
@@ -668,7 +682,12 @@ public final class BeastBody {
 		if (!up[i]) {
 			up[i] = true;
 			through[i] = 0;
+			tucked[i] = 0.0;
+		} else if (!landing) {
+			tucked[i] = Math.max(0.0, Math.min(most * l, fy[i] - ry));
 		}
+		// (drawn up and let down over some ticks: a knee folds furthest in the first of it)
+		tucked[i] = tuck = tucked[i] + bound(tuck - tucked[i], TUCKS * l);
 		double a = Math.toRadians(yaw);
 		// left behind a little, by the way it goes
 		double back = bound((vz * Quat.cos(a) - vx * Quat.sin(a)) * 0.02, 0.16 * l);
@@ -687,6 +706,8 @@ public final class BeastBody {
 	}
 
 	private boolean landing, hops;
+	/** How far each foot is drawn up in the air (blocks). */
+	private final double[] tucked = new double[4];
 
 	/** Keeps foot {@code i}, in the air, this near under its joint (share of the leg). */
 	private void within(int i, double far) {
@@ -886,8 +907,8 @@ public final class BeastBody {
 		syaw[i] = fyaw[i];
 		through[i] = held[i] = 0;
 		double speed = Math.sqrt(vx * vx + vz * vz) * TICK;
-		double slow = 4.6 * root * (reel > 0 ? 0.85 : 1.0);
-		takes[i] = Math.max(QUICK, (int) Math.rint(slow - speed / (0.1 * build.leg)));
+		double slow = 6.2 * root * (reel > 0 ? 0.85 : 1.0);
+		takes[i] = Math.max(QUICK, (int) Math.rint(slow - speed / (0.07 * build.leg)));
 		lifts[i] = build.stubby ? (hops ? HOPS : STUBS) * build.pixel : Math.max(2.0 * build.pixel, LIFT * build.length[i]);
 	}
 
@@ -955,12 +976,15 @@ public final class BeastBody {
 				s = Math.max(0.5, (takes[i] - 1.0) / takes[i]);
 			}
 		}
-		double over = smooth((s - 0.15) / 0.7);
+		// (with time for it, it's picked up before it goes anywhere, and is over its spot before it's put down)
+		boolean slow = takes[i] > QUICK;
+		double over = slow ? smooth((through[i] - 1.0) / (takes[i] - 2.0)) : smooth(s);
 		fx[i] = sx[i] + (tx[i] - sx[i]) * over;
 		fz[i] = sz[i] + (tz[i] - sz[i]) * over;
 		double ground = ty[i] > sy[i] ? sy[i] + (ty[i] - sy[i]) * Math.min(1.0, s * 2.4) : sy[i] + (ty[i] - sy[i]) * Math.max(0.0, s * 2.0 - 1.0);
-		// (clear of the ground from its first tick to its last, and no higher in those than its knee folds in one)
-		double lift = s >= 1.0 ? 0.0 : build.stubby ? lifts[i] : through[i] <= 1 || through[i] >= takes[i] - 1 ? CLEARS * build.pixel : lifts[i];
+		// (clear of the ground from its first tick to its last)
+		double lift = s >= 1.0 ? 0.0 : build.stubby ? lifts[i]
+			: Math.min(lifts[i], Math.min((slow ? PICKS : SCURRIES) + RISES * (through[i] - 1), SETS + RISES * (takes[i] - 1 - through[i])) * build.pixel);
 		if (s < 1.0) {
 			double clear = feet.clear(fx[i], fz[i], ry + 0.7 * build.leg);
 			if (clear != Footholds.NONE) {
@@ -1198,6 +1222,11 @@ public final class BeastBody {
 	/** Standing in the game's own pose, or walking its walk: nothing of this one shows. */
 	public boolean resting() {
 		return resting;
+	}
+
+	/** The way it faces (degrees): the way it was last told, or still coming round to that. */
+	public double yaw() {
+		return yaw;
 	}
 
 	/** How hard it is fighting for its balance, 0 to 1. */

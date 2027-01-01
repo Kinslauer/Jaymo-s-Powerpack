@@ -252,6 +252,17 @@ public final class BalanceSimCheck {
 		String flickAt = "";
 		final Map<String, Integer> flickWhen = new TreeMap<>();
 		int glides, stances, scrapes;
+		/**
+		 * Turns of a part, seen in the world, far bigger than the ticks beside them, or there and back in two, as the measurer of
+		 * the drawn game counts them; and the ticks a walk on a hurt leg has neither foot down (by over a pixel), and the furthest.
+		 */
+		int jolts, hovers, limped;
+		/** Quarter seconds and longer that a body the game has on the ground has no foot within a pixel of it, and the longest (ticks). */
+		int floats, floatMost;
+		String floatAt = "";
+		double jolt, hover;
+		String joltAt = "", hoverAt = "";
+		final Map<String, Integer> joltWhen = new TreeMap<>();
 		/** Ticks a foot within a pixel of the ground went over it by more than a pixel, and the furthest. */
 		double scrape;
 		String scrapeAt = "";
@@ -287,6 +298,10 @@ public final class BalanceSimCheck {
 		final double[][] planted = new double[2][];
 		int sunkFor, clipFor;
 		double[] bendLast;
+		/** Each part's turn in the world at the last three ticks (trunk, head, arms, thighs, then forearms and shins), and the steps between. */
+		final double[][][] seen = new double[3][][];
+		double[] stepA, stepB;
+		int floatFor;
 		double hipLast, rootLast, stepLast;
 		final double[] kneeStep = new double[2];
 		final double[][][] tips = new double[2][][];
@@ -408,6 +423,21 @@ public final class BalanceSimCheck {
 				cur[i] = now.turn[i].clone();
 			}
 			double[] bends = {p.bend[0], p.bend[1], p.bend[2], p.bend[3]};
+			jolts(cur, bends, when, body, tick);
+			if (!free && body.state() == BalanceBody.State.STEADY && !body.resting() && body.share(1.0F) >= 1.0F && label.contains("walk")) {
+				double low = 99;
+				for (int b = 7; b < 10; b += 2) {
+					for (double[] q : now.at[b]) {
+						low = Math.min(low, (q[1] - p.rootY) * 16);
+					}
+				}
+				t.limped++;
+				t.hovers += low > 1 ? 1 : 0;
+				if (low > t.hover) {
+					t.hover = low;
+					t.hoverAt = when;
+				}
+			}
 			if (last != null) {
 				double[] d = new double[10];
 				for (int i = 0; i < 2; i++) {
@@ -460,6 +490,12 @@ public final class BalanceSimCheck {
 					for (double[] q : now.at[b]) {
 						low = Math.min(low, (q[1] - p.rootY) / pixel);
 					}
+				}
+				floatFor = stands && low * pixel * 16 > 1 ? floatFor + 1 : 0;
+				t.floats += floatFor == 5 ? 1 : 0;
+				if (floatFor > t.floatMost) {
+					t.floatMost = floatFor;
+					t.floatAt = when;
 				}
 				if (stands) {
 					t.stands++;
@@ -555,6 +591,46 @@ public final class BalanceSimCheck {
 			rootLast = rootIs;
 			last = cur;
 			bendLast = bends;
+		}
+
+		/** Counts the turns that are jumps: see {@link Tally#jolts}. */
+		void jolts(double[][] cur, double[] bends, String when, BalanceBody body, int tick) {
+			double[][] is = new double[10][];
+			for (int i = 0; i < 10; i++) {
+				if (i < 6) {
+					is[i] = cur[i];
+				} else {
+					double[] m = cur[i - 4];
+					double c = Math.cos(bends[i - 6]), s = Math.sin(bends[i - 6]);
+					is[i] = new double[]{m[0], m[1] * c + m[2] * s, m[2] * c - m[1] * s, m[3], m[4] * c + m[5] * s, m[5] * c - m[4] * s, m[6], m[7] * c + m[8] * s, m[8] * c - m[7] * s};
+				}
+			}
+			double[] step = null;
+			if (seen[2] != null) {
+				step = new double[10];
+				for (int i = 0; i < 10; i++) {
+					step[i] = angle(seen[2][i], is[i]);
+				}
+			}
+			for (int i = 0; stepB != null && step != null && i < 10; i++) {
+				double b = stepB[i], near = Math.max(stepA == null ? 0 : stepA[i], step[i]), least = Math.min(b, step[i]);
+				boolean pop = least > 15 && angle(seen[1][i], is[i]) < 0.35 * least;
+				if (b > 15 + 2.5 * near || pop) {
+					t.jolts++;
+					if (WHY) {
+						t.joltWhen.merge(String.format("%s%s t%02d", i < 6 ? PARTS[i] : new String[]{"r.forearm", "l.forearm", "r.shin", "l.shin"}[i - 6], pop ? " back" : "", Math.min(60, tick / 4 * 4)), 1, Integer::sum);
+					}
+					if (b > t.jolt) {
+						t.jolt = b;
+						t.joltAt = when + " " + (i < 6 ? PARTS[i] : "lower " + (i - 6));
+					}
+				}
+			}
+			stepA = stepB;
+			stepB = step;
+			seen[0] = seen[1];
+			seen[1] = seen[2];
+			seen[2] = is;
 		}
 
 		/** The foot is up, or the film over: how far it went while it seemed to stand, but for the quarter second after it came down and before it left. */
@@ -758,7 +834,7 @@ public final class BalanceSimCheck {
 		body.hurt((float) c.hurtR, (float) c.hurtL);
 		body.place(c.x, 0, c.z, c.yaw);
 		BalancePose pose = new BalancePose();
-		String label = String.format(Locale.ROOT, "%s/%s %.2f,%.2f way%.0f yaw%.0f at%.2f h%.1f,%.1f tall%.2f s%d", c.place, c.mode, c.speed, c.up, Math.toDegrees(c.way), c.yaw, c.x,
+		String label = String.format(Locale.ROOT, "%s/%s" + (c.walk > 0 && c.hurtR + c.hurtL > 0 ? " walk " + Math.round(c.walk * 100) / 100.0 : "") + " %.2f,%.2f way%.0f yaw%.0f at%.2f h%.1f,%.1f tall%.2f s%d", c.place, c.mode, c.speed, c.up, Math.toDegrees(c.way), c.yaw, c.x,
 			c.hurtR, c.hurtL, c.build.height(), c.seed);
 		Watch watch = new Watch(t, world, c.build.pixel(), label);
 		watch.half = c.build.width() / 2;
@@ -779,6 +855,8 @@ public final class BalanceSimCheck {
 					body.met(c.met, -c.met);
 					// (the game drew the swing before this: that isn't a jump of ours)
 					watch.last = null;
+					watch.seen[2] = null;
+					watch.stepA = watch.stepB = null;
 					watch.tips[0] = watch.tips[1] = null;
 				}
 				if (mover != null) {
@@ -949,6 +1027,8 @@ public final class BalanceSimCheck {
 		if (System.getProperty("why") != null) {
 			System.out.printf(Locale.ROOT, "      feet that seem to slide, as the measurer counts: %d of %d stances, %.1f px at worst, %s; ticks within a pixel of the ground and moving over one: %d of %d, %.1f px at worst, %s%n      knees that flick %d, %s%n", t.glides, t.stances, t.glide, t.glideAt,
 				t.scrapes, t.onGround, t.scrape, t.scrapeAt, t.flicks, t.flickAt + (WHY ? " " + t.flickWhen : ""));
+			System.out.printf(Locale.ROOT, "      turns that jump, as the measurer counts: %d, %.0f degrees at worst, %s%s%n      neither foot down on a walk: %d of %d ticks, %.1f px at worst, %s; no foot down for a quarter second %d times, %d ticks at most, %s%n", t.jolts, t.jolt, t.joltAt, WHY ? " " + t.joltWhen : "",
+				t.hovers, t.limped, t.hover, t.hoverAt, t.floats, t.floatMost, t.floatAt);
 			System.out.println("    slide " + t.slideAt + " | leg " + t.legAt + " | turn " + t.jumpAt + " | sunk " + t.sunkAt + " | wall " + t.wallAt + " | knee " + t.kneeAt + " | overlap " + t.clipAt + " | hips " + t.hipAt + " | drag " + t.dragAt + " | hang " + t.hangAt + " | bob " + t.bobAt);
 			System.out.println("    " + t.pairs + " snaps " + t.snapAt + " in blocks " + t.inside + (WHY ? "\n    DRAGS " + t.dragWhen + "\n    GLIDES " + t.glideWhen : ""));
 			for (int i = 0; i < Math.min(6, t.falls.size()); i++) {

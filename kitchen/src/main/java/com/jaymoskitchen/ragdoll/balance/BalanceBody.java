@@ -572,6 +572,8 @@ public final class BalanceBody {
 				met();
 			}
 			keepLegs(met ? now : rest);
+			// (they hung still until now, or were walking)
+			java.util.Arrays.fill(went, met ? Math.toRadians(9.0) : 0.0);
 			met = false;
 			fresh();
 			upper.stand(rest.turns, rest.elbow, turn);
@@ -691,15 +693,15 @@ public final class BalanceBody {
 		legOf(i);
 		int o = i * 3;
 		double dot = clamp(v[0] * legAt[o] + v[1] * legAt[o + 1] + v[2] * legAt[o + 2], -1, 1), angle = StrictMath.acos(dot);
-		double bent = clamp(w[1], half[i] - FOLDS, half[i] + FOLDS);
-		boolean far = angle > SWINGS;
+		double folds = limping ? FOLDS * 1.4 : FOLDS, most = limping ? SWINGS * 1.4 : SWINGS, bent = clamp(w[1], half[i] - folds, half[i] + folds);
+		boolean far = angle > most;
 		if (!swings[i] && (limping || landed[i] == clock && late[i] > 6) || !swings[i] && !far || swings[i] && !far && bent == w[1]) {
 			System.arraycopy(v, 0, legAt, o, 3);
 			half[i] = w[1];
 			return;
 		}
 		if (far) {
-			double n = Math.max(1.0E-9, Quat.sin(angle)), k0 = Quat.sin(angle - SWINGS) / n, k1 = Quat.sin(SWINGS) / n, l = 0.0;
+			double n = Math.max(1.0E-9, Quat.sin(angle)), k0 = Quat.sin(angle - most) / n, k1 = Quat.sin(most) / n, l = 0.0;
 			for (int k = 0; k < 3; k++) {
 				v[k] = v[k] * k1 + legAt[o + k] * k0;
 				l += v[k] * v[k];
@@ -835,6 +837,7 @@ public final class BalanceBody {
 		if (!free) {
 			flight();
 		}
+		onOne();
 		double yaw0 = yaw;
 		for (int s = 1; s <= 3; s++) {
 			if (!free) {
@@ -860,6 +863,43 @@ public final class BalanceBody {
 		}
 		write();
 		decide();
+	}
+
+	/**
+	 * With both feet off the ground, and the body no longer driven faster than they can be picked up and put down, the one
+	 * that's nearest to where it can bear comes straight down where it is, to be stood on while the other steps.
+	 */
+	private void onOne() {
+		if (free || aloft || limping || calm || lands > 0 || !swings[0] || !swings[1] || state == State.FALLING || rushed()) {
+			return;
+		}
+		double going = Math.min(tau, 0.1), x = toX + ox + rvx * going, z = toZ + oz + rvz * going, best = 9.0;
+		int go = -1;
+		for (int i = 0; i < 2; i++) {
+			if (arc[i] <= 0.0 && homing[i]) {
+				// (one is on its way down already)
+				return;
+			}
+			double d = Math.sqrt((fx[i] - x) * (fx[i] - x) + (fz[i] - z) * (fz[i] - z)) + 0.5 * (fy[i] - ry), h = feet.stand(fx[i], fz[i], toY + 0.3 * size);
+			if (d < best && d < 0.42 * size && h != Footholds.NONE && Math.abs(h - toY) < 0.22 * size) {
+				best = d;
+				go = i;
+				ty[i] = h;
+			}
+		}
+		if (go < 0) {
+			return;
+		}
+		tx[go] = fx[go];
+		tz[go] = fz[go];
+		tyaw[go] = fyaw[go];
+		by[go] = sy[go] = fy[go];
+		arc[go] = 0.0;
+		through[go] = 0.0;
+		lasts[go] = STEP * 2.5;
+		homing[go] = true;
+		skims[go] = false;
+		late[go] = 0;
 	}
 
 	/** The next lurch of a reel. */
@@ -1190,6 +1230,8 @@ public final class BalanceBody {
 	private int airs;
 	/** For how many ticks it has neither risen nor fallen. */
 	private int upheld;
+	/** How far before it (blocks) a body coming down puts its feet, at the most: it goes on over them as they stop it. */
+	private static final double AHEAD = 0.30;
 	/** Ticks it's still coming down on its knees after a landing, as fast as they'll fold. */
 	private int lands;
 	private double falling, hit, above, flown, soak;
@@ -1266,8 +1308,9 @@ public final class BalanceBody {
 	/** One step of the solver in the air: the legs go along with the hips, tread for a hold, and reach down as the ground comes. */
 	private void hang(double oldX, double oldZ) {
 		double r = Math.toRadians(yaw), lx = Quat.cos(r), lz = Quat.sin(r), t = (airs - 1) * TICK, dy = (toY - goY) / 3.0;
-		double reach = falling > 0.5 ? clamp(1.0 - (above / falling - 0.08) / 0.28, 0, 1) : 0.0;
-		double sp = Math.sqrt(rvx * rvx + rvz * rvz), ahead = sp > 1.0E-6 ? Math.min(0.13 * size, sp * 0.02) / sp : 0.0, go = 1.0 - 1.0 / (1.0 + 16.0 * STEP);
+		// (it comes down faster and faster: so long till its feet touch, seconds)
+		double lasts = (Math.sqrt(falling * falling + 2.0 * GRAVITY * above) - falling) / GRAVITY, reach = falling > 0.5 ? clamp(1.0 - (lasts - 0.08) / 0.28, 0, 1) : 0.0;
+		double sp = Math.sqrt(rvx * rvx + rvz * rvz), ahead = sp > 1.0E-6 ? Math.min(AHEAD * size, sp * 0.05) / sp : 0.0, go = 1.0 - 1.0 / (1.0 + 16.0 * STEP);
 		double work = Math.min(1.0, t / 0.25) * (1.0 - reach);
 		for (int i = 0; i < 2; i++) {
 			double turn = t * 2.0 * Math.PI * 1.7 + (i == 0 ? luck[3] : luck[3] + Math.PI), side = (i == 0 ? -1.0 : 1.0) * (Figure.HIP + 0.7) * px;
@@ -1312,14 +1355,23 @@ public final class BalanceBody {
 	}
 
 	private double lands(int i) {
-		// the hurt foot comes down late and the good one hurries after it
-		return i == worse() ? 0.5 + 0.10 * hurt[i] : 0.0;
+		if (i != worse()) {
+			return 0.0;
+		}
+		// the hurt foot comes down late and the good one hurries after it, each before the other leaves the ground if it can be
+		double good = stride(1 - i, paceOf) / paceOf, bad = stride(i, paceOf) / paceOf, late = 0.5 + 0.10 * hurt[i], room = Math.min(0.04, Math.max(0.0, (good + bad - 1.0) * 0.5));
+		return good + bad < 1.0 ? late + ((good + 1.0 - bad) * 0.5 - late) * clamp((1.05 - good - bad) * 10.0, 0, 1) : clamp(late, 1.0 - bad + room, good - room);
 	}
 
 	/** How far over the ground foot {@code i} stays down for. */
 	private double stride(int i, double pace) {
 		double r = Math.toRadians(yaw), side = Math.abs(goesX * Quat.cos(r) + goesZ * Quat.sin(r)), most = size * (1.0 - 0.55 * side);
-		return i == worse() ? Math.min((0.58 - 0.18 * hurt[i]) * pace, 0.44 * (1.0 - 0.25 * hurt[i]) * most) : Math.min(0.64 * pace, 0.54 * most);
+		return i == worse() ? Math.min((0.58 - 0.18 * hurt[i]) * pace, longest(i, most)) : Math.min(0.64 * pace, longest(i, most));
+	}
+
+	/** The furthest it goes over foot {@code i} while that stays down. */
+	private double longest(int i, double most) {
+		return i == worse() ? 0.64 * (1.0 - 0.10 * hurt[i]) * most : 0.66 * most;
 	}
 
 	private void limps() {
@@ -1339,10 +1391,16 @@ public final class BalanceBody {
 		hurries[0] = hurries[1] = false;
 	}
 
+	/** The least time (seconds) a foot takes to swing from where it left the ground to where it comes down. */
+	private static final double COMES_ROUND = 0.19;
+
 	/** How far it goes in two steps. */
 	private double pace(double speed) {
 		double r = Math.toRadians(yaw), side = Math.abs(goesX * Quat.cos(r) + goesZ * Quat.sin(r));
-		return size * (0.72 + 0.27 * speed / Math.sqrt(size)) * (1.0 - 0.35 * side);
+		double own = size * (0.72 + 0.27 * speed / Math.sqrt(size)) * (1.0 - 0.35 * side), most = size * (1.0 - 0.55 * side);
+		// a walker has a foot down all the time: no longer than its two feet carry it, if the good one still has the time to come round
+		double good = longest(1 - worse(), most), both = good + longest(worse(), most);
+		return Math.min(own, Math.max(0.96 * both, good + COMES_ROUND * speed));
 	}
 
 	/** One step of the solver of limping along the way the game moves it: each foot in its turn down, still, and up again. */
@@ -1358,7 +1416,7 @@ public final class BalanceBody {
 				goesZ = rvz / sp;
 			}
 		}
-		paceOf += (pace(sp) - paceOf) * 0.08;
+		paceOf += (pace(sp) - paceOf) * 0.25;
 		phase += sp * STEP / paceOf;
 		phase -= Math.floor(phase);
 		double r = Math.toRadians(yaw), lx = Quat.cos(r), lz = Quat.sin(r);
@@ -1366,9 +1424,11 @@ public final class BalanceBody {
 			double down = stride(i, paceOf), duty = down / paceOf, p = phase - lands(i);
 			p -= Math.floor(p);
 			double ax = fx[i] - cx, az = fz[i] - cz;
-			if (!swings[i] && (p >= duty && (1.0 - p) * paceOf > 0.11 * sp || ax * ax + az * az > 0.48 * 0.48 * size * size || Math.abs(ry - fy[i]) > 0.25 * size)) {
+			// (it leaves the ground as a tick begins: a foot seen off it by part of a tick's way only looks dragged)
+			double soon = clock % 3 == 0 ? p + 1.5 * sp * STEP / paceOf : p < duty + 2.0 * sp * STEP / paceOf ? 0.0 : p;
+			if (!swings[i] && (soon >= duty && (1.0 - p) * paceOf > 0.11 * sp || ax * ax + az * az > 0.48 * 0.48 * size * size || Math.abs(ry - fy[i]) > 0.25 * size)) {
 				swings[i] = true;
-				hurries[i] = p < duty;
+				hurries[i] = soon < duty;
 				homing[i] = false;
 				late[i] = 0;
 				through[i] = 0.0;
@@ -1387,10 +1447,10 @@ public final class BalanceBody {
 				}
 				double on = Math.max(down * 0.5 - p * paceOf, 0.08 * size) + sp * 0.08;
 				if (!hurries[i]) {
-					if (p >= duty) {
+					if (p >= duty - 2.0 * sp * STEP / paceOf) {
 						on = (1.0 - p) * paceOf + down * 0.5;
 						lasts[i] = Math.max(0.05, Math.min(0.6, (1.0 - duty) * paceOf / Math.max(0.3, sp)));
-						through[i] = lasts[i] * (p - duty) / (1.0 - duty);
+						through[i] = lasts[i] * Math.max(0.0, p - duty) / (1.0 - duty);
 					} else {
 						// (never up and down again within a tick)
 						through[i] = clock - leftAt[i] < 5 ? Math.min(through[i], lasts[i] - 1.5 * STEP) : lasts[i];
@@ -1644,8 +1704,8 @@ public final class BalanceBody {
 		double m0 = smooth(s0), m1 = smooth(s1);
 		if (limping) {
 			// (evenly, as there's little time for it)
-			m0 = m0 * 0.5 + s0 * 0.5;
-			m1 = m1 * 0.5 + s1 * 0.5;
+			m0 = m0 * 0.2 + s0 * 0.8;
+			m1 = m1 * 0.2 + s1 * 0.8;
 		} else if (homing[i] && !skims[i]) {
 			// (in no hurry it's picked up first, then carried over, then set down)
 			m0 = smooth(clamp((s0 - 0.25) / 0.6, 0, 1));
@@ -2323,14 +2383,16 @@ public final class BalanceBody {
 	/** The most a knee's own pace changes, from folding to straightening or back, in a tick; and how each went in the last. */
 	private static final double TURNS = Math.toRadians(36.0);
 	private final double[] kneeGoes = new double[2];
+	/** How much more of all that a leg does as it walks. */
+	private static final double STRIDES = 1.2;
 	/** The most a knee folds. */
 	private static final double FOLDED = Math.toRadians(126.0);
 	/** The most the hips come down, and up, in a tick, pixels, but for a fall or a leap. */
 	private static final double SINKS = 1.3, RISES = 1.7;
 	/** How high over the ground a foot on its way is drawn, pixels; less while the other isn't down either, or it would seem to float. */
-	private static final double CLEARS = 2.4, NEAR = 1.9;
+	private static final double CLEARS = 2.4, NEAR = 1.9, SWUNG = 1.3;
 	/** Where knee and hip can't lift it in time the whole body rises, so that its sole is this high, pixels; and how fast that lift is let go again, pixels a tick. */
-	private static final double LIFTS = 0.7, EASES = 0.25, SETTLES = 0.28;
+	private static final double LIFTS = 0.7, EASES = 0.45, SETTLES = 0.5;
 	/** How high each foot was lifted so last tick, and is in this one, blocks. */
 	private final double[] held = new double[2], holds = new double[2];
 	/** Legs drawn through each other by less than this (pixels) only brush: as they stand, they share two tenths. */
@@ -2338,7 +2400,12 @@ public final class BalanceBody {
 
 	private void keepLegs(Figure f) {
 		System.arraycopy(f.leg, 0, legWas, 0, 8);
+		System.arraycopy(halves, 0, halvesWas, 0, 16);
 		for (int i = 0; i < 2; i++) {
+			Quat.copy(f.leg, i * 4, halves, i * 8);
+			shin(f, i, halves, i * 8 + 4);
+			went[i * 2] = between(halves, i * 8, halvesWas, i * 8);
+			went[i * 2 + 1] = between(halves, i * 8 + 4, halvesWas, i * 8 + 4);
 			kneeGoes[i] = f.knee[i] - kneeWas[i];
 			kneeWas[i] = f.knee[i];
 			liftWas[i] = f.lift[i];
@@ -2355,8 +2422,51 @@ public final class BalanceBody {
 		int o = i * 4;
 		double dot = Math.abs(now.leg[o] * legWas[o] + now.leg[o + 1] * legWas[o + 1] + now.leg[o + 2] * legWas[o + 2] + now.leg[o + 3] * legWas[o + 3]);
 		double fast = Math.max(2.0 * StrictMath.acos(Math.min(1.0, dot)) / THIGH, Math.abs(now.knee[i] - kneeWas[i]) / KNEE);
+		if (limping) {
+			// (walking, a leg swings all the time: it's in motion already)
+			return Math.max(Math.max(fast / STRIDES, starts(i)), (now.knee[i] - kneeWas[i]) * -Math.signum(kneeGoes[i]) / Math.max(1.0E-3, TURNS * STRIDES - Math.abs(kneeGoes[i])));
+		}
+		fast = Math.max(fast, starts(i));
 		// nor does a knee that was folding straighten the next moment, or the other way about
 		return ease > 0 || fade > 0 ? fast : Math.max(fast, (now.knee[i] - kneeWas[i]) * -Math.signum(kneeGoes[i]) / Math.max(1.0E-3, TURNS - Math.abs(kneeGoes[i])));
+	}
+
+	/** Each thigh's and shin's turn in the last picture and the one before it, and how far (radians) it went between the two. */
+	private final double[] halves = new double[16], halvesWas = new double[16], went = new double[4];
+	/** A half of a leg that hung still turns no further than this in its first tick, and then this many times as far again in the next. */
+	private static final double STARTS = Math.toRadians(13.0), QUICKENS = 2.2;
+	/** Having gone one way by more than that, it goes no further back than this in the next tick. */
+	private static final double BACK = Math.toRadians(14.0);
+
+	private static double between(double[] p, int i, double[] q, int j) {
+		return 2.0 * StrictMath.acos(Math.min(1.0, Math.abs(p[i] * q[j] + p[i + 1] * q[j + 1] + p[i + 2] * q[j + 2] + p[i + 3] * q[j + 3])));
+	}
+
+	/** How much too suddenly the thigh or the shin of leg {@code i} sets off, or turns back: over 1 is too suddenly. */
+	private double starts(int i) {
+		double worst = 0.0;
+		Quat.copy(now.leg, i * 4, half4, 0);
+		shin(now, i, half4, 4);
+		for (int h = 0; h < 2; h++) {
+			int n = i * 2 + h;
+			double turn = between(half4, h * 4, halves, n * 4), was = went[n], most = STARTS + QUICKENS * was;
+			if (was > BACK && turn > 1.0E-3) {
+				double both = between(half4, h * 4, halvesWas, n * 4);
+				if (both * both < turn * turn + was * was - turn * was) {
+					most = BACK;
+				}
+			}
+			worst = Math.max(worst, turn / most);
+		}
+		return worst;
+	}
+
+	private final double[] half4 = new double[8];
+
+	/** The turn of a figure's shin {@code i}. */
+	private void shin(Figure f, int i, double[] out, int o) {
+		Quat.turn(f.knee[i], 0, 0, b, 0);
+		Quat.mul(f.leg, i * 4, b, 0, out, o);
 	}
 
 	/**
@@ -2385,7 +2495,7 @@ public final class BalanceBody {
 			aimZ[i] = now.footZ[i];
 			bears[i] = now.planted[i];
 			if (!bears[i] && state != State.FALLING && ease <= 0 && fade <= 0) {
-				if (low[i] && !rushed()) {
+				if (low[i] && !rushed() && hastens() < 2.0) {
 					// it's picked up before it goes anywhere
 					double gx = aimX[i] - was.footX[i], gz = aimZ[i] - was.footZ[i], go = Math.sqrt(gx * gx + gz * gz), k = Math.min(1.0, 0.8 * px / Math.max(1.0E-9, go));
 					aimX[i] = was.footX[i] + gx * k;
@@ -2402,7 +2512,7 @@ public final class BalanceBody {
 				double dx = aimX[i] - was.footX[i], dz = aimZ[i] - was.footZ[i], far = Math.sqrt(dx * dx + dz * dz) / px;
 				double floor = feet.under(aimX[i], aimZ[i], now.hipY - 0.5 * leg);
 				if (floor != Footholds.NONE) {
-					aimY[i] = Math.max(aimY[i], floor + (now.planted[1 - i] ? CLEARS : NEAR) * Math.max(clamp(far * 0.8 - 0.3, 0, 1), rises(i)) * px);
+					aimY[i] = Math.max(aimY[i], floor + (limping ? CLEARS + (SWUNG - CLEARS) * hastens() : now.planted[1 - i] ? CLEARS : NEAR) * Math.max(clamp(far * 0.8 - 0.3, 0, 1), rises(i)) * px);
 				}
 			}
 		}
@@ -2547,7 +2657,7 @@ public final class BalanceBody {
 	}
 
 	/** A foot less than this far off the ground (pixels) isn't seen to be off it; and how high one is carried that the body drags along. */
-	private static final double SEEN = 1.25, CARRIES = 1.5;
+	private static final double SEEN = 1.25, CARRIES = 1.1;
 	/** Whether each foot was drawn on the ground, or as good as, last tick. */
 	private final boolean[] low = {true, true};
 	/** How far off the ground the lower one was, blocks. */
@@ -2557,6 +2667,12 @@ public final class BalanceBody {
 	private boolean rushed() {
 		double dx = toX - goX, dz = toZ - goZ;
 		return !free && dx * dx + dz * dz > 9.0 * px * px;
+	}
+
+	/** How little time the game's walk leaves a limping body's feet, 0 to 1: with none to spare they're brought forward low, and as they're lifted. */
+	private double hastens() {
+		double dx = toX - goX, dz = toZ - goZ;
+		return limping ? clamp(Math.sqrt(dx * dx + dz * dz) / px / 1.1 - 0.9, 0, 1) : 0.0;
 	}
 
 	/** Whether foot {@code i}, low over the ground, is taken over it by a body going that fast: then that leaves the ground with it. */

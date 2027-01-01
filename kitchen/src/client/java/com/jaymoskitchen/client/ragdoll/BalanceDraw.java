@@ -77,7 +77,10 @@ public final class BalanceDraw {
 	/** With Jaymo's Powers, its own say on which poses have a body to themselves (scenes, downed, climbing...), and its swing's key. */
 	private static final @Nullable MethodHandle PLAYER_POSED = powers("posedOtherwise", AvatarRenderState.class),
 		MOB_POSED = powers("mobPosedOtherwise", LivingEntityRenderState.class);
-	private static final @Nullable RenderStateDataKey<?> SWING = swingKey();
+	private static final @Nullable RenderStateDataKey<?> SWING = powersKey("com.jaymospowers.client.fight.SwingPose");
+	/** Its falling pose, and how far on that is (0 to 1). */
+	private static final @Nullable RenderStateDataKey<?> FALL = powersKey("com.jaymospowers.client.FreefallPose");
+	private static final @Nullable MethodHandle FALLEN = fallen("strength", float.class), DIVES = fallen("dive", boolean.class);
 
 	private BalanceDraw() {
 	}
@@ -94,14 +97,55 @@ public final class BalanceDraw {
 		}
 	}
 
-	private static @Nullable RenderStateDataKey<?> swingKey() {
+	private static @Nullable RenderStateDataKey<?> powersKey(String pose) {
 		if (!POWERS) {
 			return null;
 		}
 		try {
-			return (RenderStateDataKey<?>) Class.forName("com.jaymospowers.client.fight.SwingPose").getField("KEY").get(null);
+			return (RenderStateDataKey<?>) Class.forName(pose).getField("KEY").get(null);
 		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
 			return null;
+		}
+	}
+
+	private static @Nullable MethodHandle fallen(String name, Class<?> type) {
+		if (!POWERS) {
+			return null;
+		}
+		try {
+			return MethodHandles.publicLookup().findVirtual(Class.forName("com.jaymospowers.client.FreefallPose$Fall"), name,
+				MethodType.methodType(type)).asType(MethodType.methodType(type, Object.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			return null;
+		}
+	}
+
+	/**
+	 * How far Powers' falling pose has {@code state}'s body, if that's the only other pose on it: it comes on little by
+	 * little as a fall speeds up, and the balance goes out as it comes in, not all at once on a drop down a stair. Under 0
+	 * if another pose has the body, or it dives.
+	 */
+	@SuppressWarnings("unchecked")
+	private static float falls(LivingEntityRenderState state) {
+		if (FALL == null || FALLEN == null || DIVES == null) {
+			return -1.0F;
+		}
+		RenderStateDataKey<Object> key = (RenderStateDataKey<Object>) FALL;
+		Object fall = state.getData(key);
+		if (fall == null) {
+			return -1.0F;
+		}
+		boolean other;
+		state.setData(key, null);
+		try {
+			other = posedOtherwise(state);
+		} finally {
+			state.setData(key, fall);
+		}
+		try {
+			return other || (boolean) DIVES.invokeExact(fall) ? -1.0F : Mth.clamp((float) FALLEN.invokeExact(fall), 0.0F, 1.0F);
+		} catch (Throwable e) {
+			return -1.0F;
 		}
 	}
 
@@ -188,12 +232,16 @@ public final class BalanceDraw {
 			frame.share = 0.0F;
 			return;
 		}
+		float fallen = 0.0F;
 		if (!frame.track.overScene && posedOtherwise(state)) {
-			frame.share = 0.0F;
-			frame.track.hide();
-			return;
+			fallen = falls(state);
+			if (fallen < 0.0F || fallen >= 1.0F) {
+				frame.share = 0.0F;
+				frame.track.hide();
+				return;
+			}
 		}
-		frame.share = shown(frame.track, frame.partial);
+		frame.share = shown(frame.track, frame.partial) * (1.0F - fallen);
 		frame.arms = frame.track.arms(armsBusy(state), frame.partial);
 		if (frame.share <= 0.0F) {
 			return;

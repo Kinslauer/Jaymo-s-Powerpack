@@ -4,6 +4,7 @@ import com.jaymoskitchen.client.MotionPrefs;
 import com.jaymoskitchen.freerun.KitchenFreerun;
 import com.jaymoskitchen.ragdoll.balance.BeastPose;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -13,6 +14,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -32,6 +34,8 @@ final class BeastDraw {
 		/** A model pixel on the renderer's stack (blocks, before the entity's own scale), and in the world. */
 		final float pixel, world;
 		float share;
+		/** How much further round its head is turned than the game has it (degrees). */
+		float looks;
 		/** The trunk's turn as the stack has it, and where it moves the model's origin (pixels). */
 		final Quaternionf turned = new Quaternionf();
 		final Vector3f turnedBy = new Vector3f();
@@ -86,6 +90,7 @@ final class BeastDraw {
 		}
 		Frame frame = new Frame(track, partialTicks, (float) (track.pixel / Math.max(0.01F, entity.getScale())), (float) track.pixel);
 		track.body.sample(partialTicks, frame.pose);
+		frame.looks = Mth.wrapDegrees(track.neck(partialTicks) - state.yRot);
 		state.setData(KEY, frame);
 	}
 
@@ -113,6 +118,8 @@ final class BeastDraw {
 		if (frame.share <= 0.0F) {
 			return;
 		}
+		// (the game can spin it right round in two ticks: it's drawn coming round)
+		poseStack.rotate(Axis.YP.rotationDegrees(Mth.wrapDegrees(state.bodyRot - frame.pose.yaw) * frame.share));
 		// the model hangs upside down off the stack: its x and y the other way, its origin over the feet
 		float p = frame.pixel, up = ORIGIN * p;
 		poseStack.translate(-frame.turnedBy.x * p, up - frame.turnedBy.y * p, frame.turnedBy.z * p);
@@ -155,6 +162,9 @@ final class BeastDraw {
 			if (root.hasChild(name)) {
 				// laid under the way it looks, so it goes on looking there
 				ModelPart head = root.getChild(name);
+				if (frame.looks != 0.0F) {
+					turn(head, new Quaternionf().rotationY(frame.looks * Mth.DEG_TO_RAD * frame.share).mul(turn(head)));
+				}
 				turn(head, new Quaternionf().slerp(turn(frame.pose.head, 0), frame.share).mul(turn(head)));
 				break;
 			}
