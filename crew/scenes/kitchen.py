@@ -13,15 +13,6 @@ def start(c, *blocks, mode="creative"):
     c.view("first")
     c.op("clear @s")
     c.op(f"gamemode {mode} @s")
-    # (combat mode left on by a fight before this takes the clicks: nothing could be laid on a station or a board)
-    fights = lambda: c.peek("com.jaymospowers.client.fight.FightModeClient", "engaged") == "true"
-    for _ in range(4):
-        if not fights():
-            break
-        c.key("key.keyboard.tab")
-        c.until(lambda: not fights(), 3)
-    else:
-        c.note("combat mode would not go off: clicks may not reach the blocks")
     x, y, z = c.centre
     for dx, dy, dz, block in blocks:
         c.op(f"setblock {x + dx} {y + dy} {z + dz} {block}")

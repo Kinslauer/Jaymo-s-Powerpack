@@ -126,8 +126,8 @@ public class Driver implements ClientModInitializer {
 		float[] to = new float[2], from = new float[2];
 		game(() -> {
 			LocalPlayer p = mc().player; from[0] = p.getYRot(); from[1] = p.getXRot();
-			if (q.containsKey("x")) { Vec3 v = new Vec3(d(q, "x", 0), d(q, "y", 0), d(q, "z", 0)).subtract(p.getEyePosition()); to[0] = (float) Math.toDegrees(Math.atan2(-v.x, v.z)); to[1] = (float) -Math.toDegrees(Math.atan2(v.y, Math.hypot(v.x, v.z))); }
-			else if (q.containsKey("id")) { Entity e = mc().level.getEntity((int) d(q, "id", 0)); Vec3 v = e.getBoundingBox().getCenter().subtract(p.getEyePosition()); to[0] = (float) Math.toDegrees(Math.atan2(-v.x, v.z)); to[1] = (float) -Math.toDegrees(Math.atan2(v.y, Math.hypot(v.x, v.z))); }
+			if (q.containsKey("x")) { Vec3 v = new Vec3(d(q, "x", 0), d(q, "y", 0), d(q, "z", 0)).subtract(eyes(p)); to[0] = (float) Math.toDegrees(Math.atan2(-v.x, v.z)); to[1] = (float) -Math.toDegrees(Math.atan2(v.y, Math.hypot(v.x, v.z))); }
+			else if (q.containsKey("id")) { Entity e = mc().level.getEntity((int) d(q, "id", 0)); Vec3 v = e.getBoundingBox().getCenter().subtract(eyes(p)); to[0] = (float) Math.toDegrees(Math.atan2(-v.x, v.z)); to[1] = (float) -Math.toDegrees(Math.atan2(v.y, Math.hypot(v.x, v.z))); }
 			else { to[0] = (float) d(q, "yaw", from[0]) + (float) d(q, "dyaw", 0); to[1] = (float) d(q, "pitch", from[1]) + (float) d(q, "dpitch", 0); }
 			return ok(); });
 		// (by the clock, not by frames: at 5 frames a second a counted turn goes on long after its time, and spoils the next aim)
@@ -137,6 +137,8 @@ public class Driver implements ClientModInitializer {
 		return ok();
 	}
 
+	/** Where the crosshair starts from. MCA scales the eyes' height to the character's, and only getEyePosition(float) asks for that: the plain one left every aim of a short one a quarter of a block too low. */
+	static Vec3 eyes(LocalPlayer p) { return p.getEyePosition(1); }
 	/** As the mouse turns him, so a camera of another mod's comes along; then exactly, whatever that made of it. */
 	static void aim(LocalPlayer p, float yaw, float pitch) {
 		p.turn(net.minecraft.util.Mth.wrapDegrees(yaw - p.getYRot()) / 0.15, (pitch - p.getXRot()) / 0.15);

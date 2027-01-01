@@ -73,8 +73,11 @@ final class KeyConflicts {
 	 * v25: Simple Voice Chat mutes the microphone on M, the journal, and switches itself off on N, Xaero's new waypoint. Until
 	 * its first-run questions are answered any of its keys opens them instead, so a new player's first M showed those and
 	 * not the journal. Both come off (unbound, Controls can set them again), being buttons in its own menu (F6).
+	 * v26: the belt's throw and the quiver's next arrowhead were given the mouse's side buttons by the numbers the game used
+	 * before it counted buttons anew: the throw sat on right click, so every right click with a belt on threw something, and the
+	 * quiver on the first side button. Each goes on to the button it was meant for.
 	 */
-	private static final String MARKER = "jaymospowers-keys-v25";
+	private static final String MARKER = "jaymospowers-keys-v26";
 
 	/** Key mapping name → where it goes (unknown = unbound), applied only while it's still on {@code from} (or one of several, split by |). */
 	private record Move(String from, String to) {
@@ -95,6 +98,8 @@ final class KeyConflicts {
 		Map.entry("key.shouldersurfing.swap_shoulder", new Move("key.keyboard.u|key.keyboard.o", "key.keyboard.period")),
 		Map.entry("key.socialInteractions", new Move("key.keyboard.p", "key.keyboard.unknown")),
 		Map.entry("key.jaymoskingdoms.combat_art", new Move("key.keyboard.y", "key.mouse.4")),
+		Map.entry("key.jaymospowers.belt_throw", new Move("key.mouse.right", "key.mouse.4")),
+		Map.entry("key.jaymospowers.quiver_next", new Move("key.mouse.4", "key.mouse.5")),
 		Map.entry("keybindings.spell_engine.bypass_spell_hotbar", new Move("key.keyboard.left.alt", "key.mouse.5")),
 		Map.entry("key.voice_chat", new Move("key.keyboard.v|key.keyboard.f7", "key.keyboard.f6")),
 		Map.entry("key.jaymospowers.front_camera", new Move("key.keyboard.f6", "key.keyboard.f7")),
