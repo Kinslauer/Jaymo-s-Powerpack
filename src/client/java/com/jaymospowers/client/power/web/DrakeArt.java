@@ -18,7 +18,7 @@ import net.minecraft.world.phys.AABB;
 /**
  * Draws a drake of the Black Reef in the body it wears ({@link DrakeBody}). With Kingdoms loaded that's Raevyx, by Leon Saint (used with his
  * permission and credit): his model, animations, skin and glow as Kingdoms ships them, unedited, with our white eyes laid over
- * ({@code textures/entity/reef_drake_eyes.png}). Without it, the Black Panther Mod's symbiote dragon (CC0 1.0,
+ * ({@code textures/entity/reef_drake_eyes.png}; the pale one's are amber). Without it, the Black Panther Mod's symbiote dragon (CC0 1.0,
  * {@code licenses/black-panther-mod/}) with its own glow.
  */
 abstract class DrakeArt<T extends LivingEntity & GeoEntity> extends GeoEntityRenderer<T, LivingEntityRenderState> {
@@ -27,10 +27,18 @@ abstract class DrakeArt<T extends LivingEntity & GeoEntity> extends GeoEntityRen
 	private final float scale;
 
 	DrakeArt(EntityRendererProvider.Context context, float scale, float shadow) {
-		super(context, DrakeBody.RAEVYX ? new Raevyx<>() : new DefaultedEntityGeoModel<>(JaymosPowers.id("reef_drake")));
+		this(context, scale, shadow, false);
+	}
+
+	/** {@code pale}: the one with the black gone out of it, whose skin is paled ({@link PaleHide}) and glows nowhere but its eyes. */
+	DrakeArt(EntityRendererProvider.Context context, float scale, float shadow, boolean pale) {
+		super(context, DrakeBody.RAEVYX ? new Raevyx<>(pale ? PaleHide.get() : Raevyx.SKIN) : pale
+			? new DefaultedEntityGeoModel<T>(JaymosPowers.id("reef_drake")).withAltTexture(JaymosPowers.id("pale_drake")) : new DefaultedEntityGeoModel<>(JaymosPowers.id("reef_drake")));
 		if (DrakeBody.RAEVYX) {
-			this.withRenderLayer(new TextureLayerGeoLayer<>(this, skin("raevyx_emissive"), RenderTypes::eyes));
-			this.withRenderLayer(new TextureLayerGeoLayer<>(this, JaymosPowers.id("textures/entity/reef_drake_eyes.png"), RenderTypes::eyes));
+			if (!pale) {
+				this.withRenderLayer(new TextureLayerGeoLayer<>(this, skin("raevyx_emissive"), RenderTypes::eyes));
+			}
+			this.withRenderLayer(new TextureLayerGeoLayer<>(this, JaymosPowers.id("textures/entity/" + (pale ? "pale" : "reef") + "_drake_eyes.png"), RenderTypes::eyes));
 		} else {
 			this.withRenderLayer(AutoGlowingGeoLayer::new);
 		}
@@ -39,7 +47,7 @@ abstract class DrakeArt<T extends LivingEntity & GeoEntity> extends GeoEntityRen
 		this.shadowRadius = shadow;
 	}
 
-	private static Identifier skin(String name) {
+	static Identifier skin(String name) {
 		return Identifier.fromNamespaceAndPath("jaymoskingdoms", "textures/entity/saints/raevyx/" + name + ".png");
 	}
 
@@ -56,14 +64,16 @@ abstract class DrakeArt<T extends LivingEntity & GeoEntity> extends GeoEntityRen
 
 	private static final class Raevyx<T extends LivingEntity & GeoEntity> extends DefaultedEntityGeoModel<T> {
 		private static final Identifier SKIN = skin("raevyx");
+		private final Identifier wears;
 
-		Raevyx() {
+		Raevyx(Identifier wears) {
 			super(Identifier.fromNamespaceAndPath("jaymoskingdoms", "saints/raevyx"));
+			this.wears = wears;
 		}
 
 		@Override
 		public Identifier getTextureResource(GeoRenderState state) {
-			return SKIN;
+			return this.wears;
 		}
 	}
 }
