@@ -189,7 +189,12 @@ public final class Recorder {
 		}
 	}
 
-	public static void part(final ModelPart part, final ModelPart.Cube cube, final PoseStack.Pose pose) {
+	/** A box of a class of its own may draw something other than its faces, so what it sends is caught. */
+	public static VertexConsumer listen(final ModelPart.Cube cube, final VertexConsumer to) {
+		return now == null || cube.getClass() == ModelPart.Cube.class ? to : new Catcher(to);
+	}
+
+	public static void part(final ModelPart part, final ModelPart.Cube cube, final PoseStack.Pose pose, final VertexConsumer sent) {
 		if (now == null) {
 			return;
 		}
@@ -200,13 +205,58 @@ public final class Recorder {
 				n = i;
 			}
 		}
+		final String path = PATHS.getOrDefault(part, "loose");
+		if (cube.getClass().getSimpleName().equals("Bent")) {
+			bent(path, n, cube, pose);
+			return;
+		}
+		if (sent instanceof Catcher caught && caught.size != cube.polygons.length * 4) {
+			pieces(path, n * 100, caught, pose);
+			return;
+		}
+		add(path, layer(), n, bounds(cube), pose.pose());
+	}
+
+	private static float[] bounds(final ModelPart.Cube cube) {
 		final float[] b = empty();
 		for (ModelPart.Polygon polygon : cube.polygons) {
 			for (ModelPart.Vertex vertex : polygon.vertices()) {
 				grow(b, vertex.worldX(), vertex.worldY(), vertex.worldZ());
 			}
 		}
-		add(PATHS.getOrDefault(part, "loose"), layer(), n, b, pose.pose());
+		return b;
+	}
+
+	/**
+	 * A limb drawn bent at its knee or elbow (either pack's KneeBend): the box above the joint, and the one below it turned
+	 * about the joint, as path + "/shin". The mitre where they meet is left square, so a corner there is out by up to half
+	 * the limb's depth times the tangent of half the bend.
+	 */
+	private static void bent(final String path, final int n, final ModelPart.Cube cube, final PoseStack.Pose pose) {
+		try {
+			final Class<?> type = cube.getClass();
+			final ModelPart.Cube whole = (ModelPart.Cube) read(type, cube, "cube");
+			final float angle = (Float) read(type, cube, "angle"), joint = (Float) read(type, cube, "joint") / 16.0F;
+			final boolean sideways = (Boolean) read(type, cube, "sideways");
+			final float[] b = bounds(whole);
+			if (b[1] < joint) {
+				add(path, layer(), n, new float[] {b[0], b[1], b[2], b[3], Math.min(b[4], joint), b[5]}, pose.pose());
+			}
+			if (b[4] > joint + 1.0E-4F) {
+				final float x = (whole.minX + whole.maxX) / 32.0F, z = (whole.minZ + whole.maxZ) / 32.0F;
+				final Matrix4f turned = new Matrix4f(pose.pose()).translate(x, joint, z);
+				(sideways ? turned.rotateZ(angle) : turned.rotateX(angle)).translate(-x, -joint, -z);
+				add(path + "/shin", layer(), n, new float[] {b[0], Math.max(b[1], joint), b[2], b[3], b[4], b[5]}, turned);
+			}
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	private static Object read(final Class<?> type, final Object from, final String name) throws ReflectiveOperationException {
+		final java.lang.reflect.Field field = type.getDeclaredField(name);
+		field.setAccessible(true);
+		return field.get(from);
 	}
 
 	public static void bone(final GeoBone drawing) {
@@ -275,6 +325,10 @@ public final class Recorder {
 			SKIPPED.merge("geometry " + texture, 1, Integer::sum);
 			return;
 		}
+		pieces("free", 0, caught, pose);
+	}
+
+	private static void pieces(final String path, final int from, final Catcher caught, final PoseStack.Pose pose) {
 		final Matrix4f back = new Matrix4f(pose.pose()).invert();
 		final List<float[]> quads = new ArrayList<>();
 		final org.joml.Vector3f at = new org.joml.Vector3f();
@@ -297,7 +351,7 @@ public final class Recorder {
 			// (a plane with no thickness is paint over something, such as blood on a blade, mostly see-through)
 			final float[] b = pieces.get(i).bounds();
 			final boolean flat = b[3] - b[0] < 1.0E-4F || b[4] - b[1] < 1.0E-4F || b[5] - b[2] < 1.0E-4F;
-			add("free", flat ? "other" : layer(), i, b, new Matrix4f(pose.pose()).mul(pieces.get(i).axes()));
+			add(path, flat ? "other" : layer(), from + i, b, new Matrix4f(pose.pose()).mul(pieces.get(i).axes()));
 		}
 	}
 

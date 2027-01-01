@@ -17,9 +17,12 @@ abstract class PartMixin {
 	private void flesh$box(final ModelPart.Cube cube, final PoseStack.Pose pose, final VertexConsumer buffer, final int light, final int overlay,
 		final int color, final Operation<Void> original) {
 		// (Kitchen's second pass for torn ends, by its overlay, draws no boxes)
-		if (overlay != 0x7EED7EED) {
-			Recorder.part((ModelPart) (Object) this, cube, pose);
+		if (overlay == 0x7EED7EED) {
+			original.call(cube, pose, buffer, light, overlay, color);
+			return;
 		}
-		original.call(cube, pose, buffer, light, overlay, color);
+		final VertexConsumer to = Recorder.listen(cube, buffer);
+		original.call(cube, pose, to, light, overlay, color);
+		Recorder.part((ModelPart) (Object) this, cube, pose, to);
 	}
 }
