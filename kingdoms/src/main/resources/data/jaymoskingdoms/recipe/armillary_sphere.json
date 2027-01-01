@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "G": "minecraft:gold_ingot",
+    "P": "minecraft:compass"
+  },
+  "pattern": [
+    "CGC",
+    "GPG",
+    "CCC"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:armillary_sphere"
+  }
+}

@@ -12,6 +12,8 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -96,8 +98,8 @@ public final class HearthDays {
 		}
 	}
 
-	/** One of the village's landmark lots: its kind ({@code bandstand}...) and box. */
-	record Mark(String lot, BoundingBox box) {
+	/** One of the village's landmark lots: its kind ({@code bandstand}...), its box, and which way it was turned. */
+	record Mark(String lot, BoundingBox box, Rotation turn) {
 		BlockPos middle() {
 			return this.box.getCenter().atY(this.box.minY() + 1);
 		}
@@ -214,10 +216,11 @@ public final class HearthDays {
 		}
 	}
 
-	/** The cartographer of a village with an observatory is the one to ask how long there is left ({@link SkyWatchers#SUMS_TAG}). */
+	/** The cartographer of a village with an observatory is the one to ask how long there is left ({@link SkyWatchers#SUMS_TAG}), and the observatory has its telescope and sphere ({@link Observatory}). */
 	private static void watchers(ServerLevel level) {
 		for (Mark m : marks) {
 			if (m.lot().equals(Kind.STARS.lot) && Loaded.made(level, m.box().minX(), m.box().minZ(), m.box().maxX(), m.box().maxZ())) {
+				Observatory.fit(level, m.box(), m.turn());
 				for (Villager v : level.getEntitiesOfClass(Villager.class, new AABB(m.middle()).inflate(DRAWN),
 					v -> v.isAlive() && v.getVillagerData().profession().is(VillagerProfession.CARTOGRAPHER))) {
 					v.addTag(SkyWatchers.SUMS_TAG);
@@ -308,6 +311,12 @@ public final class HearthDays {
 	/** Where the {@code n}th of {@code kind} stands at {@code m}. */
 	private static BlockPos spot(ServerLevel level, Kind kind, Mark m, int n, RandomSource random) {
 		BlockPos middle = m.middle();
+		BlockPos glass = kind == Kind.STARS ? Observatory.telescope(level, m.box(), m.turn()) : null;
+		if (glass != null) {
+			// (by the telescope, on the side away from the sphere)
+			BlockPos by = glass.relative(m.turn().rotate(Direction.WEST));
+			return Construction.standable(level, by, 2);
+		}
 		BlockPos at = switch (kind) {
 			case PLAY, TEACH, STARS, WISH -> middle.offset(n, 0, 0);
 			case LISTEN, LEARN, FIRESIDE -> {
@@ -492,7 +501,7 @@ public final class HearthDays {
 				for (StructurePiece piece : start.getPieces()) {
 					String lot = HearthVillages.lot(Seats.name(piece));
 					if (lots.contains(lot)) {
-						Mark m = new Mark(lot, piece.getBoundingBox());
+						Mark m = new Mark(lot, piece.getBoundingBox(), piece.getRotation());
 						out.put(m.key(), m);
 					}
 				}

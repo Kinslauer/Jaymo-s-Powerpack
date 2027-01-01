@@ -22953,3 +22953,13 @@ Andy's Pangaea picks, 2026-12-31.
 - Never players, bosses, pets, friends, or anything too big for a web to haul. Emberborn burn the web off. Concussive and taser webs don't strap.
 - Everyone sees three straps of web over the body, stuck to the floor either side; the symbiote's are black.
 - Built, with game tests; not played.
+
+## 0.42.15 (2027-01-01): a telescope shows who's on a falling world (#4639)
+
+- **Hold a spyglass or a telescope on a falling world** for five seconds and you make out who's on it: lit windows, fires in rows, a coast
+  you know, or nothing at all. Over home you can look by day too, if it isn't raining.
+- **One falling on another planet can be seen from home**, as a small red light beside that planet's own, nearer to it each day. Through a
+  telescope it's a picture of the world itself. Those falling on worlds too near the sun to be seen stay lost in its glare.
+- If you've an Astronomer's Journal on you, what you saw goes in it (Jaymo's Kingdoms).
+- `PodScope.falling`, `PodScope.aimed`, `SkyPlanets`; `SkyWatch.ended` tells Kingdoms how the last ones ended. Game tests in `IncursionTests`.
+- Not seen in a running game: how the small light and the picture look in the sky.
