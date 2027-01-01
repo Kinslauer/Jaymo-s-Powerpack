@@ -10,8 +10,9 @@ with tools/bbmodel_geckolib.py. The hides and markings stay in textures/entity/d
 so the stacked texture it writes is deleted; its texture as drawn stays at textures/entity/bb/fire_dragon.png, the
 source kingdoms/tools/gen_fire_dragons.py paints the hides from.
 
-Keyframes here are the game's way (degrees; rotations as ModelPart angles, positions x and y turned round), as the
-project's "free" format stores them, and as tools/bbmodel_preview.py draws them.
+Keyframes here are the game's way (degrees; rotations as ModelPart angles, positions x and y turned round). Blockbench
+and GeckoLib turn a part's x and y the other way, so a rotation is turned round as it is written and as it is read from
+the source wingbeat. To draw the result with tools/bbmodel_preview.py, bake it with tools/bbmodel_bake.py --blockbench-keys.
 Run from the project root: python3 -I kingdoms/tools/gen_fire_dragon_geo.py
 """
 import json
@@ -73,6 +74,11 @@ def add(a, b):
 
 def scale(a, s):
 	return tuple(x * s for x in a)
+
+
+def other_way(r):
+	"""A rotation from the game's way to Blockbench's, or back: x and y turned round."""
+	return (-r[0], -r[1], r[2])
 
 
 class Pose:
@@ -142,6 +148,8 @@ class Anim:
 			kfs = []
 			for ch, ks in chans.items():
 				for t, v, interp in ks:
+					if ch == "rotation":
+						v = other_way(v)
 					kfs.append({"channel": ch, "data_points": [{"x": round(v[0], 4), "y": round(v[1], 4), "z": round(v[2], 4)}],
 						"uuid": str(uuid.uuid4()), "time": round(t, 4), "color": -1, "interpolation": interp})
 			animators[uuids[bone]] = {"name": bone, "type": "bone", "keyframes": kfs}
@@ -221,6 +229,8 @@ def build(data):
 			v = sample(fly, bone, ch, GLIDE_AT)
 			if v is None:
 				continue
+			if ch == "rotation":
+				v = other_way(v)
 			if ch == "rotation" and bone in TAIL:
 				v = add(scale(v, 0.5), scale(rest[bone], -0.5))
 			(g.r if ch == "rotation" else g.p)(bone, v)

@@ -9,8 +9,8 @@ crash, swim. bite, sweep and death are new (the old model had none): the first t
 the death in place of the vanilla sideways flip. What followed the game every frame (where it looks, its pitch with a climb, the breath's jaw
 and neck) stays in ZephyrusDragonRenderer.
 
-Keyframes are the game's way (degrees as ModelPart angles; positions with x and y turned round), as a "free" project
-stores them. Run from the repository root: python3 -I kingdoms/tools/gen_zephyrus_geo.py
+Keyframes are the game's way (degrees as ModelPart angles; positions with x and y turned round); Blockbench and GeckoLib
+turn a part's x and y the other way, so rotations are turned round as they are written. Run from the repository root: python3 -I kingdoms/tools/gen_zephyrus_geo.py
   --compare <dir>: also bake to scratch and render each state, the old pose beside the new animation.
 """
 import base64
@@ -285,6 +285,8 @@ class Anim:
 			kfs = []
 			for ch, ks in chans.items():
 				for i, (t, v, interp) in enumerate(ks):
+					if ch == "rotation":
+						v = (-v[0], -v[1], v[2])  # Blockbench and GeckoLib turn x and y the other way from a ModelPart
 					kfs.append({"channel": ch, "data_points": [{"x": round(v[0], 4), "y": round(v[1], 4), "z": round(v[2], 4)}],
 								"uuid": uid("key", self.name, bone, ch, i), "time": round(t, 4), "color": -1, "interpolation": interp})
 			animators[uuids[bone]] = {"name": bone, "type": "bone", "keyframes": kfs}
@@ -375,7 +377,7 @@ def compare(out_dir):
 	animation at the same moment."""
 	from PIL import Image, ImageDraw
 	scratch = os.path.join(out_dir, "scratch")
-	subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "bbmodel_bake.py"), MODEL, scratch, NAME], check=True, stdout=subprocess.DEVNULL)
+	subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "bbmodel_bake.py"), MODEL, scratch, NAME, "--blockbench-keys"], check=True, stdout=subprocess.DEVNULL)
 	shots = [("idle", 1.0), ("walk", 0.4), ("fly", 0.25), ("fly", 0.75), ("hover", 0.4), ("glide", 0.5), ("land", 0.2), ("sit", 0.0),
 			 ("crash", 0.0), ("swim", 0.5), ("bite", 0.15), ("sweep", 0.55), ("death", 1.0)]
 	rows = []
