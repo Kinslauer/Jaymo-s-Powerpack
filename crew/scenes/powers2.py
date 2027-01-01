@@ -1204,3 +1204,282 @@ def reef_king(c):
     finally:
         c.op("kill @e[type=minecraft:vindicator,distance=..120]")
         c.hud(True)
+
+
+def in_world(c, name):
+    return name in c.state()["world"]
+
+
+def back_home(c):
+    """Out of wherever a scene went, onto the Overworld again."""
+    c.close()
+    c.hud(True)
+    c.op("gamemode creative @s")
+    c.op("execute in minecraft:overworld run tp @s 0 200 0")
+    c.until(lambda: in_world(c, "overworld"), 20)
+    c.view("first")
+
+
+@scene("falling-world-overhead", prs=[4167, 4168, 4200, 4201, 4202, 4567], needs="A world falling on home: it fills the sky, light things float, you weigh less, and pushed away it all comes down")
+@in_survival
+def falling_world(c):
+    c.stage(size=40); clean(c)
+    x, y, z = c.centre
+    pull = lambda: float((re.search(r"is ([\d.]+)", c.op("attribute @s minecraft:gravity get")) or [0, "0"])[1])
+    own = pull()
+    c.op("incursion stop")
+    try:
+        said = c.op("incursion start home living")
+        c.check("a world is on its way", "is falling on home" in said, said)
+        # the third day: things and small animals go up, and he is lighter
+        c.op("incursion near 70"); time.sleep(1)
+        c.op("gamemode survival @s"); c.op("effect give @s minecraft:resistance 200 4 true")
+        c.op('summon minecraft:item ~2 ~0.2 ~5 {Item:{id:"minecraft:feather",count:1},PickupDelay:32767,Tags:["crew_light"]}')
+        c.op('summon minecraft:chicken ~-2 ~ ~5 {PersistenceRequired:1b,Tags:["crew_light"]}')
+        c.op('summon minecraft:cow ~-5 ~ ~7 {PersistenceRequired:1b,Tags:["crew_heavy"]}')
+        high = lambda kind: max([m["pos"][1] - y - 1 for m in c.near(kind, 40)] or [-1])
+        c.look(0, -12); c.hud(False)
+        c.film("under a falling world: a feather and a chicken drift up off the floor and hang at about a man's height and over; the cow keeps its feet. Broken: nothing floats, or the cow does too", 10,
+               lambda c: c.until(lambda: high("minecraft:item") > .8 and high("minecraft:chicken") > .5, 9, .5), every=100)
+        c.check("the feather and the chicken are up, the cow is not", high("minecraft:item") > .8 and high("minecraft:chicken") > .5 and high("minecraft:cow") < .6,
+                (high("minecraft:item"), high("minecraft:chicken"), high("minecraft:cow")))
+        c.check("he is lighter by a third or so", c.until(lambda: pull() < own * .85, 5), (own, pull()))
+        # the last day's sky
+        c.op("incursion near 88"); time.sleep(1)
+        for pitch in (-75, -35):
+            turn(c, 0, pitch); time.sleep(1)
+            c.shot(f"looking up {-pitch} degrees: another world with its own lands and seas and lit cities fills much of a red sky, the moon pushed aside. Broken: a flat square, a black hole, or an ordinary blue sky")
+        c.op("incursion push")
+        c.film("it has been pushed away: the world overhead draws off and what was floating comes down gently", 6, every=120)
+        c.check("nothing is falling any more", "Nothing is falling" in c.op("incursion status"), c.op("incursion status"))
+        skip(c, 900)
+        c.check("his own weight is back, and the chicken is on the floor", c.until(lambda: abs(pull() - own) < .002 and high("minecraft:chicken") < .6, 10), (own, pull(), high("minecraft:chicken")))
+    finally:
+        c.op("incursion stop"); c.op("incursion restore")
+        c.op("kill @e[tag=crew_light,distance=..80]"); c.op("kill @e[tag=crew_heavy,distance=..80]")
+        c.op("gamemode creative @s"); c.hud(True)
+
+
+@scene("doors-to-the-hush-and-the-spared", prs=[4393, 4439], needs="A door between worlds opens in front of him and lets him through, to the Hush and to the Spared")
+def other_overworlds(c):
+    try:
+        for name, world, look in (("hush", "jaymospowers:hush", "the Hush: home's own hills and rivers with no house or road, great old trees with moss round them"),
+                                  ("spared", "jaymoskingdoms:spared", "the Spared: another Overworld under its own sky")):
+            c.stage()
+            x, y, z = c.centre
+            c.op(f"tp @s {x + .5} {y + 1} {z + .5} 0 0"); time.sleep(.5)
+            c.op(f"otherworld {name}")
+            c.hud(False)
+            c.film("a tall lit doorway stands open two blocks ahead. Broken: nothing, a flat square of one colour, or its frame sunk in the floor", 4)
+
+            def through(c):
+                c.hold("key.forward")
+                c.until(lambda: in_world(c, world), 15, .3)
+                c.let_go("key.forward")
+            # (the far side is looked for first, so he may have to stand at it a moment)
+            c.film("he walks into the doorway and comes out on another world's ground", 12, through, every=100)
+            if not c.check(f"he went through to {world}", in_world(c, world), c.state()["world"]):
+                continue
+            c.until(lambda: c.state()["ground"], 15); c.calm()
+            s = c.state()
+            c.check("he stands on solid ground, not in rock or water", s["ground"] and not yes(c, f"block ~ ~1 ~ minecraft:water") and yes(c, "block ~ ~1 ~ #minecraft:air"), s["pos"])
+            turn(c, 0, -5); time.sleep(3)
+            c.film(look + ". Broken: a void, a blank sky, or land in square steps", 5, lambda c: (turn(c, 120, 0), time.sleep(2), turn(c, 240, 0)))
+            back_home(c)
+    finally:
+        c.let_go("key.forward")
+        back_home(c)
+
+
+def visit(c, command, world, label):
+    """Goes there, waits for the ground, looks round it, and checks that it is a place."""
+    c.op(command)
+    if not c.check(f"{command}: he is there", c.until(lambda: in_world(c, world), 25), c.state()["world"]):
+        return
+    c.calm()
+    c.check("he comes down on ground of its own", c.until(lambda: c.state()["ground"], 20), (c.state()["pos"], c.state().get("biome")))
+    time.sleep(2)
+    c.op("effect give @s minecraft:resistance 60 4 true")
+
+    def round_(c):
+        for yaw in (0, 110, 230):
+            turn(c, yaw, -5); time.sleep(1.5)
+    c.hud(False)
+    c.film(label, 6, round_, every=100)
+    c.hud(True)
+    return c.state()
+
+
+@scene("new-worlds-by-their-own-look", prs=[4478, 4479, 4491], needs="Five of the new worlds: mushrooms, crystals, honey, a gas giant's islands and the living world, each with its own ground and sky")
+def new_worlds(c):
+    was = []
+    try:
+        for key, look in (("morelight", "Morelight: a land of giant mushrooms"), ("shardholm", "Shardholm: crystals as tall as towers"), ("hivemere", "Hivemere: all honeycomb and honey"),
+                          ("old_thunder", "Old Thunder, a gas giant: islands afloat in streaming wind, no ground under them"), ("ommer", "Ommer, the living world: skin, hair and flesh for land")):
+            s = visit(c, f"uncharted go {key}", "outer_worlds", look + ". Broken: bare stone everywhere, purple and black squares, a wall where the land stops, or home's own sky")
+            if s:
+                was.append((key, s.get("biome")))
+        c.check("each of them has a biome of its own", len(was) == 5 and len({b for _, b in was}) == 5, was)
+    finally:
+        back_home(c)
+
+
+@scene("far-shore-and-longbone-wakes", prs=[4339, 4340, 4512], needs="The Far Shore's worlds stand, and the hill on Longbone opens its eye")
+def far_shore(c):
+    try:
+        for key, look in (("halfday", "Halfday: a strip of evening between a burning noon and a frozen night"), ("twain", "Twain: a second land hangs upside down overhead"),
+                          ("works", "The Works: halls without end, pipes and wheels still turning")):
+            visit(c, f"farshore land {key}", key, look + ". Broken: a void, plain stone, or home's sky")
+        s = visit(c, "farshore dig", "longbone", "Longbone: a dig among great ribs, a camp, and a hill behind it")
+        if s:
+            c.op("farshore dig forget"); time.sleep(1)
+            quakes = c.op("farshore dig wake")
+            c.check("it wakes", "Stand at" not in quakes, quakes)
+            woken = lambda: peek_server(c, "com.jaymospowers.power.zfighter.farshore.wakes.LongboneDig", "eye")
+            c.hud(False)
+            c.film("the ground shakes, the drill stops, dust comes off the hill ahead and it opens one huge eye that looks at him. Broken: no eye, an eye with holes in it, or one that hangs off the hill", 20, every=200)
+            c.check("the eye is open", c.until(lambda: woken() not in ("null", ""), 20), woken()[:200])
+    finally:
+        c.op("farshore dig forget")
+        back_home(c)
+
+
+def peek_server(c, cls, field):
+    return c.op(f"crewpeek {cls} {field}").strip()
+
+
+@scene("rubber-slingshot-and-parachute", prs=[4093], needs="A Rubber-folk crouches, is drawn back and flings himself along his look, then drifts down under his own canopy unhurt")
+@in_survival
+@of_blood("rubberfolk")
+def rubber(c):
+    c.stage(size=60); clean(c); c.hearts()
+    x, y, z = c.centre
+    c.op("gamemode survival @s")
+    c.op(f"tp @s {x + .5} {y + 1} {z - 25.5} 0 -45"); time.sleep(1)
+    way = []
+
+    def fling(c):
+        c.hold(SNEAK); time.sleep(3)
+        c.key(JUMP, 100)
+        end = time.time() + 1.2
+        while time.time() < end:
+            way.append(c.state()["pos"]); time.sleep(.05)
+    c.view("behind"); c.hud(False)
+    try:
+        c.film("from behind: he crouches still, bits of slime come off him, and on Jump he is flung up and far like a shot from a sling", 6, fling, every=60)
+        top = max(p[1] for p in way) if way else 0
+        c.check("he was flung high and on", top > y + 7, way[::5])
+        # (Sneak is down yet: with Jump it is the canopy)
+        falls = []
+
+        def chute(c):
+            c.hold(SNEAK); c.hold(JUMP)
+            end = time.time() + 9
+            while time.time() < end and not c.state()["ground"]:
+                falls.append((round(time.time(), 2), c.state()["pos"][1])); time.sleep(.15)
+            c.let_go(JUMP)
+        c.op(f"tp @s {x + .5} {y + 21} {z - 12.5} 0 10")
+        c.film("falling, his body is stretched flat and wide into a canopy and he drifts slowly down and on. Broken: he drops like a stone, or the shape is torn", 11, chute, every=80)
+        late = falls[len(falls) // 3:]
+        speed = (late[0][1] - late[-1][1]) / max(late[-1][0] - late[0][0], .1) if len(late) > 2 else 99
+        c.check("he came down slowly, about three blocks a second", speed < 4.5, (round(speed, 1), falls[::6]))
+        c.check("and lands unhurt", c.until(lambda: c.state()["ground"], 8) and health(c) >= 20, c.state().get("health"))
+    finally:
+        c.let_go(JUMP); c.let_go(SNEAK)
+        c.hud(True); c.op("gamemode creative @s")
+
+
+# ---- the great ultimates nobody had seen yet
+def god_tier(c):
+    """Sneak and C held until it is full, and let go (GodTier.CHARGE)."""
+    c.hold(SNEAK); time.sleep(.5)
+    c.hold(C); time.sleep(3)
+    c.let_go(C); time.sleep(.3); c.let_go(SNEAK)
+
+
+@scene("worldmaw-deepbore-and-titan-shot", prs=[4309, 4308], needs="Gorger's Worldmaw goes under as a drill and comes up beneath its foes; Bulwark's Titan packs a stone and fires it through two of them")
+def deepbore(c):
+    c.stage(size=60); clean(c)
+    x, y, z = c.centre
+    c.op("power set @s xenoform"); time.sleep(1)
+    c.op("powerdebug xenoform unlock all"); c.op("powerdebug xenoform ready")
+    try:
+        # the Titan first: it leaves the floor whole
+        said = c.op("powerdebug xenoform form bulwark") + c.op("powerdebug xenoform ultimate on")
+        c.calm()
+        c.op(f"tp @s {x + .5} {y + 1} {z - 20.5} 0 0"); time.sleep(1)
+        near_, far = foe(c, 0, 14, hp=300, name="near", still=True), foe(c, 0, 20, hp=300, name="far", still=True)
+        c.check("he is the Titan and two husks stand in a line", near_ and far and "Done" in said, said)
+        before = {m["name"]: m["hp"] for m in c.near("husk", 60)}
+
+        def pack(c):
+            c.look(0, 75); time.sleep(.5)
+            c.hold(V); time.sleep(2.2)
+            if near_:
+                c.look_at((near_["pos"][0], near_["pos"][1] + 1, near_["pos"][2]))
+            time.sleep(.5); c.let_go(V); time.sleep(1)
+        c.view("behind"); c.hud(False)
+        c.film("the four-armed Titan tears up the ground, presses it between its hands into one stone, and fires it through both husks at once. Broken: nothing in its hands, or a stone that stops at the first", 6, pack, every=60)
+        after = {m["name"]: m["hp"] for m in c.near("husk", 60)}
+        lost_ = {n: round(before[n] - after.get(n, 0)) for n in before}
+        c.check("the stone went through them both, the first harder than the second", len(lost_) == 2 and lost_["near"] >= 25 and 10 <= lost_["far"] < lost_["near"], lost_)
+        c.view("first")
+        c.op("kill @e[type=minecraft:husk,distance=..80]")
+        c.op("powerdebug xenoform ultimate off"); c.op("powerdebug xenoform revert"); c.op("powerdebug xenoform ready"); time.sleep(1)
+        # the drill
+        said = c.op("powerdebug xenoform form gorger") + c.op("powerdebug xenoform ultimate on")
+        c.calm()
+        c.op(f"tp @s {x + .5} {y + 1} {z - 20.5} 0 0"); time.sleep(1)
+        start = [foe(c, dx, 28, hp=500, name=f"husk{dx}", still=True) for dx in (-2, 2)]
+        c.look_at((x + .5, y + 1, z + 7.5)); time.sleep(.5)
+        seen = []
+
+        def drill(c):
+            god_tier(c)
+            end = time.time() + 11
+            while time.time() < end:
+                seen.append({m["name"]: m["hp"] for m in c.near("husk", 90)}); time.sleep(.5)
+        c.hud(False); c.view("behind")
+        c.film("the great maw goes down into the floor at its own feet, all is still, and a huge turning drill of earth and stone bursts up under the two husks. Broken: it only crouches, or nothing comes up", 17, drill, every=120)
+        c.calm()
+        left = seen[-1] if seen else {}
+        c.check("the drill took a great part of both husks' health", all(start) and "Done" in said and all(500 - left.get(n, 0) >= 60 for n in ("husk-2", "husk2")), left)
+        c.check("it left a hole in the floor", block(c, x, y, z + 7, "minecraft:air") or block(c, x, y, z + 8, "minecraft:air"), "floor there still")
+    finally:
+        c.let_go(V); c.let_go(C); c.let_go(SNEAK)
+        c.op("powerdebug xenoform revert"); c.op("power clear @s")
+        c.hud(True); c.view("first")
+
+
+@scene("stonewings", prs=[4310], needs="Stonewings: rocks gather into wings on his back, he flies, and his dive leaves a crater")
+def stonewings(c):
+    c.stage(size=60); clean(c)
+    x, y, z = c.centre
+    c.op("power set @s gravity"); c.op("power ascend @s"); time.sleep(1)
+    c.op(f"tp @s {x + .5} {y + 1} {z - 18.5} 0 0"); time.sleep(1)
+    start = [foe(c, dx, 26, hp=500, name=f"husk{dx}", still=True) for dx in (-3, 3)]
+    top = []
+
+    def spread(c):
+        god_tier(c)
+        end = time.time() + 5
+        while time.time() < end:
+            top.append(c.state()["pos"][1]); time.sleep(.3)
+    c.view("front"); c.hud(False)
+    try:
+        c.film("seen from the front: stones tear up out of the ground round him and fly together into two great wings on his back, and he rises. Broken: no wings, stones left hanging, or wings off his shoulders", 9, spread, every=80)
+        c.calm()
+        c.check("he is up in the air on them", top and max(top) > y + 4, top[::4])
+        c.view("first")
+        him = again(c, start[0], 90) if start[0] else None
+        c.look_at((x + .5, y + 1, z + 7.5)); time.sleep(.5)
+        c.view("behind")
+        c.film("C again: he folds the wings and comes down like a meteor between the two husks; the ground heaves and a wide crater is left", 7, lambda c: (time.sleep(.5), c.key(C, 250)), every=60)
+        c.calm()
+        after = [again(c, s, 90) if s else None for s in start]
+        c.check("the landing took a great part of their health", all(start) and all(a is None or a["hp"] <= 430 for a in after), after)
+        c.check("there is a crater", block(c, x, y, z + 7, "minecraft:air") or block(c, x, y, z + 9, "minecraft:air"), him)
+    finally:
+        c.let_go(C); c.let_go(SNEAK)
+        c.op("power clear @s")
+        c.hud(True); c.view("first")
