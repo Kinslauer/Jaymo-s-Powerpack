@@ -89,9 +89,15 @@ def step(kind, s, texts):
 if __name__ == "__main__":
     if sys.argv[1:] == ["quick"]:      # the world the other machines copy: its land made, so that they are quiet
         enter(limit=2400)
+        # (a busy server can take minutes to answer: that alone ends nothing)
+        def ask(command):
+            try:
+                return crew.op(command)
+            except OSError as e:
+                print(command, "has not answered:", e, flush=True)
         end = time.time() + 600
-        while time.time() < end and "task running" in crew.op("chunky progress").lower():
+        while time.time() < end and "task running" in (ask("chunky progress") or "task running").lower():
             time.sleep(10)
-        crew.op("save-all flush")
+        any(ask("save-all flush") is not None for _ in range(3))
     else:                              # as it is for the first player in a new world
         enter(limit=3000, quick=False)

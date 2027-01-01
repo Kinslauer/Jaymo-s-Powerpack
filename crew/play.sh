@@ -7,8 +7,11 @@ HERE="$(cd "$(dirname "$0")" && pwd)"; H="${CREW_HOME:-$HOME/night}"; cd "$H"; u
 JAVA="$(cat java-path)"; read -r MC LOADER < versions; PORT="${CREW_PORT:-8791}"; NAME="${CREW_NAME:-Crew1}"
 stop() {
 	for f in game.pid srv.pid; do [ -f $f ] && kill "$(cat $f)" 2>/dev/null; done
-	# (the server saves the world first)
-	[ -f srv.pid ] && for _ in $(seq 120); do kill -0 "$(cat srv.pid)" 2>/dev/null || break; sleep 1; done
+	# (the server saves the world first, and a busy one gets to that late: a copy taken before it's done is a broken world)
+	if [ -f srv.pid ]; then
+		for _ in $(seq 600); do kill -0 "$(cat srv.pid)" 2>/dev/null || break; sleep 1; done
+		if kill -0 "$(cat srv.pid)" 2>/dev/null; then echo "The server is still saving after ten minutes."; rm -f game.pid; return 1; fi
+	fi
 	rm -f game.pid srv.pid
 }
 case "${1:-start}" in

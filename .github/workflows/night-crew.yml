@@ -78,7 +78,9 @@ jobs:
           retention-days: 7
 
   # One world with a finished character in it, for every machine to copy: a new world's first hour is land being made.
+  # (it waits for the branch's own mods: made with the released ones, it stops for what the branch has already mended)
   world:
+    needs: jars
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -96,9 +98,15 @@ jobs:
           key: crew-world-${{ hashFiles('crew/newcomer.py') }}
       - uses: ./.github/actions/crew-machine
         if: steps.kept.outputs.cache-hit != 'true'
+      - uses: actions/download-artifact@v4
+        if: steps.kept.outputs.cache-hit != 'true'
+        with:
+          name: jars
+          path: jars
       - name: Make the world
         if: steps.kept.outputs.cache-hit != 'true'
         run: |
+          export OUR_JARS="$(ls -d "$PWD"/jars/*.jar 2>/dev/null | tr '\n' ' ')"
           bash crew/setup.sh
           bash crew/play.sh start
           python3 -u crew/newcomer.py quick
