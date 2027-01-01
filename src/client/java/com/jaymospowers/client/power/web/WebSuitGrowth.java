@@ -382,6 +382,11 @@ public final class WebSuitGrowth {
 		}
 	}
 
+	/** After every other pose is laid on a model ({@link #applyModel}'s are not the last). */
+	public static void finish(Model<?> model) {
+		WebSlender.settle(model);
+	}
+
 	/**
 	 * After every other pose: the big body's elbows, knees, hands and feet follow what its arms and legs were left doing
 	 * ({@link WebHulkLimbs}). Set outright, so twice changes nothing.

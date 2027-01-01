@@ -8,7 +8,7 @@ import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Registry of the 34 ported symbiote Blockbench suit models (Sev Champion / AiroSheanX64, with author permission),
+ * Registry of the 33 ported symbiote Blockbench suit models (Sev Champion / AiroSheanX64, with author permission),
  * mapped onto our three strains ({@link WebSymbioteStrain#BLACK}, {@link WebSymbioteStrain#RED},
  * {@link WebSymbioteStrain#WHITE}) and individually selectable for testing and customization from Symbiote Settings.
  * Built-in chest/back emblems are removed so the host's own costume emblem ({@code SymbioteEmblem}) renders across the
@@ -38,7 +38,7 @@ public enum SymbioteModelSpec {
 	VIRIDIAN("viridian", Mode.ANIMATED_BODY, 1.0F, true, 11, true),
 	HYBRID("hybrid", Mode.ANIMATED_BODY, 1.0F, true, 11, true),
 	VOIDBORN("voidborn", Mode.ANIMATED_BODY, 1.0F, true, 11, true),
-	BEITHIR("beithir", Mode.ANIMATED_BODY, 1.0F, false, 11, false),
+	BEITHIR("beithir", Mode.ANIMATED_BODY, 1.0F, true, 11, true),
 
 	// --- Predator & stalker bodies ---
 	CYANIDE("cyanide", Mode.ANIMATED_BODY, 1.0F, true, 11, true),
@@ -52,7 +52,6 @@ public enum SymbioteModelSpec {
 	// --- Royal, knight & slim humanoid bodies ---
 	PRINCE("prince", Mode.ANIMATED_BODY, 1.0F, false, 11, false),
 	VAELTHORN("vaelthorn", Mode.ATTACHED_OVERLAY, 1.02F, true, 11, true),
-	VEYL("veyl", Mode.ANIMATED_BODY, 1.0F, true, 11, true),
 	THALASEL("thalasel", Mode.ANIMATED_BODY, 1.0F, true, 11, true),
 	MAEVE("maeve", Mode.ANIMATED_BODY, 1.0F, true, 11, true),
 	MIRRA("mirra", Mode.ANIMATED_BODY, 1.0F, true, 11, true),

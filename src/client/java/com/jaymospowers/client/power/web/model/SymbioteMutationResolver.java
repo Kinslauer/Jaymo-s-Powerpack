@@ -142,7 +142,11 @@ public final class SymbioteMutationResolver {
 
 		// 4. Distinct humanoid roles & species
 		if (entity instanceof WanderingTrader) {
-			return SymbioteModelSpec.VEYL;
+			return switch (strain) {
+				case RED -> SymbioteModelSpec.MAUL;
+				case WHITE -> SymbioteModelSpec.NEGATIVE;
+				default -> SymbioteModelSpec.VAELTHORN;
+			};
 		}
 		if (entity instanceof Illusioner) {
 			return SymbioteModelSpec.NEXUS;
@@ -271,7 +275,7 @@ public final class SymbioteMutationResolver {
 			return SymbioteModelSpec.VIRIDIAN;
 		}
 		if (biome.contains("cherry") || biome.contains("blossom")) {
-			return (seed & 1) == 0 ? SymbioteModelSpec.VAELTHORN : SymbioteModelSpec.VEYL;
+			return SymbioteModelSpec.VAELTHORN;
 		}
 		if (biome.contains("snow") || biome.contains("frozen") || biome.contains("ice") || biome.contains("glacia")) {
 			return SymbioteModelSpec.ECLIPSE;
