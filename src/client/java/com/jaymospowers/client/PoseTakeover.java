@@ -81,6 +81,11 @@ public final class PoseTakeover {
 			|| false || false;
 	}
 
+	/** A fighting stance over which only the flinch shows: none of ours is a pose of its own on a mob now. */
+	static boolean stanced(LivingEntityRenderState s) {
+		return false;
+	}
+
 	public static void beginDraw(LivingEntityRenderState state, net.minecraft.client.model.Model<?> model) {
 		drawing = state;
 		drawingForeignRig = false;
@@ -237,6 +242,37 @@ public final class PoseTakeover {
 			}
 		}
 		return balanceKey != null && s.getData(balanceKey) != null;
+	}
+
+	private static java.lang.invoke.@Nullable MethodHandle balanceFlinch;
+	private static boolean flinchLooked;
+
+	/**
+	 * A blow's flinch on a body Kitchen may have catching its balance (its {@code BalanceDraw.flinch}): how much of the rest
+	 * of the flinch is left to draw, 1 for all of it. {@code part}: 1 the head, 2 the right arm, 3 the left, 0 none of these, -1 only asks.
+	 */
+	static float balanceFlinch(LivingEntityRenderState s, int part, float x, float y, float z) {
+		if (!offBalance(s)) {
+			return 1.0F;
+		}
+		if (!flinchLooked) {
+			flinchLooked = true;
+			try {
+				balanceFlinch = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymoskitchen.client.ragdoll.BalanceDraw"),
+					"flinch", java.lang.invoke.MethodType.methodType(float.class, net.minecraft.client.renderer.entity.state.EntityRenderState.class,
+						int.class, float.class, float.class, float.class));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				balanceFlinch = null;
+			}
+		}
+		if (balanceFlinch == null) {
+			return 1.0F;
+		}
+		try {
+			return (float)balanceFlinch.invokeExact((net.minecraft.client.renderer.entity.state.EntityRenderState)s, part, x, y, z);
+		} catch (Throwable e) {
+			return 1.0F;
+		}
 	}
 
 	/** Kingdoms' active mob poses (swings, rolls, spells, sits, captives, grabs), looked up once so our stances step aside for them. */

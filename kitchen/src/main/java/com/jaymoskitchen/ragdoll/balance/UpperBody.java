@@ -54,7 +54,7 @@ final class UpperBody implements ColliderProvider {
 			upper[i] = new Body().box(2 * u, 3 * u, 2 * u, mass * UPPER).position(s * 6 * u, 9 * u, 0);
 			fore[i] = new Body().box(2 * u, 3 * u, 2 * u, mass * FORE).position(s * 6 * u, 3 * u, 0);
 		}
-		waist = Joint.ball(hip, trunk, 0, 0, 0, 0, 1, 0, 1, 0, 0).swing(-28 * R, 60 * R, -28 * R, 28 * R).twist(-35 * R, 35 * R).damping(1.0);
+		waist = Joint.ball(hip, trunk, 0, 0, 0, 0, 1, 0, 1, 0, 0).swing(-28 * R, 40 * R, -28 * R, 28 * R).twist(-35 * R, 35 * R).damping(1.0);
 		neck = Joint.ball(trunk, head, 0, 12 * u, 0, 0, 1, 0, 1, 0, 0).swing(-32 * R, 32 * R, -24 * R, 24 * R).twist(-45 * R, 45 * R).damping(2.0);
 		for (int i = 0; i < 2; i++) {
 			double s = i == RIGHT ? -1 : 1;
@@ -100,6 +100,61 @@ final class UpperBody implements ColliderProvider {
 		}
 		island.failed = false;
 		island.wake();
+	}
+
+	/** Still, in the pose given (trunk, head, arms, each as seen from what it hangs from), facing the way {@code yaw} turns it. */
+	void stand(double[] turns, double[] elbows, double[] yaw) {
+		reset(yaw);
+		System.arraycopy(turns, 0, is, 0, 16);
+		System.arraycopy(turns, 0, want, 0, 16);
+		Quat.mul(yaw, 0, turns, 0, t, 0);
+		lay(trunk, t, 0, 0, 0, 0, 6 * u);
+		at(t, 0, 12 * u);
+		double nx = v[0], ny = v[1], nz = v[2];
+		Quat.mul(t, 0, turns, 4, t, 4);
+		lay(head, t, 4, nx, ny, nz, 4 * u);
+		for (int i = 0; i < 2; i++) {
+			double s = i == RIGHT ? -1 : 1;
+			isElbow[i] = wantElbow[i] = elbows[i];
+			at(t, s * 5 * u, 10 * u);
+			nx = v[0];
+			ny = v[1];
+			nz = v[2];
+			Quat.mul(t, 0, turns, 8 + i * 4, t, 4);
+			v[0] = s * u;
+			v[1] = -u;
+			v[2] = 0.0;
+			Quat.rotate(t, 4, v, 0);
+			upper[i].position(nx + v[0], ny + v[1], nz + v[2]).rotation(t[4], t[5], t[6], t[7]);
+			v[0] = s * u;
+			v[1] = -4 * u;
+			v[2] = 0.0;
+			Quat.rotate(t, 4, v, 0);
+			nx += v[0];
+			ny += v[1];
+			nz += v[2];
+			Quat.turn(elbows[i], 0, 0, q, 0);
+			Quat.mul(t, 4, q, 0, t, 8);
+			lay(fore[i], t, 8, nx, ny, nz, -3 * u);
+		}
+	}
+
+	private final double[] t = new double[12];
+
+	private void at(double[] turn, double x, double y) {
+		v[0] = x;
+		v[1] = y;
+		v[2] = 0.0;
+		Quat.rotate(turn, 0, v, 0);
+	}
+
+	/** Turns a part, its middle {@code up} along itself from the point given. */
+	private void lay(Body b, double[] turn, int o, double x, double y, double z, double up) {
+		v[0] = 0.0;
+		v[1] = up;
+		v[2] = 0.0;
+		Quat.rotate(turn, o, v, 0);
+		b.position(x + v[0], y + v[1], z + v[2]).rotation(turn[o], turn[o + 1], turn[o + 2], turn[o + 3]);
 	}
 
 	private void put(Body b, double x, double y, double z, double[] yaw) {

@@ -122,12 +122,12 @@ public final class HitReactionsClient {
 		draw(model, state, true);
 	}
 
-	/** Whether {@code living} is in a fighting stance only (none of our other poses). */
+	/** Whether {@code living} is in a fighting stance only (none of our other poses; catching its balance isn't a stance). */
 	private static boolean inStance(LivingEntityRenderState living) {
 		if (living instanceof AvatarRenderState avatar) {
 			return !PoseTakeover.posedOtherwise(avatar) && com.jaymoskitchen.pw.client.combat.ArmedPose.on(avatar);
 		}
-		return !PoseTakeover.mobPosedOtherwise(living) && PoseTakeover.mobPosed(living);
+		return !PoseTakeover.mobPosedOtherwise(living) && PoseTakeover.stanced(living);
 	}
 
 	private static void draw(Model<?> model, Object state, boolean overStance) {
@@ -174,13 +174,27 @@ public final class HitReactionsClient {
 		if (hit != null) {
 			float s = hit.strength() * envelope(Util.getMillis() - hit.start());
 			if (s > 0.0F) {
-				flinch(rig, hit, s);
+				flinch(rig, hit, s, living);
 			}
 		}
 	}
 
-	private static void flinch(Rig rig, Hit hit, float s) {
+	private static void flinch(Rig rig, Hit hit, float s, LivingEntityRenderState living) {
 		float side = hit.side() == 1 ? 1.0F : hit.side() == 2 ? -1.0F : 0.0F;
+		// a body catching its balance from the blow leans and steps from it already: only the struck part's own snap goes on top
+		float left = switch (hit.part()) {
+			case HEAD -> com.jaymoskitchen.client.ragdoll.BalanceDraw.flinch(living, 1, -PART_SNAP * s, side * 0.3F * s, -side * 0.12F * s);
+			case RIGHT_ARM -> com.jaymoskitchen.client.ragdoll.BalanceDraw.flinch(living, 2, PART_SNAP * s, 0.0F, 0.35F * s);
+			case LEFT_ARM -> com.jaymoskitchen.client.ragdoll.BalanceDraw.flinch(living, 3, PART_SNAP * s, 0.0F, -0.35F * s);
+			default -> com.jaymoskitchen.client.ragdoll.BalanceDraw.flinch(living, 0, 0.0F, 0.0F, 0.0F);
+		};
+		if (left < 1.0F) {
+			s *= left;
+			if (hit.part() == BodyPart.HEAD || hit.part() == BodyPart.RIGHT_ARM || hit.part() == BodyPart.LEFT_ARM) {
+				add(rig.body(), 0.0F, TWIST * side * s, LEAN * side * s);
+				return;
+			}
+		}
 		add(rig.body(), 0.0F, TWIST * side * s, LEAN * side * s);
 		switch (hit.part()) {
 			case HEAD -> add(rig.head(), -PART_SNAP * s, side * 0.3F * s, -side * 0.12F * s);

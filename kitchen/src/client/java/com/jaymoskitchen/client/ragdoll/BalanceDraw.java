@@ -1,6 +1,7 @@
 package com.jaymoskitchen.client.ragdoll;
 
 import com.jaymoskitchen.client.MotionPrefs;
+import com.jaymoskitchen.client.mixin.LivingEntityRendererInvoker;
 import com.jaymoskitchen.freerun.KitchenFreerun;
 import com.jaymoskitchen.ragdoll.balance.BalancePose;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -14,6 +15,8 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -49,6 +52,9 @@ public final class BalanceDraw {
 		final float pixel;
 		/** How much of the pose shows, and how far the arms are left alone (0 to 1). None until the stack is turned. */
 		float share, arms;
+		/** A blow's own snap of the head or an arm this pass ({@link #flinch}): the part, and its turn (radians). */
+		int struck;
+		float snapX, snapY, snapZ;
 		/** The trunk's turn as the stack has it, and the whole one; and where each moves the model's origin (pixels). */
 		final Quaternionf turned = new Quaternionf(), whole = new Quaternionf();
 		final Vector3f turnedBy = new Vector3f(), wholeBy = new Vector3f();
@@ -99,12 +105,45 @@ public final class BalanceDraw {
 		}
 	}
 
+	/**
+	 * A model pixel of {@code entity} as it's drawn (blocks): asked of its renderer, as some of the game's people are drawn
+	 * smaller than their height says (illagers, villagers, players). {@code height}: its own, which it's guessed from if that fails.
+	 */
+	static double pixel(LivingEntity entity, double height) {
+		double geo = GeoBalance.pixel(entity);
+		if (geo > 0.0) {
+			return geo;
+		}
+		try {
+			EntityRenderer<? super LivingEntity, ?> renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity);
+			if (renderer instanceof LivingEntityRenderer<?, ?, ?> drawn
+				&& renderer.createRenderState(entity, 1.0F) instanceof LivingEntityRenderState state) {
+				PoseStack scale = new PoseStack();
+				((LivingEntityRendererInvoker) drawn).jaymoskitchen$scale(state, scale);
+				float size = scale.last().pose().getScale(new Vector3f()).y();
+				if (size > 0.1F && size < 10.0F) {
+					return size * entity.getScale() / 16.0;
+				}
+			}
+		} catch (RuntimeException e) {
+			// (a renderer that can't be asked)
+		}
+		return height / 1.95 / 16.0;
+	}
+
 	/** Once a body's render state is filled in: its balance this frame, if it's catching it. */
 	public static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
 		BalanceClient.Track track = BalanceClient.get(entity);
 		Minecraft minecraft = Minecraft.getInstance();
-		if (track == null || entity == minecraft.getCameraEntity() && minecraft.options.getCameraType().isFirstPerson()) {
+		if (entity == minecraft.getCameraEntity() && minecraft.options.getCameraType().isFirstPerson()) {
 			// (your own body in first person keeps still: the view doesn't sway with it)
+			state.setData(KEY, null);
+			return;
+		}
+		if (track == null) {
+			BalanceClient.seen(entity);
+		}
+		if (track == null || track.idle()) {
 			state.setData(KEY, null);
 			return;
 		}
@@ -128,6 +167,20 @@ public final class BalanceDraw {
 		if (state.deathTime > 0.0F || PackRig.of(model) || !root.hasChild("body") || !root.hasChild("head") || !root.hasChild("right_leg")
 			|| !root.hasChild("left_leg")) {
 			frame.share = 0.0F;
+			frame.track.useless |= state.deathTime <= 0.0F;
+			return;
+		}
+		PartPose rest = root.getChild("body").getInitialPose();
+		lean(frame, state, poseStack, new Vector3f(rest.x(), rest.y(), rest.z()), frame.pixel, ORIGIN);
+	}
+
+	/**
+	 * The trunk's lean on the stack. {@code neck}: where the trunk hangs from (model pixels), {@code p}: a pixel on the
+	 * stack, {@code origin}: how far over the soles the model's own origin is drawn (pixels).
+	 */
+	static void lean(Frame frame, LivingEntityRenderState state, PoseStack poseStack, Vector3f neck, float p, float origin) {
+		if (state.deathTime > 0.0F) {
+			frame.share = 0.0F;
 			return;
 		}
 		if (!frame.track.overScene && posedOtherwise(state)) {
@@ -135,15 +188,13 @@ public final class BalanceDraw {
 			frame.track.hide();
 			return;
 		}
-		frame.share = frame.track.share(frame.partial) * (MotionPrefs.reduced() ? REDUCED : 1.0F);
+		frame.share = shown(frame.track, frame.partial);
 		frame.arms = frame.track.arms(armsBusy(state), frame.partial);
 		if (frame.share <= 0.0F) {
 			return;
 		}
 		BalancePose pose = frame.pose;
 		int b = BalancePose.BODY;
-		PartPose rest = root.getChild("body").getInitialPose();
-		Vector3f neck = new Vector3f(rest.x(), rest.y(), rest.z());
 		frame.whole.rotationZYX(pose.zRot[b], pose.yRot[b], pose.xRot[b]);
 		frame.turned.identity().slerp(frame.whole, frame.share);
 		// v is drawn at turn(v - neck) + neck + the neck's move
@@ -151,7 +202,7 @@ public final class BalanceDraw {
 		frame.turned.transform(neck, frame.turnedBy).negate().add(neck)
 			.add(pose.x[b] * frame.share, pose.y[b] * frame.share, pose.z[b] * frame.share);
 		// the model hangs upside down off the stack: its x and y the other way, its origin over the feet
-		float p = frame.pixel, up = ORIGIN * p;
+		float up = origin * p;
 		poseStack.translate(-frame.turnedBy.x * p, up - frame.turnedBy.y * p, frame.turnedBy.z * p);
 		poseStack.rotate(new Quaternionf(-frame.turned.x, -frame.turned.y, frame.turned.z, frame.turned.w));
 		poseStack.translate(0.0F, -up, 0.0F);
@@ -163,6 +214,10 @@ public final class BalanceDraw {
 	 */
 	public static void apply(Model<?> model, Object renderState) {
 		Frame frame = frame(renderState);
+		int struck = frame == null ? 0 : frame.struck;
+		if (frame != null) {
+			frame.struck = 0;
+		}
 		if (frame == null || model instanceof HumanoidModel<?> copy && com.jaymoskitchen.pw.client.PosedCopy.of(copy)) {
 			return;
 		}
@@ -192,6 +247,45 @@ public final class BalanceDraw {
 		arm(root, "left_arm", frame, BalancePose.L_ARM, free);
 		leg(root, "right_leg", frame, BalancePose.R_LEG);
 		leg(root, "left_leg", frame, BalancePose.L_LEG);
+		String hit = struck == HEAD ? "head" : struck == RIGHT_ARM ? "right_arm" : struck == LEFT_ARM ? "left_arm" : null;
+		if (hit != null && root.hasChild(hit)) {
+			ModelPart part = root.getChild(hit);
+			part.xRot += frame.snapX;
+			part.yRot += frame.snapY;
+			part.zRot += frame.snapZ;
+		}
+	}
+
+	/** The parts {@link #flinch} knows. */
+	public static final int HEAD = 1, RIGHT_ARM = 2, LEFT_ARM = 3;
+
+	/**
+	 * A blow's flinch on a body that may be catching its balance from that same blow ({@code HitReactionsClient}, both
+	 * packs'; Jaymo's Powers calls it by reflection). How much of the rest of the flinch is left to draw (1: all, the body
+	 * isn't balancing): the steps and the lean show the rest. {@code part} (0 none): what was struck and its own snap, which
+	 * is taken over here if the body is balancing, and laid on after the balance; of the head's, only what the balance's own
+	 * whip of it falls short by. {@code part} under 0 only asks.
+	 */
+	public static float flinch(EntityRenderState state, int part, float x, float y, float z) {
+		Frame frame = frame(state);
+		if (frame == null) {
+			return 1.0F;
+		}
+		if (part < 0) {
+			return 1.0F - frame.share;
+		}
+		float k = 1.0F;
+		if (part == HEAD) {
+			float snap = Math.abs(x);
+			// (how far the balance has the head turned against the trunk already)
+			float whip = 2.0F * (float) Math.acos(Math.min(1.0F, Math.abs(turn(frame.pose, BalancePose.HEAD).dot(frame.whole)))) * frame.share;
+			k = snap <= 0.0F ? 0.0F : Math.max(0.0F, snap - whip) / snap;
+		}
+		frame.struck = part;
+		frame.snapX = x * k;
+		frame.snapY = y * k;
+		frame.snapZ = z * k;
+		return 1.0F - frame.share;
 	}
 
 	/** Right before the model is drawn, ahead of every other pose's bends (the first to fold a limb has it): the knees and elbows. */
@@ -206,22 +300,45 @@ public final class BalanceDraw {
 			LimbFolds.knee(root.getChild("right_leg"), bend[BalancePose.R_KNEE] * frame.share);
 			LimbFolds.knee(root.getChild("left_leg"), bend[BalancePose.L_KNEE] * frame.share);
 		}
-		float free = frame.share * (1.0F - frame.arms);
-		if (free <= 0.0F || frame.arms > 0.5F) {
+		if (folds(frame) <= 0.0F) {
 			return;
 		}
-		// (what a hand holds is placed from the whole arm, so an arm that holds something stays straight)
-		boolean right = true, left = true;
-		if (renderState instanceof ArmedEntityRenderState armed) {
-			right = armed.rightHandItemState.isEmpty();
-			left = armed.leftHandItemState.isEmpty();
+		if (root.hasChild("right_arm")) {
+			LimbFolds.elbow(root.getChild("right_arm"), elbow(frame, true));
 		}
-		if (right && root.hasChild("right_arm")) {
-			LimbFolds.elbow(root.getChild("right_arm"), bend[BalancePose.R_ELBOW] * free);
+		if (root.hasChild("left_arm")) {
+			LimbFolds.elbow(root.getChild("left_arm"), elbow(frame, false));
 		}
-		if (left && root.hasChild("left_arm")) {
-			LimbFolds.elbow(root.getChild("left_arm"), bend[BalancePose.L_ELBOW] * free);
+	}
+
+	/** How much of the elbows' fold shows: all of it gone by the time the arms are half at something else, whose own fold then has them. */
+	private static float folds(Frame frame) {
+		return frame.share * Math.max(0.0F, 1.0F - 2.0F * frame.arms);
+	}
+
+	private static float elbow(Frame frame, boolean right) {
+		return LimbFolds.elbow(frame.pose.bend[right ? BalancePose.R_ELBOW : BalancePose.L_ELBOW] * folds(frame));
+	}
+
+	/**
+	 * Once the stack is on a hand, where the whole arm would have it, and before what it holds is drawn: carried round the
+	 * elbow with the forearm, so the thing stays in the fist.
+	 */
+	public static void hand(EntityRenderState state, boolean right, PoseStack poseStack) {
+		if (folds(state)) {
+			poseStack.rotateAround(new Quaternionf().rotationX(elbow(state.getData(KEY), right)), 0.0F, LimbFolds.ELBOW / 16.0F, 0.0F);
 		}
+	}
+
+	/** Whether the balance has {@code state}'s elbows: no other pose's fold is drawn on them then. */
+	public static boolean folds(EntityRenderState state) {
+		Frame frame = frame(state);
+		return frame != null && folds(frame) > 0.0F && LimbFolds.works();
+	}
+
+	/** How much of {@code track}'s pose is drawn (0 to 1), when nothing else has the body. */
+	static float shown(BalanceClient.Track track, float partial) {
+		return track.share(partial) * (MotionPrefs.reduced() ? REDUCED : 1.0F);
 	}
 
 	private static @Nullable Frame frame(Object renderState) {
@@ -246,14 +363,22 @@ public final class BalanceDraw {
 			return;
 		}
 		ModelPart leg = root.getChild(name);
-		set(leg, at(leg, frame.pose, part), turn(frame.pose, part), frame.share);
+		PartPose rest = leg.getInitialPose();
 		Vector3f at = new Vector3f(leg.x, leg.y, leg.z);
 		Quaternionf turn = turn(leg);
-		against(frame.turned, frame.turnedBy, at, turn);
+		stepped(frame, part, new Vector3f(rest.x(), rest.y(), rest.z()), at, turn);
 		turn(leg, turn);
 		leg.x = at.x;
 		leg.y = at.y;
 		leg.z = at.z;
+	}
+
+	/** As {@link #leg} on a hip {@code at} and its {@code turn} (model space), one that stands at {@code rest}: both are changed. */
+	static void stepped(Frame frame, int part, Vector3f rest, Vector3f at, Quaternionf turn) {
+		BalancePose pose = frame.pose;
+		at.lerp(rest.add(pose.x[part], pose.y[part], pose.z[part]), frame.share);
+		turn.slerp(turn(pose, part), frame.share);
+		against(frame.turned, frame.turnedBy, at, turn);
 	}
 
 	private static Vector3f at(ModelPart part, BalancePose pose, int i) {

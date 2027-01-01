@@ -49,12 +49,16 @@ final class Stagger {
 			if (!thrown && Unparryable.heavy(swing) && limp(body, swing.owner)) {
 				Tripped.clear(body);
 			}
+			if (FightModules.STAGGER) {
+				jolt(swing, body, part, 0);
+			}
 			return;
 		}
 		if (!FightModules.STAGGER) {
 			return;
 		}
 		if (swing.style == Style.FIST && swing.beat > 0 && !swing.finisher() && swing.charge < 1.0F) {
+			jolt(swing, body, part, 0);
 			return; // (a flurry that reeled its foe with every punch would never let them go: the last one does)
 		}
 		float weight = BladeSweep.power(swing);
@@ -75,6 +79,28 @@ final class Stagger {
 		}
 		REEL.merge(body, body.tickCount + ticks, Math::max);
 		DarktideStatus.stun(body, ticks);
+		jolt(swing, body, part, ticks);
+	}
+
+	/** How fast a blow is seen to rock a body (blocks a tick): at the least, and more for each tick it reels for. */
+	private static final double JOLT = 0.04, JOLT_TICK = 0.03;
+	/** How hard the longest of these reels lurches (1 is a broken posture's), and how long that is (ticks). */
+	private static final float JOLT_HARD = 0.6F, JOLT_LONG = 15.0F;
+
+	/**
+	 * {@code body} is seen to take the blow where it landed and the way it came, as hard as it reels for: {@code ticks}, or 0
+	 * for one that only rocks it. It isn't moved by this; the blow's own push is what its feet step after.
+	 */
+	private static void jolt(Swing swing, LivingEntity body, int part, int ticks) {
+		float yaw = (swing.owner.yBodyRot + swing.move.knockbackAngle()) * net.minecraft.util.Mth.DEG_TO_RAD;
+		double speed = JOLT + JOLT_TICK * ticks, height = switch (part) {
+			case Dismember.HEAD -> 1.0;
+			case Dismember.LEFT_ARM, Dismember.RIGHT_ARM -> 0.75;
+			case Dismember.LEFT_LEG, Dismember.RIGHT_LEG -> 0.1;
+			default -> 0.6;
+		};
+		KitchenCompat.offBalance(body, -net.minecraft.util.Mth.sin(yaw) * speed, 0.0, net.minecraft.util.Mth.cos(yaw) * speed, height,
+			Math.min(JOLT_HARD, JOLT_HARD * ticks / JOLT_LONG), ticks);
 	}
 
 	static void fall(LivingEntity body, LivingEntity attacker, boolean heavy) {

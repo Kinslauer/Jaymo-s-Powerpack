@@ -47,7 +47,8 @@ public final class SwingElbows {
 	/** At the end of the player model's {@code translateToHand}: the hand where the folded forearm has carried it. */
 	public static void hand(AvatarRenderState state, HumanoidArm arm, PoseStack poseStack) {
 		float[] elbows = state.getData(KEY);
-		if (elbows == null) {
+		if (elbows == null || com.jaymoskitchen.client.ragdoll.BalanceDraw.folds(state)) {
+			// (a body catching its balance folds its own elbows, ahead of these)
 			return;
 		}
 		float fold = arm == HumanoidArm.RIGHT ? elbows[0] : elbows[1];

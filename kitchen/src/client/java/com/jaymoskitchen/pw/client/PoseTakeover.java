@@ -38,7 +38,12 @@ public final class PoseTakeover {
 
 	/** One of our poses is on a mob, the fighting stances and guard included. */
 	public static boolean mobPosed(LivingEntityRenderState s) {
-		return mobPosedOtherwise(s) || com.jaymoskitchen.client.ragdoll.BalanceDraw.on(s) || s.getData(com.jaymoskitchen.pw.client.combat.ParryPose.KEY) != null
+		return mobPosedOtherwise(s) || com.jaymoskitchen.client.ragdoll.BalanceDraw.on(s) || stanced(s);
+	}
+
+	/** A mob is in a fighting stance or a guard. */
+	static boolean stanced(LivingEntityRenderState s) {
+		return s.getData(com.jaymoskitchen.pw.client.combat.ParryPose.KEY) != null
 			|| com.jaymoskitchen.pw.client.combat.ArmedPose.on(s) || com.jaymoskitchen.pw.client.combat.AttentionPose.on(s);
 	}
 

@@ -34,8 +34,8 @@ public final class LimpMobs {
 			}
 			return;
 		}
-		RagdollPose pose = RagdollPose.of(track.rig, track.points(partialTicks), state.x, state.y, state.z, track.side(partialTicks),
-			track.sideUp(), false, false, 0.0F, track.loose(partialTicks)).bend(track.bends(partialTicks));
+		RagdollPose pose = RagdollPose.of(track.rig, track.drawn(partialTicks), state.x, state.y, state.z, track.side(partialTicks),
+			track.sideUp(), false, false, 0.0F, track.loose(partialTicks)).bend(track.drawnBends(partialTicks));
 		if (track.rig.shape != RagdollRig.Shape.HUMANOID) {
 			float scale = state instanceof LivingEntityRenderState living ? living.scale : 1.0F;
 			pose.loosen(LooseParts.motion(entity), state.ageInTicks, track.asleep(), scale);

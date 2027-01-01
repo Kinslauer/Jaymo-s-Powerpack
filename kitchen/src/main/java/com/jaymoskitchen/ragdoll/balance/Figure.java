@@ -14,15 +14,19 @@ final class Figure {
 	/** Trunk as seen from the hips, head and arms as seen from the trunk, four numbers each. */
 	final double[] turns = new double[16];
 	final double[] elbow = new double[2];
-	/** Each sole's middle in the world, the way the foot points (degrees), and whether it bears weight. */
+	/** Each sole's middle in the world (a tipped one's is above the ground its edge stands on), the way the foot points (degrees), and whether it bears weight. */
 	final double[] footX = new double[2], footY = new double[2], footZ = new double[2], footYaw = new double[2];
 	final boolean[] planted = new boolean[2];
+	/** How far each hip gives way outward, pixels, so that legs brushing past each other don't share room. */
+	double apart;
 
 	// worked out by solve(), body space
 	double hx, hy, hz, sin, cos;
 	final double[] trunk = new double[4], head = new double[4], neck = new double[3];
 	final double[] arm = new double[8], shoulder = new double[6], hand = new double[6];
 	final double[] leg = new double[8], root = new double[6], sole = new double[6], knee = new double[2];
+	/** How far each shin's tip holds its sole's middle up off the ground, pixels. */
+	final double[] lift = new double[2];
 	private final double[] v = new double[3], q = new double[4], shin = new double[4];
 
 	void set(Figure o) {
@@ -33,6 +37,7 @@ final class Figure {
 		hipX = o.hipX;
 		hipY = o.hipY;
 		hipZ = o.hipZ;
+		apart = o.apart;
 		System.arraycopy(o.turns, 0, turns, 0, 16);
 		for (int i = 0; i < 2; i++) {
 			elbow[i] = o.elbow[i];
@@ -61,6 +66,7 @@ final class Figure {
 		hipX = mid(a.hipX, b.hipX, t);
 		hipY = mid(a.hipY, b.hipY, t);
 		hipZ = mid(a.hipZ, b.hipZ, t);
+		apart = mid(a.apart, b.apart, t);
 		for (int i = 0; i < 16; i += 4) {
 			Quat.lerp(a.turns, i, b.turns, i, t, turns, i);
 		}
@@ -84,7 +90,6 @@ final class Figure {
 		hz = -dx * sin + dz * cos;
 		hy = (hipY - y) / pixel;
 		Quat.copy(turns, 0, trunk, 0);
-		apart = 0.0;
 		// legs first: a planted sole stays where it is, so if the hips are out of its reach they come down to it
 		for (int pass = 0; pass < 4; pass++) {
 			double drop = 0.0;
@@ -96,7 +101,11 @@ final class Figure {
 			}
 			hy -= drop;
 		}
-		spread(pixel);
+		upper();
+	}
+
+	/** Trunk, head and arms, once the hips are placed. */
+	void upper() {
 		at(0, TRUNK, 0, trunk, neck, 0);
 		neck[0] += hx;
 		neck[1] += hy;
@@ -107,6 +116,33 @@ final class Figure {
 		}
 	}
 
+	/** How far (blocks) the furthest corner of trunk, head and arms is from the model's middle, along a level way in the world. */
+	double furthest(double wx, double wz, double pixel) {
+		double bx = wx * cos + wz * sin, bz = -wx * sin + wz * cos, most = 0.0;
+		for (int k = 0; k < 4; k++) {
+			double x = (k & 1) == 0 ? -4.0 : 4.0, z = (k & 2) == 0 ? -2.0 : 2.0;
+			most = Math.max(most, reach(x, 0.0, z, trunk, 0, hx, hz, bx, bz));
+			most = Math.max(most, reach(x, 0.0, z * 2.0, head, 0, neck[0], neck[2], bx, bz));
+			most = Math.max(most, reach(x, 8.0, z * 2.0, head, 0, neck[0], neck[2], bx, bz));
+			for (int i = 0; i < 2; i++) {
+				double s = i == 0 ? -1.0 : 1.0, ax = s + x * 0.5;
+				most = Math.max(most, reach(ax, 2.0, z, arm, i * 4, shoulder[i * 3], shoulder[i * 3 + 2], bx, bz));
+				most = Math.max(most, reach(ax, -ELBOW, z, arm, i * 4, shoulder[i * 3], shoulder[i * 3 + 2], bx, bz));
+				double c = Quat.cos(elbow[i]), e = Quat.sin(elbow[i]);
+				most = Math.max(most, reach(ax, -ELBOW - HAND * c - z * e, -HAND * e + z * c, arm, i * 4, shoulder[i * 3], shoulder[i * 3 + 2], bx, bz));
+			}
+		}
+		return most * pixel;
+	}
+
+	private double reach(double px, double py, double pz, double[] turn, int o, double ox, double oz, double bx, double bz) {
+		v[0] = px;
+		v[1] = py;
+		v[2] = pz;
+		Quat.rotate(turn, o, v, 0);
+		return (v[0] + ox) * bx + (v[2] + oz) * bz;
+	}
+
 	private void at(double px, double py, double pz, double[] turn, double[] out, int o) {
 		out[o] = px;
 		out[o + 1] = py;
@@ -115,7 +151,7 @@ final class Figure {
 	}
 
 	/** Bends leg {@code i} to its sole. Returns how far (pixels) the hips have to come down for a planted one to reach. */
-	private double leg(int i, double pixel) {
+	double leg(int i, double pixel) {
 		double s = i == 0 ? -1.0 : 1.0;
 		at(s * (HIP + apart), 0, 0, trunk, root, i * 3);
 		double jx = root[i * 3] += hx, jy = root[i * 3 + 1] += hy, jz = root[i * 3 + 2] += hz;
@@ -124,94 +160,130 @@ final class Figure {
 		// the knee points between the way the foot and the hips do
 		double turn = Math.toRadians(wrap(footYaw[i] - yaw)) * 0.5;
 		double px = -Quat.sin(turn), pz = Quat.cos(turn);
-		double raise = 0.0, lower = 0.0;
-		for (int k = 0; k < 14; k++) {
-			double ty = fy + raise;
-			double dx = fx - jx, dy = ty - jy, dz = fz - jz, flat = Math.sqrt(dx * dx + dz * dz), d = Math.sqrt(flat * flat + dy * dy);
-			lower = 0.0;
-			if (d > LEG) {
-				if (planted[i]) {
-					lower = Math.max(0.0, flat < LEG ? jy - ty - Math.sqrt(LEG * LEG - flat * flat) : jy - ty);
-				}
-				double c = LEG / d;
-				dx *= c;
-				dy *= c;
-				dz *= c;
-				d = LEG;
+		double lower = 0.0, dx = fx - jx, dy = fy - jy, dz = fz - jz, flat = Math.sqrt(dx * dx + dz * dz), d = Math.sqrt(flat * flat + dy * dy);
+		if (d > LEG) {
+			if (planted[i]) {
+				lower = Math.max(0.0, flat < LEG ? jy - fy - Math.sqrt(LEG * LEG - flat * flat) : jy - fy);
 			}
-			d = Math.max(d, 1.5);
-			double ux = dx / d, uy = dy / d, uz = dz / d;
-			// square to the leg, toward the front; for a leg held straight out in front, upward
-			double f = px * ux + pz * uz;
-			double kx = px - ux * f, ky = -uy * f, kz = pz - uz * f, kl = Math.sqrt(kx * kx + ky * ky + kz * kz);
-			if (kl < 0.15) {
-				kx += -ux * uy * 0.3;
-				ky += (1.0 - uy * uy) * 0.3;
-				kz += -uz * uy * 0.3;
-				kl = Math.sqrt(kx * kx + ky * ky + kz * kz);
-			}
-			kx /= kl;
-			ky /= kl;
-			kz /= kl;
-			double along = d * 0.5, out = Math.sqrt(Math.max(0.0, HALF * HALF - along * along));
-			// the thigh's own axes: y up it, z to its front, x their cross
-			double yx = -(ux * along + kx * out) / HALF, yy = -(uy * along + ky * out) / HALF, yz = -(uz * along + kz * out) / HALF;
-			double zx = (kx * along - ux * out) / HALF, zy = (ky * along - uy * out) / HALF, zz = (kz * along - uz * out) / HALF;
-			double xx = yy * zz - yz * zy, xy = yz * zx - yx * zz, xz = yx * zy - yy * zx;
-			Quat.axes(xx, xy, xz, yx, yy, yz, zx, zy, zz, leg, i * 4);
-			knee[i] = 2.0 * StrictMath.acos(Math.min(1.0, along / HALF));
-			Quat.turn(knee[i], 0, 0, q, 0);
-			Quat.mul(leg, i * 4, q, 0, shin, 0);
-			sole[i * 3] = jx + ux * d;
-			sole[i * 3 + 1] = jy + uy * d;
-			sole[i * 3 + 2] = jz + uz * d;
-			// a tipped shin stands on the edge of its box, not sunk in to its middle. All but SINKS of a pixel: raised by
-			// the whole of it, a leg a hair short of straight would have to fold by 38 degrees at once to fit under the hips
-			double qx = shin[0], qy = shin[1], qz = shin[2], qw = shin[3];
-			double tip = Math.abs(2.0 * (qx * qy + qz * qw)) + Math.abs(2.0 * (qy * qz - qx * qw));
-			double next = raise(tip);
-			if (Math.abs(next - raise) < 2.0E-3) {
-				break;
-			}
-			raise = next;
+			double c = LEG / d;
+			dx *= c;
+			dy *= c;
+			dz *= c;
+			d = LEG;
 		}
+		d = Math.max(d, 1.5);
+		double ux = dx / d, uy = dy / d, uz = dz / d;
+		// square to the leg, toward the front; for a leg held straight out in front, upward
+		double f = px * ux + pz * uz;
+		double kx = px - ux * f, ky = -uy * f, kz = pz - uz * f, kl = Math.sqrt(kx * kx + ky * ky + kz * kz);
+		if (kl < 0.15) {
+			kx += -ux * uy * 0.3;
+			ky += (1.0 - uy * uy) * 0.3;
+			kz += -uz * uy * 0.3;
+			kl = Math.sqrt(kx * kx + ky * ky + kz * kz);
+		}
+		kx /= kl;
+		ky /= kl;
+		kz /= kl;
+		double along = d * 0.5, out = Math.sqrt(Math.max(0.0, HALF * HALF - along * along));
+		// the thigh's own axes: y up it, z to its front, x their cross
+		double yx = -(ux * along + kx * out) / HALF, yy = -(uy * along + ky * out) / HALF, yz = -(uz * along + kz * out) / HALF;
+		double zx = (kx * along - ux * out) / HALF, zy = (ky * along - uy * out) / HALF, zz = (kz * along - uz * out) / HALF;
+		double xx = yy * zz - yz * zy, xy = yz * zx - yx * zz, xz = yx * zy - yy * zx;
+		Quat.axes(xx, xy, xz, yx, yy, yz, zx, zy, zz, leg, i * 4);
+		knee[i] = 2.0 * StrictMath.acos(Math.min(1.0, along / HALF));
+		Quat.turn(knee[i], 0, 0, q, 0);
+		Quat.mul(leg, i * 4, q, 0, shin, 0);
+		sole[i * 3] = jx + ux * d;
+		sole[i * 3 + 1] = jy + uy * d;
+		sole[i * 3 + 2] = jz + uz * d;
+		// a tipped shin stands on the edge of its box, not sunk in to its middle
+		double qx = shin[0], qy = shin[1], qz = shin[2], qw = shin[3];
+		lift[i] = raise(Math.abs(2.0 * (qx * qy + qz * qw)) + Math.abs(2.0 * (qy * qz - qx * qw)));
 		return lower > 1.0E-6 ? lower : 0.0;
 	}
 
-	/** How far each hip gives way outward, pixels, and the most it may: no gap shows at that. */
-	private double apart;
-	private static final double GIVES = 0.9;
-	private final double[] mid = new double[12], axis = new double[36], low = new double[4];
-
-	/** One leg swinging by the other brushes past it, not through it: the hips give way outward by what they'd share. */
-	private void spread(double pixel) {
-		for (int pass = 0; pass < 3; pass++) {
-			for (int i = 0; i < 2; i++) {
-				int t = i * 6, a = i * 18;
-				Quat.turn(knee[i], 0, 0, q, 0);
-				Quat.mul(leg, i * 4, q, 0, low, 0);
-				for (int k = 0; k < 3; k++) {
-					axis(leg, i * 4, k, a + k * 3);
-					axis(low, 0, k, a + 9 + k * 3);
-				}
-				for (int k = 0; k < 3; k++) {
-					double joint = root[i * 3 + k] - axis[a + 3 + k] * HALF;
-					mid[t + k] = root[i * 3 + k] - axis[a + 3 + k] * 3.0;
-					mid[t + 3 + k] = joint - axis[a + 12 + k] * 3.0;
-				}
+	/**
+	 * Stands leg {@code i} so that its sole's edge is at the height {@code edge} (world), starting from {@code from} pixels
+	 * of tip. There can be two ways to stand under hips this high, one straight on a flat sole and one bent on its edge:
+	 * starting from how it stood last tick it stays with the one it has.
+	 */
+	void stand(int i, double edge, double from, double pixel) {
+		double up = from;
+		for (int k = 0; k < 8; k++) {
+			footY[i] = edge + up * pixel;
+			leg(i, pixel);
+			double next = lift[i];
+			if (Math.abs(next - up) < 0.01) {
+				break;
 			}
-			double deep = 0.0;
-			for (int k = 0; k < 4; k++) {
-				deep = Math.max(deep, through(k & 1, 2 + (k >> 1)));
-			}
-			// (the model's legs share two tenths of a pixel as they stand)
-			if (deep <= 0.25 || apart >= GIVES) {
-				return;
-			}
-			apart = Math.min(GIVES, apart + (deep - 0.2) * 0.55);
-			leg(0, pixel);
-			leg(1, pixel);
+			up += (next - up) * 0.7;
 		}
+	}
+
+	/** Puts the foot where the leg drawn has it. */
+	void drawnFoot(int i, double pixel) {
+		double bx = sole[i * 3], bz = sole[i * 3 + 2];
+		footX[i] = x + (bx * cos - bz * sin) * pixel;
+		footZ[i] = z + (bx * sin + bz * cos) * pixel;
+		footY[i] = y + sole[i * 3 + 1] * pixel;
+	}
+
+	/** Takes the hips' place and the trunk's turn, before legs are stood one at a time. */
+	void hips(double pixel) {
+		double r = Math.toRadians(yaw);
+		sin = Quat.sin(r);
+		cos = Quat.cos(r);
+		double dx = (hipX - x) / pixel, dz = (hipZ - z) / pixel;
+		hx = dx * cos + dz * sin;
+		hz = -dx * sin + dz * cos;
+		hy = (hipY - y) / pixel;
+		Quat.copy(turns, 0, trunk, 0);
+	}
+
+	/** The most a hip may give way: no gap shows at that. */
+	static final double GIVES = 0.9;
+	private final double[] mid = new double[18], axis = new double[54], low = new double[4];
+
+	/** How far the two legs as they're drawn are through each other, pixels. */
+	double crossing() {
+		for (int i = 0; i < 2; i++) {
+			int t = i * 6, a = i * 18;
+			Quat.turn(knee[i], 0, 0, q, 0);
+			Quat.mul(leg, i * 4, q, 0, low, 0);
+			for (int k = 0; k < 3; k++) {
+				axis(leg, i * 4, k, a + k * 3);
+				axis(low, 0, k, a + 9 + k * 3);
+			}
+			for (int k = 0; k < 3; k++) {
+				double joint = root[i * 3 + k] - axis[a + 3 + k] * HALF;
+				mid[t + k] = root[i * 3 + k] - axis[a + 3 + k] * 3.0;
+				mid[t + 3 + k] = joint - axis[a + 12 + k] * 3.0;
+			}
+		}
+		double deep = 0.0;
+		for (int k = 0; k < 4; k++) {
+			deep = Math.max(deep, through(k & 1, 2 + (k >> 1)));
+		}
+		return deep;
+	}
+
+	/** How far forearm {@code i} is into either thigh or the shin below it, pixels, after {@link #crossing}. */
+	double brushing(int i) {
+		double s = i == 0 ? -1.0 : 1.0;
+		Quat.turn(elbow[i], 0, 0, q, 0);
+		Quat.mul(arm, i * 4, q, 0, low, 0);
+		for (int k = 0; k < 3; k++) {
+			axis(low, 0, k, 36 + k * 3);
+		}
+		v[0] = s;
+		v[1] = -ELBOW;
+		v[2] = 0.0;
+		Quat.rotate(arm, i * 4, v, 0);
+		for (int k = 0; k < 3; k++) {
+			mid[12 + k] = shoulder[i * 3 + k] + v[k] - axis[39 + k] * 3.0;
+		}
+		return Math.max(through(4, i * 2), Math.max(through(4, i * 2 + 1), through(4, 2 - i * 2)));
 	}
 
 	private void axis(double[] turn, int o, int k, int to) {
@@ -258,7 +330,7 @@ final class Figure {
 		return least;
 	}
 
-	private static final double SINKS = 0.42;
+	private static final double SINKS = 0.34;
 
 	/** How far a shin tipped by this (a sine) lifts its sole's middle off the ground, pixels. */
 	static double raise(double tip) {

@@ -64,6 +64,26 @@ final class Footholds {
 		return bearing >= 3 ? h : NONE;
 	}
 
+	/** Whether a whole sole rests at {@code h} here, with nothing higher so near that the leg over it would be in it. */
+	boolean roomy(double px, double pz, double h) {
+		double s = stand(px, pz, h + 0.05);
+		return s != NONE && Math.abs(s - h) < 0.03 && !tight(px, pz, h);
+	}
+
+	/** Whether something that stands higher than {@code h} is within a shin's tip of a sole here. */
+	boolean tight(double px, double pz, double h) {
+		double e = half * 1.75;
+		for (int i = 0; i < 8; i++) {
+			double t = top(px + AROUND[i] * e, pz + AROUND[(i + 2) % 8] * e, h + 0.62 * size);
+			if (t > h + 0.03 || Double.isNaN(t)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static final double[] AROUND = {1.0, 1.0, 0.0, -1.0, -1.0, -1.0, 0.0, 1.0};
+
 	/** The highest thing under any part of a sole, edges and all: what a swinging foot has to clear. */
 	double clear(double px, double pz, double most) {
 		double e = half * 1.3, h = NONE;
@@ -104,7 +124,7 @@ final class Footholds {
 			double off = Math.sqrt(a * a + c * c) / size;
 			double away = Math.sqrt((px - hipX) * (px - hipX) + (pz - hipZ) * (pz - hipZ));
 			double near = Math.sqrt((px - otherX) * (px - otherX) + (pz - otherZ) * (pz - otherZ));
-			double cost = off + (h < from ? 1.2 : 0.6) * Math.abs(h - from) / size + 0.03 * (5 - bearing) + Math.max(0.0, away - reach) * 4.0
+			double cost = off + (h < from ? 1.2 : 0.9) * Math.abs(h - from) / size + 0.03 * (5 - bearing) + (tight(px, pz, h) ? 0.3 : 0.0) + Math.max(0.0, away - reach) * 4.0
 				+ Math.max(0.0, 2.0 * half - near) * 6.0
 				+ Math.max(0.0, 1.9 * half - (px - otherX) * sideX - (pz - otherZ) * sideZ) * 12.0;
 			if (cost < best) {

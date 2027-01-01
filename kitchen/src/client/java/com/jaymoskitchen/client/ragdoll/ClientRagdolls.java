@@ -104,6 +104,97 @@ public final class ClientRagdolls {
 			return out;
 		}
 
+		/**
+		 * Taking over from a body that was catching its balance ({@link BalanceClient#leaving}): how far each point was from
+		 * the ragdoll's first ones and how fast it was going (blocks, blocks a tick), and its limbs' bends. Drawn only: the
+		 * ragdoll's own points are what everything else reads.
+		 */
+		private double[] from, going;
+		private final float[] bentBy = new float[4];
+		/** When the first frame of it was drawn ({@link #clock}), or under 0 if none has been. */
+		private double started;
+		/** How long (ticks) the balance's pose takes to go out of it. */
+		private static final double HAND_OVER = 5.0;
+
+		/** {@code loose}: the balancing body as a ragdoll of this rig, in its last pose; {@code share}: how much of it was showing. */
+		void handOver(RagdollBody loose, float share) {
+			if (loose.rig.count != rig.count || !(share > 0.0F)) {
+				return;
+			}
+			double[] off = new double[now.length], speed = new double[now.length];
+			for (int i = 0; i < rig.count; i++) {
+				off[i * 3] = (loose.x[i] - now[i * 3]) * share;
+				off[i * 3 + 1] = (loose.y[i] - now[i * 3 + 1]) * share;
+				off[i * 3 + 2] = (loose.z[i] - now[i * 3 + 2]) * share;
+				speed[i * 3] = (loose.x[i] - loose.px[i]) * share;
+				speed[i * 3 + 1] = (loose.y[i] - loose.py[i]) * share;
+				speed[i * 3 + 2] = (loose.z[i] - loose.pz[i]) * share;
+			}
+			for (int i = 0; i < off.length; i++) {
+				if (!Double.isFinite(off[i] + speed[i])) {
+					return;
+				}
+			}
+			for (int i = 0; i < 4; i++) {
+				// two equal halves, so a hand this near its shoulder is an elbow bent this far: forward, a knee back
+				int root = (i < 2 ? RagdollRig.R_SHOULDER : RagdollRig.R_HIP) + i % 2, tip = (i < 2 ? RagdollRig.R_HAND : RagdollRig.R_FOOT) + i % 2;
+				double whole = Math.hypot(Math.hypot(rig.restX[tip] - rig.restX[root], rig.restY[tip] - rig.restY[root]), rig.restZ[tip] - rig.restZ[root]);
+				double near = Math.hypot(Math.hypot(loose.x[tip] - loose.x[root], loose.y[tip] - loose.y[root]), loose.z[tip] - loose.z[root]);
+				double bend = whole > 1.0E-4 ? 2.0 * Math.acos(Math.min(1.0, near / whole)) : 0.0;
+				bentBy[i] = (float) ((i < 2 ? -bend : bend) - (bendNow == null || bendNow.length < 4 ? 0.0F : bendNow[i])) * share;
+			}
+			from = off;
+			going = speed;
+			started = -1.0;
+		}
+
+		/** How far through the hand-over this frame is (0 to 1), or 1 if there's none. */
+		private double handed(float partialTicks) {
+			if (from == null) {
+				return 1.0;
+			}
+			double time = clock + partialTicks;
+			if (started < 0.0) {
+				started = time;
+			}
+			double u = (time - started) / HAND_OVER;
+			if (u >= 1.0) {
+				from = going = null;
+				return 1.0;
+			}
+			return Math.max(0.0, u);
+		}
+
+		/** Every point as it's drawn: {@link #points}, out of the balance it fell from over its first moments. */
+		public double[] drawn(float partialTicks) {
+			double[] out = points(partialTicks);
+			double u = handed(partialTicks);
+			if (u < 1.0) {
+				// starts where the body was, moving as it moved, and ends on the ragdoll
+				double left = (2.0 * u - 3.0) * u * u + 1.0, on = ((u - 2.0) * u + 1.0) * u * HAND_OVER;
+				for (int i = 0; i < out.length; i++) {
+					out[i] += from[i] * left + going[i] * on;
+				}
+			}
+			return out;
+		}
+
+		/** {@link #bends} as they're drawn, likewise. */
+		public float[] drawnBends(float partialTicks) {
+			float[] out = bends(partialTicks);
+			double u = handed(partialTicks);
+			if (u < 1.0) {
+				if (out == null || out.length < 4) {
+					out = new float[4];
+				}
+				double left = (2.0 * u - 3.0) * u * u + 1.0;
+				for (int i = 0; i < 4; i++) {
+					out[i] += bentBy[i] * (float) left;
+				}
+			}
+			return out;
+		}
+
 		/** Point {@code i} between the last two ticks, into {@code out} at {@code o}. */
 		public void point(int i, float partialTicks, double[] out, int o) {
 			for (int k = 0; k < 3; k++) {
@@ -282,6 +373,8 @@ public final class ClientRagdolls {
 	}
 
 	private static final Int2ObjectMap<Track> TRACKS = new Int2ObjectOpenHashMap<>();
+	/** Client ticks begun, for how long a hand-over has been drawn. */
+	private static long clock;
 
 	private ClientRagdolls() {
 	}
@@ -370,11 +463,13 @@ public final class ClientRagdolls {
 			if (snapshot.asleep()) {
 				track.onSide();
 			}
+			handOver(id, track);
 		} else if (track.unseen > GAP_TICKS) {
 			// silent a while (carried, asleep): it starts where it is now rather than sliding from where it was
 			fill(track.now, snapshot);
 			System.arraycopy(track.now, 0, track.before, 0, track.now.length);
 			track.bend(snapshot.bendRadians(), true);
+			handOver(id, track);
 		} else {
 			System.arraycopy(track.now, 0, track.before, 0, track.now.length);
 			fill(track.now, snapshot);
@@ -394,6 +489,7 @@ public final class ClientRagdolls {
 			copy(track.now, body);
 			System.arraycopy(track.now, 0, track.before, 0, track.now.length);
 			track.bend(body.bends(), true);
+			handOver(id, track);
 		} else {
 			System.arraycopy(track.now, 0, track.before, 0, track.now.length);
 			copy(track.now, body);
@@ -402,6 +498,18 @@ public final class ClientRagdolls {
 		track.fresh = true;
 		track.unseen = 0;
 		track.asleep = body.asleep();
+	}
+
+	/** A ragdoll beginning: if its body was catching its balance as it went, it's drawn falling out of that pose. */
+	private static void handOver(int id, Track track) {
+		BalanceClient.Track balance = track.rig.shape == RagdollRig.Shape.HUMANOID ? BalanceClient.leaving(id) : null;
+		Minecraft minecraft = Minecraft.getInstance();
+		if (balance == null || minecraft.getCameraEntity() != null && minecraft.getCameraEntity().getId() == id
+			&& minecraft.options.getCameraType().isFirstPerson()) {
+			// (your own body in first person wasn't drawn with it)
+			return;
+		}
+		track.handOver(balance.body.handover(track.rig), BalanceDraw.shown(balance, 1.0F));
 	}
 
 	/** How far the middle of a sent body's points is from {@code entity} (blocks). */
@@ -473,6 +581,7 @@ public final class ClientRagdolls {
 
 	/** Start of each client tick: bodies not heard from last tick stand still; gone ones are forgotten. */
 	private static void tick(Minecraft minecraft) {
+		clock++;
 		if (minecraft.level == null) {
 			TRACKS.clear();
 			return;

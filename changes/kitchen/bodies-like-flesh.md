@@ -5,8 +5,15 @@
 - **Vanilla+**: the damage of a shove, a bash or a kick, or of hitting a wall after one, no longer lays a body flat on its
   own. What is meant to floor (a charged bash that catches a wind-up, a kick at someone already down) still does.
 - **Fixed**: a player knocked down by Vanilla+ combat was told they hadn't been, and could be staggered on top of it.
+- **Falling**: someone who goes limp while catching themselves falls out of the pose they were in, without a jump.
+- **Held things**: an elbow bends with a weapon or a shield in the hand, and it stays in the fist.
+- **Hurt legs and shields**: with Jaymo's Powers, a mob with a badly hurt leg limps on planted feet. Anyone standing behind a
+  raised shield sets their legs. With Entity Model Features installed, the game's own mobs are left as they were.
+- **Fixed**: illagers and villagers catching their balance were posed as if 7% bigger than they are drawn.
 - Game rule `jaymoskitchen:balance` (on) turns the look off. Reduced motion halves it. At most 12 bodies at once, 4 on a
   low-end setting.
-- `BalanceShoves`, `RagdollNet.Shoved`, `BalanceClient`, `BalanceDraw`, `LimbFolds`, `BalanceLayersMixin`, `BalanceFoldsMixin`;
+- `BalanceShoves`, `RagdollNet.Shoved`, `BalanceClient`, `BalanceDraw`, `BodySigns`, `GeoBalance`, `ClientRagdolls`, `LimbFolds`,
+  `BalanceLayersMixin`, `BalanceFoldsMixin`, `BalanceHandMixin`, tag `jaymoskitchen:filmed`;
   `Bash`, `Shove`, `WallBang`, `Tripped`, `StaggerPose`, `PoseTakeover`. Plan: `docs/Flesh-Bodies-Plan.md`.
-- Not played. The drawing was only checked by numbers. Animals and GeckoLib bodies don't have it yet.
+- The first version was filmed; what came after it was only checked by numbers. Animals don't have it yet, and of GeckoLib
+  people only film actors, when a film asks, and the tormented villager.

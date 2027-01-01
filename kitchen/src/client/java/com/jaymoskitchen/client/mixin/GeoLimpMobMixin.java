@@ -22,12 +22,17 @@ abstract class GeoLimpMobMixin {
 	private void jaymoskitchen$limpState(Entity entity, EntityRenderState state, float partialTicks, CallbackInfo ci) {
 		LimpMobs.extract(entity, state, partialTicks);
 		com.jaymoskitchen.client.ragdoll.RisePose.extract(entity, state, partialTicks);
+		if (entity instanceof net.minecraft.world.entity.LivingEntity body && state instanceof net.minecraft.client.renderer.entity.state.LivingEntityRenderState living) {
+			// shoved, and catching its balance
+			com.jaymoskitchen.client.ragdoll.BalanceDraw.extract(body, living, partialTicks);
+		}
 	}
 
 	@Inject(method = "adjustRenderPose(Lcom/geckolib/renderer/base/RenderPassInfo;)V", at = @At("TAIL"))
 	private void jaymoskitchen$limbs(RenderPassInfo<?> info, CallbackInfo ci) {
 		com.jaymoskitchen.client.ragdoll.RigMeasure.geo((GeoEntityRenderer<?, ?>) (Object) this, info);
 		com.jaymoskitchen.client.ragdoll.RagdollPose.geo(info);
+		com.jaymoskitchen.client.ragdoll.GeoBalance.legs(info);
 	}
 
 	@Inject(method = "applyRotations", at = @At("HEAD"), cancellable = true)
@@ -45,6 +50,7 @@ abstract class GeoLimpMobMixin {
 			if (rise != null) {
 				com.jaymoskitchen.client.ragdoll.RisePose.rotate(rise, poseStack, rise.bodyRot());
 			}
+			com.jaymoskitchen.client.ragdoll.GeoBalance.rotate(info, poseStack);
 		}
 	}
 }

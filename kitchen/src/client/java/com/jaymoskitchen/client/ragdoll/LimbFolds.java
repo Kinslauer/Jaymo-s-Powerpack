@@ -15,7 +15,7 @@ import org.jspecify.annotations.Nullable;
  */
 final class LimbFolds {
 	/** How far down the limb the joint is (pixels). */
-	private static final float KNEE = 6.0F, ELBOW = 4.0F;
+	static final float KNEE = 6.0F, ELBOW = 4.0F;
 	/** The least fold: a limb we keep straight is still folded by this, so no other pose folds it over ours. */
 	private static final float LEAST = 0.002F;
 	private static final @Nullable MethodHandle POWERS = powers();
@@ -40,9 +40,19 @@ final class LimbFolds {
 		fold(leg, Math.max(LEAST, bend), KNEE);
 	}
 
-	/** The forearm of {@code arm} folded by {@code bend} radians, 0 or less: forward. */
+	/** The fold {@code bend} (radians, 0 or less: forward) is drawn as. */
+	static float elbow(float bend) {
+		return Math.min(-LEAST, bend);
+	}
+
+	/** The forearm of {@code arm} folded by {@link #elbow(float)}'s {@code bend}. */
 	static void elbow(ModelPart arm, float bend) {
-		fold(arm, Math.min(-LEAST, bend), ELBOW);
+		fold(arm, bend, ELBOW);
+	}
+
+	/** Whether anything folds here at all (a Powers without the fold leaves limbs straight). */
+	static boolean works() {
+		return KitchenFreerun.enabled() || POWERS != null;
 	}
 
 	private static void fold(ModelPart limb, float bend, float joint) {

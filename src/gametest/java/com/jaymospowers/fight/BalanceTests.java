@@ -8,8 +8,14 @@ import static com.jaymospowers.fight.GuardTests.floor;
 import static com.jaymospowers.fight.GuardTests.run;
 import static com.jaymospowers.fight.GuardTests.stack;
 
+import com.jaymospowers.core.Dismember;
 import com.jaymospowers.core.LimbBoxes;
 import com.jaymospowers.core.wounds.Tripped;
+import com.jaymospowers.fight.anim.BodyClips;
+import com.jaymospowers.fight.anim.BodyClips.Clip;
+import com.jaymospowers.fight.anim.BodyClips.Motion;
+import com.jaymospowers.fight.anim.BodyRig;
+import com.jaymospowers.fight.anim.BodyRig.Grip;
 import com.jaymospowers.power.web.KitchenCompat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -19,6 +25,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.gamerules.GameRule;
@@ -101,7 +108,58 @@ public final class BalanceTests {
 				out.append(Arrays.toString(line));
 			}
 		}
+		return out.append(rig(body, Style.FIST, Grip.FISTS)).append(rig(body, Style.SWORD, Grip.ONE)).toString();
+	}
+
+	/** The body a blow is laid on and struck from ({@link BodyRig}), stood as {@code body} stands now in {@code style}'s guard. */
+	private static String rig(LivingEntity body, Style style, Grip grip) {
+		Clip idle = style.clips.get(Motion.IDLE);
+		if (idle == null) {
+			return "";
+		}
+		float[] pose = new float[BodyClips.CHANNELS];
+		idle.sample(0.0F, pose);
+		BodyRig rig = new BodyRig();
+		Vec3 feet = body.position();
+		float yaw = body.yBodyRot, scale = body.getScale();
+		rig.standing().apply(pose, body.getMainArm() == HumanoidArm.RIGHT ? 1 : -1, body.getYHeadRot() - yaw, body.getXRot(), 0.0F, body.onGround(),
+			body.isCrouching(), body.isPassenger(), false, grip, !body.getOffhandItem().isEmpty());
+		StringBuilder out = new StringBuilder().append(rig.head(feet, yaw, scale)).append(rig.torso(feet, yaw, scale))
+			.append(Arrays.toString(rig.torsoAxes(yaw)));
+		for (BodyRig.Part part : new BodyRig.Part[] {rig.head, rig.body, rig.rightArm, rig.leftArm, rig.rightLeg, rig.leftLeg}) {
+			out.append(Arrays.toString(new float[] {part.x, part.y, part.z, part.xRot, part.yRot, part.zRot, part.bend}));
+		}
+		if (grip == Grip.FISTS) {
+			out.append(Arrays.deepToString(rig.arms(feet, yaw, scale))).append(Arrays.deepToString(rig.forearms(feet, yaw, scale, 2.0F)));
+		} else {
+			Vec3[] edge = new Vec3[2];
+			rig.blade(feet, yaw, scale, 0.2F, 1.0F, edge);
+			out.append(Arrays.toString(edge));
+		}
 		return out.toString();
+	}
+
+	/** An ordinary blow is seen to rock whoever it lands on, wherever it lands, and that's all: they stand where they stood. */
+	@GameTest
+	public void ordinaryBlowsRockAPersonWithoutMovingThem(GameTestHelper helper) {
+		floor(helper);
+		for (int part : new int[] {LimbBoxes.TORSO, Dismember.HEAD, Dismember.RIGHT_ARM}) {
+			ServerPlayer foe = fighter(helper, new Vec3(4.5, 1, 2.5), 0, stack(Style.SWORD));
+			Mob body = armed(helper, EntityTypes.PILLAGER, new Vec3(4.5, 1, 4.1), 180, Style.SWORD);
+			Guard.drop(body);
+			Swing.press(foe);
+			check(helper, Swing.of(foe) != null, "a stroke under way");
+			String still = limbs(body);
+			Vec3 at = body.position(), speed = body.getDeltaMovement();
+			Stagger.hit(Swing.of(foe), body, part);
+			check(helper, Stagger.reeling(body), "the blow reels them, part %s", part);
+			check(helper, !down(body), "an ordinary blow leaves them on their feet, part %s", part);
+			check(helper, limbs(body).equals(still), "the limbs a fight reads stay put, part %s", part);
+			check(helper, body.position().equals(at) && body.getDeltaMovement().equals(speed), "showing it moves nobody, part %s", part);
+			body.discard();
+			done(helper, foe);
+		}
+		helper.succeed();
 	}
 
 	@GameTest

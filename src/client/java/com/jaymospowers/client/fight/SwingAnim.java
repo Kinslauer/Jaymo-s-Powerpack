@@ -165,6 +165,11 @@ public final class SwingAnim {
 		return entity instanceof net.minecraft.world.entity.Mob mob && MobSwingPose.shielding(mob, stack);
 	}
 
+	/** Whether {@code body} holds a shield up on the new core. Kitchen asks by reflection (its BodySigns), to set its legs behind it. */
+	public static boolean shieldUp(net.minecraft.world.entity.LivingEntity body) {
+		return shielding(body, body.getOffhandItem()) || shielding(body, body.getMainHandItem());
+	}
+
 	/** How far through a shield bash this animation is (0..1), or 0 if not bashing. */
 	float bashProgress(float tick) {
 		float age = tick - this.bashAt;
