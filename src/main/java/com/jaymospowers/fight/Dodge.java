@@ -227,7 +227,7 @@ public final class Dodge {
 
 	/**
 	 * Whether {@code player} may dodge now: on their own feet on the ground, in none of the powers' own moves, not on a
-	 * broken leg or one with a blade stuck in it, and never lying prone.
+	 * broken leg or one with a blade stuck in it, nor just struck in the knee ({@link Hampered}), and never lying prone.
 	 */
 	public static boolean canDodge(Player player) {
 		return player.onGround() && fit(player) && !player.isUsingItem();
@@ -238,7 +238,7 @@ public final class Dodge {
 	}
 
 	private static boolean fit(Player player) {
-		return !Ripostes.locked(player) && !Stagger.reeling(player) && player.isAlive() && !player.isSpectator() && Ledge.canHang(player) && !Ledge.onLedge(player) && Breaks.legsUsable(player) && !Crawl.crawling(player)
+		return !Ripostes.locked(player) && !Stagger.reeling(player) && !Hampered.rooted(player) && player.isAlive() && !player.isSpectator() && Ledge.canHang(player) && !Ledge.onLedge(player) && Breaks.legsUsable(player) && !Crawl.crawling(player)
 			&& !Lodged.inLeg(player);
 	}
 

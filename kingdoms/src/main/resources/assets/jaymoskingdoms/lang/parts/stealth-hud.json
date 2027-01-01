@@ -23,7 +23,7 @@
   "setting.jaymoskingdoms.stealth_ring": "Stealth ring",
   "setting.jaymoskingdoms.stealth_ring.tip": "The ring round the crosshair while you crouch low or lie prone: an arc points at everyone who could spot you. Stop and kneel to see it at full strength.",
   "setting.jaymoskingdoms.stealth_ring_size": "Stealth ring size",
-  "setting.jaymoskingdoms.stealth_ring_size.tip": "How wide the stealth ring is, and how thick its arcs. Blow warning size thickens them too.",
+  "setting.jaymoskingdoms.stealth_ring_size.tip": "How wide the stealth ring is, and how thick its arcs.",
   "setting.jaymoskingdoms.stealth_ring_size.small": "Small",
   "setting.jaymoskingdoms.stealth_ring_size.normal": "Normal",
   "setting.jaymoskingdoms.stealth_ring_size.large": "Large",

@@ -9607,8 +9607,8 @@ public final class PowersCompat {
 	public static final String UNPARRYABLE_TAG = "jaymospowers.unparryable";
 	/** Powers' tag on an attacker whose blow a guard can't block, only parry or dodge ({@code Guard.UNBLOCKABLE_TAG}): the yellow tier. */
 	public static final String UNBLOCKABLE_TAG = "jaymospowers.unblockable";
-	/** Powers' special cuts, as {@code Armed.cut} draws them: the Wheel Cut, the Figure Eight, a hurled blade. */
-	public static final int CUT_WHEEL = 0, CUT_EIGHT = 1, CUT_HURL = 2, CUT_BOTH = 3, CUT_MILL = 4;
+	/** Powers' special cuts, as {@code SpecialCut.cut} has them drawn: the Wheel Cut, the Figure Eight, a hurled blade, the Mill Charge. */
+	public static final int CUT_WHEEL = 0, CUT_EIGHT = 1, CUT_HURL = 2, CUT_MILL = 4;
 
 	private static boolean lookedForCuts;
 	private static java.lang.invoke.@Nullable MethodHandle feathers, cutPose, endCutPose, hurlBlade, styleSet, styleClear, bladeSwing;
@@ -9639,14 +9639,18 @@ public final class PowersCompat {
 			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no poise to share (older Powers?)", e);
 		}
 		try {
-			Class<?> armed = Class.forName("com.jaymospowers.combat.Armed");
-			cutPose = lookup.findStatic(armed, "cut", java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, int.class, int.class, int.class));
-			endCutPose = lookup.findStatic(armed, "endCut", java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class));
-			hurlBlade = lookup.findStatic(Class.forName("com.jaymospowers.combat.BladeThrow"), "hurl",
+			Class<?> cuts = Class.forName("com.jaymospowers.fight.SpecialCut");
+			cutPose = lookup.findStatic(cuts, "cut", java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, int.class, int.class, int.class));
+			endCutPose = lookup.findStatic(cuts, "endCut", java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find how Jaymo's Powers draws the special cuts (older Powers?)", e);
+		}
+		try {
+			hurlBlade = lookup.findStatic(Class.forName("com.jaymospowers.armory.BladeThrow"), "hurl",
 				java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.level.ServerPlayer.class, net.minecraft.world.item.ItemStack.class,
 					float.class, float.class, boolean.class));
 		} catch (ReflectiveOperationException | LinkageError e) {
-			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no special cuts (older Powers?)", e);
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' hurled blade (older Powers?)", e);
 		}
 		try {
 			Class<?> style = Class.forName("com.jaymospowers.combat.BladeStyle");
@@ -9901,31 +9905,31 @@ public final class PowersCompat {
 		}
 	}
 
-	/** Powers' {@code Armed.threatening(LivingEntity)}. */
-	private static java.lang.invoke.@Nullable MethodHandle threatening;
+	/** Powers' {@code WeaponKind.carry(ItemStack)}: how a weapon is carried, null for what isn't one. */
+	private static java.lang.invoke.@Nullable MethodHandle weaponCarry;
 	private static boolean lookedForThreat;
 
 	/**
-	 * Whether {@code body} stands in Jaymo's Powers' drawn, crouched sword stance (a weapon in the hand, sneaking), which
-	 * villagers and guards read as a threat ({@link Menace}). Without Powers the pose doesn't exist, so false.
+	 * Whether {@code body} stands crouched over a drawn weapon (one in the hand, sneaking), which villagers and guards read as
+	 * a threat ({@link Menace}). What a weapon is, is Jaymo's Powers' to say; without it, false.
 	 */
 	public static boolean threatening(LivingEntity body) {
 		if (!lookedForThreat) {
 			lookedForThreat = true;
 			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 				try {
-					threatening = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.combat.Armed"),
-						"threatening", java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class));
+					weaponCarry = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.gear.WeaponKind"), "carry",
+						java.lang.invoke.MethodType.methodType(Class.forName("com.jaymospowers.gear.WeaponKind$Carry"), net.minecraft.world.item.ItemStack.class));
 				} catch (ReflectiveOperationException | LinkageError e) {
-					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' armed stance (older Powers?)", e);
+					JaymosKingdoms.LOGGER.warn("Couldn't find how Jaymo's Powers tells a weapon (older Powers?)", e);
 				}
 			}
 		}
-		if (threatening == null) {
+		if (weaponCarry == null || !body.isShiftKeyDown()) {
 			return false;
 		}
 		try {
-			return (boolean)threatening.invoke(body);
+			return (Object)weaponCarry.invoke(body.getMainHandItem()) != null;
 		} catch (Throwable e) {
 			return false;
 		}
@@ -10819,7 +10823,7 @@ public final class PowersCompat {
 
 	// ---- the blunt and axe forms: a daze, locked dodges and guards, a crushing blow, a head off ----------------------------
 
-	/** Powers' {@code Tempo.daze}, {@code Tempo.lockDodge}, {@code Tempo.lockGuard}, {@code BlastGore.crushes} and {@code Dismember.sever}. */
+	/** Powers' {@code Hampered.daze}, {@code Hampered.lockDodge}, {@code Hampered.lockGuard}, {@code BlastGore.crushes} and {@code Dismember.sever}. */
 	private static java.lang.invoke.@Nullable MethodHandle dazeOf, lockDodgeOf, lockGuardOf, crushesOf, severOf;
 	private static boolean lookedForHeavyForms;
 	/** Powers' {@code Dismember.HEAD}: the head, as a part to take off. */
@@ -10834,24 +10838,33 @@ public final class PowersCompat {
 			return;
 		}
 		java.lang.invoke.MethodHandles.Lookup lookup = java.lang.invoke.MethodHandles.publicLookup();
+		// (each on its own: one that Powers has moved mustn't take the others with it)
 		try {
-			Class<?> tempo = Class.forName("com.jaymospowers.combat.Tempo");
-			lockDodgeOf = lookup.findStatic(tempo, "lockDodge", java.lang.invoke.MethodType.methodType(void.class,
+			Class<?> hampered = Class.forName("com.jaymospowers.fight.Hampered");
+			dazeOf = lookup.findStatic(hampered, "daze", java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, int.class));
+			lockDodgeOf = lookup.findStatic(hampered, "lockDodge", java.lang.invoke.MethodType.methodType(void.class,
 				net.minecraft.server.level.ServerPlayer.class, int.class));
-			lockGuardOf = lookup.findStatic(tempo, "lockGuard", java.lang.invoke.MethodType.methodType(void.class,
-				net.minecraft.server.level.ServerPlayer.class, int.class, boolean.class));
+			lockGuardOf = lookup.findStatic(hampered, "lockGuard", java.lang.invoke.MethodType.methodType(void.class,
+				net.minecraft.server.level.ServerPlayer.class, int.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' dazes and locked dodges and guards (older Powers?)", e);
+		}
+		try {
 			crushesOf = lookup.findStatic(Class.forName("com.jaymospowers.core.BlastGore"), "crushes",
 				java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' crushing blows (older Powers?)", e);
+		}
+		try {
 			severOf = lookup.findStatic(Class.forName("com.jaymospowers.core.Dismember"), "sever",
 				java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class, int.class, LivingEntity.class));
-			dazeOf = lookup.findStatic(tempo, "daze", java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, int.class));
 		} catch (ReflectiveOperationException | LinkageError e) {
-			JaymosKingdoms.LOGGER.warn("Couldn't find all of Jaymo's Powers' fight timing and gore (older Powers?)", e);
+			JaymosKingdoms.LOGGER.warn("Couldn't find how Jaymo's Powers takes a limb off (older Powers?)", e);
 		}
 	}
 
 	/**
-	 * {@code target} is dazed for {@code ticks} (Powers' {@code Tempo.daze}): it can't start a swing, and a player's view
+	 * {@code target} is dazed for {@code ticks} (Powers' {@code Hampered.daze}): it can't start a swing, and a player's view
 	 * sways. Without Powers (or an older one): slowed and weakened for as long, a player's view swaying.
 	 */
 	public static void daze(LivingEntity target, int ticks) {
@@ -10888,7 +10901,7 @@ public final class PowersCompat {
 		lookForHeavyForms();
 		try {
 			if (lockGuardOf != null) {
-				lockGuardOf.invoke(player, ticks, false);
+				lockGuardOf.invoke(player, ticks);
 			}
 		} catch (Throwable e) {
 			// no guard to lock

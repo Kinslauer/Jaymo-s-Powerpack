@@ -266,6 +266,11 @@ public final class Guard {
 		broken(owner, ticks);
 	}
 
+	/** {@link #aside} for at least {@code ticks}: a longer one already holding stays. */
+	static void lock(LivingEntity owner, int ticks) {
+		broken(owner, Math.max(ticks, LIVE.computeIfAbsent(owner, Guard::new).asideUntil - owner.tickCount));
+	}
+
 	/** {@code owner}'s guard is beaten down and can't come back up for {@code ticks}. */
 	public static void broken(LivingEntity owner, int ticks) {
 		Guard guard = LIVE.get(owner);
