@@ -2202,3 +2202,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2027-01-01 sky-watchers-4-rough-charts: Andy stopped the build while Claude read the thread.
 - 2027-01-01 sky-watchers-4-rough-charts: OuterTrouble is the nearest pattern for a mark with its own course.
 - 2027-01-01 sky-watchers-4-rough-charts: A world was found within 900 blocks of the OuterTrouble face.
+- 2027-01-01 gemini-five-mods-build: fg-legends merged into draft #4659 with all ten checks green.
+- 2027-01-01 gemini-five-mods-build: NamedWeapons now has seven holders and a Kensei model for the family blade.
+- 2027-01-01 gemini-five-mods-build: A sleeping-miner CI flake was found but not reproduced locally, while snow_play passed on rerun.
