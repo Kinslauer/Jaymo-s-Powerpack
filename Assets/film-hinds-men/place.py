@@ -22,7 +22,9 @@ def main():
             if not line.strip() or line.startswith('#'): continue
             whole = line.split()[1] in ('fill', 'setblock') if line.startswith('cmd ') else False
             def add(g): 
-                v = [float(a) + o for a, o in zip(g, (ox, oy, oz))]
+                # the drawn yard has its blocks centred on whole numbers; the game's start there. Everything but blocks moves half a block.
+                half = 0 if whole else .5
+                v = [float(a) + o for a, o in zip(g, (ox + half, oy, oz + half))]
                 return [str(int(a)) if whole else num(a) for a in v]
             line = TWO.sub(lambda m: ','.join(add(m.groups()[:3]) + add(m.groups()[3:])), line)
             line = ONE.sub(lambda m: ' '.join(add(m.groups())), line)

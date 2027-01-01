@@ -11,7 +11,7 @@ A Darktide cutscene. The drawn version is finished and Andy has it ("Looks great
 
 **Never run.** No order, camera or key press here has been near the game. `place.py` and `take-hind.sh` were only tried against a stand-in folder.
 
-**Before you film:** on the last shoot Andy said "Stop for now", and hasn't said since to start the Deck filming. Ask first. Ask too before stopping the server. Read `LESSONS.md` and [[Film handoff]] first: they win wherever this note differs.
+**Go-ahead:** Andy said yes to filming on the Deck on 2027-01-01, 7:40 AM, and has the server off for it. Read `LESSONS.md` and [[Film handoff]] first: they win wherever this note differs.
 
 ## What's here
 
@@ -65,9 +65,16 @@ Or copy the folder from the vault by hand.
    ```bash
    bash take-hind.sh L01 1
    ```
-6. Order: L01 to L07, restart the game, then L08, L09, L10, L11, L12, L13 in one sitting, because the shade and the nine shadows carry over. L14 last.
+6. Order: L01 to L07, restart the game, then L08, L09, L10a, L10b, L10c, L11, L12, L13 in one sitting, because the shade and the nine shadows carry over. L14 last.
 7. Cut at double speed with `rig/join8.sh`. The sound fits the drawn film's lengths, so cut to those or lay it again.
 8. Give the turn back: `bash turn.sh give hind`.
+
+## Changed on 2027-01-01, before any filming
+
+Worked out from the code and the numbers, not seen in the game yet:
+- **Shot 10 is now three takes.** The Maelstrom stands 200 ticks; the old single take would have lost it after the third stroke.
+- **He aims at the side of the bell** (L10, L14). The old aim passed under it, and a bell hit from below doesn't ring.
+- **`place.py` moves everything but blocks by half a block**, because the drawn yard's blocks are centred on whole numbers and the game's aren't. Run it again if you placed the shots before this.
 
 ## Check these first, because I couldn't
 

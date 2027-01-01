@@ -8,7 +8,7 @@ java Wipe
 cmd time set 0
 cmd tp @p {2.2,0,1.6}
 wait 4
-face {3,2.6,3}
+face {2.85,3.6,2.8}
 view third
 fov 46
 cam {-7.80,3.80,11.90} {1.90,1.55,-3.00}
