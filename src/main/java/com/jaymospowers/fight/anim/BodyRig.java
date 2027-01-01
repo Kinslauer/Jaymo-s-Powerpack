@@ -59,6 +59,13 @@ public final class BodyRig {
 	private static final float KICK_LOOK = 0.55F, KICK_IN = 14.0F;
 	private static final float EYE_Y = 24.0F - 1.62F / PLAYER_SCALE * 16.0F, EYE_Z = -0.25F / PLAYER_SCALE * 16.0F;
 
+	/**
+	 * A bent arm is kept out of its own fighter's head: how far in it may still graze (pixels), how far round it is swung out
+	 * and down at the most to come clear (degrees), and how closely that is found (halvings).
+	 */
+	private static final float HEAD_GRAZE = 0.25F, CLEAR_OUT = 60.0F, CLEAR_DOWN = 35.0F;
+	private static final int CLEAR_STEPS = 6;
+
 	/** A model part's place and turn, as a model part keeps them. */
 	public static final class Part {
 		public float x, y, z, xRot, yRot, zRot;
@@ -91,6 +98,9 @@ public final class BodyRig {
 	private final Vector3f center = new Vector3f();
 	private final Vector3f offset = new Vector3f();
 	private final Vector3f scratch = new Vector3f();
+	/** The other way round from the head's turn, for {@link #inHead}; and a place to look from. */
+	private final Quaternionf headTurn = new Quaternionf();
+	private final Vector3f probe = new Vector3f();
 	/** Where each fist is and the line it goes along from its shoulder (model space), the main hand's first; fists only. */
 	private final Vector3f[] fist = {new Vector3f(), new Vector3f()}, along = {new Vector3f(), new Vector3f()};
 	/** Each arm's elbow and shoulder (model space), the main arm's first; fists only. */
@@ -139,6 +149,9 @@ public final class BodyRig {
 		}
 
 		if (hold == Grip.FISTS) {
+			// (the head as it's drawn, from the look itself: the server keeps none of it on the head part)
+			this.headTurn.rotationZYX(this.head.zRot, (Mth.clamp(Mth.wrapDegrees(headYaw), -75, 75) + pose[HEAD_YAW] * hand) * Mth.DEG_TO_RAD,
+				(headPitch + pose[HEAD_PITCH]) * Mth.DEG_TO_RAD).conjugate();
 			float out = pose[ELBOWS] * 2 - 1;
 			fist(0, hand > 0 ? this.rightArm : this.leftArm, -hand, pose[REACH_YAW], pose[REACH_LIFT], pose[REACH], Math.max(0, out), look, pitch, slim);
 			fist(1, hand > 0 ? this.leftArm : this.rightArm, hand, pose[OFF_YAW], pose[OFF_LIFT], pose[OFF_REACH], Math.max(0, -out), look, pitch, slim);
@@ -357,25 +370,72 @@ public final class BodyRig {
 			}
 		}
 		this.fist[which].set(along).mul(reach).add(from);
-		float x = from.x, y = from.y, z = from.z;
 		this.shoulder[which].set(from);
-
-		// the elbow: the upper arm turned off the fist's line by what the forearm makes up, in the plane the flare stands it in
-		float upper = ELBOW, fore = FIST - ELBOW;
-		float bend = (float) Math.acos(Mth.clamp((reach * reach - upper * upper - fore * fore) / (2 * upper * fore), -1.0F, 1.0F));
-		float off = (float) Mth.atan2(fore * Mth.sin(bend), upper + fore * Mth.cos(bend));
-		Vector3f line = this.torso.transformTranspose(this.center.set(along));
-		float armPitch = (float) Mth.atan2(line.z, line.y);
-		float armRoll = (float) Mth.atan2(-line.x, Mth.sqrt(line.y * line.y + line.z * line.z));
-		this.armRotation.set(this.torso).rotateX(armPitch).rotateZ(armRoll).rotateY(side * (0.25F + 1.2F * flare)).rotateX(off);
-		this.armRotation.transform(0, ELBOW, 0, this.elbow[which]).add(x, y, z);
+		bendArm(which, side, reach, flare);
+		// (an arm thrown out goes just where the blow does; your own eyes see no head of yours)
+		float free = this.ownView ? 0.0F : 1.0F - extended;
+		if (free > 0.0F && inHead(which) > HEAD_GRAZE) {
+			Vector3f line = this.offset.set(along);
+			float ax = line.x, ay = line.y, az = line.z, near = 0.0F, clear = 1.0F;
+			for (int i = 0; i <= CLEAR_STEPS; i++) {
+				float way = i == CLEAR_STEPS ? clear * free : (near + clear) * 0.5F;
+				swingOut(along.set(ax, ay, az), side, way);
+				this.fist[which].set(along).mul(reach).add(this.shoulder[which]);
+				bendArm(which, side, reach, flare);
+				if (inHead(which) > HEAD_GRAZE) {
+					near = way;
+				} else {
+					clear = way;
+				}
+			}
+		}
+		float x = this.shoulder[which].x, y = this.shoulder[which].y, z = this.shoulder[which].z;
 		// (a player's arm turns on a pivot one pixel off its middle, half a pixel for slim arms)
 		this.armRotation.transform(side * (slim ? 0.5F : 1.0F), 0, 0, this.offset);
 		setRotation(arm, this.armRotation);
 		arm.x = x - this.offset.x;
 		arm.y = y - this.offset.y;
 		arm.z = z - this.offset.z;
-		arm.bend = bend;
+		arm.bend = armBend(reach);
+	}
+
+	/** Turns {@code line} out to {@code side} and down, {@code way} (0 to 1) as far as an arm is ever moved to clear the head. */
+	private static void swingOut(Vector3f line, int side, float way) {
+		float flat = Mth.sqrt(line.x * line.x + line.z * line.z);
+		float lift = (float) Mth.atan2(-line.y, flat) - CLEAR_DOWN * way * Mth.DEG_TO_RAD;
+		float yaw = (float) Mth.atan2(side * line.x, -line.z) + CLEAR_OUT * way * Mth.DEG_TO_RAD;
+		line.set(side * Mth.sin(yaw) * Mth.cos(lift), -Mth.sin(lift), -Mth.cos(yaw) * Mth.cos(lift));
+	}
+
+	/** How deep the arm's forearm is in the head (pixels; less than nothing when it's clear of it), after {@link #bendArm}. */
+	private float inHead(int which) {
+		float deepest = Float.NEGATIVE_INFINITY;
+		for (int i = 0; i <= 6; i++) {
+			// (from the elbow to the knuckles, past the fist's middle; the head is 8 across and the arm 4)
+			Vector3f at = this.probe.set(this.elbow[which]).lerp(this.fist[which], i * 0.2222F).sub(this.head.x, this.head.y, this.head.z).rotate(this.headTurn);
+			float in = Math.min(6.0F - Math.max(Math.abs(at.x), Math.abs(at.z)), Math.min(at.y + 10.0F, 2.0F - at.y));
+			deepest = Math.max(deepest, in);
+		}
+		return deepest;
+	}
+
+	/** How far the elbow folds to bring a fist {@code reach} pixels from its shoulder (radians). */
+	private static float armBend(float reach) {
+		float upper = ELBOW, fore = FIST - ELBOW;
+		return (float) Math.acos(Mth.clamp((reach * reach - upper * upper - fore * fore) / (2 * upper * fore), -1.0F, 1.0F));
+	}
+
+	/** The arm's turn and its elbow's place, its fist {@code reach} along its line from the shoulder. */
+	private void bendArm(int which, int side, float reach, float flare) {
+		// the elbow: the upper arm turned off the fist's line by what the forearm makes up, in the plane the flare stands it in
+		float upper = ELBOW, fore = FIST - ELBOW;
+		float bend = armBend(reach);
+		float off = (float) Mth.atan2(fore * Mth.sin(bend), upper + fore * Mth.cos(bend));
+		Vector3f line = this.torso.transformTranspose(this.center.set(this.along[which]));
+		float armPitch = (float) Mth.atan2(line.z, line.y);
+		float armRoll = (float) Mth.atan2(-line.x, Mth.sqrt(line.y * line.y + line.z * line.z));
+		this.armRotation.set(this.torso).rotateX(armPitch).rotateZ(armRoll).rotateY(side * (0.25F + 1.2F * flare)).rotateX(off);
+		this.armRotation.transform(0, ELBOW, 0, this.elbow[which]).add(this.shoulder[which]);
 	}
 
 	/**

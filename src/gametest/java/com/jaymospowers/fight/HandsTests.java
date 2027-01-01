@@ -9,6 +9,8 @@ import static com.jaymospowers.fight.GuardTests.someone;
 import static com.jaymospowers.fight.GuardTests.stack;
 
 import com.jaymospowers.boxing.Boxing;
+import com.jaymospowers.fight.anim.BodyClips;
+import com.jaymospowers.fight.anim.BodyRig;
 import com.jaymospowers.stamina.Feathers;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -298,4 +300,36 @@ public final class HandsTests {
 		helper.succeed();
 	}
 
+	/** Bare arms stay out of their own fighter's head: at rest, in the air and behind each guard, looking level, down or up. */
+	@GameTest
+	public void bareArmsStayOutOfTheHead(GameTestHelper helper) {
+		float[] pose = new float[BodyClips.CHANNELS];
+		for (float pitch : new float[] {-20.0F, 0.0F, 25.0F, 45.0F}) {
+			for (BodyClips.Motion motion : new BodyClips.Motion[] {BodyClips.Motion.IDLE, BodyClips.Motion.AIRBORNE}) {
+				Style.FIST.clips.get(motion).sample(7.0F, pose);
+				clearOfHead(helper, motion.name(), pose, pitch);
+			}
+			for (GuardStance stance : new GuardStance[] {GuardStance.LOW, GuardStance.HIGH}) {
+				clearOfHead(helper, stance.name(), stance.pose(BodyRig.Grip.FISTS), pitch);
+			}
+		}
+		helper.succeed();
+	}
+
+	private static void clearOfHead(GameTestHelper helper, String name, float[] pose, float pitch) {
+		BodyRig rig = new BodyRig().standing();
+		rig.head.xRot = (float)Math.toRadians(pitch);
+		rig.apply(pose, 1, 0.0F, pitch, 0.0F, true, false, false, false, BodyRig.Grip.FISTS, false);
+		// (the head's middle is four pixels up its own line from the neck)
+		Vec3 neck = new Vec3(rig.head.x, 24.016 - rig.head.y, -rig.head.z);
+		Vec3 head = neck.add(0.0, 4.0 * Math.cos(rig.head.xRot), 4.0 * Math.sin(rig.head.xRot)).scale(BodyRig.PLAYER_SCALE / 16.0);
+		for (Vec3[] arm : rig.arms(Vec3.ZERO, 0.0F, 1.0F)) {
+			for (int i = 0; i <= 6; i++) {
+				Vec3 at = arm[1].lerp(arm[2], i / 6.0);
+				// (half the head and half the arm are six pixels straight across; the arms pass its corners, further out)
+				check(helper, at.distanceTo(head) > 7.0 * BodyRig.PLAYER_SCALE / 16.0, "%s, looking %s down: an arm is %s from the head's middle", name, pitch,
+					at.distanceTo(head));
+			}
+		}
+	}
 }
