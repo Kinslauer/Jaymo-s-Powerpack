@@ -23137,3 +23137,9 @@ What Jaymo's Kingdoms' weapon forms ask of Powers, brought onto the new fight wi
   (`GearClient`).
 - Saved settings still on those wrong buttons are moved over once (`KeyConflicts`, v26). Keys a player set to anything else stay.
 - The first side button is also Kingdoms' Combat Art key, and the second Spell Engine's hotbar bypass, in this pack.
+
+## 0.42.29 (2027-01-01): Darktide's Blade of Dark Water (#4651)
+
+- Water runs along the curved katana. Hits, guards and blade binds throw falling ink droplets. Other weapons keep their sparks.
+- Contact and DarktideGuard share the combat particle budget. The blade keeps its measured reach.
+- Checked the animation loop, grip transforms and six offline views. In-game combat and shaders remain untested.

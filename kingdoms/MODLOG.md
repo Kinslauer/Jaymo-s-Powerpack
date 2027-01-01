@@ -33504,3 +33504,9 @@ it always was. With a full stomach nothing changes; with an empty one they start
 - An ogre or Bogre with no foe walks off a campfire that burns it (`OffTheFire`).
 - A camp's own ogres and creatures striking one of its people don't set off the alarm.
 - What killed the ogre on film isn't proved: these are the ways the code allowed. Not played.
+
+## 0.28.72 (2027-01-01): Whaler's harpoon (#4651)
+
+- The whaler carries a shorter, forward-angled harpoon with twin barbs, a red grip and a white line knot. The Storm Harpoon and the thrown projectile keep their original models.
+- Checked the grip transforms and six offline views. The crew and throwing animations remain untested in game.
+- It is 1.8 blocks long and leans 22 degrees ahead, so its strokes run along the shaft.
