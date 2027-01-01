@@ -18,8 +18,8 @@ public final class AetherDragonAnimations {
 	static final float SHOWN = 0.5F;
 	/** Ticks to blend between movement states and into or out of an action. */
 	static final int BLEND = 6, ACTION_BLEND = 4;
-	/** Its ordinary wingbeat rate (radians of {@link WindDragon#flapPhase} a tick); a glide plays the beat this slowly. */
-	static final float WINGBEAT_RATE = 0.32F, GLIDE_SPEED = 0.35F;
+	/** One wingbeat of its fly and hover loops (seconds). */
+	static final float BEAT = 1.5F;
 	/** Slower than this (blocks a tick, across) in the air, it hovers. */
 	static final double HOVER_BELOW = 0.12;
 	/** The walk plays at its authored speed at this walk speed, and never slower than the floor. */
@@ -54,12 +54,13 @@ public final class AetherDragonAnimations {
 			double across = Math.sqrt(Mth.square(dragon.getX() - dragon.xo) + Mth.square(dragon.getZ() - dragon.zo));
 			if (dragon.glideAnim > SHOWN) {
 				anim = FLY;
-				speed = GLIDE_SPEED;
+				speed = dragon.beatSpeed(test.controller(), FLY, BEAT);
 			} else if (across < HOVER_BELOW) {
 				anim = HOVER;
+				speed = dragon.beatSpeed(test.controller(), HOVER, BEAT);
 			} else {
 				anim = FLY;
-				speed = (dragon.flapPhase - dragon.flapPhaseO) / WINGBEAT_RATE;
+				speed = dragon.beatSpeed(test.controller(), FLY, BEAT);
 			}
 		} else if (dragon.landAnim > 0.0F) {
 			anim = LANDING;

@@ -290,6 +290,7 @@ public class AetherionDragon extends WindDragon implements GeoEntity {
 			this.cataclysmIn = CATACLYSM_EVERY + this.random.nextInt(200);
 			begin(CATACLYSM_MOVE, target);
 			level.playSound(null, this.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 6.0F, 1.3F);
+			flare();
 			for (ServerPlayer player : level.players()) {
 				if (player.distanceToSqr(this) < MESSAGE_RADIUS * MESSAGE_RADIUS) {
 					player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.aetherion.cataclysm").withStyle(ChatFormatting.AQUA));
@@ -339,6 +340,7 @@ public class AetherionDragon extends WindDragon implements GeoEntity {
 	/** The stars of the Cataclysm: on its foe (and those about it), then scattered round it, each a little after the last. */
 	private void cataclysm(ServerLevel level) {
 		level.playSound(null, this.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 6.0F, 0.8F);
+		flare();
 		List<LivingEntity> foes = level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(STAR_SPREAD * 1.5),
 			e -> spareable(e) && !(e instanceof WindDragon) && (e instanceof Player || e == this.moveTarget || e == this.getTarget()));
 		int n = 0;

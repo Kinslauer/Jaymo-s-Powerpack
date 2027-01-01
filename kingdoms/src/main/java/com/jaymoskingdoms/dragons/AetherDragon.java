@@ -406,6 +406,7 @@ public class AetherDragon extends WindDragon implements GeoEntity {
 		this.alarmed = false;
 		this.home = at;
 		level.playSound(null, this.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 6.0F, 1.1F);
+		flare();
 	}
 
 	private void raidTick(ServerLevel level) {
@@ -458,6 +459,7 @@ public class AetherDragon extends WindDragon implements GeoEntity {
 		this.wild = Wild.FLEE;
 		this.wildTicks = 0;
 		level.playSound(null, this.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 6.0F, beaten ? 0.8F : 1.2F);
+		flare();
 		String key = beaten ? "message.jaymoskingdoms.aether_dragon.leaves" : "message.jaymoskingdoms.aether_dragon.sated";
 		for (ServerPlayer player : level.players()) {
 			if (player.distanceToSqr(this) < MESSAGE_RADIUS * MESSAGE_RADIUS) {
@@ -541,6 +543,7 @@ public class AetherDragon extends WindDragon implements GeoEntity {
 			this.marks.add(ground(level, target.position().add(Math.cos(angle) * dist, 0.0, Math.sin(angle) * dist)));
 		}
 		level.playSound(null, this.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 6.0F, 1.4F);
+		flare();
 		for (ServerPlayer player : level.players()) {
 			if (player.distanceToSqr(this) < MESSAGE_RADIUS * MESSAGE_RADIUS) {
 				player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.aether_dragon.thunder").withStyle(ChatFormatting.AQUA));
@@ -592,5 +595,10 @@ public class AetherDragon extends WindDragon implements GeoEntity {
 	@Override
 	public float getVoicePitch() {
 		return super.getVoicePitch() * 1.25F;
+	}
+
+	@Override
+	protected float beatSeconds() {
+		return 1.9F;
 	}
 }

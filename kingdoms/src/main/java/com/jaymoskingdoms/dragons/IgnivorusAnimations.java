@@ -13,7 +13,7 @@ import net.minecraft.util.Mth;
  * animation is sent from the server. A {@code move} controller follows its easing: dying, flying (its wingbeat kept in
  * step with the dragon's stroke, its glide, hovering), crashed (stunned), swimming, sitting, just landed, walking or
  * running, or stood with a grumble opening each idle. An {@code action} controller plays its fireball volley (charged and
- * loosed, aloft or on the ground), the stamp that raises the magma pillars, the bite and the wing sweep. A {@code hurt}
+ * loosed, aloft or on the ground), the stamp that raises the magma pillars, the bite and the wing sweep, or his roar. A {@code hurt}
  * controller flinches it as a blow lands.
  */
 public final class IgnivorusAnimations {
@@ -36,6 +36,7 @@ public final class IgnivorusAnimations {
 	static final RawAnimation SIT = SaintsArt.playThenLoop(ART, "down", "sit");
 	static final RawAnimation CRASH = SaintsArt.loop(ART, "stunned");
 	static final RawAnimation SWIM = SaintsArt.loop(ART, "swim");
+	static final RawAnimation ROAR = SaintsArt.play(ART, "roar");
 	static final RawAnimation DEATH = SaintsArt.playAndHold(ART, "die");
 	static final RawAnimation HURT = SaintsArt.play(ART, "hurt");
 	static final RawAnimation VOLLEY_AIR = RawAnimation.begin().thenPlay(SaintsArt.name(ART, "fireball_level1_charge"))
@@ -68,7 +69,8 @@ public final class IgnivorusAnimations {
 			case IgnivorusDragon.STAMP_MOVE -> STAMP;
 			case IgnivorusDragon.BITE_MOVE -> BITE;
 			case IgnivorusDragon.SWEEP_MOVE -> SWEEP;
-			default -> null;
+			// Saint's roar only moves the neck and jaw, so it goes over whatever the rest is doing
+			default -> dragon.roaring() ? ROAR : null;
 		};
 		if (anim == null) {
 			// so the next move starts from its beginning
@@ -77,7 +79,7 @@ public final class IgnivorusAnimations {
 			}
 			return PlayState.STOP;
 		}
-		test.setControllerSpeed(ART.pace(dragon.actionSeen, dragon.actionTicks(dragon.actionSeen)));
+		test.setControllerSpeed(anim == ROAR ? 1.0F : ART.pace(dragon.actionSeen, dragon.actionTicks(dragon.actionSeen)));
 		return test.setAndContinue(anim);
 	}
 
