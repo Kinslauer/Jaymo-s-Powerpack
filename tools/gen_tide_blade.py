@@ -16,6 +16,10 @@ PALETTE = {
     "gold": "#ffce78", "rim": "#455b85",
 }
 
+# How far the harpoon points ahead of straight up from the forearm. An upright model leaning past 22.5 degrees is
+# nearer a sprite's diagonal, and HeldLine would lay it 45 degrees off its strokes.
+LEAN = 22
+
 
 def make_atlas():
     atlas = Image.new("RGB", (16, 16), next(iter(PALETTE.values())))
@@ -162,4 +166,4 @@ for sign in (-1, 1):
     part(sign * .68, 17.64, .55, 3.28, .82, "silver", sign * 13)
     part(sign * .31, 20.08, .45, 1.96, .58, "edge", sign * 12)
 save("whaling_harpoon", "whaling_harpoon", make_atlas(),
-     display(tp=.86, fp=.64, gui=.56, center_y=5.5, grip_y=0, tilt=-32, fp_tilt=-12))
+     display(tp=.86, fp=.64, gui=.56, center_y=5.5, grip_y=0, tilt=-LEAN, fp_tilt=-12))
