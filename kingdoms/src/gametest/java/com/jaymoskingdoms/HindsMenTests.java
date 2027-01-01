@@ -17,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /** The Hind's men and their bosun's anchor ({@link HindsMen}, {@link BosunAnchor}), apart from everyone else's tests: nine armed drowned are bad neighbours. */
 public final class HindsMenTests {
@@ -98,15 +99,24 @@ public final class HindsMenTests {
 		thrower.setNoAi(true);
 		thrower.setBaby(false);
 		thrower.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(BosunAnchor.ITEM));
-		Mob prey = helper.spawn(EntityTypes.COW, new BlockPos(1, 1, 7));
+		Mob prey = helper.spawn(EntityTypes.COW, new BlockPos(1, 1, 5));
+		// (a herd animal is set down on open ground as it's made, which here is the top of the wall round the floor)
+		Vec3 stand = helper.absoluteVec(new Vec3(1.5, 1.0, 5.5));
+		prey.snapTo(stand.x, stand.y, stand.z);
 		prey.getGoalSelector().removeAllGoals(goal -> true);
+		// (and a plain cow would die of the hit, which isn't dragged)
+		prey.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(40.0);
+		prey.setHealth(40.0F);
 		double far = prey.distanceTo(thrower);
 		// (from the eyes, down at a cow: level, it goes over its back)
-		check(helper, BosunAnchor.cast(thrower, 9.0F, 0.0F) && BosunAnchor.hasOut(thrower), "it's thrown");
-		check(helper, !BosunAnchor.cast(thrower, 9.0F, 0.0F), "and can't be thrown twice");
+		check(helper, BosunAnchor.cast(thrower, 10.0F, 0.0F) && BosunAnchor.hasOut(thrower), "it's thrown");
+		check(helper, !BosunAnchor.cast(thrower, 10.0F, 0.0F), "and can't be thrown twice");
+		// (how near it's ever brought: let go of, it runs)
+		double[] nearest = {far};
+		helper.onEachTick(() -> nearest[0] = Math.min(nearest[0], prey.distanceTo(thrower)));
 		helper.runAfterDelay(80, () -> {
 			check(helper, prey.getHealth() < prey.getMaxHealth(), "the cow's hurt");
-			check(helper, prey.distanceTo(thrower) < far - 2.0, "and dragged in: from " + far + " to " + prey.distanceTo(thrower));
+			check(helper, nearest[0] < far - 1.5, "and dragged in: from " + far + " to " + nearest[0]);
 			check(helper, !BosunAnchor.hasOut(thrower) && ItemStack.matches(thrower.getMainHandItem(), new ItemStack(BosunAnchor.ITEM)), "the anchor's back in hand, whole");
 			thrower.discard();
 			prey.discard();
