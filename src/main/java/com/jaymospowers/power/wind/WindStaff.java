@@ -137,8 +137,8 @@ public final class WindStaff {
 	static {
 		MethodHandle of = null, key = null, option = null;
 		try {
-			Class<?> classes = Class.forName("com.jaymoskingdoms.Classes");
-			Class<?> chosen = Class.forName("com.jaymoskingdoms.Classes$Chosen");
+			Class<?> classes = Class.forName("com.jaymoskingdoms.player.skills.Classes");
+			Class<?> chosen = Class.forName("com.jaymoskingdoms.player.skills.Classes$Chosen");
 			MethodHandles.Lookup lookup = MethodHandles.publicLookup();
 			of = lookup.findStatic(classes, "of", MethodType.methodType(chosen, Player.class));
 			key = lookup.findVirtual(chosen, "cls", MethodType.methodType(String.class));

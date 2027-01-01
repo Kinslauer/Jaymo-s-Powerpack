@@ -98,6 +98,34 @@ public final class ReefLand {
 		return spot == null ? new BlockPos(x, land.ground(x, z) + 1, z) : new BlockPos(spot[0], spot[1], spot[2]);
 	}
 
+	// ---------------------------------------------------------------- the headless giant on it
+
+	private static BlockPos at(int[] at) {
+		return new BlockPos(at[0], at[1], at[2]);
+	}
+
+	/** Everything at a place, from the bottom up, in {@link ReefShape}'s numbers (tests). */
+	public static byte[] column(ReefShape shape, int x, int z) {
+		byte[] out = new byte[ReefShape.HEIGHT];
+		shape.column(x, z, shape.beasts(x & ~15, z & ~15), out);
+		return out;
+	}
+
+	/** Where the Unburied's hips are. */
+	public static BlockPos unburied(ServerLevel level) {
+		return at(of(level.getSeed()).shape.unburied());
+	}
+
+	/** Where the foot of its {@code i}th sleeper's cocoon goes. */
+	public static BlockPos sleeper(ServerLevel level, int i) {
+		return at(of(level.getSeed()).shape.sleeper(i));
+	}
+
+	/** The block its neck ends at. */
+	public static BlockPos neck(ServerLevel level) {
+		return at(of(level.getSeed()).shape.neck());
+	}
+
 	// ---------------------------------------------------------------- making a chunk
 
 	/** What each of {@link ReefShape}'s numbers is, in its order. */
@@ -105,7 +133,8 @@ public final class ReefLand {
 		BlockState bone = Blocks.BONE_BLOCK.defaultBlockState();
 		return new BlockState[] {Blocks.AIR.defaultBlockState(), ReefBlocks.HIDE.defaultBlockState(), WebHive.STONE.defaultBlockState(), Blocks.BLACKSTONE.defaultBlockState(), bone,
 			ReefBlocks.VEIN.defaultBlockState(), ReefBlocks.VEIN.defaultBlockState().setValue(ReefBlocks.Vein.LIT, true), ReefBlocks.LIVING_BLACK.defaultBlockState(),
-			ReefBlocks.STAR.defaultBlockState(), Blocks.BEDROCK.defaultBlockState(), bone.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X), ReefWorld.BONE.defaultBlockState()};
+			ReefBlocks.STAR.defaultBlockState(), Blocks.BEDROCK.defaultBlockState(), bone.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X), ReefWorld.BONE.defaultBlockState(), Blocks.CALCITE.defaultBlockState(),
+			Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.LIGHT_GRAY).defaultBlockState()};
 	}
 
 	/** Makes the whole of {@code chunk}, and says what biome it has. */

@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.skills.Paladins;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;

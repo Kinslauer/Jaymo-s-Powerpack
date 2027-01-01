@@ -8,7 +8,7 @@ import com.jaymoskingdoms.Druids;
 import com.jaymoskingdoms.Faction;
 import com.jaymoskingdoms.FactionType;
 import com.jaymoskingdoms.Factions;
-import com.jaymoskingdoms.FaithExtras;
+import com.jaymoskingdoms.player.skills.FaithExtras;
 import com.jaymoskingdoms.GroveKeeper;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Locks;

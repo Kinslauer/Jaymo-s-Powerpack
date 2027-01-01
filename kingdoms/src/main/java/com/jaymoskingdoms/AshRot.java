@@ -323,16 +323,16 @@ public final class AshRot {
 	}
 
 	/** The rot's arts by themselves, for the skill bar ({@link BarAbilities}), in the order of their numbers, and the tier each comes with. */
-	static final java.util.List<String> ARTS = java.util.List.of("grip", "spread", "rush", "breach", "collapse");
+	public static final java.util.List<String> ARTS = java.util.List.of("grip", "spread", "rush", "breach", "collapse");
 	static final int[] ART_TIER = {TIER_GRIP, TIER_GRIP, TIER_RUSH, TIER_RUSH, TIER_COLLAPSE};
 
 	/** Whether {@code player} has art {@code which} of {@link #ARTS}. */
-	static boolean has(Player player, int which) {
+	public static boolean has(Player player, int which) {
 		return Patrons.blessed(player, Patron.ASH_WHISPERER, ART_TIER[which]);
 	}
 
 	/** Art {@code which} of {@link #ARTS}, whatever is aimed at and whether or not {@code player} runs or sneaks. */
-	static void one(ServerPlayer player, int which) {
+	public static void one(ServerPlayer player, int which) {
 		if (!player.isAlive() || player.isSpectator() || !has(player, which)) {
 			return;
 		}

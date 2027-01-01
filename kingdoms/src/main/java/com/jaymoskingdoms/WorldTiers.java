@@ -9,6 +9,7 @@ import com.jaymoskingdoms.night.undead.Thralls;
 import com.jaymoskingdoms.night.werewolves.WerewolfPlayers;
 import com.jaymoskingdoms.player.faith.PatronChampion;
 import com.jaymoskingdoms.player.faith.PatronChampions;
+import com.jaymoskingdoms.player.skills.Stats;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

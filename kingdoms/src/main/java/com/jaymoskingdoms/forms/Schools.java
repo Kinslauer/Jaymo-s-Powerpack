@@ -2,7 +2,7 @@ package com.jaymoskingdoms.forms;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import com.jaymoskingdoms.Classes;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.jaymoskingdoms.Faction;
 import com.jaymoskingdoms.Factions;
 import com.jaymoskingdoms.JaymosKingdoms;

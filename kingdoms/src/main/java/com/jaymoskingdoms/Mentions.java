@@ -89,14 +89,14 @@ public final class Mentions {
 	}
 
 	/** {@code words} were said to {@code player} within the day ({@link #SAME_WORDS}), by anyone. */
-	static boolean again(ServerPlayer player, Component words) {
+	public static boolean again(ServerPlayer player, Component words) {
 		Long at = words.getContents() instanceof TranslatableContents t ? SAID.getOrDefault(player.getUUID(), Map.of()).get(t.getKey()) : null;
 		long now = player.level().getGameTime();
 		return at != null && now - at < SAME_WORDS && now >= at;
 	}
 
 	/** As {@link #made(ServerLevel, Entity, ServerPlayer)}, in {@code words}: not said to them again today. */
-	static void made(ServerLevel level, Entity speaker, ServerPlayer player, Component words) {
+	public static void made(ServerLevel level, Entity speaker, ServerPlayer player, Component words) {
 		long now = level.getGameTime();
 		if (words.getContents() instanceof TranslatableContents t) {
 			Map<String, Long> said = SAID.computeIfAbsent(player.getUUID(), id -> new HashMap<>());

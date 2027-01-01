@@ -1,7 +1,9 @@
 package com.jaymoskingdoms;
 
-import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
 import com.jaymoskingdoms.fight.combat.CombatArts;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.jaymoskingdoms.storm.StormShock;
 import java.util.ArrayList;
 import java.util.HashMap;

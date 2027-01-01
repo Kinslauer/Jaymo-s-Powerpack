@@ -4,7 +4,7 @@ and the advancements that teach the mixes.
     python -I tools/gen_leech_kit.py
 
 Needs only Pillow. Every shape and pixel is ours (vanilla-style 16px icons); nothing is copied from Visceral or anyone else.
-The ids must match com.jaymoskingdoms.LeechKit.
+The ids must match com.jaymoskingdoms.night.vampires.LeechKit.
 """
 import json
 import os

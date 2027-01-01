@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.fight.stealth;
 
 import com.jaymoskingdoms.NightLights;
-import com.jaymoskingdoms.RogueExtras;
+import com.jaymoskingdoms.player.skills.RogueExtras;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;

@@ -14,7 +14,7 @@ import com.jaymoskingdoms.equestrian.Herd;
 import com.jaymoskingdoms.equestrian.Herding;
 import com.jaymoskingdoms.equestrian.Mounted;
 import com.jaymoskingdoms.equestrian.Tackroom;
-import com.jaymoskingdoms.Classes;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.jaymoskingdoms.equestrian.Stride;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;

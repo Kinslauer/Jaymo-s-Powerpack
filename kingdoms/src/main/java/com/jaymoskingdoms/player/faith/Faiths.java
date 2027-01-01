@@ -15,7 +15,7 @@ import com.jaymoskingdoms.NobleTyrants;
 import com.jaymoskingdoms.Prejudice;
 import com.jaymoskingdoms.Speech;
 import com.jaymoskingdoms.VillagerHeritage;
-import com.jaymoskingdoms.Warlocks;
+import com.jaymoskingdoms.player.skills.Warlocks;
 import com.jaymoskingdoms.Worker;
 import com.jaymoskingdoms.night.vampires.Accusations;
 import com.jaymoskingdoms.night.vampires.Vampires;

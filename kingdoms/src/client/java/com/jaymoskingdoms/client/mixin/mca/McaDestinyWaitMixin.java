@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client.mixin.mca;
 
-import com.jaymoskingdoms.Classes;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.jaymoskingdoms.Heritage;
 import com.jaymoskingdoms.LifeStory;
 import net.conczin.mca.DestinyManager;

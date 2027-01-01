@@ -1,8 +1,8 @@
 package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.Papers;
-import com.jaymoskingdoms.Renown;
-import com.jaymoskingdoms.Skills;
+import com.jaymoskingdoms.player.skills.Renown;
+import com.jaymoskingdoms.player.skills.Skills;
 import com.jaymoskingdoms.client.ui.FlatButton;
 import java.util.ArrayList;
 import java.util.List;

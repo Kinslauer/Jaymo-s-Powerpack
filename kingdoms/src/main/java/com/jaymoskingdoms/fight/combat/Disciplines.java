@@ -1,17 +1,17 @@
 package com.jaymoskingdoms.fight.combat;
 
-import com.jaymoskingdoms.ClassTrees;
-import com.jaymoskingdoms.Classes.PlayerClass;
-import com.jaymoskingdoms.Classes;
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.jaymoskingdoms.Heritage;
 import com.jaymoskingdoms.HeritageVariants;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Mana;
-import com.jaymoskingdoms.Monks;
+import com.jaymoskingdoms.player.skills.Monks;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Rests;
-import com.jaymoskingdoms.Skills;
-import com.jaymoskingdoms.Slept;
+import com.jaymoskingdoms.player.skills.Rests;
+import com.jaymoskingdoms.player.skills.Skills;
+import com.jaymoskingdoms.player.skills.Slept;
 import com.jaymoskingdoms.Valor;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

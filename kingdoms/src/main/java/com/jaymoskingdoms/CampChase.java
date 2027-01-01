@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.stealth.ScentTrails;
 import com.jaymoskingdoms.night.vampires.Vampires;
+import com.jaymoskingdoms.player.skills.Skills;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;

@@ -1153,7 +1153,7 @@ public class Pallbearer extends Entity {
 
 	/** Whether {@code player} could work it: a Tinkerer, or somebody with nanites in them. */
 	static boolean works(ServerPlayer player) {
-		return NaniteBody.hosts(player) || Boolean.TRUE.equals(KingdomsCompat.call("TinkerPerks", "tinkerer", new Class<?>[] {Player.class}, false, player));
+		return NaniteBody.hosts(player) || Boolean.TRUE.equals(KingdomsCompat.call("player.skills.TinkerPerks", "tinkerer", new Class<?>[] {Player.class}, false, player));
 	}
 
 	/** {@code player} puts a hand on its chest. */

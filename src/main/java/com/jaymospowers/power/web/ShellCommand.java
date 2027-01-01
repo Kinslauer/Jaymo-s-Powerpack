@@ -115,6 +115,39 @@ final class ShellCommand {
 				Pallbearer.over(c.getSource().getPlayerOrException().level());
 				return say(c.getSource(), "It's done.");
 			})))
+			.then(Commands.literal("unburied").executes(c -> {
+				// (to the first of them still asleep, or to the thread)
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				MinecraftServer server = c.getSource().getServer();
+				ServerLevel reef = ReefWorld.of(server);
+				if (reef == null) {
+					return fail(c.getSource(), "There's no Reef in this world.");
+				}
+				if (Unburied.sleepers(server).isEmpty()) {
+					server.overworld().setAttached(Unburied.SLEEPERS, Unburied.chosen(server, reef.getRandom()));
+				}
+				net.minecraft.world.phys.Vec3 to = net.minecraft.world.phys.Vec3.atBottomCenterOf(com.jaymospowers.power.web.reef.ReefLand.neck(reef).above(18));
+				for (int i = Unburied.sleepers(server).size() - 1; i >= 0; i--) {
+					if (!Unburied.sleepers(server).get(i).awake()) {
+						to = Unburied.beside(reef, i);
+					}
+				}
+				player.teleportTo(reef, to.x, to.y, to.z, java.util.Set.of(), 0.0F, 0.0F, true);
+				return say(c.getSource(), Unburied.cut(server) ? "Its thread is cut: he dies where he falls. /blackshell unburied reset puts it back." : Unburied.asleep(server) + " of "
+					+ Unburied.sleepers(server).size() + " are asleep. Use your hand on a cocoon. /blackshell unburied wake wakes them all.");
+			}).then(Commands.literal("wake").executes(c -> {
+				MinecraftServer server = c.getSource().getServer();
+				for (int i = 0; i < Unburied.sleepers(server).size(); i++) {
+					Unburied.wakes(server, i);
+				}
+				return Unburied.sleepers(server).isEmpty() ? fail(c.getSource(), "Nobody has been near it yet: /blackshell unburied first.") : say(c.getSource(), "They're awake. Use a Star Piece on the thread under its neck.");
+			})).then(Commands.literal("cut").executes(c -> {
+				c.getSource().getServer().overworld().setAttached(Unburied.CUT, true);
+				return say(c.getSource(), "It's cut: he dies where he falls, and whoever beat him has his place.");
+			})).then(Commands.literal("reset").executes(c -> {
+				Unburied.reset(c.getSource().getServer());
+				return say(c.getSource(), "It's whole again, and others are asleep on it.");
+			})))
 			.then(Commands.literal("dimmet").executes(c -> Dimmet.visit(c.getSource().getPlayerOrException()) ? say(c.getSource(), "This is Dimmet. /blackshell dimmet seen brings the drakes.")
 				: fail(c.getSource(), "There's no Dimmet in this world.")).then(Commands.literal("seen").executes(c -> {
 					ServerPlayer player = c.getSource().getPlayerOrException();
@@ -185,6 +218,7 @@ final class ShellCommand {
 			.then(Commands.literal("reset").executes(c -> {
 				ServerLevel home = c.getSource().getServer().overworld();
 				BlackShell.breaks(c.getSource().getServer());
+				Unburied.reset(c.getSource().getServer());
 				home.removeAttached(BlackShell.OPENED);
 				home.removeAttached(BlackShell.FINISHED);
 				return say(c.getSource(), "The cage is shut again, as if nobody had ever been there.");

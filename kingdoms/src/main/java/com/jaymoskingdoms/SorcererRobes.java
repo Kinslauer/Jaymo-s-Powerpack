@@ -1,6 +1,8 @@
 package com.jaymoskingdoms;
 
-import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.FightersGarb;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;

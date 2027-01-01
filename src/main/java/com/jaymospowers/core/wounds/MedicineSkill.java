@@ -59,7 +59,7 @@ public final class MedicineSkill {
 		Method blessing = null;
 		if (FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
 			try {
-				rank = Class.forName("com.jaymoskingdoms.Skills").getMethod("rank", Player.class, String.class);
+				rank = Class.forName("com.jaymoskingdoms.player.skills.Skills").getMethod("rank", Player.class, String.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				rank = null;
 			}
@@ -73,7 +73,7 @@ public final class MedicineSkill {
 		Method feat = null;
 		if (FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
 			try {
-				feat = Class.forName("com.jaymoskingdoms.Feats").getMethod("has", Player.class, String.class);
+				feat = Class.forName("com.jaymoskingdoms.player.skills.Feats").getMethod("has", Player.class, String.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				feat = null;
 			}

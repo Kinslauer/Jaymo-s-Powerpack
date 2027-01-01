@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.mixin.MobAccessor;
+import com.jaymoskingdoms.player.skills.Skills;
 import com.jaymoskingdoms.reaped.Reaped;
 import io.netty.buffer.ByteBuf;
 import java.util.HashMap;

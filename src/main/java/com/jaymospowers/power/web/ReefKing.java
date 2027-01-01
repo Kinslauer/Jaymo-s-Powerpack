@@ -977,6 +977,11 @@ public final class ReefKing {
 		// (what was taken off him was for this fight)
 		level.getServer().overworld().removeAttached(Taken.LOOSED);
 		ReefWorld.kingBeaten(level);
+		if (Unburied.cut(level.getServer())) {
+			// (nothing stands him up any more; his blade goes with his place)
+			Unburied.dies(level, king, Unburied.beater(level, king));
+			return;
+		}
 		if (KingSeized.can(level)) {
 			// (he can't stand, and he can be taken hold of)
 			KingSeized.kneel(level, king);

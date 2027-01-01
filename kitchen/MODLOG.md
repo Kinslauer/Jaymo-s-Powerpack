@@ -5707,3 +5707,8 @@ Andy's pick: big schools show as dark patches moving under the water.
 
 - A mob killed by one of Powers' two-body finishers goes limp from how it was lying, instead of standing up to topple over.
 - `MobRagdolls#knock`, `Corpses#lyingFrom`.
+
+## 0.10.54 (2027-01-01): follow Kingdoms' moved skills and stats (#4605)
+
+- Nothing changes in play. Kitchen looks for Kingdoms' `Skills`, `Stats` and `ClassTrees` in their new folder, `player/skills`; update both mods together.
+- Built, not played.

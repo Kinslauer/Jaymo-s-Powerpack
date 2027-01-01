@@ -1,6 +1,6 @@
 package com.jaymoskingdoms;
 
-import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
 import com.jaymoskingdoms.night.undead.Thralls;
 import com.jaymoskingdoms.night.vampires.BloodFever;
 import com.jaymoskingdoms.night.vampires.BloodRequests;
@@ -9,6 +9,7 @@ import com.jaymoskingdoms.night.vampires.VampireBlood;
 import com.jaymoskingdoms.night.vampires.VampirePlayers;
 import com.jaymoskingdoms.player.faith.PatronChampion;
 import com.jaymoskingdoms.player.gear.WornGear;
+import com.jaymoskingdoms.player.skills.Classes;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -100,11 +101,11 @@ public final class Hemomancy {
 	static final float WITCH_BOLT = 4.0F, WITCH_DRINK = 1.0F;
 	static final int WITCH_DRINK_EVERY = 40, WITCH_HEMORRHAGE_COOLDOWN = 20 * 12, WITCH_GRIP_COOLDOWN = 20 * 10;
 
-	static final int CRIMSON = 0x8A0F14, DARK = 0x4A0508;
+	public static final int CRIMSON = 0x8A0F14, DARK = 0x4A0508;
 	static final ParticleOptions DARK_MOTE = Fx.wisp(DARK, 1.2F);
 
 	/** (0.7.646) Andy: "no redstone textures": the blood drawn out is Powers' blood fleck, not red dust. */
-	static ParticleOptions bloodMote() {
+	public static ParticleOptions bloodMote() {
 		return PowersCompat.blood(CRIMSON, 1.0F);
 	}
 
@@ -233,7 +234,7 @@ public final class Hemomancy {
 	}
 
 	/** The skill bar's Blood Grip ({@link BarAbilities}): the bleeding one in sight, or a word that there is none. */
-	static void gripKey(ServerPlayer player, ServerLevel level) {
+	public static void gripKey(ServerPlayer player, ServerLevel level) {
 		LivingEntity target = Arcana.sighted(player);
 		if (target == null || !bleeding(target)) {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.blood.none_bleeding"));
@@ -243,7 +244,7 @@ public final class Hemomancy {
 	}
 
 	/** Grips {@code target}, or with none Hemorrhage, once the wait is over. */
-	static void work(ServerPlayer player, ServerLevel level, @org.jspecify.annotations.Nullable LivingEntity target) {
+	public static void work(ServerPlayer player, ServerLevel level, @org.jspecify.annotations.Nullable LivingEntity target) {
 		net.minecraft.world.item.ItemStack key = Arcana.BONE_STAFF.getDefaultInstance();
 		if (player.getCooldowns().isOnCooldown(key)) {
 			return;
@@ -342,7 +343,7 @@ public final class Hemomancy {
 		return until != null && until > player.level().getGameTime();
 	}
 
-	static void splash(ServerLevel level, LivingEntity at, int count) {
+	public static void splash(ServerLevel level, LivingEntity at, int count) {
 		level.sendParticles(bloodMote(), at.getX(), at.getY(0.6), at.getZ(), count, 0.3, 0.4, 0.3, 0.05);
 		level.sendParticles(PowersCompat.blood(CRIMSON, 1.0F), at.getX(), at.getY(0.5), at.getZ(), count / 2, 0.25, 0.3, 0.25, 0.1);
 	}
