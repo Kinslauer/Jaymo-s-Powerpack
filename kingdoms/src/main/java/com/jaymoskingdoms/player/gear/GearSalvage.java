@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.player.gear;
 
-import com.jaymoskingdoms.Artificers;
-import com.jaymoskingdoms.ClassPerks;
+import com.jaymoskingdoms.player.skills.Artificers;
+import com.jaymoskingdoms.player.skills.ClassPerks;
 import com.jaymoskingdoms.SmithTakesApart;
 import com.jaymoskingdoms.WorldTiers;
 import com.jaymoskingdoms.world.hunters.HunterLink;

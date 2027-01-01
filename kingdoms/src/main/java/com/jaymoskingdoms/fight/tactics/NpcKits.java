@@ -18,7 +18,7 @@ import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.RubberFolk;
 import com.jaymoskingdoms.Speech;
 import com.jaymoskingdoms.Temperaments;
-import com.jaymoskingdoms.TreeLocks;
+import com.jaymoskingdoms.player.skills.TreeLocks;
 import com.jaymoskingdoms.VillagerHeritage;
 import java.util.ArrayList;
 import java.util.HashMap;

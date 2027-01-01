@@ -18,7 +18,7 @@ public final class LimbHearts {
 		Method limb = null, leg = null;
 		if (FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
 			try {
-				Class<?> stats = Class.forName("com.jaymoskingdoms.Stats");
+				Class<?> stats = Class.forName("com.jaymoskingdoms.player.skills.Stats");
 				limb = stats.getMethod("limbHeartPoints", Player.class);
 				leg = stats.getMethod("legHeartPoints", Player.class);
 			} catch (ReflectiveOperationException | LinkageError e) {

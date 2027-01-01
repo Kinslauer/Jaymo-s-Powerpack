@@ -2,6 +2,11 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.combat.Charm;
 import com.jaymoskingdoms.fight.combat.Fear;
+import com.jaymoskingdoms.player.skills.AttributePractice;
+import com.jaymoskingdoms.player.skills.FeatsTrade;
+import com.jaymoskingdoms.player.skills.Presence;
+import com.jaymoskingdoms.player.skills.Skills;
+import com.jaymoskingdoms.player.skills.Sparks;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;

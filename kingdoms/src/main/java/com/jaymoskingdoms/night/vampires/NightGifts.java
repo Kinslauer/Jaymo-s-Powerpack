@@ -4,7 +4,7 @@ import com.jaymoskingdoms.Folk;
 import com.jaymoskingdoms.Frights;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.TreeLocks;
+import com.jaymoskingdoms.player.skills.TreeLocks;
 import com.jaymoskingdoms.monsters.Sightings;
 import com.jaymoskingdoms.night.werewolves.Lycans;
 import com.jaymoskingdoms.night.werewolves.WerewolfPlayers;

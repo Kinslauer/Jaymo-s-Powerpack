@@ -306,13 +306,13 @@ public final class HeavyBlows {
 			npcMight = null;
 		}
 		try {
-			Class<?> stat = Class.forName("com.jaymoskingdoms.Stats$Stat");
+			Class<?> stat = Class.forName("com.jaymoskingdoms.player.skills.Stats$Stat");
 			for (Object each : stat.getEnumConstants()) {
 				if (((Enum<?>) each).name().equals("MIGHT")) {
 					mightStat = each;
 				}
 			}
-			statValue = Class.forName("com.jaymoskingdoms.Stats").getMethod("value", Player.class, stat);
+			statValue = Class.forName("com.jaymoskingdoms.player.skills.Stats").getMethod("value", Player.class, stat);
 		} catch (ReflectiveOperationException | LinkageError e) {
 			statValue = null;
 		}

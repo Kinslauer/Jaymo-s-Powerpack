@@ -1,7 +1,19 @@
 package com.jaymoskingdoms;
 
-import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.Abilities;
+import com.jaymoskingdoms.player.skills.ArcaneExtras;
+import com.jaymoskingdoms.player.skills.ClassCasters;
+import com.jaymoskingdoms.player.skills.ClassForks;
+import com.jaymoskingdoms.player.skills.ClassPerks;
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
 import com.jaymoskingdoms.bosses.Knowledge;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.PactArts;
+import com.jaymoskingdoms.player.skills.Paths;
+import com.jaymoskingdoms.player.skills.Sigils;
+import com.jaymoskingdoms.player.skills.TreeLocks;
+import com.jaymoskingdoms.player.skills.Warlocks;
 import com.jaymoskingdoms.storm.StormShock;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -64,9 +76,9 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Spellcraft {
 	/** A Mage's spells hit this much harder (and last longer) than a scroll's. */
-	static final float MAGE_POWER = 1.75F;
+	public static final float MAGE_POWER = 1.75F;
 	/** (0.7.184) A Mage's boon, Echo: one staff cast in this many leaves no cooldown behind. */
-	static final int MAGE_ECHO_ONE_IN = 4;
+	public static final int MAGE_ECHO_ONE_IN = 4;
 	/** A Mage's cooldown for each spell (ticks). */
 	static final Map<String, Integer> MAGE_COOLDOWN = Map.ofEntries(Map.entry("fire", 60), Map.entry("arcane", 40), Map.entry("warding", 20 * 45),
 		Map.entry("draining", 20 * 8), Map.entry("raising", 20 * 90), Map.entry("mending", 20 * 6), Map.entry("sanctuary", 20 * 60),
@@ -83,7 +95,7 @@ public final class Spellcraft {
 	/** The elements' numbers: fire's burn (s) and extra damage; water's slow (ticks) and the hurt to what fears water;
 	 * earth's stagger (ticks); air's lift; lightning's damage, how far it chains and to how many; ice's freeze (ticks). */
 	static final float FIRE_SECONDS = 4.0F, FIRE_DAMAGE = 1.0F, WATER_DAMAGE = 6.0F, LIGHTNING_DAMAGE = 3.0F;
-	static final int WATER_SLOW = 60, EARTH_STAGGER = 40, ICE_FREEZE = 300, LIGHTNING_CHAIN = 2;
+	public static final int WATER_SLOW = 60, EARTH_STAGGER = 40, ICE_FREEZE = 300, LIGHTNING_CHAIN = 2;
 	/** (0.6.8) One blow in this many bursts with the element; the rest only spark. A thrown bolt always does. */
 	static final int PROC_ONE_IN = 20;
 	/** (0.6.8) Air instead lifts on every this-many-th blow, so the next one lands in the air: an air combo. */
@@ -145,7 +157,7 @@ public final class Spellcraft {
 	private Spellcraft() {
 	}
 
-	static void register() {
+	public static void register() {
 		PayloadTypeRegistry.serverboundPlay().register(Imbue.TYPE, Imbue.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Imbue.TYPE, (payload, context) -> imbue(context.player(), payload.bolt()));
 		PayloadTypeRegistry.serverboundPlay().register(Held.TYPE, Held.CODEC);
@@ -217,7 +229,7 @@ public final class Spellcraft {
 		});
 	}
 
-	static void clear() {
+	public static void clear() {
 		IMBUED.clear();
 		AIR_BLOWS.clear();
 		StormArts.clear();
@@ -450,16 +462,16 @@ public final class Spellcraft {
 	}
 
 	/** The Sorcerer's element (as a first class or a second), or "" for anyone else. */
-	static String element(ServerPlayer player) {
+	public static String element(ServerPlayer player) {
 		return Classes.optionOf(player, PlayerClass.SORCERER);
 	}
 
 	/** A blade the Imbue takes: a sword, or anything the classes count as a blade. */
-	static boolean blade(ItemStack stack) {
+	public static boolean blade(ItemStack stack) {
 		return stack.is(ItemTags.SWORDS) || stack.is(ClassPerks.LIGHT_BLADES) || stack.is(ClassPerks.TWO_HANDED);
 	}
 
-	static void imbue(ServerPlayer player, boolean bolt) {
+	public static void imbue(ServerPlayer player, boolean bolt) {
 		// the key is every class's own button: the second set of classes answer it before the Sorcerer's imbue does
 		if (Abilities.key(player, bolt)) {
 			return;
@@ -474,7 +486,7 @@ public final class Spellcraft {
 	 * ({@link #holdImbue}); sneak and the key held is the element's open-hand working ({@link #working}). Death's tap
 	 * raises a body and restoration's keys heal, as before.
 	 */
-	static void sorcerer(ServerPlayer player, boolean bolt) {
+	public static void sorcerer(ServerPlayer player, boolean bolt) {
 		String element = element(player);
 		if (element.isEmpty() || !(player.level() instanceof ServerLevel level)) {
 			return;
@@ -541,7 +553,7 @@ public final class Spellcraft {
 	 * a Fire Lance's knot is shoved, the Forbidden Arts are learned for death and blood, and {@code working} (all but the
 	 * sigil and the healer's keys) wants Absorbing. Null when it goes no further.
 	 */
-	static @Nullable String barElement(ServerPlayer player, boolean working) {
+	public static @Nullable String barElement(ServerPlayer player, boolean working) {
 		String element = element(player);
 		if (element.isEmpty() || player.isSpectator() || !player.isAlive() || ElementSpells.lanceKey(player)
 			|| ForbiddenArts.forbidden(element) && !TreeLocks.check(player, TreeLocks.Lock.FORBIDDEN)
@@ -552,7 +564,7 @@ public final class Spellcraft {
 	}
 
 	/** The skill bar's Sigil and Ward Sigil: the sigil thrown, or ({@code ward}) laid on the ground, whatever else the class key would do. */
-	static void barSigil(ServerPlayer player, boolean ward) {
+	public static void barSigil(ServerPlayer player, boolean ward) {
 		String element = barElement(player, false);
 		if (element == null || !(player.level() instanceof ServerLevel level)) {
 			return;
@@ -569,7 +581,7 @@ public final class Spellcraft {
 	}
 
 	/** The spells {@code player} could put on the skill bar: those kept as a Sorcerer, and those a staff or a focus casts for them. */
-	static List<String> barSpells(ServerPlayer player) {
+	public static List<String> barSpells(ServerPlayer player) {
 		List<String> out = new ArrayList<>(ElementSpells.known(player));
 		if (staffCaster(player)) {
 			for (String spell : Classes.of(player).spells()) {
@@ -585,7 +597,7 @@ public final class Spellcraft {
 	 * A spell on the skill bar ({@link BarAbilities}): a Sorcerer's kept spell as the Magic screen casts it, and a staff caster's
 	 * through the staff, wand or focus in either hand, as if it were turned to that spell.
 	 */
-	static void barSpell(ServerPlayer player, String spell) {
+	public static void barSpell(ServerPlayer player, String spell) {
 		if (player.isSpectator() || !player.isAlive() || !(player.level() instanceof ServerLevel level) || !barSpells(player).contains(spell)) {
 			return;
 		}
@@ -613,7 +625,7 @@ public final class Spellcraft {
 	 * Bulwark, water's Tide Pearl, air's Harrying Gale; they were on the tap with no blade in hand, which is the sigil's
 	 * now). False when they have none, and sneak and the key answers as a tap.
 	 */
-	static boolean working(ServerPlayer player) {
+	public static boolean working(ServerPlayer player) {
 		String element = element(player);
 		if (!hasWorking(element) || !TreeLocks.has(player, TreeLocks.Lock.SORCERY) || !(player.level() instanceof ServerLevel level)) {
 			return false;
@@ -658,7 +670,7 @@ public final class Spellcraft {
 		return false;
 	}
 
-	static void holdImbue(ServerPlayer player) {
+	public static void holdImbue(ServerPlayer player) {
 		String element = element(player);
 		if (element.isEmpty() || element.equals("death") || element.equals("restoration") || !(player.level() instanceof ServerLevel level)) {
 			// death takes no blade imbuement (Andy), restoration's blade never takes a charge
@@ -734,7 +746,7 @@ public final class Spellcraft {
 	}
 
 	/** The element burning in a blade {@code player} holds (either hand) that is their own imbue, or null. */
-	static @Nullable String ownImbue(ServerPlayer player) {
+	public static @Nullable String ownImbue(ServerPlayer player) {
 		long now = player.level().getGameTime();
 		for (ItemStack stack : new ItemStack[] {player.getMainHandItem(), player.getOffhandItem()}) {
 			Charge c = charge(stack);
@@ -746,7 +758,7 @@ public final class Spellcraft {
 	}
 
 	/** (0.7.231) A Sorcerer's key paid for: in mana, or (blood) in blood ({@link Hemomancy#pay}). */
-	static boolean pay(ServerPlayer player, String element, String what) {
+	public static boolean pay(ServerPlayer player, String element, String what) {
 		// (0.7.465) the spirit stays a death or blood Sorcerer's hand (the Grue is near)
 		if (ForbiddenArts.forbidden(element) && ForbiddenArts.stayed(player)) {
 			return false;
@@ -755,7 +767,7 @@ public final class Spellcraft {
 	}
 
 	/** (0.7.231) After a cast: sorcery where a realm frowns on it; death and blood magic are forbidden everywhere ({@link ForbiddenArts}). */
-	static void afterCast(ServerPlayer player, ServerLevel level, String spellOrElement) {
+	public static void afterCast(ServerPlayer player, ServerLevel level, String spellOrElement) {
 		// (class trees) a cast is the caster's class experience: a Sorcerer's element, else a Mage's spell
 		if (Classes.PlayerClass.SORCERER.options.contains(spellOrElement)) {
 			ClassTrees.giveEvery(player, Classes.PlayerClass.SORCERER, ClassTrees.XP_SIGIL, "cast", 20L);
@@ -779,7 +791,7 @@ public final class Spellcraft {
 	}
 
 	/** {@code element} bursting on a blow {@code player} landed on {@code target} ({@code bolt}: thrown, not struck). */
-	static void strike(ServerLevel level, LivingEntity player, LivingEntity target, String element, boolean bolt) {
+	public static void strike(ServerLevel level, LivingEntity player, LivingEntity target, String element, boolean bolt) {
 		if (player instanceof ServerPlayer sp) {
 			// (class trees) a sigil or an imbued blow that lands
 			ClassTrees.giveBlow(sp, Classes.PlayerClass.SORCERER, ClassTrees.XP_SIGIL);
@@ -896,7 +908,7 @@ public final class Spellcraft {
 		};
 	}
 
-	static SoundEvent sound(String element) {
+	public static SoundEvent sound(String element) {
 		return switch (element) {
 			case "fire" -> SoundEvents.BLAZE_SHOOT;
 			case "water" -> SoundEvents.GENERIC_SPLASH;
@@ -912,7 +924,7 @@ public final class Spellcraft {
 	}
 
 	/** The imbued blade's trail in anyone's hand; dead charges taken off; the Sorcerer told when theirs wears off. */
-	static void tick(ServerPlayer player) {
+	public static void tick(ServerPlayer player) {
 		long now = player.level().getGameTime();
 		Current mine = IMBUED.get(player.getUUID());
 		if (mine != null && mine.until() <= now) {

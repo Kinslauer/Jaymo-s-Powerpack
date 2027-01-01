@@ -1,13 +1,13 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.ClassForks;
-import com.jaymoskingdoms.ClassPerks;
-import com.jaymoskingdoms.ClassTrees;
-import com.jaymoskingdoms.Classes;
-import com.jaymoskingdoms.Classes.PlayerClass;
-import com.jaymoskingdoms.ClassesSeen;
-import com.jaymoskingdoms.SecondClass;
-import com.jaymoskingdoms.Skills;
+import com.jaymoskingdoms.player.skills.ClassForks;
+import com.jaymoskingdoms.player.skills.ClassPerks;
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.ClassesSeen;
+import com.jaymoskingdoms.player.skills.SecondClass;
+import com.jaymoskingdoms.player.skills.Skills;
 import com.jaymoskingdoms.client.ui.FlatButton;
 import com.jaymoskingdoms.client.ui.PickerLayout;
 import java.util.ArrayList;

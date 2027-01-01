@@ -57,7 +57,7 @@ public final class FollowersScreen extends Screen {
 					continue;
 				}
 				if (minecraft.player != null && minecraft.gui.screen() == null && ClientPlayNetworking.canSend(Followers.Give.TYPE)) {
-					if (!com.jaymoskingdoms.TreeLocks.check(minecraft.player, com.jaymoskingdoms.TreeLocks.Lock.ORDERS)) {
+					if (!com.jaymoskingdoms.player.skills.TreeLocks.check(minecraft.player, com.jaymoskingdoms.player.skills.TreeLocks.Lock.ORDERS)) {
 						// (Andy's skill-tree locks) the orders are learned: Command
 						continue;
 					}
@@ -73,7 +73,7 @@ public final class FollowersScreen extends Screen {
 	static void openAll() {
 		Minecraft minecraft = Minecraft.getInstance();
 		if (minecraft.player != null && ClientPlayNetworking.canSend(Followers.Give.TYPE)
-			&& com.jaymoskingdoms.TreeLocks.check(minecraft.player, com.jaymoskingdoms.TreeLocks.Lock.ORDERS)) {
+			&& com.jaymoskingdoms.player.skills.TreeLocks.check(minecraft.player, com.jaymoskingdoms.player.skills.TreeLocks.Lock.ORDERS)) {
 			minecraft.gui.setScreen(new FollowersScreen(-1, Component.translatable("gui.jaymoskingdoms.followers.all")));
 		}
 	}
@@ -82,7 +82,7 @@ public final class FollowersScreen extends Screen {
 	public static void open(Entity villager) {
 		Minecraft minecraft = Minecraft.getInstance();
 		if (minecraft.player != null && ClientPlayNetworking.canSend(Followers.Give.TYPE)
-			&& com.jaymoskingdoms.TreeLocks.check(minecraft.player, com.jaymoskingdoms.TreeLocks.Lock.ORDERS)) {
+			&& com.jaymoskingdoms.player.skills.TreeLocks.check(minecraft.player, com.jaymoskingdoms.player.skills.TreeLocks.Lock.ORDERS)) {
 			minecraft.gui.setScreen(new FollowersScreen(villager.getId(), named(villager)));
 		}
 	}
@@ -104,7 +104,7 @@ public final class FollowersScreen extends Screen {
 		if (camera == null) {
 			return null;
 		}
-		double reach = minecraft.player == null ? Followers.ONE_RANGE : com.jaymoskingdoms.Presence.reach(minecraft.player, Followers.ONE_RANGE);
+		double reach = minecraft.player == null ? Followers.ONE_RANGE : com.jaymoskingdoms.player.skills.Presence.reach(minecraft.player, Followers.ONE_RANGE);
 		Vec3 eye = camera.getEyePosition(), end = eye.add(camera.getViewVector(1.0F).scale(reach));
 		EntityHitResult hit = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(camera, eye, end,
 			camera.getBoundingBox().expandTowards(end.subtract(eye)).inflate(1.0), e -> (e instanceof Villager || GolemOrders.built(e)) && e.isAlive(),

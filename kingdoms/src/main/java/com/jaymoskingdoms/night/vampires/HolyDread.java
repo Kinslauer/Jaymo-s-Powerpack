@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.night.vampires;
 
-import com.jaymoskingdoms.Classes.PlayerClass;
-import com.jaymoskingdoms.Classes;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.jaymoskingdoms.player.faith.Clerics;
 import com.jaymoskingdoms.Healing;
 import com.jaymoskingdoms.player.faith.Patron;

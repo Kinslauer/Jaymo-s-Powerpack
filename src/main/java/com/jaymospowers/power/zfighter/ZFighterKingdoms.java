@@ -81,9 +81,9 @@ public final class ZFighterKingdoms {
 				ALL = factions.getMethod("all", MinecraftServer.class);
 				PEOPLE = Class.forName("com.jaymoskingdoms.Villages").getMethod("people", ServerLevel.class, faction);
 				REPUTATION = Class.forName("com.jaymoskingdoms.Reputation").getMethod("get", ServerPlayer.class, int.class);
-				Class<?> skills = Class.forName("com.jaymoskingdoms.Skills");
+				Class<?> skills = Class.forName("com.jaymoskingdoms.player.skills.Skills");
 				SKILLS_OF = skills.getMethod("of", net.minecraft.world.entity.player.Player.class);
-				ALIGNMENT = Class.forName("com.jaymoskingdoms.Renown").getMethod("alignment", Class.forName("com.jaymoskingdoms.Skills$Progress"));
+				ALIGNMENT = Class.forName("com.jaymoskingdoms.player.skills.Renown").getMethod("alignment", Class.forName("com.jaymoskingdoms.player.skills.Skills$Progress"));
 				AGING = Class.forName("com.jaymoskingdoms.Aging");
 				GROWN = AGING.getMethod("grownSince");
 				WORKER = Class.forName("com.jaymoskingdoms.Worker");
@@ -98,8 +98,8 @@ public final class ZFighterKingdoms {
 				ALL = null;
 			}
 			try {
-				Class<?> stats = Class.forName("com.jaymoskingdoms.Stats");
-				Class<?> stat = Class.forName("com.jaymoskingdoms.Stats$Stat");
+				Class<?> stats = Class.forName("com.jaymoskingdoms.player.skills.Stats");
+				Class<?> stat = Class.forName("com.jaymoskingdoms.player.skills.Stats$Stat");
 				STAT_VALUE = stats.getMethod("value", net.minecraft.world.entity.player.Player.class, stat);
 				STATS = stat.getEnumConstants();
 				STAT_MAX = stats.getField("MAX").getInt(null);
@@ -204,7 +204,7 @@ public final class ZFighterKingdoms {
 				FLOWN = null;
 			}
 			try {
-				TRAINED = Class.forName("com.jaymoskingdoms.ClassPerks").getMethod("trainedWith", ServerPlayer.class, net.minecraft.world.item.ItemStack.class);
+				TRAINED = Class.forName("com.jaymoskingdoms.player.skills.ClassPerks").getMethod("trainedWith", ServerPlayer.class, net.minecraft.world.item.ItemStack.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				TRAINED = null;
 			}

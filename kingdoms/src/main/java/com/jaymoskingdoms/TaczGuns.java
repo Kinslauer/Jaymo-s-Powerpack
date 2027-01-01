@@ -128,7 +128,7 @@ public final class TaczGuns {
 	static final String HASTE = "JaymoAimHaste";
 
 	/** Writes what the time {@code gun} takes to come up to the eye is multiplied by ({@code haste}; 1: as TaCZ has it). */
-	static void setHaste(ItemStack gun, float haste) {
+	public static void setHaste(ItemStack gun, float haste) {
 		CustomData data = gun.get(DataComponents.CUSTOM_DATA);
 		float had = data == null ? 1.0F : data.copyTag().getFloatOr(HASTE, 1.0F);
 		float want = Math.round(Math.min(1.0F, Math.max(0.1F, haste)) * 100.0F) / 100.0F;

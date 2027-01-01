@@ -3,7 +3,7 @@ package com.jaymoskingdoms.tinker;
 import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.WarExtras;
+import com.jaymoskingdoms.player.skills.WarExtras;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.EnumMap;

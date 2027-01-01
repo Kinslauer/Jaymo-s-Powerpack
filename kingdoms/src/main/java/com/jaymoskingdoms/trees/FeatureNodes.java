@@ -1,18 +1,18 @@
 package com.jaymoskingdoms.trees;
 
-import static com.jaymoskingdoms.Classes.PlayerClass.ARTIFICER;
-import static com.jaymoskingdoms.Classes.PlayerClass.BRUTE;
-import static com.jaymoskingdoms.Classes.PlayerClass.DRUID;
-import static com.jaymoskingdoms.Classes.PlayerClass.MAGE;
-import static com.jaymoskingdoms.Classes.PlayerClass.MONK;
-import static com.jaymoskingdoms.Classes.PlayerClass.PALADIN;
-import static com.jaymoskingdoms.Classes.PlayerClass.RANGER;
-import static com.jaymoskingdoms.Classes.PlayerClass.THIEF;
-import static com.jaymoskingdoms.Classes.PlayerClass.WARLOCK;
-import static com.jaymoskingdoms.Classes.PlayerClass.WARLORD;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.ARTIFICER;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.BRUTE;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.DRUID;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.MAGE;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.MONK;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.PALADIN;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.RANGER;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.THIEF;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.WARLOCK;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.WARLORD;
 
-import com.jaymoskingdoms.ClassFeatures;
-import com.jaymoskingdoms.ClassTrees;
+import com.jaymoskingdoms.player.skills.ClassFeatures;
+import com.jaymoskingdoms.player.skills.ClassTrees;
 import java.util.List;
 import java.util.Set;
 

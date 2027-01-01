@@ -1,6 +1,11 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.combat.Saves;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.Feats;
+import com.jaymoskingdoms.player.skills.FeatsBody;
+import com.jaymoskingdoms.player.skills.Rests;
+import com.jaymoskingdoms.player.skills.Stats;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.HashSet;

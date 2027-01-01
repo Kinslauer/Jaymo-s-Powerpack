@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.path.join(ROOT, "src", "main", "resources")
 OUT = os.path.join(RES, "data", "jaymoskingdoms", "tags", "item", "class")
 OURS = os.path.join(RES, "assets", "jaymoskingdoms", "items")
-CASTERS = os.path.join(ROOT, "src", "main", "java", "com", "jaymoskingdoms", "ClassCasters.java")
+CASTERS = os.path.join(ROOT, "src", "main", "java", "com", "jaymoskingdoms", "player", "skills", "ClassCasters.java")
 
 PIECES = ("helmet", "chestplate", "leggings", "boots")
 # the Hunter's lodges' pieces (LodgeArmour.PIECES)

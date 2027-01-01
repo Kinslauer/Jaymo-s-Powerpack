@@ -1,15 +1,15 @@
 package com.jaymoskingdoms.trees;
 
-import static com.jaymoskingdoms.Classes.PlayerClass.MARKSMAN;
-import static com.jaymoskingdoms.Classes.PlayerClass.RANGER;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.MARKSMAN;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.RANGER;
 
-import com.jaymoskingdoms.ArcherSkills;
-import com.jaymoskingdoms.ArcherWays;
-import com.jaymoskingdoms.ClassForks;
-import com.jaymoskingdoms.ClassTrees;
-import com.jaymoskingdoms.RangedArts;
-import com.jaymoskingdoms.RogueExtras;
-import com.jaymoskingdoms.Skills.Perk;
+import com.jaymoskingdoms.player.skills.ArcherSkills;
+import com.jaymoskingdoms.player.skills.ArcherWays;
+import com.jaymoskingdoms.player.skills.ClassForks;
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.RangedArts;
+import com.jaymoskingdoms.player.skills.RogueExtras;
+import com.jaymoskingdoms.player.skills.Skills.Perk;
 import java.util.List;
 import java.util.Set;
 
@@ -44,7 +44,7 @@ final class RangerTree {
 		// (Avatar Addon) the wind bends every shot toward what you aim near
 		ClassTrees.add(com.jaymoskingdoms.AirArts.RANGER_GUIDANCE, Set.of(RANGER), 1, 2, 12, 7, 0, List.of(), List.of());
 		// ranged arts (Mercenaries & Artificers): Cadence for Ranger, Deadeye / Frost Shot / Searing Shot shared with Marksman
-		Set<com.jaymoskingdoms.Classes.PlayerClass> ranged = Set.of(RANGER, MARKSMAN);
+		Set<com.jaymoskingdoms.player.skills.Classes.PlayerClass> ranged = Set.of(RANGER, MARKSMAN);
 		ClassTrees.add(RangedArts.CADENCE, Set.of(RANGER), 1, 2, 6, 8, 0, List.of(), List.of());
 		ClassTrees.add(RangedArts.nodeOf(RangedArts.DEADEYE), ranged, 1, 2, 10, 8, 1, List.of(), List.of());
 		ClassTrees.add(RangedArts.nodeOf(RangedArts.FROST_SHOT), ranged, 1, 2, 12, 8, 2, List.of(), List.of());
@@ -54,7 +54,7 @@ final class RangerTree {
 
 	/** RPG classes patch 5: the second crossroads at 15, a row of three, and each way's perks and skills under it. */
 	private static void archerWays() {
-		Set<com.jaymoskingdoms.Classes.PlayerClass> ranger = Set.of(RANGER);
+		Set<com.jaymoskingdoms.player.skills.Classes.PlayerClass> ranger = Set.of(RANGER);
 		ClassTrees.add(ClassForks.BOUNTY, ranger, 1, 3, 15, 14, 0, List.of(), List.of(ClassForks.FROST, ClassForks.WAR));
 		ClassTrees.add(ClassForks.FROST, ranger, 1, 3, 15, 14, 2, List.of(), List.of(ClassForks.BOUNTY, ClassForks.WAR));
 		ClassTrees.add(ClassForks.WAR, ranger, 1, 3, 15, 14, 4, List.of(), List.of(ClassForks.BOUNTY, ClassForks.FROST));

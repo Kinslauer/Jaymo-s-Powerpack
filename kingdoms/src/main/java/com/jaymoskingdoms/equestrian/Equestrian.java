@@ -612,7 +612,7 @@ public final class Equestrian {
 	/** How fast it spends stamina: its breed's rate, its land, and the dead don't tire much. */
 	static double drain(AbstractHorse horse, Equine e) {
 		// (0.6.0) a Rider's horse tires slower
-		double d = e.breed().drain * com.jaymoskingdoms.ClassPerks.stamina(horse.getControllingPassenger());
+		double d = e.breed().drain * com.jaymoskingdoms.player.skills.ClassPerks.stamina(horse.getControllingPassenger());
 		// the Rider's tree: Long Wind, a banner near, a legend's wings
 		d *= Horsemanship.wind(horse);
 		// (a Wayfarer's horse on a road)

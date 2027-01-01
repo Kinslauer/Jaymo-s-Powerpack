@@ -225,7 +225,7 @@ public final class BeastForms {
 	}
 
 	/** The beasts {@code player} has studied (watched through, or one star of foe knowledge), by name. */
-	static List<String> studied(Player player) {
+	public static List<String> studied(Player player) {
 		Map<String, Integer> watched = player.getAttachedOrElse(Druids.WATCHED, Map.<String, Integer>of());
 		List<String> out = new ArrayList<>();
 		for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
