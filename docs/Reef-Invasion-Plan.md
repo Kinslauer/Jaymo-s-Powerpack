@@ -44,3 +44,8 @@ His note on the star's host: "this can give a non solmeri their power and gravit
    day or two for one symbiote's wearer. A blow rings it half off for three seconds (`WebSymbioteJar#ring`). Whoever they bring down is carried home over a shoulder and chained in a cell
    (`StoryHard#shackle`, camp `ShellHunters#CAMP`), and so is anybody who strikes them or shelters a host. The hall is dug when somebody first comes near: tanks, cells, a great bell, and one
    or two in the cells who've gone bad (`Taken#LOCKED_UP`). Op tests: `/blackshell hunters`, `/blackshell hunters hall`.
+21. **The Pallbearer** (`Pallbearer`, `PallJoint`, `pall/PallBody`; client `PallbearerRenderer`, `PallbearerClient`): with the sky all shut, a giant 100 blocks tall comes to him when he comes
+   down. `PallBody` works out its bones on both sides from where its feet are planted, so its knees are where they're drawn. Only its ankles and knees can be hurt (`PallJoint`, four living
+   boxes nobody sees); both knees broken it's down three minutes, and a Tinkerer or a nanite user can climb into its chest and walk it for three. A step tramples what was built there
+   (`Pallbearer#tramples`, mob griefing). It goes when he does, and after a restart comes again if he's still up. Model: `tools/gen_pallbearer.py`. Op tests: `/blackshell giant`,
+   `/blackshell giant down`, `/blackshell giant end`.

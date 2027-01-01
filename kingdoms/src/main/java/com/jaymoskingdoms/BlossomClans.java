@@ -164,6 +164,7 @@ public final class BlossomClans {
 			Clan clan = of(server, now);
 			if (clan != null && now != null) {
 				bows(level, now);
+				HouseCrests.tend(level, now, clan);
 			}
 		}
 	}

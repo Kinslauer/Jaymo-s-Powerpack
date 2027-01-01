@@ -33058,3 +33058,7 @@ them but the server.
 - Nobody they take dies of it. Two or three people are in the cells when it's dug, and four more at most wait to go in them.
 - Cost: nothing while no band is out; five people thinking once a tick while one is.
 - Built, with game tests; not played.
+
+## 0.28.33 (2027-01-01): a Tinkerer can climb into the Reef King's giant (#4620)
+
+- `TinkerPerks#tinkerer` tells Jaymo's Powers who is a Tinkerer, for the Pallbearer's open chest.

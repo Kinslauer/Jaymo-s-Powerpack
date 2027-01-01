@@ -561,6 +561,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		// a flogged back's welts until they heal (Hearings)
 		WeltsLook.register();
 		BrandLook.register();
+		CrestLook.register();
 		DarkEyes.register();
 		// the old dead's eyes that glow at night, and Tissou's Zombie Pack kept to the future
 		DeadEyes.register();

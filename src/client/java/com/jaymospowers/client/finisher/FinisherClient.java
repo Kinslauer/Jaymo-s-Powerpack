@@ -2,6 +2,7 @@ package com.jaymospowers.client.finisher;
 
 import com.jaymospowers.client.mixin.MinecraftAttackInvoker;
 import com.jaymospowers.core.finisher.ExecutionLock;
+import com.jaymospowers.core.finisher.Ambushes;
 import com.jaymospowers.core.finisher.Finishers;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -110,12 +111,15 @@ public final class FinisherClient {
 	/** Whom a held Shift + left click would kill just now, or null. */
 	private static @Nullable LivingEntity target(Minecraft minecraft) {
 		LocalPlayer player = minecraft.player;
-		if (player == null || !player.isShiftKeyDown() || player.isSpectator() || player.isUsingItem() || Finishers.busy(player)
-			|| !(minecraft.hitResult instanceof EntityHitResult hit)) {
+		if (player == null || !player.isShiftKeyDown() || player.isSpectator() || player.isUsingItem() || Finishers.busy(player)) {
 			return null;
 		}
-		Entity entity = hit.getEntity();
-		return entity instanceof LivingEntity body && Finishers.lethalTakedown(player, body) ? body : null;
+		if (minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity body && Finishers.lethalTakedown(player, body)) {
+			return body;
+		}
+		// (or one the spot offers, further off or out of sight)
+		LivingEntity ambush = AmbushClient.candidate(minecraft);
+		return ambush != null && Ambushes.offers(player, ambush, false) ? ambush : null;
 	}
 
 	/** Whether attack held now is the kill's: the powers' own held-attack moves stand aside for it. */
