@@ -5,7 +5,7 @@ import time
 
 import crew
 from scene import *
-from beasts import alone, blink, fighter, found, left, life, number, one, rest, riding
+from beasts import alone, blink, fighter, found, left, life, number, one, rest, riding, unasked
 from screens import WHEEL, BELT_KEY, click, held_by, line, on_screen, point, showing, shows
 
 ATTACHED = '"fabric:attachments"'
@@ -1090,4 +1090,280 @@ def nethermaw(c):
         c.op("kill @e[type=jaymoskingdoms:nethermaw,distance=..160]")
         c.op(f"fill {x - 40} {y + 1} {z - 40} {x + 40} {y + 4} {z + 40} minecraft:air")
         c.op(f"tp @s {x} {y + 1} {z} 0 0")
+        rest(c)
+
+
+# ---- what the great ones leave behind them
+def dressed(ids):
+    """Equipment for a stand or a beast: head, chest, legs, feet, mainhand."""
+    return "equipment:{" + ",".join(f'{slot}:{{id:"{i}",count:1}}' for slot, i in zip(("head", "chest", "legs", "feet", "mainhand"), ids) if i) + "}"
+
+
+SCALES = ("helmet", "chestplate", "leggings", "boots")
+
+
+@scene("dragon-scales-turn-the-breath", prs=[2803, 2811],
+       needs="Scale armour turns its own dragon's breath: a husk in ember scales stands unhurt in Notus's fire beside a bare one, and one in venom scales in a wyvern's spray")
+def scales_turn_breath(c):
+    x, y, z = c.stage() or c.centre
+    c.view("first")
+    breath = "key.jaymoskingdoms.dragon_breath"
+    try:
+        for name, family, what in (("notus", "ember", "fire"), ("wyvern", "venom", "green venom")):
+            c.op("kill @e[type=!minecraft:player,distance=..60]")
+            c.op(f"tp @s {x} {y + 1} {z - 8} 0 0")
+            time.sleep(1)
+            c.op("effect give @s minecraft:fire_resistance 600 0 true")
+            c.op(f"kingdom dragon {name} tame")
+            if not c.check(name + ": it is there", c.until(lambda: found(c, name + "_dragon"), 10)):
+                continue
+            c.op("tp @s ~ ~ ~1.5 0 0")
+            for _ in range(3):
+                c.look_at(found(c, name + "_dragon"))
+                time.sleep(.5)
+                c.use()
+                if c.until(lambda: riding(c), 5):
+                    break
+            if not c.check(name + ": the player rides it", riding(c)):
+                continue
+            if not unasked(c):
+                return
+            yaw = number(c.op("execute on vehicle run data get entity @s Rotation[0]")) or 0
+            ax, az = -math.sin(math.radians(yaw)), math.cos(math.radians(yaw))
+            hp = '"minecraft:max_health",base:200.0d}],Health:200f,NoAI:1b'
+            for tag, side, worn in (("crew_bare", 1.3, ""), ("crew_scaled", -1.3, dressed([f"jaymoskingdoms:{family}_scale_{p}" for p in SCALES]))):
+                put(c, "minecraft:husk", tag, ax * 12 + az * side, az * 12 - ax * side, f"attributes:[{{id:{hp}{',' + worn if worn else ''}", turned=yaw + 180)
+            before = body(c, "crew_bare"), body(c, "crew_scaled")
+            c.view("behind")
+
+            def breathes(c):
+                mid = spot(c, "crew_bare"), spot(c, "crew_scaled")
+                if all(mid):
+                    c.look_at(tuple((a + b) / 2 + (1 if i == 1 else 0) for i, (a, b) in enumerate(zip(*mid))))
+                c.hold(breath)
+                time.sleep(4)
+                c.let_go(breath)
+                time.sleep(1)
+            c.film(f"from {name.title()}'s back: {what} over two husks side by side. The bare one is hurt again and again; the one in {family} scales never flinches. Broken: both are hurt", 7, breathes)
+            after = body(c, "crew_bare"), body(c, "crew_scaled")
+            hurt = c.check(name + ": the bare one is hurt by the breath", before[0] and after[0] is not None and after[0] < before[0] - 2, (before, after))
+            c.check(f"{name}: a full set of {family} scales turns all of it", hurt and after[1] is not None and after[1] == before[1], (before, after))
+            c.op("ride @s dismount")
+            c.view("first")
+    finally:
+        c.let_go(breath)
+        c.op("ride @s dismount")
+        c.view("first")
+        alone(c)
+        rest(c)
+
+
+WEAVES = ("water", "earth", "air", "fire", "ice", "lightning", "restoration", "death", "blood")
+
+
+@scene("robes-furs-and-scales-worn", prs=[4134, 4127, 2803],
+       needs="The nine element robes, the Northman furs and bones with the raiding axes, and the four dragon scale sets are each drawn whole when worn")
+def worn_art(c):
+    x, y, z = c.stage() or c.centre
+    c.view("first")
+    k = "jaymoskingdoms:"
+    rows = [
+        ("nine robes, each its own: water a fin and pearl, earth moss and leaves, air a scarf and feathers, fire tongues of flame, ice icicles and fur, "
+         "lightning rods on the shoulders, restoration a sun behind the head, death a skull and ribs, blood horns and a tall collar",
+         [[f"{k}{w}_weave_{p}" for p in ("hood", "robe", "trousers", "shoes")] for w in WEAVES]),
+        ("furs with a deep hat and a pale ruff, bones with a horned skull and ribs, then the raiding axes: flint and stone lashed with rope, iron and steel forged, "
+         "a raven's beak with a red eye, a head split by embers, jagged ice",
+         [[f"{k}northman_fur_{p}" for p in ("cap", "coat", "breeches", "boots")] + [k + "flint_raiding_axe"],
+          [f"{k}northman_bone_{p}" for p in ("helm", "jerkin", "leggings", "boots")] + [k + "stone_raiding_axe"]]
+         + [[None] * 4 + [k + a] for a in ("iron_raiding_axe", "steel_raiding_axe", "ravenmaw", "hearthsplitter", "icewake")]),
+        ("four suits of dragon scale: ember, rime, venom and storm, each in its own colour", [[f"{k}{f}_scale_{p}" for p in SCALES] for f in ("ember", "rime", "venom", "storm")]),
+    ]
+    try:
+        for n, (words, suits) in enumerate(rows):
+            c.op("kill @e[tag=crew_worn]")
+            for i, suit in enumerate(suits):
+                dx = (i - (len(suits) - 1) / 2) * 1.5
+                c.op(f'summon minecraft:armor_stand ~{dx} ~ ~6 {{ShowArms:1b,NoBasePlate:1b,Tags:["crew_worn","crew_w{n}_{i}"],Rotation:[180f,0f],{dressed(suit)}}}')
+            tagged(c, f"crew_w{n}_{len(suits) - 1}")
+            on = [c.op(f"data get entity {who(f'crew_w{n}_{i}')} equipment") for i in range(len(suits))]
+            c.check(f"row {n + 1}: every piece is a real thing and is worn", all(p in said for suit, said in zip(suits, on) for p in suit if p), on[0][-200:])
+            c.hud(False)
+            c.look(0, 2)
+            c.film(words + ". Broken would be black and purple, a bare stand, or a piece that floats off the body", 4)
+
+            def walks(c):
+                for dx in (-5, 0, 5):
+                    c.op(f"tp @s {x + dx} {y + 1} {z + 3.2} {-dx * 2} 4")
+                    time.sleep(1.6)
+            c.film("the same row, nearer, from left to right", 6, walks)
+            c.op(f"tp @s {x} {y + 1} {z} 0 0")
+        c.hud(True)
+        for slot, i in zip(("head", "chest", "legs", "feet"), SCALES):
+            c.op(f"item replace entity @s armor.{slot} with {k}storm_scale_{i}")
+        armour = lambda: float((re.search(r"is (-?[\d.]+)", c.op("attribute @s minecraft:armor get")) or [0, -1])[1])
+        c.check("a full set of storm scales guards as diamond does (20)", c.until(lambda: armour() == 20, 5), armour())
+        c.view("front")
+        c.film("the player himself in storm scales, from the front", 3)
+    finally:
+        c.hud(True)
+        c.view("first")
+        c.op("kill @e[tag=crew_worn]")
+        rest(c)
+
+
+@scene("night-bosses-weapons", prs=[3531],
+       needs="The Soul Reaper raises an ally for its souls, the Forlorn Scythe looses a wither skull, Nightfall's hammer hurls a husk up, and the Ruinblade leaps and heals")
+def souls_arms(c):
+    night(c)
+    x, y, z = c.centre
+    c.view("first")
+    souls = lambda: int((re.search(r'souls_harvested"?: ?(\d+)', c.op("data get entity @s SelectedItem")) or [0, -1])[1])
+    hand = lambda item, n="": (c.op(f"item replace entity @s weapon.mainhand with jaymospowers:{item}{n}"), c.until(lambda: item in str(c.state().get("hand")), 8))
+    try:
+        fighter(c, "jaymospowers:soul_reaper[jaymospowers:souls_harvested=12]")
+        unseen(c)
+        c.look(0, 5)
+        c.check("the Soul Reaper holds twelve souls", souls() == 12, souls())
+        # (twelve pay for the second of its three, the Forlorn: ten souls)
+        mine = lambda: [n for n in c.near("", 14) if "forlorn" in n["kind"]]
+
+        def raises(c):
+            c.use(150)
+            c.until(mine, 6)
+            time.sleep(1.5)
+        c.film("a pale scythe; at a use a Forlorn soul rises three blocks ahead and turns to fight at the player's side", 5, raises)
+        c.check("a Forlorn stands with him", mine(), [n["kind"] for n in c.near("", 14)][:6])
+        c.check("it cost ten souls", mine() and souls() == 2, souls())
+        c.op("kill @e[type=!minecraft:player,distance=..60]")
+
+        hand("forlorn_scythe", "[jaymospowers:souls_harvested=5]")
+        put(c, "minecraft:husk", "crew_h", 0, 9, 'NoAI:1b,Health:200f,attributes:[{id:"minecraft:max_health",base:200.0d}]')
+        full = body(c, "crew_h")
+
+        def skull(c):
+            gaze(c, "crew_h", 1.2)
+            time.sleep(.5)
+            c.use(150)
+            time.sleep(2.5)
+        c.film("a dark scythe; at a use a black wither skull flies from it and bursts on the husk", 4, skull)
+        c.check("the skull struck the husk", full and body(c, "crew_h") is not None and body(c, "crew_h") < full, (full, body(c, "crew_h")))
+        c.check("it cost one soul", souls() == 4, souls())
+        c.op(f"kill {who('crew_h')}")
+
+        hand("nightfall")
+        put(c, "minecraft:husk", "crew_n", 0, 3, 'Health:200f,attributes:[{id:"minecraft:max_health",base:200.0d},{id:"minecraft:movement_speed",base:0.0d}]')
+        full, high = body(c, "crew_n"), []
+
+        def hammer(c):
+            gaze(c, "crew_n", 1)
+            time.sleep(.3)
+            c.use(1200)
+            for _ in range(8):
+                high.append((spot(c, "crew_n") or (0, 0, 0))[1])
+                time.sleep(.15)
+            time.sleep(1)
+        c.film("a great hammer held up; let go, it falls three blocks ahead in blue soul fire and throws the husk into the air", 5, hammer)
+        now = body(c, "crew_n")
+        c.check("the hammer did near eighteen", full and now is not None and full - now > 10, (full, now))
+        c.check("the husk was thrown up", high and max(high) > y + 1.3, [round(h - y - 1, 2) for h in high])
+        c.op(f"kill {who('crew_n')}")
+
+        hand("ruinblade")
+        put(c, "minecraft:husk", "crew_r", 0, 6, 'Health:200f,attributes:[{id:"minecraft:max_health",base:200.0d},{id:"minecraft:movement_speed",base:0.0d},{id:"minecraft:knockback_resistance",base:1.0d}]')
+        full, tops = body(c, "crew_r"), []
+
+        def leaps(c):
+            c.look(0, 0)
+            c.use(1200)
+            for _ in range(14):
+                tops.append(c.state()["pos"][1])
+                time.sleep(.15)
+            time.sleep(1)
+        c.view("behind")
+        c.film("the red blade held back; let go, the player leaps forward and up, and where he lands the ground bursts in flame", 6, leaps)
+        c.view("first")
+        now = body(c, "crew_r")
+        c.check("he leapt", tops and max(tops) > y + 2, [round(t - y - 1, 1) for t in tops])
+        c.check("his landing hurt the husk", tops and max(tops) > y + 2 and now is not None and now < full, (full, now))
+        c.op("damage @s 20 minecraft:generic")
+        low = life(c)
+        at = spot(c, "crew_r")
+        if at:
+            c.op(f"tp @s {at[0]} {y + 1} {at[2] - 2.2} 0 5")
+            gaze(c, "crew_r", 1)
+        time.sleep(1)
+        c.attack()
+        c.check("a stroke of it gives life back", low > 1 and c.until(lambda: life(c) >= low + 3, 2, .1), (low, life(c)))
+    finally:
+        c.view("first")
+        c.op("kill @e[type=!minecraft:player,distance=..60]")
+        rest(c)
+
+
+@scene("wayfarers-staff-and-beacon", prs=[4392],
+       needs="The Wayfarer's Conduit Staff blinks, mends and swaps places with a husk for its charge, and a wreath beacon fills it again; the nine beacons, the Citadel Core and the gilding have their look")
+def wayfarer(c):
+    c.stage()
+    x, y, z = c.centre
+    c.view("first")
+    nine = ("verdant_resolve", "azure_hope", "crimson_wrath", "amber_dread", "ochre_avarice", "indigo_mercy", "violet_devotion", "ashen_eclipse", "starlight_dawn")
+    charge = lambda: int((re.search(r"jaymos_staff_charge: ?(\d+)", c.op("data get entity @s SelectedItem")) or [0, 400])[1])     # (a full one says nothing)
+    staff = "jaymospowers:wayfarer_staff"
+    try:
+        for i, name in enumerate(nine):
+            c.op(f"setblock {x - 8 + i * 2} {y + 1} {z + 6} jaymospowers:{name}_beacon")
+        c.op(f"setblock {x} {y + 1} {z + 9} jaymospowers:citadel_core")
+        c.op(f"fill {x - 3} {y + 1} {z + 11} {x + 3} {y + 3} {z + 11} jaymospowers:solmeri_gilding")
+        set_ = ["passed" in c.op(f"execute if block {x - 8 + i * 2} {y + 1} {z + 6} jaymospowers:{name}_beacon") for i, name in enumerate(nine)]
+        c.check("nine beacons, a core and the gilding stand", all(set_) and "passed" in c.op(f"execute if block {x} {y + 1} {z + 9} jaymospowers:citadel_core")
+                and "passed" in c.op(f"execute if block {x} {y + 2} {z + 11} jaymospowers:solmeri_gilding"), set_)
+        c.hud(False)
+        c.op(f"tp @s {x} {y + 2} {z} 0 12")
+        c.film("nine knee-high dark braziers in a row, each with a core of its own colour floating over it; behind them a gold cage round a glowing heart, and a carved gold wall. Broken: black and purple, or no core", 4)
+        c.hud(True)
+        c.op(f"fill {x - 8} {y + 1} {z + 6} {x + 8} {y + 3} {z + 11} minecraft:air")
+
+        fighter(c, staff)
+        c.look(0, 0)
+        was = c.state()["pos"]
+        c.film("one use of the staff and the player is some blocks further on, with a puff and a pale line between", 3, lambda c: (time.sleep(.6), c.use(100), time.sleep(1)))
+        now = c.state()["pos"]
+        c.check("he blinked ahead", away(was, now) > 3, (was, now))
+        c.check("it cost sixteen of its charge", charge() == 384, charge())
+
+        c.op(f"tp @s {x} {y + 1} {z} 0 0")
+        put(c, "minecraft:husk", "crew_swap", 0, 2.4, "NoAI:1b")
+        time.sleep(1.2)
+        me, it = c.state()["pos"], spot(c, "crew_swap")
+
+        def swap(c):
+            gaze(c, "crew_swap", 1)
+            time.sleep(.4)
+            c.use(100)
+            time.sleep(1.2)
+        c.film("used on a husk, the staff puts each where the other stood", 3, swap)
+        c.check("they changed places", it and away(c.state()["pos"], it) < 1 and away(spot(c, "crew_swap"), me) < 1, (me, it, c.state()["pos"], spot(c, "crew_swap")))
+        c.op(f"kill {who('crew_swap')}")
+        c.op("damage @s 20 minecraft:generic")
+        time.sleep(1.2)
+        low, left_ = life(c), charge()
+
+        def solace(c):
+            c.hold("key.sneak")
+            time.sleep(.4)
+            c.use(100)
+            time.sleep(1)
+            c.let_go("key.sneak")
+        c.film("used sneaking, motes rise round the player and his hearts fill", 3, solace)
+        c.check("Solace mended him, for its price", life(c) > low + 2 and charge() == left_ - 24, (low, life(c), left_, charge()))
+
+        drained = charge()
+        c.op(f"setblock {x} {y + 1} {z + 3} jaymospowers:azure_hope_beacon")
+        c.op(f"tp @s {x} {y + 1} {z} 0 20")
+        c.film("beside a lit beacon, motes drift to the player and the staff's bar fills", 4, lambda c: c.until(lambda: charge() == 400, 6))
+        c.check("a beacon filled it again", drained < 400 and charge() > drained, (drained, charge()))
+    finally:
+        c.let_go("key.sneak")
+        c.op(f"fill {x - 8} {y + 1} {z + 3} {x + 8} {y + 3} {z + 11} minecraft:air")
+        c.op("kill @e[type=!minecraft:player,distance=..60]")
         rest(c)
