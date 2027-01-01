@@ -969,3 +969,187 @@ def staves(c):
     finally:
         c.hud(True)
         c.op("clear @s")
+
+
+@scene("people2-illager-kin", prs=[3264, 3239], needs="Born an illager: a vindicator lets you walk up to it, its talk card opens friendly, and one blow from you turns it on you")
+@in_survival
+def illager_kin(c):
+    card = ("net.minecraft.client.Minecraft", "instance.gui.screen.card.attitude")
+    was = kept(c, "jaymoskingdoms:heritage").strip('"')
+    c.stage()
+    c.view("first")
+    try:
+        c.op("kingdom heritage set @s illager")
+        if not c.check("the player is illager-born", c.until(lambda: "illager" in kept(c, "jaymoskingdoms:heritage"), 5), kept(c, "jaymoskingdoms:heritage")):
+            return
+        c.op("item replace entity @s hotbar.0 with minecraft:air")
+        c.key("key.hotbar.1")
+        mortal(c)
+        c.op('summon minecraft:vindicator ~ ~ ~5 {PersistenceRequired:1b,Tags:["crew_kin"],equipment:{mainhand:{id:"minecraft:iron_axe",count:1}}}')
+        c.until(lambda: where(c, "crew_kin"), 5)
+        c.key("key.forward", 600)
+        full, seen = health(c), {}
+
+        def peace(c):
+            time.sleep(5)
+            seen["spared"] = health(c)
+            for _ in range(4):
+                at = where(c, "crew_kin")
+                c.op(f"tp @s {at[0]} {at[1]} {at[2] - 2} 0 0")
+                face(c, "crew_kin")
+                c.use()
+                if c.until(lambda: "IllagerTalkScreen" in str(c.state().get("screen")), 3):
+                    seen["card"] = peek(*card)
+                    break
+            time.sleep(3)
+        c.film("a vindicator with an axe lets the player stand before it; a card opens with its face, its name or kind, and how it takes you: Friendly; no buttons to calm it, pay it or bluff", 18, peace)
+        c.check("it does not strike one of its own", seen.get("spared", 0) > full - .5, (full, seen))
+        c.check("its card says it is friendly", "riendly" in str(seen.get("card")), seen)
+        c.close()
+        time.sleep(1)
+
+        def grudge(c):
+            face(c, "crew_kin")
+            c.attack()
+            seen["struck"] = c.until(lambda: hp(c, "crew_kin") < 24, 2)
+            seen["back"] = c.until(lambda: health(c) < full - .5, 10, .2)
+        c.film("one punch, and the axe comes down on the player", 12, grudge)
+        c.check("struck, it strikes back", seen.get("struck") and seen.get("back"), (seen, health(c)))
+    finally:
+        c.close()
+        c.op(f"kingdom heritage set @s {was}" if was else "kingdom heritage clear @s")
+
+
+@scene("people2-heritage-faces", prs=[3157], needs="Eight bloods from the front: horns, bark, icicles, scales and shells stand out of the face as real shapes; a Reefcrowned takes no helmet")
+@in_survival
+def heritage_faces(c):
+    kinds = (("sylvan", "dryad"), ("verdant", "glowcap"), ("tideborn", "reefcrowned"), ("frostborn", "rimeglass"), ("dragonblood", "goldscale"),
+             ("endborn", "chorusgrown"), ("emberborn", "ashen"), ("beastfolk", "scalebound"))
+    was, look = (kept(c, "jaymoskingdoms:heritage").strip('"'), kept(c, "jaymoskingdoms:heritage_variant").strip('"'))
+    c.stage()
+    for slot in ("head", "chest", "legs", "feet"):
+        c.op(f"item replace entity @s armor.{slot} with minecraft:air")
+    worn = []
+
+    def become(kind, variant):
+        c.op("crewforget jaymoskingdoms:heritage_variant")
+        c.op(f"kingdom heritage set @s {kind}")
+        time.sleep(.3)
+        c.op("crewforget jaymoskingdoms:heritage_variant")
+        c.op(f"kingdom blood {variant}")
+        return c.until(lambda: kind in kept(c, "jaymoskingdoms:heritage") and variant in kept(c, "jaymoskingdoms:heritage_variant"), 1.5, .2)
+    try:
+        become(*kinds[0])
+        # (becoming something new is told across the screen: let it pass)
+        time.sleep(4)
+        c.calm()
+        front(c)
+        c.hud(False)
+
+        def change(c):
+            for kind, variant in kinds:
+                if become(kind, variant):
+                    worn.append(variant)
+                time.sleep(1.8)
+        c.film("the player's face, one blood after another: bark and leaves, mushroom caps, coral and fins, icicles, gold scales and horns, chorus knobs, ash and embers, a lizard's crest; "
+               "broken: a plain face, boxes that hang in the air, purple and black, or hair through the horns", 32, change)
+        c.check("the player was each of the eight", len(worn) == len(kinds), worn)
+        c.check("one is a Reefcrowned again", become("tideborn", "reefcrowned"), kept(c, "jaymoskingdoms:heritage_variant"))
+        c.op("item replace entity @s armor.head with minecraft:iron_helmet")
+        off_again = c.until(lambda: "iron_helmet" in str(c.state().get("bag")) and "iron_helmet" not in c.op("data get entity @s equipment.head"), 6)
+        c.check("a helmet will not stay on a Reefcrowned's crown: it goes back to the pack", off_again, (c.op("data get entity @s equipment.head"), c.state().get("bag")))
+    finally:
+        c.hud(True)
+        c.op("crewforget jaymoskingdoms:heritage_variant")
+        c.op(f"kingdom heritage set @s {was}" if was else "kingdom heritage clear @s")
+        if was and look:
+            c.op("crewforget jaymoskingdoms:heritage_variant")
+            c.op(f"kingdom blood {look}")
+
+
+@scene("people2-rank-crests", prs=[3886], needs="Soldiers' ranks show on their helms: a tuft, a plume, a crest with a tail, a leader's crest and plume, and an archer's feather")
+def rank_crests(c):
+    c.stage()
+    x, y, z = c.centre
+    c.view("first")
+    c.op("tp @s ~ ~ ~-3 0 0")
+    # (militia, soldier, knight, veteran, leader; 8 more is the bow)
+    line = (("militia", 0), ("soldier", 1), ("knight", 2), ("veteran", 3), ("leader", 4), ("archer", 9))
+    for i, (name, code) in enumerate(line):
+        tag = f"crew_{name}"
+        person(c, tag, 5 - 2 * i, 2.5, "brave", "male")
+        c.op(f'data merge entity @e[tag={tag},limit=1] {{NoAI:1b,"fabric:attachments":{{"jaymoskingdoms:troop_rank":{code}}}}}')
+        c.op(f"item replace entity @e[tag={tag},limit=1] armor.head with minecraft:iron_helmet")
+    crest = lambda name: kept(c, "jaymoskingdoms:troop_crest", f"@e[tag=crew_{name},limit=1]")
+    c.until(lambda: crest("leader") and crest("archer"), 12)
+    got = {name: crest(name) for name, _ in line}
+    c.hud(False)
+
+    def along(c):
+        c.op(f"tp @s {x - 4.5} {y + 1} {z - .5} 0 5")
+        c.hold("key.left")
+        time.sleep(4)
+        c.let_go("key.left")
+        c.op(f"tp @s {x + .5} {y + 1} {z - 4} 0 2")
+        time.sleep(2)
+    try:
+        c.film("six soldiers in iron helms in a row: nothing on the first, a short tuft, a long feather at one side for the archer, a tall plume with a tip of another colour, a crest from brow to nape with a tail, "
+               "and a bigger crest with a plume in front; broken: a crest floating over the helm, or none at all", 9, along)
+    finally:
+        c.let_go("key.left")
+        c.hud(True)
+    c.check("a militia man wears nothing", not got["militia"] and got["leader"], got)
+    c.check("the other five each wear their rank's", all(got[n] for n, code in line if code) and len({got[n] for n, code in line if code}) == 5, got)
+
+
+@scene("people2-seated-player", prs=[4542], needs="Sit in the barber's chair: you sit on its seat, not a quarter of a block over it")
+@in_survival
+def seated(c):
+    c.stage()
+    x, y, z = c.centre
+    c.view("first")
+    c.op("item replace entity @s hotbar.0 with minecraft:air")
+    c.key("key.hotbar.1")
+    c.op(f"setblock {x} {y + 1} {z + 2} jaymoskingdoms:barber_chair[facing=north]")
+    time.sleep(.5)
+    c.look_at((x + .5, y + 1.4, z + 2.5))
+    c.use()
+    sat = c.until(lambda: "cushion" in str(c.state().get("riding")), 4)
+    c.close()
+    c.view("behind")
+    c.look(90, 10)
+    c.film("the player sits back in a barber's chair, seen from the side: the seat of the trousers on the cushion, no gap of air under them", 4)
+    at = c.state().get("pos") or [0, 0, 0]
+    # (nine sixteenths is the seat's top, and a rider's feet hang six tenths below what they sit on)
+    c.check("a right click sits the player down", sat, c.state().get("riding"))
+    c.check("they sit on the seat itself", sat and abs(at[1] - (y + 1 + 9 / 16 - .6)) < .1, at[1] - y)
+    c.key("key.sneak", 300)
+    c.check("Sneak gets up again", sat and c.until(lambda: not c.state().get("riding"), 4), c.state().get("riding"))
+
+
+@scene("people2-kaiju-heights", prs=[2797], needs="The seven kaiju stand at their own heights, from eight blocks to twenty-two, and none is a missing model")
+def kaiju(c):
+    sizes = (("deep_skitter", 8), ("deep_wretch", 10), ("deep_gloomwing", 10), ("deep_lancer", 12), ("deep_behemoth", 14), ("deep_horncrest", 14), ("deep_matriarch", 22))
+    c.stage(size=40)
+    x, y, z = c.centre
+    c.view("first")
+    c.hud(False)
+    c.op(f"tp @s {x + .5} {y + 1} {z - 18} 0 -12")
+    wrong = {}
+
+    def march(c):
+        for name, tall in sizes:
+            c.op(f'execute positioned {x + .5} {y + 1} {z + 12} run summon jaymoskingdoms:{name} ~ ~ ~ {{NoAI:1b,PersistenceRequired:1b,Tags:["crew_deep"],Rotation:[150f,0f]}}')
+            up = lambda h: "passed" in c.op(f"execute positioned {x} {y + 1 + h} {z + 11.5} if entity @e[type=jaymoskingdoms:{name},dx=0,dy=0,dz=0]")
+            there = c.until(lambda: up(1), 2)
+            if not there or not up(tall - 1.5) or up(tall + .5):
+                wrong[name] = (bool(there), up(tall - 1.5), up(tall + .5))
+            time.sleep(1.8)
+            c.op(f"tp @e[tag=crew_deep] {x} -200 {z}")
+            c.op("kill @e[tag=crew_deep]")
+    try:
+        c.film("seven beasts of violet and amber one after another on a wide floor, the last twice as tall as most; broken: a purple and black block, nothing at all, or a beast sunk in the floor", 32, march)
+    finally:
+        c.hud(True)
+        c.op("kill @e[tag=crew_deep]")
+    c.check("each stands as tall as its kind should", not wrong, wrong)
