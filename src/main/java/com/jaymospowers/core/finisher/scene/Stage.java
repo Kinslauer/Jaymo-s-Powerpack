@@ -80,7 +80,10 @@ public record Stage(double x, double y, double z, float yaw, float air, float ba
 			return null;
 		}
 		Scene scene = WebScenes.of(kind.name());
-		return scene != null ? scene : AmbushScenes.of(kind.name());
+		if (scene == null) {
+			scene = AmbushScenes.of(kind.name());
+		}
+		return scene != null ? scene : SuitScenes.of(kind.name());
 	}
 
 	/** Where the body itself is put as {@code scene} sets it down: on the floor it comes down on, or held where it's stuck up. */
@@ -122,22 +125,27 @@ public record Stage(double x, double y, double z, float yaw, float air, float ba
 	 * something that isn't there (a wall, something overhead, both in the air).
 	 */
 	public static @Nullable Stage lay(LivingEntity executioner, LivingEntity foe, Scene scene, boolean spare) {
+		return lay(executioner, foe, foe.position(), foe.onGround(), scene, spare);
+	}
+
+	/** The same, with the foe taken to be at {@code at} (held up off the floor by whoever's about to do it, say), on the ground or not. */
+	public static @Nullable Stage lay(LivingEntity executioner, LivingEntity foe, Vec3 at, boolean grounded, Scene scene, boolean spare) {
 		Level level = executioner.level();
 		boolean wantsWall = uses(scene, Scene.BACK), wantsLift = scene.lines.stream().anyMatch(Scene.Line::up), wantsAir = uses(scene, Scene.AIR);
-		double floor = floor(level, foe, foe.position(), wantsAir ? DROP : 1.0);
+		double floor = floor(level, foe, at, wantsAir ? DROP : 1.0);
 		if (Double.isNaN(floor)) {
 			return null;
 		}
-		double high = Math.min(executioner.getY(), foe.getY()) - floor;
-		if (wantsAir != (high >= HIGH && !foe.onGround())) {
+		double high = Math.min(executioner.getY(), at.y) - floor;
+		if (wantsAir != (high >= HIGH && !grounded)) {
 			return null;
 		}
-		double dx = foe.getX() - executioner.getX(), dz = foe.getZ() - executioner.getZ();
+		double dx = at.x - executioner.getX(), dz = at.z - executioner.getZ();
 		float base = dx * dx + dz * dz < 1.0E-4 ? executioner.getYRot() : (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0F;
 		for (int turn : wantsWall ? WALL_TURNS : TURNS) {
 			float yaw = Mth.wrapDegrees(base + turn);
 			Vec3 way = Vec3.directionFromRotation(0.0F, yaw);
-			Vec3 mark = new Vec3(foe.getX() - way.x * GAP, floor, foe.getZ() - way.z * GAP);
+			Vec3 mark = new Vec3(at.x - way.x * GAP, floor, at.z - way.z * GAP);
 			if (!wantsAir) {
 				double under = floor(level, executioner, mark.add(0.0, 0.3, 0.0), 1.2);
 				if (Double.isNaN(under) || Math.abs(under - floor) > STEP) {

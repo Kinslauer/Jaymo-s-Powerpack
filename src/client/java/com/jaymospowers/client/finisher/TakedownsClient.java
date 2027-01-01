@@ -6,6 +6,7 @@ import com.jaymospowers.core.BodyMenu;
 import com.jaymospowers.core.Carry;
 import com.jaymospowers.power.web.KitchenCompat;
 import com.jaymospowers.core.finisher.Finishers;
+import com.jaymospowers.rig.ArmFinishers;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -76,7 +77,7 @@ public final class TakedownsClient {
 	/** Whether a held Shift + left click kills the one in your sights just now (the hint's red line). */
 	public static boolean killOffered(Minecraft minecraft) {
 		LivingEntity body = candidate(minecraft);
-		return body != null && minecraft.player != null && (minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() == body || body == AmbushClient.candidate(minecraft))
+		return body != null && minecraft.player != null && (minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() == body || body == AmbushClient.candidate(minecraft) || ArmFinishers.offers(minecraft.player, body))
 			&& Finishers.lethalTakedown(minecraft.player, body);
 	}
 
@@ -122,6 +123,11 @@ public final class TakedownsClient {
 		LivingEntity ambush = AmbushClient.candidate(minecraft);
 		if (ambush != null) {
 			return ambush;
+		}
+		// (or whoever the Octo Core's arms have, wherever they're swinging)
+		LivingEntity held = ArmFinishers.inGrip(player);
+		if (held != null && ArmFinishers.offers(player, held)) {
+			return held;
 		}
 		if (!Takedowns.powerTakedown(player)) {
 			return null;

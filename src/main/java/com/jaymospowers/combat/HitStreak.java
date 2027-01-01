@@ -91,7 +91,7 @@ public final class HitStreak {
 			return;
 		}
 		player.setAttached(STREAK, was + 1);
-		if ((was + 1 == READY || was + 1 == DOUBLE) && com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.web.WebPower.INSTANCE)) {
+		if ((was + 1 == READY || was + 1 == DOUBLE) && com.jaymospowers.core.finisher.BodyFinishers.any(player)) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.hit_streak.ready", was + 1).withStyle(ChatFormatting.GOLD));
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), RetroSounds.STREAK_READY, SoundSource.PLAYERS, 0.4F, 1.0F);
 		}

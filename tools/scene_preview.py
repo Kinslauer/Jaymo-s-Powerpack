@@ -3,7 +3,7 @@
     python3 -I tools/scene_preview.py OUT_DIR [NAME ...] [--frames N] [--yaw DEG] [--times a,b,c] [--air H] [--back B] [--far F] [--drop D]
     python3 -I tools/scene_preview.py OUT_DIR --views NAME:TICK   # one moment from the six views tools/model_qa asks for
 
-Compiles Scene, WebScenes and AmbushScenes alone (they hold no game code), samples every channel, and draws both bodies with
+Compiles Scene, WebScenes, AmbushScenes and SuitScenes alone (they hold no game code), samples every channel, and draws both bodies with
 tools/pose_preview.py's box model: the executor in blue and red, the other in grey and green, the floor at 0. The matrices
 here are ScenePose's, kept in step by hand.
 """
@@ -33,6 +33,7 @@ public class Dump {
 		java.util.List<Scene> all = new java.util.ArrayList<>();
 		WebScenes.all().forEach(all::add);
 		AmbushScenes.all().forEach(all::add);
+		SuitScenes.all().forEach(all::add);
 		for (Scene s : all) {
 			if (b.length() > 1) b.append(",");
 			b.append("{\\"name\\":\\"").append(s.name).append("\\",\\"length\\":").append(s.length).append(",\\"kill\\":").append(s.kill).append(",\\"lines\\":[");
@@ -61,7 +62,7 @@ def scenes():
     bin_ = os.path.join(home, "bin") if os.path.isdir(home) else ""
     with tempfile.TemporaryDirectory() as tmp:
         open(os.path.join(tmp, "Dump.java"), "w").write(DUMP)
-        files = [os.path.join(SRC, f) for f in sorted(os.listdir(SRC)) if f in ("Scene.java", "WebScenes.java", "AmbushScenes.java")]
+        files = [os.path.join(SRC, f) for f in sorted(os.listdir(SRC)) if f in ("Scene.java", "WebScenes.java", "AmbushScenes.java", "SuitScenes.java")]
         subprocess.run([os.path.join(bin_, "javac"), "-d", tmp, os.path.join(tmp, "Dump.java"), *files], check=True)
         out = subprocess.run([os.path.join(bin_, "java"), "-cp", tmp, "Dump"], check=True, capture_output=True, text=True).stdout
     return json.loads(out)
