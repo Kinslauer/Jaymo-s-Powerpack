@@ -1,12 +1,12 @@
 package com.jaymoskingdoms.fight.stealth;
 
-import com.jaymoskingdoms.Bridges;
-import com.jaymoskingdoms.Classes;
+import com.jaymoskingdoms.player.skills.Bridges;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.jaymoskingdoms.HandPlace;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.KitchenCompat;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Skills;
+import com.jaymoskingdoms.player.skills.Skills;
 import com.jaymoskingdoms.fight.combat.CombatArts;
 import com.jaymoskingdoms.fight.combat.CritPower;
 import com.mojang.serialization.Codec;

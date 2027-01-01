@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.RangedArts;
+import com.jaymoskingdoms.player.skills.SmokeScreen;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -73,12 +76,12 @@ public final class FireVolleys {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(FireVolleys::afterDamage);
 	}
 
-	static boolean has(ServerPlayer player, String node) {
+	public static boolean has(ServerPlayer player, String node) {
 		return ClassTrees.has(player, node) > 0 && SorcererElements.learnable(player, node);
 	}
 
 	/** The class key's tap for a fire Sorcerer: the volley, if they know it and it's ready. False leaves the tap to the sigil. */
-	static boolean tap(ServerPlayer player, ServerLevel level) {
+	public static boolean tap(ServerPlayer player, ServerLevel level) {
 		if (!has(player, VOLLEY)) {
 			return false;
 		}

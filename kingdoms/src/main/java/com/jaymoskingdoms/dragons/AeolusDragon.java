@@ -48,7 +48,7 @@ public class AeolusDragon extends WindDragon {
 	// ---- body ----
 	static final double HEALTH = 1600.0, ARMOR = 24.0, TOUGHNESS = 14.0, SPEED = 0.25, BITE = 26.0;
 	/** Where his mouth is ((0.7.329) the Kintsugi wyvern drawn at 0.75), and how far his breath reaches. */
-	static final double MOUTH_AHEAD_GROUND = 4.5, MOUTH_UP_GROUND = 4.1, MOUTH_AHEAD_AIR = 4.8, MOUTH_UP_AIR = 2.5;
+	static final double MOUTH_AHEAD_GROUND = 5.4, MOUTH_UP_GROUND = 3.15, MOUTH_AHEAD_AIR = 6.7, MOUTH_UP_AIR = 2.2, WING_SPAN = 11.5;
 	static final double BREATH_RANGE = 18.0;
 	/** Slower to circle than the lesser ones, but a harder dive. */
 	static final double CRUISE = 0.4, SWOOP = 1.55;
@@ -150,6 +150,11 @@ public class AeolusDragon extends WindDragon {
 		return flying ? MOUTH_UP_AIR : MOUTH_UP_GROUND;
 	}
 
+	@Override
+	protected double wingSpan() {
+		return WING_SPAN;
+	}
+
 	/** (The base reads this once, when the bar is made, so it can't follow the wind: old gold, his colour in Disguises.) */
 	@Override
 	protected BossEvent.BossBarColor barColor() {
@@ -249,6 +254,7 @@ public class AeolusDragon extends WindDragon {
 			this.phase = now;
 			if (!first && now > 1) {
 				level.playSound(null, this.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 6.0F, 0.5F);
+				flare();
 				announce(level, now == 2 ? "message.jaymoskingdoms.aeolus.phase2" : "message.jaymoskingdoms.aeolus.phase3");
 				this.gustIn = 40;
 				this.galeIn = GALE_EVERY / 2;
@@ -265,6 +271,7 @@ public class AeolusDragon extends WindDragon {
 			this.galeIn--;
 			if (this.galeIn == GALE_WARNING) {
 				level.playSound(null, this.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 8.0F, 0.4F);
+				flare();
 				announce(level, "message.jaymoskingdoms.aeolus.gale");
 			}
 			if (this.galeIn <= GALE_WARNING && this.galeIn > 0 && this.tickCount % 3 == 0) {
@@ -424,5 +431,10 @@ public class AeolusDragon extends WindDragon {
 	@Override
 	protected float getSoundVolume() {
 		return 3.0F;
+	}
+
+	@Override
+	protected float beatSeconds() {
+		return 2.1F;
 	}
 }

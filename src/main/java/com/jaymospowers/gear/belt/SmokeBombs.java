@@ -132,7 +132,7 @@ public final class SmokeBombs {
 		for (Cloud cloud : CLOUDS) {
 			// a Thief's Smoke Screen (Kingdoms): only their side is hidden
 			ServerPlayer thief = cloud.thrower == null ? null : server.getPlayerList().getPlayer(cloud.thrower);
-			boolean screen = thief != null && Boolean.TRUE.equals(KingdomsCompat.call("SmokeScreen", "screens", new Class<?>[] {ServerPlayer.class},
+			boolean screen = thief != null && Boolean.TRUE.equals(KingdomsCompat.call("player.skills.SmokeScreen", "screens", new Class<?>[] {ServerPlayer.class},
 				false, thief));
 			for (LivingEntity living : cloud.level.getEntitiesOfClass(LivingEntity.class, new AABB(cloud.at, cloud.at).inflate(HIDE_RADIUS),
 				e -> e.isAlive() && !e.isSpectator())) {
@@ -140,11 +140,11 @@ public final class SmokeBombs {
 					continue;
 				}
 				if (screen) {
-					if (Boolean.TRUE.equals(KingdomsCompat.call("SmokeScreen", "foe", new Class<?>[] {ServerPlayer.class, LivingEntity.class}, false,
+					if (Boolean.TRUE.equals(KingdomsCompat.call("player.skills.SmokeScreen", "foe", new Class<?>[] {ServerPlayer.class, LivingEntity.class}, false,
 						thief, living))) {
 						continue;
 					}
-					KingdomsCompat.call("SmokeScreen", "hid", new Class<?>[] {ServerPlayer.class, LivingEntity.class}, null, thief, living);
+					KingdomsCompat.call("player.skills.SmokeScreen", "hid", new Class<?>[] {ServerPlayer.class, LivingEntity.class}, null, thief, living);
 				}
 				living.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, VANISH_TICKS, 0, false, false, true));
 				for (Mob hunter : cloud.level.getEntitiesOfClass(Mob.class, living.getBoundingBox().inflate(24.0), m -> m.getTarget() == living)) {

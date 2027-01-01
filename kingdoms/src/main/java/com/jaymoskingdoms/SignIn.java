@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.skills.Classes;
 import java.lang.reflect.Method;
 import java.util.HashSet;
 import java.util.Set;
@@ -84,7 +85,7 @@ public final class SignIn {
 	 * On joining: true (and the sign-in screen shown) if {@code player} must sign in before their character creation
 	 * starts; it starts from {@link #tick} once they have.
 	 */
-	static boolean waitFor(ServerPlayer player) {
+	public static boolean waitFor(ServerPlayer player) {
 		if (signedIn(player)) {
 			return false;
 		}

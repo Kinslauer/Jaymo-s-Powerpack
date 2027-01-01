@@ -969,7 +969,7 @@ public final class Bleeding {
 	}
 
 	/** Every cut, fever, dressing and dirt gone (full healing, a debug command). */
-	static void clearAll(LivingEntity entity) {
+	public static void clearAll(LivingEntity entity) {
 		entity.removeAttached(BLEEDING);
 		entity.removeAttached(SCABBED);
 		entity.removeAttached(HEAVY);

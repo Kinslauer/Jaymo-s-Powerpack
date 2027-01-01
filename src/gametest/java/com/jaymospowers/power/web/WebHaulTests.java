@@ -81,6 +81,65 @@ public final class WebHaulTests {
 		});
 	}
 
+	/** The rising drop kick's pull: the web holding a foe still must not hold it back from the web pulling it in. */
+	@GameTest(maxTicks = 60)
+	public void aWebbedFoeIsHauledInByItsWeb(final GameTestHelper helper) {
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(x, 0, z, Blocks.STONE);
+			}
+		}
+		final Zombie target = zombie(helper, new Vec3(4.5, 1.0, 7.0));
+		final Vec3 spot = helper.absoluteVec(new Vec3(4.5, 1.2, 2.0));
+		helper.runAfterDelay(5, () -> check(helper, Webbed.wrap(target, 200), "it can be webbed"));
+		for (int i = 0; i < 9; i++) {
+			helper.runAfterDelay(6 + i, () -> WebHaul.steer(target, spot));
+		}
+		helper.runAfterDelay(16, () -> {
+			check(helper, Webbed.held(target), "it is still webbed");
+			final double gap = target.position().distanceTo(spot);
+			check(helper, gap < 1.5, "the web hauled it in: %s blocks short", gap);
+		});
+		helper.runAfterDelay(20, () -> {
+			final double x = target.getX(), z = target.getZ();
+			target.setDeltaMovement(0.5, 0.0, 0.5);
+			helper.runAfterDelay(5, () -> {
+				check(helper, Math.hypot(target.getX() - x, target.getZ() - z) < 0.3, "let go, the web holds it still again");
+				helper.succeed();
+			});
+		});
+	}
+
+	/** The rising drop kick on a foe shot into a cocoon: it's torn off its spot, hauled in, and the kick lands. */
+	@GameTest(maxTicks = 60)
+	public void aCocoonedFoeIsPulledIntoTheDropKick(final GameTestHelper helper) {
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 10; z++) {
+				helper.setBlock(x, 0, z, Blocks.STONE);
+			}
+		}
+		final ServerPlayer player = slinger(helper, new Vec3(4.5, 1.0, 1.5));
+		final Zombie target = zombie(helper, new Vec3(4.5, 1.0, 8.5));
+		final float[] health = new float[1];
+		helper.runAfterDelay(5, () -> {
+			WebStrength.cocoon(helper.getLevel(), target, 200, false);
+			check(helper, Webbed.held(target), "it can be cocooned");
+		});
+		helper.runAfterDelay(8, () -> {
+			check(helper, WebRisingKick.applies(player, target), "a tap of Yank is the drop kick");
+			health[0] = target.getHealth();
+			WebRisingKick.start(player, target);
+		});
+		// (nothing ticks the slinger here)
+		for (int i = 9; i < 24; i++) {
+			helper.runAfterDelay(i, () -> WebRisingKick.tick(player));
+		}
+		helper.runAfterDelay(25, () -> {
+			check(helper, !target.isAlive() || target.getHealth() < health[0] - 2.0F, "the kick landed: %s health, from %s", target.getHealth(), health[0]);
+			helper.succeed();
+		});
+	}
+
 	@GameTest
 	public void aHeldFoeStaysWithItsHolder(final GameTestHelper helper) {
 		final ServerPlayer player = slinger(helper, new Vec3(4.5, 2.0, 1.5));

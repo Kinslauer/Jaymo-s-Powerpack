@@ -22650,3 +22650,172 @@ Andy's Pangaea picks, 2026-12-31.
 - `core/finisher/scene` (`Scene`, `WebScenes`, `Stage`), `WebFinishers`, `Finishers.Kind#scene`, `ScenePose` and its three mixins; `tools/scene_preview.py` draws any of them as a strip; `WebFinishersTests`, `SceneShots`.
 - Filmed in a test window on a husk and (spared) a vindicator. Not tried: MCA villagers, GeckoLib foes, another player as the foe, and a real fight. Not played.
 - Cost: a body drawn looks at one list, empty unless a scene is playing. Laying a stage casts up to a few hundred rays and boxes, once, on the press.
+
+## 0.41.95 (2027-01-01): the Bellwardens: people who hunt symbiotes once the sky has broken (#4616)
+
+- **Ringing fists** (`ShellHunted`, called by Jaymo's Kingdoms' `ShellHunters`): each blow is a loud noise to a symbiote, and knocks it half off you for
+  three seconds (`WebSymbioteJar#ring`): its powers don't answer. It then keeps its hold for five seconds, so they can't hold you without powers for good.
+- **Rung off you**: brought down by them, your symbiote goes into a sealed canister they carry away. Nothing is lost for good but some of its bond: it
+  ends up in a tank in their hall, or falls out of whoever you beat on the way.
+- **Gone bad** (`Taken#LOCKED_UP`): some of those in their cells turn when they're let out. Beat them down or ring a bell, and they're themselves again.
+- Operators: `/blackshell hunters` brings a band, `/blackshell hunters hall` digs their hall the way you're looking.
+- Built, with game tests in Kingdoms; not played.
+
+## 0.41.96 (2027-01-01): Xanu's wind-swept hair (#4615)
+
+- **Xanu (Reef King)**: his front locks, back mane and mantle ribbons are two-segment chains that move in a travelling rooftop wind (`tools/xanu_model.py`, `xanu.bbmodel`).
+- Seen in offline renders only, not in the game.
+
+## 0.41.97 (2027-01-01): The Arsenal's portal wings fold into their spines (#4615)
+
+- **At rest** the skin of the Riftstrider, Void, Infernal and Convergence wings pours back into a small portal ring between the shoulders, which stays open, and only the bones are left, lying on the body. Riftstrider and Void wear them as armour, wrapped round the ribs to the chest with a claw over each shoulder. Infernal wears them as a cape.
+- **Dimensional Convergence** is now a body of open void, like Nadir, and its armour is its six wings' spines. Each spine broadens into a plate and stands as the rib down its middle, and together they close into layered pauldrons, fluted vambraces, a cuirass, a belt, cuisses and greaves that move with its arms and legs, with the void showing between them. When the wings open, the plates run back into the spines and those leave the body to become the wings.
+- **Opening**: to glide, the spines lift off and swing out and the skin floods back along them. When you use a form's ability (the wing volley, Luce or Demolition), the spines are pulled into the ring and the whole wing comes out through it, then goes back in when the ability is over.
+- **New wings** for all four forms and Xanu: each finger bends along its whole length and follows the beat a little late, and the skin bellies and ripples. The spans are the same as before.
+- **Xanu**'s wings grow out of his symbiote and sink into his back again until nothing shows.
+- Code: `WingRig` (one rig for every wing), `ArsenalWings` (each form's lay), `SpinePlate` (a spine broadened into armour), `Xanu`, `SovereignWindows` (Convergence's void body), `ArsenalCannons.WINGS_CAST` (tells everyone near that a cast holds the wings out), `tools/arsenal_sovereign.py`. The low-end setting draws them without the beat or the star sheets and with half the skin strips.
+- Seen in offline renders of the real drawing code, not in the game.
+
+## 0.41.98 (2027-01-01): takedowns the spot makes, weapons torn out of hands, and things pulled down on people (#4621)
+
+- Takedowns the spot makes, on someone who hasn't seen you, with the same held Shift clicks (left kills, right leaves them out cold). A web slinger with bare hands can fly at them off a ledge, haul them up and stick them to the wall underneath, drop off a ceiling behind them and hang them from it, boot them off an edge, or pull them down through the trapdoor or grate they're standing on. Dropping on someone as a web slinger pins them and webs them to the floor.
+- Anyone crouched behind a low wall, a hedge or crates can drag down whoever walks past the other side.
+- Break the guard of someone holding a weapon, with your own hands empty, and now and then the kill or the spare tears it off them and turns it on them. You keep it. A web slinger can snatch it on a line from further off.
+- The zapped tripwire now whips whoever walks into it off to the nearest wall and sticks them there, or hangs them up if there isn't one.
+- Yank (web slinger) brings things down on people: barrels, crates, logs, hay and sand piled over them, lanterns, bells and whatever hangs on a chain, lit braziers and campfires, and TNT. An arrow or a thrown blade cuts down what hangs, for anyone. None of it works on a kingdom's or a village's land.
+- None of the takedowns is named on screen. They count as stealth kills and make no noise (the weapon ones aside). No room for one, and the click does what it did before.
+- A hatch swings open and shuts again after them, and a grate goes back where it was, also when the server stops.
+- A pile is at most 12 blocks joined together: a log house and a standing tree stay up. Chests' worth of goods in a barrel spills out.
+- `core/finisher/Ambushes` (which spot offers what), `scene/Spots` (its measures), `scene/AmbushScenes` (the two bodies), `WebHanging#stick/hang/whip`, `core/topple/Topple`, `HungShotMixin`; block tags `toppled`, `hung`, `tipped_fire`, `pulled_through`; `AmbushesTests`, `ToppleTests`, `WebWhipTests`.
+- There's no cargo net block in the pack, so nothing stands for one: the Kitchen's safety net on a chain comes down.
+- Filmed in a test window on a husk and a vindicator. Not tried: another player caught by the wire, MCA villagers, GeckoLib foes, and a real fight. Not played.
+- Cost: with Shift down, one look a tick at who's under the crosshair and, every third tick, at who's within 4.5 blocks; the rays and boxes only for someone who passes everything else. Nothing falling, nothing done.
+
+## 0.41.99 (2027-01-01): the Pallbearer: a giant a hundred blocks tall walks with the Reef King on the last nights (#4620)
+
+- **It comes over the hill** (`Pallbearer`): once the sky is all shut, when he comes down to fight, a faceless giant in black plates gets up far off and walks to
+  him. Its feet stay where they're planted, and what grows or was built where it steps goes under (with mob griefing on; chests and the land itself stay).
+- **The stamp and the swat**: a foot comes down on a marked place and a ring runs out that throws down whoever it meets on the ground (jump it). Whoever is up in the
+  air is knocked out of it, and off whatever they ride.
+- **Bring it down**: only its ankles and knees can be hurt. Lightning, starlight and loud noises hurt it twice as much. With both knees broken it's down for three minutes.
+- **Walk it**: a Tinkerer, or anybody with nanites in them, can put a hand on its open chest and climb in. For three minutes it goes where they go, stamps on left
+  click and swats on right click, at his drakes and at him. Then the black falls off it and it comes apart, as it does at once if he's beaten.
+- Its model and skin are our own (`tools/gen_pallbearer.py`). Operators: `/blackshell giant`, `/blackshell giant down`, `/blackshell giant end`.
+- Built, with game tests; not played.
+
+## 0.42.0 (2027-01-01): bare fists stay out of your own head (#4619)
+
+- **Fist poses**: bare arms held a fist stance with the forearm two to five pixels inside the fighter's own head, worst in the air and when looking down. A bent arm is now drawn swung out and down just far enough to clear it (`BodyRig.fist`, `inHead`). It's only the drawing: where a blow strikes, what a guard stops and what a blow meets are read from the arm as it was (`blowFist`, `blowElbow`), and your own first-person view is unchanged.
+- Game test: `HandsTests.bareArmsStayOutOfTheHead`.
+
+## 0.42.1 (2027-01-01): the Unburied: a headless giant over the Black Reef, and a way to end the Reef King for good (#4623)
+
+- **It hangs far out past his throne** (`Unburied`, `reef/UnburiedShape`): a dead giant on its back in the air over the Black Reef, 195 blocks long, with no head. While his sky
+  is shut the red in the ground runs toward it. It doesn't fight; up to four drakes circle it. Fly or sail up and walk about on it.
+- **Six to ten people asleep on it**, in pale cocoons: folk from long ago, and up to five of your own dead characters who died in the black (`BlackDead`).
+- **Their best day** (`BestDay`, in a world of its own): a hand on a cocoon and you're in it: a feast, a wedding, a harvest or a child's first steps, with one thing in the room that
+  doesn't belong. Strike it and they wake and go quiet. The door lets you out. Stay longer than 45 seconds and you come out slow and heavy, the longer the worse.
+- **The thread**: with all of them awake a black thread hangs from its neck to the ground. A Star Piece used on it cuts it.
+- **From then on he dies where he falls**, wherever he's beaten: nobody has to carry him to the sun, and whoever beat him has his place.
+- Operators: `/blackshell unburied`, `/blackshell unburied wake`, `/blackshell unburied cut`, `/blackshell unburied reset`.
+- Built, with game tests; not played.
+
+## 0.42.2 (2027-01-01): follow Kingdoms' moved classes and skills (#4605)
+
+- Nothing changes in play. Where Powers calls Kingdoms by a class's name as text, it has the new folder in it: `Skills`, `Stats`, `Classes`, `ClassTrees`, `ClassPerks`, `Learnables`, `Rangers`, `TinkerPerks`, `TreeLocks`, `Feats`, `Renown`, `BruteRage`, `SmokeScreen`.
+- **Update Powers and Kingdoms together**: an older one of either doesn't find the other's skills and stats.
+- Built, not played.
+
+## 0.42.3 (2027-01-01): waking up inside the black instead of dying (#4625)
+
+- **Who**: once a night while his black is over the sky, if your symbiote is at one with you (a bond of 60 or more). When your wounds would finish you, you wake inside it instead (`InsideBlack`).
+- **The pale land** (`reef/PaleLand`): our own hills with the colour and the life gone out of them, grey-white and silent. Your body lies where you fell, out there, with everything on it.
+  Nobody can hurt or rob it. You take in nothing but your symbiote.
+- **Others who wore it** wake with you, two to four of them, your own dead characters who wore one first. They fight beside you and help with the chains.
+- **The pale drake** is chained 70 to 110 blocks off under a pale light, with four of the hive's guards about it. Strike or pull its three chains till they break and climb on. It flies you
+  home, and you wake in your body with three hearts.
+- Die in there, or stay five minutes, and you die as you would have. If the sky breaks or you log out, you're back in your body, alive.
+- Operators: `/blackshell inside`, `/blackshell inside free`, `/blackshell inside home`.
+- Figures of the Unburied's sleepers that were saved with their land go at the end of the tick, not while the game is still loading them.
+- Built, with game tests; not played.
+
+## 0.42.4 (2027-01-01): finishers for the symbiote's tendrils and the Octo Core's arms, and a symbiote torn off whoever it has taken (#4627)
+
+- Five more finishers with the suit or the living armour on and bare hands, on someone down, with their guard broken, or (for a hit streak of 8) on their feet: swung round through everyone near and slammed; wrapped up, leapt up with and driven into the ground; run through by spikes out of the floor, and whoever's close held up on them too; three held to the ground at once, the other two for a while after. Three come with the tendrils, two with the living armour.
+- The fifth tears a symbiote off somebody it has taken. They live, and lie there a while. What had them drops beside you and lies stunned for 5 seconds, to be burned or caught, then runs from you and leaves the two of you be unless you go for it again. Either click does it, and it comes before anything else you'd do to them.
+- Two for the Octo Core's arms, out and with bare hands: lifted and hammered into the ground three times, and once round with the arms out, which throws everyone close. They cost the charge the skewer and the pinwheel do.
+- With somebody in the arms' grip, hold Shift + left click and they're hammered from there: over and over if it would kill them, once if it wouldn't. Hold Shift + right click and the same hammering leaves them out cold, if it would have killed.
+- Shift + hold left kills and Shift + hold right spares, as with the rest. None is named on screen. They're on the Within's Executions page, under Web, for those who have them.
+- While one of these plays (the web slinger's too), nothing else of yours hurts whoever you're doing it to, and they can't hurt you. A symbiote's own tendrils used to lash at them all through it, and killed people who were to be spared. Nor does it take the wheel halfway through one.
+- `core/finisher/BodyFinishers` (whose move it is), `power/web/SuitFinishers`, `rig/ArmFinishers`, `scene/SuitScenes` (the two bodies), `client/power/web/SuitCords` (the tendrils), `RigOctoClient#finisher` (the arms); `SuitFinishersTests`.
+- Filmed in a test window on husks and a vindicator, in the thin suit. Not tried: another player held by the spikes or pinned, one of the Reef King's people set free this way, MCA villagers, GeckoLib foes, and a real fight. Not played.
+- Cost: a look at two synced notes per player a frame; while one plays, at most 40 cords of 12 pieces, drawn as solid cutout. On the server, one look a tick at one note per host, and nothing else till one begins.
+
+## 0.42.5 (2027-01-01): The folded portal wings carry real plate (#4635)
+
+- **Dimensional Convergence**'s armour is cut like the pack's own harness now: one big round shoulder plate, arms in narrow lames, a short fluted breastplate over ribs with the void open between them, a fauld and closed legs, all in black. Each wing spine is the bright rim round one plate.
+- **Riftstrider and Void Sovereign** wear plates too, in place of the bare spines round the ribs. Riftstrider's are beaten metal with cracks of light in them, split round the light in its chest. Void Sovereign's are fluted and riveted, with spikes on the shoulders, and stand either side of its window. Infernal Sovereign keeps its cape.
+- **Riftstrider's wings** and the ring on its back open on the End now, like Dimensional Convergence's. The low-end setting keeps the painted skin.
+- The plates move with the arms and legs, and when the wings open each one shrinks into its spine as the spine lifts away.
+- Code: `SpineArmour` (loads the plates, in place of `SpinePlate`), `ArsenalWings`, `tools/arsenal_armour.py` (cuts and paints them).
+- Seen in offline renders of the real drawing code, not in the game.
+
+## 0.42.6 (2027-01-01): finish someone together, yank down fliers, ride down wolves, climb the big ones, and have it done to you (#4633)
+
+- Two players beside one foe who's down or has their guard broken, both holding Shift + left click: the one who held first lifts them, the other puts them down, then a fist bump. Each does it their own way: a hand, web lines, the symbiote's tendrils or the Octo Core's arms to lift; a fist, a web slinger's heel or the weapon in hand to strike. Both holding Shift + right click leaves them out cold instead. You can still join in the first half second after a friend has started on their own.
+- Web slingers, bare hands, on their feet: a phantom, bat or vex up to 12 blocks off is yanked out of the air and smashed on the ground. A wolf is leapt on, pinned and its jaws webbed shut; spared, it lies out cold, and can't bite for 30 seconds. Both are there for the taking at half health or less (a bat always), as well as when they're broken or for a hit streak of 8. Nobody's pet.
+- A ravager, a giant or a boss with its guard broken (or for the streak, if it's no boss): up on to its back, beaten from there, and off it as it falls. A boss takes the heavy blow any finisher is to it and reels; the last of those brings it down. Bosses can't be spared.
+- Done to you: somebody a symbiote has taken uses the tendrils' finishers, and somebody gifted with the Web the web slinger's. Only when you're downed, or on your feet with one heart or less left and they're already on you. Mash Sneak to get out of it; a hit on them, a taunt or a friend stops it too. People who'd spare or arrest you still do.
+- They come with the web power's abilities: fliers at one, wolves at two, the big ones at three. Nothing is named on screen.
+- `core/finisher/Wilds` and `Together`, `scene/WildScenes` and `TogetherScenes`, `core/wounds/MobScenes`, `power/web/WebMuzzle`; `WildFinishersTests`, `TogetherFinishersTests`, `MobFinishersTests`.
+
+## 0.42.7 (2027-01-01): symbiote bodies: white, red and black, and a red body that writhes (#4618)
+
+- **The forms are white, red or black** (Andy), all but Netherrack and Voidborn: each keeps its own shading, by material,
+  in its strain's colour (`tools/symbiote_colours.py`, which paints from the art as it was first committed).
+- **Golden Knight is white and gold, Prince white and red** (Andy, 2027-01-01): gold accents and eyes in place of the
+  knight's red; Prince's black skin is white now, its markings, spiral and fists red.
+  So an evoker with a black symbiote takes Eclipse, and Prince is for white ones (Andy).
+- **Tongues that hang** (Andy: the old ones "look like carrot noses on a snowman"): every form with a tongue has a broad,
+  flat one now, grooved and wet, that falls over the jaw and lifts at its tip (`tools/symbiote_tongues.py`). Same bones, so
+  it moves as it did. `tools/symbiote_colours.py` runs it after itself.
+- **The glow fits each body now**: most glow textures were drawn for another layout and lit random patches of skin (the
+  neon blocks on Biohazard, Nexus, Nyctus and Juggernaut). Only eyes glow, and Biohazard's ooze, Nyctus's seams and
+  Plasma's sparks. Febris's reveal stages were for another layout too: made again.
+- **Beithir is an imp demon**: horns, bat wings, a barbed tail (`tools/beithir_imp_demon.py`).
+- **Veyl is gone**: a wandering trader takes Maul (red), Negative (white) or Vaelthorn (black); cherry groves Vaelthorn.
+- **The red strain's full-size body** (`WebSlenderFlesh`, `tools/gen_web_slender.py`): ropes of muscle wound round the
+  trunk and limbs slide, swell and lash; sinews stretch between the trunk and the arms and thighs; the strands on its skin
+  writhe; its trunk twists with the tendril that strikes. Sixteen more tendrils between the twelve, all of them leaner
+  and cut from the body's own veined skin. Low-end mode leaves the ropes and sinews out.
+- Built, and looked over in offline renders; not played.
+
+## 0.42.8 (2027-01-01): the suits' faults: bare arms, gaps at the waist, and the All-Black won from Xanu (#4618)
+
+- **Sleeves lie on the arms** (Ravok, Agent, Negative, Vaelthorn, Golden Knight, Hyperion, All-Black, and the nano
+  suit): a strip of the wearer's arm showed down the outside. A model's right is Minecraft's left, so its arms and
+  legs went on inside out, by pivots that don't all sit on the joints. They go on the matching side now, lined up by the
+  limb's main box (`SymbioteBbModel.matchPlayerPart`, `limbAnchorX`). The nano blade stays on the right arm.
+- **No lines of skin between the pieces**: Ravok's, Negative's and Golden Knight's bodies hung a pixel high and left a
+  line at the waist; Vaelthorn stopped short at the shoulders and heels; the top of a thigh showed on a stride.
+- **Febris and Nexus stand on their own joints** (`JOINTED_BODY`, `submitJointed`): whole bodies with no animations of
+  their own, they were hung piece by piece on the wearer's shorter limbs and came apart at the waist. Their arms, legs,
+  elbows and knees turn with the wearer's, the wearer's own body is hidden, and all four of Febris's legs are drawn.
+- **The All-Black is the prize for beating Xanu** (Andy: it "should be a reward for beating xanu", and it "isnt supposed to
+  have a helmet"): whoever drew his blood has it for good when he goes down (`AllBlack`, `ReefKing.beaten`). It's their
+  Living Armor from then on, wherever they are, over a black or red symbiote, in first person too. The wearer's own head
+  stays bare. A switch in the symbiote's Settings puts it away; the switch is only there once it's won. Mobs don't wear it
+  any more: wither skeletons take Reaper and the heavily armoured take Juggernaut. Op test:
+  `/blackshell allblack`.
+- **Luxumbra and Faesaral are gone** (Andy). In their place: Nyctus for a host with Darktide, Vespera for one with Dawn,
+  Eclipse for the Ascended with a black symbiote; and for the young Agent (black), Negative (white) or Maul (red).
+- **First person**: Living Armor's arm was drawn beside the hand, not on it, and so were the strands that crawl over it.
+  Both are taken to the arm now (`WebSymbioteHand`).
+- Looked over in offline renders, standing and walking; not played. Look first at the arm in first person.
+
+## 0.42.9 (2027-01-01): the rising drop kick really pulls them in (#4629)
+
+- **Rising drop kick** (tap Yank on a webbed foe): the pull now moves the foe. It used to do nothing at all, so the kick only landed on a foe already within 4.5 blocks. Two things held it back:
+  - the web's own hold stopped every sideways move, the web's pull too. `WebHaul.steer` now marks what it is carrying and `Webbed`'s hold lets that through; let go, the web holds as before.
+  - a foe shot into a cocoon is put back on its spot every tick. The kick tears it out first (`WebStrength.unbind`), as the fists' last blow does.
+- The other hauls on a webbed foe (the symbiote's counters, the creatures it rides) move it now too.

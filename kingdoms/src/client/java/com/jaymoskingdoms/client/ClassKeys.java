@@ -1,9 +1,9 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.Abilities;
+import com.jaymoskingdoms.player.skills.Abilities;
 import com.jaymoskingdoms.Absorption;
-import com.jaymoskingdoms.Classes;
-import com.jaymoskingdoms.SecondClass;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.SecondClass;
 import com.jaymoskingdoms.BloodBlasts;
 import com.jaymoskingdoms.Hemomancy;
 import com.jaymoskingdoms.JaymosKingdoms;
@@ -19,7 +19,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
-/** (0.6.0) The classes' key: {@code J} is a Sorcerer's sigil, held their Imbue ({@link Spellcraft}, {@link com.jaymoskingdoms.Sigils}). */
+/** (0.6.0) The classes' key: {@code J} is a Sorcerer's sigil, held their Imbue ({@link Spellcraft}, {@link com.jaymoskingdoms.player.skills.Sigils}). */
 final class ClassKeys {
 	/** A press of the class ability from Powers' ] wheel, waiting for the next tick (a tap of J). */
 	private static boolean pressed;

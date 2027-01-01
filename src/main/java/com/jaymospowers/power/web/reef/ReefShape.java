@@ -21,7 +21,7 @@ public final class ReefShape {
 	/** The land's lowest block and how high it goes. */
 	public static final int BOTTOM = -192, HEIGHT = 512;
 	/** What a block of it is. */
-	public static final byte AIR = 0, HIDE = 1, LIVING = 2, DEEP = 3, BONE = 4, VEIN = 5, LIT = 6, POOL = 7, STAR = 8, BEDROCK = 9, SPINE = 10, MARROW = 11;
+	public static final byte AIR = 0, HIDE = 1, LIVING = 2, DEEP = 3, BONE = 4, VEIN = 5, LIT = 6, POOL = 7, STAR = 8, BEDROCK = 9, SPINE = 10, MARROW = 11, PALE = 12, SINEW = 13;
 
 	// ---- tuning ----
 	/** The belly: its middle's height, how far out and up it goes, and its floor. */
@@ -509,6 +509,34 @@ public final class ReefShape {
 		for (Beast beast : beasts) {
 			beast.lay(x, z, out);
 		}
+		int[] hips = this.unburied();
+		UnburiedShape giant = UnburiedShape.get();
+		if (Math.max(Math.abs(x - hips[0]), Math.abs(z - hips[2])) <= giant.reach()) {
+			giant.lay(x - hips[0], z - hips[2], hips[3], hips[1], BOTTOM, out);
+		}
+	}
+
+	// ---------------------------------------------------------------- the headless giant
+
+	/** Where the Unburied hangs: its hips, and which way round it lies (quarter turns). */
+	public int[] unburied() {
+		double turn = this.at(70, 0, 0) * Math.PI * 2.0;
+		return new int[] {(int) Math.round(Math.cos(turn) * UnburiedShape.FAR), UnburiedShape.HIGH, (int) Math.round(Math.sin(turn) * UnburiedShape.FAR), (int) (this.at(71, 0, 0) * 4.0)};
+	}
+
+	/** Where the foot of its {@code i}th sleeper's cocoon goes. */
+	public int[] sleeper(int i) {
+		return this.off(UnburiedShape.get().seat(i, this.unburied()[3]));
+	}
+
+	/** The block its neck ends at, where the thread runs down from. */
+	public int[] neck() {
+		return this.off(UnburiedShape.get().neck(this.unburied()[3]));
+	}
+
+	private int[] off(int[] from) {
+		int[] hips = this.unburied();
+		return new int[] {from[0] + hips[0], from[1] + hips[1], from[2] + hips[2]};
 	}
 
 	// ---------------------------------------------------------------- somewhere to stand

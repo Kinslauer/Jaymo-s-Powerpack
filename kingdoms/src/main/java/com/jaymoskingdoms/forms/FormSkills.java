@@ -202,14 +202,14 @@ public final class FormSkills {
 
 	/**
 	 * The keys {@code player} could put on the bar: Powers' first, then the class keys and the heritage ability's, then every
-	 * ability by itself ({@link com.jaymoskingdoms.BarAbilities}).
+	 * ability by itself ({@link com.jaymoskingdoms.player.skills.BarAbilities}).
 	 */
 	public static List<String> barKeys(Player player) {
 		List<String> out = new ArrayList<>(PowersCompat.barKeys(player));
-		if (com.jaymoskingdoms.Classes.classOf(player) != null) {
+		if (com.jaymoskingdoms.player.skills.Classes.classOf(player) != null) {
 			out.add(CLASS_KEY);
 		}
-		if (com.jaymoskingdoms.Classes.second(player) != null) {
+		if (com.jaymoskingdoms.player.skills.Classes.second(player) != null) {
 			out.add(SECOND_CLASS_KEY);
 		}
 		if (com.jaymoskingdoms.Heritage.of(player) != null) {
@@ -218,7 +218,7 @@ public final class FormSkills {
 			out.add(DARKVISION_KEY);
 		}
 		// what those keys hide, and every other ability, each by itself
-		out.addAll(com.jaymoskingdoms.BarAbilities.of(player));
+		out.addAll(com.jaymoskingdoms.player.skills.BarAbilities.of(player));
 		return out;
 	}
 

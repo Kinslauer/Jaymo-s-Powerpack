@@ -21,6 +21,7 @@ import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -62,6 +63,11 @@ public final class WebFinishersTests {
 		return husk;
 	}
 
+	/** The held click on {@code body}, for tests outside this package: to kill, or to spare. */
+	public static void press(ServerPlayer player, LivingEntity body, boolean kill) {
+		Finishers.takedown(player, body.getId(), kill, false);
+	}
+
 	private static void leave(GameTestHelper helper, ServerPlayer player, LivingEntity... bodies) {
 		for (LivingEntity body : bodies) {
 			body.discard();
@@ -84,7 +90,8 @@ public final class WebFinishersTests {
 	public void everySceneKeepsItsMovesTime(GameTestHelper helper) {
 		int scenes = 0;
 		for (Kind kind : Kind.values()) {
-			if (!kind.scene()) {
+			// (the takedowns a spot makes, the tendrils' and the arms', the beasts' and the two-man ones have tests of their own: AmbushesTests, SuitFinishersTests, WildFinishersTests)
+			if (!kind.scene() || kind.ambush() || kind.wild() || kind.together() || kind.suit() || kind.arms() || kind == Kind.D_POUNCE) {
 				continue;
 			}
 			scenes++;
@@ -207,6 +214,8 @@ public final class WebFinishersTests {
 		leaveOn(player, Kind.W_FLASH_KICK);
 		// (a husk has no wits to knock out of it: a person's shape that can be)
 		Mob body = helper.spawn(EntityTypes.VINDICATOR, new Vec3(4.5, 1.0, 3.2), EntitySpawnReason.MOB_SUMMONED);
+		// (empty-handed: an axe in it is now and then torn away instead, Ambushes)
+		body.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 		body.setNoAi(true);
 		body.setYRot(180.0F);
 		body.setYBodyRot(180.0F);

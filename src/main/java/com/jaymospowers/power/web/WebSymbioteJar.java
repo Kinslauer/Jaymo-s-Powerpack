@@ -83,6 +83,8 @@ public final class WebSymbioteJar {
 
 	/** Each stunned host: game time it comes round. */
 	private static final Map<UUID, Long> STUNNED = new ConcurrentHashMap<>();
+	/** Each host a ringing fist has knocked it half off: game time it has its hold again, and when it can next be knocked loose. */
+	private static final Map<UUID, long[]> RUNG = new ConcurrentHashMap<>();
 
 	private WebSymbioteJar() {
 	}
@@ -98,7 +100,7 @@ public final class WebSymbioteJar {
 		UseItemCallback.EVENT.register((player, level, hand) -> pour(player, level, hand));
 		WebSymbioteCanister.register();
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
-			if (!STUNNED.isEmpty()) {
+			if (!STUNNED.isEmpty() || !RUNG.isEmpty()) {
 				for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 					tick(player);
 				}
@@ -108,6 +110,19 @@ public final class WebSymbioteJar {
 
 	static void forget(ServerPlayer player) {
 		STUNNED.remove(player.getUUID());
+		RUNG.remove(player.getUUID());
+	}
+
+	/** A ringing blow ({@link ShellHunted#rings}): it hangs half off {@code player} for {@code ticks}, powers and all, then keeps its hold for {@code after} whatever hits them. */
+	static void ring(ServerPlayer player, int ticks, int after) {
+		long now = player.level().getGameTime();
+		long[] was = RUNG.get(player.getUUID());
+		if (!WebSymbiote.isBonded(player) || was != null && now < was[1]) {
+			return;
+		}
+		RUNG.put(player.getUUID(), new long[] {now + ticks, now + ticks + after});
+		com.jaymospowers.core.Shakes.send(player, 0.5F, null);
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_BLOCK_BREAK, SoundSource.PLAYERS, 1.0F, 0.5F);
 	}
 
 	/** A jar holding a symbiote. */
@@ -119,8 +134,14 @@ public final class WebSymbioteJar {
 
 	// ---- the bell ----------------------------------------------------------------------------------------------------
 
-	/** The host's symbiote is slack from a bell (its powers refuse, and it isn't flinching from the noise). */
+	/** The host's symbiote is slack, from a bell or a ringing blow (its powers refuse, and it isn't flinching from the noise). */
 	public static boolean stunned(Player player) {
+		long[] rung = RUNG.get(player.getUUID());
+		return rung != null && rung[0] > player.level().getGameTime() || belled(player);
+	}
+
+	/** Slack from a bell, and so can be poured off. */
+	private static boolean belled(Player player) {
 		Long until = STUNNED.get(player.getUUID());
 		return until != null && until > player.level().getGameTime();
 	}
@@ -147,6 +168,15 @@ public final class WebSymbioteJar {
 
 	/** Every tick, for a bonded host: slack, it drips; when it comes round it isn't pleased. */
 	static void tick(ServerPlayer player) {
+		long[] rung = RUNG.get(player.getUUID());
+		if (rung != null) {
+			long time = player.level().getGameTime();
+			if (time >= rung[1] || !player.isAlive()) {
+				RUNG.remove(player.getUUID());
+			} else if (time < rung[0] && player.tickCount % 3 == 0) {
+				drips(player);
+			}
+		}
 		Long until = STUNNED.get(player.getUUID());
 		if (until == null) {
 			return;
@@ -163,9 +193,14 @@ public final class WebSymbioteJar {
 			return;
 		}
 		if (player.tickCount % 5 == 0) {
-			level.sendParticles(WebSymbiote.dust(0.9F), player.getX(), player.getY() + 0.9, player.getZ(), 2, 0.3, 0.5, 0.3, 0.0);
-			level.sendParticles(ParticleTypes.SQUID_INK, player.getX(), player.getY() + 0.3, player.getZ(), 1, 0.3, 0.1, 0.3, 0.0);
+			drips(player);
 		}
+	}
+
+	private static void drips(ServerPlayer player) {
+		ServerLevel level = player.level();
+		level.sendParticles(WebSymbiote.dust(0.9F), player.getX(), player.getY() + 0.9, player.getZ(), 2, 0.3, 0.5, 0.3, 0.0);
+		level.sendParticles(ParticleTypes.SQUID_INK, player.getX(), player.getY() + 0.3, player.getZ(), 1, 0.3, 0.1, 0.3, 0.0);
 	}
 
 	// ---- the bottle --------------------------------------------------------------------------------------------------
@@ -173,7 +208,7 @@ public final class WebSymbioteJar {
 	/** A glass bottle used on yourself while the symbiote is slack: it is poured off into the glass. */
 	private static InteractionResult pour(Player player, Level level, InteractionHand hand) {
 		ItemStack held = player.getItemInHand(hand);
-		if (!held.is(Items.GLASS_BOTTLE) || !(player instanceof ServerPlayer host) || !stunned(host) || !WebSymbiote.isBonded(host)) {
+		if (!held.is(Items.GLASS_BOTTLE) || !(player instanceof ServerPlayer host) || !belled(host) || !WebSymbiote.isBonded(host)) {
 			return InteractionResult.PASS;
 		}
 		WebSymbioteState state = WebSymbiote.state(host);

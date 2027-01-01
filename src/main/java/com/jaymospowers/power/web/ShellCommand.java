@@ -71,6 +71,17 @@ final class ShellCommand {
 				}
 				return PaleHound.comes(player.level(), player) != null ? say(c.getSource(), "It's beside you. It leads you to whoever's held (/blackshell thing nest).") : fail(c.getSource(), "It couldn't come.");
 			}))
+			.then(Commands.literal("hunters").executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				if (player.level() != c.getSource().getServer().overworld() || !ShellHunted.hunted(player)) {
+					return fail(c.getSource(), "Stand on the Overworld in survival, wearing a symbiote.");
+				}
+				return hunters("tries", player) ? say(c.getSource(), "A band of Bellwardens is coming for you.") : fail(c.getSource(), "They found nowhere to come from (it needs Jaymo's Kingdoms and MCA).");
+			}).then(Commands.literal("hall").executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				return player.level() == c.getSource().getServer().overworld() && hunters("digs", player) ? say(c.getSource(), "Their hall is dug, near where you're looking: find the stair.")
+					: fail(c.getSource(), "They have one already, or there's no dry ground for it 24 to 58 blocks the way you're looking.");
+			})))
 			.then(Commands.literal("nether").executes(c -> {
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				if (!BlackShell.here(c.getSource().getServer()) || !com.jaymospowers.compat.Stacked.players(c.getSource().getServer(), net.minecraft.world.level.Level.NETHER).contains(player)) {
@@ -87,6 +98,73 @@ final class ShellCommand {
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				return ShellNights.descends(player.level(), player.position()) ? say(c.getSource(), "He's down.") : fail(c.getSource(), "He found nowhere to stand.");
 			}))
+			.then(Commands.literal("giant").executes(c -> {
+				// (beside you, King or no King)
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				ServerLevel level = player.level();
+				if (Pallbearer.on(level) != null) {
+					return fail(c.getSource(), "It's up already. /blackshell giant down breaks its knees, /blackshell giant end takes it apart.");
+				}
+				net.minecraft.world.phys.Vec3 ahead = net.minecraft.world.phys.Vec3.directionFromRotation(0.0F, player.getYRot()).scale(60.0).add(player.position());
+				return Pallbearer.raise(level, new net.minecraft.world.phys.Vec3(ahead.x, Pallbearer.earth(level, ahead.x, ahead.z, player.getY()), ahead.z), player.position()) != null
+					? say(c.getSource(), "It's getting up, 60 blocks the way you're looking. By itself it comes with him once the sky is all shut (/blackshell shut 100, /blackshell king).") : fail(c.getSource(), "It couldn't come.");
+			}).then(Commands.literal("down").executes(c -> {
+				Pallbearer giant = Pallbearer.on(c.getSource().getPlayerOrException().level());
+				return giant != null && giant.brought() ? say(c.getSource(), "Both its knees are broken. Put an empty hand on its chest, as a Tinkerer or with nanites in you.") : fail(c.getSource(), "There isn't one on its feet.");
+			})).then(Commands.literal("end").executes(c -> {
+				Pallbearer.over(c.getSource().getPlayerOrException().level());
+				return say(c.getSource(), "It's done.");
+			})))
+			.then(Commands.literal("unburied").executes(c -> {
+				// (to the first of them still asleep, or to the thread)
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				MinecraftServer server = c.getSource().getServer();
+				ServerLevel reef = ReefWorld.of(server);
+				if (reef == null) {
+					return fail(c.getSource(), "There's no Reef in this world.");
+				}
+				if (Unburied.sleepers(server).isEmpty()) {
+					server.overworld().setAttached(Unburied.SLEEPERS, Unburied.chosen(server, reef.getRandom()));
+				}
+				net.minecraft.world.phys.Vec3 to = net.minecraft.world.phys.Vec3.atBottomCenterOf(com.jaymospowers.power.web.reef.ReefLand.neck(reef).above(18));
+				for (int i = Unburied.sleepers(server).size() - 1; i >= 0; i--) {
+					if (!Unburied.sleepers(server).get(i).awake()) {
+						to = Unburied.beside(reef, i);
+					}
+				}
+				player.teleportTo(reef, to.x, to.y, to.z, java.util.Set.of(), 0.0F, 0.0F, true);
+				return say(c.getSource(), Unburied.cut(server) ? "Its thread is cut: he dies where he falls. /blackshell unburied reset puts it back." : Unburied.asleep(server) + " of "
+					+ Unburied.sleepers(server).size() + " are asleep. Use your hand on a cocoon. /blackshell unburied wake wakes them all.");
+			}).then(Commands.literal("wake").executes(c -> {
+				MinecraftServer server = c.getSource().getServer();
+				for (int i = 0; i < Unburied.sleepers(server).size(); i++) {
+					Unburied.wakes(server, i);
+				}
+				return Unburied.sleepers(server).isEmpty() ? fail(c.getSource(), "Nobody has been near it yet: /blackshell unburied first.") : say(c.getSource(), "They're awake. Use a Star Piece on the thread under its neck.");
+			})).then(Commands.literal("cut").executes(c -> {
+				c.getSource().getServer().overworld().setAttached(Unburied.CUT, true);
+				return say(c.getSource(), "It's cut: he dies where he falls, and whoever beat him has his place.");
+			})).then(Commands.literal("reset").executes(c -> {
+				Unburied.reset(c.getSource().getServer());
+				return say(c.getSource(), "It's whole again, and others are asleep on it.");
+			})))
+			.then(Commands.literal("inside").executes(c -> {
+				// (as if their wounds had finished them, whatever they wear and whatever the sky's doing)
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				if (player.hasAttached(InsideBlack.AWAY) || c.getSource().getServer().getLevel(InsideBlack.where) == null) {
+					return fail(c.getSource(), "You're inside already, or there's no such place in this world.");
+				}
+				InsideBlack.falls(player, true);
+				return say(c.getSource(), "You're going in. /blackshell inside home brings you out alive, /blackshell inside free breaks the drake's chains.");
+			}).then(Commands.literal("home").executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				if (!player.hasAttached(InsideBlack.AWAY)) {
+					return fail(c.getSource(), "You aren't inside: /blackshell inside first.");
+				}
+				InsideBlack.home(player);
+				return say(c.getSource(), "You're back in your body.");
+			})).then(Commands.literal("free").executes(c -> InsideBlack.frees(c.getSource().getPlayerOrException()) ? say(c.getSource(), "It's loose. Use your hand on it to climb on.")
+				: fail(c.getSource(), "You aren't inside, or the drake isn't there yet."))))
 			.then(Commands.literal("dimmet").executes(c -> Dimmet.visit(c.getSource().getPlayerOrException()) ? say(c.getSource(), "This is Dimmet. /blackshell dimmet seen brings the drakes.")
 				: fail(c.getSource(), "There's no Dimmet in this world.")).then(Commands.literal("seen").executes(c -> {
 					ServerPlayer player = c.getSource().getPlayerOrException();
@@ -129,6 +207,15 @@ final class ShellCommand {
 				ReefCrown.give(player);
 				return say(c.getSource(), "You're the Reef's King.");
 			}))
+			.then(Commands.literal("allblack").executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				if (AllBlack.won(player)) {
+					AllBlack.lose(player);
+					return say(c.getSource(), "The All-Black isn't yours any more.");
+				}
+				AllBlack.win(player);
+				return say(c.getSource(), "It's yours, as if you'd beaten him. Put on Living Armor, with a black or red symbiote.");
+			}))
 			.then(Commands.literal("star").executes(c -> {
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				if (StarHost.is(player)) {
@@ -148,11 +235,17 @@ final class ShellCommand {
 			.then(Commands.literal("reset").executes(c -> {
 				ServerLevel home = c.getSource().getServer().overworld();
 				BlackShell.breaks(c.getSource().getServer());
+				Unburied.reset(c.getSource().getServer());
 				home.removeAttached(BlackShell.OPENED);
 				home.removeAttached(BlackShell.FINISHED);
 				return say(c.getSource(), "The cage is shut again, as if nobody had ever been there.");
 			}))
 			.then(Commands.literal("status").executes(c -> status(c.getSource()))));
+	}
+
+	/** Kingdoms' {@code ShellHunters}, for {@code player}. */
+	private static boolean hunters(String what, ServerPlayer player) {
+		return Boolean.TRUE.equals(com.jaymospowers.compat.KingdomsCompat.call("ShellHunters", what, new Class<?>[] {ServerLevel.class, ServerPlayer.class}, false, player.level(), player));
 	}
 
 	private static int status(CommandSourceStack source) {

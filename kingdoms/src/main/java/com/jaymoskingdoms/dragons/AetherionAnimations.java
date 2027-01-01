@@ -18,8 +18,8 @@ public final class AetherionAnimations {
 	static final float SHOWN = 0.5F;
 	/** Ticks to blend between movement states and into or out of an action. */
 	static final int BLEND = 5, ACTION_BLEND = 3;
-	/** Aetherion's ordinary wingbeat rate (radians of {@link WindDragon#flapPhase} a tick). */
-	static final float WINGBEAT_RATE = 0.32F;
+	/** One stroke of its fly loop (seconds). */
+	static final float BEAT = WindDragon.USUAL_BEAT;
 	/** The walk plays at its authored speed at this walk speed, and never slower than the floor. */
 	static final float WALK_AT = 0.6F, WALK_FLOOR = 0.4F;
 
@@ -52,7 +52,7 @@ public final class AetherionAnimations {
 				anim = GLIDE;
 			} else {
 				anim = FLY;
-				speed = (dragon.flapPhase - dragon.flapPhaseO) / WINGBEAT_RATE;
+				speed = dragon.beatSpeed(test.controller(), FLY, BEAT);
 			}
 		} else if (dragon.crashAnim > SHOWN) {
 			anim = CRASH;

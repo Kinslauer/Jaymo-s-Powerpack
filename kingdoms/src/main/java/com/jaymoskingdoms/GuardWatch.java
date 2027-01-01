@@ -9,6 +9,7 @@ import com.jaymoskingdoms.fight.stealth.SpottedWord;
 import com.jaymoskingdoms.fight.stealth.Watchfulness;
 import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.monsters.MonsterWays;
+import com.jaymoskingdoms.player.skills.SmokeScreen;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;

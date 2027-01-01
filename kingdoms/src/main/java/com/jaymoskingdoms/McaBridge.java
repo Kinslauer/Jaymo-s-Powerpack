@@ -15,6 +15,7 @@ import com.jaymoskingdoms.night.changelings.Doubles;
 import com.jaymoskingdoms.night.undead.Thralls;
 import com.jaymoskingdoms.night.vampires.NightbornBlood;
 import com.jaymoskingdoms.player.faith.CordonMen;
+import com.jaymoskingdoms.player.skills.RpgKit;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -266,6 +267,18 @@ public final class McaBridge {
 		CompoundTag patch = net.conczin.mca.network.c2s.VillagerEditorSyncRequest.createEditorPatch(save.getEntityData());
 		patch.putString("FamilyTreeName", name(player));
 		return patch;
+	}
+
+	/** {@code mob}, one of MCA's villagers, takes on a player's look as {@link #faceOf} kept it. */
+	static void wearPlayer(PathfinderMob mob, CompoundTag face) {
+		if (!(mob instanceof VillagerEntityMCA v)) {
+			return;
+		}
+		net.minecraft.world.level.storage.TagValueOutput out = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, v.registryAccess());
+		v.saveWithoutId(out);
+		CompoundTag look = net.conczin.mca.network.c2s.VillagerEditorSyncRequest.mergeAllowedEditorPatch(out.buildResult(), face);
+		v.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, v.registryAccess(), look));
+		v.setClothingLocked(true);
 	}
 
 	/**

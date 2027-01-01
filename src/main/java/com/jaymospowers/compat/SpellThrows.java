@@ -200,7 +200,7 @@ final class SpellThrows {
 				giveBack(player, old);
 			}
 			// Kingdoms' Expanded Fan (a Weapon Forms perk) lets a fan take one knife more
-			Object expanded = KingdomsCompat.call("Learnables", "hasPerk", new Class<?>[] {Player.class, String.class}, false, player, "we_expanded_fan");
+			Object expanded = KingdomsCompat.call("player.skills.Learnables", "hasPerk", new Class<?>[] {Player.class, String.class}, false, player, "we_expanded_fan");
 			int most = FAN_MAX + (Boolean.TRUE.equals(expanded) ? 1 : 0);
 			Deque<ItemStack> knives = takeKnives(player, Math.min(most, 1 + Math.max(0, launch.extra_launch_count)), creative);
 			if (knives.isEmpty()) {
@@ -309,7 +309,7 @@ final class SpellThrows {
 			return 0;
 		}
 		// Kingdoms' Extensive Barrage (a Ranger's tree upgrade) looses one more, so it needs one more
-		Object extra = KingdomsCompat.call("ClassTrees", "has", new Class<?>[] {Player.class, String.class}, 0, caster, "up_extensive_barrage");
+		Object extra = KingdomsCompat.call("player.skills.ClassTrees", "has", new Class<?>[] {Player.class, String.class}, 0, caster, "up_extensive_barrage");
 		return BARRAGE_ARROWS + (extra instanceof Integer rank && rank > 0 ? 1 : 0);
 	}
 

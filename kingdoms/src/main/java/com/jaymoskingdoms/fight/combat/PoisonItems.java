@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.fight.combat;
 
-import com.jaymoskingdoms.ArcherKit;
+import com.jaymoskingdoms.player.skills.ArcherKit;
 import com.jaymoskingdoms.Fx;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;

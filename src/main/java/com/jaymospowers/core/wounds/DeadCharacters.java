@@ -133,6 +133,7 @@ public final class DeadCharacters {
 				return;
 			}
 			keep(player, player.getAttachedOrElse(Mortality.FINAL, "final"), true);
+			com.jaymospowers.power.web.BlackDead.died(player);
 		} catch (RuntimeException e) {
 			JaymosPowers.LOGGER.error("Couldn't keep {}'s dead character", player.getScoreboardName(), e);
 		}
@@ -164,6 +165,7 @@ public final class DeadCharacters {
 	static void notDead(ServerPlayer player) {
 		Path pending = pending(player.level().getServer(), player.getUUID());
 		if (pending != null) {
+			com.jaymospowers.power.web.BlackDead.lives(player);
 			try {
 				Files.deleteIfExists(pending);
 			} catch (IOException e) {

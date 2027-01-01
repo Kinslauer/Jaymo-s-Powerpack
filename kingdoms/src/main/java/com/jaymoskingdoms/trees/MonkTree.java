@@ -1,12 +1,12 @@
 package com.jaymoskingdoms.trees;
 
-import static com.jaymoskingdoms.Classes.PlayerClass.MONK;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.MONK;
 
-import com.jaymoskingdoms.ClassTrees;
-import com.jaymoskingdoms.Classes.PlayerClass;
-import com.jaymoskingdoms.FaithExtras;
-import com.jaymoskingdoms.KiArts;
-import com.jaymoskingdoms.WayOfForce;
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.FaithExtras;
+import com.jaymoskingdoms.player.skills.KiArts;
+import com.jaymoskingdoms.player.skills.WayOfForce;
 import java.util.List;
 import java.util.Set;
 

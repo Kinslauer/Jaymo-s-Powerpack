@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.Classes;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.jaymoskingdoms.Doppelgangers;
 import com.jaymoskingdoms.Flaws;
 import com.jaymoskingdoms.GreenskinLife;
@@ -133,7 +133,7 @@ final class LifeStoryScreen extends Screen {
 		int gender = -1;
 		/** (0.7.420) The flaws taken (a bit each, {@link Flaws.Flaw#bit}) and the hard-road switches ({@link Flaws#WARY} and the rest). */
 		int flaws, switches;
-		/** The ideal, bond and flaw picked: a position 1-3 in each offered list, 0 for none ({@link com.jaymoskingdoms.Sparks}). */
+		/** The ideal, bond and flaw picked: a position 1-3 in each offered list, 0 for none ({@link com.jaymoskingdoms.player.skills.Sparks}). */
 		final int[] sparks = new int[3];
 		boolean sparksTouched;
 		/** (0.7.474) A half-orc's skin on the greenskin road's slider (0 to 1, {@link GreenskinLife#TONE}). */
@@ -3374,7 +3374,7 @@ final class LifeStoryScreen extends Screen {
 
 	/** Steps the {@code kind} picked through its offers, round and round: never to none, since one of each must be picked. */
 	static void cycleSpark(int kind, int dir) {
-		int n = com.jaymoskingdoms.Sparks.options(null, kind).size();
+		int n = com.jaymoskingdoms.player.skills.Sparks.options(null, kind).size();
 		draft.sparks[kind] = draft.sparks[kind] < 1 ? dir > 0 ? 1 : n : Math.floorMod(draft.sparks[kind] - 1 + dir, n) + 1;
 		draft.sparksTouched = true;
 	}
@@ -3497,13 +3497,13 @@ final class LifeStoryScreen extends Screen {
 		this.choiceRows.clear();
 		y += 6;
 		Ui.rule(graphics, px + 6, px + pw - 6, y - 3);
-		int free = Integer.bitCount(draft.flaws) * Flaws.POINTS_EACH * com.jaymoskingdoms.Stats.STEP;
+		int free = Integer.bitCount(draft.flaws) * Flaws.POINTS_EACH * com.jaymoskingdoms.player.skills.Stats.STEP;
 		graphics.text(this.font, Component.translatable("gui.jaymoskingdoms.story.harder"), px + 10, y, ACCENT);
 		y += 11;
 		int[] shown = draft.explicit ? new int[] {0, 1, 2, 3, 4, 5, 6, 7} : new int[] {0, 1, 2, 3, 4, 5, 6, 7, VILE_CHOICE};
 		for (int i : shown) {
 			if (i == 0) {
-				graphics.text(this.font, Component.translatable("gui.jaymoskingdoms.story.flaws", Flaws.MAX, Flaws.POINTS_EACH * com.jaymoskingdoms.Stats.STEP, free), px + 10, y, Ui.DIM);
+				graphics.text(this.font, Component.translatable("gui.jaymoskingdoms.story.flaws", Flaws.MAX, Flaws.POINTS_EACH * com.jaymoskingdoms.player.skills.Stats.STEP, free), px + 10, y, Ui.DIM);
 				y += 11;
 			} else if (i == 4) {
 				y += 4;
@@ -3596,7 +3596,7 @@ final class LifeStoryScreen extends Screen {
 			y += 4;
 			graphics.text(this.font, Component.translatable("gui.jaymoskingdoms.story.sparks." + kinds[kind]), px + 10, y, draft.sparks[kind] == 0 ? ACCENT : Ui.DIM);
 			y += 11;
-			List<String> offered = com.jaymoskingdoms.Sparks.options(start, kind);
+			List<String> offered = com.jaymoskingdoms.player.skills.Sparks.options(start, kind);
 			for (int pos = 0; pos < offered.size(); pos++) {
 				int index = SPARK_BASE + kind * 3 + pos;
 				boolean on = draft.sparks[kind] == pos + 1;
@@ -3800,10 +3800,10 @@ final class LifeStoryScreen extends Screen {
 				story && draft.heritage >= 0));
 		}
 		if (a.stat() != null) {
-			out.add(Component.translatable("gui.jaymoskingdoms.story.gives.stat", Component.translatable("stat.jaymoskingdoms." + a.stat().key()), com.jaymoskingdoms.Stats.GIFT_STEP));
+			out.add(Component.translatable("gui.jaymoskingdoms.story.gives.stat", Component.translatable("stat.jaymoskingdoms." + a.stat().key()), com.jaymoskingdoms.player.skills.Stats.GIFT_STEP));
 		}
 		if (a.freePoint()) {
-			out.add(Component.translatable("gui.jaymoskingdoms.story.gives.free", com.jaymoskingdoms.Stats.STEP));
+			out.add(Component.translatable("gui.jaymoskingdoms.story.gives.free", com.jaymoskingdoms.player.skills.Stats.STEP));
 		}
 		if (a.realm() && q == Question.RAISED) {
 			out.add(Component.translatable(realms.isEmpty() ? "gui.jaymoskingdoms.story.gives.noble.later" : "gui.jaymoskingdoms.story.gives.noble"));
@@ -3843,7 +3843,7 @@ final class LifeStoryScreen extends Screen {
 			out.add(Component.translatable("gui.jaymoskingdoms.story.gives.moon_ki", power("zfighter")));
 		}
 		if (a.start() == LifeStory.Start.RUSTFALL) {
-			out.add(Component.translatable("gui.jaymoskingdoms.story.gives.stat", Component.translatable("stat.jaymoskingdoms." + com.jaymoskingdoms.Stats.Stat.MIGHT.key()), com.jaymoskingdoms.Stats.GIFT_STEP));
+			out.add(Component.translatable("gui.jaymoskingdoms.story.gives.stat", Component.translatable("stat.jaymoskingdoms." + com.jaymoskingdoms.player.skills.Stats.Stat.MIGHT.key()), com.jaymoskingdoms.player.skills.Stats.GIFT_STEP));
 		}
 		if (a.start() != null) {
 			out.add(Component.translatable("story.jaymoskingdoms.road." + a.key() + ".wake"));
@@ -4414,7 +4414,7 @@ final class LifeStoryScreen extends Screen {
 		List<Component> lines = new ArrayList<>();
 		lines.add(Component.translatable("story.jaymoskingdoms.realm." + keyOf(picked(s.question)) + ".desc"));
 		List<Component> good = new ArrayList<>();
-		java.util.Map<com.jaymoskingdoms.Stats.Stat, Integer> points = new java.util.EnumMap<>(com.jaymoskingdoms.Stats.Stat.class);
+		java.util.Map<com.jaymoskingdoms.player.skills.Stats.Stat, Integer> points = new java.util.EnumMap<>(com.jaymoskingdoms.player.skills.Stats.Stat.class);
 		int free = 0;
 		for (Question q : List.of(Question.RAISED, Question.CHILDHOOD)) {
 			Answer a = picked(q);
@@ -4440,7 +4440,7 @@ final class LifeStoryScreen extends Screen {
 			}
 			if (gives) {
 				points.merge(com.jaymoskingdoms.RealmGifts.landStat(com.jaymoskingdoms.Climate.byId(r.climate())), 1, Integer::sum);
-				com.jaymoskingdoms.Stats.Stat creedStat = com.jaymoskingdoms.RealmGifts.creedStat(r.creed());
+				com.jaymoskingdoms.player.skills.Stats.Stat creedStat = com.jaymoskingdoms.RealmGifts.creedStat(r.creed());
 				if (creedStat != null) {
 					points.merge(creedStat, 1, Integer::sum);
 				}
@@ -4459,10 +4459,10 @@ final class LifeStoryScreen extends Screen {
 		// (a story answer's point is worth GIFT_STEP, as Stats.fromStory counts it)
 		for (var e : points.entrySet()) {
 			good.add(Component.translatable("gui.jaymoskingdoms.story.gives.stat", Component.translatable("stat.jaymoskingdoms." + e.getKey().key()),
-				e.getValue() * com.jaymoskingdoms.Stats.GIFT_STEP));
+				e.getValue() * com.jaymoskingdoms.player.skills.Stats.GIFT_STEP));
 		}
 		if (free > 0) {
-			good.add(Component.translatable("gui.jaymoskingdoms.story.gives.free", free * com.jaymoskingdoms.Stats.STEP));
+			good.add(Component.translatable("gui.jaymoskingdoms.story.gives.free", free * com.jaymoskingdoms.player.skills.Stats.STEP));
 		}
 		good.addAll(realmGifts);
 		int bottom = y + panelH() - FOOTER - 2;

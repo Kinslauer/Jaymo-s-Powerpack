@@ -28,14 +28,34 @@ import org.jspecify.annotations.Nullable;
  * @param far the clear way on past where the foe would come down, as far as the scene goes ({@link #FAR})
  * @param wall whether there's a wall at the end of that way
  * @param lift how high over the floor a line overhead is stuck (0: no line goes up)
+ * @param drop how far down past the floor the foe goes (off a ledge, down a shaft)
  * @param spare they're to be left out cold, not dead
+ * @param mate the second one doing it (entity id), or -1
+ * @param left the second one comes at them from the left: the whole scene is played the other way round
  */
-public record Stage(double x, double y, double z, float yaw, float air, float back, float far, boolean wall, float lift, boolean spare) {
+public record Stage(double x, double y, double z, float yaw, float air, float back, float far, boolean wall, float lift, float drop, boolean spare, int mate,
+	boolean left) {
 	public static final StreamCodec<ByteBuf, Stage> CODEC = StreamCodec.of((buf, s) -> {
 		buf.writeDouble(s.x).writeDouble(s.y).writeDouble(s.z).writeFloat(s.yaw).writeFloat(s.air).writeFloat(s.back).writeFloat(s.far)
-			.writeBoolean(s.wall).writeFloat(s.lift).writeBoolean(s.spare);
+			.writeBoolean(s.wall).writeFloat(s.lift).writeFloat(s.drop).writeBoolean(s.spare).writeInt(s.mate).writeBoolean(s.left);
 	}, buf -> new Stage(buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
-		buf.readBoolean(), buf.readFloat(), buf.readBoolean()));
+		buf.readBoolean(), buf.readFloat(), buf.readFloat(), buf.readBoolean(), buf.readInt(), buf.readBoolean()));
+
+	/** One with only the two of them on it. */
+	public Stage(double x, double y, double z, float yaw, float air, float back, float far, boolean wall, float lift, float drop, boolean spare) {
+		this(x, y, z, yaw, air, back, far, wall, lift, drop, spare, -1, false);
+	}
+
+	/** This one with {@code mate} on it too, come from the left or the right. */
+	public Stage with(int mate, boolean left) {
+		return new Stage(this.x, this.y, this.z, this.yaw, this.air, this.back, this.far, this.wall, this.lift, this.drop, this.spare, mate, left);
+	}
+
+	/** Where and how {@code actor} is at {@code t} on this stage, the scene turned the other way round if that's how it's played. */
+	public float[] key(Scene.Actor actor, float t) {
+		float[] key = actor.sample(t, new float[Scene.CHANNELS]);
+		return this.left ? Scene.mirrored(key) : key;
+	}
 
 	public static final AttachmentType<Stage> ON = AttachmentRegistry.create(JaymosPowers.id("execution_stage"),
 		builder -> builder.syncWith(CODEC, AttachmentSyncPredicate.all()));
@@ -54,6 +74,8 @@ public record Stage(double x, double y, double z, float yaw, float air, float ba
 	static final double STEP = 0.55;
 	/** How far down the ground is looked for under two in the air. */
 	static final double DROP = 10.0;
+	/** How far out from where it's drawn flat to a wall a body is really kept, clear of the wall (blocks). */
+	public static final double OFF_WALL = 0.17;
 	/** In the air: both at least this far off the ground. */
 	public static final double HIGH = 1.1;
 	/** The turns tried about the foe for a mark with room (degrees from the side they came from). */
@@ -73,12 +95,39 @@ public record Stage(double x, double y, double z, float yaw, float air, float ba
 
 	/** The scene {@code kind} plays, or null (it plays on the spot). */
 	public static @Nullable Scene scene(Finishers.Kind kind) {
-		return kind.scene() ? WebScenes.of(kind.name()) : null;
+		if (!kind.scene()) {
+			return null;
+		}
+		Scene scene = WebScenes.of(kind.name());
+		if (scene == null) {
+			scene = AmbushScenes.of(kind.name());
+		}
+		if (scene == null) {
+			scene = SuitScenes.of(kind.name());
+		}
+		if (scene == null) {
+			scene = WildScenes.of(kind.name());
+		}
+		return scene != null ? scene : TogetherScenes.of(kind.name());
+	}
+
+	/** Where the body itself is put as {@code scene} sets it down: on the floor it comes down on, or held where it's stuck up. */
+	public Vec3 landing(Scene scene) {
+		float[] key = key(scene.foe, scene.kill);
+		Vec3 at = spot(key);
+		if (scene.wild()) {
+			return new Vec3(at.x, this.y, at.z);
+		}
+		if (scene.held) {
+			// (flat to a wall, its middle is nearer it than a body stood there could be: off it by what it's drawn back)
+			return this.lift <= 0.0F ? at.add(at(OFF_WALL, 0.0, 0.0).subtract(at(0.0, 0.0, 0.0))) : at;
+		}
+		return new Vec3(at.x, at.y - key[Scene.UP], at.z);
 	}
 
 	/** A spot of the scene in the world, from a sampled key. */
 	public Vec3 spot(float[] key) {
-		float[] at = Scene.place(key, this.air, this.back, this.far);
+		float[] at = Scene.place(key, this.air, this.back, this.far, this.drop);
 		return at(at[0], at[1], at[2]);
 	}
 
@@ -104,22 +153,27 @@ public record Stage(double x, double y, double z, float yaw, float air, float ba
 	 * something that isn't there (a wall, something overhead, both in the air).
 	 */
 	public static @Nullable Stage lay(LivingEntity executioner, LivingEntity foe, Scene scene, boolean spare) {
+		return lay(executioner, foe, foe.position(), foe.onGround(), scene, spare);
+	}
+
+	/** The same, with the foe taken to be at {@code at} (held up off the floor by whoever's about to do it, say), on the ground or not. */
+	public static @Nullable Stage lay(LivingEntity executioner, LivingEntity foe, Vec3 at, boolean grounded, Scene scene, boolean spare) {
 		Level level = executioner.level();
 		boolean wantsWall = uses(scene, Scene.BACK), wantsLift = scene.lines.stream().anyMatch(Scene.Line::up), wantsAir = uses(scene, Scene.AIR);
-		double floor = floor(level, foe, foe.position(), wantsAir ? DROP : 1.0);
+		double floor = floor(level, foe, at, wantsAir ? DROP : 1.0);
 		if (Double.isNaN(floor)) {
 			return null;
 		}
-		double high = Math.min(executioner.getY(), foe.getY()) - floor;
-		if (wantsAir != (high >= HIGH && !foe.onGround())) {
+		double high = Math.min(executioner.getY(), at.y) - floor;
+		if (wantsAir != (high >= HIGH && !grounded)) {
 			return null;
 		}
-		double dx = foe.getX() - executioner.getX(), dz = foe.getZ() - executioner.getZ();
+		double dx = at.x - executioner.getX(), dz = at.z - executioner.getZ();
 		float base = dx * dx + dz * dz < 1.0E-4 ? executioner.getYRot() : (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0F;
 		for (int turn : wantsWall ? WALL_TURNS : TURNS) {
 			float yaw = Mth.wrapDegrees(base + turn);
 			Vec3 way = Vec3.directionFromRotation(0.0F, yaw);
-			Vec3 mark = new Vec3(foe.getX() - way.x * GAP, floor, foe.getZ() - way.z * GAP);
+			Vec3 mark = new Vec3(at.x - way.x * GAP, floor, at.z - way.z * GAP);
 			if (!wantsAir) {
 				double under = floor(level, executioner, mark.add(0.0, 0.3, 0.0), 1.2);
 				if (Double.isNaN(under) || Math.abs(under - floor) > STEP) {
@@ -144,12 +198,12 @@ public record Stage(double x, double y, double z, float yaw, float air, float ba
 			float far = 0.0F;
 			boolean wall = false;
 			if (last[Scene.FAR] > 0.0F) {
-				float down = Scene.place(last, 0.0F, 0.0F, 0.0F)[0];
+				float down = Scene.place(last, 0.0F, 0.0F, 0.0F, 0.0F)[0];
 				float clear = clear(level, executioner, mark.add(way.scale(down - 0.6)), way, FAR + HALF + 0.6F) - 0.6F;
 				wall = clear < FAR + HALF - 0.01F;
 				far = Mth.clamp(clear - HALF, 0.0F, FAR);
 			}
-			Stage stage = new Stage(mark.x, mark.y, mark.z, yaw, wantsAir ? (float) high : 0.0F, back, far, wall, lift, spare);
+			Stage stage = new Stage(mark.x, mark.y, mark.z, yaw, wantsAir ? (float) high : 0.0F, back, far, wall, lift, 0.0F, spare);
 			if (stage.room(level, executioner, foe, scene)) {
 				return stage;
 			}
@@ -167,34 +221,58 @@ public record Stage(double x, double y, double z, float yaw, float air, float ba
 	}
 
 	/** Whether both bodies can go all the way through {@code scene} here without going into a block, and come down on something. */
-	private boolean room(Level level, LivingEntity executioner, LivingEntity foe, Scene scene) {
+	boolean room(Level level, LivingEntity executioner, LivingEntity foe, Scene scene) {
+		return room(level, executioner, foe, scene, 4.0F, 4.0F);
+	}
+
+	/** The same, each looked at only from these ticks on (what's before is a way out through something, a hatch say). */
+	boolean room(Level level, LivingEntity executioner, LivingEntity foe, Scene scene, float meFrom, float foeFrom) {
 		float[] key = new float[Scene.CHANNELS];
 		for (float t = 4.0F; t <= scene.length; t += 2.0F) {
-			if (!fits(level, executioner, scene.me.sample(t, key)) || t <= scene.kill && !fits(level, foe, scene.foe.sample(t, key))) {
+			if (t >= meFrom && !fits(level, executioner, scene.me.sample(t, key)) || t >= foeFrom && t <= scene.kill && !fits(level, foe, scene.foe.sample(t, key))) {
 				return false;
 			}
 		}
-		Vec3 down = spot(scene.foe.sample(scene.kill, key));
-		Vec3 end = spot(scene.me.sample(scene.length, key));
-		double a = floor(level, foe, new Vec3(down.x, this.y + 0.4, down.z), 1.4), b = floor(level, executioner, new Vec3(end.x, this.y + 0.4, end.z), 1.4);
-		return !Double.isNaN(a) && Math.abs(a - this.y) <= STEP && !Double.isNaN(b) && Math.abs(b - this.y) <= STEP;
+		return (scene.held || stands(level, foe, scene.foe.sample(scene.kill, key))) && (scene.held || stands(level, executioner, scene.me.sample(scene.length, key)));
+	}
+
+	/** Whether {@code body} can go through {@code actor}'s keys here from one tick to another, and ({@code stands}) has a floor to end on. */
+	public boolean roomFor(Level level, LivingEntity body, Scene.Actor actor, float from, float to, boolean stands) {
+		for (float t = from; t <= to; t += 2.0F) {
+			if (!fits(level, body, key(actor, t))) {
+				return false;
+			}
+		}
+		return !stands || stands(level, body, key(actor, to));
+	}
+
+	/** Whether there's a floor under where {@code key} has a body, about where the scene thinks there is. */
+	private boolean stands(Level level, LivingEntity body, float[] key) {
+		Vec3 at = spot(key);
+		double y = at.y - key[Scene.UP], floor = floor(level, body, new Vec3(at.x, y + 0.4, at.z), 1.4);
+		return !Double.isNaN(floor) && Math.abs(floor - y) <= STEP;
+	}
+
+	/** Whether {@code body} as {@code key} has it is clear of every block. */
+	boolean clearAt(Level level, LivingEntity body, float[] key) {
+		return fits(level, body, key);
 	}
 
 	private boolean fits(Level level, LivingEntity body, float[] key) {
 		// (its middle, kept a hair off the floor it may be lying on)
-		Vec3 middle = spot(key).add(0.0, Scene.MIDDLE, 0.0);
-		double y = Math.max(middle.y, this.y + ROOM_TALL + 0.05);
-		return level.noBlockCollision(body, new AABB(middle.x - ROOM, y - ROOM_TALL, middle.z - ROOM, middle.x + ROOM, y + ROOM_TALL, middle.z + ROOM));
+		Vec3 spot = spot(key);
+		double y = Math.max(spot.y + Scene.MIDDLE, spot.y - key[Scene.UP] + ROOM_TALL + 0.05);
+		return level.noBlockCollision(body, new AABB(spot.x - ROOM, y - ROOM_TALL, spot.z - ROOM, spot.x + ROOM, y + ROOM_TALL, spot.z + ROOM));
 	}
 
 	/** The height of the floor under {@code at}, looked for this far down; NaN for none (or water). */
-	private static double floor(Level level, LivingEntity body, Vec3 at, double down) {
+	public static double floor(Level level, LivingEntity body, Vec3 at, double down) {
 		BlockHitResult hit = level.clip(new ClipContext(at.add(0.0, 0.3, 0.0), at.add(0.0, -down, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, body));
 		return hit.getType() == HitResult.Type.MISS || !level.getFluidState(hit.getBlockPos()).isEmpty() ? Double.NaN : hit.getLocation().y;
 	}
 
 	/** How far it's clear along {@code way} from {@code from} (flat), low and at the chest, up to {@code most}. */
-	private static float clear(Level level, LivingEntity body, Vec3 from, Vec3 way, float most) {
+	static float clear(Level level, LivingEntity body, Vec3 from, Vec3 way, float most) {
 		float clear = most;
 		for (double up : new double[] {0.35, 1.0}) {
 			Vec3 a = from.add(0.0, up, 0.0);

@@ -31,7 +31,9 @@ public final class Scene {
 	public static final int RLX = 18, RLO = 19, RK = 20, LLX = 21, LLO = 22, LK = 23;
 	/** The head (degrees): down is positive. */
 	public static final int HEAD = 24;
-	public static final int CHANNELS = 25;
+	/** The share of how far down it goes past the stage's own floor (off a ledge, down a shaft) taken off UP. */
+	public static final int DROP = 25;
+	public static final int CHANNELS = 26;
 
 	/** The middle of a standing body (blocks): flips and rolls turn about it. */
 	public static final float MIDDLE = 0.9F;
@@ -47,10 +49,20 @@ public final class Scene {
 	public final String name;
 	public final int length, kill;
 	public final Actor me = new Actor(), foe = new Actor();
+	/** A second one doing it with them, faced the way {@link #me} is ({@code TogetherScenes}); no keys: there's nobody else in it. */
+	public final Actor mate = new Actor();
+	/**
+	 * What the foe's own body turns about, off its feet (blocks): a person's middle, or for one of another shape
+	 * {@link #HALF} (half its own height, whatever it is) or 0 (its feet: a big one going over).
+	 */
+	public float pivot = MIDDLE;
+	public static final float HALF = -1.0F;
 	public final List<Line> lines = new ArrayList<>();
 	/** How far the body ends lying: face up, and which way its head points (degrees right of straight ahead). */
 	public boolean faceUp = true;
 	public float headWay;
+	/** The body ends up off the ground (stuck to a wall, hung from a ceiling), held there as the last key has it. */
+	public boolean held;
 
 	Scene(String name, int length, int kill) {
 		this.name = name;
@@ -75,6 +87,23 @@ public final class Scene {
 		this.faceUp = faceUp;
 		this.headWay = headWay;
 		return this;
+	}
+
+	/** It ends off the ground, held just as it is then. */
+	Scene holds() {
+		this.held = true;
+		return this;
+	}
+
+	/** The foe isn't a person's shape: turned about {@code pivot}, its limbs its own. */
+	Scene wild(float pivot) {
+		this.pivot = pivot;
+		return this;
+	}
+
+	/** Whether the foe isn't a person's shape. */
+	public boolean wild() {
+		return this.pivot != MIDDLE;
 	}
 
 	/** One body's keys. Each new key starts as a copy of the last, so a key says only what changes. */
@@ -128,6 +157,10 @@ public final class Scene {
 
 		Actor far(float share) {
 			return this.set(FAR, share);
+		}
+
+		Actor drop(float share) {
+			return this.set(DROP, share);
 		}
 
 		Actor turn(float degrees) {
@@ -278,15 +311,24 @@ public final class Scene {
 		}
 	}
 
+	/** A key seen from the other side: what was to the right is to the left. The arms and legs stay whose they were. */
+	public static float[] mirrored(float[] key) {
+		for (int c : new int[] {SIDE, TURN, ROLL, ORBIT, TWIST}) {
+			key[c] = -key[c];
+		}
+		return key;
+	}
+
 	/**
 	 * Where a body is on the stage for a sampled key: {ahead, up, side, degrees swung round}, with the stage's own measures
-	 * taken in ({@code air} the height it began at, {@code back} the way to the wall behind, {@code far} the clear way on).
+	 * taken in ({@code air} the height it began at, {@code back} the way to the wall behind, {@code far} the clear way on,
+	 * {@code drop} how far down past its floor it goes).
 	 */
-	public static float[] place(float[] key, float air, float back, float far) {
+	public static float[] place(float[] key, float air, float back, float far, float drop) {
 		float ahead = key[AHEAD] - key[BACK] * back + key[FAR] * far;
 		float side = key[SIDE];
 		double r = Math.toRadians(key[ORBIT]);
 		float cos = (float) Math.cos(r), sin = (float) Math.sin(r);
-		return new float[] {ahead * cos - side * sin, key[UP] + key[AIR] * air, side * cos + ahead * sin, key[ORBIT]};
+		return new float[] {ahead * cos - side * sin, key[UP] + key[AIR] * air - key[DROP] * drop, side * cos + ahead * sin, key[ORBIT]};
 	}
 }

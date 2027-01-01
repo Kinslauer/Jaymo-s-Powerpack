@@ -1,13 +1,13 @@
 package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.client.hud.HudStyle;
-import com.jaymoskingdoms.Classes;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.jaymoskingdoms.world.hunters.HunterAdrenaline;
 import com.jaymoskingdoms.world.hunters.HunterBlades;
 import com.jaymoskingdoms.world.hunters.HunterSenses;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Rangers;
-import com.jaymoskingdoms.SecondClass;
+import com.jaymoskingdoms.player.skills.Rangers;
+import com.jaymoskingdoms.player.skills.SecondClass;
 import com.jaymoskingdoms.Spellcraft;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;

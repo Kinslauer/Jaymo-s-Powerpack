@@ -10,7 +10,7 @@ import com.jaymoskingdoms.McaCompat;
 import com.jaymoskingdoms.Post;
 import com.jaymoskingdoms.Speech;
 import com.jaymoskingdoms.VillagerHeritage;
-import com.jaymoskingdoms.Classes;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

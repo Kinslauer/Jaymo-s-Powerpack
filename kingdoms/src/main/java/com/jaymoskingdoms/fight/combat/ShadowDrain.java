@@ -2,8 +2,8 @@ package com.jaymoskingdoms.fight.combat;
 
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Skills;
-import com.jaymoskingdoms.Stats;
+import com.jaymoskingdoms.player.skills.Skills;
+import com.jaymoskingdoms.player.skills.Stats;
 import com.jaymoskingdoms.creatures.Shadow;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;

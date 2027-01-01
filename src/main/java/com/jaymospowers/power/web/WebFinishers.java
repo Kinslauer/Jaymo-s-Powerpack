@@ -79,6 +79,8 @@ public final class WebFinishers {
 	static final float TALL_LEAST = 1.3F, TALL_MOST = 2.45F, WIDE_MOST = 1.2F;
 	/** How long the webbing holds on one left out cold, and through the move (ticks). */
 	static final int SPARED_WEB = 600, HELD_WEB = 60;
+	/** How loud one nobody saw coming is, beside the rest. */
+	static final float QUIET = 0.35F;
 
 	/** What each player did last (never the same twice running), and who's taken with the first at a doubled streak. */
 	private static final Map<UUID, Kind> LAST = new HashMap<>();
@@ -123,7 +125,12 @@ public final class WebFinishers {
 	 * hasn't seen them yet is a quiet takedown's, and one far below a perch is strung up, so not those. Either side.
 	 */
 	public static boolean streak(Player player, LivingEntity body) {
-		return body instanceof Mob && HitStreak.count(player) >= HitStreak.READY && applies(player) && fits(body) && !Finishers.helpless(body)
+		return applies(player) && standing(player, body);
+	}
+
+	/** Whether the streak's there and {@code body} is one it can be spent on, whatever {@code player} would do it with. Either side. */
+	public static boolean standing(Player player, LivingEntity body) {
+		return body instanceof Mob && HitStreak.count(player) >= HitStreak.READY && fits(body) && !Finishers.helpless(body)
 			&& !Finishers.targeted(body) && !(body instanceof TamableAnimal tame && tame.isTame()) && !(body instanceof AbstractHorse)
 			&& (body instanceof Enemy || body.getLastHurtByMob() == player || ((Mob) body).getTarget() == player)
 			&& !(player.onGround() && player.getY() - body.getY() >= WebTakedowns.PERCH_DROP);
@@ -148,6 +155,11 @@ public final class WebFinishers {
 		return kinds;
 	}
 
+	/** Those needing nothing but the two of them: no lines, no wall and nobody in the air (for a mob to do, {@code core/wounds/MobScenes}). */
+	public static List<Kind> unaided() {
+		return List.of(Kind.W_OVER_THE_TOP, Kind.W_FLASH_KICK, Kind.W_UPPERCUT, Kind.W_SHOULDERS, Kind.W_HEEL, Kind.W_SLIDE);
+	}
+
 	// ---- which -------------------------------------------------------------------------------------------------------------
 
 	/** One that can be done here: the move, and its stage. */
@@ -159,26 +171,31 @@ public final class WebFinishers {
 	 * hasn't switched off and has room for, not the last one again if there's another. Null if none can be done here.
 	 */
 	public static @Nullable Choice pick(ServerPlayer player, LivingEntity body, boolean spare) {
-		var random = player.getRandom();
 		List<Kind> mine = new ArrayList<>();
 		for (Kind kind : ExecutionPicks.web(player)) {
-			if (has(player, kind)) {
+			if (all().contains(kind) && has(player, kind)) {
 				mine.add(kind);
 			}
 		}
+		List<Kind> spot = new ArrayList<>(List.of(Kind.W_WALL_FLIP, Kind.W_SWING_KICK));
+		if (!others(player, body, CROWD).isEmpty()) {
+			spot.add(Kind.W_WHIRL);
+			spot.add(Kind.W_SLIDE);
+		}
+		Vec3 facing = Vec3.directionFromRotation(0.0F, body.yBodyRot);
+		if (!Downed.isDowned(body) && facing.dot(player.position().subtract(body.position())) < 0.0) {
+			spot.add(Kind.W_VAULT);
+			spot.add(Kind.W_SHOULDERS);
+		}
+		return pick(player, body, spare, mine, spot);
+	}
+
+	/** Out of {@code mine}, with {@code spot} what this place offers: as {@link #pick(ServerPlayer, LivingEntity, boolean)} says, for anyone's. */
+	public static @Nullable Choice pick(ServerPlayer player, LivingEntity body, boolean spare, List<Kind> mine, List<Kind> spot) {
+		var random = player.getRandom();
 		Collections.shuffle(mine, new java.util.Random(random.nextLong()));
 		List<Kind> order = new ArrayList<>();
 		if (random.nextFloat() < SPOT_SHARE) {
-			List<Kind> spot = new ArrayList<>(List.of(Kind.W_WALL_FLIP, Kind.W_SWING_KICK));
-			if (!others(player, body, CROWD).isEmpty()) {
-				spot.add(Kind.W_WHIRL);
-				spot.add(Kind.W_SLIDE);
-			}
-			Vec3 facing = Vec3.directionFromRotation(0.0F, body.yBodyRot);
-			if (!Downed.isDowned(body) && facing.dot(player.position().subtract(body.position())) < 0.0) {
-				spot.add(Kind.W_VAULT);
-				spot.add(Kind.W_SHOULDERS);
-			}
 			mine.stream().filter(spot::contains).forEach(order::add);
 		}
 		mine.stream().filter(k -> !order.contains(k)).forEach(order::add);
@@ -194,6 +211,13 @@ public final class WebFinishers {
 			}
 		}
 		return null;
+	}
+
+	/** {@code choice} begun, and remembered as the last one {@code player} did. */
+	public static void play(ServerLevel level, ServerPlayer player, LivingEntity body, Choice choice) {
+		HitStreak.kept(player);
+		LAST.put(player.getUUID(), choice.kind());
+		Finishers.beginScene(level, player, body, choice.kind(), choice.stage());
 	}
 
 	/**
@@ -221,13 +245,12 @@ public final class WebFinishers {
 				TWO.put(player.getUUID(), second);
 			}
 		}
-		HitStreak.kept(player);
-		LAST.put(player.getUUID(), choice.kind());
-		Finishers.beginScene(level, player, body, choice.kind(), choice.stage());
+		play(level, player, body, choice);
 		return true;
 	}
 
-	private static List<LivingEntity> others(ServerPlayer player, LivingEntity body, double near) {
+	/** Whoever else is near {@code body} and no friend of {@code player}'s. */
+	public static List<LivingEntity> others(ServerPlayer player, LivingEntity body, double near) {
 		return player.level().getEntitiesOfClass(LivingEntity.class, body.getBoundingBox().inflate(near), e -> e != body && e != player && e.isAlive()
 			&& !Downed.isDowned(e) && !Finishers.targeted(e) && !(e instanceof TamableAnimal tame && tame.isTame())
 			&& (e instanceof Enemy || e instanceof Mob mob && mob.getTarget() == player));
@@ -240,9 +263,9 @@ public final class WebFinishers {
 	// ---- beat by beat ------------------------------------------------------------------------------------------------------
 
 	/** It begins. */
-	public static void begun(ServerLevel level, ServerPlayer player, LivingEntity body) {
+	public static void begun(ServerLevel level, ServerPlayer player, LivingEntity body, Kind kind) {
 		CAUGHT.remove(player.getUUID());
-		sound(level, player.position(), SoundEvents.PHANTOM_FLAP, 0.6F, 1.5F);
+		sound(level, player.position(), SoundEvents.PHANTOM_FLAP, kind.unseen() ? QUIET * 0.6F : 0.6F, 1.5F);
 	}
 
 	/** One tick of the move, {@code t}: the lines out, the webs on, and what it sweeps up on the way. */
@@ -254,9 +277,10 @@ public final class WebFinishers {
 		}
 		player.resetFallDistance();
 		body.resetFallDistance();
+		float loud = kind.unseen() ? QUIET : 1.0F;
 		for (Scene.Line line : scene.lines) {
 			if (t == (int) line.from()) {
-				sound(level, player.getEyePosition(), SoundEvents.FISHING_BOBBER_THROW, 0.9F, 1.7F);
+				sound(level, player.getEyePosition(), SoundEvents.FISHING_BOBBER_THROW, loud * 0.9F, 1.7F);
 				if (!line.up() && present) {
 					WebTraps.ensnare(level, body, WebBall.SLOWNESS_AMPLIFIER, HELD_WEB, false);
 				}
@@ -273,24 +297,24 @@ public final class WebFinishers {
 			if (t % 5 == 0) {
 				sound(level, player.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 0.8F, 0.7F + 0.02F * t);
 			}
-			whirl(level, player, body, stage, scene, t);
+			whirl(level, player, body, stage, scene, t, WHIRL_REACH);
 		}
 		if (kind == Kind.W_SLIDE && t >= 8 && t <= 16) {
 			slide(level, player, body, stage);
 		}
-		if (t == scene.kill + 2 && body.isAlive() && stage.spare()) {
+		if (t == scene.kill + 2 && body.isAlive() && stage.spare() && !scene.held && Powers.has(player, WebPower.INSTANCE)) {
 			Webbed.wrap(body, SPARED_WEB, 2);
 		}
 	}
 
 	/** Whoever the body on the end of the lines goes through is thrown the way it's going. */
-	private static void whirl(ServerLevel level, ServerPlayer player, LivingEntity body, Stage stage, Scene scene, int t) {
+	static void whirl(ServerLevel level, ServerPlayer player, LivingEntity body, Stage stage, Scene scene, int t, double reach) {
 		float[] key = scene.foe.sample(t, new float[Scene.CHANNELS]);
 		Vec3 mark = stage.at(0.0, 0.0, 0.0), swung = stage.spot(key);
 		Vec3 out = swung.subtract(mark).multiply(1.0, 0.0, 1.0).normalize();
-		for (LivingEntity other : others(player, player, WHIRL_REACH)) {
+		for (LivingEntity other : others(player, player, reach)) {
 			Vec3 to = other.position().subtract(mark).multiply(1.0, 0.0, 1.0);
-			if (other == body || to.length() > WHIRL_REACH || to.normalize().dot(out) < 0.55 || !caught(player, other)) {
+			if (other == body || to.length() > reach || to.normalize().dot(out) < 0.55 || !caught(player, other)) {
 				continue;
 			}
 			// (round to the right, as it's swung)
@@ -310,12 +334,18 @@ public final class WebFinishers {
 		}
 	}
 
-	private static boolean caught(ServerPlayer player, LivingEntity other) {
+	/** Whether {@code other} hasn't been caught in passing yet this time (and now has). */
+	public static boolean caught(ServerPlayer player, LivingEntity other) {
 		return CAUGHT.computeIfAbsent(player.getUUID(), k -> new HashSet<>()).add(other.getUUID());
 	}
 
 	private static void passing(ServerLevel level, ServerPlayer player, LivingEntity other, Vec3 push) {
-		other.hurtServer(level, player.damageSources().playerAttack(player), PASSING_DAMAGE);
+		passing(level, player, other, push, PASSING_DAMAGE);
+	}
+
+	/** {@code other}, in the way of it: hurt, and thrown along {@code push}. */
+	public static void passing(ServerLevel level, ServerPlayer player, LivingEntity other, Vec3 push, float damage) {
+		other.hurtServer(level, player.damageSources().playerAttack(player), damage);
 		if (!other.isAlive()) {
 			return;
 		}
@@ -334,25 +364,29 @@ public final class WebFinishers {
 			return;
 		}
 		Vec3 at = stage.spot(scene.foe.sample(beat, new float[Scene.CHANNELS])).add(0.0, last ? 0.2 : Scene.MIDDLE + 0.2, 0.0);
-		float pitch = 0.9F + level.getRandom().nextFloat() * 0.2F;
+		float pitch = 0.9F + level.getRandom().nextFloat() * 0.2F, loud = kind.unseen() ? QUIET : 1.0F;
 		if (!last) {
-			sound(level, at, SoundEvents.PLAYER_ATTACK_STRONG, 1.0F, pitch * 0.9F);
-			sound(level, at, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.8F, pitch);
-			level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 8, 0.15, 0.15, 0.15, 0.25);
-			Shakes.send(player, 0.6F, at);
+			struck(level, player, at, loud, pitch);
 			return;
 		}
-		// down hard: the floor's own dust, and a thud under it
-		at = stage.spot(scene.foe.sample(beat, new float[Scene.CHANNELS]));
-		at = new Vec3(at.x, stage.y(), at.z);
-		sound(level, at, SoundEvents.PLAYER_ATTACK_CRIT, 1.0F, pitch * 0.75F);
-		sound(level, at, SoundEvents.GENERIC_BIG_FALL, 1.0F, pitch * 0.8F);
-		BlockState floor = level.getBlockState(net.minecraft.core.BlockPos.containing(at.x, at.y - 0.2, at.z));
-		if (!floor.isAir()) {
-			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, floor), at.x, at.y + 0.1, at.z, 24, 0.45, 0.05, 0.45, 0.12);
+		at = stage.landing(scene);
+		if (scene.held) {
+			// slapped up against it, and stuck
+			sound(level, at, SoundEvents.SLIME_BLOCK_PLACE, loud, pitch * 0.7F);
+			sound(level, at, SoundEvents.COBWEB_PLACE, loud * 1.2F, pitch * 0.6F);
+			level.sendParticles(ParticleTypes.ITEM_COBWEB, at.x, at.y + Scene.MIDDLE, at.z, 24, 0.35, 0.6, 0.35, 0.04);
+			Shakes.send(player, 0.5F, at);
+			return;
 		}
-		level.sendParticles(ParticleTypes.ITEM_COBWEB, at.x, at.y + 0.3, at.z, 10, 0.4, 0.15, 0.4, 0.04);
-		Shakes.around(level, at, 10.0, 0.7F);
+		landed(level, at, loud, pitch);
+		if (Powers.has(player, WebPower.INSTANCE)) {
+			level.sendParticles(ParticleTypes.ITEM_COBWEB, at.x, at.y + 0.3, at.z, 10, 0.4, 0.15, 0.4, 0.04);
+		}
+		if (kind.unseen()) {
+			Shakes.send(player, 0.7F, at);
+		} else {
+			Shakes.around(level, at, 10.0, 0.7F);
+		}
 		LivingEntity second = TWO.remove(player.getUUID());
 		if (second != null && second.isAlive() && second.level() == level && second.distanceTo(body) < SECOND * 2.0) {
 			// (a doubled streak: the other goes the same way)
@@ -366,6 +400,24 @@ public final class WebFinishers {
 		}
 	}
 
+	/** A blow landing, at {@code at}. */
+	public static void struck(ServerLevel level, ServerPlayer player, Vec3 at, float loud, float pitch) {
+		sound(level, at, SoundEvents.PLAYER_ATTACK_STRONG, loud, pitch * 0.9F);
+		sound(level, at, SoundEvents.PLAYER_ATTACK_KNOCKBACK, loud * 0.8F, pitch);
+		level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 8, 0.15, 0.15, 0.15, 0.25);
+		Shakes.send(player, 0.6F, at);
+	}
+
+	/** A body down hard at {@code at}: the floor's own dust, and a thud under it. */
+	public static void landed(ServerLevel level, Vec3 at, float loud, float pitch) {
+		sound(level, at, SoundEvents.PLAYER_ATTACK_CRIT, loud, pitch * 0.75F);
+		sound(level, at, SoundEvents.GENERIC_BIG_FALL, loud, pitch * 0.8F);
+		BlockState floor = level.getBlockState(net.minecraft.core.BlockPos.containing(at.x, at.y - 0.2, at.z));
+		if (!floor.isAir()) {
+			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, floor), at.x, at.y + 0.1, at.z, 24, 0.45, 0.05, 0.45, 0.12);
+		}
+	}
+
 	/** It's over, played out or stopped. */
 	public static void ended(ServerPlayer player) {
 		WebStrikeLines.clear(player);
@@ -373,7 +425,7 @@ public final class WebFinishers {
 		CAUGHT.remove(player.getUUID());
 	}
 
-	private static void sound(ServerLevel level, Vec3 at, SoundEvent sound, float volume, float pitch) {
+	public static void sound(ServerLevel level, Vec3 at, SoundEvent sound, float volume, float pitch) {
 		level.playSound(null, at.x, at.y, at.z, sound, SoundSource.PLAYERS, volume, Mth.clamp(pitch, 0.5F, 2.0F));
 	}
 }

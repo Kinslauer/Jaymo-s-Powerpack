@@ -4,6 +4,7 @@ import com.jaymoskingdoms.money.Money;
 import com.jaymoskingdoms.player.faith.Patron;
 import com.jaymoskingdoms.player.faith.Patrons;
 import com.jaymoskingdoms.player.faith.RealmFaiths;
+import com.jaymoskingdoms.player.skills.Stats;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.List;

@@ -1,9 +1,11 @@
 package com.jaymoskingdoms;
 
-import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
 import com.jaymoskingdoms.night.undead.Reaper;
 import com.jaymoskingdoms.player.faith.CastOut;
 import com.jaymoskingdoms.player.faith.Vows;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.GraveKnight;
 import java.util.List;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,7 +26,7 @@ import net.minecraft.world.entity.player.Player;
  */
 public final class ForbiddenArts {
 	/** Lingering corruption each cast leaves: death magic, blood magic, and raising the dead (on top). */
-	static final int DEATH_CORRUPTION = 1, BLOOD_CORRUPTION = 2, RAISING_CORRUPTION = 2;
+	public static final int DEATH_CORRUPTION = 1, BLOOD_CORRUPTION = 2, RAISING_CORRUPTION = 2;
 
 	/** The forbidden spells a scroll or a staff can hold. */
 	static final List<String> DEATH_SPELLS = List.of("raising", "draining", "blight", "whispers", "speak_with_dead", "deaths_door", "dominion", "reap_a_soul");
@@ -45,7 +47,7 @@ public final class ForbiddenArts {
 		return "blood".equals(spellOrElement) || BLOOD_SPELLS.contains(spellOrElement) || SevenArts.blood(spellOrElement);
 	}
 
-	static boolean forbidden(String spellOrElement) {
+	public static boolean forbidden(String spellOrElement) {
 		return death(spellOrElement) || blood(spellOrElement) || FLAME_SPELLS.contains(spellOrElement);
 	}
 
@@ -89,7 +91,7 @@ public final class ForbiddenArts {
 	}
 
 	/** (0.7.465) {@code player}'s spirit stops a forbidden cast before it's made (the Grue is near): true if it did, and the cast mustn't happen. */
-	static boolean stayed(Player player) {
+	public static boolean stayed(Player player) {
 		// (or a pact that forbids it, the Lantern Warden's: refused, unless it's broken on purpose, {@link Vows})
 		return player instanceof ServerPlayer sp && (PowersCompat.snuffed(sp) || !Vows.allows(sp, "dark_arts") || com.jaymoskingdoms.spirits.Grue.stayHand(sp));
 	}

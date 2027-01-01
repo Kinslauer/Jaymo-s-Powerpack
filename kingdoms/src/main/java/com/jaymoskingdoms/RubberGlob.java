@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.skills.TreeLocks;
 import com.mojang.math.Transformation;
 import java.util.HashMap;
 import java.util.Iterator;

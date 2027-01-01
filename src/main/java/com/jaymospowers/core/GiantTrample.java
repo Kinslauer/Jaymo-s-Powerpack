@@ -224,8 +224,15 @@ public final class GiantTrample {
 		return !state.hasProperty(BlockStateProperties.AXIS) || state.getValue(BlockStateProperties.AXIS) == Direction.Axis.Y;
 	}
 
+	/** The tree standing on {@code log} comes down under a giant that's no living body of its own ({@code power.web.Pallbearer}), if it stands. */
+	public static void topple(ServerLevel level, BlockPos log, net.minecraft.world.entity.Entity giant) {
+		if (standing(level.getBlockState(log))) {
+			fell(level, log, giant);
+		}
+	}
+
 	/** The tree standing on {@code log} comes down: Kingdoms topples it whole; otherwise its trunk breaks. */
-	private static void fell(ServerLevel level, BlockPos log, LivingEntity giant) {
+	private static void fell(ServerLevel level, BlockPos log, net.minecraft.world.entity.Entity giant) {
 		Method method = kingdoms();
 		if (method != null) {
 			try {

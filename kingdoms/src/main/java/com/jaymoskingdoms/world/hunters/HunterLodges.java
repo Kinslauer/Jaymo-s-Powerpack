@@ -4,7 +4,7 @@ import com.jaymoskingdoms.fight.combat.CombatArts;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Rangers;
+import com.jaymoskingdoms.player.skills.Rangers;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.List;

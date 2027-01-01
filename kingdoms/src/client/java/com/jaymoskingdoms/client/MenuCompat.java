@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.Careers;
-import com.jaymoskingdoms.Classes;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.jaymoskingdoms.Heritage;
 import com.jaymoskingdoms.Journal;
 import com.jaymoskingdoms.MagicMenu;
@@ -10,8 +10,8 @@ import com.jaymoskingdoms.Parties;
 import com.jaymoskingdoms.player.faith.Patron;
 import com.jaymoskingdoms.player.faith.Patrons;
 import com.jaymoskingdoms.RealmMap;
-import com.jaymoskingdoms.Renown;
-import com.jaymoskingdoms.Skills;
+import com.jaymoskingdoms.player.skills.Renown;
+import com.jaymoskingdoms.player.skills.Skills;
 import com.jaymoskingdoms.TitleChoice;
 import com.jaymoskingdoms.WorldTiers;
 import java.lang.reflect.Method;
@@ -93,7 +93,7 @@ public final class MenuCompat {
 				Component.translatable("menu.jaymoskingdoms.tab.class"), (Runnable)() -> Minecraft.getInstance().gui.setScreen(new ClassScreen(false, true)),
 				(Predicate<Screen>)s -> s instanceof ClassScreen, (Function<Screen, int[]>)s -> ((ClassScreen)s).corner(),
 				(BooleanSupplier)() -> Minecraft.getInstance().player != null
-					&& (Minecraft.getInstance().player.isCreative() || com.jaymoskingdoms.Classes.classOf(Minecraft.getInstance().player) != null));
+					&& (Minecraft.getInstance().player.isCreative() || com.jaymoskingdoms.player.skills.Classes.classOf(Minecraft.getInstance().player) != null));
 			// the belt menu: shown once you know a form or have a Spell Engine spell (its Spells tab)
 			register.invoke(null, "forms", ORDER_FORMS, (Supplier<ItemStack>)() -> new ItemStack(Items.IRON_SWORD),
 				Component.translatable("menu.jaymoskingdoms.tab.forms"),
@@ -293,7 +293,7 @@ public final class MenuCompat {
 		List<Component[]> rows = new ArrayList<>();
 		if (player != null) {
 			rows.add(new Component[] {Component.translatable("menu.jaymoskingdoms.character.level_label"),
-				Component.literal(Integer.toString(com.jaymoskingdoms.Stats.characterLevel(Skills.of(player))))});
+				Component.literal(Integer.toString(com.jaymoskingdoms.player.skills.Stats.characterLevel(Skills.of(player))))});
 		}
 		return rows;
 	}
@@ -325,7 +325,7 @@ public final class MenuCompat {
 		Component tip = nearest == null ? Component.translatable("menu.jaymoskingdoms.character.level.tip.top")
 			: Component.translatable("menu.jaymoskingdoms.character.level.tip", Component.translatable("skill.jaymoskingdoms." + nearest.key()));
 		bars.add(new Object[] {Component.translatable("menu.jaymoskingdoms.character.level_label"),
-			Component.literal(Integer.toString(com.jaymoskingdoms.Stats.characterLevel(skills))), nearest == null ? 1.0F : Math.clamp(best, 0.0F, 1.0F),
+			Component.literal(Integer.toString(com.jaymoskingdoms.player.skills.Stats.characterLevel(skills))), nearest == null ? 1.0F : Math.clamp(best, 0.0F, 1.0F),
 			Ui.GOLD, tip});
 		return bars;
 	}
@@ -368,10 +368,10 @@ public final class MenuCompat {
 		if (player == null) {
 			return rows;
 		}
-		for (com.jaymoskingdoms.Stats.Stat stat : com.jaymoskingdoms.Stats.Stat.values()) {
-			if (com.jaymoskingdoms.Stats.shown(player, stat)) {
+		for (com.jaymoskingdoms.player.skills.Stats.Stat stat : com.jaymoskingdoms.player.skills.Stats.Stat.values()) {
+			if (com.jaymoskingdoms.player.skills.Stats.shown(player, stat)) {
 				rows.add(new Component[] {Component.translatable("stat.jaymoskingdoms." + stat.key()),
-					Component.literal(Integer.toString(com.jaymoskingdoms.Stats.value(player, stat)))});
+					Component.literal(Integer.toString(com.jaymoskingdoms.player.skills.Stats.value(player, stat)))});
 			}
 		}
 		return rows;

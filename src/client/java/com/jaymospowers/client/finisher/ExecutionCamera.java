@@ -55,6 +55,14 @@ public final class ExecutionCamera {
 	 * round it swings from first to last (degrees).
 	 */
 	static final double SCENE_OUT = 5.0, SCENE_APART = 0.45, SCENE_UP = 0.35, SCENE_SWING = 50.0;
+	/**
+	 * A takedown off a ledge, a wall, a ceiling or through a hatch ({@link Finishers.Kind#ambush}) has walls round it, so the
+	 * turns tried for its shot (degrees further round from square on), how much of the way out it's tried from, and how often
+	 * through the move each is looked at (ticks). One may be far over the other: it stands this much further out for each block.
+	 */
+	private static final float[] LEANS = {0.0F, 25.0F, -25.0F, 50.0F, -50.0F}, OUTS = {1.0F, 0.7F, 0.45F};
+	private static final double AMBUSH_APART = 1.1;
+	private static final int LOOKS = 5;
 	/** Kept this far off a wall (blocks) when checking a shot has room. */
 	static final double ROOM = 0.25;
 	// ================================================================================================================
@@ -67,7 +75,7 @@ public final class ExecutionCamera {
 	/** The shot now, which side of the line it's taken from (1 or -1), and whether it found room (else over the shoulder). */
 	private static @Nullable Shot shot;
 	private static int shotStart = -1;
-	private static float side = 1.0F;
+	private static float side = 1.0F, lean, near = 1.0F;
 	private static boolean shotClear, running, victimView;
 	private static float bars, barsO;
 	private static final String FILE = "jaymospowers-execution-camera.txt";
@@ -120,7 +128,7 @@ public final class ExecutionCamera {
 		barsO = bars;
 		LocalPlayer self = minecraft.player;
 		Level level = minecraft.level;
-		Player executor = null;
+		Entity executor = null;
 		Finishers.Finish finish = null;
 		if (self != null && level != null && enabled()
 			&& !com.jaymospowers.client.UltimateCinematic.filming() && !com.jaymospowers.client.BeamCinematic.running()) {
@@ -135,6 +143,13 @@ public final class ExecutionCamera {
 						finish = theirs;
 						break;
 					}
+				}
+				// (or a mob doing one of those to you: com.jaymospowers.core.wounds.MobScenes)
+				Integer holder = executor != null ? null : self.getAttached(com.jaymospowers.core.finisher.ExecutionLock.HELD);
+				Entity by = holder == null ? null : level.getEntity(holder);
+				if (by instanceof net.minecraft.world.entity.Mob && ScenePose.stage(by) != null) {
+					executor = by;
+					finish = Finishers.of(by);
 				}
 			}
 		}
@@ -226,6 +241,12 @@ public final class ExecutionCamera {
 			shotClear = false;
 			return;
 		}
+		lean = 0.0F;
+		near = 1.0F;
+		if (kind != null && kind.ambush() && ScenePose.stage(executor) != null) {
+			pickAngle(level, executor);
+			return;
+		}
 		for (float trySide : new float[] {side, -side}) {
 			Vec3[] scene = scene(executor, trySide, shotStart, 1.0F);
 			if (scene == null && target == null) {
@@ -239,6 +260,45 @@ public final class ExecutionCamera {
 			}
 		}
 		shotClear = false;
+	}
+
+	/** For a takedown among walls: the side, the turn and the distance that see the most of both of them, from first to last. */
+	private static void pickAngle(Level level, Entity executor) {
+		float best = 0.0F, bestSide = side, bestLean = 0.0F, bestNear = 1.0F;
+		for (float out : OUTS) {
+			for (float turn : LEANS) {
+				for (float trySide : new float[] {side, -side}) {
+					near = out;
+					lean = turn;
+					// (from all the way out and square on, unless another sees more)
+					float score = seen(level, executor, trySide) - Math.abs(turn) * 0.01F - (1.0F - out) * 12.0F;
+					if (score > best) {
+						best = score;
+						bestSide = trySide;
+						bestLean = turn;
+						bestNear = out;
+					}
+				}
+			}
+		}
+		side = bestSide;
+		lean = bestLean;
+		near = bestNear;
+		shotClear = best > 0.0F;
+	}
+
+	/** How often through the move each of them is seen from {@code trySide} at this turn and distance; below 0 if it's ever in a block. */
+	private static float seen(Level level, Entity executor, float trySide) {
+		float seen = 0.0F;
+		for (int t = 0; t < kind.length; t += LOOKS) {
+			Vec3 me = ScenePose.meMiddle(executor, t), foe = ScenePose.foeMiddle(executor, t);
+			Vec3[] view = scene(me, foe, executor, trySide, t, 1.0F);
+			if (view == null || me == null || foe == null || !level.noCollision(null, new AABB(view[0], view[0]).inflate(ROOM))) {
+				return -100.0F;
+			}
+			seen += (clear(level, executor, me, view[0]) ? 1.0F : 0.0F) + (clear(level, executor, foe, view[0]) ? 1.0F : 0.0F);
+		}
+		return seen;
 	}
 
 	/** Whether the camera at {@code camera} sees {@code focus} with nothing between and isn't itself in a block. */
@@ -282,18 +342,22 @@ public final class ExecutionCamera {
 
 	/** {camera, focus} on two in a scene, or null if they're in none. */
 	private static Vec3 @Nullable [] scene(Entity executor, float side, float t, float partialTicks) {
+		return scene(ScenePose.middle(executor, partialTicks), ScenePose.foeMiddle(executor, t), executor, side, t, partialTicks);
+	}
+
+	/** As above, with the middles of the two of them where they're given. */
+	private static Vec3 @Nullable [] scene(@Nullable Vec3 a, @Nullable Vec3 b, Entity executor, float side, float t, float partialTicks) {
 		var stage = ScenePose.stage(executor);
 		if (stage == null || kind == null) {
 			return null;
 		}
-		Vec3 a = ScenePose.middle(executor, partialTicks), b = ScenePose.foeMiddle(executor, t);
 		a = a == null ? executor.getPosition(partialTicks).add(0.0, 0.9, 0.0) : a;
 		b = b == null ? a : b;
 		Vec3 focus = a.add(b).scale(0.5);
 		Vec3 right = stage.at(0.0, 0.0, 1.0).subtract(stage.at(0.0, 0.0, 0.0));
 		double round = SCENE_SWING * (0.5 - t / kind.length);
-		double out = (SCENE_OUT + SCENE_APART * a.distanceTo(b)) * (1.0 - PUSH * 0.5 * pushAt(t));
-		Vec3 way = rotate(right.scale(side), Math.toRadians(round * side));
+		double out = (SCENE_OUT + (kind.ambush() ? AMBUSH_APART : SCENE_APART) * a.distanceTo(b)) * near * (1.0 - PUSH * 0.5 * pushAt(t));
+		Vec3 way = rotate(right.scale(side), Math.toRadians((round + lean) * side));
 		return new Vec3[] {new Vec3(focus.x, Math.max(focus.y + SCENE_UP, stage.y() + 0.5), focus.z).add(way.scale(out)), focus};
 	}
 

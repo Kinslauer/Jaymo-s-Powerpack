@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.PactArts;
-import com.jaymoskingdoms.Warlocks;
+import com.jaymoskingdoms.player.skills.PactArts;
+import com.jaymoskingdoms.player.skills.Warlocks;
 import com.jaymoskingdoms.client.ui.FlatButton;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;

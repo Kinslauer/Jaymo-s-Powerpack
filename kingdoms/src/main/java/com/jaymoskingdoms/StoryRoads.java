@@ -3,6 +3,8 @@ package com.jaymoskingdoms;
 import com.jaymoskingdoms.bosses.Knowledge;
 import com.jaymoskingdoms.player.faith.Patron;
 import com.jaymoskingdoms.player.faith.Patrons;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.Skills;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.EnumSet;

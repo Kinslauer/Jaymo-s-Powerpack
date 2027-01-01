@@ -155,6 +155,7 @@ public final class ShellNights {
 			raid.he.discard();
 		}
 		raid = null;
+		Pallbearer.over(home);
 		ShellThings.over(home);
 		ShellHoles.none(server);
 		ShellSpire.none(server);
@@ -206,6 +207,9 @@ public final class ShellNights {
 					PaleHound.comes(home, player);
 				}
 			}
+		}
+		if (server.getTickCount() % 20 == 0) {
+			Pallbearer.look(home);
 		}
 		if (raid != null) {
 			run(home, raid, hour);

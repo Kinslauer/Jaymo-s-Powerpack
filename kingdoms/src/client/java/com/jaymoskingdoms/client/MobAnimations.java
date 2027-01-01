@@ -220,7 +220,9 @@ public final class MobAnimations {
 		if (model instanceof HumanoidModel<?> humanoid) {
 			PalMobAnimator.pose(animation, humanoid.head, humanoid.body, humanoid.rightArm, humanoid.leftArm, humanoid.rightLeg, humanoid.leftLeg);
 		} else if (model instanceof IllagerModel<?> && state instanceof IllagerRenderState && model instanceof IllagerParts parts) {
-			PalMobAnimator.pose(animation, parts.jaymoskingdoms$head(), null, parts.jaymoskingdoms$rightArm(), parts.jaymoskingdoms$leftArm(),
+			// (the torso too: left standing, it stays behind while the head and arms lean off it)
+			ModelPart root = model.root();
+			PalMobAnimator.pose(animation, parts.jaymoskingdoms$head(), root.hasChild("body") ? root.getChild("body") : null, parts.jaymoskingdoms$rightArm(), parts.jaymoskingdoms$leftArm(),
 				parts.jaymoskingdoms$rightLeg(), parts.jaymoskingdoms$leftLeg());
 		}
 	}

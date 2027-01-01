@@ -38,7 +38,8 @@ import org.jspecify.annotations.Nullable;
  * <li><b>The Killing Cleave</b> ({@link #CLEAVE}): a blade's and an axe's or great weapon's swap ({@link #cleaveOptions}).</li>
  * </ul>
  * <p>
- * A web slinger's bare hands have a list of their own ({@link #WEB}), each switched on or off.
+ * The moves of a web slinger's bare hands, a symbiote's tendrils and the Octo Core's arms have a list of their own ({@link #WEB}), each
+ * switched on or off.
  * <p>
  * Each pick is one execution, several (a mix: one of them at random each time), or {@link #RANDOM} (any of them). One
  * that needs a perk the character hasn't got ({@link Option#lock}) can't be picked, and is shown greyed. Saved, kept
@@ -136,9 +137,8 @@ public final class ExecutionPicks {
 				cleaveOptions(Finishers.cleaveKind(stack, blades)).forEach(kind -> out.add(new Option(kind, lock)));
 			}
 			case WEB -> {
-				if (stack.isEmpty() && com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.web.WebPower.INSTANCE)) {
-					com.jaymospowers.power.web.WebFinishers.all().forEach(kind -> out.add(new Option(kind,
-						com.jaymospowers.power.web.WebFinishers.has(player, kind) ? "" : WEB_LOCK)));
+				if (stack.isEmpty()) {
+					BodyFinishers.listed(player).forEach(kind -> out.add(new Option(kind, BodyFinishers.lock(player, kind))));
 				}
 			}
 			default -> {
@@ -149,10 +149,12 @@ public final class ExecutionPicks {
 
 	/** The {@link Option#lock} of a web slinger's move that hasn't come yet (no Kingdoms perk: the power growing brings it). */
 	public static final String WEB_LOCK = "web_growth";
+	/** The same of a symbiote's (the bond brings it) and of the Octo Core's arms (the Rig's level does). */
+	public static final String BOND_LOCK = "bond_growth", RIG_LOCK = "rig_growth";
 
-	/** The web slinger's moves {@code player} has left switched on ({@link #WEB}). Either side. */
+	/** The bare-handed moves {@code player} has left switched on ({@link #WEB}): the web's, the symbiote's and the arms'. Either side. */
 	public static List<Finishers.Kind> web(Player player) {
-		List<Finishers.Kind> off = picked(player, WEB, ItemStack.EMPTY), on = new ArrayList<>(com.jaymospowers.power.web.WebFinishers.all());
+		List<Finishers.Kind> off = picked(player, WEB, ItemStack.EMPTY), on = new ArrayList<>(BodyFinishers.all());
 		on.removeAll(off);
 		return on;
 	}
@@ -275,9 +277,9 @@ public final class ExecutionPicks {
 		if (what.equals(WEB)) {
 			// (asked for the ones to leave on: kept as the ones off, so a new one comes switched on)
 			if (ask == THESE && stack.isEmpty()) {
-				List<Finishers.Kind> off = new ArrayList<>(com.jaymospowers.power.web.WebFinishers.all());
+				List<Finishers.Kind> off = new ArrayList<>(BodyFinishers.all());
 				off.removeAll(kinds);
-				off.removeIf(kind -> !com.jaymospowers.power.web.WebFinishers.has(player, kind));
+				off.removeIf(kind -> !BodyFinishers.listed(player).contains(kind) || !BodyFinishers.lock(player, kind).isEmpty());
 				value = off.isEmpty() ? null : String.join(",", off.stream().map(Finishers.Kind::name).toList());
 			}
 		} else if (ask == ANY) {
