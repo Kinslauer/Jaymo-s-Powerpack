@@ -1197,7 +1197,7 @@ def statues(c):
             c.close(); time.sleep(.5)
 
 
-@scene("taken-to-their-camp", prs=[3683, 2708],
+@scene("taken-to-their-camp", prs=[3681, 3683, 2708],
        needs="Left for dead by a camp's people you wake in chains in their camp, your things gone; at night they go to bed and the chain can be slipped")
 @in_survival
 def taken(c):
@@ -1347,3 +1347,82 @@ def ring(c):
         c.op("gamemode creative @s")
         c.op("kill @e[tag=crew_folk]")
         c.op(f"fill {x - 39} {y + 1} {z - 39} {x + 39} {y + 2} {z + 39} minecraft:air")
+
+
+@scene("morning-star", prs=[3574],
+       needs="The Morning Star: right click knocks a foe flat, banging it on a shield drives weaker monsters off, and two seconds of guard make the next blow far harder")
+@in_survival
+def star(c):
+    c.stage()
+    x, y, z = c.centre
+    c.op("clear @s")
+    c.op("effect give @s minecraft:resistance 90 3 true")
+    foe = "@e[tag=crew_star,limit=1]"
+    c.op(f"summon minecraft:husk {x} {y + 1} {z + 2.6} {{Tags:[crew_foe,crew_star],PersistenceRequired:1b,Silent:1b}}")
+    c.op(f"attribute {foe} minecraft:max_health base set 200")
+    c.op(f"data merge entity {foe} {{Health:200f}}")
+    c.op("item replace entity @s weapon.mainhand with jaymospowers:morning_star")
+    c.op("gamemode survival @s")
+    pace = lambda: float((re.findall(r"is (-?[\d.]+)", c.op(f"attribute {foe} minecraft:movement_speed get")) or ["9"])[-1])
+    near = lambda: c.until(lambda: c.near("minecraft:husk", 12), 2, .2)
+    aim = lambda: [c.look_at(h) for h in (near() or [])[:1]]
+    lowest, health = [pace()], lambda: (near() or [{"hp": 0}])[0]["hp"] or 0
+    try:
+        was, before = lowest[0], health()
+
+        def flat(c):
+            c.until(lambda: (near() or [{"dist": 9}])[0]["dist"] < 3, 5, .2)
+            aim(); c.use()
+            c.until(lambda: lowest.append(pace()) or lowest[-1] < was * .5, 2, .15)
+            time.sleep(2)
+        c.view("behind")
+        c.film("a spiked ball on a short chain in his hand: with a right click it comes down on the husk, which goes over on its back and lies there a moment. Broken: the husk only flinches", 6, flat)
+        c.view("first")
+        c.check("the knock-down puts it on the ground", min(lowest) < was * .5, f"its pace {was} fell to {min(lowest)}")
+        c.check("and hurts it", health() < before, f"{before} to {health()}")
+        # (the same one, standing quite still now, for two kinds of blow)
+        c.op(f"data merge entity {foe} {{NoAI:1b}}")
+        c.op(f"tp {foe} {x} {y + 1} {z + 2.2} 180 0")
+        c.op("item replace entity @s weapon.offhand with minecraft:shield")
+        tp(c, x + .5, y + 1, z + .5, 0, 0)
+        lost = {False: 0, True: 0}
+
+        def blows(c):
+            for built in (False, True):
+                time.sleep(2)
+                if built:
+                    c.hold("key.jaymospowers.guard")
+                    try:
+                        time.sleep(2.6)
+                    finally:
+                        c.let_go("key.jaymospowers.guard")
+                aim(); hp0 = health()
+                c.attack()
+                c.until(lambda: health() < hp0, 2, .1)
+                time.sleep(.3)
+                lost[built] = hp0 - health()
+        c.film("one plain swing of the ball at a husk that stands still; then the shield is held up two seconds (the chain rattles) and the next swing is much the harder", 10, blows)
+        c.check("a built-up blow is far harder than a plain one", lost[False] > 0 and lost[True] >= 1.9 * lost[False], f"plain {lost[False]:.1f}, built up {lost[True]:.1f}")
+        c.op("kill @e[tag=crew_foe]")
+        c.op("item replace entity @s weapon.mainhand with minecraft:shield")
+        c.op("item replace entity @s weapon.offhand with jaymospowers:morning_star")
+        for i in (-3, 0, 3):
+            c.op(f"summon minecraft:husk {x + i} {y + 1} {z + 9} {{Tags:[crew_foe],PersistenceRequired:1b}}")
+        far = lambda: [h["dist"] for h in c.near("minecraft:husk", 40)]
+        gone = []
+
+        def bang(c):
+            c.key("key.forward", 200)
+            c.until(lambda: far() and max(far()) < 6, 8, .2)
+            gone.append(far()); c.use()
+            time.sleep(2.2)
+            gone.append(far())
+        c.film("three husks come at him; he bangs the ball on his shield with a right click and all three turn and run. Broken: they come on as if nothing was heard", 11, bang)
+        c.check("the noise drives them off", len(gone) == 2 and len(gone[1]) == 3 and gone[0] and min(gone[1]) > max(gone[0]) + 1, gone)
+    finally:
+        c.let_go("key.jaymospowers.guard")
+        c.view("first")
+        c.op("kill @e[tag=crew_foe]")
+        c.op("gamemode creative @s")
+        c.op("effect clear @s")
+        c.op("clear @s")
