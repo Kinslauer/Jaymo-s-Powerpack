@@ -50,3 +50,4 @@ suggested_owns:
 - 2026-12-31 Claude: `mo-watch` (tower lookouts with a lantern, straw hats on farmers) is in draft PR #4603, branch `claude/tower-lookouts`: `TowerWatch`. Next: `mo-crest`, not started.
 - 2026-12-31 Claude: #4597 (puddles) and #4603 (tower lookouts, straw hats) are merged, on Andy's word. `mo-crest` is in a draft PR, branch `claude/house-crests`: `HouseCrests`, `CrestLook`. Next small one: `mo-matchlock`.
 - 2026-12-31 Claude: `mo-crest` (#4606) is merged, on Andy's word. `mo-matchlock` is in draft PR #4622, branch `claude/matchlock-line`: `MatchlockLine`, `EarlyGuns.issue`. Both have a (new) paragraph at the end of Lore.md for Andy to approve. Next small one: `mo-heirloom`.
+- 2027-01-01 Claude: `mo-matchlock` (#4622) is merged, on Andy's word. Next small one, not started: `mo-heirloom`.
