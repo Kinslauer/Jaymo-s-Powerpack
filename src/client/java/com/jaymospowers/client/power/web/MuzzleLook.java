@@ -25,7 +25,7 @@ import net.minecraft.world.entity.LivingEntity;
  */
 public final class MuzzleLook {
 	private static final RenderStateDataKey<Boolean> KEY = RenderStateDataKey.create(() -> "jaymospowers:web_muzzle");
-	private static final Identifier WEB = JaymosPowers.id("textures/entity/webbed/web_dense.png");
+	private static final Identifier WEB = JaymosPowers.id("textures/entity/web_rope.png");
 	/** The turns, in the head's own pixels: {x0, y0, z0, x1, y1, z1}. The muzzle runs from -0.5 to 2.5, 0 to 3, and -5 to -1. */
 	private static final float[][] TURNS = {{-0.9F, -0.35F, -4.7F, 2.9F, 3.35F, -3.4F}, {-0.8F, -0.25F, -3.0F, 2.8F, 3.25F, -2.1F}, {-2.3F, 0.2F, -1.1F, 4.3F, 1.4F, 2.2F}};
 
@@ -84,7 +84,7 @@ public final class MuzzleLook {
 
 	private static void quad(VertexConsumer buffer, PoseStack.Pose pose, int light, float nx, float ny, float nz, float... p) {
 		for (int i = 0; i < 4; i++) {
-			buffer.addVertex(pose, p[i * 3], p[i * 3 + 1], p[i * 3 + 2]).setColor(-1).setUv(i == 0 || i == 3 ? 0.1F : 0.4F, i < 2 ? 0.1F : 0.4F)
+			buffer.addVertex(pose, p[i * 3], p[i * 3 + 1], p[i * 3 + 2]).setColor(-1).setUv(i == 0 || i == 3 ? 0.0F : 1.0F, i < 2 ? 0.0F : 1.0F)
 				.setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
 		}
 	}

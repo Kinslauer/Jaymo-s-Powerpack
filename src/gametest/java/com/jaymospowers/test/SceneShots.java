@@ -362,7 +362,7 @@ public class SceneShots implements FabricClientGameTest {
 		for (Wild one : List.of(
 			new Wild(Finishers.Kind.F_YANK, "minecraft:phantom", 5.0, 3.5, false, 7.0, 2.6),
 			new Wild(Finishers.Kind.F_YANK, "minecraft:bat", 4.0, 3.0, true, 6.0, 2.4),
-			new Wild(Finishers.Kind.F_RIDE, "minecraft:wolf", 1.8, 0.0, true, 4.8, 1.7),
+			new Wild(Finishers.Kind.F_RIDE, "minecraft:wolf", 1.8, 0.0, true, 3.2, 1.3),
 			new Wild(Finishers.Kind.F_MOUNT, "minecraft:ravager", 2.9, 0.0, false, 7.5, 2.4),
 			new Wild(Finishers.Kind.F_CLIMB_REEL, "minecraft:warden", 1.9, 0.0, false, 7.5, 2.4),
 			new Wild(Finishers.Kind.T_HAND_FIST, "minecraft:husk", 1.6, 0.0, false, 5.0, 1.9),

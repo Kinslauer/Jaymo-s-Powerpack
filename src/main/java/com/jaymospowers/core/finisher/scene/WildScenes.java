@@ -127,7 +127,7 @@ public final class WildScenes {
 			s.foe.at(58).flip(19).roll(-4).hit();
 			s.foe.at(68).flip(0).roll(0);
 		}
-		s.ends(true, 90);
+		s.ends(true, 180);
 	}
 
 	/** b3, on something that stands like a man: up it a foot at a time, over the head and on to its shoulders, and off as it goes down on its face. */
