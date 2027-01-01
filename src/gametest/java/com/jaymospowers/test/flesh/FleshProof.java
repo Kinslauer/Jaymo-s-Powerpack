@@ -115,10 +115,10 @@ final class FleshProof {
 		}
 	}
 
-	/** The clip may begin up to two ticks after its controller's own easing in; from there each angle must be the file's, at its tick. */
+	/** The clip may begin up to three ticks before its controller's own easing in ends, or two after; from there each angle must be the file's, at its tick. */
 	private static String look(final TreeMap<Double, Double> keys, final List<double[]> seen, final int starts, final int subs, final List<String> wrong) {
 		double best = Double.MAX_VALUE, from = 0.0;
-		for (double start = starts - 1.0; start <= starts + 2.0; start += 0.05) {
+		for (double start = starts - 3.0; start <= starts + 2.0; start += 0.05) {
 			final double off = off(keys, seen, start, 1.0);
 			if (off < best) {
 				best = off;

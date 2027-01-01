@@ -1,25 +1,21 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "aa0d9908b2b67d8ec712b2d6258dad18a5a50543",
+ "new": "01c8c2c78b57c19d77b0c13414fd0e0d19b8998e",
  "cases": [
-  "a_kick_stairs",
-  "a_push_stairs",
-  "a_bash_stairs",
-  "a_guard_stairs",
   "b_limp_walk",
-  "b_shove_limp",
-  "a_bash_front",
-  "a_kick_front",
-  "a_push_front",
+  "a_guard_stairs",
   "a_guard_side",
+  "a_guard_front",
   "a_posture_front",
-  "f_cow_side",
-  "f_wolf_side",
-  "f_horse_side",
-  "f_llama_side",
-  "f_cow_slab",
-  "f_cow_limp"
+  "f_cow_limp",
+  "c_shield_bash",
+  "e_staff_level",
+  "e_spear_level",
+  "e_sneak_polearm",
+  "e_flinch_player",
+  "a_kick_stairs",
+  "f_cow_slab"
  ],
  "cases_per_job": 6
 }
