@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2027-01-01 03:46). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-31 22:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -11,7 +11,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## Stuck
 
-- [[Agents/claude-reef-finish|claude-reef-finish]]: stalled, last change 2027-01-01. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
+- [[Agents/claude-reef-finish|claude-reef-finish]]: stalled, last change 2026-12-31. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/codex-cr6-strings|codex-cr6-strings]]: still `stalled`, but its task `cr-6-strings-within` is in Inbox/Done/.
 - [[Agents/combat-rebuild-cleave-air|combat-rebuild-cleave-air]]: still `in-review`, but its task `cleave-port` is in Inbox/Done/.
 - [[Agents/gemini-ck-4|gemini-ck-4]]: still `in-review`, but its task `ck-4-land-blocks-animals` is in Inbox/Done/.
@@ -25,6 +25,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4614 web slingers have fourteen finishers of their own (Powers, Kitchen, 2027-01-01)
 - [ ] #4613 more block and parry sounds (Powers, 2027-01-01)
 - [ ] #4610 game tests for ash (Kingdoms, Kitchen, 2027-01-01)
 - [ ] #4607 the Big Suit is The Wound - a new five block body, hands and feet that bend, glowing veins (Powers, 2027-01-01)
@@ -84,8 +85,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4535 The Lantern That Went Out: nights two and three (Kingdoms, 2026-12-31)
 - [ ] #4526 A nest to break into, a capsule to do it with, and a hound that finds the taken (Powers, 2026-12-31)
 - [ ] #4525 A hermit at your door, violet fires on the islands, and a stargazer nobody believes (Kingdoms, 2026-12-31)
-- [ ] #4524 The Farwatch's post writes letters (Powers, Kingdoms, 2026-12-31)
-- …and 1606 older ones.
+- …and 1710 older ones.
 
 ## Health
 
