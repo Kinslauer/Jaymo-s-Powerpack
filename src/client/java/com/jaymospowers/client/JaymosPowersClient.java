@@ -144,6 +144,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// power keys and saved stances on Kingdoms' skill bar (picks page "Rebind and takedowns windows")
 		BarKeysClient.init();
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.core.BlockCluster.TYPE, BlockClusterRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.core.hats.LooseHat.TYPE, com.jaymospowers.client.hats.LooseHatRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.core.SeveredPart.TYPE, SeveredPartRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.rough.HotAirBalloon.TYPE,
 			com.jaymospowers.client.rough.HotAirBalloonRenderer::new);

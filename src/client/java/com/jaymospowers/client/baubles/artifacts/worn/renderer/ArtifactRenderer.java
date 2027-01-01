@@ -52,7 +52,7 @@ public abstract class ArtifactRenderer {
             int light
     ) {
         // (jaymospowers) worn baubles aren't drawn on someone invisible
-        if (renderState.isInvisible) {
+        if (com.jaymospowers.client.hats.LooseHatRenderer.unseen(renderState)) {
             return;
         }
 

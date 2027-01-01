@@ -58,6 +58,33 @@ public final class Winds {
 		return new Vec3(Math.cos(a), 0.0, Math.sin(a));
 	}
 
+	/** The wind that takes a hat: this hard where it's stood in (strength times shelter: a storm's gusts), and all the way up at this much more. */
+	static final float HAT_WIND = 1.35F, HAT_WIND_SPAN = 0.6F;
+
+	/**
+	 * (Powers' {@code Hats}, by reflection, server side) The wind hard enough at {@code who} to take a hat off a head or send one along
+	 * the ground: which way, and how hard, a little to just under 1; 1 from a tornado in reach, which has it in from all round. Null when
+	 * it isn't, or for anyone indoors.
+	 */
+	public static @org.jspecify.annotations.Nullable Vec3 hatWind(net.minecraft.world.entity.Entity who) {
+		Level level = who.level();
+		if (level.isClientSide()) {
+			return null;
+		}
+		for (com.jaymoskingdoms.disasters.Tornado t : com.jaymoskingdoms.disasters.Tornadoes.active()) {
+			double dx = t.x - who.getX(), dz = t.z - who.getZ(), d = Math.sqrt(dx * dx + dz * dz);
+			if (d < t.pull() && d > 1.0E-3 && level.dimension() == Level.OVERWORLD && level.canSeeSky(who.blockPosition().above())) {
+				return new Vec3(dx / d, 0.0, dz / d);
+			}
+		}
+		float hard = strength(level, who.getX(), who.getZ());
+		if (hard * CREST < HAT_WIND) {
+			return null;
+		}
+		hard *= shelter(level, who.getX(), who.getY(), who.getZ());
+		return hard < HAT_WIND ? null : way().scale(Mth.clamp(0.4F + 0.55F * (hard - HAT_WIND) / HAT_WIND_SPAN, 0.4F, 0.95F));
+	}
+
 	/** Powers' {@code HotAirBalloon.wind(Level, x, y, z)}: the wind by height with its gusts (null before it's looked up, or without Powers). */
 	private static java.lang.invoke.@org.jspecify.annotations.Nullable MethodHandle layered;
 	private static boolean lookedForLayers;

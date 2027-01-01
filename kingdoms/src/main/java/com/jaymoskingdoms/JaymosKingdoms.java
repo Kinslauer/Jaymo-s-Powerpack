@@ -582,6 +582,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// the mountain sanctum's relic (Black Panther k4)
 		WayRing.register();
 		ClimateWear.register();
+		com.jaymoskingdoms.seas.ShipHats.register();
 		ClimateVisits.register();
 		WeatherWise.register();
 		Notices.register();

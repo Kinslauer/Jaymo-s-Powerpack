@@ -9,6 +9,8 @@
 	"jaymospowers.context.take_bone": "take a bone",
 	"jaymospowers.context.drag": "drag",
 	"jaymospowers.context.pick_up": "pick up",
+	"jaymospowers.context.hat_on": "put it on",
+	"jaymospowers.context.hat_bag": "into the bag",
 	"jaymospowers.context.lift": "lift into your arms",
 	"jaymospowers.context.pat_out": "pat out the flames",
 	"jaymospowers.context.revive": "revive",

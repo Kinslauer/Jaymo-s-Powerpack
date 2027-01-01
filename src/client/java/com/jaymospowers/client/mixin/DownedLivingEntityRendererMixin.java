@@ -25,6 +25,7 @@ abstract class DownedLivingEntityRendererMixin {
 	private void jaymospowers$downedState(LivingEntity entity, LivingEntityRenderState state, float partialTicks, CallbackInfo ci) {
 		DownedPose.extract(entity, state, partialTicks);
 		TrippedPose.extract(entity, state, partialTicks);
+		com.jaymospowers.client.hats.HatPickupPose.extract(entity, state, partialTicks);
 		// (0.19.60) a Z Fighter's ki in the hands (players, gifted villagers, rogue fighters)
 		com.jaymospowers.client.power.zfighter.ZFighterHandsPose.extract(entity, state, partialTicks);
 		// (Motion patch 6) pets' own poses, wet coats, and the mob's id so Fresh Animations can step aside for our poses
@@ -61,6 +62,7 @@ abstract class DownedLivingEntityRendererMixin {
 		CameraRenderState camera, CallbackInfo ci) {
 		DownedPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		TrippedPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		com.jaymospowers.client.hats.HatPickupPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymospowers.client.pets.PetPoses.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 	}
 
