@@ -22675,3 +22675,18 @@ Andy's Pangaea picks, 2026-12-31.
 - **Xanu**'s wings grow out of his symbiote and sink into his back again until nothing shows.
 - Code: `WingRig` (one rig for every wing), `ArsenalWings` (each form's lay), `SpinePlate` (a spine broadened into armour), `Xanu`, `SovereignWindows` (Convergence's void body), `ArsenalCannons.WINGS_CAST` (tells everyone near that a cast holds the wings out), `tools/arsenal_sovereign.py`. The low-end setting draws them without the beat or the star sheets and with half the skin strips.
 - Seen in offline renders of the real drawing code, not in the game.
+
+## 0.41.98 (2027-01-01): takedowns the spot makes, weapons torn out of hands, and things pulled down on people (#4621)
+
+- Takedowns the spot makes, on someone who hasn't seen you, with the same held Shift clicks (left kills, right leaves them out cold). A web slinger with bare hands can fly at them off a ledge, haul them up and stick them to the wall underneath, drop off a ceiling behind them and hang them from it, boot them off an edge, or pull them down through the trapdoor or grate they're standing on. Dropping on someone as a web slinger pins them and webs them to the floor.
+- Anyone crouched behind a low wall, a hedge or crates can drag down whoever walks past the other side.
+- Break the guard of someone holding a weapon, with your own hands empty, and now and then the kill or the spare tears it off them and turns it on them. You keep it. A web slinger can snatch it on a line from further off.
+- The zapped tripwire now whips whoever walks into it off to the nearest wall and sticks them there, or hangs them up if there isn't one.
+- Yank (web slinger) brings things down on people: barrels, crates, logs, hay and sand piled over them, lanterns, bells and whatever hangs on a chain, lit braziers and campfires, and TNT. An arrow or a thrown blade cuts down what hangs, for anyone. None of it works on a kingdom's or a village's land.
+- None of the takedowns is named on screen. They count as stealth kills and make no noise (the weapon ones aside). No room for one, and the click does what it did before.
+- A hatch swings open and shuts again after them, and a grate goes back where it was, also when the server stops.
+- A pile is at most 12 blocks joined together: a log house and a standing tree stay up. Chests' worth of goods in a barrel spills out.
+- `core/finisher/Ambushes` (which spot offers what), `scene/Spots` (its measures), `scene/AmbushScenes` (the two bodies), `WebHanging#stick/hang/whip`, `core/topple/Topple`, `HungShotMixin`; block tags `toppled`, `hung`, `tipped_fire`, `pulled_through`; `AmbushesTests`, `ToppleTests`, `WebWhipTests`.
+- There's no cargo net block in the pack, so nothing stands for one: the Kitchen's safety net on a chain comes down.
+- Filmed in a test window on a husk and a vindicator. Not tried: another player caught by the wire, MCA villagers, GeckoLib foes, and a real fight. Not played.
+- Cost: with Shift down, one look a tick at who's under the crosshair and, every third tick, at who's within 4.5 blocks; the rays and boxes only for someone who passes everything else. Nothing falling, nothing done.
