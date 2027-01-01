@@ -34,8 +34,7 @@ import org.jspecify.annotations.Nullable;
  * just after you're spotted, only with Flashes on Full.</li>
  * <li><b>Shape</b> (c4): longer the nearer they are ({@link #FAR_SPAN} to {@link #NEAR_SPAN} degrees); a notch on the outer
  * edge when they're {@link #LEVELS} blocks or more above you, on the inner edge when below.</li>
- * <li><b>Size</b> (c2, c7, c8): {@link StealthHudSettings}, never so wide that it runs into the eye at the top; the arcs
- * thicken with Powers' Blow warning size.</li>
+ * <li><b>Size</b> (c2, c7, c8): {@link StealthHudSettings}, never so wide that it runs into the eye at the top.</li>
  * <li><b>The line</b> (c6) under the crosshair while you kneel: what the keenest of them makes of you, and a thin bar
  * filling as they come to notice you.</li>
  * <li><b>A lift's odds</b> (x2): crouched and set to pick someone's pocket, the chance they feel it
@@ -75,16 +74,14 @@ final class StealthRing {
 	/** Whose pocket a lift would go in (-1: nobody's), and the chance they'd feel it (percent). */
 	private static int oddsMark = -1, oddsPercent;
 
-	private static @Nullable MethodHandle cueScale, tamed;
+	private static @Nullable MethodHandle tamed;
 
 	static {
 		if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 			try {
-				MethodHandles.Lookup lookup = MethodHandles.publicLookup();
-				cueScale = lookup.findStatic(Class.forName("com.jaymospowers.client.combat.CueSize"), "scale", MethodType.methodType(float.class));
-				tamed = lookup.findStatic(Class.forName("com.jaymospowers.client.FlashSettings"), "tamed", MethodType.methodType(boolean.class));
+				tamed = MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.client.FlashSettings"), "tamed", MethodType.methodType(boolean.class));
 			} catch (ReflectiveOperationException | LinkageError e) {
-				// an older Powers: the usual size, and the blink as at Full
+				// an older Powers: the blink as at Full
 			}
 		}
 	}
@@ -160,7 +157,7 @@ final class StealthRing {
 		int w = graphics.guiWidth(), h = graphics.guiHeight(), size = StealthHudSettings.ringSize();
 		float least = h * StealthHudSettings.RADIUS[StealthHudSettings.SMALL];
 		float radius = Math.max(least, Math.min(room, h * StealthHudSettings.RADIUS[size]));
-		float thick = StealthHudSettings.THICK[size] * cueScale();
+		float thick = StealthHudSettings.THICK[size];
 		graphics.pose().pushMatrix();
 		graphics.pose().translate(w / 2.0F, h / 2.0F);
 		for (float at = 0.0F; at < 360.0F; at += PIECE) {
@@ -265,18 +262,6 @@ final class StealthRing {
 			if (at != null) {
 				graphics.text(minecraft.font, odds, at[0], at[1], ARGB.color(clear, WHITE), true);
 			}
-		}
-	}
-
-	/** Powers' Blow warning size (1, 1.5 or 2). */
-	private static float cueScale() {
-		if (cueScale == null) {
-			return 1.0F;
-		}
-		try {
-			return (float)cueScale.invokeExact();
-		} catch (Throwable e) {
-			return 1.0F;
 		}
 	}
 

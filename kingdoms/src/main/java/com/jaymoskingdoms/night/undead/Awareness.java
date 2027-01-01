@@ -2,6 +2,7 @@ package com.jaymoskingdoms.night.undead;
 
 import com.jaymoskingdoms.Curiosity;
 import com.jaymoskingdoms.GuildSeals;
+import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.fight.stealth.Hearing;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.fight.pathing.Pace;
@@ -278,6 +279,9 @@ public final class Awareness {
 	private static void tick(MinecraftServer server) {
 		long tick = server.getTickCount();
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (!Loaded.under(player)) {
+				continue;
+			}
 			if (silent(player) || !(player.level() instanceof ServerLevel level)) {
 				continue;
 			}

@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.creatures;
 
 import com.jaymoskingdoms.Captives;
+import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.night.changelings.Doubles;
 import com.jaymoskingdoms.Factions;
 import com.mojang.serialization.Codec;
@@ -60,6 +61,8 @@ public final class Haunts {
 	static final int PIERCERS_MOST = 5, FLIERS_MOST = 1, HARPIES_MOST = 2;
 	/** A settlement's quiet ground: nearer than this (blocks) to its seat no warren is dug; a stolen life's grave or cellar is dug between these. */
 	static final double WARREN_CLEAR = 110.0, GRAVE_FROM = Captives.HOME_LEAST, GRAVE_TO = 320.0;
+	/** How far from its middle (blocks) a shallow grave or a cellar digs or moves the blocks beside. */
+	static final int GRAVE_REACH = 8;
 	/**
 	 * A villager is shut in (a stolen life) only if no way through open air leads from them to the sky within this many
 	 * blocks, looking at no more than this many spaces: a roof over a market stall or a porch is not being buried.
@@ -105,6 +108,9 @@ public final class Haunts {
 		}
 		ServerLevel level = server.overworld();
 		for (ServerPlayer player : level.players()) {
+			if (!Loaded.under(player)) {
+				continue;
+			}
 			if (player.isSpectator() || !player.isAlive()) {
 				continue;
 			}
@@ -239,11 +245,14 @@ public final class Haunts {
 		com.jaymoskingdoms.Faction seat = Captives.nearestSettlement(level.getServer(), top);
 		double seatD = seat == null ? Double.MAX_VALUE : Math.sqrt(seat.seat().distSqr(top));
 		boolean warrenGround = biome.is(BiomeTags.IS_HILL) || biome.is(BiomeTags.IS_TAIGA) || biome.is(BiomeTags.IS_SAVANNA);
-		if (warrenGround && seatD > WARREN_CLEAR && Creatures.open(player, 0) && random.nextFloat() < WARREN * 4 && roll(level, key(cx, cz, 4))) {
+		// (a warren's pits reach into the chunks round this one: until they're made this one's roll is kept for a later look)
+		if (warrenGround && seatD > WARREN_CLEAR && Loaded.made(level, top.offset(-Warrens.REACH, 0, -Warrens.REACH), top.offset(Warrens.REACH, 0, Warrens.REACH))
+			&& Creatures.open(player, 0) && random.nextFloat() < WARREN * 4 && roll(level, key(cx, cz, 4))) {
 			Warrens.dig(level, top);
 			return;
 		}
-		if (seatD > GRAVE_FROM && seatD < GRAVE_TO && Doubles.mayTake(level, seat) && Creatures.open(player, 0) && random.nextFloat() < GRAVE * 4 && roll(level, key(cx, cz, 5))) {
+		if (seatD > GRAVE_FROM && seatD < GRAVE_TO && Loaded.made(level, top.offset(-GRAVE_REACH, 0, -GRAVE_REACH), top.offset(GRAVE_REACH, 0, GRAVE_REACH))
+			&& Doubles.mayTake(level, seat) && Creatures.open(player, 0) && random.nextFloat() < GRAVE * 4 && roll(level, key(cx, cz, 5))) {
 			// (a shallow grave or a cellar, half and half)
 			if (random.nextBoolean()) {
 				Doubles.grave(level, top);

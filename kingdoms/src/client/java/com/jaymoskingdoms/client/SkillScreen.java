@@ -1102,7 +1102,7 @@ final class SkillScreen extends Screen {
 				plate(graphics, Component.translatable("skill.jaymoskingdoms." + p.key()), x, y + r + 4, 1.0F, accent(p));
 			}
 		}
-		// the pages' hubs: big round badges with the page's picture, its name always under it
+		// the pages' hubs: big round badges with the page's picture
 		SkillWeb.Branch hubHover = hubAt(mouseX, mouseY);
 		int hr = hubSize();
 		for (java.util.Map.Entry<SkillWeb.Branch, SkillWeb.Spot> e : SkillWeb.GATES.entrySet()) {
@@ -1120,9 +1120,41 @@ final class SkillScreen extends Screen {
 			if (hr >= ICON_FROM + 2) {
 				icon(graphics, SkillIcons.of(e.getKey()), x, y, (int)Math.round(hr * 0.75));
 			}
-			plate(graphics, Component.translatable("gui.jaymoskingdoms.skills.branch." + e.getKey().key()), x, y + hr + 4, 1.0F, accent);
 		}
+		hubNames(graphics, hr, left, top, right, bottom);
 		graphics.disableScissor();
+	}
+
+	/**
+	 * The hubs' names, over every badge: each under its own, or over it, or to its right or left, whichever first is clear of
+	 * the other badges and the names before it (zoomed out, two hubs stand closer than their names are wide).
+	 */
+	private void hubNames(GuiGraphicsExtractor graphics, int hr, int left, int top, int right, int bottom) {
+		List<int[]> taken = new ArrayList<>();
+		for (java.util.Map.Entry<SkillWeb.Branch, SkillWeb.Spot> e : SkillWeb.GATES.entrySet()) {
+			if (!hiddenBranch(e.getKey())) {
+				int x = (int)Math.round(sx(e.getValue())), y = (int)Math.round(sy(e.getValue()));
+				taken.add(new int[] {x - hr, y - hr, x + hr, y + hr});
+			}
+		}
+		for (java.util.Map.Entry<SkillWeb.Branch, SkillWeb.Spot> e : SkillWeb.GATES.entrySet()) {
+			int x = (int)Math.round(sx(e.getValue())), y = (int)Math.round(sy(e.getValue()));
+			if (hiddenBranch(e.getKey()) || x < left - 120 || x > right + 120 || y < top - 60 || y > bottom + 60) {
+				continue;
+			}
+			Component name = Component.translatable("gui.jaymoskingdoms.skills.branch." + e.getKey().key());
+			int half = this.font.width(name) / 2 + 3;
+			int[][] spots = {{x, y + hr + 4}, {x, y - hr - 12}, {x + hr + 2 + half, y - 4}, {x - hr - 2 - half, y - 4}};
+			int[] at = spots[0];
+			for (int[] spot : spots) {
+				if (taken.stream().noneMatch(b -> spot[0] - half < b[2] && spot[0] + half > b[0] && spot[1] - 1 < b[3] && spot[1] + 9 > b[1])) {
+					at = spot;
+					break;
+				}
+			}
+			taken.add(new int[] {at[0] - half, at[1] - 1, at[0] + half, at[1] + 9});
+			plate(graphics, name, at[0], at[1], 1.0F, accent(e.getKey().pillar));
+		}
 	}
 
 	/** The dark sky behind every tab, with a few faint stars, the same each time. */

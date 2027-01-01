@@ -125,7 +125,9 @@ public final class GuardClient {
 		Style style = sh == null ? style(client) : null;
 		// (hands on somebody hold nothing up)
 		boolean want = (sh != null || style != null) && GuardKeyClient.down() && !com.jaymospowers.fight.Seize.grappling(client.player)
-			&& !client.player.hasAttached(com.jaymospowers.mortal.gravitas.NeckGrab.HELD);
+			&& !client.player.hasAttached(com.jaymospowers.mortal.gravitas.NeckGrab.HELD)
+			// (with a mana spirit out the key is its guard, not your hands')
+			&& !GuardKeyClient.spirits(client.player);
 		boolean wantShield = want && sh != null;
 		if (want == held && wantShield == shielding && (!wantShield || sh == shieldHand)
 			&& (!held || (wantShield ? Shields.fits(stance) : style != null && stance.fits(style)))) {

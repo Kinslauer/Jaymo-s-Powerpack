@@ -3,6 +3,7 @@ package com.jaymoskingdoms.client;
 import com.jaymoskingdoms.GolemGear;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.client.bb.BbModel;
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -19,6 +20,9 @@ import net.minecraft.client.renderer.entity.state.IronGolemRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -42,6 +46,10 @@ final class GolemGearModel extends Model<IronGolemRenderState> {
 
 	private static final String[] BONES = {"head", "body", "right_arm", "left_arm", "right_leg", "left_leg"};
 	private static final int RIGHT_ARM = 2, LEFT_ARM = 3;
+	/** The plain golem's own box on each of those bones, as the game builds it: its corner from the bone, then its size (pixels). */
+	private static final float[][] BOXES = {{-4.0F, -12.0F, -5.5F, 8.0F, 10.0F, 8.0F}, {-9.0F, -2.0F, -6.0F, 18.0F, 12.0F, 11.0F},
+		{-13.0F, -2.5F, -3.0F, 4.0F, 30.0F, 6.0F}, {9.0F, -2.5F, -3.0F, 4.0F, 30.0F, 6.0F},
+		{-3.5F, -3.0F, -3.0F, 6.0F, 16.0F, 5.0F}, {-3.5F, -3.0F, -3.0F, 6.0F, 16.0F, 5.0F}};
 	/** The game's own textures some pieces are drawn with, as the generator names them (gen_golem_gear.py's GAME). */
 	private static final Map<String, String> GAME = Map.of("lantern", "block/lantern", "chain", "block/iron_chain", "keg", "block/barrel_side",
 		"keg_top", "block/barrel_top", "bell", "entity/bell/bell_body", "bark", "block/spruce_log", "moss", "block/moss_block");
@@ -241,7 +249,41 @@ final class GolemGearModel extends Model<IronGolemRenderState> {
 	/** Just before the layers: the golem's pose as Entity Model Features animated it ({@code body}), or null when it didn't. */
 	static void keepBody(EntityRenderState state, @Nullable IronGolemModel body) {
 		if (state.getData(LOOK) != null) {
-			state.setData(BODY, body == null ? null : store(body));
+			state.setData(BODY, body == null ? null : drawn(body));
 		}
+	}
+
+	/**
+	 * {@code body}'s bones, each moved to where its box is drawn. Fresh Animations draws nothing on the arms', head's and left
+	 * leg's own bones: both arms and the head hang on the body's, both legs on the right leg's, each in a part of its own that
+	 * it moves, so gear on the bones alone stood beside the limbs. A box is known by its size, and of a pair, the left one is
+	 * the one further left. A bone whose box isn't drawn anywhere keeps its pose as it is.
+	 */
+	private static PartPose[] drawn(IronGolemModel body) {
+		Matrix4f[] found = new Matrix4f[BONES.length];
+		float[] left = new float[BONES.length];
+		body.root().visit(new PoseStack(), (pose, path, index, cube) -> {
+			for (int i = 0; i < BONES.length; i++) {
+				float[] box = BOXES[i];
+				if (cube.maxX - cube.minX != box[3] || cube.maxY - cube.minY != box[4] || cube.maxZ - cube.minZ != box[5]) {
+					continue;
+				}
+				float x = pose.pose().transformPosition((cube.minX + cube.maxX) / 32.0F, (cube.minY + cube.maxY) / 32.0F, (cube.minZ + cube.maxZ) / 32.0F,
+					new Vector3f()).x;
+				if (found[i] == null || i >= RIGHT_ARM && (i % 2 == 0 ? x < left[i] : x > left[i])) {
+					left[i] = x;
+					found[i] = new Matrix4f(pose.pose()).translate((cube.minX - box[0]) / 16.0F, (cube.minY - box[1]) / 16.0F, (cube.minZ - box[2]) / 16.0F);
+				}
+			}
+		});
+		PartPose[] drawn = store(body);
+		for (int i = 0; i < drawn.length; i++) {
+			if (found[i] != null) {
+				Vector3f at = found[i].getTranslation(new Vector3f()).mul(16.0F), scale = found[i].getScale(new Vector3f());
+				Vector3f turn = found[i].getNormalizedRotation(new Quaternionf()).getEulerAnglesZYX(new Vector3f());
+				drawn[i] = new PartPose(at.x, at.y, at.z, turn.x, turn.y, turn.z, scale.x, scale.y, scale.z);
+			}
+		}
+		return drawn;
 	}
 }

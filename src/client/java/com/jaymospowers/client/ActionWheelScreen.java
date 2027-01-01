@@ -3,6 +3,7 @@ package com.jaymospowers.client;
 import com.jaymospowers.alchemy.hunter.Draught;
 import com.jaymospowers.alchemy.hunter.QuickDraughts;
 import com.jaymospowers.api.Power;
+import com.jaymospowers.client.hud.HudStyle;
 import com.jaymospowers.client.power.arsenal.ArsenalPlacesScreen;
 import com.jaymospowers.client.power.zfighter.ZFighterScouterModesClient;
 import com.jaymospowers.core.Emotes;
@@ -1935,15 +1936,17 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 				UiStyle.ripple(graphics, tx, ty, TILE + 6, (now - pickedAt - HITSTOP_MS) / (float)(PICK_MS - HITSTOP_MS), UiStyle.lit() ? accent : 0xFFFFFFFF);
 			}
 		}
-		// the ring's name above it, and the way back
+		// the ring's name above it and the way back beside it, on one line: a screen 270 high has room for no more over the ring
 		Component head = Component.translatable("screen.jaymospowers.action_wheel.section." + SECTION_IDS[view]);
-		int hy = cy - outer - 14;
-		// (over the world, not the wheel: light, with a shadow, on either look)
-		graphics.text(font, head, cx - font.width(head) / 2, hy, accent, true);
-		tabSign(graphics, player, cx, hy - 16, UiStyle.progress(openedAt, 0L, OPEN_MS));
 		Component back = Component.translatable(view == MEDITATION || view == DOWNED ? "screen.jaymospowers.action_wheel.meditation.close"
 			: view != POWERS || usable(player, MAGIC) ? "screen.jaymospowers.action_wheel.back" : "screen.jaymospowers.action_wheel.back_powers");
-		graphics.text(font, back, cx - font.width(back) / 2, hy + 10, UiStyle.DIM, true);
+		int hy = cy - outer - 12;
+		tabSign(graphics, player, cx, hy - 17, open);
+		int headW = font.width(head) + 10 + font.width(back), hx = cx - headW / 2;
+		// (over the world, not the wheel: a plate, and light with a shadow, on either look)
+		HudStyle.plate(graphics, hx - 4, hy - 2, headW + 8, 11, HudStyle.alpha(HudStyle.PLATE_SOFT, open), 0);
+		graphics.text(font, head, hx, hy, accent, true);
+		graphics.text(font, back, hx + headW - font.width(back), hy, UiStyle.DIM, true);
 
 		int shown = picked >= 0 ? picked : selected;
 		if (shown >= 0) {

@@ -9,7 +9,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -20,7 +19,8 @@ import net.minecraft.world.phys.Vec3;
  * written across the sky one after another, with nine small circles turning round each; and the golden beam all of them pour into. The
  * lesser beams are {@code MagicFx}'s, sent as they strike.
  *
- * <p>Cost a frame, at the most: about 2,900 quads, and about a third of that in low-end mode (every other small circle, fewer sides).
+ * <p>Cost a frame, at the most: about 5,800 quads (each laid down plain and again as light), and about a third of that in low-end
+ * mode (every other small circle, fewer sides).
  */
 final class EightfoldGateRenderer {
 	private static final double VIEW_DISTANCE = 200.0;
@@ -61,7 +61,7 @@ final class EightfoldGateRenderer {
 			return;
 		}
 		Vec3 up = new Vec3(0.0, 1.0, 0.0);
-		context.submitNodeCollector().submitCustomGeometry(new PoseStack(), RenderTypes.lightning(), (pose, buffer) -> {
+		Flat.glow(context, 0.9F, 0.35F, (buffer, pose, share) -> {
 			for (int k = 0; k < EightfoldGate.CIRCLES; k++) {
 				int sign = k / (EightfoldGate.ROUND + 1), round = k % (EightfoldGate.ROUND + 1);
 				if (low && round > 0 && round % 2 == 0) {
@@ -75,7 +75,8 @@ final class EightfoldGateRenderer {
 				Vec3 at = gate.circle(k).subtract(camera);
 				float spin = (round % 2 == 0 ? 1 : -1) * t * 0.02F + k;
 				Vec3 x = new Vec3(Mth.cos(spin), 0.0, Mth.sin(spin)), z = x.cross(up);
-				int bright = ARGB.color((int)(200 * written * going), EightfoldGate.PALE), glow = ARGB.color((int)(130 * written * going), EightfoldGate.GOLD), none = ARGB.color(0, EightfoldGate.GOLD);
+				float lit = written * going * share;
+				int bright = ARGB.color((int)(200 * lit), EightfoldGate.GOLD), glow = ARGB.color((int)(130 * lit), EightfoldGate.GOLD), none = ARGB.color(0, EightfoldGate.GOLD);
 				if (round > 0) {
 					double r = 1.9 * written;
 					int sides = low ? 6 : 9;
@@ -116,23 +117,23 @@ final class EightfoldGateRenderer {
 		float gathered = Mth.clamp(since / EightfoldGate.GATHER, 0.0F, 1.0F), age = since - EightfoldGate.GATHER;
 		float fade = since < EightfoldGate.STANDS ? 1.0F : Math.max(0.0F, 1.0F - (since - EightfoldGate.STANDS) / (EightfoldGate.OVER - EightfoldGate.STANDS));
 		Vec3 foot = gate.to().subtract(camera), knot = new Vec3(gate.to().x, gate.at().y + EightfoldGate.HEIGHT, gate.to().z).subtract(camera);
-		context.submitNodeCollector().submitCustomGeometry(new PoseStack(), RenderTypes.lightning(), (pose, buffer) -> {
+		Flat.glow(context, 0.6F, 0.5F, (buffer, pose, share) -> {
 			for (int sign = 0; sign < EightfoldGate.SIGNS; sign++) {
 				Vec3 from = gate.circle(sign * (EightfoldGate.ROUND + 1)).subtract(camera), to = from.lerp(knot, gathered), way = knot.subtract(from);
 				if (way.lengthSqr() < 0.01) {
 					continue;
 				}
 				Vec3 side = Flat.side(way.normalize()).scale(0.5);
-				int color = ARGB.color((int)(200 * fade), EightfoldGate.GOLD);
+				int color = ARGB.color((int)(200 * fade * share), EightfoldGate.GOLD);
 				Flat.both(buffer, pose, from.subtract(side), color, from.add(side), color, to.add(side), color, to.subtract(side), color);
 				Vec3 up = new Vec3(0.0, 0.5, 0.0);
 				Flat.both(buffer, pose, from.subtract(up), color, from.add(up), color, to.add(up), color, to.subtract(up), color);
 			}
-			Flat.ball(buffer, pose, knot, 1.0 + 3.0 * gathered * fade, low ? 5 : 8, low ? 8 : 14, ARGB.color((int)(170 * fade), EightfoldGate.PALE));
+			Flat.ball(buffer, pose, knot, 1.0 + 3.0 * gathered * fade, low ? 5 : 8, low ? 8 : 14, ARGB.color((int)(170 * fade * share), EightfoldGate.PALE));
 			if (age <= 0.0F) {
 				return;
 			}
-			float light = fade * (FlashSettings.tamed() ? 0.5F : 1.0F);
+			float light = fade * share * (FlashSettings.tamed() ? 0.5F : 1.0F);
 			double r = EightfoldGate.LAST_WIDE * Math.min(1.0F, age / 4.0F) * (0.25 + 0.75 * fade);
 			int sides = low ? 14 : 26;
 			shaft(buffer, pose, foot, knot, r, sides, ARGB.color((int)(80 * light), EightfoldGate.GOLD));
@@ -140,8 +141,8 @@ final class EightfoldGateRenderer {
 			shaft(buffer, pose, foot, knot, r * 0.35, sides, ARGB.color((int)(210 * light), EightfoldGate.PALE));
 			// rings going down it
 			for (int n = 0; n < 4; n++) {
-				float share = (age * 0.09F + n / 4.0F) % 1.0F;
-				Flat.band(buffer, pose, knot.lerp(foot, share), new Vec3(1.0, 0.0, 0.0), new Vec3(0.0, 0.0, 1.0), r * 1.05, r * 1.3, sides, ARGB.color((int)(160 * light), EightfoldGate.PALE), ARGB.color(0, EightfoldGate.GOLD));
+				float down = (age * 0.09F + n / 4.0F) % 1.0F;
+				Flat.band(buffer, pose, knot.lerp(foot, down), new Vec3(1.0, 0.0, 0.0), new Vec3(0.0, 0.0, 1.0), r * 1.05, r * 1.3, sides, ARGB.color((int)(160 * light), EightfoldGate.PALE), ARGB.color(0, EightfoldGate.GOLD));
 			}
 		});
 	}

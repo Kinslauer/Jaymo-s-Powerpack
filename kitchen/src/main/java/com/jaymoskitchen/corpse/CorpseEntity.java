@@ -5242,9 +5242,11 @@ public class CorpseEntity extends Entity {
 			|| isTumbling() || isNoGravity() || this.entityData.get(CRUMBLING));
 	}
 
-	/** (0.4.35) A scavenger's bite: the body jerks hard, torn at. Returns the bites taken so far. */
-	int bite() {
-		jolt(true);
+	/** A scavenger's bite: the body jerks hard, torn at ({@code jerks}: not by something tiny). Returns the bites taken so far. */
+	int bite(boolean jerks) {
+		if (jerks) {
+			jolt(true);
+		}
 		return ++bites;
 	}
 

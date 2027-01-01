@@ -1,6 +1,7 @@
 package com.jaymospowers.tinkering.dangers;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.tinkering.forge.ForgeHearthBlock;
 import com.jaymospowers.tinkering.kiln.Heat;
 import com.jaymospowers.tinkering.kiln.Kiln;
@@ -96,6 +97,9 @@ public final class ForgeDangers {
 		HotWalls.SPARED.register(HotMetal::spared);
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+				if (!Loaded.under(player)) {
+					continue;
+				}
 				if ((server.getTickCount() + player.getId()) % WALL_CHECK_TICKS == 0) {
 					touchWalls(player);
 				}

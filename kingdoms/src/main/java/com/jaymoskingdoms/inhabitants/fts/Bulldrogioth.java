@@ -513,7 +513,14 @@ public class Bulldrogioth extends Monster implements GeoEntity, NetherBeast {
 		}));
 		controllers.add(new AnimationController<Bulldrogioth>("action", 6, test -> {
 			RawAnimation animation = test.animatable().actAnimation();
-			return animation == null || !test.animatable().isAlive() ? PlayState.STOP : test.setAndContinue(animation);
+			if (animation == null || !test.animatable().isAlive()) {
+				if (test.controller().getCurrentRawAnimation() != null) {
+					// (so the same act again starts from its beginning)
+					test.controller().reset();
+				}
+				return PlayState.STOP;
+			}
+			return test.setAndContinue(animation);
 		}));
 		controllers.add(new AnimationController<Bulldrogioth>("hurt", 20, test ->
 			test.animatable().hurtTime > 0 && test.animatable().isAlive() ? test.setAndContinue(HURT) : PlayState.STOP));

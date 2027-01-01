@@ -55,8 +55,6 @@ import org.jspecify.annotations.Nullable;
  * <li>n2: a veteran or master archer, its swipes spent, sometimes ({@link #ROOM_CHANCE}) shoots its way out instead of
  * drawing: mostly the backflip shot, else a cartwheel, a slide past, a turning or an aimed shot ({@link #ROOM_MOVES}),
  * an arrow loosed at the top of it ({@link #makeRoom}); once a close fight.</li>
- * <li>h1: those are the moves a player learns for a bow's string (Powers' {@code BowSet.LEARNT}): each is told to Powers'
- * Learning as it starts and as its arrow flies, so those watching count it, and dodging it counts as stopping it.</li>
  * </ul>
  */
 public final class CloseBows {
@@ -222,8 +220,6 @@ public final class CloseBows {
 		mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
 		mob.setAggressive(true);
 		SHOTS.put(mob, new Shot(target, now + hit, move.clip()));
-		// (h1) told to Powers' Learning as it starts: a dodge of its arrow counts as stopping it
-		PowersCompat.learnThrown(mob, "swing:" + move.clip(), hit);
 		return length;
 	}
 
@@ -242,8 +238,6 @@ public final class CloseBows {
 		level.addFreshEntity(arrow);
 		level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.ARROW_SHOOT, SoundSource.HOSTILE, 1.0F,
 			1.0F / (mob.getRandom().nextFloat() * 0.4F + 0.8F));
-		// (h1) those who see it loose count it toward the move, as they would a blow landing
-		PowersCompat.learnLanded(mob, null, "swing:" + shot.clip());
 	}
 
 	/** {@code mob}'s blow landed on {@code target}: a bow swipe shoves it back, for room to shoot. */

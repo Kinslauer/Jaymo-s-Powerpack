@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client;
 
+import com.jaymoskitchen.client.hud.HudStyle;
 import com.jaymoskitchen.pw.client.combat.CombatModeClient;
 import com.jaymoskitchen.pw.combat.StringPicks;
 import com.jaymoskitchen.pw.core.Emotes;
@@ -653,13 +654,15 @@ final class ActionWheelScreen extends Screen implements WheelMode.Wheel {
 				UiStyle.ripple(graphics, tx, ty, TILE + 6, (now - pickedAt - HITSTOP_MS) / (float)(PICK_MS - HITSTOP_MS), UiStyle.lit() ? accent : 0xFFFFFFFF);
 			}
 		}
-		// the ring's name above it, and the way back
+		// the ring's name above it and the way back beside it, on one line: a small screen has room for no more over the ring
 		Component head = Component.translatable("screen.jaymoskitchen.action_wheel.section." + SECTION_IDS[view]);
-		int hy = cy - outer - 14;
-		// (over the world, not the wheel: light, with a shadow, on either look)
-		graphics.text(font, head, cx - font.width(head) / 2, hy, accent, true);
 		Component back = Component.translatable("screen.jaymoskitchen.action_wheel.back");
-		graphics.text(font, back, cx - font.width(back) / 2, hy + 10, UiStyle.DIM, true);
+		int hy = cy - outer - 12;
+		int headW = font.width(head) + 10 + font.width(back), hx = cx - headW / 2;
+		// (over the world, not the wheel: a plate, and light with a shadow, on either look)
+		HudStyle.plate(graphics, hx - 4, hy - 2, headW + 8, 11, HudStyle.alpha(HudStyle.PLATE_SOFT, open), 0);
+		graphics.text(font, head, hx, hy, accent, true);
+		graphics.text(font, back, hx + headW - font.width(back), hy, UiStyle.DIM, true);
 
 		int shown = picked >= 0 ? picked : selected;
 		if (shown >= 0) {

@@ -89,6 +89,7 @@ public final class ModelPoses {
 		com.jaymospowers.client.rig.RigPose.applyModel(model, state);
 		com.jaymospowers.client.wreaths.WreathPose.applyModel(model, state);
 		com.jaymospowers.client.fight.GrapplePose.applyModel(model, state);
+		com.jaymospowers.client.fight.SpecialCutPose.applyModel(model, state);
 		// only when none of the above has the body: a weapon's guard on its line, else the armed stance
 		com.jaymospowers.client.fight.SwingPose.applyModel(model, state);
 		// last, and only when none of the above has the arms: the Fang Gauntlets' guard

@@ -1,5 +1,6 @@
 package com.jaymospowers.power.nanite.server;
 
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.power.nanite.NaniteBody;
 import com.jaymospowers.power.nanite.form.EnergyRules;
 import com.jaymospowers.power.nanite.form.NanoAttachments;
@@ -118,7 +119,7 @@ public final class LavaShellServer {
 		double bestDistance = Double.MAX_VALUE;
 		for (BlockPos pos : BlockPos.betweenClosed(from.offset(-BANK, -4, -BANK), from.offset(BANK, 8, BANK))) {
 			final double distance = pos.distSqr(from);
-			if (distance < bestDistance && open(level, pos) && open(level, pos.above()) && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) {
+			if (distance < bestDistance && Loaded.made(level, pos) && open(level, pos) && open(level, pos.above()) && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) {
 				best = pos.immutable();
 				bestDistance = distance;
 			}
@@ -140,6 +141,10 @@ public final class LavaShellServer {
 	/** Every tick, for every player with nanites: where they last stood safe, and their shell while it's up. */
 	public static void tick(final ServerPlayer player) {
 		if (!NanoAttachments.get(player).absorbed()) {
+			return;
+		}
+		// (over land that isn't made yet there is no lava to read, and no safe spot to keep: looked at again next tick)
+		if (!Loaded.under(player)) {
 			return;
 		}
 		final Shell shell = SHELLS.get(player.getUUID());

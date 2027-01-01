@@ -3,6 +3,7 @@ package com.jaymospowers.client.fight;
 import com.jaymospowers.client.JaymosPowersClient;
 import com.jaymospowers.fight.FightMode;
 import com.jaymospowers.fight.FightModules;
+import com.jaymospowers.fight.StandDown;
 import com.jaymospowers.power.chrono.ChronoFlow;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -93,7 +94,10 @@ public final class FightModeClient {
 		update(player);
 	}
 
-	/** Tab sheathed to bare hands, or was tapped with them already bare: combat mode ends. True if it was on. */
+	/**
+	 * Tab sheathed to bare hands, or was tapped with them already bare: combat mode ends, you stand down
+	 * ({@link StandDown}) and your guard goes down to one of the people you were fighting, to talk. True if it was on.
+	 */
 	public static boolean sheathed() {
 		if (!engaged) {
 			return false;
@@ -101,7 +105,11 @@ public final class FightModeClient {
 		engaged = false;
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player != null) {
+			com.jaymospowers.client.LockOnClient.lowerGuard();
 			update(player);
+			if (!on && ClientPlayNetworking.canSend(StandDown.Off.TYPE)) {
+				ClientPlayNetworking.send(StandDown.Off.INSTANCE);
+			}
 		}
 		return true;
 	}

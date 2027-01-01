@@ -101,6 +101,8 @@ public final class StreetSense {
 	static final double AIM_RANGE = 14.0, AIM_COS = 0.985;
 	static final int AIM_TICKS = 20, AIM_FRIGHT_TICKS = 20 * 3;
 	static final long AIM_GAP = 20L * 30;
+	/** How long one who dares you to shoot, or pleads, stays put once you no longer aim at them (ticks). */
+	static final int AIM_HOLD = 60;
 	// hurt
 	static final float HURT_SHARE = 0.4F;
 	static final long HURT_GAP = 20L * 90, HURT_GIFT_GAP = 24000L;
@@ -133,6 +135,8 @@ public final class StreetSense {
 		boolean loitered;
 		@Nullable UUID aimed;
 		int aimTicks;
+		/** Who stays put while aimed at, having dared them to shoot or pleaded; an aim that strays off them for a moment frees nobody. */
+		@Nullable UUID stays;
 	}
 
 	/** Someone going after a thing a player dropped: to hand it back, or to keep it. */
@@ -179,6 +183,9 @@ public final class StreetSense {
 	private static void tick(MinecraftServer server) {
 		int tick = server.getTickCount();
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (!Loaded.under(player)) {
+				continue;
+			}
 			if (player.isSpectator() || !player.isAlive() || Downed.isDowned(player)) {
 				continue;
 			}
@@ -775,6 +782,10 @@ public final class StreetSense {
 			// (held on them: the street takes it as it takes a swing)
 			ArmedFright.swung(player);
 		}
+		if (target.getUUID().equals(w.stays)) {
+			StreetFolk.stop(target);
+			StreetFolk.hold(target, AIM_HOLD);
+		}
 		if (w.aimTicks < AIM_TICKS || !StreetFolk.due("aim", target.getUUID(), player.getUUID(), now, AIM_GAP)) {
 			return true;
 		}
@@ -793,10 +804,13 @@ public final class StreetSense {
 			StreetFolk.backOff(target, player, 14.0, 0.9F);
 		} else if (t == Temperaments.Temperament.BRAVE || t == Temperaments.Temperament.HOTHEADED || t == Temperaments.Temperament.PROUD) {
 			Chats.emote(level, target, Chats.Emote.FOLD);
+			StreetFolk.hold(target, AIM_HOLD);
+			w.stays = target.getUUID();
 			StreetFolk.tell(level, target, player, KEY + "aim.dare", Speech.RED, name);
 		} else {
 			Chats.emote(level, target, Chats.Emote.PLEAD);
-			StreetFolk.hold(target, 60);
+			StreetFolk.hold(target, AIM_HOLD);
+			w.stays = target.getUUID();
 			StreetFolk.tell(level, target, player, KEY + "aim", Speech.RED, name);
 		}
 		Hails.nudge(target, player, 1.5F);

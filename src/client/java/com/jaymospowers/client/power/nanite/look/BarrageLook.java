@@ -71,7 +71,7 @@ public final class BarrageLook {
 			context.submitNodeCollector().submitCustomGeometry(poseStack, RenderTypes.lightning(), (pose, buffer) -> {
 				final Matrix4f m = pose.pose();
 				if (pounding) {
-					fists(m, buffer, body, camera, now, partial);
+					fists(m, buffer, body, camera, now, partial, false);
 				}
 				if (ringing) {
 					final float age = (now - rush.ringAt() + partial) / RING_TICKS;
@@ -81,17 +81,25 @@ public final class BarrageLook {
 					Glow.ring(buffer, c.x, c.y, c.z, nn.x, nn.y, nn.z, 0.2F + RING_FAR * age, 0.25F * (1.0F - age) + 0.05F,
 						Glow.color(0.9F * (1.0F - age), 0.7F), 32);
 				}
-				if (punch != null) {
-					strand(m, buffer, body, punch, camera, now, partial);
-				}
 			});
+			if (pounding || punch != null) {
+				// the cubes themselves in plain see-through amethyst: light added over a bright floor would turn them white
+				context.submitNodeCollector().submitCustomGeometry(poseStack, RenderTypes.debugQuads(), (pose, buffer) -> {
+					if (pounding) {
+						fists(pose.pose(), buffer, body, camera, now, partial, true);
+					}
+					if (punch != null) {
+						strand(pose.pose(), buffer, body, punch, camera, now, partial);
+					}
+				});
+			}
 			poseStack.popPose();
 		}
 	}
 
-	/** The flurry: fists flying out along the aim from about the shoulders, each with its arm's streak behind it. */
+	/** The flurry: fists flying out along the aim from about the shoulders ({@code solid}), each with its arm's streak of light behind it (not). */
 	private static void fists(final Matrix4f m, final com.mojang.blaze3d.vertex.VertexConsumer buffer, final LivingEntity body, final Vec3 camera,
-		final long now, final float partial) {
+		final long now, final float partial, final boolean solid) {
 		final Vec3 look = body.getViewVector(partial);
 		Vec3 side = look.cross(new Vec3(0.0, 1.0, 0.0));
 		side = side.lengthSqr() < 1.0E-6 ? new Vec3(1.0, 0.0, 0.0) : side.normalize();
@@ -113,8 +121,11 @@ public final class BarrageLook {
 			final float fade = 1.0F - t * 0.6F;
 			final Vector3f f = m.transformPosition((float) fist.x, (float) fist.y, (float) fist.z, new Vector3f());
 			final Vector3f b = m.transformPosition((float) tail.x, (float) tail.y, (float) tail.z, new Vector3f());
-			Glow.streak(buffer, f.x, f.y, f.z, b.x, b.y, b.z, 0.12F, Glow.color(0.45F * fade, 0.3F), Glow.clear(Glow.color(0.2F, 0.2F)));
-			Glow.box(buffer, f.x, f.y, f.z, axes(m, side, up, look, FIST), Glow.color(0.85F * fade, 0.55F));
+			if (solid) {
+				Glow.box(buffer, f.x, f.y, f.z, axes(m, side, up, look, FIST), Glow.color(0.85F * fade, 0.15F));
+			} else {
+				Glow.streak(buffer, f.x, f.y, f.z, b.x, b.y, b.z, 0.12F, Glow.color(0.45F * fade, 0.3F), Glow.clear(Glow.color(0.2F, 0.2F)));
+			}
 		}
 	}
 
@@ -138,10 +149,10 @@ public final class BarrageLook {
 		for (double d = 0.0; d < span; d += BEAD_EVERY) {
 			final Vec3 p = from.add(hand.subtract(from).scale(d / span));
 			final Vector3f v = m.transformPosition((float) p.x, (float) p.y, (float) p.z, new Vector3f());
-			Glow.box(buffer, v.x, v.y, v.z, axes(m, side, up, dir, BEAD), Glow.color(0.55F, 0.35F));
+			Glow.box(buffer, v.x, v.y, v.z, axes(m, side, up, dir, BEAD), Glow.color(0.7F, 0.1F));
 		}
 		final Vector3f f = m.transformPosition((float) hand.x, (float) hand.y, (float) hand.z, new Vector3f());
-		Glow.box(buffer, f.x, f.y, f.z, axes(m, side, up, dir, FIST * 1.3F), Glow.color(0.9F, 0.6F));
+		Glow.box(buffer, f.x, f.y, f.z, axes(m, side, up, dir, FIST * 1.3F), Glow.color(0.9F, 0.2F));
 	}
 
 	/** A cube's half-axes, lined up with the punch, in the drawing's space. */

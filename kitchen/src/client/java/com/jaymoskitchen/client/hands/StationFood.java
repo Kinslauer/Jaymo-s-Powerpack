@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
  * The food you can see (Hands-On Delight's look, picked by Andy): what lies on a station, what went in the dish that's
  * cooking, and the dish once it's done, drawn on the station itself for everyone near, not only on the plate under your own
  * crosshair. In a pot it lies in the pot and turns as it's stirred; on a pan or a grill it turns over when it's flipped (and
- * goes up high when the pan is tossed); a keg's or a kettle's drinks waiting to be poured stand on top of it. Drawn from what
+ * goes up high when the pan or the wok is tossed); a keg's or a kettle's drinks waiting to be poured stand on top of it. Drawn from what
  * the server sends for each station ({@link HandsSync#shown}, {@link HandsSync#tap}).
  */
 final class StationFood {
@@ -37,10 +37,14 @@ final class StationFood {
 	static final float SIZE = 0.28F, RING = 0.17F;
 	/** How far down into a pot (blocks) the food sits, and how fast it turns round the pot while stirred (radians a tick). */
 	static final float IN_POT = 0.12F, STIR_TURN = 0.08F;
-	/** How high a flip throws the food with the tongs, and with a toss of the pan (blocks). */
+	/** How far under the rim of a pan or a wok, which are shallow, it sits (blocks). */
+	static final float IN_PAN = 0.05F;
+	/** How high a flip throws the food with the tongs, and with a toss of the pan or the wok (blocks). */
 	static final float FLIP_LIFT = 0.15F, TOSS_LIFT = 0.45F;
 	/** Ticks a flip takes (the grill's). */
 	static final float FLIP_TICKS = com.jaymoskitchen.cooking.Grill.FLIP_TICKS;
+	/** Ticks the food is in the air when the wok is tossed (the wok's run counts them: {@code WokRun}'s toss). */
+	static final float WOK_TOSS_TICKS = 8.0F;
 	/** Most drinks shown standing on a keg or kettle. */
 	static final int MOST_DRINKS = 3;
 
@@ -81,6 +85,11 @@ final class StationFood {
 				boolean toss = sync.ints().length > 3 && sync.ints()[3] == 1;
 				lift = Mth.sin(p * Mth.PI) * (toss ? TOSS_LIFT : FLIP_LIFT);
 				over = p * 180.0F;
+			} else if (running && kind == Pick.Kind.WOK && sync.ints().length > 4 && sync.ints()[4] >= 0) {
+				// flicked up out of the wok, right over and back in
+				float p = Mth.clamp((sync.ints()[4] + age) / WOK_TOSS_TICKS, 0.0F, 1.0F);
+				lift = Mth.sin(p * Mth.PI) * TOSS_LIFT;
+				over = p * 360.0F;
 			}
 			int count = Math.min(MOST, shown.size());
 			for (int i = 0; i < count; i++) {
@@ -109,9 +118,12 @@ final class StationFood {
 		}
 	}
 
-	/** Where the food lies: in a pot, a little down inside it; on anything else, on its top. */
+	/** Where the food lies: in a pot, a little down inside it; in a pan or a wok, just under its rim; on anything else, on its top. */
 	static Vec3 centre(Level level, BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
+		if (state.getBlock() instanceof CookwareBlock cookware && !cookware.isPot()) {
+			return Geometry.topCenter(level, pos).subtract(0.0, IN_PAN, 0.0);
+		}
 		if (state.getBlock() instanceof CookwareBlock || state.getBlock() instanceof net.blay09.mods.cookingforblockheads.block.OvenBlock) {
 			return Geometry.potCenter(level, pos).subtract(0.0, IN_POT, 0.0);
 		}

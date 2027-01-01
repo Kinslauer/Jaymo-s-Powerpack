@@ -1,6 +1,7 @@
 package com.jaymoskitchen.climate;
 
 import com.jaymoskitchen.JaymosKitchen;
+import com.jaymoskitchen.Loaded;
 import com.jaymoskitchen.net.Payloads;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -368,6 +369,9 @@ public final class Climate {
 		boolean second = server.getTickCount() % 20 == 0;
 		long seconds = server.getTickCount() / 20L;
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (!Loaded.under(player)) {
+				continue;
+			}
 			if (!player.isAlive() || player.isCreative() || player.isSpectator()) {
 				continue;
 			}

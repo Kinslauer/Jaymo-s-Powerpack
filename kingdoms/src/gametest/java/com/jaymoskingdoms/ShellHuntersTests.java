@@ -110,7 +110,7 @@ public final class ShellHuntersTests {
 		helper.runAfterDelay(5, () -> ShellHunters.set(level.getServer(), new ShellHunters.Hunt(Long.MAX_VALUE / 2, Long.MAX_VALUE / 2, Optional.of(hall), true, false, List.of(), List.of())));
 		helper.runAfterDelay(1, () -> check(helper, out && ShellHunters.wanted(player), "whoever strikes one of them is wanted (out cold: %s)", out));
 		helper.runAfterDelay(600, () -> {
-			final boolean held = ShellHunters.held(player), lifted = carried[0], up = rose[0], alive = player.isAlive();
+			final boolean held = StoryHard.shackled(player) && StoryHard.shackleCamp(player) == ShellHunters.CAMP, lifted = carried[0], up = rose[0], alive = player.isAlive();
 			final String how = "downed %s at %s, hunt %s, on watch %s".formatted(Downed.isDowned(player), player.position().subtract(Vec3.atLowerCornerOf(hall)), ShellHunters.hunt(level.getServer()).hall(),
 				level.getEntitiesOfClass(PathfinderMob.class, new AABB(hall).inflate(20.0), ShellHunters::warden).stream().map(w -> w.position().subtract(Vec3.atLowerCornerOf(hall)) + (Downed.isDowned(w) ? " down" : "")).toList());
 			StoryHard.release(player);

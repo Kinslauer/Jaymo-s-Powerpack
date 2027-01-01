@@ -17,6 +17,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -28,6 +29,7 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Night Lich and what goes with it (Bosses of Mass Destruction; LGPL-3.0, miyo6032): its frost missiles and comets,
@@ -90,8 +92,12 @@ public final class Lich {
 		});
 	}
 
-	/** Brings the Night Lich 15 to 30 blocks from {@code pos} (or five blocks off it if there's no room). */
-	public static NightLich summon(ServerLevel level, BlockPos pos) {
+	/**
+	 * Brings the Night Lich 15 to 30 blocks from {@code pos} (or five blocks off it if there's no room), turned on
+	 * {@code caller} if one is given and it can fight them: it comes at night, 30 blocks is farther than it sees one standing
+	 * still in the dark, and it would only wander.
+	 */
+	public static NightLich summon(ServerLevel level, BlockPos pos, @Nullable Player caller) {
 		NightLich lich = NIGHT_LICH.create(level, EntitySpawnReason.EVENT);
 		if (lich == null) {
 			return null;
@@ -110,6 +116,9 @@ public final class Lich {
 			}
 		}
 		lich.snapTo(at.x, at.y, at.z, level.getRandom().nextFloat() * 360.0F, 0.0F);
+		if (caller != null && caller.level() == level && !caller.isRemoved() && caller.canBeSeenAsEnemy()) {
+			lich.setTarget(caller);
+		}
 		level.addFreshEntity(lich);
 		return lich;
 	}

@@ -82,9 +82,10 @@ public final class NanoScreen extends OptionsSubScreen {
 
 	@Override
 	protected void addTitle() {
-		super.addTitle();
-		// room at the top for the character menu's bar
-		this.layout.setHeaderHeight(this.layout.getHeaderHeight() + com.jaymospowers.client.menu.MenuTabs.ROOM);
+		// room at the top for the character menu's bar: the title is centred in what's left under it
+		final int bar = com.jaymospowers.client.menu.MenuTabs.ROOM;
+		this.layout.setHeaderHeight(this.layout.getHeaderHeight() + bar);
+		this.layout.addToHeader(new net.minecraft.client.gui.components.StringWidget(this.title, this.font), settings -> settings.paddingTop(bar));
 	}
 
 	private static boolean on(final long bit) {

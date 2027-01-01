@@ -2,8 +2,13 @@ package com.jaymospowers.client.fx;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -14,7 +19,41 @@ import net.minecraft.world.phys.Vec3;
  * client from one seed.
  */
 public final class Flat {
+	/** For opaque shapes ({@link #solidBall}): it writes depth, so clouds and far things drawn later don't come over it. */
+	private static final RenderType SOLID = RenderTypes.entityCutout(Identifier.fromNamespaceAndPath("jaymosnanites", "textures/misc/white.png"));
+
 	private Flat() {
+	}
+
+	/** Something drawn in both of {@link #glow}'s passes: every alpha in it times {@code share}. */
+	@FunctionalInterface
+	public interface Drawn {
+		void draw(VertexConsumer buffer, PoseStack.Pose pose, float share);
+	}
+
+	/**
+	 * Draws {@code drawn} laid down plain ({@code plain} of its alphas), then as added light ({@code light} of them): light alone, added
+	 * to a day sky, turns gold and fire white.
+	 */
+	public static void glow(LevelRenderContext context, float plain, float light, Drawn drawn) {
+		context.submitNodeCollector().submitCustomGeometry(new PoseStack(), RenderTypes.debugQuads(), (pose, buffer) -> drawn.draw(buffer, pose, plain));
+		context.submitNodeCollector().submitCustomGeometry(new PoseStack(), RenderTypes.lightning(), (pose, buffer) -> drawn.draw(buffer, pose, light));
+	}
+
+	/** A black ball, solid. */
+	public static void solidBall(LevelRenderContext context, Vec3 c, double r, int rings, int sides) {
+		context.submitNodeCollector().submitCustomGeometry(new PoseStack(), SOLID, (pose, buffer) -> {
+			for (int i = 0; i < rings; i++) {
+				float a = Mth.PI * i / rings, b = Mth.PI * (i + 1) / rings;
+				for (int j = 0; j < sides; j++) {
+					float u = Mth.TWO_PI * j / sides, v = Mth.TWO_PI * (j + 1) / sides;
+					for (Vec3 at : new Vec3[] {on(c, r, a, u), on(c, r, b, u), on(c, r, b, v), on(c, r, a, v)}) {
+						buffer.addVertex(pose, (float)at.x, (float)at.y, (float)at.z).setColor(0xFF000000).setUv(0.5F, 0.5F)
+							.setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(pose, 0.0F, 1.0F, 0.0F);
+					}
+				}
+			}
+		});
 	}
 
 	/** 0-1, the same on every client for the same seed, number and use. */

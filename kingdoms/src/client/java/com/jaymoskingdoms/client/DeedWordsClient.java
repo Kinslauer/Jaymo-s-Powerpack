@@ -40,7 +40,8 @@ final class DeedWordsClient {
 			came = Util.getMillis();
 			shown = 0L;
 		});
-		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, JaymosKingdoms.id("deed_words"), DeedWordsClient::draw);
+		// (not after the hotbar: Auto HUD slides whatever hangs on that along with it, here off the top of the screen)
+		HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, JaymosKingdoms.id("deed_words"), DeedWordsClient::draw);
 	}
 
 	private static void draw(GuiGraphicsExtractor g, DeltaTracker delta) {

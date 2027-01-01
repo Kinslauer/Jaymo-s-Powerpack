@@ -84,6 +84,7 @@
 			"com.jaymospowers.power.web.WebDownTests",
 			"com.jaymospowers.fight.DodgeTests",
 			"com.jaymospowers.fight.GuardTests",
+			"com.jaymospowers.fight.KingdomsAsksTests",
 			"com.jaymospowers.fight.DrillTests",
 			"com.jaymospowers.fight.GrabPickTests",
 			"com.jaymospowers.fight.ShieldTests",

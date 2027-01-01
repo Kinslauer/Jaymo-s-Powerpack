@@ -9,6 +9,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.animal.equine.Donkey;
+import net.minecraft.world.entity.animal.equine.Horse;
+import net.minecraft.world.entity.animal.equine.Mule;
+import net.minecraft.world.entity.animal.equine.SkeletonHorse;
+import net.minecraft.world.entity.animal.equine.ZombieHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -39,6 +44,11 @@ public final class InteractShare {
 	private InteractShare() {
 	}
 
+	/** Whether you'd call it a horse: the game counts camels, llamas, dragons, elephants and goats you ride as horses too. */
+	private static boolean horsey(Entity entity) {
+		return entity instanceof Horse || entity instanceof Donkey || entity instanceof Mule || entity instanceof SkeletonHorse || entity instanceof ZombieHorse;
+	}
+
 	public static void init() {
 		BiFunction<Player, Entity, String> entityLabel = (player, entity) -> {
 			String feeding = FeedOnDead.label(player, entity);
@@ -50,7 +60,8 @@ public final class InteractShare {
 			}
 			if (BodyMenu.horse(entity) && Sling.menuFor(player, entity)) {
 				// (Andy, 2026-12-13) holding someone, the key hauls them up over its back; otherwise the horse's menu
-				return Sling.holdsHeavable(player) ? "interact.jaymospowers.haul_up" : "interact.jaymospowers.horse_menu";
+				return Sling.holdsHeavable(player) ? "interact.jaymospowers.haul_up"
+					: horsey(entity) ? "interact.jaymospowers.horse_menu" : "interact.jaymospowers.mount_menu";
 			}
 			if (com.jaymospowers.fishing.LiveFish.liftable(entity) && player.getMainHandItem().isEmpty() && !Carry.isCarrying(player)
 				&& !Carry.isCarried(entity)) {
