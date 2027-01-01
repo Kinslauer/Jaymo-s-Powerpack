@@ -84,6 +84,8 @@ public final class Unburied {
 	private static final int OURS = 5;
 	/** This near its middle it's about its business, and this near a cocoon whoever's in it is there to be seen (blocks). */
 	private static final double NEAR = 260.0, SEEN = 72.0;
+	/** How near you come to a sleeper before their day gets ready (blocks). */
+	private static final double REACHED = 16.0;
 	/** Its guard: how many, how often one comes (ticks), and how far out they go round. */
 	private static final int DRAKES = 4, DRAKE_EVERY = 300;
 	private static final double OUT = 46.0;
@@ -373,6 +375,10 @@ public final class Unburied {
 			}
 			Vec3 at = Vec3.atBottomCenterOf(foot).add(0.0, 0.1875, 0.0);
 			boolean seen = reef.players().stream().anyMatch(player -> player.position().distanceToSqr(at) < SEEN * SEEN);
+			if (reef.players().stream().anyMatch(player -> player.position().distanceToSqr(at) < REACHED * REACHED)) {
+				// (their day's land is made while you walk up to them)
+				BestDay.ready(reef.getServer(), i);
+			}
 			if (!seen && body != null) {
 				body.discard();
 				BODIES.remove(i);
@@ -446,7 +452,7 @@ public final class Unburied {
 	private static void dreams(ServerLevel reef, BlockPos pos, ServerPlayer by) {
 		int place = place(reef, pos);
 		if (place >= 0 && by.isAlive() && !com.jaymospowers.core.wounds.Downed.isDowned(by)) {
-			BestDay.enter(by, place, sleepers(reef.getServer()).get(place));
+			BestDay.drift(by, place, sleepers(reef.getServer()).get(place));
 		}
 	}
 

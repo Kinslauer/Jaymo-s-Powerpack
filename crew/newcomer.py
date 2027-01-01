@@ -12,7 +12,7 @@ PASSWORD = "crewcrew1"     # the crew's own, on a server only this machine can r
 def enter(limit=1500, quick=True):
     """Gets in, noting when each screen came. The times are written to films/newcomer.json. quick: without the wait for a new
     world's first kingdom (minutes of making land on a small machine), which the scene "newcomer" plays as it is."""
-    start, seen, last = time.time(), [], None
+    start, seen, last, page, pages = time.time(), [], None, None, 0
     if quick:
         while not crew.serving():
             if time.time() - start > 600:
@@ -27,6 +27,11 @@ def enter(limit=1500, quick=True):
         s = crew.call("screen", t=60)
         kind = (s.get("screen") or "none").split(".")[-1]
         texts = [p["text"] for p in s.get("parts", []) if p.get("text") and not p.get("off")]
+        if kind == "LifeStoryScreen" and texts != page:      # (its pages are one screen to the game)
+            page = texts; print(round(time.time() - start), "the life story's page:", texts[:12], flush=True)
+            pages += 1
+            if pages <= 30:
+                crew.shot(f"newcomer-story-{pages}")
         if kind != last:
             seen.append(dict(at=round(time.time() - start), screen=kind, title=s.get("title")))
             print(seen[-1], texts[:8], flush=True); last = kind
