@@ -925,8 +925,9 @@ public final class GuardKit {
 		// the eastern lands' own (theblackchimera's), for the half of their men who wear it
 		// (ck-3) every man of a Blossom clan, in what its rank wears
 		BlossomClans.Clan clan = c.land() == Climate.CHERRY ? BlossomClans.of(c.level().getServer(), c.f()) : null;
-		if (!c.templar() && !c.is(GUN) && (clan != null || EasternWear.wears(c.mobHash()))) {
-			boolean levy = c.is(MIL | ARCH), knight = c.is(KN | VET | LEAD);
+		// (its gunners too: straw hats, like the levy)
+		if (!c.templar() && (clan != null || !c.is(GUN) && EasternWear.wears(c.mobHash()))) {
+			boolean levy = c.is(MIL | ARCH | GUN), knight = c.is(KN | VET | LEAD);
 			ItemStack eastern = clan != null ? BlossomClans.wear(clan, BlossomClans.rank(c.who(), Long.hashCode(c.mobHash())), i, Long.hashCode(c.mobHash()), c.ironRich())
 				: EasternWear.piece(c.land(), i, levy, knight, c.is(LEAD), c.field(), c.mobHash());
 			if (eastern.is(CLOTH_WEAR)) {
@@ -961,10 +962,10 @@ public final class GuardKit {
 				add(out, new ItemStack(steel), STEEL, INGOTS[i], IRON_PRICE[i] + STEEL_EXTRA);
 			}
 		}
-		if (c.is(GUN) && c.steel()) {
+		if (c.is(GUN) && c.steel() && clan == null) {
 			add(out, FrontierArmour.stack("ranger_steel", type), STEEL, INGOTS[i], RANGER_PRICE[i] + STEEL_EXTRA);
 		}
-		if (c.is(GUN)) {
+		if (c.is(GUN) && clan == null) {
 			add(out, FrontierArmour.stack("ranger", type), IRON, INGOTS[i], RANGER_PRICE[i]);
 		}
 		if (c.is(VET | LEAD)) {
