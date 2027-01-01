@@ -130,6 +130,7 @@
 			"com.jaymoskingdoms.TowerWatchTests",
 			"com.jaymoskingdoms.MatchlockMenTests",
 			"com.jaymoskingdoms.fight.tactics.MatchlockLineTests",
+			"com.jaymoskingdoms.HouseBladesTests",
 			"com.jaymoskingdoms.HouseCrestsTests",
 			"com.jaymoskingdoms.colossus.DivineDuelTests"
 		]

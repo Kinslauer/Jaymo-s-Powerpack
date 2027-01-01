@@ -78,9 +78,11 @@ public final class InteractActions {
 	public static final String BUY_RAFT = TraderRafts.ACTION;
 	/** Fit Parts: a smith fits brass implants, for coin (Jaymo's Powers' fitting menu, {@link com.jaymoskingdoms.tinker.ImplantFitting}). */
 	public static final String FIT_PARTS = com.jaymoskingdoms.tinker.ImplantFitting.ACTION;
+	/** Ask About the Sword: a great house's lord, on its named sword ({@link HouseBlades}). */
+	public static final String HOUSE_BLADE = HouseBlades.ACTION;
 	public static final List<String> ALL = List.of(AUDIENCE, WARES, TRIBUTE, SPY, RAID, PLANT, MONEY, RITE, ENVOY, PROMISE, STORY,
 		ROUND, NIGHT, TEACH, CONSULT, FAVOUR, ALIBI, PAPERS, ALMS, SEAL, DEED, HELM, HIRE_HELM, PASSAGE, ISLE_CHART, STEEL, CLEAN, WEATHER, EAST, WOK,
-		OFFER_WORK, FENCE_WORK, FENCE_JOB, COMMISSION_SKETCH, COMMISSION_FINE, COMMISSION_MASTER, COLLECT_WORK, BUY_RAFT, FIT_PARTS);
+		OFFER_WORK, FENCE_WORK, FENCE_JOB, COMMISSION_SKETCH, COMMISSION_FINE, COMMISSION_MASTER, COLLECT_WORK, BUY_RAFT, FIT_PARTS, HOUSE_BLADE);
 
 	/** Which of {@link #ALL} a villager ({@code entityId}) offers the player now. */
 	public record Offered(int entityId, List<String> actions) implements CustomPacketPayload {
@@ -156,6 +158,7 @@ public final class InteractActions {
 			case STEEL -> BlossomSteel.offers(player, v);
 			case EAST -> MohkneeTravellers.offers(player, v);
 			case WOK -> WokLessons.offers(player, v);
+			case HOUSE_BLADE -> HouseBlades.offers(player, v);
 			case CLEAN -> v.entityTags().contains(Underworld.FENCE_TAG) && StolenGoods.carries(player, -1);
 			case OFFER_WORK -> ArtDealing.offersBuy(player, v);
 			case FENCE_WORK -> ArtDealing.offersFence(player, v);
@@ -313,6 +316,10 @@ public final class InteractActions {
 			}
 			case EAST -> {
 				MohkneeTravellers.talk(player, v);
+				return null;
+			}
+			case HOUSE_BLADE -> {
+				HouseBlades.talk(player, v);
 				return null;
 			}
 			case WOK -> {
