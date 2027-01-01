@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 23:35). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2027-01-01 04:36). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -84,7 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4545 Fists that don't block your own view, and weapons that lie in the hands (Powers, 2026-12-31)
 - [ ] #4544 A Solmeri's boulder is in their hands (Powers, Kingdoms, 2026-12-31)
 - [ ] #4543 remove Interactive Foliage and SWAY API for now (Powers, 2026-12-31)
-- …and 1717 older ones.
+- …and 1614 older ones.
 
 ## Health
 
