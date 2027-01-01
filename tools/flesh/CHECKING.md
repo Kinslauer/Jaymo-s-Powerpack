@@ -1,7 +1,7 @@
 # How the flesh work is checked
 
 Written by the checker, who fixes nothing. The checker reports counts and the kind of fault, never the case.
-Status: the protocol is set, and the reports and the hidden fifth are drawn and sealed. The checker has filmed nothing yet.
+Status: the protocol is set, and the reports and both parts of the hidden fifth are drawn and sealed. The checker has filmed nothing yet.
 
 ## Andy's own reports
 - **96 reports found**, in pull requests, the modlogs and the notes under `docs`. One report is one fault somebody saw (or,
@@ -31,8 +31,16 @@ Measured on the boxes the game drew (`tools/flesh/README.md`), at 20 frames a se
 | Coming apart | A joint, or a worn or held piece, over 1 px further from its place than at rest |
 | Sliding | A planted foot drifts over 1 px along the ground between landing and lifting |
 | Jump | A joint turns over 40 degrees in one frame while the frames on both sides turn under 10, or a part shifts over 3 px at its joint |
-| Broken | Seen by eye: wrong way round, folded, stiff, or a pose that never plays |
+| Hanging | The entity is on the ground but its body is drawn over 2 px higher above the floor than at rest, for 2 frames running; 4 frames if only the feet are up and the hips are no higher than straight legs hold them |
+| Broken | Seen by eye: wrong way round, folded, stiff, a pose that never plays, or a part that vanishes from the screen |
 
+- **Hanging was added 2027-01-01, before the checker filmed anything**, because a body in the air over its own feet is plainly visible and no other
+  row caught it. It doesn't count while somebody or something holds the body up, or in a move whose name has one of the air words in
+  `census.py` (`AIR`: jump, flip, fly and so on). The exemption goes by that list, not by case.
+- **Undrawn is not a fault of its own, but a film with it never passes as it is.** When a part that is there at rest is missing from some frames, nothing
+  about it was measured. The checker looks at those frames. If the part is gone from the screen, it counts as broken. If it is on
+  the screen and only missing from the dump, the case is "not measured" and is filmed again. Parts meant to go (cut off, or covered
+  by clothes that hide them) are not missing. Cases left "not measured" are counted in the report and don't count as clean.
 - These limits are frozen now. If one proves wrong, the change is made before the final check, written here with the reason, and
   applied to old and new alike.
 - Overlap at rest is not a free pass: a rest pose that visibly clips is a fault too.
@@ -41,6 +49,7 @@ Measured on the boxes the game drew (`tools/flesh/README.md`), at 20 frames a se
 - At least 30 films of each final round, drawn by lot, are also watched by eye. A fault the eye finds counts.
 
 ## The held fifth of the combinations
+### First draw
 Drawn 2027-01-01 from `tools/flesh/census.json` at commit `eefb4e8a9b`
 (SHA-256 `0dc8db7b470ab8e5b357dc0d30f4960c5da90c4a50d040adbf42022b833b34bf`).
 
@@ -65,26 +74,57 @@ Seal, over both lots and a random salt: `ca2c2c6143b619136916b3f5a9f61635b813856
   60 players, 60 beasts, 30 others and 2 dragons. Only 2 dragon cases turned up because the reduced set already has nearly all the census allows them.
 - **If a worker films a held case by chance,** nobody is told. The checker notes it privately, skips it in the final sample and takes the next
   in the sealed order. The final report says how many were skipped.
-- **What is filmed at the end:** at least 300 cases in the sealed order, with at least 40 dragons, 60 beasts, 80 people who are not players, and
-  60 from the second lot. Without those shares two thirds would be players. 300 cases with no fault mean that fewer than about
-  1 in 100 cases, in that mix, are faulty (95% sure). The report says how many were filmed and how many were not.
-- If the census grows, the new entries get their own lot. Nothing already drawn is put back.
 
-### What the census misses or counts too often
-1. **MCA's villager bodies are not in it.** The pack ships MCA and draws villagers and villager-bodied players with it, and several of Andy's
-   reports are about those bodies. The census lists them as unknown because their model is not in this repository. Until they are in,
-   a clean result says nothing about most townsfolk. The same goes for the animals of other mods in the pack.
-2. **18 Far Shore beasts are marked as not living.** They are (`ShoreBeast` is a `PathfinderMob`), so they never get the walking,
-   limp, falling or dying cases. They stayed in the lot with the moves they have.
-3. **425 clips are counted twice.** Kingdoms and Powers hold identical copies under two names. 927 cases use a second copy. They stayed in,
-   because the body or gear differs, but the count of moves is that much too high.
-4. **1,272 moves are marked "unnamed": the census found no code that spells out their name.** 3,021 cases, over a quarter, use one. Many
-   may have names built up in play, but some may never be played at all, and nobody has checked which.
-5. **One worn look and one held item at a time.** 749 cases have both. Hair under a hood, a costume under harness and bandages
-   under a suit, all in the open reports below, are not combined. The checker covers those only through his reports.
-6. **Two thirds of the reduced set (7,498) are player forms.** Ordinary people have 1,650 and dragons 487.
-7. **A case is one move, so the change from one move to the next is not in the list.** Jumps between poses have to be looked for in fresh play
-   and in the reports.
+### Second draw, for what the corrected census added
+Drawn 2027-01-01 from commit `7c3134641d` (SHA-256 `ddab856946dd302c496a3801cb25dac14929e6e714970b3febc24c7a97359591`).
+That census has 13,448 cases: 10,961 kept and 2,487 new.
+
+| | Cases |
+|---|---|
+| New cases, all in the lot | 2,487 |
+| **Held back** | **505** |
+| Second lot: MCA's people and players in pairs the census allows but doesn't list | 80 |
+
+Seal, over both lots and a new salt: `50b592044d18dcc4ed1d5a3351c7a6141b7b37283290c5d1ea9d399416004167`.
+
+- The same method: 108 groups, every fifth from a random start, and 7 more so that every MCA body and every kind of look and move is there.
+- Held: 193 players, 138 MCA people and MCA-look players, 118 from other mods, 43 of our own and vanilla beasts, 13 others. 213 of them
+  wear two looks at once.
+- Nothing from the first draw was put back. The 200 cases the census dropped are the same 200 left out of the first lot, so no held case was lost.
+- One case is in both draws, because the census now lists a case from the first draw's second lot. It counts once.
+
+### Clips nothing can play
+The census marks 836 player clips as ones no live code or data can play. The checker read how it decides this and agrees for the main pack:
+the code that named most of them went with the old fight (#4118). The 425 second copies are all copies of such clips, so they count too.
+Together they are in 2,984 cases.
+
+**The rule, set before any filming:**
+- A held case whose move is marked `unplayed`, or is a copy (`alias_of`) of one that is, is **skipped**, and the next in the sealed order is taken. Nobody
+  can see it in play, so a fault there is not a fault in the game, and a clean result there would only flatter the score.
+- This skips 605 of the 2,194 held cases in the first draw and 101 of its 262 in the second lot. It skips none in the second draw.
+  **That leaves 2,094 held cases and 241 in the second lots.**
+- The mark is read again from the census at the frozen commit of each final round. If code can play a clip by then, its cases are back in, at
+  their old place in the order.
+- Skipped cases are reported as skipped, never as clean.
+- If a clip marked unplayed is seen in fresh play, the mark is wrong. The rule is then dropped and all its cases are back in.
+
+### What is filmed at the end
+- At least **400 cases**, each draw in its sealed order, with at least 80 MCA people and MCA-look players, 40 other people, 60 beasts (30 of them from
+  other mods), 40 dragons, 40 with two looks at once and 60 from the second lots. One case can fill several shares. Without shares, over half would be players.
+  This replaces the 300 promised before the census grew.
+- 400 cases with no fault mean that fewer than about 1 in 130 cases, in that mix, are faulty (95% sure). The report says how many were
+  filmed and how many were not.
+- If the census grows again, the new entries get their own draw. Nothing already drawn is put back.
+
+### What the census still misses
+The corrected census closed these gaps: MCA's people, other mods' animals, the 18 Far Shore beasts, impossible cases, copied clips, and two looks at once. Still open:
+1. **Vanilla+ is not in it.** Without Powers, Kitchen runs its own copy of the older fight, and 337 of the 836 "unplayed" clips have a file of the same name there.
+   Some of the open reports below are from Vanilla+. The skip rule is for the main pack only. Until the census lists what Kitchen plays
+   alone, a clean result says nothing about fights in Vanilla+.
+2. **Three or more looks at once, and most pairs.** A full harness is a dozen pieces. Only hair, costume, metal and backpack are paired.
+3. **The change from one move to the next.** Jumps between poses have to be looked for in fresh play and in the reports.
+4. **The 3D hair models and how far MCA's genes stretch a body** are not in the repository. They have to be seen in the game.
+5. **Young animals**, apart from MCA's children and our own young with their own model.
 
 ## The reserved views
 `high_132` (yaw 132, elevation 26) and `low_-32` (yaw -32, elevation -17) are filmed only by the checker, only in a final round,
@@ -109,7 +149,7 @@ spent, and the checker picks two new ones that nobody is told.
 ## Pass marks
 | Check | Mark |
 |---|---|
-| Held combinations, both reserved views included | No clipping, ground, apart, sliding, jump or broken fault. An exception passes only if Andy has accepted it by name. |
+| Held combinations, both reserved views included | No clipping, ground, apart, sliding, jump, hanging or broken fault, and no case left "not measured". An exception passes only if Andy has accepted it by name. |
 | Held reports | All 48 clean |
 | Fresh play | No fault in the 60 stretches |
 | Shoves that should stagger | At least 270 of 300 standing, and at least 8 in 10 in each of people, beasts and dragons. 279 or more makes it 95% sure that the true rate is 9 in 10. |
@@ -136,6 +176,9 @@ here. The lead must show them separately.
 | 36 of 40 | under 1 in 10 million | 76% to 97% | 8% |
 
 Ten pairs show that the new one is preferred, but not by how much. Use 40, in two sittings if Andy likes. 30 is the least that counts.
+
+**Practice so far:** in round one Andy picked the new one in 5 of 5 pairs, all of them shoves. Guessing does that 1 time in 32. They were not drawn
+by the checker, so they are practice and don't count towards the 40.
 
 ## Rounds and what is reported
 - The lead names a frozen commit. The checker runs that build and no other.
