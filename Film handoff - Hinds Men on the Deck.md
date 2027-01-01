@@ -118,6 +118,7 @@ cd sound && bash ../low.sh python3 lay-sound.py ../../../game/film/hinds-men-v3.
 
 - L14: the keeper is small and mostly behind the post, so the tenth stroke hardly reads. Would need refilming.
 - L02: the men bunch up in the gateway instead of walking through. Would need refilming.
+- L02, L06, L09, L10a, L10b, L12: the harpooner's harpoon reads as grey and red lumps, about one and a half times his height. It's the game's own model (`jaymoskingdoms:item/harpoon`, held at scale 2.722 since PR 3604; `storm_harpoon` uses it too, and `jaymospowers` `item/armory/harpoon` has its own copy). Andy (2027-01-01): "a new model for that is coming soon too". Don't make one; once it's in the game, refilm the shots where he shows.
 - L01: he stands and turns, he doesn't walk.
 - L04: the two stand still for about 3 s after the parry.
 - L10: the men flash red about once a second in the dome, not on the strokes; no man is seen to fall at stroke 2, 4 or 8.
