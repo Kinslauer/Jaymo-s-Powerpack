@@ -87,7 +87,7 @@ public final class ShellHuntersTests {
 	}
 
 	/** The watch at work: somebody they want lies there, is bound, lifted, and comes to on the chain. */
-	@GameTest(maxTicks = 700)
+	@GameTest(environment = "jaymoskingdoms-test:shell_capture", maxTicks = 700)
 	public void theWatchTakesInWhoeverStruckThem(final GameTestHelper helper) {
 		final ServerLevel level = helper.getLevel();
 		final BlockPos hall = helper.absolutePos(new BlockPos(0, 240, 0));

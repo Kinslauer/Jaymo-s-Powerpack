@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.mojang.authlib.GameProfile;
+import io.netty.channel.embedded.EmbeddedChannel;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.List;
@@ -10,9 +12,12 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.locale.Language;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.phys.Vec3;
@@ -141,19 +146,28 @@ public final class SkyLastDayTests {
 		}
 	}
 
-	@GameTest
+	@GameTest(environment = "jaymoskingdoms-test:absent_reader")
 	public void aLetterWaitsForTheAbsentReader(GameTestHelper helper) {
 		ServerLevel home = helper.getLevel().getServer().overworld();
-		ServerPlayer reader = helper.makeMockServerPlayerInLevel();
+		// Construct the reader without registering a connection in the server's player list.
+		CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(java.util.UUID.randomUUID(), "absentReader"), false);
+		ServerPlayer reader = new ServerPlayer(home.getServer(), home, cookie.gameProfile(), cookie.clientInformation());
+		check(helper, home.getServer().getPlayerList().getPlayer(reader.getUUID()) == null, "the reader must be offline");
 		SkyLetters.Friend friend = new SkyLetters.Friend("Tamsin Roe", "sea");
 		reader.setAttached(SkyLetters.FRIEND, friend);
 		HermitGunner.over(home, new HermitGunner.Stand(java.util.UUID.randomUUID().toString(), friend.name(), reader.getUUID().toString(), 0, true));
 		check(helper, reader.hasAttached(SkyLetters.FRIEND), "the reader hasn't come back yet");
-		HermitGunner.deliver(reader);
-		check(helper, !reader.hasAttached(SkyLetters.FRIEND), "the news reached them when they came back");
-		reader.setAttached(SkyLetters.FRIEND, friend);
-		HermitGunner.deliver(reader);
-		check(helper, reader.hasAttached(SkyLetters.FRIEND), "the letter only came once");
+		Connection connection = new Connection(PacketFlow.SERVERBOUND);
+		new EmbeddedChannel(connection);
+		home.getServer().getPlayerList().placeNewPlayer(connection, reader, cookie);
+		try {
+			check(helper, !reader.hasAttached(SkyLetters.FRIEND), "the news reached them when they came back");
+			reader.setAttached(SkyLetters.FRIEND, friend);
+			HermitGunner.deliver(reader);
+			check(helper, reader.hasAttached(SkyLetters.FRIEND), "the letter only came once");
+		} finally {
+			home.getServer().getPlayerList().remove(reader);
+		}
 		helper.succeed();
 	}
 
