@@ -277,6 +277,38 @@ jobs:
         if: steps.changed.outputs.darkscythe == 'true'
         working-directory: ports/dark-scythe
         run: bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" build --no-daemon --stacktrace
+      # The game itself, started with only the port and Fabric API, and filmed: a hook that no longer fits stops it.
+      - name: Start the game with it
+        if: steps.changed.outputs.darkscythe == 'true'
+        working-directory: ports/dark-scythe
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 libegl1 > /dev/null
+          timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" runClientGameTest --no-daemon --stacktrace
+      - name: Show the pictures
+        if: always() && steps.changed.outputs.darkscythe == 'true'
+        working-directory: ports/dark-scythe
+        run: |
+          pip install -q pillow
+          python3 - <<'PY'
+          import base64, glob, io, itertools, os
+          from PIL import Image, ImageDraw
+          shots = sorted(glob.glob('build/**/screenshots/*.png', recursive=True), key=lambda p: os.path.basename(p).split('_')[-1])
+          print('pictures:', len(shots))
+          for key, group in itertools.groupby(shots, key=lambda p: os.path.basename(p).split('_')[-1][0]):
+              group = list(group)
+              sheet = Image.new('RGB', (427 * 4, 240 * -(-len(group) // 4)))
+              for i, p in enumerate(group):
+                  im = Image.open(p).convert('RGB').resize((427, 240))
+                  ImageDraw.Draw(im).text((4, 4), os.path.basename(p)[:-4], fill='yellow')
+                  sheet.paste(im, (i % 4 * 427, i // 4 * 240))
+              out = io.BytesIO()
+              sheet.save(out, 'JPEG', quality=72)
+              data = base64.b64encode(out.getvalue()).decode()
+              for i in range(0, len(data), 4000):
+                  print('SHEET', key, data[i:i + 4000])
+          PY
 
   # Jaymo's Tinkering's game tests (tinkering/src/gametest): a bare server with only Tinkering and Fabric API, every
   # test run, red if one fails. Only when Tinkering changed.

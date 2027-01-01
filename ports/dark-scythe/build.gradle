@@ -18,6 +18,17 @@ loom {
 	}
 }
 
+// gradlew runClientGameTest: the game started with the port in it, filmed (src/gametest)
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "darkscythe-test"
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"

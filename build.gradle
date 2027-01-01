@@ -1973,6 +1973,8 @@ dependencies {
 	}
 	// (so a test run loads the YUNG's port: its mixins and worldgen data fail the start if 26.3 changed under them)
 	gametestMods yungsJar
+	// (and the Dark Scythe port's)
+	gametestMods darkScytheJar
 	// (ConduitMonumentTests: our change to its monument's pillars)
 	gametestMods "maven.modrinth:earth-and-water:mjHxn13r"
 }
