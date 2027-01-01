@@ -1483,3 +1483,146 @@ def stonewings(c):
         c.let_go(C); c.let_go(SNEAK)
         c.op("power clear @s")
         c.hud(True); c.view("first")
+
+
+# ---- small things everybody meets
+@scene("bushes-and-blows-on-a-player", prs=[3688, 3727], needs="A blow lands on a player at half, drowning at whole, and a berry bush never takes his last heart")
+@in_survival
+def bushes(c):
+    c.stage(); clean(c); c.hearts()
+    x, y, z = c.centre
+    c.op("gamemode survival @s"); c.op("effect clear @s")
+    c.op("effect give @s minecraft:instant_health 1 4 true"); time.sleep(1)
+    whole = health(c)
+    c.op("damage @s 8 minecraft:mob_attack"); time.sleep(.6)
+    blow = whole - health(c)
+    c.check("a blow of eight points took about four", 2.5 <= blow <= 4.6, (whole, blow))
+    c.op("effect give @s minecraft:instant_health 1 4 true"); time.sleep(1)
+    whole = health(c)
+    c.op("damage @s 8 minecraft:drown"); time.sleep(.6)
+    drowned = whole - health(c)
+    c.check("eight points of drowning took all eight", 7 <= drowned <= 8.5, (whole, drowned))
+    # a thicket, with three hearts left
+    fill(c, x - 1, y, z + 2, x + 1, y, z + 12, "minecraft:grass_block")
+    fill(c, x - 1, y + 1, z + 2, x + 1, y + 1, z + 12, "minecraft:sweet_berry_bush[age=3]")
+    c.op("effect give @s minecraft:instant_health 1 4 true"); time.sleep(1)
+    c.op(f"damage @s {max(health(c) - 5, 1):.1f} minecraft:drown"); time.sleep(1)
+    start, hp = health(c), []
+
+    def push(c):
+        end = time.time() + 14
+        while time.time() < end:
+            turn(c, 0 if len(hp) // 12 % 2 == 0 else 180, 5)
+            c.hold("key.forward"); time.sleep(.3); hp.append(health(c))
+    c.view("behind")
+    try:
+        c.film("he pushes up and down a thicket of berry bushes, wincing now and then, and keeps his feet with about a heart left. Broken: he goes down in the bushes", 16, push, every=150)
+        c.check("the thorns stung him", hp and min(hp) < start, (start, hp[::6]))
+        c.check("and never took his last heart: he is up", hp and min(hp) >= 1.9 and c.state().get("pose") not in ("SWIMMING", "DYING", "SLEEPING"), (min(hp or [0]), c.state().get("pose")))
+    finally:
+        c.let_go("key.forward")
+        c.op("effect give @s minecraft:instant_health 1 4 true"); c.op("gamemode creative @s"); c.view("first")
+
+
+@scene("flint-on-iron-and-a-whittled-pick", prs=[2698], needs="Flint struck on iron lights a candle and TNT, and a stick is whittled into two crude lockpicks")
+@in_survival
+def flint(c):
+    c.stage(); clean(c)
+    x, y, z = c.centre
+    c.op("gamemode survival @s"); c.op("effect give @s minecraft:resistance 90 4 true")
+    c.op(f"setblock {x} {y + 1} {z + 2} minecraft:candle[candles=4]")
+    c.op(f"setblock {x + 3} {y + 1} {z + 6} minecraft:tnt")
+    try:
+        give(c, "minecraft:flint"); give(c, "minecraft:iron_ingot", "weapon.offhand")
+        c.look_at((x + .5, y + 1.2, z + 2.5)); time.sleep(.4)
+        c.film("flint on iron: sparks, and the four candles on the floor burn", 3, lambda c: c.use())
+        c.check("the candles burn", c.until(lambda: block(c, x, y + 1, z + 2, "minecraft:candle[lit=true]"), 5), "not lit")
+        c.check("the flint is still in his hand", "flint" in str(c.state().get("hand")), c.state().get("hand"))
+        give(c, "minecraft:iron_ingot"); give(c, "minecraft:flint", "weapon.offhand")
+        c.op(f"tp @s {x + 3.5} {y + 1} {z + 3.5} 0 30"); time.sleep(.5)
+        c.look_at((x + 3.5, y + 1.5, z + 6.1)); time.sleep(.4)
+        c.use()
+        c.check("the other way about it lights TNT", c.until(lambda: c.near("minecraft:tnt", 12), 4), "no lit TNT")
+        c.op("kill @e[type=minecraft:tnt,distance=..30]")
+        # the stick
+        give(c, "minecraft:stick 2"); give(c, "minecraft:flint", "weapon.offhand")
+        c.look(0, -40); time.sleep(.4); c.use()
+        shown = lambda: crew.call("screen").get("screen", "none")
+        if not c.check("a stick and a flint open the whittling grid", c.until(lambda: "WhittlingScreen" in shown(), 8), shown()):
+            return
+        w, h = c.screen()["size"]
+        left, top = (int(w) - 176) // 2, (int(h) - 166) // 2
+        # (Whittling.SHAPE: a shaft with a hooked tip; WhittlingScreen's grid begins at 61, 14 with cells of 18)
+        for cell, kept in enumerate(".##" ".#." ".#."):
+            if kept == ".":
+                crew.call("mouse", x=left + 61 + cell % 3 * 18 + 9, y=top + 14 + cell // 3 * 18 + 9, button="left"); time.sleep(.4)
+        c.shot("the whittling grid: a shaft with a hooked tip is left of the stick, and two crude lockpicks wait on the right. Broken: an empty output, purple and black squares, or words as code names")
+        crew.call("mouse", x=left + 142 + 8, y=top + 34 + 8, button="left"); time.sleep(.5)
+        c.close(); time.sleep(.5)
+        c.check("two crude lockpicks are his", yes(c, "items entity @s container.* jaymoskingdoms:crude_lockpick[minecraft:count=2]"), c.state().get("bag"))
+    finally:
+        c.close()
+        c.op("item replace entity @s weapon.offhand with minecraft:air"); c.op("gamemode creative @s")
+
+
+@scene("nanite-nest-frozen-out", prs=[3982], needs="A nest grows a spire and a carpet of moss, sends its creatures, and dies of powder snow")
+def nest(c):
+    c.stage(size=30, time_of_day="midnight"); clean(c)
+    x, y, z = c.centre
+    for deep in (y - 1, y):
+        fill(c, x - 28, deep, z - 28, x + 28, deep, z + 28, "minecraft:dirt" if deep < y else "minecraft:grass_block")
+    c.op("effect give @s minecraft:night_vision 400 0 true")
+    c.look(0, 0)
+    heart = (x, y + 1, z + 12)
+    at = lambda dy, what: block(c, x, heart[1] + dy, heart[2], what)
+    try:
+        said = c.op("powerdebug xenoform nest")
+        c.check("a heart sits on the star", c.until(lambda: at(0, "jaymosnanites:nest_heart"), 5) and at(-1, "jaymospowers:fallen_star"), said)
+        moss = lambda: sum(block(c, x + dx, y, heart[2] + dz, "jaymosnanites:bloom_moss") for dx in (-5, -3, 3, 5) for dz in (-5, -3, 3, 5))
+        before = moss()
+        skip(c, 3000)
+        kinds = ("lurker", "shardling", "sentry")
+        life = lambda: {k: len(c.near(f"jaymosnanites:{k}", 60)) for k in kinds}
+        c.check("the spire stands nine blocks high", at(8, "minecraft:deepslate_tiles") or at(8, "jaymosnanites:lattice"), "nothing at eight blocks over the heart")
+        c.check("the moss has crept out", moss() > before, (before, moss()))
+        c.check("something of its own came up", c.until(lambda: sum(life().values()), 15), life())
+        c.look(0, -8); c.hud(False)
+        c.shot("a dark spire ringed with violet Lattice over a glowing heart, dark moss with cube flowers creeping over the grass, a creature or two about. Broken: purple and black blocks, a spire with gaps, or flat cubes for creatures")
+        # the cold, on two of its four sides
+        for dx in (-1, 1):
+            c.op(f"setblock {x + dx} {heart[1]} {heart[2]} minecraft:powder_snow")
+        c.op(f"tp @s {x + .5} {y + 1} {z + 5.5} 0 5")
+        seen = []
+
+        def cold(c):
+            end = time.time() + 13
+            while time.time() < end:
+                seen.append(at(0, "jaymosnanites:nest_heart[frost=3]")); time.sleep(.5)
+        c.film("rime creeps over the heart, then it breaks like glass and the spire begins to fall in from the top", 14, cold, every=150)
+        c.check("the heart frosted over, then broke", any(seen) and not at(0, "jaymosnanites:nest_heart"), seen)
+        c.check("it left nanites", yes(c, f"entity @e[type=minecraft:item,x={x},y={y},z={heart[2]},distance=..8,nbt={{Item:{{id:\"jaymosnanites:seed_nanites\"}}}}]"), [m["name"] for m in c.near("minecraft:item", 20)])
+        skip(c, 400)
+        c.check("the spire is gone", at(8, "minecraft:air") and at(3, "minecraft:air"), "still standing")
+    finally:
+        c.op(f"setblock {x} {heart[1]} {heart[2]} minecraft:air")
+        for k in ("lurker", "shardling", "sentry"):
+            c.op(f"kill @e[type=jaymosnanites:{k},distance=..80]")
+        c.op("effect clear @s minecraft:night_vision"); c.hud(True)
+
+
+@scene("two-headed-dead", prs=[3566], needs="Zombies with a second head on a shoulder or beside the first, whole, smaller and half size")
+def two_heads(c):
+    c.stage(); clean(c)
+    x, y, z = c.centre
+    # (TwoHeads.STYLE: place + 4 x size + 12 x move)
+    for i, style in enumerate((0, 5, 10, 15)):
+        # (husks: the noon sun would burn the others)
+        c.op(f'summon minecraft:husk ~{i * 2 - 3} ~ ~5 {{PersistenceRequired:1b,NoAI:1b,Rotation:[180f,0f],Tags:["crew_two"],{SAVED}:{{"jaymospowers:two_heads":{style}}}}}')
+    time.sleep(1)
+    c.check("four of them stand there, each with its second head kept", count(c, "@e[tag=crew_two,distance=..20]") == 4
+            and all(f'two_heads": {s}' in "".join(c.op(f"data get entity @e[tag=crew_two,limit=1,sort=nearest,x={x + i * 2 - 2.5},y={y + 1},z={z + 5.5}]")) for i, s in enumerate((0, 5, 10, 15))), "a head is missing")
+    c.hud(False); c.look(0, 2)
+    try:
+        c.film("four husks, each with two heads of its own face: on the left shoulder, on the right (smaller), and two snug beside the main head. Broken: one head, a second head floating, or one without a face", 4)
+    finally:
+        c.op("kill @e[tag=crew_two,distance=..40]"); c.hud(True)
