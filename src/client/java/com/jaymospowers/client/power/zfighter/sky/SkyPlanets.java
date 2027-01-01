@@ -3,6 +3,7 @@ package com.jaymospowers.client.power.zfighter.sky;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Solar;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
+import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.jaymospowers.power.zfighter.incursion.LostWorlds;
 import com.jaymospowers.power.zfighter.sky.Charts;
 import com.jaymospowers.power.zfighter.sky.PodScope;
@@ -19,11 +20,13 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.BookViewScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * (0.18.53, Andy's SevTech picks: "Planets in the Sky") A point of light in the night sky for each world whose star chart is
@@ -31,7 +34,8 @@ import net.minecraft.world.phys.Vec3;
  * night. Client only: nothing is sent or kept but the charts the player has read. It is drawn over the world as the hud's
  * first layer, in the screen position of the star's direction (behind a ceiling or a hill it fades out: {@link #SEE_TICKS}),
  * and shines brighter and bigger for {@link #GLOW_TICKS} after a pod flight to the world, or home from it
- * ({@link #glow}). The book page of a chart is opened here too. The Pale Moon has no light here: it is the moon the sky draws.
+ * ({@link #glow}). A world falling on one of them is a small red light beside it, and through a telescope a little picture of it, lights or
+ * fires and all ({@link #falling}), whether that world's chart is read or not. The book page of a chart is opened here too. The Pale Moon has no light here: it is the moon the sky draws.
  */
 public final class SkyPlanets {
 	// ---- tuning ----
@@ -59,6 +63,15 @@ public final class SkyPlanets {
 	static final float DUSK_AT = 0.05F, DUSK_SPAN = 0.25F;
 	/** The twinkle: how deep and how quickly (ticks). */
 	static final float TWINKLE = 0.12F, TWINKLE_RATE = 0.07F;
+
+	/** A falling world beside another's light: its colour (rgb), and how wide it is through a telescope (degrees, half its width). */
+	private static final int FALLING_RGB = 0xFF6A50;
+	private static final double FALLING_HALF = 0.28;
+	/** Its picture's cells are this wide (pixels), this many of them; and it's only drawn this far out from the middle of the glass (share of half the screen's height). */
+	private static final int CELL = 64, CELLS = 5;
+	private static final double GLASS = 0.85;
+	/** By the world it falls on: whether the way to it is clear. */
+	private static final boolean[] FALL_OPEN = new boolean[Charts.WORLDS];
 
 	private static final float[] SEEN = new float[Charts.WORLDS];
 	private static final boolean[] OPEN = new boolean[Charts.WORLDS];
@@ -120,6 +133,14 @@ public final class SkyPlanets {
 		boolean look = clock % SEE_TICKS == 0 && night(level, 0.0F) > 0.0F;
 		double turn = turn(level, 0.0F);
 		Vec3 eye = player.getEyePosition();
+		if (clock % SEE_TICKS == 0) {
+			for (Incursion.State state : Incursion.seen()) {
+				if (PodScope.lit(state.target())) {
+					Vec3 dir = PodScope.falling(level, eye, state, turn);
+					FALL_OPEN[state.target()] = dir.y > 0.0 && PodScope.fallingSeen(level, eye, state) && clear(level, player, eye, dir);
+				}
+			}
+		}
 		for (int world = 0; world < Charts.WORLDS; world++) {
 			if ((read & 1 << world) == 0 || world == MOON || LostWorlds.seen(world)) {
 				SEEN[world] = 0.0F;
@@ -127,14 +148,62 @@ public final class SkyPlanets {
 			}
 			if (look) {
 				Vec3 dir = direction(world, turn);
-				OPEN[world] = dir.y > 0.0 && level.clip(new ClipContext(eye, eye.add(dir.scale(SEE_RANGE)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player))
-					.getType() == HitResult.Type.MISS;
+				OPEN[world] = dir.y > 0.0 && clear(level, player, eye, dir);
 			}
 			SEEN[world] = Mth.clamp(SEEN[world] + (OPEN[world] ? FADE : -FADE), 0.0F, 1.0F);
 		}
 	}
 
+	private static boolean clear(ClientLevel level, LocalPlayer player, Vec3 eye, Vec3 dir) {
+		return level.clip(new ClipContext(eye, eye.add(dir.scale(SEE_RANGE)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS;
+	}
+
 	// ---------------------------------------------------------------- drawing
+
+	/** The view the lights are drawn into: which way it looks, and how wide. */
+	private record View(Vec3 forward, Vec3 left, Vec3 up, double tan, double aspect, int width, int height) {
+		static @Nullable View of(Minecraft minecraft, GuiGraphicsExtractor graphics, float partial) {
+			Camera camera = minecraft.gameRenderer.mainCamera();
+			double tan = Math.tan(Math.toRadians(camera.getFov()) / 2.0);
+			int width = graphics.guiWidth(), height = graphics.guiHeight();
+			if (tan <= 0.0 || width <= 0 || height <= 0) {
+				return null;
+			}
+			Vec3[] axes = com.jaymospowers.client.power.zfighter.pod.ShipView.axes(vec(camera.leftVector()), vec(camera.upVector()), partial);
+			return new View(vec(camera.forwardVector()), axes[0], axes[1], tan, width / (double)height, width, height);
+		}
+
+		/** Where {@code dir} is on the screen {x, y}; null off it. */
+		int @Nullable [] at(Vec3 dir) {
+			double depth = dir.dot(this.forward);
+			if (depth < 0.05) {
+				return null;
+			}
+			double nx = -dir.dot(this.left) / depth / (this.tan * this.aspect), ny = dir.dot(this.up) / depth / this.tan;
+			return Math.abs(nx) > 1.0 || Math.abs(ny) > 1.0 ? null
+				: new int[] {Math.round((float)(this.width / 2.0 * (1.0 + nx))), Math.round((float)(this.height / 2.0 * (1.0 - ny)))};
+		}
+	}
+
+	/** Each world falling on one of the others: a small red light beside that one's, or through a telescope a picture of it. */
+	private static void falling(GuiGraphicsExtractor graphics, View view, ClientLevel level, LocalPlayer player, double turn) {
+		for (Incursion.State state : Incursion.seen()) {
+			int[] at = PodScope.lit(state.target()) && FALL_OPEN[state.target()] ? view.at(PodScope.falling(level, player.getEyePosition(), state, turn)) : null;
+			if (at == null) {
+				continue;
+			}
+			if (!player.isScoping()) {
+				point(graphics, at[0], at[1], FALLING_RGB, 0.7F, 1, 1.0F);
+				continue;
+			}
+			int half = Math.max(2, (int)Math.round(Math.tan(Math.toRadians(FALLING_HALF)) / view.tan * view.height / 2.0));
+			if (Math.hypot(at[0] - view.width / 2.0, at[1] - view.height / 2.0) + half > view.height / 2.0 * GLASS) {
+				continue;
+			}
+			graphics.blit(RenderPipelines.GUI_TEXTURED, FallingWorldClient.PICTURE, at[0] - half, at[1] - half, FallingWorldClient.cell(state) * CELL, 0.0F,
+				half * 2, half * 2, CELL, CELL, CELL * CELLS, CELL);
+		}
+	}
 
 	private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft minecraft = Minecraft.getInstance();
@@ -145,38 +214,34 @@ public final class SkyPlanets {
 		ClientLevel level = minecraft.level;
 		float partial = delta.getGameTimeDeltaPartialTick(false);
 		float night = night(level, partial);
-		if (night <= 0.0F) {
+		boolean falling = !Incursion.seen().isEmpty();
+		if (night <= 0.0F && !falling) {
 			return;
 		}
 		int read = Charts.readMask(minecraft.player);
-		if (read == 0) {
+		if (read == 0 && !falling) {
 			return;
 		}
-		Camera camera = minecraft.gameRenderer.mainCamera();
+		View view = View.of(minecraft, graphics, partial);
+		if (view == null) {
+			return;
+		}
 		double turn = turn(level, partial);
-		float fov = camera.getFov();
-		double tan = Math.tan(Math.toRadians(fov) / 2.0);
-		int width = graphics.guiWidth(), height = graphics.guiHeight();
-		if (tan <= 0.0 || width <= 0 || height <= 0) {
+		if (falling) {
+			falling(graphics, view, level, minecraft.player, turn);
+		}
+		if (night <= 0.0F) {
 			return;
 		}
-		double aspect = width / (double)height;
-		Vec3[] axes = com.jaymospowers.client.power.zfighter.pod.ShipView.axes(vec(camera.leftVector()), vec(camera.upVector()), partial);
-		Vec3 forward = vec(camera.forwardVector()), left = axes[0], up = axes[1];
 		for (int world = 0; world < Charts.WORLDS; world++) {
 			if ((read & 1 << world) == 0 || SEEN[world] <= 0.0F) {
 				continue;
 			}
-			Vec3 dir = direction(world, turn);
-			double depth = dir.dot(forward);
-			if (depth < 0.05) {
+			int[] at = view.at(direction(world, turn));
+			if (at == null) {
 				continue;
 			}
-			double nx = -dir.dot(left) / depth / (tan * aspect), ny = dir.dot(up) / depth / tan;
-			if (Math.abs(nx) > 1.0 || Math.abs(ny) > 1.0) {
-				continue;
-			}
-			int x = Math.round((float)(width / 2.0 * (1.0 + nx))), y = Math.round((float)(height / 2.0 * (1.0 - ny)));
+			int x = at[0], y = at[1];
 			boolean glowing = GLOWING_UNTIL[world] > clock;
 			float twinkle = 1.0F - TWINKLE * (0.5F + 0.5F * Mth.sin((clock + partial) * TWINKLE_RATE + world * 1.7F));
 			float light = night * SEEN[world] * twinkle * (glowing ? GLOW_GAIN : BASE_LIGHT);

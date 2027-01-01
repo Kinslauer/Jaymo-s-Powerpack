@@ -44,6 +44,10 @@ public final class Aftermath {
 	/** Less than this much of the breaking isn't held against anyone (share). */
 	private static final float A_HAND = 0.05F;
 
+	/** On the Overworld: the last {@link #KEPT} to end, the oldest first, for whoever keeps a page of each (Jaymo's Kingdoms' {@code FallPages}). */
+	static final AttachmentType<List<Last>> ENDED = AttachmentRegistry.create(JaymosPowers.id("incursions_ended"), b -> b.persistent(Last.CODEC.listOf()));
+	private static final int KEPT = 32;
+
 	private Aftermath() {
 	}
 
@@ -72,9 +76,17 @@ public final class Aftermath {
 		Parley.over(server, state, how);
 		Last last = new Last(state.target(), state.kind(), how, server.overworld().getGameTime(), List.copyOf(kept));
 		server.overworld().setAttached(LAST, last);
+		List<Last> ended = new java.util.ArrayList<>(ended(server));
+		ended.add(last);
+		server.overworld().setAttached(ENDED, List.copyOf(ended.subList(Math.max(0, ended.size() - KEPT), ended.size())));
 		if (last.target() == SpaceFlight.HOME) {
 			server.overworld().setAttached(OURS, last);
 		}
+	}
+
+	/** The last of them to end, the oldest first. */
+	static List<Last> ended(MinecraftServer server) {
+		return server.overworld().getAttachedOrElse(ENDED, List.of());
 	}
 
 	/** The last to end over the Overworld, or null. */

@@ -1482,4 +1482,46 @@ public final class IncursionTests {
 		}
 		helper.succeed();
 	}
+
+	@GameTest
+	public void theLastToEndAreAllRemembered(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final java.util.List<Aftermath.Last> was = server.overworld().getAttached(Aftermath.ENDED);
+		try {
+			keeping(server, () -> {
+				server.overworld().removeAttached(Aftermath.ENDED);
+				Incursion.begin(server, SpaceFlight.HOME, Incursion.Kind.LIVING);
+				Endings.broken(server, Incursion.state(server));
+				Incursion.begin(server, ZFighterSpace.GLACIA, Incursion.Kind.DEAD);
+				Endings.broken(server, Incursion.state(server));
+				final long[][] ended = SkyWatch.ended(server);
+				check(helper, ended.length == 2 && ended[0][0] == SpaceFlight.HOME && ended[1][0] == ZFighterSpace.GLACIA && ended[1][1] == 1 && ended[1][2] == Aftermath.BROKEN,
+					"both, the oldest first: %s", java.util.Arrays.deepToString(ended));
+			});
+		} finally {
+			back(server.overworld(), Aftermath.ENDED, was);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void hangsByTheLightOfTheWorldItFallsOn(final GameTestHelper helper) {
+		final net.minecraft.server.level.ServerLevel home = helper.getLevel().getServer().overworld();
+		for (final int world : new int[] {ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA, ZFighterSpace.VERDANT}) {
+			final Vec3 light = (world == ZFighterSpace.MOON ? com.jaymospowers.power.zfighter.sky.PodScope.moon(home, Vec3.ZERO)
+				: com.jaymospowers.power.zfighter.sky.PodScope.direction(world, 1.0)).normalize();
+			double was = 180.0;
+			for (final double gap : new double[] {Incursion.FAR, Incursion.CLOSING, 0.0}) {
+				final Vec3 way = com.jaymospowers.power.zfighter.sky.PodScope.falling(home, Vec3.ZERO, new Incursion.State(world, 0, gap, 0.0, 0.0F, 0.0F), 1.0);
+				final double off = Math.toDegrees(Math.acos(Math.min(1.0, way.dot(light))));
+				check(helper, Math.abs(way.length() - 1.0) < 1.0E-6 && off > 0.1 && off < 8.0 && off < was, "by world %s's light and nearer as it comes, not %s off after %s", world, off, was);
+				was = off;
+			}
+		}
+		for (final Incursion.Kind kind : Incursion.Kind.values()) {
+			final String key = "message.jaymospowers.scope.falling." + kind.name().toLowerCase(java.util.Locale.ROOT);
+			check(helper, net.minecraft.locale.Language.getInstance().has(key), "nobody has written %s", key);
+		}
+		helper.succeed();
+	}
 }

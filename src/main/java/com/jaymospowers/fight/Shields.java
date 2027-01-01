@@ -1,12 +1,20 @@
 package com.jaymospowers.fight;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
+import java.util.function.BiPredicate;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
@@ -23,6 +31,9 @@ import org.jspecify.annotations.Nullable;
  * speed ({@link Kind#raiseTicks}), parry window ({@link Kind#parryTicks}), bash shove ({@link Kind#bashPush}) and posture
  * soak ({@link Kind#postureShare}). Vanilla and tower shields keep their vanilla first-person look ({@link #vanillaLook})
  * while still using real-face blocking on the server.
+ *
+ * <p>A shield can also be lost: Web's Yank tears one off ({@link #tear}), and a stun shakes loose what another mod's hangs on
+ * ({@link #stunned}), Jaymo's Kingdoms' armoured ogres among them ({@link #TEAR}).
  */
 public final class Shields {
 	/** How far in front of the body center the shield face sits (blocks, at scale 1). */
@@ -31,6 +42,14 @@ public final class Shields {
 	static final double HALF_DEPTH = 0.14;
 	/** Sub-steps along a monster's limb sweep when checking a shield face. */
 	private static final int LIMB_STEPS = 4;
+	/** A torn-away shield flies off this fast toward whoever tore it (blocks/tick). */
+	private static final double TEAR_FLING = 0.5;
+
+	/**
+	 * (Jaymo's Kingdoms, by reflection) Other mods' shields: given the one losing it and who did it (null: a stun), true if a
+	 * shield came off. Kingdoms adds its armoured ogres' ({@code Ogre.tearShield}).
+	 */
+	public static final List<BiPredicate<LivingEntity, @Nullable LivingEntity>> TEAR = new ArrayList<>();
 
 	private Shields() {
 	}
@@ -131,6 +150,50 @@ public final class Shields {
 	public static ItemStack held(LivingEntity entity) {
 		InteractionHand hand = hand(entity);
 		return hand == null ? ItemStack.EMPTY : entity.getItemInHand(hand);
+	}
+
+	/**
+	 * {@code by} tears {@code target}'s shield away (Yank): a mob's held shield flies off toward them, or another mod's comes
+	 * off. True if a shield came away (the Yank does nothing more). Never a player's.
+	 */
+	public static boolean tear(LivingEntity target, LivingEntity by) {
+		if (!(target.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		if (target instanceof Mob mob) {
+			for (InteractionHand hand : InteractionHand.values()) {
+				ItemStack held = mob.getItemInHand(hand);
+				if (isShield(held)) {
+					mob.stopUsingItem();
+					mob.setItemInHand(hand, ItemStack.EMPTY);
+					Vec3 at = mob.getEyePosition().subtract(0.0, 0.4, 0.0);
+					ItemEntity item = new ItemEntity(level, at.x, at.y, at.z, held);
+					Vec3 toward = by.position().subtract(at).multiply(1.0, 0.0, 1.0).normalize().scale(TEAR_FLING);
+					item.setDeltaMovement(toward.x, 0.3, toward.z);
+					item.setPickUpDelay(10);
+					level.addFreshEntity(item);
+					level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.SHIELD_BREAK.value(), SoundSource.HOSTILE, 0.8F, 1.3F);
+					return true;
+				}
+			}
+		}
+		return loosen(target, by);
+	}
+
+	/** {@code target} was stunned: what other mods' shields hang on shakes loose, with no one to blame. */
+	public static void stunned(LivingEntity target) {
+		if (!target.level().isClientSide()) {
+			loosen(target, null);
+		}
+	}
+
+	private static boolean loosen(LivingEntity target, @Nullable LivingEntity by) {
+		for (BiPredicate<LivingEntity, @Nullable LivingEntity> shield : TEAR) {
+			if (shield.test(target, by)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** Stances a shield takes: the three lines (low, middle, high). */
