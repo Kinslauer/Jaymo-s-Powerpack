@@ -222,8 +222,6 @@ public final class CloseBows {
 		mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
 		mob.setAggressive(true);
 		SHOTS.put(mob, new Shot(target, now + hit, move.clip()));
-		// (h1) told to Powers' Learning as it starts: a dodge of its arrow counts as stopping it
-		PowersCompat.learnThrown(mob, "swing:" + move.clip(), hit);
 		return length;
 	}
 
@@ -242,8 +240,6 @@ public final class CloseBows {
 		level.addFreshEntity(arrow);
 		level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.ARROW_SHOOT, SoundSource.HOSTILE, 1.0F,
 			1.0F / (mob.getRandom().nextFloat() * 0.4F + 0.8F));
-		// (h1) those who see it loose count it toward the move, as they would a blow landing
-		PowersCompat.learnLanded(mob, null, "swing:" + shot.clip());
 	}
 
 	/** {@code mob}'s blow landed on {@code target}: a bow swipe shoves it back, for room to shoot. */

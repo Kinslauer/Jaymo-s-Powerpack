@@ -194,9 +194,9 @@ public final class HudZones {
 		return hiddenUntil;
 	}
 
-	/** A film is up: the zoned HUD stays hidden for this long (call it every frame the film draws). */
+	/** A film is up: the zoned HUD stays hidden for this long, or a couple of frames on a slower game (call it every frame the film draws). */
 	public static void hideFor(long millis) {
-		long until = System.nanoTime() + millis * 1_000_000L;
+		long until = System.nanoTime() + Math.max(millis * 1_000_000L, fresh());
 		AtomicLong hidden = hiddenClock();
 		hidden.accumulateAndGet(until, Math::max);
 	}

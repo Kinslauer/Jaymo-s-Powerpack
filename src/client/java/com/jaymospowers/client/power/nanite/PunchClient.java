@@ -99,7 +99,9 @@ public final class PunchClient {
 			looked = true;
 			snatch = NanoInput.worldHasMod() && PunchRules.canPunch(player) && !digs(minecraft, player) && itemAhead(minecraft, player);
 		}
-		return snatch && PunchRules.canPunch(player) && claims(minecraft, player);
+		// (nor while a race's own hold has the button: that isn't digging either)
+		return snatch && PunchRules.canPunch(player) && (claims(minecraft, player)
+			|| com.jaymospowers.client.power.zfighter.RaceHoldClient.keeps(minecraft, player));
 	}
 
 	/** Whether what's in hand is made for the block aimed at (a pick at stone, a shovel at earth): then it digs. */

@@ -111,6 +111,9 @@ public final class SpeechBubbles {
 	 * to you). Anything else said aloud, or to someone else, shows only as dots ({@link #shows}); a player's words always show.
 	 */
 	static final float MUTTER_ALPHA = 0.55F;
+	/** What a solid panel is drawn with: the words' own type, over a plain white texture. */
+	private static final net.minecraft.client.renderer.rendertype.RenderType SOLID_PANEL =
+		net.minecraft.client.renderer.rendertype.RenderTypes.text(net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymoskingdoms", "textures/astronomy/white.png"));
 	/** A muttered line's box: its fill (black, this opacity 0-255, times the words' fade) and its rim (RGB). */
 	static final int MUTTER_FILL_ALPHA = 0x60, MUTTER_RIM = 0x8A8F98;
 	/**
@@ -1206,7 +1209,9 @@ public final class SpeechBubbles {
 			boolean tail = end == n && panel != MUTTER_PANEL;
 			int fill = panelFill(panel, alpha);
 			int rim = ARGB.color(alpha, bubble.rims().get(end - 1));
-			collector.submitCustomGeometry(poseStack, net.minecraft.client.renderer.rendertype.RenderTypes.debugQuads(), (pose, buffer) -> {
+			// (a solid panel writes depth, as the words' own type does: clouds drawn later don't come over it. A mutter's faint one doesn't,
+			// or it would cut a hole in them)
+			collector.submitCustomGeometry(poseStack, panel == MUTTER_PANEL ? net.minecraft.client.renderer.rendertype.RenderTypes.debugQuads() : SOLID_PANEL, (pose, buffer) -> {
 				// the rim: the panel a pixel bigger, corners cut, behind the fill
 				rect(pose, buffer, x0 - 1, y0, x1 + 1, y1, -0.1F, rim);
 				rect(pose, buffer, x0, y0 - 1, x1, y1 + 1, -0.1F, rim);
@@ -1230,25 +1235,30 @@ public final class SpeechBubbles {
 
 	private static void rect(PoseStack.Pose pose, com.mojang.blaze3d.vertex.VertexConsumer buffer, float x0, float y0, float x1, float y1, float z, int color) {
 		// (both windings, so it shows whichever way it's culled)
-		buffer.addVertex(pose, x0, y0, z).setColor(color);
-		buffer.addVertex(pose, x0, y1, z).setColor(color);
-		buffer.addVertex(pose, x1, y1, z).setColor(color);
-		buffer.addVertex(pose, x1, y0, z).setColor(color);
-		buffer.addVertex(pose, x0, y0, z).setColor(color);
-		buffer.addVertex(pose, x1, y0, z).setColor(color);
-		buffer.addVertex(pose, x1, y1, z).setColor(color);
-		buffer.addVertex(pose, x0, y1, z).setColor(color);
+		corner(pose, buffer, x0, y0, z, color);
+		corner(pose, buffer, x0, y1, z, color);
+		corner(pose, buffer, x1, y1, z, color);
+		corner(pose, buffer, x1, y0, z, color);
+		corner(pose, buffer, x0, y0, z, color);
+		corner(pose, buffer, x1, y0, z, color);
+		corner(pose, buffer, x1, y1, z, color);
+		corner(pose, buffer, x0, y1, z, color);
 	}
 
 	private static void tri(PoseStack.Pose pose, com.mojang.blaze3d.vertex.VertexConsumer buffer, float ax, float ay, float bx, float by, float cx, float cy, float z, int color) {
 		// (a quad with its last corner doubled)
-		buffer.addVertex(pose, ax, ay, z).setColor(color);
-		buffer.addVertex(pose, cx, cy, z).setColor(color);
-		buffer.addVertex(pose, bx, by, z).setColor(color);
-		buffer.addVertex(pose, bx, by, z).setColor(color);
-		buffer.addVertex(pose, ax, ay, z).setColor(color);
-		buffer.addVertex(pose, bx, by, z).setColor(color);
-		buffer.addVertex(pose, cx, cy, z).setColor(color);
-		buffer.addVertex(pose, cx, cy, z).setColor(color);
+		corner(pose, buffer, ax, ay, z, color);
+		corner(pose, buffer, cx, cy, z, color);
+		corner(pose, buffer, bx, by, z, color);
+		corner(pose, buffer, bx, by, z, color);
+		corner(pose, buffer, ax, ay, z, color);
+		corner(pose, buffer, bx, by, z, color);
+		corner(pose, buffer, cx, cy, z, color);
+		corner(pose, buffer, cx, cy, z, color);
+	}
+
+	private static void corner(PoseStack.Pose pose, com.mojang.blaze3d.vertex.VertexConsumer buffer, float x, float y, float z, int color) {
+		// (a mutter's type has no texture or light: they're left out of it)
+		buffer.addVertex(pose, x, y, z).setColor(color).setUv(0.5F, 0.5F).setLight(0xF000F0);
 	}
 }

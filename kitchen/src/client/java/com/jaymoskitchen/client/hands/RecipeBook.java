@@ -21,6 +21,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -77,14 +78,20 @@ final class RecipeBook {
 			}
 		}
 		Dish picked = sync != null && sync.phase() == HandsSync.PHASE_STAGING && sync.picks() > 0 ? Dish.byIndex(sync.dish()) : null;
+		Font font = minecraft.font;
+		// (what one's short of, on more than one line if it's long)
+		List<FormattedCharSequence> needs = new ArrayList<>();
+		for (Short s : nearly.subList(0, Math.min(MOST_SHORT, nearly.size()))) {
+			needs.addAll(font.split(Component.translatable("hud.jaymoskitchen.book.needs", name(s.dish()), Component.translatable(s.missing().translationKey())),
+				WIDTH - PAD * 2 - 4));
+		}
 		int lines = 1 + 1 + Math.max(1, Math.min(MOST_READY, ready.size())) + (ready.size() > MOST_READY ? 1 : 0)
-			+ (nearly.isEmpty() ? 0 : 1 + Math.min(MOST_SHORT, nearly.size()));
+			+ (nearly.isEmpty() ? 0 : 1 + needs.size());
 		int height = PAD * 2 + lines * LINE + (picked != null ? 2 + LINE + SLOT + LINE : 0);
 		int[] at = HudZones.place(HudZones.INSPECT, "jaymoskitchen:recipe_book", 0, WIDTH, height);
 		if (at == null) {
 			return;
 		}
-		Font font = minecraft.font;
 		HudStyle.plate(graphics, at[0], at[1], WIDTH, height, PAGE, RIM);
 		int x = at[0] + PAD;
 		int y = at[1] + PAD;
@@ -108,10 +115,8 @@ final class RecipeBook {
 		if (!nearly.isEmpty()) {
 			HudStyle.text(graphics, font, Component.translatable("hud.jaymoskitchen.book.short"), x, y, HudStyle.DIM);
 			y += LINE;
-			for (int i = 0; i < Math.min(MOST_SHORT, nearly.size()); i++) {
-				Short s = nearly.get(i);
-				HudStyle.text(graphics, font, Component.translatable("hud.jaymoskitchen.book.needs", name(s.dish()), Component.translatable(s.missing().translationKey())),
-					x + 4, y, HudStyle.TEXT);
+			for (FormattedCharSequence line : needs) {
+				graphics.text(font, line, x + 4, y, HudStyle.TEXT, true);
 				y += LINE;
 			}
 		}

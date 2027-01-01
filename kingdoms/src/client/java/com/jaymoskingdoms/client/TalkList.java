@@ -1,11 +1,13 @@
 package com.jaymoskingdoms.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -36,6 +38,8 @@ public final class TalkList {
 	 * size), and how far in from the screen's right edge it stands.
 	 */
 	public static final int ROW = 11, PAD = 4, WIDE = 200, NARROW = 140, GAP = 6, EDGE = 10;
+	/** How much taller a row is for each line more its words need. */
+	private static final int LINE = 10;
 	/** How far a row's words start in, after its number. */
 	static final int NUMBER_ROOM = 12;
 	/** The who-they-are line's height; a button's padding across, its height and the gap between two. */
@@ -165,7 +169,17 @@ public final class TalkList {
 		}
 		wide = Math.min(Math.min(WIDE, Math.round((width - 20) / scale)), wide);
 		int headH = head == null ? 0 : HEAD_H + 2;
-		int high = PAD * 2 + headH + n * ROW;
+		// (an answer too long for the widest list goes on underneath, all of it to be read)
+		List<List<FormattedCharSequence>> words = new ArrayList<>();
+		int[] rowY = new int[n + 1];
+		for (int i = 0; i < n; i++) {
+			if (i < shown.size()) {
+				Entry e = shown.get(i);
+				words.add(font.split(Component.literal(e.label() + (e.opens() ? OPENS : "")), wide - PAD * 2 - NUMBER_ROOM - (e.weighs() != 0 ? WEIGH_ROOM : 0)));
+			}
+			rowY[i + 1] = rowY[i] + ROW + (i < shown.size() ? Math.max(0, words.get(i).size() - 1) * LINE : 0);
+		}
+		int high = PAD * 2 + headH + rowY[n];
 
 		// where: low on the right, its foot just over the bottom bar, clear of the top bar; over the subtitle instead where the
 		// screen is too narrow for the two side by side
@@ -194,8 +208,11 @@ public final class TalkList {
 
 		int at = TreeWheel.NONE;
 		int rows = PAD + headH;
-		if (mx >= 0 && mx < wide && my >= rows && my < rows + n * ROW) {
-			at = (my - rows) / ROW;
+		if (mx >= 0 && mx < wide && my >= rows && my < rows + rowY[n]) {
+			at = 0;
+			while (my >= rows + rowY[at + 1]) {
+				at++;
+			}
 		}
 		int shownLit = lit >= 0 ? (lit >= from && lit < from + shown.size() ? lit - from : TreeWheel.NONE)
 			: lit == MORE && more ? shown.size() : lit == TreeWheel.HUB && hub != null ? n - 1 : TreeWheel.NONE;
@@ -209,25 +226,30 @@ public final class TalkList {
 			boolean lights = i == on;
 			// (a new list rises in row by row)
 			float pop = Ui.spring(Ui.progress(since, i * TreeWheel.STAGGER_MS, TreeWheel.OPEN_MS));
-			int y = rows + i * ROW + Math.round((1.0F - pop) * 3.0F) + (lights && pressed ? 1 : 0);
+			int tall = rowY[i + 1] - rowY[i];
+			int y = rows + rowY[i] + Math.round((1.0F - pop) * 3.0F) + (lights && pressed ? 1 : 0);
 			if (e.weighs() != 0 && !e.dim()) {
 				// (Andy's pick, 2026-12-27: "the whole row tinted ... you can't be surprised by it") and a square at its end
 				int tint = 0xFF000000 | (e.weighs() > 0 ? com.jaymoskingdoms.Weighs.KIND : com.jaymoskingdoms.Weighs.CRUEL);
-				g.fill(2, y, wide - 2, y + ROW - 1, Ui.fade(tint, lights ? pressed ? 0.6F : 0.45F : 0.2F));
-				g.fill(2, y, 3, y + ROW - 1, tint);
+				g.fill(2, y, wide - 2, y + tall - 1, Ui.fade(tint, lights ? pressed ? 0.6F : 0.45F : 0.2F));
+				g.fill(2, y, 3, y + tall - 1, tint);
 				g.fill(wide - PAD - 4, y + 3, wide - PAD, y + 7, tint);
 			} else if (lights) {
 				int accent = e.accent() != 0 ? e.accent() : TreeWheel.REPLY;
-				g.fill(2, y, wide - 2, y + ROW - 1, Ui.fade(accent, pressed ? 0.45F : 0.25F));
-				g.fill(2, y, 3, y + ROW - 1, accent);
+				g.fill(2, y, wide - 2, y + tall - 1, Ui.fade(accent, pressed ? 0.45F : 0.25F));
+				g.fill(2, y, 3, y + tall - 1, accent);
 			}
 			String number = isHub ? "0" : (i + 1) + "";
 			int ink = e.dim() || pressed && !lights ? FAINT : isHub && !lights ? 0xFFB8BEC8 : TEXT;
 			g.text(font, number, PAD, y + 1, FAINT, true);
-			int room = wide - PAD * 2 - NUMBER_ROOM - (e.weighs() != 0 ? WEIGH_ROOM : 0) - (e.opens() ? font.width(OPENS) : 0) - (isMore ? font.width(pageText) + 4 : 0);
-			String words = Ui.cut(font, e.label(), room);
 			int colour = e.accent() != 0 && !e.dim() ? lights ? Ui.mix(e.accent(), 0xFFFFFFFF, 0.35F) : e.accent() : ink;
-			g.text(font, words + (e.opens() ? OPENS : ""), PAD + NUMBER_ROOM, y + 1, colour, true);
+			if (isMore || isHub) {
+				g.text(font, Ui.cut(font, e.label(), wide - PAD * 2 - NUMBER_ROOM - (isMore ? font.width(pageText) + 4 : 0)), PAD + NUMBER_ROOM, y + 1, colour, true);
+			} else {
+				for (int j = 0; j < words.get(i).size(); j++) {
+					g.text(font, words.get(i).get(j), PAD + NUMBER_ROOM, y + 1 + j * LINE, colour, true);
+				}
+			}
 			if (isMore) {
 				g.text(font, pageText, wide - PAD - font.width(pageText), y + 1, FAINT, true);
 			}

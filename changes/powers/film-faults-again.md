@@ -1,0 +1,13 @@
+# More faults seen on film, mended
+- The sun's and the gate's ultimates hit a fighter's foes for what they say. They were struck as bare blows, which a fighter's are held to a punch's 7 to 9 (`GodTier.harm`; it's ki now, for anyone with the fighter's power).
+- Holding C a little long while Eightfold Gate or Twin Suns waits for its next C no longer does nothing (`ZFighterFormMenu`).
+- A web that strikes the head of anyone who stands upright covers the face, from any side of the head (`WebShotAim`).
+- By day, the dying star is black all through with a disc that shows, and Eightfold Gate's signs and beam and Heaven's Armoury's trails and beam keep their gold (`Flat.glow`, `Flat.solidBall`). Each of these lights is drawn twice, so up to twice its quads while it's up.
+- The symbiote's wings no longer flicker with stripes (`WebSymbioteWingsLayer`).
+- With nanites and a race's own left hold (a Sylvan's Wood path), aiming at a dropped item no longer digs up the block behind it (`PunchClient`). Which of the two holds should win is still Andy's to say.
+- The lesson box stays put when the hotbar hides, and its last line wraps inside the box (`LessonBox`).
+- A tip card comes in under the effect icons, and waits while it would lie over the list of what you can do to whoever you look at, kill or spare among it (`TipCard`, `Glance`, `ContextHints`).
+- "Carrying ... kg" is at the inventory's top left, clear of other mods' buttons at the right (`PackWeightClient`).
+- The brass fitting's finish buttons are two to a row, wide enough for their names (`FittingScreen`).
+- The dark at the sides of the screen near a great foe is one smooth fade, not stripes (`DreadVignette`).
+- Type-checked only: not built with Gradle, not played.

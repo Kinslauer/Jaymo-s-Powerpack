@@ -61,8 +61,8 @@ public final class EquestrianClient {
 	private static final int BAR_WIDTH = 64;
 	/** The powers' chip row is this tall (its readouts stack above it); the HUD sits over it. */
 	private static final int CHIP = 20;
-	/** (HUD rework) the riding piece's height: needs bars (y-16) down to the charge bar (y+6). */
-	private static final int RIDING_H = 22;
+	/** (HUD rework) the riding piece's height: needs bars (y-19) down to the charge bar (y+6). */
+	private static final int RIDING_H = 25;
 	private static final int[] GAIT_COLORS = {0xA0A0A0, 0xBFF4EA, 0x7FD4FF, 0xFFD45A, 0xFF9A4A};
 	private static final int STAMINA_COLOR = 0x8FE07A, LOW_COLOR = 0xFFC04A, BLOWN_COLOR = 0xE04040, SPRINT_COLOR = 0xFFFFFF;
 	private static final String[] STATS = {"speed", "stamina", "jump", "courage", "temper"};
@@ -296,24 +296,25 @@ public final class EquestrianClient {
 			label.append(Component.literal("  ")).append(Component.translatable("hud.jaymoskingdoms.riding_on").withColor(CRUISE_COLOR));
 		}
 		// (HUD rework) one piece in the right dock, row 40 (label, pips, needs bars and stamina in one box); the zone handles narrow screens
+		// (the bars are as long as the words, and the pips stand under them)
 		int boxW = Math.max(BAR_WIDTH, font.width(label));
 		int[] at = HudZones.place(HudZones.DOCK_RIGHT, "jaymoskingdoms:riding", 40, boxW, RIDING_H);
 		if (at == null) {
 			return;
 		}
 		int x0 = at[0];
-		int y = at[1] + 16;
-		graphics.fill(x0 - 1, y - 1, x0 + BAR_WIDTH + 1, y + 3, HudStyle.PLATE);
-		graphics.fill(x0, y, x0 + Mth.ceil(BAR_WIDTH * share), y + 2, 0xFF000000 | color);
-		int mark = x0 + (int)Math.round(BAR_WIDTH * Equestrian.WIND_BACK);
+		int y = at[1] + 19;
+		graphics.fill(x0 - 1, y - 1, x0 + boxW + 1, y + 3, HudStyle.PLATE);
+		graphics.fill(x0, y, x0 + Mth.ceil(boxW * share), y + 2, 0xFF000000 | color);
+		int mark = x0 + (int)Math.round(boxW * Equestrian.WIND_BACK);
 		graphics.fill(mark, y - 1, mark + 1, y + 3, 0xFF606060);
-		graphics.text(font, label, x0, y - 11, 0xE0FFFFFF);
+		graphics.text(font, label, x0, y - 14, 0xE0FFFFFF);
 		// (0.7.305) the charge, a thin bar under the stamina; it glows once it's enough to run things down
 		float charge = Mounted.charge(horse);
 		if (charge > 0.0F) {
 			int cc = charge >= Mounted.CHARGE_READY ? pulse(CHARGE_COLOR, 0xFFFFFF, time * 0.6F) : 0x806040;
-			graphics.fill(x0 - 1, y + 4, x0 + BAR_WIDTH + 1, y + 6, HudStyle.PLATE);
-			graphics.fill(x0, y + 4, x0 + Mth.ceil(BAR_WIDTH * charge), y + 5, 0xFF000000 | cc);
+			graphics.fill(x0 - 1, y + 4, x0 + boxW + 1, y + 6, HudStyle.PLATE);
+			graphics.fill(x0, y + 4, x0 + Mth.ceil(boxW * charge), y + 5, 0xFF000000 | cc);
 		}
 		// the gait ladder: five pips, lit to the current one
 		for (Gait g : Gait.values()) {
@@ -326,7 +327,7 @@ public final class EquestrianClient {
 		Bond b = horse.getAttached(Bonding.BOND);
 		// (its owner isn't synced to clients; a horse that knows you is a horse of yours or a friend's)
 		if (b != null && horse.isTamed() && b.knows(player.getUUID()) && !Equestrian.undead(horse)) {
-			needs(graphics, b, x0, y - 15, BAR_WIDTH, time);
+			needs(graphics, b, x0, y - 18, boxW, time);
 		}
 	}
 

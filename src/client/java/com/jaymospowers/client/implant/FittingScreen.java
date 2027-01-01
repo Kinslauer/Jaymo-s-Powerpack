@@ -150,17 +150,18 @@ public class FittingScreen extends Screen {
 		}
 		// refinish it
 		if (state == Fitting.IMPLANT) {
-			int bw = (w - 6) / 4;
+			// (two to a row: four across left no room for their names)
+			int bw = (w - 2) / 2;
 			int n = 0;
 			for (Finish finish : Finish.values()) {
 				if (!finish.pickable) {
 					continue;
 				}
-				FlatButton b = addRenderableWidget(new Swatch(x + n * (bw + 2), y, bw, 16, finish));
+				FlatButton b = addRenderableWidget(new Swatch(x + n % 2 * (bw + 2), y + n / 2 * 18, bw, 16, finish));
 				b.active = !looking;
 				n++;
 			}
-			y += 20;
+			y += (n + 1) / 2 * 18 + 2;
 		}
 		// what could go in
 		List<Integer> offers = fitting(this.picked);

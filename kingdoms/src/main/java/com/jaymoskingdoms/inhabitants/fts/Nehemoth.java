@@ -730,7 +730,14 @@ public class Nehemoth extends Monster implements GeoEntity, NetherBeast {
 		}));
 		controllers.add(new AnimationController<Nehemoth>("action", 4, test -> {
 			RawAnimation animation = test.animatable().actAnimation();
-			return animation == null ? PlayState.STOP : test.setAndContinue(animation);
+			if (animation == null) {
+				if (test.controller().getCurrentRawAnimation() != null) {
+					// (so the same act again starts from its beginning)
+					test.controller().reset();
+				}
+				return PlayState.STOP;
+			}
+			return test.setAndContinue(animation);
 		}));
 	}
 

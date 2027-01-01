@@ -1524,9 +1524,8 @@ public final class DialogueCinematic {
 		if (shown <= 0.0F) {
 			return;
 		}
-		if (running) {
-			HudZones.hideFor(100);
-		}
+		// (till the bars have slid away: nothing of the HUD's shows half under them)
+		HudZones.hideFor(100);
 		int width = graphics.guiWidth(), height = graphics.guiHeight();
 		int bar = Math.round(height * BAR_SHARE * shown);
 		graphics.fill(0, 0, width, bar, 0xFF000000);

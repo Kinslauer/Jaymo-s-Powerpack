@@ -85,6 +85,9 @@ public final class ContextHints {
 	private static List<String[]> shown = List.of();
 	private static int steady;
 	private static float fade, lastFade;
+	/** The list's top as last drawn (gui px), and when (ms). */
+	private static int topAt;
+	private static long drawnAt;
 
 	private ContextHints() {
 	}
@@ -369,6 +372,11 @@ public final class ContextHints {
 		};
 	}
 
+	/** The top of the list while it's up (gui px), else far below any screen ({@link TipCard} keeps off it). */
+	static int top() {
+		return net.minecraft.util.Util.getMillis() - drawnAt < 250L ? topAt : Integer.MAX_VALUE;
+	}
+
 	private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		float visible = Mth.lerp(delta.getGameTimeDeltaPartialTick(false), lastFade, fade) * OPACITY;
 		if (visible <= 0.02F || shown.isEmpty() || MessageLine.fighting()) {
@@ -388,6 +396,8 @@ public final class ContextHints {
 		if (at == null) {
 			return;
 		}
+		topAt = at[1];
+		drawnAt = net.minecraft.util.Util.getMillis();
 		int alpha = Math.round(255.0F * visible);
 		graphics.fill(at[0], at[1], at[0] + w, at[1] + h, HudStyle.PLATE_SOFT & 0xFFFFFF | Math.round(0x60 * visible) << 24);
 		int y = at[1] + PAD;

@@ -493,6 +493,7 @@ final class Panics {
 				Frights.panic(level, v, h.spot, z.at, now + EVERY * 3);
 				to = h.spot;
 			}
+			Frights.keepOn(level, v, now);
 			if (!h.there && v.position().distanceToSqr(Vec3.atBottomCenterOf(to)) <= AT_SPOT * AT_SPOT) {
 				h.there = true;
 				shutDoors(level, v);
