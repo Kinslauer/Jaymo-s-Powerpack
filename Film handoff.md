@@ -61,6 +61,8 @@ All eight shots were refilmed on the night of 2026-12-31 to 2027-01-01, because 
 
 **Film-only help in this cut** (tell Andy if asked what is real): every blow and every web move is the game's own. Helped along: water and healing, far more health for him, no damage while he dodges, Axe and the Captain held from swinging when it isn't their turn, Crossbow's lower health, no nets, patrols, storms or fire spread, his aim and the steer to the roof, the chest outline and his fade off.
 
+**Before the next take** (Andy, 2027-01-01: the character "keeps taking damage and going down due to exposure to the elements, hunger and thirst"): in the film world run `gamerule jaymoskitchen:thirst false`, `gamerule jaymoskitchen:body_heat false` and `effect give @a minecraft:saturation infinite 0 true`. Read from the code, not run yet. Andy said "Stop for now" that night: wait for their go-ahead before filming, adding sound or merging PR 4629.
+
 **Traps:** a stopped take leaves its log in the next one. The film copy's Powers and Kingdoms jars are patched with the fixes above (originals in `mods-bak/before-clipfix/`, patched classes and patcher in `mods-bak/patched-2027-01-01/`): replace them with a normal build once the fixes are released. The air kick only follows the punch with no gap. A tap of Yank is the drop kick only on a webbed foe.
 
 **Open:** sound. A webbed foe is hardly thrown sideways by the zip kick, because the web's hold eats the throw: Andy hasn't said whether it should be. Andy said "one of them keeps netting me" and hasn't said who.
