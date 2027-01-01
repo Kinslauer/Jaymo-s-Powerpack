@@ -9,7 +9,7 @@
 - The key clash window waits while you ride, are off the ground, are down, have a boss's bar up, or something near is out to hurt
   someone (`KeyClashes`).
 - The body block shows bad water: the Thirst bar turns murky and the word "Thirsty" stands under it while it lasts. The chat's
-  lines move up over the block instead of being written across it (`BodyBlock`).
+  lines move up over the block instead of being written across it, except while the chat is open to type in (`BodyBlock`).
 - On a slow game the key panel stays under the map instead of slipping behind it (`HudZones`, all three copies).
 - The interact key says "See to the animal" for a dragon, camel, llama or anything else you ride that isn't a horse, donkey or mule
   (`InteractShare`).

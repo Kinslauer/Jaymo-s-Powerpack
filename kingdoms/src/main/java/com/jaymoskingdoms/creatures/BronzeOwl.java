@@ -555,9 +555,12 @@ public class BronzeOwl extends PathfinderMob {
 					return;
 				}
 				if (owner.onGround() && (owner.distanceTo(o) > CATCH_UP || this.stuck(o, owner))) {
-					o.teleportTo(owner.getX() + this.offset.x, owner.getY() + 2.0, owner.getZ() + this.offset.z);
-					o.setDeltaMovement(Vec3.ZERO);
-					return;
+					Vec3 at = this.room(o, owner);
+					if (at != null) {
+						o.teleportTo(at.x, at.y, at.z);
+						o.setDeltaMovement(Vec3.ZERO);
+						return;
+					}
 				}
 				spot = owner.position().add(this.offset).add(0.0, owner.getBbHeight() + 0.6, 0.0);
 			}
@@ -567,6 +570,22 @@ public class BronzeOwl extends PathfinderMob {
 			if (far < 2.0 && owner != null) {
 				o.getLookControl().setLookAt(owner, 30.0F, 30.0F);
 			}
+		}
+
+		/** Where it fits beside its owner: over the shoulder, or lower and closer in under a low roof or by a wall (null: nowhere). */
+		private @Nullable Vec3 room(BronzeOwl o, Player owner) {
+			for (double in = 1.0; in >= 0.0; in -= 0.5) {
+				for (double up : new double[] {2.0, 1.2, 0.6, 0.1}) {
+					Vec3 at = owner.position().add(this.offset.scale(in)).add(0.0, up, 0.0);
+					if (o.level().noCollision(o, o.getDimensions(o.getPose()).makeBoundingBox(at))
+						&& o.level().clip(new net.minecraft.world.level.ClipContext(owner.getEyePosition(), at.add(0.0, 0.4, 0.0),
+							net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, owner)).getType()
+							== net.minecraft.world.phys.HitResult.Type.MISS) {
+						return at;
+					}
+				}
+			}
+			return null;
 		}
 
 		/** It flies straight at its owner, so a wall or a roof between them (its own temple's) holds it: no nearer for a while, and not in sight. */

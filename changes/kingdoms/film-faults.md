@@ -5,7 +5,8 @@
 - An orc camp no longer sounds its alarm at its own ogre, nor do its folk go for it (`CampAlarm`, `OgreHolds`, `Folk`).
 - The camp's buildings have proper names when they are put up (new lang part `camp-buildings`, `BuildNews`).
 - A balloon or airship too badly hit says it is falling, not sinking (`Ship`).
-- The bronze owl comes to you when it has been stuck out of sight for two seconds (`BronzeOwl`).
+- The bronze owl comes to you when it has been stuck six or more blocks away and out of sight for two seconds, and always to a spot
+  where it fits, never into a wall or a roof (`BronzeOwl`).
 - A golem's breastplate sits on its chest when a resource pack moves its body (`GolemGearModel`).
 - The small stable has its horse, and no stubs of wall past its corners; the wayside inn's porch lantern hangs clear of the door
   (`tools/small_structures.py`, `tools/small_designs`, both structures made again). Only ones built from now on.

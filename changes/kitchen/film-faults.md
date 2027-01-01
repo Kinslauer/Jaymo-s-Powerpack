@@ -7,4 +7,5 @@
   (`Scavengers`, `CorpseEntity`).
 - Bad water's thirst is told to Powers' body block, which had nothing to show it with (`ClimateHud`).
 - The HUD's pieces keep their places on a slow game (`HudZones`).
+- Without Powers, the key clash window waits while you ride or are off the ground (`KeyClashes`).
 - Type-checked only: not built with Gradle, not played.

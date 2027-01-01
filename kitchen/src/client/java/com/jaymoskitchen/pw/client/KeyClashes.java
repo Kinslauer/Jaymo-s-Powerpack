@@ -98,7 +98,9 @@ public final class KeyClashes {
 		inWorld++;
 		boolean fighting = player.hurtTime > 0 || com.jaymoskitchen.pw.core.LockOn.target(player) != null
 			|| player.getLastHurtByMob() != null && player.tickCount - player.getLastHurtByMobTimestamp() < CALM;
-		calm = fighting ? 0 : calm + 1;
+		// (nor on a mount or in the air: the window takes every key)
+		boolean away = player.isPassenger() || !player.onGround() && !player.isInWater() && !player.onClimbable();
+		calm = fighting || away ? 0 : calm + 1;
 		if (inWorld < SETTLE) {
 			return;
 		}
