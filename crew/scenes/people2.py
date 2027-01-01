@@ -594,3 +594,190 @@ def hail_bars(c):
         seen["walled"] = peek(hails, "hailedId")
     c.film("behind two blocks of stone no list comes up", 6, wall)
     c.check("nobody is hailed through a thick wall", seen.get("list") and seen.get("walled") == "-1", seen)
+
+
+@scene("people2-film-holds-hands", prs=[3671], needs="While a film plays your clicks do nothing in the world: nothing is thrown or used; once it is over they work again")
+@in_survival
+def film_hands(c):
+    playing = lambda: peek("com.jaymoskingdoms.client.films.LoreFilmClient", "film") not in ("None", "null", "")
+    balls = lambda: int((re.findall(r"snowball x(\d+)", str(c.state().get("bag"))) or [0])[0])
+    c.stage()
+    c.view("first")
+    c.op("gamemode survival @s")
+    c.op("clear @s minecraft:snowball")
+    c.op("item replace entity @s hotbar.0 with minecraft:snowball 16")
+    c.key("key.hotbar.1")
+    time.sleep(1)
+    c.look(0, -10)
+    c.use(); time.sleep(1)
+    left = balls()
+    if not c.check("before the film a click throws a snowball", left == 15, c.state().get("bag")):
+        return
+    seen = {}
+
+    def clicks(c):
+        c.op("kingdom film second_defence")
+        seen["on"] = c.until(playing, 12)
+        time.sleep(1)
+        for _ in range(4):
+            c.use(); c.attack()
+            time.sleep(.6)
+        seen["during"], seen["still"] = balls(), playing()
+        c.hold("key.sneak")
+        seen["over"] = c.until(lambda: not playing(), 6)
+        c.let_go("key.sneak")
+    try:
+        c.film("a lore film plays; the player clicks away at it and nothing is thrown, then Sneak held skips it", 26, clicks)
+    finally:
+        c.let_go("key.sneak")
+    c.check("the film plays", seen.get("on"), seen)
+    c.check("clicks in the film throw nothing", seen.get("on") and seen.get("still") and seen.get("during") == left, seen)
+    c.check("Sneak held skips it", seen.get("on") and seen.get("over"), seen)
+    time.sleep(4)
+    c.use(); time.sleep(1)
+    c.check("afterwards a click throws again", seen.get("over") and balls() == left - 1, (left, balls()))
+
+
+@scene("people2-spear-reach", prs=[3701, 4015, 3965], needs="Fighting somebody with a spear: you see the blow drawn back, and it lands from spear's length, not from six blocks away")
+@in_survival
+def spear_reach(c):
+    c.stage()
+    c.view("first")
+    c.op("summon minecraft:vindicator ~ ~ ~9 {PersistenceRequired:1b,Tags:[\"crew_spear\"],equipment:{mainhand:{id:\"minecraft:iron_spear\",count:1}}}")
+    if not c.check("a spearman is there", c.until(lambda: where(c, "crew_spear"), 5), c.near("vindicator", 20)):
+        return
+    c.op("attribute @s minecraft:max_health base set 60")
+    c.op("effect give @s minecraft:instant_health 1 5 true")
+    c.op("gamemode survival @s")
+    hits = []
+
+    def fight(c):
+        end, was, before = time.time() + 22, health(c), 99
+        while time.time() < end and len(hits) < 6:
+            face(c, "crew_spear")
+            now = c.state()
+            at = where(c, "crew_spear")
+            left, apart = float(str(now.get("health", "0")).split("/")[0]), off(at, now.get("pos"))
+            if left < was - .4:
+                # (the farther of the two looks round the blow: they close in between them)
+                hits.append(round(min(apart, before), 2))
+                # (a step back, so that the next one is thrown at full length)
+                c.key("key.back", 500)
+            was, before = left, apart
+            time.sleep(.1)
+    try:
+        c.film("a vindicator with a spear: it draws the spear back, holds it a moment, and thrusts; the point reaches the player when the wound comes; "
+               "broken: the player is hurt with the spearman still far off", 24, fight)
+        c.check("the spear strikes the player", hits, hits)
+        # (four blocks of reach, and the half-widths of two bodies)
+        c.check("no blow lands from beyond its length", hits and max(hits) <= 4.7, hits)
+    finally:
+        c.op("attribute @s minecraft:max_health base reset")
+
+
+@scene("people2-egg-in-the-face", prs=[3734], needs="Throw an egg at a townsperson: it hurts nobody and starts no fight, but they have a cross word about it")
+@in_survival
+def splat(c):
+    c.stage()
+    tongues(c)
+    c.view("first")
+    person(c, "crew_egged", 0, 4, "gentle")
+    c.op("gamemode survival @s")
+    c.op("item replace entity @s hotbar.0 with minecraft:egg 8")
+    c.key("key.hotbar.1")
+    time.sleep(1)
+    had, seen = hp(c, "crew_egged"), {}
+
+    def throw(c):
+        for _ in range(4):
+            face(c, "crew_egged")
+            c.use()
+            seen["word"] = c.until(lambda: told(c, "crew_egged", "splat.jaymoskingdoms.cross"), 2, .2)
+            if seen["word"]:
+                break
+        time.sleep(3)
+    c.film("an egg bursts on them; they shake it off and grumble, and nobody draws a blade; broken: they fall over, flee screaming or strike back", 12, throw)
+    c.check("they say something cross about it", seen.get("word"), seen)
+    c.check("it does not hurt them", had > 0 and hp(c, "crew_egged") == had, (had, hp(c, "crew_egged")))
+    c.check("they neither ran nor came for the player", seen.get("word") and 1.5 < far(c, "crew_egged") < 9 and health(c) >= 19, (far(c, "crew_egged"), health(c)))
+
+
+@scene("people2-stoneborn-trim", prs=[3154], needs="A Stoneborn sneaks, holds a pickaxe's right click and chips their own stones back: cobblestone falls and the body is smoother")
+@in_survival
+def stone_trim(c):
+    was = kept(c, "jaymoskingdoms:heritage").strip('"')
+    try:
+        c.stage()
+        c.op("kingdom heritage set @s stoneborn")
+        c.op("crewforget jaymoskingdoms:stone_growth jaymoskingdoms:stone_growth_since")
+        c.op("clear @s minecraft:cobblestone")
+        c.op("item replace entity @s hotbar.0 with minecraft:iron_pickaxe")
+        c.key("key.hotbar.1")
+        c.op("gamemode survival @s")
+        c.check("the player is Stoneborn", c.until(lambda: "stoneborn" in kept(c, "jaymoskingdoms:heritage"), 5), kept(c, "jaymoskingdoms:heritage"))
+        time.sleep(4)
+        c.calm()
+        front(c)
+        c.hud(False)
+        c.film("a Stoneborn from the front: a layer of rock all over, raised plates on head and arms, no hair poking through; broken: a plain face, plates hanging in the air or see-through", 5)
+        seen = {}
+
+        def trim(c):
+            c.look(0, 0)
+            c.hold("key.sneak"); time.sleep(.4)
+            c.hold("key.use")
+            seen["stage"] = c.until(lambda: kept(c, "jaymoskingdoms:stone_growth") == "0", 5, .2)
+            c.let_go("key.use"); c.let_go("key.sneak")
+            time.sleep(1.5)
+        c.film("the player chips at themselves with the pickaxe, chips fly, and the plates stand lower than before", 7, trim)
+        c.check("two seconds of chipping take the stone back to just trimmed", seen.get("stage"), kept(c, "jaymoskingdoms:stone_growth"))
+        c.check("cobblestone comes off", c.until(lambda: "cobblestone" in str(c.state().get("bag")), 5), c.state().get("bag"))
+        c.check("the pickaxe wears a little", "damage" in c.op("data get entity @s SelectedItem"), c.op("data get entity @s SelectedItem"))
+    finally:
+        c.let_go("key.use"); c.let_go("key.sneak")
+        c.hud(True)
+        c.op(f"kingdom heritage set @s {was}" if was else "kingdom heritage clear @s")
+
+
+@scene("people2-decaying-king", prs=[3361, 3519], needs="The Decaying King sleeps till you come near, rises in fire, fights, and leaves one of his spoils")
+@in_survival
+def decaying_king(c):
+    king = "@e[type=jaymoskingdoms:decaying_king,sort=nearest,limit=1]"
+    awake = lambda: "1b" in c.op(f"data get entity {king} awake")
+    spoils = ("sovereign_soul_red", "withered_demon_heart", "ruinblade")
+    c.stage(size=40)
+    c.view("first")
+    c.op("summon jaymoskingdoms:decaying_king ~ ~ ~18 {PersistenceRequired:1b,Rotation:[180f,0f]}")
+    if not c.check("the king is there", c.until(lambda: c.near("decaying_king", 40), 6), c.near("", 40)):
+        return
+    time.sleep(2)
+    c.check("from eighteen blocks off he sleeps on", "0b" in c.op(f"data get entity {king} awake"), c.op(f"data get entity {king} awake"))
+    c.op("effect give @s minecraft:resistance 600 3 true")
+    c.op("effect give @s minecraft:regeneration 600 3 true")
+    c.op("gamemode survival @s")
+    full, seen = health(c), {}
+
+    def rise(c):
+        c.look_at(c.near("decaying_king", 40)[0])
+        c.op("tp @s ~ ~ ~7.5")
+        seen["woke"] = c.until(awake, 8)
+        end = time.time() + 18
+        while time.time() < end:
+            k = c.near("decaying_king", 40)
+            if k:
+                c.look_at(k[0])
+            seen["least"] = min(seen.get("least", 99), health(c))
+            time.sleep(.5)
+    c.film("a huge withered king sits with his head down; as the player comes near, stone cracks, fire runs over him and he stands with a blast, then goes for them with his great sword", 28, rise)
+    c.check("coming near wakes him", seen.get("woke"), seen)
+    c.check("he hurts the player", seen.get("least", 99) < full, (full, seen))
+
+    def fall(c):
+        c.op("effect give @s minecraft:resistance 600 4 true")
+        for _ in range(8):
+            c.op(f"damage {king} 400 minecraft:player_attack by @s")
+            time.sleep(.8)
+        seen["drop"] = c.until(lambda: [s for s in spoils if "passed" in c.op(f'execute if entity @e[type=minecraft:item,distance=..40,nbt={{Item:{{id:"jaymospowers:{s}"}}}}]')], 14)
+    c.film("beaten, he burns away in smoke and leaves something lying", 24, fall)
+    c.check("the king is dead", seen.get("woke") and c.until(lambda: not c.near("decaying_king", 60), 6), c.near("decaying_king", 60))
+    c.check("one of his spoils lies there", seen.get("drop") or any(s in str(c.state().get("bag")) for s in spoils), (seen.get("drop"), c.state().get("bag")))
