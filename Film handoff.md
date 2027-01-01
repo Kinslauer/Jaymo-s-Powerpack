@@ -228,6 +228,8 @@ Anything timed in milliseconds instead of ticks (TaCZ's guns are) runs twice as 
 Used for the guns, prone and two-weapon work (branch `claude/twin-aim`), on a stone platform in the sky: y 199, x -1336 to -1328, z 1266 to 1284.
 
 - **Build and start**: `ONLY=1 bash twintest.sh NAME build` with `RIG_NEED=4300 RIG_HEAP=4096M` (enough for tests; films want the defaults). Run it in the background; it's ready at "TEST DONE".
+- **Keep the two set-ups apart**: `rig/setup.txt` dresses him for a fight in the hall, `rig/setup-test.txt` is the platform. Test takes once overwrote the first one.
+- **Two pistols**: left click (`key.attack`) fires the left, right click (`key.use`) the right, from the keys themselves; `shoot(m)` isn't needed for a pair.
 - **Scenes as text**: `relgen3.py` writes the orders, `reltest3.sh LETTERS` plays them and makes one picture sheet a scene. Look from above and from both sides: a gun through a leg can't be seen from the side.
 - **`wait 5` after a `shot`** (pictures are saved late), and 70 to 90 ticks for a pose to settle.
 - `java Dbg CLASS FIELD...` prints a class's live values; `java Lie belly|back|up`, `java Prone up|belly|back twin|one|none|long|as`, `java Empty GUN one|twin`, `java PressR` (TaCZ reads R from the raw key, so `key` can't press it), `java Strokes TICKS`, `java ClickEarly MS` (a click between ticks, as a real mouse's comes).
@@ -235,6 +237,8 @@ Used for the guns, prone and two-weapon work (branch `claude/twin-aim`), on a st
 - **Cameras outside the player**: `view third` then `cam`. `java CamAt` says where the camera really is. `java Watch TICKS` logs what each husk lost and each hand's kick.
 - **Sword of Damocles** falls on the spot you aimed at, about 80 ticks after you let go, 6 blocks wide. It doesn't follow anybody, so hold the foe there or it misses.
 - **Sound**: the Lord's plain staff swing has none in the game, and a parry or block plays only a stone footstep (`fight/Contact.java`). `java Ears` logs what would be heard, `mixlog.py` lays it in.
+
+- **The move camera** (PR https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4612, in the film copy) takes the view on showy moves. `Show.java` switches it off so our own cameras keep it.
 
 ## Open problems
 
