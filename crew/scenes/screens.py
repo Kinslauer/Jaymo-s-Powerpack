@@ -110,6 +110,8 @@ def every_page(c):
                 knock.append([t for t in texts(c) if "Knockout" in t])
                 c.press("Knockout")
             time.sleep(.6)
+            if "FieldGuide" in now[0]:      # (another mod's book, at this end: the wheel turns its own leaves, empty ones, and never the menu's)
+                break
             point(590, 13)
             crew.call("scroll", by=by)
             stuck = 0 if c.until(lambda: page() != now, 4, .3) else stuck + 1
@@ -343,7 +345,11 @@ def journal(c):
     tab(9); time.sleep(1)
     notes = held_by("com.jaymoskingdoms.client.JournalClient", "crumbs")
     c.check("the zombie is written in the Bestiary", "zombie" in notes, notes)
-    click(190, 109); time.sleep(1)
+    # (a row for each, 18 apart, in the order they are kept: a fisher's catches or another beast may stand above it)
+    rows = re.findall(r"Note\[tab=3, key=([^,\]]*)", notes)
+    row = next((i for i, key in enumerate(rows) if "zombie" in key), 1)
+    click(190, 109 + 18 * row); time.sleep(1)
+    c.check("pressed, the zombie's row is the one that opens", on_screen("crumb") == str(row), f"row {on_screen('crumb')} is open; kept: {rows}")
     c.shot("Bestiary: Zombie is listed on the left, and its page on the right hints at what it is and how it fights")
     tab(1); time.sleep(1)
     c.press("World map")
@@ -483,14 +489,14 @@ def class_screen(c):
         for row in (84, 122):
             x = 50
             while x < 470:
-                click(x, row); time.sleep(.15)
+                click(x, row); time.sleep(.1)
                 now = perk()
                 if now != "null" and now not in picked:
-                    picked.append(now); time.sleep(.8)
+                    picked.append(now); time.sleep(.5)
                     x += 26                        # (past this box: a second press on it would learn it)
                 else:
-                    x += 10
-        point(600, 340); time.sleep(2)
+                    x += 13                        # (half a box: none is stepped over)
+        point(600, 340); time.sleep(1.5)
     c.film("the leveling window on the class's tab: a tree of perks joined by lines, each box with its own picture and its name whole or sliding under it, none over another; your character on the right; as perks are pressed, their names and words stand under the character, inside the panel",
            7, look)
     # (three boxes in the Thief's first row and five in the second: two perks on one spot would leave fewer to press)
@@ -617,9 +623,12 @@ def wounds(c):
         for base in (40, 60, 80):
             if most() < 20:
                 c.op(f"attribute @s minecraft:max_health base set {base}"); time.sleep(1)
+    # (a fed body mends this arm within a second of the splint going on, and a mended arm sheds its splint: no mending while it is looked at)
+    c.op("gamerule natural_health_regeneration false")
     try:
         arm(c)
     finally:
+        c.op("gamerule natural_health_regeneration true")
         c.close()
         c.op("attribute @s minecraft:max_health base set 20")
         c.op("wounds heal @s")
