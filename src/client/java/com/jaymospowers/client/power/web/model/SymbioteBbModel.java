@@ -42,6 +42,10 @@ public final class SymbioteBbModel {
 	private static final float HEAD_YAW_LIMIT = 75.0F;
 	/** A wearer's arm runs 3 pixels out from its joint and 1 in, so its middle is this far out. */
 	private static final float ARM_MIDDLE = 1.0F;
+	/** The top of a wearer's body, which it hangs from (Blockbench pixels up from the ground). */
+	private static final float BODY_TOP = 24.0F;
+	/** Legs are set this much higher than the wearer's (pixels), or the tops of both would show in one plane on a stride. */
+	private static final float LEG_LIFT = 0.1F;
 	/** A jointed body's legs are longer than a wearer's, so they swing less for the same stride. */
 	private static final float LEG_SWING = 0.75F;
 	/** ...and less again on four legs, which reach out sideways from the hips. */
@@ -279,7 +283,7 @@ public final class SymbioteBbModel {
 			PoseStack local = fromPose(pose);
 			parent.body.translateAndRotate(local);
 			local.scale(scale / 16.0F, -scale / 16.0F, scale / 16.0F);
-			local.translate(-bodyBone.origin[0], -bodyBone.origin[1], -bodyBone.origin[2]);
+			local.translate(-bodyBone.origin[0], -BODY_TOP, -bodyBone.origin[2]);
 			emitTorsoEmblemQuads(local.last(), buffer, light, this.torsoBox);
 		});
 	}
@@ -454,11 +458,14 @@ public final class SymbioteBbModel {
 			stack.pushPose();
 			part.translateAndRotate(stack);
 			stack.scale(scale / 16.0F, -scale / 16.0F, scale / 16.0F);
+			boolean leg = part == parent.rightLeg || part == parent.leftLeg;
 			float anchorX = part == parent.rightArm ? limbAnchorX(bn, -ARM_MIDDLE)
 				: part == parent.leftArm ? limbAnchorX(bn, ARM_MIDDLE)
-				: part == parent.rightLeg || part == parent.leftLeg ? limbAnchorX(bn, 0.0F)
+				: leg ? limbAnchorX(bn, 0.0F)
 				: bone.origin[0];
-			stack.translate(-anchorX, -bone.origin[1], -bone.origin[2]);
+			// (some bodies turn about a point a pixel lower, which hung them a pixel high: a bare line at the waist)
+			float anchorY = part == parent.body ? BODY_TOP : leg ? bone.origin[1] - LEG_LIFT : bone.origin[1];
+			stack.translate(-anchorX, -anchorY, -bone.origin[2]);
 			for (Node child : bn.children) {
 				renderSubtree(child, stack, buffer, light);
 			}
