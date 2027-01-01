@@ -91,6 +91,7 @@ class Whole(unittest.TestCase):
 
     def test_drawn_or_said_not_to_be(self):
         told = {u["what"] for u in self.data["unknown"]}
+        told |= {f"{w.split(': ')[0]}:{x}" for w in told if ": " in w for x in w.split(": ", 1)[1].split(", ")}
         bad = [k for k, b in self.data["bodies"].items() if b["model"] == "unknown" and b["id"] not in told]
         self.assertEqual(bad, [])
 
@@ -114,13 +115,13 @@ class Whole(unittest.TestCase):
     def test_reduced_set_covers(self):
         d = self.data
         b, w, h, m = ({c[i] for c in self.cases} for i in (1, 2, 3, 4))
-        self.assertEqual([k for k, x in d["bodies"].items() if x["living"] and k not in b], [])
+        self.assertEqual([k for k, x in d["bodies"].items() if x["living"] and x["model"] != "nothing drawn" and k not in b], [])
         unworn = {u["what"] for u in d["unknown"]}
         self.assertEqual([k for k in d["worn"] if k not in w and k not in unworn], [])
         items = lambda g: {census.part(f"{ns}.{i}") for ns, v in g["items"].items() for i in v.split()}
         self.assertEqual([i for g in d["held"].values() if g["weapon"] for i in items(g) if i not in h], [])
         self.assertEqual([k for k, g in d["held"].items() if not items(g) & h], [])
-        self.assertEqual([k for k, x in d["moves"].items() if x["bodies"] and k not in m and not x.get("thing")], [])
+        self.assertEqual([k for k, x in d["moves"].items() if x["bodies"] and k not in m and not any(x.get(y) for y in ("thing", "effect", "alias_of", "unplayed"))], [])
 
     def test_cases_can_happen(self):
         d, bad = self.data, []
@@ -130,8 +131,9 @@ class Whole(unittest.TestCase):
             mv, bd = d["moves"][m], d["bodies"][b]
             ok = b in (mv["bodies"] if isinstance(mv["bodies"], list) else who[mv["bodies"]])
             ok &= h == "none" and mv["needs"] in ("any", "empty") or h != "none" and bool(bd.get("holds")) and mv["needs"] in ("any", pose.get(h))
+            ok &= (bd["living"] and bd["model"] != "nothing drawn") or bool(census.CORPSE.search(b))
             fits = d["worn"][w]["fits"] if w != "none" else None
-            ok &= fits is None or fits == b or b in who.get(fits, ())
+            ok &= fits is None or fits in (b, bd.get("build_of")) or b in who.get(fits, ())
             if not ok:
                 bad.append(i)
         self.assertEqual(bad, [])
@@ -145,6 +147,50 @@ class Whole(unittest.TestCase):
         raised = {c[2] for c in self.cases if c[5] == "wide piece, arms raised"}
         on_player = {k for k, x in d["worn"].items() if x.get("wide") and x["fits"] in ("armour", "player")}
         self.assertEqual(on_player - raised, set())
+
+    def test_tricks_only_on_those_that_do_them(self):
+        """Dog tricks on wolves, pet poses on wolves and cats."""
+        bad = [c[0] for c in self.cases if ".dog_tricks." in c[4] and not re.search("wolf|hound|dog", c[1]) or ".pet_poses." in c[4] and not re.search("wolf|hound|dog|cat", c[1])]
+        self.assertEqual(bad, [])
+
+    def test_townsfolk_and_shore_beasts(self):
+        b = self.data["bodies"]
+        shore = {k for k, x in b.items() if x.get("drawn_by") == "ShoreBeastRenderer"}
+        folk = {k for k in b if k.startswith("mca.")}
+        self.assertEqual(len(shore), 18)
+        self.assertTrue({f"mca.{s}{z}villager{a}" for s in ("male_", "female_") for z in ("", "zombie_") for a in ("", ".baby", ".toddler", ".child", ".teen")} <= folk)
+        done = {(c[1], c[4]) for c in self.cases}
+        others = {k for k, x in b.items() if x.get("other_mod")}
+        self.assertGreater(len(others), 100)
+        self.assertEqual([(k, n) for k in sorted(shore | folk | others) for n in census.WHOLE_LIFE if not b[k]["living"] or (k, n) not in done], [])
+
+    def test_copies_and_clips(self):
+        """A second copy points at a first one with the same content; every other clip is played or says why not."""
+        m, files = self.data["moves"], self.data["move_files"]
+        same = lambda k: re.sub(r"\s+", "", (ROOT / files[m[k]["from"]]).read_text(encoding="utf-8-sig"))
+        copies = [k for k, x in m.items() if x.get("alias_of")]
+        self.assertGreater(len(copies), 0)
+        self.assertEqual([k for k in copies if m[m[k]["alias_of"]].get("alias_of") or same(k) != same(m[k]["alias_of"])], [])
+        self.assertEqual([k for k, x in m.items() if k.startswith("clip.") and sum(bool(x.get(y)) for y in ("alias_of", "played", "unplayed")) != 1], [])
+        # by plainer means: a clip said to have no player is written out in no class that plays clips
+        text = "\n".join(t for f, t in JAVA.items() if "/pw/" not in f and census.PLAYS.search(t) and not f.endswith("/MobCombat.java") and not f.endswith("/NpcStances.java"))
+        self.assertEqual([k for k, x in m.items() if x.get("unplayed") and re.search(r'[":]' + re.escape(k.split(".", 2)[-1]) + '"', text)], [])
+
+    def test_two_looks(self):
+        d = self.data
+        two = {k: w for k, w in d["worn"].items() if w.get("of")}
+        self.assertEqual({w["kind"] for w in two.values()}, {"hair under headgear", "costume under metal", "backpack over clothes"})
+        self.assertEqual([k for k, w in two.items() if any(x != "hair" and x not in d["worn"] for x in w["of"])], [])
+
+    def test_ids_last(self):
+        """A rerun keeps every case dealt before, and brings back what is missing: here one beast's cases, and one look's."""
+        c = census.Census()
+        gone = {x[0] for x in c.dealt if "jaymoskingdoms.troll" in x[1] or x[2] == "back.backpack"}
+        self.assertTrue(gone)
+        c.dealt = [x for x in c.dealt if x[0] not in gone]
+        ids = {x[0]: x for x in census.case_ids(json.loads(c.run()))}
+        self.assertEqual({x[0] for x in self.cases} - gone - set(ids), set())
+        self.assertTrue(any(x[1] == "jaymoskingdoms.troll" for x in ids.values()) and any(x[2] == "back.backpack" for x in ids.values()))
 
     def test_size(self):
         self.assertLess(len(self.text.encode("utf-8")), 3_000_000)
