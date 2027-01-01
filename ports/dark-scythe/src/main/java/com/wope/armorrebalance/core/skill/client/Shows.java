@@ -1,5 +1,7 @@
 package com.wope.armorrebalance.core.skill.client;
 
+import net.minecraft.client.renderer.block.MovingBlockRenderState;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -18,10 +20,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.LevelRenderer;
 import com.wope.armorrebalance.core.client.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import com.wope.armorrebalance.core.client.Buffers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -38,6 +37,7 @@ public final class Shows {
    private static final List<Shows.Show> NEXT = new ArrayList<>();
    private static final Map<Integer, Consumer<Fx>> OWN = new ConcurrentHashMap<>();
    private static ClientLevel level;
+   private static SubmitNodeCollector collector;
    private static float shake;
    private static float shakeO;
 
@@ -81,39 +81,25 @@ public final class Shows {
       }
    }
 
-   public static void level(Camera camera, PoseStack pose, float partialTick, boolean afterEntities) {
+   /** Everything that is shown in the world, given to the game while it gathers what to draw. */
+   public static void level(Camera camera, PoseStack pose, SubmitNodeCollector out, float partialTick) {
       Draw.sees(camera);
-      if (afterEntities) {
-         Minecraft mc = Minecraft.getInstance();
-         boolean aims = mc.player != null && SkillClient.gather >= 0;
-         if (!ALL.isEmpty() || aims) {
-            BufferSource buffers = mc.renderBuffers().bufferSource();
-            Vec3 eye = camera.getPosition();
-            boolean solids = false;
-
-            for (Shows.Show s : ALL) {
-               if (s.solid()) {
-                  draw(s, pose, buffers, eye, partialTick);
-                  solids = true;
-               }
-            }
-
-            if (solids) {
-               buffers.endBatch();
-            }
-
-            for (Shows.Show sx : ALL) {
-               if (!sx.solid()) {
-                  draw(sx, pose, buffers, eye, partialTick);
-               }
-            }
-
-            if (aims) {
-               aims(mc.player, pose, buffers, eye, partialTick);
-            }
-
-            buffers.endBatch();
+      Minecraft mc = Minecraft.getInstance();
+      boolean aims = mc.player != null && SkillClient.gather >= 0;
+      if (!ALL.isEmpty() || aims) {
+         Buffers buffers = new Buffers();
+         Vec3 eye = camera.position();
+         for (Shows.Show s : ALL) {
+            collector = out;
+            draw(s, pose, buffers, eye, partialTick);
          }
+
+         collector = null;
+         if (aims) {
+            aims(mc.player, pose, buffers, eye, partialTick);
+         }
+
+         buffers.submit(out);
       }
    }
 
@@ -142,14 +128,15 @@ public final class Shows {
       }
    }
 
-   public static Shows.Angles camera(float pitch, float yaw, float roll, float pt) {
-      if (!(shake <= 0.0F) && SkillSettings.shakes()) {
-         float s = Mth.lerp(pt, shakeO, shake);
-         float t = Minecraft.getInstance().gui.getGuiTicks() + pt;
-         return new Shows.Angles(pitch + s * 2.2F * Mth.sin(t * 2.9F), yaw + s * 1.6F * Mth.sin(t * 2.3F + 1.0F), roll + s * 1.8F * Mth.sin(t * 2.6F + 2.0F));
-      } else {
-         return new Shows.Angles(pitch, yaw, roll);
+   /** How far the ground shakes the eye: up and down, and to the sides. */
+   public static Shows.Angles camera(float pt) {
+      if (shake <= 0.0F || !SkillSettings.shakes()) {
+         return null;
       }
+
+      float s = Mth.lerp(pt, shakeO, shake);
+      float t = Minecraft.getInstance().gui.hud.getGuiTicks() + pt;
+      return new Shows.Angles(s * 2.2F * Mth.sin(t * 2.9F), s * 1.6F * Mth.sin(t * 2.3F + 1.0F));
    }
 
    public static void shakes(double by) {
@@ -315,7 +302,7 @@ public final class Shows {
                   line(at, f.b(), k);
                   break;
                case 10:
-                  double far = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceTo(at);
+                  double far = Minecraft.getInstance().gameRenderer.mainCamera().position().distanceTo(at);
                   if (far < z) {
                      shakes(f.more() * (1.0 - far / z));
                   }
@@ -626,14 +613,14 @@ public final class Shows {
    }
 
    private static void hops(final BlockPos ground, final BlockState s, final int wait, final float high, final float tiltX, final float tiltZ, Vec3 from) {
-      final int light = LevelRenderer.getLightColor(level(), ground.above());
-      final int rgb = Minecraft.getInstance().getBlockColors().getColor(s, level(), ground, 0);
+      MovingBlockRenderState block = new MovingBlockRenderState();
+      block.blockState = s;
+      block.blockPos = ground.above();
+      block.randomSeedPos = ground;
+      block.biome = level().getBiome(ground);
+      block.cardinalLighting = level().cardinalLighting();
+      block.lightEngine = level().getLightEngine();
       add(new Shows.Show(Vec3.atBottomCenterOf(ground), wait + 11) {
-         @Override
-         public boolean solid() {
-            return true;
-         }
-
          @Override
          public void tick() {
             if (this.age == wait + 1) {
@@ -644,16 +631,14 @@ public final class Shows {
          @Override
          public void draw(PoseStack pose, MultiBufferSource buffers, Vec3 eye, float t, float k) {
             float u = (t - wait) / 10.0F;
-            if (!(u <= 0.0F) && !(u >= 1.0F)) {
+            if (!(u <= 0.0F) && !(u >= 1.0F) && collector != null) {
                float up = 4.0F * u * (1.0F - u);
-               Minecraft mc = Minecraft.getInstance();
                pose.translate(0.0, up * high + 0.012, 0.0);
                pose.translate(0.0, 0.5, 0.0);
                pose.rotate(Axis.XP, tiltX * up);
                pose.rotate(Axis.ZP, tiltZ * up);
                pose.translate(-0.5, -0.5, -0.5);
-               RenderType type = ItemBlockRenderTypes.getRenderType(s, false);
-               SkillVisuals.block(mc, pose, buffers, s, type, rgb, light);
+               collector.submitMovingBlock(pose, block, 0);
             }
          }
       });
@@ -668,7 +653,7 @@ public final class Shows {
       }
    }
 
-   public record Angles(float pitch, float yaw, float roll) {
+   public record Angles(float pitch, float yaw) {
    }
 
    public abstract static class Show {
@@ -682,10 +667,6 @@ public final class Shows {
       }
 
       public void tick() {
-      }
-
-      public boolean solid() {
-         return false;
       }
 
       public abstract void draw(PoseStack var1, MultiBufferSource var2, Vec3 var3, float var4, float var5);

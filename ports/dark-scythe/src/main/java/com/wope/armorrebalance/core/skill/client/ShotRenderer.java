@@ -1,5 +1,9 @@
 package com.wope.armorrebalance.core.skill.client;
 
+import com.wope.armorrebalance.core.client.Buffers;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -11,20 +15,42 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import com.wope.armorrebalance.core.client.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
-final class ShotRenderer extends EntityRenderer<Shot> {
+public final class ShotRenderer extends EntityRenderer<Shot, ShotRenderer.State> {
    private static final Vector3f MIDDLE = new Vector3f(8.0F, 8.0F, 8.0F);
    private static final Vector3f FOOT = new Vector3f(8.0F, 0.0F, 8.0F);
 
-   ShotRenderer(Context c) {
+   public ShotRenderer(Context c) {
       super(c);
    }
 
-   public void render(Shot s, float yaw, float pt, PoseStack pose, MultiBufferSource buffers, int light) {
+   @Override
+   public ShotRenderer.State createRenderState() {
+      return new ShotRenderer.State();
+   }
+
+   @Override
+   public void extractRenderState(Shot s, ShotRenderer.State state, float pt) {
+      super.extractRenderState(s, state, pt);
+      state.shot = s;
+      state.pt = pt;
+   }
+
+   @Override
+   public void submit(ShotRenderer.State state, PoseStack pose, SubmitNodeCollector out, CameraRenderState camera) {
+      if (state.shot != null) {
+         Buffers b = new Buffers();
+         draw(state.shot, state.pt, pose, b, state.lightCoords);
+         b.submit(out);
+      }
+
+      super.submit(state, pose, out, camera);
+   }
+
+   private static void draw(Shot s, float pt, PoseStack pose, MultiBufferSource buffers, int light) {
       Shot.Kind k = s.kind();
       if (s.tickCount >= 1) {
          float size = k.scale * s.size();
@@ -91,7 +117,7 @@ final class ShotRenderer extends EntityRenderer<Shot> {
          line.add(w.subtract(at));
       }
 
-      Vec3 eye = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(at);
+      Vec3 eye = Minecraft.getInstance().gameRenderer.mainCamera().position().subtract(at);
       int n = line.size();
 
       for (int pass = 0; pass < 2; pass++) {
@@ -147,7 +173,8 @@ final class ShotRenderer extends EntityRenderer<Shot> {
       }
    }
 
-   public Identifier getTextureLocation(Shot s) {
-      return Draw.HALO;
+   public static final class State extends EntityRenderState {
+      private Shot shot;
+      private float pt;
    }
 }

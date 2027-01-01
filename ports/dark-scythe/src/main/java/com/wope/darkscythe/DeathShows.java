@@ -1,9 +1,13 @@
 package com.wope.darkscythe;
 
+import com.wope.armorrebalance.hero.client.HeroClient;
+import net.minecraft.world.item.Item;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.Camera;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import com.mojang.blaze3d.platform.GlStateManager.DestFactor;
-import com.mojang.blaze3d.platform.GlStateManager.SourceFactor;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -30,9 +34,7 @@ import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.LevelRenderer;
 import com.wope.armorrebalance.core.client.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import com.wope.armorrebalance.core.client.Buffers;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
@@ -73,13 +75,17 @@ public final class DeathShows {
    private static int hour;
    private static final Matrix4f NOWHERE = new Matrix4f().scale(0.0F);
    private static final Map<Integer, Integer> BURIED = new HashMap<>();
-   private static LivingEntity sunk;
-   private static int dying;
 
    private DeathShows() {
    }
 
-   static void ready() {
+   /** Once, when the game starts: how the scythe looks and moves, and what its powers look like. */
+   public static void start(Item scythe) {
+      HeroClient.ready(com.wope.darkscythe.core.Core.HERO, scythe, new DeathStyle(), new DeathLook());
+      ready();
+   }
+
+   private static void ready() {
       Shows.own(Core.own(0), DeathShows::soulFlies);
       Shows.own(Core.own(1), DeathShows::soulsCircle);
       Shows.own(Core.own(2), DeathShows::shade);
@@ -104,7 +110,7 @@ public final class DeathShows {
    }
 
    private static int light(Vec3 at) {
-      return LevelRenderer.getLightColor(Shows.level(), BlockPos.containing(at));
+      return LightCoordsUtil.getLightCoords(Shows.level(), BlockPos.containing(at));
    }
 
    private static boolean eyesOf(Entity e) {
@@ -645,83 +651,83 @@ public final class DeathShows {
          );
       }
    }
-   public static void body(net.minecraftforge.client.event.RenderPlayerEvent.Pre e) {
-      DeathShows.Dusk d = SHADES.get(e.getEntity().getId());
-      if (d != null) {
-         Player p = e.getEntity();
-         float pt = e.getPartialTick();
-         float t = d.age + pt;
-         if (!(t < 1.5F)) {
-            e.setCanceled(true);
-            wraith(
-               e.getPoseStack(),
-               e.getMultiBufferSource(),
-               Mth.rotLerp(pt, p.yBodyRotO, p.yBodyRot),
-               Mth.lerp(pt, d.fastO, d.fast),
-               Mth.lerp(pt, d.riseO, d.rise),
-               now(pt),
-               0.75F + 0.25F * springs((t - 1.5) / 4.0),
-               Mth.clamp((t - 1.0F) / 2.5F, 0.3F, 1.0F),
-               true,
-               e.getPackedLight()
-            );
-         }
+   /** Draws the shade where its wearer would be. True: the wearer isn't drawn. */
+   public static boolean body(Player p, float pt, PoseStack pose, SubmitNodeCollector out, int light) {
+      DeathShows.Dusk d = SHADES.get(p.getId());
+      float t = d == null ? 0.0F : d.age + pt;
+      if (t < 1.5F) {
+         return false;
       }
+
+      Buffers b = new Buffers();
+      wraith(
+         pose,
+         b,
+         Mth.rotLerp(pt, p.yBodyRotO, p.yBodyRot),
+         Mth.lerp(pt, d.fastO, d.fast),
+         Mth.lerp(pt, d.riseO, d.rise),
+         now(pt),
+         0.75F + 0.25F * springs((t - 1.5) / 4.0),
+         Mth.clamp((t - 1.0F) / 2.5F, 0.3F, 1.0F),
+         true,
+         light
+      );
+      b.submit(out);
+      return true;
    }
-   public static void hand(RenderHandEvent e) {
+
+   /** The shade's own hands, in the eyes of who is it. True: nothing else of the hands is drawn. */
+   public static boolean hand(InteractionHand which, PoseStack pose, SubmitNodeCollector out, int light, float pt) {
       LocalPlayer p = Minecraft.getInstance().player;
       DeathShows.Dusk d = p == null ? null : SHADES.get(p.getId());
-      if (d != null) {
-         e.setCanceled(true);
-         if (e.getHand() == InteractionHand.MAIN_HAND) {
-            Mesh m = Mesh.get("darkscythe:shade");
-            PoseStack pose = e.getPoseStack();
-            float t = d.age + e.getPartialTick();
-            float in = springs(t / 6.0F);
-            float clock = now(e.getPartialTick());
-            float run = Mth.lerp(e.getPartialTick(), d.fastO, d.fast);
+      if (d == null) {
+         return false;
+      }
 
-            for (int k = 1; k >= -1; k -= 2) {
-               Bone b = m.bone(k > 0 ? "arm_r" : "arm_l");
-               if (b != null) {
-                  float sway = Mth.sin(clock * 0.42F + k * 1.3F) * (0.05F + 0.1F * run);
-                  Matrix4f move = new Matrix4f()
-                     .rotateY(k * (0.2F - 0.06F * run))
-                     .rotateZ(k * 0.32F)
-                     .rotateX(1.72F + sway - 0.9F * (1.0F - in))
-                     .translate(-b.pivot.x, -b.pivot.y, -b.pivot.z);
-                  pose.pushPose();
-                  pose.translate(k * 0.42, -0.37 - 0.5 * (1.0F - in) + 0.02 * Mth.sin(clock * 0.3F + k), -0.1 - 0.12 * run);
-                  pose.scale(0.62F, 0.62F, 0.62F);
-                  VertexConsumer vc = e.getMultiBufferSource().getBuffer(RenderTypes.entityCutout(m.texture));
-                  ghost(pose, vc, m, x -> x == b ? move : NOWHERE, false, true, 16777215, 1.0F, e.getPackedLight());
-                  pose.popPose();
-               }
+      if (which == InteractionHand.MAIN_HAND) {
+         Mesh m = Mesh.get("darkscythe:shade");
+         Buffers buffers = new Buffers();
+         float t = d.age + pt;
+         float in = springs(t / 6.0F);
+         float clock = now(pt);
+         float run = Mth.lerp(pt, d.fastO, d.fast);
+
+         for (int k = 1; k >= -1; k -= 2) {
+            Bone b = m.bone(k > 0 ? "arm_r" : "arm_l");
+            if (b != null) {
+               float sway = Mth.sin(clock * 0.42F + k * 1.3F) * (0.05F + 0.1F * run);
+               Matrix4f move = new Matrix4f()
+                  .rotateY(k * (0.2F - 0.06F * run))
+                  .rotateZ(k * 0.32F)
+                  .rotateX(1.72F + sway - 0.9F * (1.0F - in))
+                  .translate(-b.pivot.x, -b.pivot.y, -b.pivot.z);
+               pose.pushPose();
+               pose.translate(k * 0.42, -0.37 - 0.5 * (1.0F - in) + 0.02 * Mth.sin(clock * 0.3F + k), -0.1 - 0.12 * run);
+               pose.scale(0.62F, 0.62F, 0.62F);
+               ghost(pose, buffers.getBuffer(RenderTypes.entityCutout(m.texture)), m, x -> x == b ? move : NOWHERE, false, true, 16777215, 1.0F, light);
+               pose.popPose();
             }
          }
+
+         buffers.submit(out);
       }
+
+      return true;
    }
-   public static void gui(net.minecraftforge.client.event.RenderGuiEvent.Pre e) {
-      float a = Mth.lerp(e.getPartialTick(), duskO, dusk);
-      if (!(a <= 0.01F) && Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
-         int w = e.getWindow().getGuiScaledWidth();
-         int h = e.getWindow().getGuiScaledHeight();
+   /** Dusk around the edges of the screen. */
+   public static void gui(GuiGraphicsExtractor g, float pt) {
+      float a = Mth.lerp(pt, duskO, dusk);
+      if (!(a <= 0.01F) && Shows.level() != null && Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
          int frame = Math.floorMod((int)(now(0.0F) / 3.0F), 3);
-         RenderSystem.disableDepthTest();
-         RenderSystem.depthMask(false);
-         RenderSystem.enableBlend();
-         RenderSystem.blendFuncSeparate(SourceFactor.SRC_ALPHA, DestFactor.ONE_MINUS_SRC_ALPHA, SourceFactor.ONE, DestFactor.ZERO);
-         e.getGuiGraphics().setColor(1.0F, 1.0F, 1.0F, a);
-         e.getGuiGraphics().blit(DUSK, 0, 0, w, h, 0.0F, frame * 90, 160, 90, 160, 270);
-         e.getGuiGraphics().setColor(1.0F, 1.0F, 1.0F, 1.0F);
-         RenderSystem.depthMask(true);
-         RenderSystem.enableDepthTest();
+         g.blit(
+            RenderPipelines.GUI_TEXTURED, DUSK, 0, 0, 0.0F, frame * 90, g.guiWidth(), g.guiHeight(), 160, 90, 160, 270, (int)(Math.min(1.0F, a) * 255.0F) << 24 | 16777215
+         );
       }
    }
-   public static void fov(ComputeFovModifierEvent e) {
-      if (shade(e.getPlayer())) {
-         e.setNewFovModifier(Math.min(e.getNewFovModifier(), 1.22F));
-      }
+
+   /** A shade is fast, but its eye doesn't stretch for it. */
+   public static float fov(Player p, float wide) {
+      return shade(p) ? Math.min(wide, 1.22F) : wide;
    }
 
    private static void arm(PoseStack pose, MultiBufferSource buffers, float size, float grip, int light) {
@@ -929,23 +935,14 @@ public final class DeathShows {
       double u = Mth.clamp((t - 2.0) / 15.0, 0.0, 1.0);
       return u * u * (2.0 - u);
    }
-   public static void sinks(Pre<?, ?> e) {
-      Integer t = BURIED.get(e.getEntity().getId());
-      if (t != null) {
-         LivingEntity x = e.getEntity();
-         e.getPoseStack().pushPose();
-         e.getPoseStack().translate(0.0, -sinks(t.intValue() + e.getPartialTick()) * (x.getBbHeight() + 0.4), 0.0);
-         dying = x.deathTime;
-         x.deathTime = 0;
-         sunk = x;
-      }
+   /** How deep the hands have pulled someone down, or nothing for those they haven't. */
+   public static float sinks(LivingEntity e, float pt) {
+      Integer t = BURIED.get(e.getId());
+      return t == null ? 0.0F : (float)(sinks((double)(t + pt)) * (e.getBbHeight() + 0.4));
    }
-   public static void sank(Post<?, ?> e) {
-      if (sunk == e.getEntity()) {
-         e.getPoseStack().popPose();
-         sunk.deathTime = dying;
-         sunk = null;
-      }
+
+   public static boolean buried(LivingEntity e) {
+      return BURIED.containsKey(e.getId());
    }
 
    private static void hour(Fx f) {
@@ -1288,9 +1285,9 @@ public final class DeathShows {
 
       pose.popPose();
    }
-   public static void tick(ClientTickEvent e) {
+   public static void tick() {
       Minecraft mc = Minecraft.getInstance();
-      if (e.phase == Phase.END && !mc.isPaused()) {
+      if (!mc.isPaused()) {
          if (mc.level != level) {
             level = mc.level;
             AWAY.clear();
@@ -1343,12 +1340,10 @@ public final class DeathShows {
          }
       }
    }
-   public static void level(RenderLevelStageEvent e) {
-      if (e.getStage() == Stage.AFTER_ENTITIES && level != null && (!AWAY.isEmpty() || !EDGES.isEmpty() || !WEAK.isEmpty())) {
-         BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
-         Vec3 eye = e.getCamera().getPosition();
-         PoseStack pose = e.getPoseStack();
-         float pt = e.getPartialTick();
+   public static void level(Camera camera, PoseStack pose, SubmitNodeCollector out, float pt) {
+      if (level != null && (!AWAY.isEmpty() || !EDGES.isEmpty() || !WEAK.isEmpty())) {
+         Buffers buffers = new Buffers();
+         Vec3 eye = camera.position();
          if (!AWAY.isEmpty()) {
             for (Entity x : level.entitiesForRendering()) {
                if (x instanceof Shot s && s.kind() == Throw.SCYTHE) {
@@ -1373,7 +1368,7 @@ public final class DeathShows {
                skull(xx, n[0] + pt, pose, buffers, eye, pt);
             }
          });
-         buffers.endBatch();
+         buffers.submit(out);
       }
    }
 

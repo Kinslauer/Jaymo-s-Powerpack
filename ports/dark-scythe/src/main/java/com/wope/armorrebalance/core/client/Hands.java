@@ -1,18 +1,17 @@
 package com.wope.armorrebalance.core.client;
 
+import net.minecraft.world.entity.player.PlayerModelType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import com.wope.armorrebalance.core.Arms;
 import com.wope.armorrebalance.core.Core;
 import com.wope.armorrebalance.core.Settings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import com.wope.armorrebalance.core.client.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.PlayerSkin.Model;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -40,103 +39,89 @@ public final class Hands {
       swayY.tick(Mth.clamp(dp * 0.07F, -1.4F, 1.4F));
    }
 
-   public static void hand(InteractionHand hand, PoseStack pose, MultiBufferSource buffers, int light, float pt, Runnable cancel) {
+   /** Draws what the eye sees of a fighter's hands, weapon and legs. True: the game draws nothing of this hand. */
+   public static boolean hand(InteractionHand hand, PoseStack pose, SubmitNodeCollector out, int light, float pt) {
       LocalPlayer p = Minecraft.getInstance().player;
       Fighter f = p == null ? null : Fighters.of(p);
-      if (f != null && f.last.armed && !f.last.theirs) {
-         if (Core.bears(p)) {
-            if (hand != InteractionHand.MAIN_HAND && f.last.bears) {
-               cancel.run();
-               if (!p.isInvisible() || !p.isSpectator()) {
-                  boolean mirror = Poser.left(p);
-                  Fighter.View v = f.view(pt);
-                  shield(p, f, v, Poser.flip(v.other(), mirror).add(by(p, f, f.hangs, pt)), mirror, pose, buffers, light);
-               }
-            }
-         } else if (hand != InteractionHand.MAIN_HAND && SlungLayer.on(p)) {
-            cancel.run();
-         } else {
-            boolean fists = Core.fists(p) && Fighters.bare(p);
-            if (Core.armed(p) || fists && !f.last.works && !f.last.uses) {
-               boolean bow = Arms.bow(p.getMainHandItem());
-               boolean guarded = Core.guarded(p) && !bow;
-               boolean strikes = fists && f.blow.on() && f.blow.code != 25;
-               boolean slung = SlungLayer.on(p);
-               boolean free = p.getOffhandItem().isEmpty() || slung || strikes || bow && f.bow(1.0F) > 0.0F;
-               if (hand != InteractionHand.MAIN_HAND) {
-                  if (guarded || slung || strikes || bow && f.bow(1.0F) > 0.0F) {
-                     cancel.run();
-                  }
-               } else {
-                  cancel.run();
-                  if (!p.isInvisible() || !p.isSpectator()) {
-                     boolean mirror = Poser.left(p);
-                     int side = mirror ? -1 : 1;
-                     Fighter.View v = f.view(pt);
-                     Vector3f by = by(p, f, f.there, pt);
-                     Quaternionf sway = sway(pt);
-                     Vector3f right = Poser.flip(v.right(), mirror).add(by);
-                     Vector3f other = Poser.flip(v.other(), mirror).add(guarded ? by(p, f, f.hangs, pt) : by);
-                     arm(p, right, side, f.style, pose, buffers, light);
-                     if (guarded) {
-                        shield(p, f, v, other, mirror, pose, buffers, light);
-                     } else if (v.seen() > 0.02F && free) {
-                        arm(p, new Vector3f(other).add(0.0F, -14.0F * (1.0F - v.seen()), 0.0F), -side, f.style, pose, buffers, light);
-                     }
+      if (f == null || !f.last.armed) {
+         return false;
+      }
 
-                     ItemStack stack = p.getMainHandItem();
-                     Quaternionf way = new Quaternionf(sway).mul(mirror ? V.mirror(v.weapon()) : v.weapon());
-                     pose.pushPose();
-                     pose.translate(right.x / 16.0F, right.y / 16.0F, right.z / 16.0F);
-                     pose.rotate(way);
-                     if (mirror && f.shape.sided) {
-                        pose.rotateDegrees(Axis.YP, 180.0F);
-                     }
+      boolean bare = Fighters.bare(p);
+      boolean fists = bare && Core.fists(p);
+      boolean tricks = f.trick.on() && f.trick.act.wild && f.trick.weight(pt) > 0.02F;
+      boolean strikes = bare && f.blow.on() && f.blow.code != 25;
+      if (!Core.armed(p) && (!fists || f.last.works || f.last.uses) && !tricks && !strikes) {
+         return false;
+      }
 
-                     float size = f.shape.size * f.style.eyeSize;
-                     pose.scale(size, size, size);
-                     Vector3f s = new Vector3f(f.style.shaft).mul(-v.slip() / 16.0F / f.shape.size);
-                     pose.translate(s.x, s.y, s.z);
-                     Things.draw(stack, f.shape, p, pose, buffers, light, OverlayTexture.NO_OVERLAY);
-                     pose.popPose();
-                     f.style
-                        .more(
-                           f,
-                           pt,
-                           Poser.flip(right, mirror),
-                           Poser.flip(other, mirror),
-                           mirror ? V.mirror(way) : way,
-                           f.style.eyeSize,
-                           mirror,
-                           pose,
-                           buffers,
-                           light
-                        );
-                     if (f.blow.on() && f.blow.act.kicks) {
-                        float out = V.smooth((f.body(pt).pose.v[24] - 3.0F) / 8.5F) * V.clamp(f.blow.weight(pt), 0.0, 1.0);
-                        if (out > 0.01F) {
-                           leg(p, -side, out, pose, buffers, light);
-                        }
-                     }
+      // a hand that holds something of the game's goes on holding it while the legs fly
+      boolean holds = bare && !fists;
+      Buffers buffers = new Buffers();
+      if (holds) {
+         if (hand == InteractionHand.MAIN_HAND && !p.isSpectator()) {
+            Legs.draw(p, f, pt, Poser.left(p) ? -1 : 1, by(p, f, f.there, pt), pose, buffers, light);
+            buffers.submit(out);
+         }
 
-                     float strong = f.trail(pt);
-                     if (strong > 0.0F && Fighters.TRAIL.get()) {
-                        Vector3f[][] rim = Trail.rim(f, pt, true);
+         return false;
+      }
 
-                        for (Vector3f[] r : rim) {
-                           for (Vector3f x : r) {
-                              x.x *= side;
-                              x.add(by).div(16.0F);
-                           }
-                        }
+      boolean free = p.getOffhandItem().isEmpty() || strikes || tricks;
+      if (hand != InteractionHand.MAIN_HAND) {
+         return strikes || tricks;
+      }
 
-                        Trail.draw(rim, f.shape.colour, strong * 0.7F, pose.last().pose(), buffers);
-                     }
-                  }
-               }
+      if (p.isSpectator()) {
+         return true;
+      }
+
+      boolean mirror = Poser.left(p);
+      int side = mirror ? -1 : 1;
+      Fighter.View v = f.view(pt);
+      Vector3f by = by(p, f, f.there, pt);
+      Vector3f right = Poser.flip(v.right(), mirror).add(by);
+      Vector3f other = Poser.flip(v.other(), mirror).add(by);
+      Legs.draw(p, f, pt, side, by, pose, buffers, light);
+      arm(p, right, side, f.style.eyeSize, pose, buffers, light);
+      if (v.seen() > 0.02F && free) {
+         arm(p, new Vector3f(other).add(0.0F, -14.0F * (1.0F - v.seen()), 0.0F), -side, f.style.eyeSize, pose, buffers, light);
+      }
+
+      ItemStack stack = p.getMainHandItem();
+      Quaternionf way = new Quaternionf(sway(pt)).mul(mirror ? V.mirror(v.weapon()) : v.weapon());
+      if (f.shape.mesh != null) {
+         pose.pushPose();
+         pose.translate(right.x / 16.0F, right.y / 16.0F, right.z / 16.0F);
+         pose.rotate(way);
+         if (mirror && f.shape.sided) {
+            pose.rotateDegrees(Axis.YP, 180.0F);
+         }
+
+         float size = f.shape.size * f.style.eyeSize;
+         pose.scale(size, size, size);
+         Vector3f s = new Vector3f(f.style.shaft).mul(-v.slip() / 16.0F / f.shape.size);
+         pose.translate(s.x, s.y, s.z);
+         Things.draw(stack, f.shape, p, pose, buffers, light, OverlayTexture.NO_OVERLAY);
+         pose.popPose();
+      }
+
+      f.style.more(f, pt, Poser.flip(right, mirror), Poser.flip(other, mirror), mirror ? V.mirror(way) : way, f.style.eyeSize, mirror, pose, buffers, light);
+      float strong = f.trail(pt);
+      if (strong > 0.0F && Fighters.TRAIL.get()) {
+         Vector3f[][] rim = Trail.rim(f, pt, true);
+         for (Vector3f[] r : rim) {
+            for (Vector3f x : r) {
+               x.x *= side;
+               x.add(by).div(16.0F);
             }
          }
+
+         Trail.draw(rim, f.shape.colour, strong * 0.7F, pose.last().pose(), buffers);
       }
+
+      buffers.submit(out);
+      return true;
    }
 
    private static Quaternionf sway(float pt) {
@@ -150,97 +135,23 @@ public final class Hands {
       return new Vector3f(-swayX.get(pt) + j * 0.14F * Mth.sin(t * 2.3F), swayY.get(pt) + j * 0.14F * Mth.cos(t * 3.1F) - low, 0.0F);
    }
 
-   private static void shield(LocalPlayer p, Fighter f, Fighter.View v, Vector3f at, boolean mirror, PoseStack pose, MultiBufferSource buffers, int light) {
-      arm(p, at, mirror ? 1 : -1, f.style, pose, buffers, light);
-      pose.pushPose();
-      pose.translate(at.x / 16.0F, at.y / 16.0F, at.z / 16.0F);
-      pose.rotate(sway(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true)).mul(mirror ? V.mirror(v.shield()) : v.shield()));
-      float large = f.shield.size * f.style.eyeSize;
-      pose.scale(large, large, large);
-      Things.draw(p.getOffhandItem(), f.shield, p, pose, buffers, light, OverlayTexture.NO_OVERLAY);
-      pose.popPose();
-   }
-
-   private static void arm(LocalPlayer p, Vector3f h, int k, Style style, PoseStack pose, MultiBufferSource buffers, int light) {
-      arm(p, h, k, style.eyeSize, pose, buffers, light);
-   }
-
    public static void arm(LocalPlayer p, Vector3f h, int k, float large, PoseStack pose, MultiBufferSource buffers, int light) {
       if (!p.isInvisible()) {
-         boolean slim = p.getSkin().model() == Model.SLIM;
+         boolean slim = p.getSkin().model() == PlayerModelType.SLIM;
          boolean left = k < 0;
          pose.pushPose();
          pose.translate(h.x / 16.0F, h.y / 16.0F, h.z / 16.0F);
          pose.rotate(Fighter.axes(h, k));
          pose.scale(large, large, large);
          pose.translate(k * (slim ? 0.5F : 1.0F) / 16.0F, -0.5375F, 0.0F);
-         skin(pose.last(), buffers.getBuffer(RenderTypes.entityCutout(p.getSkin().texture())), light, !left, slim, false);
+         skin(pose.last(), buffers.getBuffer(RenderTypes.entityCutout(p.getSkin().body().texturePath())), light, !left, slim, false);
          if (p.isModelPartShown(left ? PlayerModelPart.LEFT_SLEEVE : PlayerModelPart.RIGHT_SLEEVE)) {
-            skin(pose.last(), buffers.getBuffer(RenderTypes.entityTranslucent(p.getSkin().texture())), light, !left, slim, true);
+            skin(pose.last(), buffers.getBuffer(RenderTypes.entityTranslucent(p.getSkin().body().texturePath())), light, !left, slim, true);
          }
 
-         if (Dress.of(p.getItemBySlot(EquipmentSlot.CHEST)) != null) {
-            Mesh mesh = Mesh.get(Dress.of(p.getItemBySlot(EquipmentSlot.CHEST)));
-            int wear = Worn.stage(p.getItemBySlot(EquipmentSlot.CHEST));
-
-            for (Mesh.Coat c : mesh.coats(p.getItemBySlot(EquipmentSlot.CHEST))) {
-               ArmorModel.sleeve(mesh, wear, left, false, pose, c.in(buffers), light);
-            }
-
-            if (mesh.glows) {
-               ArmorModel.sleeve(mesh, wear, left, true, pose, buffers.getBuffer(Types.glow(mesh.glow)), 15728880);
-            }
-         }
-
-         pose.popPose();
-      }
-   }
-
-   private static void leg(LocalPlayer p, int k, float out, PoseStack pose, MultiBufferSource buffers, int light) {
-      if (!p.isInvisible()) {
-         boolean left = k < 0;
-         float large = 0.8F;
-         Vector3f foot = new Vector3f(k * 6.5F, -25.0F, -7.0F).lerp(new Vector3f(k * 0.8F, -7.6F, -17.0F), out);
-         Vector3f hip = new Vector3f(k * 4.5F, -21.0F, 3.0F - 6.0F * out);
-         Vector3f y = new Vector3f(foot).sub(hip).normalize();
-         Vector3f z = new Vector3f(0.0F, -1.0F, -0.25F);
-         z.sub(new Vector3f(y).mul(y.dot(z))).normalize();
-         pose.pushPose();
-         pose.translate(foot.x / 16.0F, foot.y / 16.0F, foot.z / 16.0F);
-         pose.rotate(new Quaternionf().setFromNormalized(new Matrix3f(new Vector3f(y).cross(z), y, z)).normalize());
-         pose.scale(large, large, large);
-         pose.translate(0.0F, -0.75F, 0.0F);
-         box(
-            pose.last(),
-            buffers.getBuffer(RenderTypes.entityCutout(p.getSkin().texture())),
-            light,
-            left ? 16.0F : 0.0F,
-            left ? 48.0F : 16.0F,
-            -2.0F,
-            0.0F,
-            4.0F,
-            0.0F
-         );
-         if (p.isModelPartShown(left ? PlayerModelPart.LEFT_PANTS_LEG : PlayerModelPart.RIGHT_PANTS_LEG)) {
-            box(
-               pose.last(), buffers.getBuffer(RenderTypes.entityTranslucent(p.getSkin().texture())), light, 0.0F, left ? 48.0F : 32.0F, -2.0F, 0.0F, 4.0F, 0.25F
-            );
-         }
-
-         for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.CHEST}) {
-            if (Dress.of(p.getItemBySlot(slot)) != null) {
-               Mesh mesh = Mesh.get(Dress.of(p.getItemBySlot(slot)));
-               int wear = Worn.stage(p.getItemBySlot(slot));
-               String bone = left ? "left_leg" : "right_leg";
-
-               for (Mesh.Coat c : mesh.coats(p.getItemBySlot(slot))) {
-                  ArmorModel.limb(mesh, wear, bone, false, pose, c.in(buffers), light);
-               }
-
-               if (mesh.glows) {
-                  ArmorModel.limb(mesh, wear, bone, true, pose, buffers.getBuffer(Types.glow(mesh.glow)), 15728880);
-               }
-            }
+         Mesh mesh = Dress.of(p.getItemBySlot(EquipmentSlot.CHEST));
+         if (mesh != null) {
+            ArmorModel.limb(mesh, left ? "left_arm" : "right_arm", null, pose, buffers, light);
          }
 
          pose.popPose();
@@ -296,13 +207,50 @@ public final class Hands {
          .setNormal(at, f[6], f[7], f[8]);
    }
 
-   public static float pitch(float value, float pt) {
+   /**
+    * What the eye feels of one's own body: up and down, to the sides, and how far down it is. Landing presses it down,
+    * a blow pulls it along, a kick leans it back, a somersault dips it, and a slide is seen from near the ground.
+    */
+   public static float[] feels(float pt) {
       LocalPlayer p = Minecraft.getInstance().player;
-      if (p != null && (Boolean)Settings.CAMERA.get() && Fighters.first(p)) {
-         Fighter f = Fighters.of(p);
-         return f == null ? value : value + f.dip.get(pt) * 5.0F - f.shake.get(pt) * 1.2F;
-      } else {
-         return value;
+      Fighter f = p == null || !Settings.CAMERA.get() || !Fighters.first(p) ? null : Fighters.of(p);
+      if (f == null) {
+         return null;
       }
+
+      int side = Poser.left(p) ? -1 : 1;
+      float pitch = f.dip.get(pt) * 5.0F - f.shake.get(pt) * 1.2F - 3.4F * Legs.pushed(f, pt);
+      float yaw = 0.0F;
+      float low = 0.0F;
+      if (f.blow.on() && f.blow.act.hit >= 0.0F && !f.blow.act.kicks && f.blow.code != 25) {
+         float c = f.blow.clock(pt) - f.blow.act.hit;
+         float in = V.smooth((c + 2.0F) / 2.4F) * (1.0F - V.smooth((c - 0.8F) / 4.2F)) * V.clamp(f.blow.weight(pt), 0.0, 1.0);
+         Vector3f from = eye(f, f.blow.act.hit - 1.2F);
+         Vector3f to = eye(f, f.blow.act.hit + 1.0F);
+         yaw = side * V.clamp((to.x - from.x) * 0.2F, -1.9, 1.9) * in;
+         pitch += V.clamp((from.y - to.y) * 0.24F, -1.0, 2.2) * in;
+      }
+
+      if (f.trick.on()) {
+         float w = V.clamp(f.trick.weight(pt), 0.0, 1.0);
+         float c = f.trick.clock(pt);
+         if (f.trick.act == f.style.hop) {
+            float on = f.forward();
+            pitch += Settings.TUMBLE.get()
+               ? on * 360.0F * V.smooth(c / 11.0F)
+               : w * on * (15.0F * V.smooth(c / 3.0F) * (1.0F - V.smooth((c - 3.4F) / 4.6F)) - 4.0F * V.smooth((c - 6.0F) / 2.4F) * (1.0F - V.smooth((c - 8.6F) / 3.4F)));
+         } else if (f.trick.act == f.style.slide && f.slid < Fighter.SLIDE_TIME + 6) {
+            float t = f.slid + pt;
+            low = 0.5F * V.smooth(t / 3.0F) * (1.0F - V.smooth((t - Fighter.SLIDE_TIME + 1.0F) / 6.0F));
+         }
+      }
+
+      return new float[]{pitch, yaw, low};
+   }
+
+   private static Vector3f eye(Fighter f, float at) {
+      Pose p = f.blow.when(at, true);
+      boolean other = p.v[Pose.SEEN] > 0.5F && p.v[Pose.BOTH] < 0.5F && Math.abs(p.v[Pose.LZ]) > Math.abs(p.v[Pose.HZ]);
+      return other ? new Vector3f(p.v[Pose.LX], p.v[Pose.LY], p.v[Pose.LZ]) : new Vector3f(p.v[Pose.HX], p.v[Pose.HY], p.v[Pose.HZ]);
    }
 }

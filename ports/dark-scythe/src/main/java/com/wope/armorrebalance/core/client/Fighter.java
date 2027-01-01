@@ -637,7 +637,7 @@ public final class Fighter {
 
    private Pose base(float pt) {
       Pose p = this.base(this.style, pt);
-      return this.strange() ? p.shields(this.base(Styles.bears(), pt), 1.0F) : p;
+      return this.strange() ? p.shields(this.base(Styles.bare(), pt), 1.0F) : p;
    }
 
    private Pose base(Style style, float pt) {
@@ -723,7 +723,7 @@ public final class Fighter {
          this.style.breathe(g, (this.last.time - 1 + pt) * 4.0F, 0.0F);
          Pose was = p;
          p = Pose.over(p, g, q, q * (1.0F - share(this.up, pt)) * (1.0F - this.feet.going(pt)) * (1.0F - tw));
-         if (this.carries && (!this.block() || this.style instanceof BehindStyle)) {
+         if (this.carries && (!this.block())) {
             p.shields(was, 1.0F);
          }
       }
@@ -771,7 +771,7 @@ public final class Fighter {
       }
 
       if (this.strange()) {
-         Style b = Styles.bears();
+         Style b = Styles.bare();
          Pose q = b.looks(share(this.ready, pt), g, r, share(this.up, pt), this.feet.angle(pt), time);
          p.shields(share(this.guard, pt) > 0.0F ? b.guards(q, share(this.guard, pt), g, this.feet.angle(pt), time) : q, 1.0F);
       }
@@ -797,7 +797,7 @@ public final class Fighter {
          );
       }
 
-      if (w > 0.0F && this.carries && (!this.block() || this.style instanceof BehindStyle)) {
+      if (w > 0.0F && this.carries && (!this.block())) {
          p.shields(was, 1.0F);
       }
 
@@ -849,6 +849,11 @@ public final class Fighter {
       }
 
       return b;
+   }
+
+   /** 1 for a somersault ahead, -1 for one backwards, less for one to the side. */
+   float forward() {
+      return -this.whirlAxis.x;
    }
 
    boolean tumbles() {

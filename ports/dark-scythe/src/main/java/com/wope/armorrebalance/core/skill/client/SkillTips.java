@@ -1,5 +1,6 @@
 package com.wope.armorrebalance.core.skill.client;
 
+import net.minecraft.world.item.ItemStack;
 import com.wope.armorrebalance.core.skill.Skill;
 import com.wope.armorrebalance.core.skill.Skills;
 import java.util.ArrayList;
@@ -7,7 +8,6 @@ import java.util.List;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
@@ -17,11 +17,11 @@ import net.minecraft.world.entity.player.Player;
 public final class SkillTips {
    private SkillTips() {
    }
-   public static void tip(ItemTooltipEvent e) {
-      Skills.Page page = Skills.page(e.getItemStack());
+   public static void tip(ItemStack stack, List<Component> lines) {
+      Skills.Page page = Skills.page(stack);
       if (page != null) {
-         Player p = e.getEntity();
-         boolean all = Screen.hasShiftDown();
+         Player p = Minecraft.getInstance().player;
+         boolean all = Minecraft.getInstance().hasShiftDown();
          int worn = p == null ? 0 : page.worn(p);
          List<Component> out = new ArrayList<>();
 
@@ -66,7 +66,7 @@ public final class SkillTips {
             out.add(Component.translatable("skill.wope.shift").withStyle(ChatFormatting.DARK_GRAY));
          }
 
-         e.getToolTip().addAll(Math.min(1, e.getToolTip().size()), out);
+         lines.addAll(Math.min(1, lines.size()), out);
       }
    }
 }

@@ -6,96 +6,62 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
 import net.minecraft.client.renderer.texture.SimpleTexture;
-import net.minecraft.client.renderer.texture.SimpleTexture.TextureImage;
+import net.minecraft.client.renderer.texture.TextureContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 
+/** A picture that is partly the game's own blocks: where it is almost, not quite, solid, its colours say which block and where on it. */
 final class Grain extends SimpleTexture {
    private static final int MARK = 254;
+   private final Identifier at;
    private final List<String> blocks;
 
    Grain(Identifier at, List<String> blocks) {
       super(at);
+      this.at = at;
       this.blocks = blocks;
    }
 
-   // $VF: Could not verify finally blocks. A semaphore variable has been added to preserve control flow.
-   // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
-   protected TextureImage getTextureImage(ResourceManager rm) {
-      TextureImage i = super.getTextureImage(rm);
+   @Override
+   public TextureContents loadContents(ResourceManager rm) throws IOException {
+      TextureContents c = super.loadContents(rm);
       NativeImage[] from = new NativeImage[this.blocks.size()];
-      boolean var23 = false /* VF: Semaphore variable */;
-
-      label204: {
-         try {
-            var23 = true;
-            NativeImage var28 = i.getImage();
-
-            for (int var30 = 0; var30 < from.length; var30++) {
-               try (InputStream in = rm.open(Identifier.parse("textures/block/" + this.blocks.get(var30) + ".png"))) {
-                  from[var30] = NativeImage.read(in);
-               }
-            }
-
-            for (int y = 0; y < var28.getHeight(); y++) {
-               for (int x = 0; x < var28.getWidth(); x++) {
-                  int c = var28.getPixelRGBA(x, y);
-                  if (c >>> 24 == 254) {
-                     int at = c & 0xFF;
-                     int bright = c >> 8 & 0xFF;
-                     int n = c >> 16 & 0xFF;
-                     if (n < from.length) {
-                        NativeImage b = from[n];
-                        int w = b.getWidth();
-                        int k = b.getPixelRGBA((at % 16 * 2 + 1) * w / 32, (at / 16 * 2 + 1) * w / 32);
-                        var28.setPixelRGBA(x, y, 0xFF000000 | part(k >> 16, bright) << 16 | part(k >> 8, bright) << 8 | part(k, bright));
-                     }
-                  }
-               }
-            }
-
-            var23 = false;
-            break label204;
-         } catch (IOException var26) {
-            LogUtils.getLogger().warn("{} stays without its stone", this.location, var26);
-            var23 = false;
-         } finally {
-            if (var23) {
-               NativeImage[] var15 = from;
-               int var16 = from.length;
-               int var17 = 0;
-
-               while (true) {
-                  if (var17 >= var16) {
-                     ;
-                  } else {
-                     NativeImage b = var15[var17];
-                     if (b != null) {
-                        b.close();
-                     }
-
-                     var17++;
-                  }
-               }
+      try {
+         for (int i = 0; i < from.length; i++) {
+            try (InputStream in = rm.open(Identifier.withDefaultNamespace("textures/block/" + this.blocks.get(i) + ".png"))) {
+               from[i] = NativeImage.read(in);
             }
          }
 
+         fills(c.image(), from);
+      } catch (IOException e) {
+         LogUtils.getLogger().warn("{} stays without its stone", this.at, e);
+      } finally {
          for (NativeImage b : from) {
             if (b != null) {
                b.close();
             }
          }
-
-         return i;
       }
 
-      for (NativeImage bx : from) {
-         if (bx != null) {
-            bx.close();
+      return c;
+   }
+
+   private static void fills(NativeImage i, NativeImage[] from) {
+      for (int y = 0; y < i.getHeight(); y++) {
+         for (int x = 0; x < i.getWidth(); x++) {
+            int c = i.getPixel(x, y);
+            int n = c & 0xFF;
+            if (c >>> 24 == MARK && n < from.length) {
+               int at = c >> 16 & 0xFF;
+               int bright = c >> 8 & 0xFF;
+               NativeImage b = from[n];
+               int w = b.getWidth();
+               int k = b.getPixel((at % 16 * 2 + 1) * w / 32, (at / 16 * 2 + 1) * w / 32);
+               i.setPixel(x, y, 0xFF000000 | part(k >> 16, bright) << 16 | part(k >> 8, bright) << 8 | part(k, bright));
+            }
          }
       }
-
-      return i;
    }
 
    private static int part(int c, int bright) {

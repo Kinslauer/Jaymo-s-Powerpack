@@ -170,6 +170,19 @@ final class BareStyle extends Style {
       );
       this.slide = this.skid(p -> p.trunk(-0.42, 0.1, 0.0).hand(9.4, 13.0, 4.6).elbow(0.5, 0.3, 0.6).free(-7.4, 17.4, -3.4));
       this.land = this.down(5.6, p -> p.trunk(0.5, 0.34, 0.0).hand(9.4, 16.0, 1.6).elbow(0.6, 0.1, 0.7).free(-3.2, 8.6, -7.4).elbow2(-0.8, 0.0, 0.3).nod(-0.26));
+      // in one's own eyes: hands around the knees, then thrown out; one hand back along the ground; one hand on it
+      this.hop
+         .look(1, p -> p.set(this.viewReady).hand(6.0, -8.8, -14.6).free(-6.0, -8.8, -14.6).seen())
+         .look(2, p -> p.set(this.viewReady).hand(5.6, -9.4, -14.2).free(-5.6, -9.4, -14.2).seen())
+         .look(3, p -> p.set(this.viewReady).hand(12.4, -6.8, -13.4).free(-12.4, -6.4, -13.4).seen());
+      this.slide
+         .look(1, p -> p.set(this.viewReady).hand(12.2, -11.4, -10.6).free(-9.2, -8.0, -15.0).seen())
+         .look(2, p -> p.set(this.viewReady).hand(12.0, -11.2, -10.8).free(-9.4, -8.4, -14.8).seen())
+         .look(3, p -> p.set(this.viewReady).hand(11.0, -10.6, -12.0).free(-9.0, -9.0, -14.4).seen());
+      this.land
+         .look(1, p -> p.set(this.viewReady).hand(11.4, -8.4, -13.0).free(-4.0, -12.8, -16.8).seen())
+         .look(2, p -> p.set(this.viewReady).hand(11.0, -8.8, -13.0).free(-4.2, -12.4, -16.6).seen())
+         .look(3, p -> p.set(this.viewReady));
       this.roll = this.tuck(p -> p.trunk(0.66, 0.0, 0.0).hand(4.8, 14.4, -6.8).free(-4.8, 14.4, -6.8));
       this.takes = this.act(4.0, this.stand).key(4.0, p -> p.set(this.stand)).eye(p -> p.set(this.view)).free(0.0).rests(0.0, 5.0);
       this.done(Moveset.FISTS);

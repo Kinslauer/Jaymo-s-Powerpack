@@ -40,6 +40,12 @@ public final class Act {
       return this;
    }
 
+   /** What one sees of a pose of an act that is made already. */
+   Act look(int key, Consumer<Pose> change) {
+      change.accept(this.keys.get(key).eye);
+      return this;
+   }
+
    public Act same() {
       this.keys.get(this.keys.size() - 1).eye.set(this.keys.get(this.keys.size() - 2).eye);
       return this;

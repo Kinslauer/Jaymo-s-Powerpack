@@ -1,6 +1,5 @@
 package com.wope.armorrebalance.core.skill.client;
 
-import com.mojang.blaze3d.platform.InputConstants.Key;
 import com.wope.armorrebalance.core.skill.Asks;
 import com.wope.armorrebalance.core.skill.Skill;
 import com.wope.armorrebalance.core.skill.SkillNet;
@@ -14,7 +13,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 
-public class SkillClient {
+public final class SkillClient {
    public static SkillClient.Bodies bodies;
    static float charge;
    private static int[] left = new int[0];
@@ -25,7 +24,7 @@ public class SkillClient {
    static final int[] refused = new int[4];
    static final int[] ready = new int[4];
 
-   protected SkillClient() {
+   private SkillClient() {
    }
 
    public static int left(int skill) {
@@ -42,8 +41,8 @@ public class SkillClient {
 
    public static void state(SkillNet.State m) {
       charge = m.charge();
-      left = (int[])m.left().clone();
-      again = (int[])m.again().clone();
+      left = m.left().clone();
+      again = m.again().clone();
    }
 
    public static void seen(SkillNet.Acts m) {
@@ -64,24 +63,39 @@ public class SkillClient {
       gather = -1;
    }
 
-   static void asks(Key k) {
-      if (Minecraft.getInstance().screen == null) {
-         for (int i = 0; i < asked.length; i++) {
-            if (SkillKeys.KEYS[i] != null && SkillKeys.KEYS[i].isActiveAndMatches(k)) {
-               asked[i] = true;
+   /** Before the game looks at its keys: what is pressed for a skill is pressed for nothing else. */
+   public static void keys() {
+      Minecraft mc = Minecraft.getInstance();
+      LocalPlayer p = mc.player;
+      boolean ours = p != null && !p.isSpectator() && Skills.page(p) != null;
+      for (int i = 0; i < asked.length; i++) {
+         KeyMapping k = SkillKeys.KEYS[i];
+         boolean pressed = false;
+         while (k.consumeClick()) {
+            pressed = true;
+         }
+
+         if (pressed && ours && mc.gui.screen() == null) {
+            asked[i] = true;
+         }
+
+         if (ours && !k.isUnbound()) {
+            for (KeyMapping other : mc.options.keyMappings) {
+               if (!SkillKeys.ours(other) && other.same(k) && yields(other)) {
+                  while (other.consumeClick()) {
+                     // this press was the skill's
+                  }
+
+                  other.setDown(false);
+               }
             }
          }
       }
    }
 
-   public static void press(int slot) {
-      KeyMapping k = SkillKeys.KEYS[slot];
-      k.setDown(true);
-      asked[slot] = true;
-   }
-
-   public static void release(int slot) {
-      SkillKeys.KEYS[slot].setDown(false);
+   private static boolean yields(KeyMapping k) {
+      KeyMapping.Category c = k.getCategory();
+      return c != KeyMapping.Category.MOVEMENT && c != KeyMapping.Category.GAMEPLAY && c != KeyMapping.Category.INVENTORY;
    }
 
    public static void tick() {
@@ -111,7 +125,7 @@ public class SkillClient {
             ready[ixx] = can ? Math.min(ready[ixx] + 1, 1000) : 0;
          }
 
-         if (page == null || mc.screen != null || !p.isAlive() || p.isSpectator() || p.isSleeping()) {
+         if (page == null || mc.gui.screen() != null || !p.isAlive() || p.isSpectator() || p.isSleeping()) {
             stops(p);
             clear();
          } else if (gather >= 0) {
@@ -168,14 +182,10 @@ public class SkillClient {
          refused[slot] = 10;
          p.playSound(SoundEvents.DISPENSER_FAIL, 0.25F, 1.6F);
          if (why == 1) {
-            Minecraft.getInstance()
-               .gui
-               .setOverlayMessage(
+            p.sendOverlayMessage(
                   page.bare(p)
                      ? Component.translatable("skill.wope.chest")
-                     : Component.translatable("skill.wope.pieces", new Object[]{s.pieces(), page.worn(p)}),
-                  false
-               );
+                     : Component.translatable("skill.wope.pieces", new Object[]{s.pieces(), page.worn(p)}));
          }
       } else if (s.use() != Skill.Use.PRESS && again(page.first() + slot) <= 0) {
          gather = slot;

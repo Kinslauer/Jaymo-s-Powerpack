@@ -1,22 +1,21 @@
 package com.wope.darkscythe.world.client;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.world.phys.AABB;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import com.wope.armorrebalance.world.client.FoeLook;
 import com.wope.darkscythe.world.DeathWorld;
 import com.wope.darkscythe.world.Giant;
 import com.wope.darkscythe.world.Risen;
 import net.minecraft.client.Minecraft;
-import com.wope.armorrebalance.core.client.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.EntityType;
 
 public final class DeathFoes {
    private DeathFoes() {
    }
-   public static void looks(RegisterRenderers e) {
-      e.registerEntityRenderer((EntityType)DeathWorld.RISEN.get(), DeathFoes.Bony::new);
-      e.registerEntityRenderer((EntityType)DeathWorld.GIANT.get(), DeathFoes.Tall::new);
+   public static void looks() {
+      EntityRendererRegistry.register(DeathWorld.RISEN, DeathFoes.Bony::new);
+      EntityRendererRegistry.register(DeathWorld.GIANT, DeathFoes.Tall::new);
    }
 
    private static final class Bony extends FoeLook<Risen> {
@@ -65,9 +64,16 @@ public final class DeathFoes {
          return e.steps(t);
       }
 
-      public void render(Giant e, float yaw, float t, PoseStack pose, MultiBufferSource buffers, int light) {
-         this.shadowRadius = (!e.does("rise") || e.step() >= 30) && (!e.isDeadOrDying() || e.deathTime <= 50) && (!e.does("ends") || e.step() <= 50) ? 1.8F : 0.0F;
-         super.render(e, yaw, t, pose, buffers, light);
+      @Override
+      protected float getShadowRadius(FoeLook.State<Giant> s) {
+         Giant e = s.foe;
+         boolean stands = (!e.does("rise") || e.step() >= 30) && (!e.isDeadOrDying() || e.deathTime <= 50) && (!e.does("ends") || e.step() <= 50);
+         return stands ? super.getShadowRadius(s) : 0.0F;
+      }
+
+      @Override
+      protected AABB getBoundingBoxForCulling(Giant e, float pt) {
+         return super.getBoundingBoxForCulling(e, pt).inflate(9.0, 5.0, 9.0);
       }
    }
 }

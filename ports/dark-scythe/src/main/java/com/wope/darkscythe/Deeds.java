@@ -197,7 +197,7 @@ public final class Deeds {
 
       c.later(34, () -> {
          c.sound(SoundEvents.BELL_BLOCK, 3.0, 0.42);
-         c.sound(SoundEvents.GENERIC_EXPLODE, 0.6, 0.5);
+         c.sound(SoundEvents.GENERIC_EXPLODE.value(), 0.6, 0.5);
          Fx.ring(c.level, Souls.BLOOD, at, 10.0);
          Fx.shake(c.level, at, 24.0, 1.8);
          h.ends();

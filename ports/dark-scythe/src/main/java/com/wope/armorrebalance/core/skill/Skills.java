@@ -145,12 +145,12 @@ public final class Skills {
    }
 
    public static int left(ServerPlayer p, Skill s) {
-      long l = tag(p).getLong(s.id) - now(p);
+      long l = tag(p).getLongOr(s.id, 0L) - now(p);
       return l > 0L && l <= (long)wait(p, s) * s.charges() ? (int)l : 0;
    }
 
    static int again(ServerPlayer p, Skill s) {
-      long l = tag(p).getLong(s.id + "+") - now(p);
+      long l = tag(p).getLongOr(s.id + "+", 0L) - now(p);
       return l > 0L && l <= s.again() ? (int)l : 0;
    }
 

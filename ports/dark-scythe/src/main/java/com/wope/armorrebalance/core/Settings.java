@@ -23,7 +23,8 @@ public final class Settings {
    public static final Value<Boolean> TRAIL = of("trail", true);
    public static final Value<Boolean> CAMERA = of("camera", true);
    public static final Value<Boolean> NUMBERS = of("damage_numbers", false);
-   public static final Value<Boolean> BARS = of("health_bars", false);
+   /** In one's own eyes the somersault goes once round, as it does for everybody else. Off: the view only dips. */
+   public static final Value<Boolean> TUMBLE = of("view_tumbles", false);
    public static final Value<Boolean> CLEAR = of("weapons_keep_clear", true);
    public static final Value<Boolean> HOP = of("hop", true);
    public static final Value<Boolean> SLIDE = of("slide", true);

@@ -1,5 +1,7 @@
 package com.wope.darkscythe;
 
+import com.wope.darkscythe.mixin.MobAccess;
+import net.minecraft.world.entity.LivingEntity;
 import com.wope.armorrebalance.core.skill.Later;
 import com.wope.armorrebalance.core.skill.Stun;
 import com.wope.darkscythe.core.Core;
@@ -76,7 +78,7 @@ public final class Peace {
          return true;
       }
 
-      if (m.targetSelector.getAvailableGoals().stream().anyMatch(WrappedGoal::isRunning)) {
+      if (((MobAccess)m).darkscythe$wants().getAvailableGoals().stream().anyMatch(WrappedGoal::isRunning)) {
          Later.in(p.level(), 1, () -> rests(m));
       }
 
@@ -85,7 +87,7 @@ public final class Peace {
 
    private static void rests(Mob m) {
       if (m.getTarget() == null) {
-         m.targetSelector.getAvailableGoals().stream().filter(WrappedGoal::isRunning).toList().forEach(WrappedGoal::stop);
+         ((MobAccess)m).darkscythe$wants().getAvailableGoals().stream().filter(WrappedGoal::isRunning).toList().forEach(WrappedGoal::stop);
       }
    }
    /** False: one that keeps the peace doesn't hurt by touch either. */

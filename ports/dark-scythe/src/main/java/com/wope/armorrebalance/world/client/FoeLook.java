@@ -1,5 +1,9 @@
 package com.wope.armorrebalance.world.client;
 
+import com.wope.armorrebalance.core.client.Buffers;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -12,15 +16,12 @@ import com.wope.armorrebalance.world.Body;
 import com.wope.armorrebalance.world.Foe;
 import java.io.BufferedReader;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import com.wope.armorrebalance.core.client.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
@@ -31,7 +32,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-public class FoeLook<T extends Foe> extends EntityRenderer<T> {
+public class FoeLook<T extends Foe> extends EntityRenderer<T, FoeLook.State<T>> {
    private static final Map<Identifier, Motion> ALL = new HashMap<>();
    protected final Identifier id;
 
@@ -89,10 +90,6 @@ public class FoeLook<T extends Foe> extends EntityRenderer<T> {
       return true;
    }
 
-   protected Veil.Of veil(T e, String bone, float t) {
-      return null;
-   }
-
    protected int glow(T e) {
       return 0;
    }
@@ -102,10 +99,6 @@ public class FoeLook<T extends Foe> extends EntityRenderer<T> {
    }
 
    protected void beside(T e, Map<String, Matrix4f> at, float t, PoseStack pose, MultiBufferSource buffers, int light) {
-   }
-
-   public Identifier getTextureLocation(T e) {
-      return Mesh.get(this.id).texture;
    }
 
    protected float clock(T e, float t) {
@@ -118,7 +111,34 @@ public class FoeLook<T extends Foe> extends EntityRenderer<T> {
       return f;
    }
 
-   public void render(T e, float yaw, float t, PoseStack pose, MultiBufferSource buffers, int light) {
+   @Override
+   public FoeLook.State<T> createRenderState() {
+      return new FoeLook.State<>();
+   }
+
+   @Override
+   public void extractRenderState(T e, FoeLook.State<T> s, float t) {
+      super.extractRenderState(e, s, t);
+      s.foe = e;
+      s.pt = t;
+   }
+
+   @Override
+   public void submit(FoeLook.State<T> s, PoseStack pose, SubmitNodeCollector out, CameraRenderState camera) {
+      if (s.foe != null) {
+         Buffers b = new Buffers();
+         this.draw(s.foe, s.pt, pose, b, s.lightCoords);
+         b.submit(out);
+      }
+
+      super.submit(s, pose, out, camera);
+   }
+
+   private static int overlay(Foe e) {
+      return OverlayTexture.pack(0.0F, e.hurtTime > 0 || e.deathTime > 0);
+   }
+
+   private void draw(T e, float t, PoseStack pose, MultiBufferSource buffers, int light) {
       Mesh mesh = Mesh.get(this.id);
       Motion m = motion(this.id);
       List<String> names = mesh.bones.stream().map(bx -> bx.name).toList();
@@ -135,23 +155,12 @@ public class FoeLook<T extends Foe> extends EntityRenderer<T> {
 
       pose.translate(-0.5, 0.0, -0.5);
       boolean seen = !e.isInvisible();
-      int over = e.deathTime > 8 && m.clips.containsKey("die") ? OverlayTexture.NO_OVERLAY : LivingEntityRenderer.getOverlayCoords(e, 0.0F);
+      int over = e.deathTime > 8 && m.clips.containsKey("die") ? OverlayTexture.NO_OVERLAY : overlay(e);
       if (seen) {
-         Map<Mesh.Bone, Veil.Of> pale = new LinkedHashMap<>();
-
-         for (Mesh.Bone b : mesh.bones) {
-            if (this.shows(e, b.name)) {
-               Veil.Of v = this.veil(e, b.name, t);
-               if (v != null) {
-                  pale.put(b, v);
-               }
-            }
-         }
-
          VertexConsumer skin = buffers.getBuffer(RenderTypes.entityCutout(mesh.texture));
 
          for (Mesh.Bone bx : mesh.bones) {
-            if (this.shows(e, bx.name) && !pale.containsKey(bx)) {
+            if (this.shows(e, bx.name)) {
                mesh.draw(bx, at.get(bx.name), false, pose, skin, light, over);
             }
          }
@@ -160,14 +169,10 @@ public class FoeLook<T extends Foe> extends EntityRenderer<T> {
             VertexConsumer shine = buffers.getBuffer(Glows.of(mesh.glow));
 
             for (Mesh.Bone bxx : mesh.bones) {
-               if (this.shows(e, bxx.name) && !pale.containsKey(bxx)) {
+               if (this.shows(e, bxx.name)) {
                   mesh.draw(bxx, at.get(bxx.name), true, pose, shine, 15728880, OverlayTexture.NO_OVERLAY);
                }
             }
-         }
-
-         if (!pale.isEmpty()) {
-            Veil.draw(mesh, pale, at, pose, buffers, light, over);
          }
 
          this.beside(e, at, t, pose, buffers, light);
@@ -180,7 +185,6 @@ public class FoeLook<T extends Foe> extends EntityRenderer<T> {
       }
 
       pose.popPose();
-      super.render(e, yaw, t, pose, buffers, light);
    }
 
    private static void trail(
@@ -216,5 +220,10 @@ public class FoeLook<T extends Foe> extends EntityRenderer<T> {
    private static Vec3 of(Matrix4f m, Vector3f p) {
       Vector3f v = m.transformPosition(p, new Vector3f());
       return new Vec3(v.x / 16.0F, v.y / 16.0F, v.z / 16.0F);
+   }
+
+   public static final class State<T> extends EntityRenderState {
+      public T foe;
+      public float pt;
    }
 }

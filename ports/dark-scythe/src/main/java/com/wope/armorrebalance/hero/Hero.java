@@ -1,7 +1,6 @@
 package com.wope.armorrebalance.hero;
 
 import com.wope.armorrebalance.core.Arms;
-import com.wope.armorrebalance.core.skill.Hints;
 import com.wope.armorrebalance.core.skill.Skill;
 import com.wope.armorrebalance.core.skill.Skills;
 import java.util.ArrayList;
@@ -104,14 +103,6 @@ public final class Hero {
       if (this.page != null) {
          this.page.power(has, takes);
       }
-   }
-
-   public void hint(String words, String... keys) {
-      this.hint(words, this::armed, keys);
-   }
-
-   public void hint(String words, Predicate<Player> when, String... keys) {
-      Hints.add(words.indexOf('.') < 0 ? "hint." + this.id + "." + words : words, when, keys);
    }
 
    public static boolean grief(ServerLevel l) {

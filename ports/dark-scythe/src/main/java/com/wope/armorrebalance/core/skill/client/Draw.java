@@ -1,23 +1,16 @@
 package com.wope.armorrebalance.core.skill.client;
 
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
-import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import com.mojang.math.Axis;
 import com.wope.armorrebalance.core.Core;
 import com.wope.armorrebalance.core.client.Glows;
 import com.wope.armorrebalance.core.client.Mesh;
-import java.util.function.Function;
-import net.minecraft.util.Util;
 import net.minecraft.client.Camera;
 import com.wope.armorrebalance.core.client.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.RenderStateShard.TextureStateShard;
-import net.minecraft.client.renderer.RenderStateShard.TransparencyStateShard;
-import net.minecraft.client.renderer.RenderType.CompositeState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
@@ -45,7 +38,7 @@ public final class Draw {
    private Draw() {
    }
 
-   static void sees(Camera c) {
+   public static void sees(Camera c) {
       VIEW.set(c.rotation());
    }
 
@@ -57,11 +50,11 @@ public final class Draw {
    }
 
    public static RenderType light(Identifier t) {
-      return Draw.Types.LIGHT.apply(t);
+      return Glows.light(t);
    }
 
    public static RenderType veil(Identifier t) {
-      return Draw.Types.VEIL.apply(t);
+      return Glows.of(t);
    }
 
    public static void point(Pose at, VertexConsumer vc, double x, double y, double z, float u, float v, int rgb, float a) {
@@ -234,33 +227,5 @@ public final class Draw {
    public static float smooth(double t) {
       t = Math.max(0.0, Math.min(1.0, t));
       return (float)(t * t * (3.0 - 2.0 * t));
-   }
-
-   private static final class Types extends RenderType {
-      static final Function<Identifier, RenderType> LIGHT = Util.memoize(t -> make("light", t, LIGHTNING_TRANSPARENCY));
-      static final Function<Identifier, RenderType> VEIL = Util.memoize(t -> make("veil", t, TRANSLUCENT_TRANSPARENCY));
-
-      private Types() {
-         super("", DefaultVertexFormat.NEW_ENTITY, Mode.QUADS, 0, false, false, () -> {}, () -> {});
-      }
-
-      private static RenderType make(String name, Identifier t, TransparencyStateShard mix) {
-         return create(
-            "armorrebalance_" + name,
-            DefaultVertexFormat.NEW_ENTITY,
-            Mode.QUADS,
-            512,
-            false,
-            name.equals("veil"),
-            CompositeState.builder()
-               .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER)
-               .setTextureState(new TextureStateShard(t, false, false))
-               .setTransparencyState(mix)
-               .setCullState(NO_CULL)
-               .setWriteMaskState(COLOR_WRITE)
-               .setOverlayState(OVERLAY)
-               .createCompositeState(false)
-         );
-      }
    }
 }

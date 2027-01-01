@@ -20,6 +20,10 @@ public final class Arms {
       KNOWN.put(i, a);
    }
 
+   public static Arms.Arm of(Item i) {
+      return KNOWN.get(i);
+   }
+
    public static Arms.Arm of(ItemStack s) {
       return s.isEmpty() ? null : KNOWN.get(s.getItem());
    }

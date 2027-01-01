@@ -1,12 +1,10 @@
 package com.wope.armorrebalance.core.client;
 
+import net.minecraft.world.item.ItemUseAnimation;
 import com.wope.armorrebalance.combat.Net;
 import com.wope.armorrebalance.core.Arms;
 import com.wope.armorrebalance.core.Core;
 import com.wope.armorrebalance.core.Settings;
-import com.wope.armorrebalance.core.compat.Anim;
-import com.wope.armorrebalance.core.compat.Decks;
-import com.wope.armorrebalance.core.compat.Emf;
 import com.wope.armorrebalance.core.skill.client.SkillClient;
 import com.wope.armorrebalance.gear.Shape;
 import java.util.HashMap;
@@ -25,10 +23,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.BowItem;
-import net.minecraft.world.item.CrossbowItem;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -40,26 +34,6 @@ public final class Fighters {
    private static ClientLevel level;
 
    private Fighters() {
-   }
-
-   public static void wakes() {
-   }
-
-   private static Fighters.Seen lone(Player p, int act, boolean held) {
-      Arms.Arm a = Settings.MOVES.get() && !p.isSpectator() ? Arms.of(p.getMainHandItem()) : null;
-      if (a == null) {
-         return null;
-      } else {
-         Style style = Styles.of(a, Core.guarded(p));
-         Object[] known = (Object[])(held ? style.gathers : style.skills);
-         return act >= 0 && act < known.length && known[act] != null
-            ? SEEN.computeIfAbsent(p.getId(), i -> new Fighters.Seen(new Fighter(style, Things.of(p.getMainHandItem()), Things.of(p.getOffhandItem()))))
-            : null;
-      }
-   }
-
-   static Fighter free(LivingEntity p) {
-      return Settings.yields() ? null : of(p);
    }
 
    public static Fighter of(LivingEntity p) {
@@ -157,7 +131,7 @@ public final class Fighters {
                   case 5:
                      f.roll(way);
                      play(p, SoundEvents.PLAYER_ATTACK_SWEEP, 0.34F, 0.6F);
-                     play(p, (SoundEvent)SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.5F, 0.9F);
+                     play(p, SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.5F, 0.9F);
                      dust(p, 10, 0.12);
                      break;
                   case 6:
@@ -182,104 +156,65 @@ public final class Fighters {
 
    public static void tick() {
       Minecraft mc = Minecraft.getInstance();
-      if (!mc.isPaused()) {
-         if (mc.level != level) {
-            SEEN.clear();
-            Marks.clear();
-            level = mc.level;
-         }
+      if (mc.isPaused()) {
+         return;
+      }
 
-         if (level != null) {
-            Emf.leave(Poser::alone);
-            int now = mc.gui.getGuiTicks();
-            boolean aside = Settings.yields();
+      if (mc.level != level) {
+         SEEN.clear();
+         Marks.clear();
+         level = mc.level;
+      }
 
-            for (Player p : level.players()) {
-               Fighters.Seen s = SEEN.get(p.getId());
-               boolean ours = !p.isSpectator() && (Boolean)Settings.MOVES.get() && (!aside || s != null && s.acts());
-               boolean bears = ours && !aside && Core.bears(p);
-               boolean bare = ours && !bears && Core.bare(p) && Settings.empty();
-               Arms.Arm a = ours ? Arms.of(p.getMainHandItem()) : null;
-               if (a != null || bears || bare || s != null) {
-                  if (a != null || bears || bare) {
-                     Style style = bare ? Styles.bare() : (bears ? Styles.bears() : Styles.of(a, Core.guarded(p)));
-                     Shape weapon = Things.of(p.getMainHandItem());
-                     Shape shield = Things.of(p.getOffhandItem());
-                     if (s == null) {
-                        SEEN.put(p.getId(), s = new Fighters.Seen(new Fighter(style, weapon, shield)));
-                     } else {
-                        s.fighter.takes(style, weapon, shield);
-                     }
+      if (level == null) {
+         return;
+      }
 
-                     s.seen = now;
-                  }
-
-                  tick(p, s, a != null, bears, bare, aside, mc);
+      int now = mc.gui.hud.getGuiTicks();
+      for (Player p : level.players()) {
+         Fighters.Seen s = SEEN.get(p.getId());
+         boolean ours = !p.isSpectator() && Settings.MOVES.get();
+         boolean bare = ours && Core.bare(p);
+         Arms.Arm a = ours ? Arms.of(p.getMainHandItem()) : null;
+         if (a != null || bare || s != null) {
+            if (a != null || bare) {
+               Style style = bare ? Styles.bare() : Styles.of(a);
+               Shape weapon = Things.of(p.getMainHandItem());
+               if (s == null) {
+                  SEEN.put(p.getId(), s = new Fighters.Seen(new Fighter(style, weapon, Things.FIST)));
+               } else {
+                  s.fighter.takes(style, weapon, Things.FIST);
                }
+
+               s.seen = now;
             }
 
-            SEEN.values().removeIf(sx -> now - sx.seen > 40);
-            Marks.tick(level);
-            if (mc.player != null) {
-               Hands.tick(mc.player);
-               Breath.tick(mc.player);
-            }
+            tick(p, s, a != null, bare, mc);
          }
+      }
+
+      SEEN.values().removeIf(x -> Math.abs(now - x.seen) > 40);
+      Marks.tick(level);
+      if (mc.player != null) {
+         Hands.tick(mc.player);
       }
    }
 
-   private static void tick(Player p, Fighters.Seen s, boolean armed, boolean bears, boolean bare, boolean aside, Minecraft mc) {
+   private static void tick(Player p, Fighters.Seen s, boolean armed, boolean bare, Minecraft mc) {
       Fighter f = s.fighter;
-      if (aside) {
-         boolean moves = Anim.moves(p);
-         if (s.act < 0 && s.hold < 0) {
-            if (moves && !s.moved) {
-               s.given = true;
-            } else if (!moves) {
-               s.given = false;
-            }
-         } else {
-            if (moves) {
-               Anim.stop(p);
-            }
-
-            s.given = false;
-         }
-
-         s.moved = moves;
-      } else {
-         s.given = false;
-      }
-
       Style style = f.style;
       Fighter.In in = new Fighter.In();
-      ItemStack weapon = p.getMainHandItem();
       int k = left(p) ? -1 : 1;
       Vec3 v = new Vec3(p.getX() - p.xo, p.getY() - p.yo, p.getZ() - p.zo);
-      boolean deck = Decks.on(p);
-      boolean works = deck && Decks.works(p);
-      Vec3 at = deck ? Decks.at(p) : null;
-      float under = at == null ? 0.0F : Decks.yaw(p);
-      if (at == null != (s.deck == null)) {
-         s.yaw = Float.NaN;
-      }
-
-      if (deck) {
-         v = at != null && s.deck != null ? at.subtract(s.deck) : Vec3.ZERO;
-      }
-
-      s.deck = at;
       if (v.lengthSqr() > 9.0) {
          v = Vec3.ZERO;
       }
 
-      in.armed = (armed || bears || bare) && !s.foreign;
-      in.theirs = s.given || works;
-      in.bears = bears;
-      in.carries = bare && !weapon.isEmpty();
+      in.armed = (armed || bare) && !s.foreign;
+      in.carries = bare && !p.getMainHandItem().isEmpty();
       in.free = !p.getAbilities().flying;
-      in.ground = p.onGround() || deck || p.getAbilities().flying;
-      in.sitting = p.isPassenger() && !deck;
+      in.ground = p.onGround() || p.getAbilities().flying;
+      in.sitting = p.isPassenger();
       in.water = p.isInWater() || p.onClimbable() || p.isInLava();
       in.sneaking = p.isCrouching();
       in.sprinting = p.isSprinting();
@@ -291,51 +226,41 @@ public final class Fighters {
          || !p.isAlive();
       in.rate = Arms.rate(p);
       in.gathers = s.gathers && armed && !in.lies;
-      boolean crossbow = weapon.getItem() instanceof CrossbowItem;
-      boolean bow = weapon.getItem() instanceof BowItem;
       if (p.isUsingItem()) {
          boolean main = p.getUsedItemHand() == InteractionHand.MAIN_HAND;
-         if (main && crossbow) {
-            in.draw = Mth.clamp((float)p.getTicksUsingItem() / CrossbowItem.getChargeDuration(weapon, p), 0.01F, 1.0F);
-         } else if (main && bow) {
-            in.draw = Mth.clamp(p.getTicksUsingItem() / 20.0F, 0.01F, 1.0F);
-         } else if ((armed || bears) && Core.guards(p)) {
-            in.guards = true;
+         ItemUseAnimation how = p.getUseItem().getUseAnimation();
+         if (bare && (how == ItemUseAnimation.EAT || how == ItemUseAnimation.DRINK)) {
+            in.eats = main ? 1 : 2;
          } else {
-            UseAnim how = p.getUseItem().getUseAnimation();
-            if (bare && (how == UseAnim.EAT || how == UseAnim.DRINK)) {
-               in.eats = main ? 1 : 2;
-            } else {
-               in.uses = main;
-               in.usesOther = !main;
-            }
+            in.uses = main;
+            in.usesOther = !main;
          }
       }
 
-      if (aside) {
-         in.draw = 0.0F;
-         in.guards = false;
-         in.uses = p.isUsingItem() && p.getUsedItemHand() == InteractionHand.MAIN_HAND;
+      LivingEntity.SwingDescription swings = p.isSwinging() ? p.getCurrentSwing() : null;
+      boolean other = swings != null && swings.hand() == InteractionHand.OFF_HAND;
+      float swing = swings == null ? -1.0F : p.getSwingAnimation(1.0F);
+      boolean struck = swings != null && (s.swing < 0.0F || swing < s.swing);
+      if (struck) {
+         s.quick = s.swing >= 0.0F && s.swing <= 0.6F ? s.quick + 1 : 0;
       }
 
-      in.loaded = armed && crossbow && CrossbowItem.isCharged(weapon);
+      s.swing = swing;
       in.pitch = p.getXRot();
       in.time = p.tickCount;
       in.mining = p == mc.player ? mc.gameMode != null && mc.gameMode.isDestroying() : s.quick > 2;
-      if (!bears && !in.carries || (!p.swinging || p.swingingArm == InteractionHand.OFF_HAND) && !in.mining && !Controls.hasHandPose(p, weapon)) {
-         if (s.works > 0) {
-            s.works--;
-         }
-      } else {
+      if (in.carries && (swings != null && !other || in.mining)) {
          s.works = 3;
+      } else if (s.works > 0) {
+         s.works--;
       }
 
       in.works = s.works > 0 || s.theirs[0] > 0;
-      if (bare && s.theirs[0] > 0 && weapon.isEmpty()) {
+      if (bare && s.theirs[0] > 0 && p.getMainHandItem().isEmpty()) {
          in.uses = true;
       }
 
-      if (bare && (s.theirs[1] > 0 || p.swinging && p.swingingArm == InteractionHand.OFF_HAND)) {
+      if (bare && (s.theirs[1] > 0 || other)) {
          in.usesOther = true;
       }
 
@@ -345,57 +270,26 @@ public final class Fighters {
          }
       }
 
-      f.busyOther = !p.getOffhandItem().isEmpty() && !bow;
-      f.carries = Core.guarded(p);
+      f.busyOther = !p.getOffhandItem().isEmpty();
       if (Float.isNaN(s.yaw)) {
-         s.yaw = p.yBodyRot - under;
+         s.yaw = p.yBodyRot;
       }
 
-      if ((armed || bears || bare && !in.carries && f.blow.code != 25)
-         && !works
-         && !in.lies
-         && !in.sitting
-         && (f.blow.on() || f.calm < 60 || in.gathers || style.busy(in))) {
+      if ((armed || bare && !in.carries && f.blow.code != 25) && !in.lies && !in.sitting && (f.blow.on() || f.calm < 60 || in.gathers || style.busy(in))) {
          p.yBodyRot = p.yBodyRotO + Mth.clamp(Mth.wrapDegrees(p.getYRot() - p.yBodyRotO), -40.0F, 40.0F);
       }
 
       in.headYaw = k * Mth.clamp(Mth.wrapDegrees(p.getYHeadRot() - p.yBodyRot), -80.0F, 80.0F);
-      in.turned = k * Mth.wrapDegrees(p.yBodyRot - under - s.yaw);
-      in.body = k * (p.yBodyRot - under);
-      s.yaw = p.yBodyRot - under;
-      v = V.back(V.upright(p.yBodyRot - under), v);
+      in.turned = k * Mth.wrapDegrees(p.yBodyRot - s.yaw);
+      in.body = k * p.yBodyRot;
+      s.yaw = p.yBodyRot;
+      v = V.back(V.upright(p.yBodyRot), v);
       in.moved = new Vec3(k * v.x, v.y, v.z);
-      boolean shot = armed && !aside && (crossbow && s.charged && !in.loaded || bow && s.drew > 3 && !p.isUsingItem());
-      s.charged = in.loaded;
-      s.drew = bow && in.draw > 0.0F ? s.drew + 1 : 0;
-      int swing = p.swinging ? p.swingTime : -1;
-      boolean struck = p.swinging && (s.swing < 0 || swing < s.swing);
-      if (struck) {
-         s.quick = s.swing >= 0 && s.swing <= 3 ? s.quick + 1 : 0;
-      }
-
-      s.swing = swing;
-      if (shot) {
-         f.shoots();
-      } else if (in.draw == 0.0F) {
-         f.eases();
-      }
-
-      if (!shot && struck && !aside && (armed || bare && !in.carries && p.swingingArm != InteractionHand.OFF_HAND)) {
+      if (struck && (armed || bare && !in.carries && !other)) {
          f.dig();
       }
 
       f.tick(in);
-      if (s.act >= 0) {
-         f.skill(s.act);
-         s.act = -1;
-      }
-
-      if (s.hold >= 0) {
-         f.holds(s.hold);
-         s.hold = -1;
-      }
-
       if ((f.news & 1) != 0) {
          play(p, SoundEvents.PLAYER_ATTACK_SWEEP, f.blow.code == 23 ? 0.5F : 0.26F, style.tone * (f.blow.code == 23 ? 0.72F : 1.0F));
       }
@@ -413,7 +307,7 @@ public final class Fighters {
          Strikes.meets(mc.player, f);
       }
 
-      if (f.slid < 18 && in.ground) {
+      if (f.slid < Fighter.SLIDE_TIME && in.ground) {
          dust(p, 3, 0.05);
       }
 
@@ -470,32 +364,17 @@ public final class Fighters {
       SkillClient.bodies = new SkillClient.Bodies() {
          @Override
          public void acts(Player p, int act) {
-            if (Settings.yields()) {
-               Fighters.Seen s = Fighters.lone(p, act, false);
-               if (s != null) {
-                  s.act = act;
-               }
-            } else {
-               Fighter f = Fighters.of(p);
-               if (f != null) {
-                  f.skill(act);
-               }
+            Fighter f = Fighters.of(p);
+            if (f != null) {
+               f.skill(act);
             }
          }
 
          @Override
          public void gathers(Player p, int act) {
-            if (Settings.yields() && act >= 0) {
-               Fighters.Seen s = Fighters.lone(p, act, true);
-               if (s != null) {
-                  s.hold = act;
-               }
-            } else {
-               Fighters.Seen s = Fighters.SEEN.get(p.getId());
-               if (s != null) {
-                  s.hold = -1;
-                  s.fighter.holds(act);
-               }
+            Fighter f = Fighters.of(p);
+            if (f != null) {
+               f.holds(act);
             }
          }
       };
@@ -504,27 +383,16 @@ public final class Fighters {
    private static final class Seen {
       final Fighter fighter;
       int seen;
-      int swing = -1;
+      float swing = -1.0F;
       int quick;
-      int drew;
       int works;
       final int[] theirs = new int[2];
       float yaw = Float.NaN;
-      Vec3 deck;
-      boolean charged;
       boolean foreign;
       boolean gathers;
-      int act = -1;
-      int hold = -1;
-      boolean moved;
-      boolean given;
 
       Seen(Fighter f) {
          this.fighter = f;
-      }
-
-      boolean acts() {
-         return this.act >= 0 || this.hold >= 0 || this.fighter.casts();
       }
    }
 }

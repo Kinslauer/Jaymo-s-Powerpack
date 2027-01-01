@@ -6,7 +6,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
 public final class Core {
-   public static final String ID = "armorrebalance";
+   /** Everything of this mod is under one name, what Armor Rebalance lent it too. */
+   public static final String ID = "darkscythe";
 
    private Core() {
    }

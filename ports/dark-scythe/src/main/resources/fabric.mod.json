@@ -14,7 +14,20 @@
 		"homepage": "https://www.curseforge.com/minecraft/mc-mods/dark-scythe"
 	},
 	"license": "All rights reserved by froud228567; used with permission",
+	"icon": "assets/darkscythe/textures/item/dark_scythe.png",
 	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.wope.darkscythe.SuitOfDeath"
+		],
+		"client": [
+			"com.wope.darkscythe.client.DeathClient"
+		]
+	},
+	"mixins": [
+		"darkscythe.fight.mixins.json",
+		"darkscythe.mixins.json"
+	],
 	"depends": {
 		"fabricloader": ">=0.19.5",
 		"minecraft": "~26.3",

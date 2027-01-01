@@ -1,8 +1,8 @@
 package com.wope.armorrebalance.core.client;
 
+import net.minecraft.network.chat.Component;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import com.wope.armorrebalance.core.Blow;
 import com.wope.armorrebalance.core.Settings;
 import com.wope.armorrebalance.core.skill.client.Glint;
@@ -16,9 +16,7 @@ import java.util.Map.Entry;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.Font.DisplayMode;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import com.wope.armorrebalance.core.client.Buffers;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
@@ -28,7 +26,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 
 public final class Marks {
@@ -56,7 +53,7 @@ public final class Marks {
          }
 
          f.seen = 0;
-         if ((Boolean)Settings.NUMBERS.get()) {
+         if (Settings.NUMBERS.get()) {
             Player p = Minecraft.getInstance().player;
             Vec3 to = p == null ? Vec3.ZERO : p.getEyePosition().subtract(e.position()).multiply(1.0, 0.0, 1.0);
             to = to.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 0.0, 1.0) : to.normalize();
@@ -98,7 +95,7 @@ public final class Marks {
    static void stagger(LivingEntity e, int ticks) {
       foe(e).reels = ticks;
       foe(e).seen = 0;
-      Fighters.play(e, SoundEvents.SHIELD_BREAK, 0.6F, 0.6F);
+      Fighters.play(e, SoundEvents.SHIELD_BREAK.value(), 0.6F, 0.6F);
       Vec3 v = e.position().add(0.0, e.getBbHeight() * 0.7, 0.0);
 
       for (int i = 0; i < 12; i++) {
@@ -233,86 +230,37 @@ public final class Marks {
       }
    }
 
-   public static void draw(Camera c, PoseStack pose, float pt) {
-      if (!NUMBERS.isEmpty() || !FOES.isEmpty()) {
-         Minecraft mc = Minecraft.getInstance();
-         if (mc.level != null && !mc.options.hideGui) {
-            BufferSource buffers = mc.renderBuffers().bufferSource();
-            if ((Boolean)Settings.BARS.get()) {
-               for (Entry<Integer, Marks.Foe> en : FOES.entrySet()) {
-                  Marks.Foe f = en.getValue();
-                  if (!(f.shown <= 0.02F) && !(f.before < 0.0F) && mc.level.getEntity(en.getKey()) instanceof LivingEntity e && !e.isInvisible()) {
-                     Vec3 at = e.getPosition(pt).add(0.0, e.getBbHeight() + 0.42, 0.0);
-                     place(pose, c, at, 0.022F);
-                     bar(pose.last().pose(), buffers.getBuffer(RenderType.textBackground()), e, f);
-                     pose.popPose();
-                  }
-               }
-            }
+   /** Does this one reel or stagger, so that the drawing has to know of them. */
+   public static boolean knows(LivingEntity e) {
+      return FOES.containsKey(e.getId());
+   }
 
-            buffers.endBatch();
-            Font font = mc.font;
-
-            for (Marks.Number n : NUMBERS) {
-               float t = n.t + pt;
-               float pop = t < 3.0F ? 0.6F + 0.6F * V.smooth(t / 3.0F) : 1.2F - 0.2F * V.smooth((t - 3.0F) / 4.0F);
-               float a = 1.0F - V.smooth((t - 16.0F) / 10.0F);
-               if (!(a < 0.05F)) {
-                  double up = 0.45 * (1.0 - Math.pow(0.86, t));
-                  place(pose, c, n.at.add(0.0, up, 0.0), 0.024F * pop * (n.strong ? 1.45F : 1.0F));
-                  float x = -font.width(n.text) / 2.0F + n.side * Math.min(11.0F, t * 1.1F);
-                  int alpha = Mth.clamp((int)(a * 255.0F), 8, 255) << 24;
-                  Matrix4f m = pose.last().pose();
-
-                  for (int[] o : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
-                     font.drawInBatch(n.text, x + o[0], o[1], alpha | (n.strong ? 4858888 : 1513244), false, m, buffers, DisplayMode.NORMAL, 0, 15728880);
-                  }
-
-                  pose.translate(0.0F, 0.0F, -0.03F);
-                  font.drawInBatch(n.text, x, 0.0F, alpha | n.colour, false, pose.last().pose(), buffers, DisplayMode.NORMAL, 0, 15728880);
-                  pose.popPose();
-               }
-            }
-
-            buffers.endBatch();
-         }
+   public static void draw(Camera c, PoseStack pose, SubmitNodeCollector out, float pt) {
+      Minecraft mc = Minecraft.getInstance();
+      if (NUMBERS.isEmpty() || mc.level == null || mc.gui.hud.isHidden()) {
+         return;
       }
-   }
 
-   private static void place(PoseStack pose, Camera c, Vec3 at, float size) {
-      Vec3 d = at.subtract(c.getPosition());
-      pose.pushPose();
-      pose.translate(d.x, d.y, d.z);
-      pose.rotateDegrees(Axis.YP, -c.getYRot());
-      pose.rotateDegrees(Axis.XP, c.getXRot());
-      float k = size * (float)(Mth.clamp(d.length() / 7.0, 1.0, 2.4) * Math.min(1.0, d.length() / 2.7));
-      pose.scale(-k, -k, k);
-   }
-
-   private static void bar(Matrix4f m, VertexConsumer vc, LivingEntity e, Marks.Foe f) {
-      float w = Mth.clamp(20.0F + e.getMaxHealth() * 0.45F, 26.0F, 64.0F);
-      float h = Mth.clamp(e.getHealth() / e.getMaxHealth(), 0.0F, 1.0F);
-      float b = Mth.clamp(f.before / e.getMaxHealth(), 0.0F, 1.0F);
-      float x = -w / 2.0F;
-      float a = f.shown;
-      boolean reels = f.reels > 0;
-      quad(m, vc, x - 1.0F, -1.0F, x + w + 1.0F, 4.0F, reels ? 14263354 : 1052692, 0.85F * a, 0.0F);
-      quad(m, vc, x, 0.0F, x + w, 3.0F, 3875366, 0.9F * a, -0.01F);
-      quad(m, vc, x, 0.0F, x + w * b, 3.0F, 15786680, 0.95F * a, -0.02F);
-      quad(m, vc, x, 0.0F, x + w * h, 2.0F, 14042428, a, -0.03F);
-      quad(m, vc, x, 2.0F, x + w * h, 3.0F, 10234412, a, -0.03F);
-   }
-
-   private static void quad(Matrix4f m, VertexConsumer vc, float x0, float y0, float x1, float y1, int c, float a, float z) {
-      if (!(x1 <= x0)) {
-         int r = c >> 16 & 0xFF;
-         int g = c >> 8 & 0xFF;
-         int b = c & 0xFF;
-         int al = Mth.clamp((int)(a * 255.0F), 0, 255);
-         vc.addVertex(m, x0, y0, z).setColor(r, g, b, al).setLight(15728880);
-         vc.addVertex(m, x0, y1, z).setColor(r, g, b, al).setLight(15728880);
-         vc.addVertex(m, x1, y1, z).setColor(r, g, b, al).setLight(15728880);
-         vc.addVertex(m, x1, y0, z).setColor(r, g, b, al).setLight(15728880);
+      for (Marks.Number n : NUMBERS) {
+         float t = n.t + pt;
+         float pop = t < 3.0F ? 0.6F + 0.6F * V.smooth(t / 3.0F) : 1.2F - 0.2F * V.smooth((t - 3.0F) / 4.0F);
+         float a = 1.0F - V.smooth((t - 16.0F) / 10.0F);
+         if (!(a < 0.05F)) {
+            double up = 0.45 * (1.0 - Math.pow(0.86, t));
+            Vec3 d = n.at.add(0.0, up, 0.0).subtract(c.position());
+            float size = 0.024F * pop * (n.strong ? 1.45F : 1.0F);
+            float k = size * (float)(Mth.clamp(d.length() / 7.0, 1.0, 2.4) * Math.min(1.0, d.length() / 2.7));
+            float x = -mc.font.width(n.text) / 2.0F + n.side * Math.min(11.0F, t * 1.1F);
+            int alpha = Mth.clamp((int)(a * 255.0F), 8, 255) << 24;
+            pose.pushPose();
+            pose.translate(d.x, d.y, d.z);
+            pose.rotate(c.rotation());
+            pose.scale(k, -k, k);
+            out.submitText(
+               pose, x, 0.0F, Component.literal(n.text).getVisualOrderText(), false, Font.DisplayMode.NORMAL, 15728880, alpha | n.colour, 0, alpha | (n.strong ? 4858888 : 1513244)
+            );
+            pose.popPose();
+         }
       }
    }
 

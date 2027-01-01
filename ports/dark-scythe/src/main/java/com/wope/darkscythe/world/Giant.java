@@ -10,7 +10,6 @@ import com.wope.armorrebalance.core.skill.Look;
 import com.wope.armorrebalance.core.skill.Skills;
 import com.wope.armorrebalance.world.Foe;
 import com.wope.armorrebalance.world.Move;
-import com.wope.armorrebalance.world.Body.Plan;
 import com.wope.darkscythe.Deeds;
 import com.wope.darkscythe.Souls;
 import com.wope.darkscythe.core.Core;
@@ -308,8 +307,8 @@ public final class Giant extends Servant {
          if (this.does("rise") && this.step() < 55) {
             Vector3f wrist = at.getOrDefault("hand_l", new Matrix4f()).transformPosition(Bones.giant().pivot("hand_l"), new Vector3f());
             Vec3 palm = this.position().add(Bones.out(wrist.add(0.0F, 3.0F, -7.0F), this.yBodyRot));
-            double k = Mth.smoothstep(Mth.clamp(this.step() / 9.0, 0.0, 1.0));
-            double s = Mth.smoothstep(Mth.clamp((this.step() - 47) / 7.0, 0.0, 1.0));
+            double k = Mth.smoothstep((float)Mth.clamp(this.step() / 9.0, 0.0, 1.0));
+            double s = Mth.smoothstep((float)Mth.clamp((this.step() - 47) / 7.0, 0.0, 1.0));
             Vec3 on = new Vec3(
                Mth.lerp(k, this.from.x, palm.x),
                Math.max(this.step() < 14 ? this.from.y : -999.0, palm.y),
@@ -317,7 +316,7 @@ public final class Giant extends Servant {
             );
             seat = on.lerp(seat, s).add(0.0, 0.5 * Math.sin(Math.PI * s), 0.0);
          } else if (this.sat < 12) {
-            double k = Mth.smoothstep(Mth.clamp((this.sat + 1) / 12.0, 0.0, 1.0));
+            double k = Mth.smoothstep((float)Mth.clamp((this.sat + 1) / 12.0, 0.0, 1.0));
             seat = this.from.lerp(seat, k).add(0.0, 1.4 * Math.sin(Math.PI * k), 0.0);
          }
 
@@ -329,7 +328,7 @@ public final class Giant extends Servant {
       return this.position().add(Bones.out(at.getOrDefault(bone, new Matrix4f()).transformPosition(p, new Vector3f()), this.yBodyRot));
    }
 
-   InteractionResult takes(Player p) {
+   public InteractionResult takes(Player p) {
       if (this.of(p) && !p.isPassenger() && !this.buried() && this.isAlive() && !this.isVehicle()) {
          if (p instanceof ServerPlayer s) {
             Fx.smoke(s.level(), Souls.SMOKE, s.position().add(0.0, 0.9, 0.0), 0.6, 9, 18);
@@ -721,7 +720,7 @@ public final class Giant extends Servant {
       if (t == 18) {
          this.blade = this.blade();
          this.sound(this.position().add(0.0, 2.0, 0.0), SoundEvents.PLAYER_ATTACK_SWEEP, 2.0, 0.4);
-         this.sound(this.position().add(0.0, 2.0, 0.0), SoundEvents.TRIDENT_THROW, 1.4, 0.4);
+         this.sound(this.position().add(0.0, 2.0, 0.0), SoundEvents.TRIDENT_THROW.value(), 1.4, 0.4);
       }
 
       if (t > 18 && t <= 26) {
@@ -772,7 +771,7 @@ public final class Giant extends Servant {
          Fx.ring(this.world(), Souls.BONE, floor, 3.6);
          Fx.shake(this.world(), floor, 26.0, 1.4);
          this.earth(floor, 60, 1.2, 0.35);
-         this.sound(floor, SoundEvents.GENERIC_EXPLODE, 1.1, 0.6);
+         this.sound(floor, SoundEvents.GENERIC_EXPLODE.value(), 1.1, 0.6);
          this.sound(floor, SoundEvents.WARDEN_ATTACK_IMPACT, 1.6, 0.6);
 
          for (LivingEntity e : this.near(floor, 3.6)) {
@@ -846,7 +845,7 @@ public final class Giant extends Servant {
 
          if (t == 56) {
             this.sound(up, SoundEvents.BELL_BLOCK, 4.0, 0.36);
-            this.sound(this.position(), SoundEvents.GENERIC_EXPLODE, 1.0, 0.5);
+            this.sound(this.position(), SoundEvents.GENERIC_EXPLODE.value(), 1.0, 0.5);
             Fx.ring(this.world(), Souls.BLOOD, this.position(), 12.0);
             Fx.shake(this.world(), this.position(), 30.0, 1.8);
             Skills.unpaid(() -> {
@@ -910,7 +909,7 @@ public final class Giant extends Servant {
 
       if (t == 20) {
          this.lands(this.position(), 2.4, 1.2);
-         this.sound(this.position(), SoundEvents.GENERIC_EXPLODE, 0.7, 0.55);
+         this.sound(this.position(), SoundEvents.GENERIC_EXPLODE.value(), 0.7, 0.55);
       }
 
       if (t == 26) {

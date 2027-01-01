@@ -69,7 +69,7 @@ public final class Throw {
          Shot s = Shot.send(c.player.level(), SCYTHE, c.player, from, way);
          FLIGHTS.put(s, new Throw.Flight(way));
          AWAY.put(c.player, s);
-         c.sound(SoundEvents.TRIDENT_THROW, 1.0, 0.6);
+         c.sound(SoundEvents.TRIDENT_THROW.value(), 1.0, 0.6);
          c.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 0.9, 0.55);
          return true;
       }

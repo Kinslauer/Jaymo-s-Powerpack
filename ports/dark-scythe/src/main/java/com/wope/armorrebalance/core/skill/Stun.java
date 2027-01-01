@@ -1,5 +1,6 @@
 package com.wope.armorrebalance.core.skill;
 
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalEntityTypeTags;
 import com.wope.armorrebalance.core.Kept;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -17,7 +18,7 @@ public final class Stun {
    }
 
    public static boolean boss(LivingEntity e) {
-      return e.typeHolder().is(EntityTypes.BOSSES) || e.getMaxHealth() >= 150.0F;
+      return e.typeHolder().is(ConventionalEntityTypeTags.BOSSES) || e.getMaxHealth() >= 150.0F;
    }
 
    public static int on(LivingEntity e, int ticks) {

@@ -1,33 +1,26 @@
 package com.wope.armorrebalance.core.client;
 
-import com.wope.armorrebalance.gear.Garment;
-import com.wope.armorrebalance.gear.SuitItem;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.EquipmentSlot;
+import com.wope.armorrebalance.hero.HeroArmor;
 import net.minecraft.world.item.ItemStack;
 
+/** What a piece of clothing looks like, when it has a shape of its own. */
 public final class Dress {
-   private static final Map<Item, Identifier> GIVEN = new ConcurrentHashMap<>();
-
    private Dress() {
    }
 
-   public static void put(Item i, Identifier mesh) {
-      GIVEN.put(i, mesh);
+   public static boolean worn(LivingEntity e) {
+      for (EquipmentSlot s : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+         if (e.getItemBySlot(s).getItem() instanceof HeroArmor) {
+            return true;
+         }
+      }
+
+      return false;
    }
 
-   public static Identifier of(ItemStack s) {
-      return s.getItem() instanceof SuitItem a ? a.meshOf(s) : GIVEN.get(s.getItem());
-   }
-
-   public static Identifier picture(ItemStack s, String layer) {
-      Identifier m = of(s);
-      return m == null
-         ? null
-         : m.withPath(
-            "textures/" + (s.getItem() instanceof Garment g && g.hasCustomColor(s) ? (layer == null ? "dye/" : "plain/") : "entity/") + m.getPath() + ".png"
-         );
+   public static Mesh of(ItemStack s) {
+      return s.getItem() instanceof HeroArmor a ? Mesh.get(a.mesh) : null;
    }
 }

@@ -1,5 +1,6 @@
 package com.wope.armorrebalance.core.skill.client;
 
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import com.mojang.blaze3d.platform.InputConstants.Key;
 import com.mojang.blaze3d.platform.InputConstants.Type;
 import java.util.Locale;
@@ -11,14 +12,7 @@ public final class KeyName {
 
    public static String of(KeyMapping k) {
       if (k != null && !k.isUnbound()) {
-         String s = of(k.getKey());
-
-         return switch (k.getKeyModifier()) {
-            case CONTROL -> "Ctrl+" + s;
-            case SHIFT -> "Shift+" + s;
-            case ALT -> "Alt+" + s;
-            default -> s;
-         };
+         return of(KeyMappingHelper.getBoundKeyOf(k));
       } else {
          return "?";
       }

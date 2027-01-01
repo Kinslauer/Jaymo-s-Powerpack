@@ -75,7 +75,7 @@ public final class Shade {
          p.stopUsingItem();
          Fx.own(c.level, Core.own(2), Souls.BLOOD, p, 1.0, 0.0, 50, p.position(), c.ahead());
          sound(p, SoundEvents.PHANTOM_SWOOP, 1.2, 0.6);
-         sound(p, SoundEvents.SOUL_ESCAPE, 1.6, 0.5);
+         sound(p, SoundEvents.SOUL_ESCAPE.value(), 1.6, 0.5);
          sound(p, SoundEvents.ENDER_DRAGON_FLAP, 0.35, 1.5);
          Peace.forgets(p);
          return true;
@@ -121,7 +121,7 @@ public final class Shade {
       Fx.slash(p.level(), Souls.BLOOD, at, p.getLookAngle().multiply(1.0, 0.0, 1.0).normalize(), 3.6, 6.0, 350.0);
       Fx.shake(p.level(), at, 12.0, 0.8);
       sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2, 0.5);
-      sound(p, SoundEvents.TRIDENT_RIPTIDE_1, 0.7, 0.7);
+      sound(p, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.7, 0.7);
 
       for (LivingEntity e : Hits.foes(p, at, 3.6)) {
          if (Hits.sees(e, at) && Hits.hurt(p, e, 12.0)) {

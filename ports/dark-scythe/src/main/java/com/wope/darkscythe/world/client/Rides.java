@@ -1,18 +1,13 @@
 package com.wope.darkscythe.world.client;
 
-import com.mojang.logging.LogUtils;
 import com.wope.darkscythe.world.DeathWorld;
 import com.wope.darkscythe.world.Giant;
-import java.lang.reflect.Method;
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 
+/** Sitting on the giant: the attack is the giant's, and the eye stands back far enough to see them both. */
 public final class Rides {
-   private static final double FAR = 13.0;
-   private static Method zoom;
-   private static Method move;
-   private static boolean lost;
+   private static final float FAR = 13.0F;
    private static int wait;
    private static float back;
    private static float backO;
@@ -24,45 +19,39 @@ public final class Rides {
       Minecraft mc = Minecraft.getInstance();
       return mc.player != null && mc.player.getVehicle() instanceof Giant g ? g : null;
    }
-   public static void key(InteractionKeyMappingTriggered e) {
-      if (e.isAttack() && on() != null) {
-         e.setCanceled(true);
-         e.setSwingHand(false);
-         if (wait <= 0) {
-            wait = 3;
-            DeathWorld.strikes();
-         }
+
+   public static boolean rides() {
+      return on() != null;
+   }
+
+   /** The one who rides attacks. True: the giant does it for them. */
+   public static boolean strikes() {
+      if (on() == null) {
+         return false;
+      }
+
+      if (wait <= 0) {
+         wait = 3;
+         DeathWorld.strikes();
+      }
+
+      return true;
+   }
+
+   public static void tick() {
+      if (wait > 0) {
+         wait--;
+      }
+
+      backO = back;
+      back = back + ((on() != null ? 1 : 0) - back) * 0.09F;
+      if (back < 0.003F) {
+         back = 0.0F;
       }
    }
-   public static void tick(ClientTickEvent e) {
-      if (e.phase == Phase.END) {
-         if (wait > 0) {
-            wait--;
-         }
 
-         backO = back;
-         back = back + ((on() != null ? 1 : 0) - back) * 0.09F;
-         if (back < 0.003F) {
-            back = 0.0F;
-         }
-      }
-   }
-   public static void camera(ComputeCameraAngles e) {
-      Camera c = e.getCamera();
-      if (!(back <= 0.0F) && !lost && c.isDetached()) {
-         try {
-            if (zoom == null) {
-               zoom = ObfuscationReflectionHelper.findMethod(Camera.class, "getMaxZoom", new Class[]{double.class});
-               move = ObfuscationReflectionHelper.findMethod(Camera.class, "move", new Class[]{double.class, double.class, double.class});
-            }
-
-            double more = 13.0 * Mth.lerp((float)e.getPartialTick(), backO, back);
-            double free = (Double)zoom.invoke(c, more);
-            move.invoke(c, -free, 0.0, 0.0);
-         } catch (Exception var6) {
-            lost = true;
-            LogUtils.getLogger().warn("The camera does not go farther back", var6);
-         }
-      }
+   /** How much farther back the camera goes. */
+   public static float farther(float pt) {
+      return back <= 0.0F ? 0.0F : FAR * Mth.lerp(pt, backO, back);
    }
 }

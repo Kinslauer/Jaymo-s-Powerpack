@@ -24,7 +24,7 @@ final class Clear {
          Vector3f f = new Vector3f();
          Vector3f t = new Vector3f();
          Vector3f o = new Vector3f();
-         if (shape != null && !(style instanceof BowStyle) && !(style instanceof BareStyle)) {
+         if (shape != null && !(style instanceof BareStyle)) {
             find(b, h, l, style, shape, shield, f, t, o);
          }
 

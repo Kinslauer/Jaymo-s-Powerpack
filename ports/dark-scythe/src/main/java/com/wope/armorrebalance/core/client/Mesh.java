@@ -1,6 +1,5 @@
 package com.wope.armorrebalance.core.client;
 
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -9,24 +8,18 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.logging.LogUtils;
 import com.wope.armorrebalance.core.Core;
-import com.wope.armorrebalance.gear.Garment;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.BitSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
-import com.wope.armorrebalance.core.client.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -40,44 +33,17 @@ public final class Mesh {
    public final Identifier texture;
    public final Identifier glow;
    public boolean glows;
-   private final Mesh.Coat[] own;
    private static final Map<Identifier, Mesh> CACHE = new HashMap<>();
    private static ResourceManager resources;
    public static final ResourceManagerReloadListener RELOAD = rm -> {
       resources = rm;
       CACHE.clear();
-      Worn.clear();
    };
-
-   public Mesh.Coat[] coats(ItemStack s) {
-      Mesh.Coat[] c = this.whole(s);
-      if (s.getItem() instanceof ArmorItem && Worn.stage(s) != 0) {
-         c = (Mesh.Coat[])c.clone();
-
-         for (int i = 0; i < c.length; i++) {
-            c[i] = new Mesh.Coat(Worn.of(c[i].texture, s), c[i].colour);
-         }
-
-         return c;
-      } else {
-         return c;
-      }
-   }
-
-   private Mesh.Coat[] whole(ItemStack s) {
-      return s.getItem() instanceof Garment g && g.hasCustomColor(s)
-         ? new Mesh.Coat[]{
-            new Mesh.Coat(this.id.withPath("textures/dye/" + this.id.getPath() + ".png"), g.getColor(s)),
-            new Mesh.Coat(this.id.withPath("textures/plain/" + this.id.getPath() + ".png"), 16777215)
-         }
-         : this.own;
-   }
 
    private Mesh(Identifier id) {
       this.id = id;
       this.texture = id.withPath("textures/entity/" + id.getPath() + ".png");
       this.glow = id.withPath("textures/glow/" + id.getPath() + ".png");
-      this.own = new Mesh.Coat[]{new Mesh.Coat(this.texture, 16777215)};
    }
 
    public Mesh.Bone bone(String name) {
@@ -113,7 +79,7 @@ public final class Mesh {
                if (root.has("grain")) {
                   List<String> blocks = new ArrayList<>();
                   root.getAsJsonArray("grain").forEach(b -> blocks.add(b.getAsString()));
-                  Minecraft.getInstance().getTextureManager().register(m.texture, new Grain(m.texture, blocks));
+                  Minecraft.getInstance().getTextureManager().registerAndLoad(m.texture, new Grain(m.texture, blocks));
                }
 
                for (JsonElement be : root.getAsJsonArray("bones")) {
@@ -214,7 +180,7 @@ public final class Mesh {
       Vector3f p = new Vector3f();
       Vector3f n = new Vector3f();
       Vector3f w = new Vector3f();
-      Vector3f lit = glow ? Types.lit(null) : null;
+      Vector3f lit = glow ? Types.lit() : null;
 
       for (Mesh.Quad q : bone.quads) {
          if (!glow || q.glows) {
@@ -246,25 +212,15 @@ public final class Mesh {
       public final Vector3f pivot;
       public final List<Mesh.Quad> quads = new ArrayList<>();
       final List<Mesh.Box> boxes = new ArrayList<>();
-      private final BitSet[] gone = new BitSet[3];
-
+      
       Bone(String name, Vector3f pivot) {
          this.name = name;
          this.pivot = pivot;
       }
 
-      BitSet gone(int stage) {
-         return this.gone[stage] != null ? this.gone[stage] : (this.gone[stage] = Worn.gone(this, stage));
-      }
    }
 
    record Box(int from, int to, Vector3f min, Vector3f max, float size, boolean stays) {
-   }
-
-   public record Coat(Identifier texture, int colour) {
-      VertexConsumer in(MultiBufferSource buffers) {
-         return Tint.of(buffers.getBuffer(RenderTypes.entityCutout(this.texture)), this.colour);
-      }
    }
 
    public record Quad(Vector3f[] pos, float[] uv, Vector3f normal, boolean glows) {

@@ -4,18 +4,12 @@ import com.wope.armorrebalance.core.client.Act;
 import com.wope.armorrebalance.core.client.Fighter;
 import com.wope.armorrebalance.core.client.Pose;
 import com.wope.armorrebalance.hero.client.Style;
-import com.wope.darkscythe.core.client.Fighters;
 import java.util.function.Function;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 public final class DeathStyle extends Style {
    private static final double DOWN = Math.PI / 2;
-   public static void setup(FMLClientSetupEvent e) {
-      Fighters.style = new DeathStyle();
-      DeathShows.ready();
-   }
-
    private static Pose hold(Pose p, double lean, double twist, double el, double slip) {
       return p.trunk(lean, twist, 0.0).hand(3.8, 16.6, -7.2).elbow(0.8, -0.6, 0.1).elbow2(-0.7, -0.7, 0.1).both(-7.4).slip(slip).way(1.22, el, 0.0).turned();
    }
@@ -88,6 +82,7 @@ public final class DeathStyle extends Style {
                .feet(0.7, 3.0, 1.0, 0.8, 0.0, -1.0)
                .lift(0.8)
          )
+         .eye(p -> p.hand(5.0, -2.4, -13.6).both(-4.4).slip(-3.0).way(0.3, 1.3, Math.PI / 2))
          .key(
             3.6,
             p -> p.trunk(0.38, 0.08, 0.0)
@@ -99,8 +94,11 @@ public final class DeathStyle extends Style {
                .feet(0.9, 0.0, 5.2, 0.9, 0.0, -4.2)
                .lift(-2.8)
          )
+         .eye(p -> p.hand(3.2, -8.0, -17.8).both(-4.4).slip(-7.0).way(0.0, 0.3, Math.PI / 2))
          .key(4.6, p -> p.trunk(0.52, 0.1, 0.0).hand(1.0, 15.6, -7.4).way(0.02, -0.02, Math.PI / 2).lift(-3.4))
+         .eye(p -> p.hand(2.8, -10.6, -17.0).way(0.0, 0.06, Math.PI / 2))
          .key(7.0, p -> p.add(15, 0.02))
+         .same()
          .key(12.0, p -> hold(p, 0.2, -0.45, 0.0, -2.0).hips(0.35).feet(0.9, 0.0, -2.6, 0.9, 0.0, 3.0).lift(-1.8).off(0.1, -0.2, -0.2, 0.04, -0.05, -0.06))
          .eye(p -> p.set(this.viewReady))
          .hits(3.6, 1.9, 4.8, 1.8);
@@ -144,6 +142,7 @@ public final class DeathStyle extends Style {
                .feet(0.6, 4.6, -3.4, 0.6, 3.6, -4.4)
                .hang(1.0)
          )
+         .eye(p -> p.hand(4.8, -1.8, -13.0).both(-4.4).slip(-4.0).way(0.4, 1.3, Math.PI / 2))
          .key(
             3.0,
             p -> p.trunk(0.46, 0.05, 0.0)
@@ -154,13 +153,19 @@ public final class DeathStyle extends Style {
                .way(0.0, 0.05, Math.PI / 2)
                .feet(0.8, 3.0, 3.4, 0.9, 1.0, -2.6)
          )
+         .eye(p -> p.hand(2.8, -8.2, -17.6).both(-4.4).slip(-7.0).way(0.0, 0.14, Math.PI / 2))
          .key(4.4, p -> p.trunk(0.56, 0.08, 0.0).hand(1.0, 15.0, -7.3).way(0.0, -0.3, Math.PI / 2))
+         .eye(p -> p.hand(2.6, -11.6, -16.6).way(0.0, -0.2, Math.PI / 2))
          .key(10.0, p -> hold(p, 0.24, -0.3, 0.0, -2.0))
+         .eye(p -> p.set(this.viewReady))
          .hits(3.0, 1.2, 4.8, 1.8);
       this.dig = this.act(7.0, this.ready)
          .key(1.8, p -> hold(p, 0.06, -0.8, 0.05, 0.0))
+         .eye(p -> sweep(p, 7.6, -8.0, -13.4, 1.25, 0.44, 0.0))
          .key(3.8, p -> hold(p, 0.22, 0.3, -0.05, -4.0))
+         .eye(p -> sweep(p, 3.4, -7.8, -16.8, 0.32, 0.12, -3.0))
          .key(7.0, p -> hold(p, 0.12, -0.3, 0.0, 0.0))
+         .eye(p -> p.set(this.viewReady))
          .hits(3.8, 2.0, 4.2, 0.5)
          .free(6.0);
       this.power = this.act(12.0, this.run)
@@ -190,6 +195,18 @@ public final class DeathStyle extends Style {
       );
       this.slide = this.skid(p -> p.trunk(-0.4, 0.1, 0.0).hand(9.6, 16.8, 0.6).way(2.0, 0.1, 0.0).free(-9.6, 14.2, 4.0));
       this.land = this.down(5.4, p -> p.trunk(0.46, 0.25, 0.0).hand(8.4, 16.8, -4.0).way(0.2, 1.42, Math.PI / 2).free(-4.6, 12.2, -6.2).nod(-0.15));
+      this.hop
+         .look(1, p -> p.set(this.view).hand(8.0, -9.6, -13.8).way(1.15, 0.3, Math.PI / 2).free(-6.0, -9.0, -14.4).seen())
+         .look(2, p -> p.set(this.view).hand(7.8, -10.0, -13.6).way(1.2, 0.26, Math.PI / 2).free(-5.6, -9.4, -14.2).seen())
+         .look(3, p -> p.set(this.view).hand(10.8, -7.6, -14.8).way(0.6, 1.0, Math.PI / 2).free(-12.0, -6.8, -13.4).seen());
+      this.slide
+         .look(1, p -> p.set(this.view).hand(10.6, -8.8, -14.2).way(1.25, 0.42, 0.4).free(-10.6, -11.8, -11.0).seen())
+         .look(2, p -> p.set(this.view).hand(10.4, -9.0, -14.2).way(1.25, 0.38, 0.4).free(-10.4, -11.6, -11.2).seen())
+         .look(3, p -> p.set(this.view).hand(9.6, -9.8, -14.4).way(0.9, 0.7, 0.8).free(-9.6, -11.6, -12.4).seen());
+      this.land
+         .look(1, p -> p.set(this.view).hand(9.4, -8.6, -14.8).way(0.1, 1.36, Math.PI / 2).free(-4.6, -12.8, -16.2).seen())
+         .look(2, p -> p.set(this.view).hand(9.4, -9.0, -14.8).way(0.1, 1.36, Math.PI / 2).free(-4.8, -12.4, -16.0).seen())
+         .look(3, p -> p.set(this.viewReady));
       Act throwsIt = this.act(24.0, this.ready)
          .key(1.5, p -> hold(p, 0.02, -1.05, 0.02, -2.0).hips(0.55).feet(0.8, 0.0, -3.8, 0.9, 0.0, 3.6).lift(-2.2))
          .eye(p -> sweep(p, 9.4, -7.2, -12.0, 1.55, 0.2, -2.0))
@@ -242,6 +259,7 @@ public final class DeathStyle extends Style {
                .lift(-3.8)
                .nod(0.35)
          )
+         .eye(p -> p.hand(4.8, -10.4, -13.4).way(0.45, 1.15, Math.PI / 2).slip(0.0).free(-4.8, -9.4, -13.6).seen())
          .key(7.0, p -> p.set(this.ready))
          .eye(p -> p.set(this.viewReady))
          .free(2.0)

@@ -33,7 +33,7 @@ public final class Strikes {
    }
 
    static Fighter ready(LocalPlayer p) {
-      Fighter f = p == null ? null : Fighters.free(p);
+      Fighter f = p == null ? null : Fighters.of(p);
       return f != null && f.last.armed && !f.last.lies && (Core.armed(p) || Core.fists(p)) && !p.isSpectator() ? f : null;
    }
 
@@ -43,12 +43,7 @@ public final class Strikes {
       if (f != null && !p.isHandsBusy() && Arms.moves(p) != null) {
          if (mc.hitResult != null && mc.hitResult.getType() == Type.BLOCK && !near(p)) {
             return false;
-         } else if (Controls.cancelled(mc)) {
-            return true;
          } else {
-            if (mc.hitResult == null || mc.hitResult.getType() == Type.MISS) {
-               Controls.empty(p);
-            }
 
             ours = true;
             held = 0;
@@ -83,9 +78,7 @@ public final class Strikes {
                && Arms.moves(p) != null
                && Arms.moves(p).heavy() != null
                && f.may()
-               && wanted == 0
-               && Breath.can()
-               && f.rolled >= 10) {
+               && wanted == 0) {
                gathers = true;
                Fighters.does(p, 7, 0.0, 0.0);
             }
@@ -96,7 +89,6 @@ public final class Strikes {
             if (gathers) {
                gathers = false;
                if (f.gathered >= 4) {
-                  Breath.use(p, 24.0F);
                   strike(p, f, 23);
                } else {
                   Fighters.does(p, 8, 0.0, 0.0);
@@ -108,7 +100,7 @@ public final class Strikes {
       }
    }
 
-   static void drop() {
+   public static void drop() {
       gathers = false;
       ours = false;
       wanted = 0;
@@ -133,19 +125,18 @@ public final class Strikes {
    static void strike(LocalPlayer p, Fighter f, int code) {
       Vec3 ahead = V.ahead(p.getYRot());
       Fighters.does(p, 100 + code, ahead.x, ahead.z);
-      p.getMainHandItem().onEntitySwing(p);
       if (p.onGround() && !p.isPassenger() && code != 21) {
          Moveset m = Arms.moves(p);
          Blow b = m == null ? null : m.of(code);
          double keep = 1.25 + (b == null ? 0.0 : 0.5 * b.far());
          Entity t = nearest(p, 4.6, 40.0);
          double push = code != 20 && code != 23 ? 0.12 : 0.34;
-         if (t != null && p.input.forwardImpulse >= 0.0F) {
+         if (t != null && p.input.getMoveVector().y >= 0.0F) {
             Vec3 d = t.position().subtract(p.position()).multiply(1.0, 0.0, 1.0);
             double gap = d.length() - (t.getBbWidth() + p.getBbWidth()) / 2.0F;
             push = Math.min(Math.max(0.0, gap - keep) * 0.45, code != 23 && code != 20 ? 0.44 : 0.62);
             ahead = d.normalize();
-         } else if (p.input.forwardImpulse <= 0.0F) {
+         } else if (p.input.getMoveVector().y <= 0.0F) {
             push = 0.0;
          }
 
@@ -216,7 +207,7 @@ public final class Strikes {
             met.add(hit.getEntity());
          }
 
-         Entity first = met.isEmpty() ? null : com.wope.armorrebalance.world.Body.whole(met.get(0));
+         Entity first = met.isEmpty() ? null : met.get(0);
          double pitch = p.getXRot();
          List<Entity> others = new ArrayList<>();
 
@@ -250,14 +241,14 @@ public final class Strikes {
             }
 
             Net.meets(code, ids);
-            met.removeIf(ex -> com.wope.armorrebalance.world.Body.whole(ex) instanceof Foe w && !w.meets(p));
+            met.removeIf(ex -> ex instanceof Foe w && !w.meets(p));
             if (!met.isEmpty()) {
                Entity at = met.get(0);
-               if (com.wope.armorrebalance.world.Body.whole(at) instanceof LivingEntity || met.size() > 1) {
+               if (at instanceof LivingEntity || met.size() > 1) {
                   f.meets();
                }
 
-               if (com.wope.armorrebalance.world.Body.whole(at) instanceof LivingEntity e) {
+               if (at instanceof LivingEntity e) {
                   p.setLastHurtMob(e);
                   Marks.blow(p, e, at, b.hurt(), m.strong(code));
                }
