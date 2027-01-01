@@ -27,7 +27,6 @@ kanban-plugin: board
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/black-reef-rerecord|black-reef-rerecord]] · for any · open
 - [ ] [[Inbox/gemini-five-mods-build|gemini-five-mods-build]] · for any · open
-- [ ] [[Inbox/reef-king-finish|reef-king-finish]] · for any · open
 
 
 ## Being built
@@ -36,6 +35,7 @@ kanban-plugin: board
 
 ## In review
 
+- [ ] [[Inbox/reef-king-finish|reef-king-finish]] · 💻 Odysseus · #4625 · in-review
 - [ ] [[Agents/arsenal-rift-form|arsenal-rift-form]] · 💻 Odysseus · in-review
 - [ ] [[Agents/biobuilt-vault-upgrade|biobuilt-vault-upgrade]] · 💻 Odysseus · in-review
 - [ ] [[Agents/chrono-tunnel-windows|chrono-tunnel-windows]] · 💻 Odysseus · in-review
