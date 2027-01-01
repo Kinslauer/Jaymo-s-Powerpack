@@ -13,7 +13,7 @@ Read `LESSONS.md` before any scene, and add every new note from Andy to it.
 
 ## Where things stand
 
-- The method below works. The Arsenal against the Skeleton Lord (first person) is the test scene: `retaking/fight-first-person-2.mp4`, 41.8 s, sent to Andy on 2026-12-31, **not approved yet**. It joins takes 28, 27 and `end1` (`retaking/cut2.sh`, `fightmix2.py`, `fin.sh`).
+- The method below works. The Arsenal against the Skeleton Lord (first person) is the test scene. The third cut is `retaking/fight-first-person-3.mp4` (about 45 s, 720p), sent to Andy on 2026-12-31, **not approved yet**. It joins five takes: `open5b`, `rain7c`, `rain8c`, `dam6`, `end6` (`retaking/cut3.sh`, its parts in `cut3.segs`). What we learned making it: "The Skeleton Lord refilm" below.
 - Working on film: rift katana, sheathed katana (iai) with the first cut from the scabbard, rift steps out and back in, sword parry, storing blows on the rift arms and giving them back, crescent sweep, both void flintlocks firing, thrown blades (Barrage), chains and drag, cannons.
 - Web Slinger village fight: `town13` is **rejected** (not trackable). The board `farwatch-film/boards/web-slinger.html` (35 s) is **approved** (Andy, 2026-12-31: "The story board looks good"), with two changes of his in it: Axe and Crossbow are webbed to the ground after the slam (needs PR #4608, `WebDown`, in the film copy's Powers and Kitchen), and his Spider-Sense counters both Axe's first swing, before the launcher, and the Captain's. In the game: the bolts flash (`WebSenseCue.CUE`), a dodge within 10 ticks slips the blow, then right click within 30 ticks (`WebCounter`) strikes back. He must be ascended and have feathers. The game picks one of nine counters at random; the board wants the heel kick (`HEEL_KICK`) for Axe and the web to the eyes, jabs and cross (`BLIND_JABS`) for the Captain. **Deck update, 2026-12-31.** Andy saw all eight stills and gave the go-ahead to film. Six shots are locked. **Check the latest takes of 3 and 6 first.** Andy wants to continue outside T3.
 
@@ -214,6 +214,54 @@ Anything timed in milliseconds instead of ticks (TaCZ's guns are) runs twice as 
 - **Join takes where a rift or a cannon flash fills the view** (`rig/purple.py TAKE` finds the rifts). Tell Andy where the joins are.
 - Sound is built separately, because the game runs muted: `retaking/fightmix2.py` places the game's own sounds at each move. `onsets.py` finds the moments in the picture (red = a hit, purple = a rift, white = a blast). Run it with `PACKROOT` set to a full checkout of the repo; the old `packfiles/gatekeeper-checkout` is no longer complete.
 - Watch it whole before sending. Send with SendUserFile, under 30 MB.
+
+## The Skeleton Lord refilm: what was done, what went wrong, what fixed it
+
+Andy asked for this record (2026-12-31). **Seen on film** means the fix was checked in a later take. **Not proven** means we only think so.
+
+### What was done
+- The fight was split into four parts, each with its own script: opening (`openf.txt`), rainstorm (`rain.txt`), sword of Damocles (`storm.txt`), ending (`endf.txt`). `rig/parts.sh N` films them one after another in one game; `rig/parts6.sh N` films whichever parts are in its list. One bad part no longer costs the whole fight.
+- One driver plays all of them: `orders/Show.java`; `java Show STEP` jumps to a part.
+- Outside cameras: `low()` (a skeleton's eye height, off to the side), `high()` (above the terrace), `over` (behind him).
+- `retaking/cut3.sh TAKE:FROM:TO ...` joins the parts at 2x and builds the sound from the same list, so picture and sound can't drift apart.
+
+### What went wrong, round by round
+| What we saw | Why | What changed | Checked |
+|---|---|---|---|
+| Fell or was knocked off the terrace; once he died and every later part was spoiled | Big blows, and rift steps past the edge | Invisible walls round the terrace (`setup.txt`), knock-back limited (`steady`), no blow over 45 counts (`guard`) | Seen on film |
+| After a death, parts filmed the "Who are you?" screen | The character had started a new life | Put the saved character file back; keep a copy before filming | Seen on film |
+| Nothing could hurt him, so no parry | The restored file said "can't be hurt" | `java Mortal` before every take | Seen on film: parry logged in `open5b` |
+| Rift up carried him over a skeleton, not high into the air | Footwork's F goes over any foe near the line he looks along | `line()` looks for a clear direction first | Better, not sure: about half the rain takes still miss. Film three or four |
+| The minion camera never came on | The rig couldn't find a creature whose name has the mod's name in front | Fixed in `Rig.java` | Seen on film |
+| Legs hidden against the black cave | No light where he hangs | Invisible light blocks up there, film world only | Seen on film |
+| On fire in the air, flames over the legs | Something in the fight lit him | Put out every tick, film only | No flames in the later takes |
+| Body see-through, head solid | Shoulder Surfing fades the player when it thinks he blocks its view, even when our camera is somewhere else | `adjust_transparency = false` in the film copy's `shouldersurfing-client.toml` | Seen on film |
+| Legs still hidden | Rain Storm turns him head-down, and the skeleton stood right under him | `low()`: 4 to 6 blocks to the side with nothing between | Seen on film (`rain8c`): whole body shows, small and in dark armour |
+| Sword of Damocles missed | It falls where you aimed and follows nobody | Hold the Lord there, then rift out | Seen on film |
+| High camera stood behind the great sword or a pillar | It only checked one line | `high()` also checks lines around it | Seen on film in `dam6` only |
+| The Lord died before the finishing blow (`end7`) | His health ran out to ordinary blows | Nothing yet: used `end6` | **Open** |
+| His body filled the picture for single frames | He stood in the camera | Cut out. Sheets at 1 or 2 pictures a second missed them | Checked at 30 pictures a second |
+| A goose honked in the cave | The game really played it | Left out in `mixlog.py` (`DROP`) | Out of the sound list |
+
+### What didn't work
+- One long take of the whole fight: something always spoiled it.
+- Trusting a contact sheet at 1 picture a second. Look at every join at 12 or more.
+- A camera in the real skeleton's eyes: it gets thrown about, killed, or stands right under him.
+- Trusting the first take in a fresh game. It sometimes pulls a gun or no blade: film a spare.
+- Dance Macabre: tried, never confirmed in the log, so it isn't in the film.
+
+### Before the next fight, check
+1. A copy of the character file is saved, and `java Mortal` is in the take script.
+2. Walls round the stage, light where the action is, Shoulder Surfing's fade off.
+3. One short take of **each** camera and each special move, looked at full size, before filming all parts.
+4. The log names the move (`MOVE`, `PARRY`, `rain begins`). Never say a move is in the film because a key was pressed.
+5. Same clothes in every part: compare the sleeves before cutting.
+6. Three or four takes of anything in the air.
+7. Every join looked at closely, and the sound list read for things that don't belong.
+8. Tell Andy every film-only help used, and which camera isn't what was asked for.
+
+### Film-only helps in this cut (never copy to the pack)
+Extra health, blows over 45 and falls ignored, limited knock-back, invisible walls and lights, fire put out, tougher Lord and skeletons in the rain, a hidden helmet on the Lord, stray blinks off, the pack's clash and heavy-swing recordings laid in where the game has no real sound.
 
 ## Things that cost me time
 
