@@ -53,8 +53,13 @@ public final class HandsTests {
 
 	/** {@code count} strokes of {@code player}'s string, each begun by a click as the last is still going; the moves, by index and hands. */
 	static String string(GameTestHelper helper, ServerPlayer player, int count, int direction) {
+		return string(helper, player, count, direction, n -> Wield.ANY);
+	}
+
+	/** The same, with the button of {@code hand} for each stroke, by its number. */
+	private static String string(GameTestHelper helper, ServerPlayer player, int count, int direction, java.util.function.IntFunction<Byte> hand) {
 		StringBuilder out = new StringBuilder();
-		Swing.press(player, direction);
+		Swing.press(player, direction, hand.apply(1));
 		for (int n = 1; n <= count; n++) {
 			Swing swing = Swing.of(player);
 			check(helper, swing != null && swing.beat == n && swing.state == Swing.State.ATTACK, "stroke %s of the string is thrown", n);
@@ -63,7 +68,7 @@ public final class HandsTests {
 				for (int t = 0; t < 60 && swing.beat == n; t++) {
 					run(helper, 1, player);
 					if (!swing.queued) {
-						Swing.press(player, direction);
+						Swing.press(player, direction, hand.apply(n + 1));
 					}
 				}
 			}
@@ -85,6 +90,38 @@ public final class HandsTests {
 		bag.discard();
 		done(helper, player);
 		return took;
+	}
+
+	/** A weapon in each hand: each button swings its own, and the last stroke is both's (Andy, 2026-12-31). */
+	@GameTest
+	public void eachButtonIsItsOwnHands(GameTestHelper helper) {
+		floor(helper);
+		java.util.function.Function<java.util.function.IntFunction<Byte>, String> hands = asked ->
+			string(helper, with(helper, new ItemStack(Items.IRON_SWORD), new ItemStack(Items.IRON_SWORD)), 4, Strings.NONE, asked).replaceAll("[0-9]", "");
+		check(helper, hands.apply(n -> Wield.OFF).equals("o o o b"), "the off hand's button: %s", hands.apply(n -> Wield.OFF));
+		check(helper, hands.apply(n -> Wield.MAIN).equals("m m m b"), "the main hand's: %s", hands.apply(n -> Wield.MAIN));
+		check(helper, hands.apply(n -> n % 2 == 0 ? Wield.MAIN : Wield.OFF).equals("o m o b"), "one after the other: %s", hands.apply(n -> n % 2 == 0 ? Wield.MAIN : Wield.OFF));
+		check(helper, hands.apply(n -> Wield.ANY).equals("m o b b"), "no button's, they take turns: %s", hands.apply(n -> Wield.ANY));
+		String alone = string(helper, with(helper, new ItemStack(Items.IRON_SWORD), ItemStack.EMPTY), 2, Strings.NONE, n -> Wield.OFF).replaceAll("[0-9]", "");
+		check(helper, alone.equals("m m"), "one sword has no off hand to ask for: %s", alone);
+		helper.succeed();
+	}
+
+	/** F + left click with a weapon in each hand is both blades' passing cut, not a grab (Andy, 2026-12-31). */
+	@GameTest
+	public void twoWeaponsCutPastInsteadOfGrabbing(GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer player = with(helper, new ItemStack(Items.IRON_SWORD), new ItemStack(Items.IRON_SWORD));
+		check(helper, PairBlow.press(player), "two swords throw it");
+		Swing swing = Swing.of(player);
+		check(helper, swing != null && swing.hands == Wield.BOTH && swing.move == swing.style.moves[0] && swing.beat == 0, "both blades, on no string");
+		check(helper, swing.lunge != null, "and it carries them in");
+		check(helper, !PairBlow.press(player), "not again while it's going");
+		done(helper, player);
+		ServerPlayer one = with(helper, new ItemStack(Items.IRON_SWORD), ItemStack.EMPTY);
+		check(helper, !PairBlow.press(one), "one sword has a hand free, and grabs");
+		done(helper, one);
+		helper.succeed();
 	}
 
 	@GameTest

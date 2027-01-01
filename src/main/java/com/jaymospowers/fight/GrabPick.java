@@ -23,6 +23,8 @@ import net.minecraft.world.entity.player.Player;
  * f+M1. everyone else has the old grab to start. and they should all be able to swap"): the grapple ({@link Seize}) or Grab and
  * Carry ({@link GravitasKit#grab}). Picked on the Settings page and saved with the player; until they pick, their blood decides.
  * <p>
+ * With a weapon in each hand there's none to grab with, and it's their own blow instead ({@link PairBlow}).
+ * <p>
  * Combat mode only, where F is the guard key. The click just after a parry stays the riposte ({@link Ripostes}), and a raised
  * shield keeps its bash (the client doesn't send those here: {@code client.fight.GrabKeyClient}).
  */
@@ -119,6 +121,9 @@ public final class GrabPick {
 		if (com.jaymospowers.power.arsenal.ArsenalClose.tap(player)) {
 			return;
 		}
+		if (com.jaymospowers.armory.TwinGuns.brace(player)) {
+			return; // (no hand to grab with: both pistols go off, on the client's say)
+		}
 		if (Ripostes.ready(player) && Fists.style(player) != null) {
 			Swing.press(player, direction >= Byte.MIN_VALUE && direction <= Byte.MAX_VALUE ? direction : Strings.NONE);
 			Hold.press(player);
@@ -133,7 +138,9 @@ public final class GrabPick {
 			WAITING.put(player, new Waiting(direction));
 			return;
 		}
-		if (of(player) == CARRY) {
+		if (Wield.pair(player)) {
+			PairBlow.press(player);
+		} else if (of(player) == CARRY) {
 			GravitasKit.grab(player);
 		} else {
 			Seize.keyDown(player);

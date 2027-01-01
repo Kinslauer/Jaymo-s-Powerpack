@@ -52,12 +52,16 @@ public final class FirstPersonTrim {
 	/** An arm counts as hanging while its length points at least this much down (cosine; 0.5 is within 60 degrees). */
 	static final float HANGING = 0.5F;
 
+	/**
+	 * Andy (2026-12-31), on the back: "your head looks detached from the torso, instead of right underneath your chin". Lying face up
+	 * you look down the length of yourself, so the chest is there from the neck and nothing's cut.
+	 */
 	private FirstPersonTrim() {
 	}
 
 	/** Right before {@code model} is drawn: if it's your own body in first person, cut its top off until {@link #restore}. */
 	public static void apply(Model<?> model, Object renderState) {
-		if (!(model instanceof HumanoidModel<?> h) || !FirstPersonCompat.isCameraBody(renderState)) {
+		if (!(model instanceof HumanoidModel<?> h) || !FirstPersonCompat.isCameraBody(renderState) || CrawlPose.onBack(renderState)) {
 			return;
 		}
 		cut(h.body, BODY_CUT, AT_BODY, true);

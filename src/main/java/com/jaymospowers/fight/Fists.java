@@ -161,6 +161,16 @@ public final class Fists {
 		}];
 	}
 
+	/** Whether {@code body} has a fist weapon on each hand. */
+	static boolean pair(LivingEntity body) {
+		return style(body) == Style.FIST && BoxingKit.wornHeld(body, body.getMainHandItem()) && BoxingKit.wornHeld(body, body.getOffhandItem());
+	}
+
+	/** {@code move} thrown by {@code hand} ({@link Wield#MAIN}, {@link Wield#OFF}) if it's a punch and a hand was asked for. */
+	static Move by(Move move, int hand) {
+		return hand != Wield.MAIN && hand != Wield.OFF || move.index() >= PUNCHES ? move : punch(shape(move.index()), hand == Wield.MAIN);
+	}
+
 	/** Which of the three the punch at {@code index} is, whichever hand's. */
 	static int shape(int index) {
 		return index == 2 || index == 5 ? HOOK : index == 3 || index == 4 ? UPPERCUT : STRAIGHT;

@@ -14,5 +14,6 @@ abstract class CrawlModelFeatureRendererMixin {
 		shift = At.Shift.AFTER))
 	private void jaymospowers$crawlLimbs(ModelFeatureRenderer.Submit<?> submit, CallbackInfo ci) {
 		CrawlPose.applyModel(submit.model(), submit.state());
+		com.jaymospowers.client.armory.TaczFirstPerson.hideBodyArms(submit.model(), submit.state());
 	}
 }

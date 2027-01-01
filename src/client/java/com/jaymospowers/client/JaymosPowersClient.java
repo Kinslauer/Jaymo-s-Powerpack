@@ -207,6 +207,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.hud.HudBars.register();
 		// (0.18.12) no body in the logout panorama
 		com.jaymospowers.client.power.web.FirstPersonCompat.hideInPanoramas();
+		com.jaymospowers.client.power.web.FirstPersonCompat.placeOnBack();
+		com.jaymospowers.client.armory.GunOnBack.init();
 		LockOnClient.init();
 		// the speedster's Slow time and Mark keys (lost in a merge, put back)
 		com.jaymospowers.client.power.chrono.ChronoSpeedKeys.init();
