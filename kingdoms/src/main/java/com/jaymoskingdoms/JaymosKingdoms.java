@@ -1997,6 +1997,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("village life attachments: {} {}", Festivals.CALLED, Pets.VILLAGE_PET);
 		Feasts.register();
 		Festivals.register();
+		MoonFestival.register();
 		// the blossom folk's fields, dug up by boar and planted again
 		Paddies.register();
 		Pets.register();
@@ -2041,6 +2042,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		HermitCaller.register();
 		HermitFire.register();
 		SkyCriers.register();
+		SkyBelief.register();
+		PatrolLetters.register();
+		HermitGunner.register();
 		SkyWatchCommand.register();
 		// (Solar day 8) the almanac's tides and the Tideborn elders' tide tables
 		TideTables.register();

@@ -109,6 +109,21 @@ public final class SkyWord {
 		return ask("counting", server) instanceof Boolean counting && counting;
 	}
 
+	/** Whether anybody who knows what to do has come for the one over home: one of the Farwatch, or a patrolman by {@code at}. */
+	static boolean helped(MinecraftServer server, net.minecraft.core.BlockPos at) {
+		return ask("helped", server, (double) at.getX(), (double) at.getY(), (double) at.getZ()) instanceof Boolean helped && helped;
+	}
+
+	/** The Patrol is written to about the one over home, and comes sooner. False with nothing there, or if they have been already. */
+	static boolean call(MinecraftServer server) {
+		return ask("call", server) instanceof Boolean called && called;
+	}
+
+	/** The kinds of falling world {@code player} has stood on, a bit each. */
+	static int walked(net.minecraft.server.level.ServerPlayer player) {
+		return ask("walked", player) instanceof Integer walked ? walked : 0;
+	}
+
 	/** {the world the humming star has hold of, which day of it}, or null while it has none. */
 	static int @Nullable [] star(MinecraftServer server) {
 		return ask("star", server) instanceof int[] star && star.length == 2 ? star : null;

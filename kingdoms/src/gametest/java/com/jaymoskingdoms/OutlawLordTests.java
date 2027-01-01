@@ -105,7 +105,7 @@ public final class OutlawLordTests {
 	}
 
 	/** Someone comes before him: he waits, sword up, then comes on; with Powers, on its core though the switch for people is off. */
-	@GameTest(environment = "jaymoskingdoms-test:castles", maxTicks = 400)
+	@GameTest(environment = "jaymoskingdoms-test:outlaw_draw", maxTicks = 400)
 	public void heLetsYouDraw(GameTestHelper helper) throws ReflectiveOperationException {
 		floor(helper);
 		ServerLevel level = helper.getLevel();

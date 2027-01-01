@@ -15,7 +15,7 @@ import net.minecraft.sounds.SoundSource;
  * day"). Every {@link #APART} ticks of what's left each town with a bell tolls it, {@link #MOST} strokes the first time and one
  * fewer each time after, down to one just before the end. It's a toll, not the alarm: nobody runs from it. Only over the
  * Overworld, where the towns are. How long is left is Powers' to say ({@link SkyTalk#sky}): slowed or thrown back, the world is
- * that much further off, and the count waits for it.
+ * that much further off, and the count waits for it. Towns that have seen one before ({@link SkyBelief}) ring as it closes in too, a day sooner.
  */
 final class SkyBells {
 	// ---- tuning ----
@@ -30,13 +30,15 @@ final class SkyBells {
 
 	/** The last count tolled: {@link #MOST} + 1 before the last day, 0 while it isn't known yet (the server has only just started). */
 	private static int tolled;
+	/** How near it was at the last look (0: not looked yet). */
+	private static int stage;
 
 	private SkyBells() {
 	}
 
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(SkyBells::tick);
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> tolled = 0);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> tolled = stage = 0);
 	}
 
 	/** How many strokes there are to toll with {@code left} ticks to go. */
@@ -50,6 +52,11 @@ final class SkyBells {
 		}
 		ServerLevel level = server.overworld();
 		SkyTalk.Sky sky = SkyTalk.sky(level);
+		int was = stage;
+		stage = sky == null || !sky.falling() ? 1 : sky.stage();
+		if (was == 1 && stage == 2 && SkyBelief.believed(server)) {
+			toll(level, MOST);
+		}
 		if (sky == null || !sky.falling() || sky.stage() < 3) {
 			tolled = MOST + 1;
 			return;

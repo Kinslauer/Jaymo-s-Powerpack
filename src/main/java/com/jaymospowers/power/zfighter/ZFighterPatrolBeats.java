@@ -232,6 +232,10 @@ public final class ZFighterPatrolBeats {
 
 	/** A patrolman has stepped out of his pod ({@link ZFighterPatrol}): one on a band's tail asks the nearest fighter for a hand. */
 	static void landed(ServerLevel level, LivingEntity man, ZFighterPatrol.Cause cause, UUID target) {
+		if (cause == ZFighterPatrol.Cause.CALLED) {
+			ZFighterKingdoms.say(man, Component.translatable(key("patrol.jaymospowers.called", LINES, man)), 0xFFFFFFFF, 32.0);
+			return;
+		}
 		if (cause != ZFighterPatrol.Cause.PURSUIT || LATE.contains(target) || ZFighterRaiders.raiders(target).isEmpty()) {
 			return;
 		}

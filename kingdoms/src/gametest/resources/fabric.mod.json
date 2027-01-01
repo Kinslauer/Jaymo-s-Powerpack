@@ -22,7 +22,8 @@
 			"com.jaymoskingdoms.ShellAlliesTests",
 			"com.jaymoskingdoms.BarAbilitiesTests",
 			"com.jaymoskingdoms.PlotGroundTests",
-			"com.jaymoskingdoms.SkyWatchersTests",
+			"com.jaymoskingdoms.SkyLastDayTests",
+      "com.jaymoskingdoms.SkyWatchersTests",
 			"com.jaymoskingdoms.ObservatoryTests",
 			"com.jaymoskingdoms.astronomy.FallPagesTests",
 			"com.jaymoskingdoms.PeopleFightTests",
@@ -134,6 +135,7 @@
 			"com.jaymoskingdoms.MatchlockMenTests",
 			"com.jaymoskingdoms.fight.tactics.MatchlockLineTests",
 			"com.jaymoskingdoms.HouseBladesTests",
+			"com.jaymoskingdoms.MoonFestivalTests",
 			"com.jaymoskingdoms.HouseCrestsTests",
 			"com.jaymoskingdoms.colossus.DivineDuelTests"
 		]
