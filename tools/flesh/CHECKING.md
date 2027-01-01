@@ -37,6 +37,9 @@ Measured on the boxes the game drew (`tools/flesh/README.md`), at 20 frames a se
 - **Hanging was added 2027-01-01, before the checker filmed anything**, because a body in the air over its own feet is plainly visible and no other
   row caught it. It doesn't count while somebody or something holds the body up, or in a move whose name has one of the air words in
   `census.py` (`AIR`: jump, flip, fly and so on). The exemption goes by that list, not by case.
+- **What "on the ground" means in the Hanging row (wording made clear 2027-01-01, no limit changed):** the game's on-ground flag is true, and the drawn
+  entity is within 1 px of the floor or has stopped moving up or down. A body still dropping the last stretch to the floor is landing, not hanging. One
+  that stops in the air is hanging. "The floor" is the highest floor under the entity's own footprint, not only under its middle.
 - **Undrawn is not a fault of its own, but a film with it never passes as it is.** When a part that is there at rest is missing from some frames, nothing
   about it was measured. The checker looks at those frames. If the part is gone from the screen, it counts as broken. If it is on
   the screen and only missing from the dump, the case is "not measured" and is filmed again. Parts meant to go (cut off, or covered
