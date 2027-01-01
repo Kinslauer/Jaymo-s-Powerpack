@@ -1711,3 +1711,11 @@ Start with a complete beach town. All picks accepted except compulsory druid tea
 - **Also decided:** "I think all our dragons need the wing rework too. I know some of them are really struggling." That's a task of its own and starts once #4615 has merged.
 - **Applies to:** Powers / Arsenal, Xanu, every dragon / `WingRig`, `ArsenalWings`, `SovereignWindows`, `Xanu`.
 - **Agent:** [[claude-wing-spines]]
+
+### 2027-01-01: the dragons' wing rework
+- **Decided:** every dragon gets its own wing shape and pace, shown old beside new first and all eight approved ("done"). Wings open on the ground only to roar, warn somebody off or land, plus a stretch now and then. Hatchlings have stubby wings they can't manage yet.
+- **Decided:** Zephyrus wears Saint's Sylvestria at 0.65 ("do we have a better model for this from saints?"). The Reef Drake and the Great Drake wear Raevyx ("use raevyx in this' place."), the Great Drake "as wide as today, with a shorter body". Eurus and Aeolus keep Kintsugi, baked the right way round ("use the proper model"). Ignivorus keeps its wings shut on the ground when it comes at you too. Raevyx is left alone.
+- **Claude's choice:** the pale drake inside the black keeps its old body (it wasn't on the page).
+- **Next:** the other winged creatures and players' wings (manticore, pegasus and winged horses, harpies, night horror, imps, seraph and herald, stalker and prowler, nethermaw, vampire, xenoform, fae), looked at and shown to him.
+- **Applies to:** Kingdoms dragons (#4626, #4628, #4634), Powers Black Reef drakes (#4634).
+- **Agent:** [[claude-dragon-wings]]
