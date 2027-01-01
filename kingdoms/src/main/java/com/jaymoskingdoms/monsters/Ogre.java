@@ -89,7 +89,9 @@ public class Ogre extends LegendMonster {
 	/** A move he was kept from (stunned, held in a turn) for longer than this (ticks) is lost. */
 	private static final int MOVE_LOST = 3;
 
-	private int fist, boulder, lastStep;
+	/** Ticks left of his fist's wind-up, and ticks into his boulder; 0 when he is in neither. */
+	int fist, boulder;
+	private int lastStep;
 	private boolean landing;
 	private @org.jspecify.annotations.Nullable LivingEntity fistAt;
 	private net.minecraft.core.@org.jspecify.annotations.Nullable BlockPos tearing;

@@ -29,6 +29,27 @@ public final class OgreKingTests {
 		return foe;
 	}
 
+	/** What the king and his foe are at, a line for each change, so that a failure says what went wrong. */
+	private static StringBuilder watch(GameTestHelper helper, Ogre king, IronGolem foe) {
+		StringBuilder seen = new StringBuilder();
+		String[] last = {""};
+		int began = king.tickCount;
+		BlockPos corner = helper.absolutePos(BlockPos.ZERO);
+		Runnable look = () -> {
+			String now = String.format(java.util.Locale.ROOT, "fist %s, boulder %s, after %s, at %s, foe at %s with %.1f of %.1f%s", king.fist > 0, king.boulder > 0,
+				king.getTarget() == null ? "no one" : king.getTarget() == foe ? "his foe" : king.getTarget().getType().toShortString(),
+				king.blockPosition().subtract(corner).toShortString(), foe.blockPosition().subtract(corner).toShortString(), foe.getHealth(), foe.getMaxHealth(),
+				king.isRemoved() || foe.isRemoved() ? ", one of them gone" : "");
+			if (!now.equals(last[0]) && seen.length() < 1500) {
+				last[0] = now;
+				seen.append(" | ").append(into(king, began)).append(": ").append(now);
+			}
+		};
+		look.run();
+		helper.onEachTick(look);
+		return seen;
+	}
+
 	/** Ticks the king himself has lived since his move began (a test's creatures may begin to move a little after it does). */
 	private static int into(Ogre king, int began) {
 		return king.tickCount - began;
@@ -39,12 +60,13 @@ public final class OgreKingTests {
 		IronGolem foe = foe(helper, 4, 2);
 		Ogre king = king(helper, foe);
 		int began = king.tickCount;
+		StringBuilder seen = watch(helper, king, foe);
 		king.doHurtTarget(helper.getLevel(), foe);
 		helper.assertTrue(foe.getHealth() == foe.getMaxHealth(), "the fist landed the moment it began");
 		helper.onEachTick(() -> helper.assertTrue(into(king, began) >= Ogre.FIST_WINDUP - 1 || foe.getHealth() == foe.getMaxHealth(),
-			"the fist landed " + into(king, began) + " ticks in, before its wind-up was over"));
+			"the fist landed " + into(king, began) + " ticks in, before its wind-up was over" + seen));
 		helper.succeedWhen(() -> helper.assertTrue(foe.getHealth() < foe.getMaxHealth(),
-			"the fist never landed (" + into(king, began) + " ticks in, " + king.distanceTo(foe) + " blocks off)"));
+			"the fist never landed" + seen));
 	}
 
 	@GameTest(maxTicks = 80)
@@ -52,11 +74,12 @@ public final class OgreKingTests {
 		IronGolem foe = foe(helper, 4, 2);
 		Ogre king = king(helper, foe);
 		int began = king.tickCount;
+		StringBuilder seen = watch(helper, king, foe);
 		king.doHurtTarget(helper.getLevel(), foe);
 		BlockPos away = helper.absolutePos(new BlockPos(6, 1, 6));
 		foe.teleportTo(away.getX() + 0.5, away.getY(), away.getZ() + 0.5);
 		helper.onEachTick(() -> helper.assertTrue(into(king, began) > Ogre.FIST_WINDUP + 1 || foe.getHealth() == foe.getMaxHealth(),
-			"the fist found someone who had stepped away"));
+			"the fist found someone who had stepped away" + seen));
 		helper.succeedWhen(() -> helper.assertTrue(into(king, began) == Ogre.FIST_WINDUP + 1, "his wind-up isn't over"));
 	}
 
@@ -66,13 +89,14 @@ public final class OgreKingTests {
 		Ogre king = king(helper, foe);
 		BlockPos torn = new BlockPos(1, 0, 4);
 		int began = king.tickCount;
+		StringBuilder seen = watch(helper, king, foe);
 		helper.assertTrue(king.tearBoulder(helper.absolutePos(torn)), "he wouldn't");
 		helper.assertBlockPresent(Blocks.STONE, torn);
 		helper.onEachTick(() -> helper.assertTrue(into(king, began) >= Ogre.HURL_AT - 1 || foe.getHealth() == foe.getMaxHealth(),
-			"the foe was hurt " + into(king, began) + " ticks in, before the boulder was thrown"));
+			"the foe was hurt " + into(king, began) + " ticks in, before the boulder was thrown" + seen));
 		helper.succeedWhen(() -> {
 			helper.assertBlockPresent(Blocks.AIR, torn);
-			helper.assertTrue(foe.getHealth() < foe.getMaxHealth(), "the boulder never struck (" + into(king, began) + " ticks in)");
+			helper.assertTrue(foe.getHealth() < foe.getMaxHealth(), "the boulder never struck" + seen);
 		});
 	}
 }
