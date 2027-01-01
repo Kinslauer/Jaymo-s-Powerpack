@@ -8,7 +8,7 @@ rows = [line.rstrip("\n").split("\t") for name in sys.argv[1:] for line in open(
 kinds = collections.defaultdict(collections.Counter)
 whys = collections.Counter()
 for case, how, *_ in rows:
-    kind = case.split("__")[3].split(".")[0]
+    kind = ".".join(case.split("__")[3].split(".")[:2 if "__vanilla_plus." in case else 1])
     kinds[kind][how if how in ("played", "still") else "not"] += 1
     if how not in ("played", "still"):
         whys[kind, how] += 1

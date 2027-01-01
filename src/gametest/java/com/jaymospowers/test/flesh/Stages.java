@@ -24,6 +24,12 @@ final class Stages {
 		}
 		switch (kind) {
 			case "flat" -> { }
+			// a wall two blocks high before the body (+z), flat on top
+			case "ledge" -> {
+				for (BlockPos p : BlockPos.betweenClosed(at.offset(-2, 0, 1), at.offset(2, 1, 3))) {
+					level.setBlock(p, checker(p), 2);
+				}
+			}
 			// up towards the body's front (+z): shoved from there, it goes backwards down them
 			case "stairs" -> {
 				for (int z = -3; z <= 2; z++) {

@@ -144,8 +144,25 @@ final class FleshBodies {
 	}
 
 	/** On the drawing thread: some looks are only known there. */
-	static Look look(final String name, final boolean isPlayer) {
+	static Look look(final JsonObject one, final String name, final boolean isPlayer) {
+		if (!one.has("worn_of")) {
+			return look(name, text(one, "worn_source"), isPlayer);
+		}
+		// (two at once: what both want in one place, the first has)
+		final Look both = new Look();
+		for (com.google.gson.JsonElement each : one.getAsJsonArray("worn_of")) {
+			final Look look = look(each.getAsString(), "", isPlayer);
+			look.pieces.forEach(both.pieces::putIfAbsent);
+			both.put = both.put.andThen(look.put);
+		}
+		return both;
+	}
+
+	private static Look look(final String name, final String source, final boolean isPlayer) {
 		final Look look = new Look();
+		if (!name.contains(".")) {
+			throw new Cannot("no way to put on " + name);
+		}
 		final int dot = name.indexOf('.');
 		final String kind = name.substring(0, dot), rest = name.substring(dot + 1);
 		switch (kind) {
@@ -158,6 +175,19 @@ final class FleshBodies {
 						if (Names.same(id.getNamespace() + "." + id.getPath(), asset)) {
 							look.pieces.putIfAbsent(worn.slot(), new ItemStack(item));
 						}
+					}
+				}
+				final java.util.regex.Matcher file = java.util.regex.Pattern.compile("assets/([^/]+)/equipment/(.+)\\.json$").matcher(source);
+				if (look.pieces.isEmpty() && file.find() && beast.equals(rest)) {
+					// (a look only a stack's own components give, as a tinkered plate's: on leather's pieces)
+					final net.minecraft.resources.ResourceKey<net.minecraft.world.item.equipment.EquipmentAsset> key = net.minecraft.resources.ResourceKey.create(
+						net.minecraft.world.item.equipment.EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(file.group(1), file.group(2)));
+					for (Item item : List.of(net.minecraft.world.item.Items.LEATHER_HELMET, net.minecraft.world.item.Items.LEATHER_CHESTPLATE, net.minecraft.world.item.Items.LEATHER_LEGGINGS,
+						net.minecraft.world.item.Items.LEATHER_BOOTS)) {
+						final EquipmentSlot slot = item.components().get(DataComponents.EQUIPPABLE).slot();
+						final ItemStack stack = new ItemStack(item);
+						stack.set(DataComponents.EQUIPPABLE, Equippable.builder(slot).setAsset(key).build());
+						look.pieces.put(slot, stack);
 					}
 				}
 			}

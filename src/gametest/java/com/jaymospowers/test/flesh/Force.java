@@ -23,6 +23,8 @@ public final class Force {
 	public static net.minecraft.world.entity.player.PlayerModelType arms;
 	/** Seconds into the move. */
 	public static float seconds;
+	/** How long the forced Blockbench clip is (seconds), once it has been played. */
+	public static float length;
 	/** How often the forced clip was played: 0 after a drawing means the model never plays it. */
 	public static int played;
 	private static boolean done, inside;
@@ -37,7 +39,7 @@ public final class Force {
 		suit = boxing = null;
 		bauble = null;
 		arms = null;
-		seconds = 0.0F;
+		seconds = length = 0.0F;
 		played = 0;
 		done = false;
 	}
@@ -59,6 +61,7 @@ public final class Force {
 		final Map<?, ?> has = (Map<?, ?>) Mods.get(model, "anims");
 		for (Object name : has.keySet()) {
 			if (Names.part(name.toString()).equals(clip)) {
+				length = Mods.get(has.get(name), "length") instanceof Float f ? f : 0.0F;
 				if (!done) {
 					inside = true;
 					Mods.on(model, "play", name, seconds, 1.0F);

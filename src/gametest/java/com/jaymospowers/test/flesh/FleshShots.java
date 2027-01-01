@@ -83,7 +83,7 @@ public class FleshShots implements FabricClientGameTest {
 			// (MCA's own screen for a new character)
 			Mods.set(Mods.call("net.conczin.mca.Config", "getInstance"), "launchIntoDestiny", false);
 		}
-		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+		try (TestSingleplayerContext world = context.worldBuilder().adjustSettings(made -> made.setGenerateStructures(false)).create()) {
 			world.getConnection().waitForChunksRender();
 			Files.createDirectories(this.out);
 			this.server = world.getServer();
@@ -424,7 +424,24 @@ public class FleshShots implements FabricClientGameTest {
 			// (Kitchen without Powers) the bash as its key would do it
 			case "bash" -> this.server.runOnServer(s -> Mods.must("com.jaymoskitchen.pw.combat.Bash", "bash", me, (float) number(move, "share", 1.0)));
 			// (Powers) their guard broken by whoever stands before them, as a worn-down stance or a parry breaks it
-			case "posture" -> this.server.runOnServer(s -> Mods.must("com.jaymospowers.fight.Posture", "breakGuard", me.level().getEntity(body), me, false));
+			case "posture" -> this.server.runOnServer(s -> {
+				if (Mods.POWERS) {
+					Mods.must("com.jaymospowers.fight.Posture", "breakGuard", me.level().getEntity(body), me, false);
+				} else {
+					Mods.must("com.jaymoskitchen.pw.combat.Stagger", "stagger", me.level(), me.level().getEntity(body), me, me.position(), 1.0F, 0);
+				}
+			});
+			case "calm" -> this.server.runOnServer(s -> ((Mob) me.level().getEntity(body)).setAggressive(false));
+			// (Powers) a mob's guard, up or down, as its fighting would hold it
+			case "mob_guard" -> this.server.runOnServer(s -> Mods.must("com.jaymospowers.fight.Guard", "hold", me.level().getEntity(body), number(move, "up", 1) > 0,
+				Mods.constant("com.jaymospowers.fight.GuardStance", "MIDDLE")));
+			case "finisher" -> this.server.runOnServer(s -> Mods.must("com.jaymospowers.core.finisher.Finishers", "play", me.level(), me, me.level().getEntity(body),
+				Mods.constant("com.jaymospowers.core.finisher.Finishers$Kind", text(move, "kind", ""))));
+			case "look" -> this.context.runOnClient(client -> {
+				client.player.setYRot((float) number(move, "yaw", 0));
+				client.player.setYHeadRot((float) number(move, "yaw", 0));
+				client.player.setXRot((float) number(move, "pitch", 0));
+			});
 			case "kick" -> this.server.runOnServer(s -> Mods.must("com.jaymoskitchen.pw.combat.Bash", "kick", me));
 			case "key" -> {
 				final KeyMapping key = this.key(text(move, "key", ""));
@@ -524,6 +541,8 @@ public class FleshShots implements FabricClientGameTest {
 		if (client.gui.screen() != null) {
 			client.gui.setScreen(null);
 		}
+		// (in first person your own body isn't drawn, and the packs change the view on their own)
+		client.options.setCameraType(CameraType.THIRD_PERSON_BACK);
 	}
 
 	private static void aim(final String view, final Vec3 look, final double distance, final JsonObject one) {

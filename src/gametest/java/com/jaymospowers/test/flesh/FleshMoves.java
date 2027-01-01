@@ -57,7 +57,8 @@ public final class FleshMoves {
 		boolean forced;
 	}
 
-	private static final int MOST = 60;
+	/** Ticks a move is followed: one whose end isn't known, and the longest of those whose is. */
+	private static final int MOST = 60, LONGEST = 400;
 	private static final String POWERS = "com.jaymospowers.", KINGDOMS = "com.jaymoskingdoms.", KITCHEN = "com.jaymoskitchen.";
 
 	private FleshMoves() {
@@ -65,7 +66,8 @@ public final class FleshMoves {
 
 	/** {@code body} and {@code me} are asked for each time: a body that dies or respawns is another one. */
 	static Play of(final JsonObject move, final boolean isPlayer, final java.util.function.Supplier<LivingEntity> body, final java.util.function.Supplier<ServerPlayer> me) {
-		final String key = move.get("key").getAsString(), family = key.substring(0, key.indexOf('.')), rest = key.substring(key.indexOf('.') + 1);
+		// (the same moves in Kitchen alone, which the census writes with its set-up before them)
+		final String key = move.get("key").getAsString().replaceFirst("^vanilla_plus\\.", ""), family = key.substring(0, key.indexOf('.')), rest = key.substring(key.indexOf('.') + 1);
 		final Play play = new Play();
 		switch (family) {
 			case "state" -> state(play, rest, isPlayer, body, me);
@@ -81,8 +83,8 @@ public final class FleshMoves {
 						if (length[0] < 0) {
 							throw new Cannot("the game has no clip " + rest);
 						}
-						play.ticks = Math.clamp(length[0] + 3, 10, MOST);
-						play.note += length[0] + 3 > MOST ? "first " + MOST + " of " + length[0] + " ticks" : "";
+						play.ticks = Math.clamp(length[0] + 3, 10, LONGEST);
+						play.note += length[0] + 3 > LONGEST ? "first " + LONGEST + " of " + length[0] + " ticks" : "";
 					}
 				};
 			}
@@ -106,12 +108,15 @@ public final class FleshMoves {
 					} else {
 						Force.clip = clip;
 					}
+					if (t == 1 && Force.length > 0.0F) {
+						play.ticks = Math.clamp((int) (Force.length * 20.0F) + 3, 10, LONGEST);
+					}
 					Force.seconds = t / 20.0F;
 				};
 			}
 			case "keys" -> {
 				final AnimationDefinition[] of = {keys(move, rest)};
-				play.ticks = Math.clamp((int) (of[0].lengthInSeconds() * 20.0F) + 3, 10, MOST);
+				play.ticks = Math.clamp((int) (of[0].lengthInSeconds() * 20.0F) + 3, 10, LONGEST);
 				play.forced = true;
 				play.client = t -> {
 					Force.keys = of[0];
@@ -122,12 +127,12 @@ public final class FleshMoves {
 			case "emote" -> {
 				final String[] names = (String[]) Mods.field(POWERS + "core.Emotes", "NAMES");
 				final int i = index(names, rest);
-				play.ticks = Math.min(MOST, ((int[]) Mods.field(POWERS + "core.Emotes", "TICKS"))[i] + 4);
+				play.ticks = Math.min(LONGEST, ((int[]) Mods.field(POWERS + "core.Emotes", "TICKS"))[i] + 4);
 				play.server = once(() -> Mods.must(POWERS + "core.Emotes", "perform", me.get(), 4 + i));
 			}
 			case "expression" -> {
 				final int i = index((String[]) Mods.field(POWERS + "core.Expressions", "NAMES"), rest);
-				play.ticks = Math.min(MOST, ((int[]) Mods.field(POWERS + "core.Expressions", "TICKS"))[i] + 4);
+				play.ticks = Math.min(LONGEST, ((int[]) Mods.field(POWERS + "core.Expressions", "TICKS"))[i] + 4);
 				play.server = once(() -> Mods.must(POWERS + "core.Expressions", "perform", me.get(), i, 1));
 			}
 			case "fall" -> fall(play, rest, isPlayer, body);
@@ -295,8 +300,8 @@ public final class FleshMoves {
 			throw new Cannot("its controller took no clip");
 		}
 		final int ticks = (int) Math.ceil(length * 20.0);
-		play.ticks = Math.clamp(ticks + 4, 16, MOST);
-		play.note += ticks + 4 > MOST ? "first " + MOST + " of " + ticks + " ticks" : "";
+		play.ticks = Math.clamp(ticks + 4, 16, LONGEST);
+		play.note += ticks + 4 > LONGEST ? "first " + LONGEST + " of " + ticks + " ticks" : "";
 	}
 
 	private static Object cacheOf(final Object record) {
@@ -342,7 +347,7 @@ public final class FleshMoves {
 		}
 		play.fight = true;
 		final int length = Math.round((Float) Mods.on(played, "duration"));
-		play.ticks = Math.clamp(length + 3, 10, MOST);
+		play.ticks = Math.clamp(length + 3, 10, LONGEST);
 		final int[] began = {-1};
 		play.client = t -> {
 			final LocalPlayer self = Minecraft.getInstance().player;
@@ -499,7 +504,7 @@ public final class FleshMoves {
 			}
 			case "chats.emote" -> {
 				final Object emote = Mods.constant(KINGDOMS + "Chats$Emote", name);
-				play.ticks = Math.min(MOST, (Integer) Mods.get(emote, "ticks"));
+				play.ticks = Math.min(LONGEST, (Integer) Mods.get(emote, "ticks"));
 				play.client = t -> {
 					if (t == 0) {
 						Mods.must(KINGDOMS + "client.TalkPose", "play", Minecraft.getInstance().level.getEntity(body.get().getId()), emote, true);
@@ -508,7 +513,7 @@ public final class FleshMoves {
 			}
 			case "scene_acts.act" -> {
 				final Object act = Mods.constant(KINGDOMS + "SceneActs$Act", name);
-				play.ticks = Math.min(MOST, (Integer) Mods.get(act, "ticks") + 16);
+				play.ticks = Math.min(LONGEST, (Integer) Mods.get(act, "ticks") + 16);
 				play.server = once(() -> Mods.must(KINGDOMS + "SceneActs", "play", body.get(), act, 0));
 			}
 			case "dog_tricks.trick" -> {

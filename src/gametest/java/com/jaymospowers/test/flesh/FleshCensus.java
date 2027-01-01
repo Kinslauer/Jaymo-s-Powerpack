@@ -141,7 +141,7 @@ final class FleshCensus {
 			me.setDeltaMovement(Vec3.ZERO);
 			FleshShots.place(me, isPlayer ? this.stand : this.stand.add(0, 0, 24), 0.0F);
 		});
-		final FleshBodies.Look look = worn.equals("none") ? null : this.rig.context.computeOnClient(client -> FleshBodies.look(worn, isPlayer));
+		final FleshBodies.Look look = worn.equals("none") ? null : this.rig.context.computeOnClient(client -> FleshBodies.look(one, worn, isPlayer));
 		int wait = 3;
 		if (isPlayer) {
 			wait = this.rig.server.computeOnServer(s -> {
@@ -204,7 +204,7 @@ final class FleshCensus {
 			if (rest.isEmpty()) {
 				throw new Cannot("nothing is drawn for this body");
 			}
-			if (worn.startsWith("bb.") && Recorder.BOXES.stream().noneMatch(box -> Names.part(box.texture()).contains(worn.substring(worn.lastIndexOf('.') + 1)))) {
+			if (worn.startsWith("bb.") && !worn.startsWith("bb.golem_gear_") && Recorder.BOXES.stream().noneMatch(box -> Names.part(box.texture()).contains(worn.substring(worn.lastIndexOf('.') + 1)))) {
 				play.note += (play.note.isEmpty() ? "" : "; ") + "no texture drawn is named " + worn.substring(worn.lastIndexOf('.') + 1);
 			}
 		});

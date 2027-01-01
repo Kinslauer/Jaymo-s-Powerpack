@@ -25,6 +25,11 @@ def commit(ref):
     return gh(f"repos/{os.environ['GITHUB_REPOSITORY']}/commits/{ref.replace('/', '%2F')}")
 
 
+def worn(look):
+    """What the rig needs of a worn look besides its name: the looks it's made of, and its file."""
+    return {**({"worn_of": look["of"]} if "of" in look else {}), "worn_source": look.get("source", "")}
+
+
 def census_cases():
     """The census's reduced set (census.py: case_ids) as cases the rig plays (FleshCensus)."""
     got = gh("-H", "Accept: application/vnd.github.raw", f"repos/{os.environ['GITHUB_REPOSITORY']}/contents/tools/flesh/census.json?ref={census['ref']}")
@@ -50,6 +55,9 @@ def census_cases():
         ids = sorted((few + [i for i in ids if i not in set(few)])[:most])
     # (one body's cases together)
     return [{"id": i, "census": True, "body": {"key": found[i][0], "id": data["bodies"][found[i][0]].get("id", "")}, "worn": found[i][1], "held": found[i][2],
+             **worn(data["worn"].get(found[i][1], {})),
+             # (Kitchen alone, or everything)
+             "mods": "kitchen" if found[i][3].startswith("vanilla_plus.") else "all",
              "move": {"key": found[i][3], "from": data["move_files"][data["moves"][found[i][3]]["from"]]}} for i in ids]
 
 
@@ -79,7 +87,7 @@ films = []
 
 
 def job(ref, mods, part, some, counts=False):
-    name = f"{ref['side']}-{'census' if counts else mods}-{part}.json"
+    name = f"{ref['side']}-{'census-' if counts else ''}{mods}-{part}.json"
     (plan / name).write_text(json.dumps(some), encoding="utf-8")
     films.append({**ref, "mods": mods, "part": part, "cases": name, "census": counts})
 
@@ -88,8 +96,13 @@ for ref in refs:
     if ref["side"] in sides:
         # dealt out like cards, so that every job has as much of each body as the next
         jobs = max(1, min(census.get("jobs", 8), 8))
-        for n in range(min(jobs, len(counted))):
-            job(ref, "all", n, counted[n::jobs], True)
+        plain = [c for c in counted if c["mods"] == "kitchen"]
+        full = [c for c in counted if c["mods"] == "all"]
+        # (Kitchen alone is a game of its own, and by far the fewer)
+        for n in range(min(jobs - bool(plain and jobs > 1), len(full))):
+            job(ref, "all", n, full[n::max(1, jobs - bool(plain and jobs > 1))], True)
+        if plain:
+            job(ref, "kitchen", 0, plain, True)
     each = request.get("cases_per_job", 4)
     for mods in sorted({c["mods"] for c in wanted}):
         mine = [c for c in wanted if c["mods"] == mods]
