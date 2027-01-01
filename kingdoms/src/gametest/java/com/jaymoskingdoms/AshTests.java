@@ -68,6 +68,8 @@ public final class AshTests {
 	public void fleshBurnsThenBoneThenAsh(final GameTestHelper helper) {
 		floor(helper);
 		final Pig pig = helper.spawn(EntityTypes.PIG, new BlockPos(3, 1, 3));
+		// (nobody spawns on a roof, which this floor is: it is put back)
+		pig.snapTo(helper.absoluteVec(net.minecraft.world.phys.Vec3.atBottomCenterOf(new BlockPos(3, 1, 3))));
 		pig.kill(helper.getLevel());
 		final Entity[] bones = {null};
 		final int[] first = {0};
