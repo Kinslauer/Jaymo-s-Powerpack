@@ -144,12 +144,17 @@ public final class Ford {
 		boolean dry = level.getAttachedOrElse(DRY, false);
 		for (ServerPlayer player : level.players()) {
 			if (!dry && horizontal(player.blockPosition(), site.ford()) < BUILD_NEAR * BUILD_NEAR && loadedAround(level, site.ford())) {
-				dry = true;
-				if (!site.ford().equals(site.keep())) {
-					BlockPos way = site.ford().subtract(site.keep());
-					crossing(level, site.ford(), Direction.getApproximateNearest(way.getX(), 0, way.getZ()), level.getRandom(), true);
+				BlockPos way = site.ford().subtract(site.keep());
+				Direction toWater = Direction.getApproximateNearest(way.getX(), 0, way.getZ());
+				if (site.ford().equals(site.keep())) {
+					dry = true;
+				} else if (loadedAcross(level, site.ford(), toWater)) {
+					dry = true;
+					crossing(level, site.ford(), toWater, level.getRandom(), true);
 				}
-				level.setAttached(DRY, true);
+				if (dry) {
+					level.setAttached(DRY, true);
+				}
 			}
 			if (player.blockPosition().closerThan(site.ford(), AT_FORD)) {
 				atFord(player);
@@ -168,6 +173,18 @@ public final class Ford {
 		for (int dx = -reach; dx <= reach; dx += reach) {
 			for (int dz = -reach; dz <= reach; dz += reach) {
 				if (!com.jaymoskingdoms.Loaded.made(level, column.offset(dx, 0, dz))) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	/** All the land the crossing could reach from {@code ford} is made: it isn't laid over land that would have to be made there and then. */
+	private static boolean loadedAcross(ServerLevel level, BlockPos ford, Direction toWater) {
+		for (int i = 0; i <= FORD_REACH; i += 8) {
+			for (int w = -8; w <= 8; w += 8) {
+				if (!com.jaymoskingdoms.Loaded.made(level, ford.relative(toWater, i).relative(toWater.getClockWise(), w))) {
 					return false;
 				}
 			}
@@ -413,11 +430,16 @@ public final class Ford {
 		// the road down from the gate to the water, then the ford across it
 		BlockPos at = keep.relative(toWater);
 		BlockPos ford = null;
+		// (false: the far side wasn't made yet, so the crossing is laid the next time someone comes near)
+		boolean crossed = true;
 		for (int i = 0; i < KEEP_BACK + FORD_LONGEST + 8; i++) {
 			BlockPos top = surface(level, at);
 			if (!level.getFluidState(top).isEmpty()) {
 				ford = top;
-				crossing(level, ford, toWater, random, false);
+				crossed = loadedAcross(level, ford, toWater);
+				if (crossed) {
+					crossing(level, ford, toWater, random, false);
+				}
 				break;
 			}
 			for (int w = -(FORD_WIDTH / 2); w <= FORD_WIDTH / 2; w++) {
@@ -430,7 +452,9 @@ public final class Ford {
 			}
 			at = at.relative(toWater);
 		}
-		level.setAttached(DRY, true);
+		if (crossed) {
+			level.setAttached(DRY, true);
+		}
 		Site site = new Site(keep.immutable(), (ford == null ? keep : ford).immutable());
 		level.setAttached(SITE, site);
 		JaymosKingdoms.LOGGER.info("The keep above the ford rose at {} (ford {}), base {}", keep, site.ford(), base);
