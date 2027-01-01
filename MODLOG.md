@@ -22993,3 +22993,10 @@ Andy's Pangaea picks, 2026-12-31.
   single-player log of 2027-01-01 had that among the top stacks of a 33 second freeze on joining.
 - The pages show the same items in the same order; game test `RecipeItemsTests` holds them to what the altar and crucible take.
 - Not played, and the time saved isn't measured in the full pack.
+
+## 0.42.19 (2027-01-01): The Armory harpoon is a sensible size and held like a spear (#4650)
+
+- **Smaller in the hand.** The Armory harpoon was drawn a little over four blocks long and is two and a half now, with the fist on the shaft and the head leaning forward instead of standing bolt upright. The left hand no longer holds it lying on its side.
+- **Why it was so big:** `tools/polearm_lengths.py` measured a cube model by the side of its box, and the harpoon is drawn corner to corner, so "three blocks" came out at over four. The script now measures from tip to butt, sizes a weapon about the middle of the fist, and has a length of its own for harpoons (`HARPOON`). No other weapon's size changes.
+- **For a new harpoon model:** put it in, set its grip with `display()` in `tools/blockbench/display.py`, and keep its row in `polearm_lengths.py`. Kingdoms and Powers each have their own copy of the model; the Storm Harpoon follows Kingdoms'.
+- In flight, on the ground and in the inventory it looks as it did. Checked in drawings from several sides; not seen in the game.

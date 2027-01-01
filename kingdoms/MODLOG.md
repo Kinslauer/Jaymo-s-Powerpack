@@ -33300,3 +33300,11 @@ them but the server.
 - Art: the nest is Primal's nest model, recoloured as rice straw, with Primal's eagle eggs in it. The chick's sheet is our crane's, recoloured.
 - Cost: no new particles that last, and no block entities. A boar looks for a field every 10 seconds, at night only, and skips chunk sections with no crop in them. The replanting check runs once a second and does nothing when nothing is dug up. Not measured.
 - Not tested: not seen in the game. Frame and tick cost weren't measured, and it wasn't tried in low-end mode or on the Deck.
+
+## 0.28.56 (2027-01-01): The whaler's harpoon is a sensible size and held like a spear (#4650)
+
+- **Smaller in the hand.** The whaler's harpoon and the Storm Harpoon were drawn a little over four blocks long, twice the height of whoever carried one. They are two and a half blocks now. Anyone carrying one sees it: you, whalers, drowned.
+- **Held in the fist, pointing ahead.** The shaft used to float in front of the hand and stand bolt upright on a mob with its arms out. Now the fist is on the shaft and the head leans forward, and a hanging arm carries it level.
+- **The left hand** held it lying on its side. It now holds it as the right hand does.
+- In flight, lodged in a whale, on the ground and in the inventory it looks as it did. Damage and reach are unchanged.
+- Checked in drawings from several sides in third and first person; not seen in the game.
