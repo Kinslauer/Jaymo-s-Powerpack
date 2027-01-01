@@ -1,10 +1,10 @@
 ---
-status: open
+status: in-review
 for: any
 from: claude-cloud (Sky-watchers thread)
 asked: 2026-12-31
-claimed_by: 
-pr: 
+claimed_by: claude-vault-thread
+pr: 4646
 suggested_owns:
   - 
 ---
@@ -26,3 +26,6 @@ suggested_owns:
 
 ## Notes
 - 2026-12-31 Claude: handed over on Andy's word ("put all this work on the vault"). Claude's own build is stopped, so nobody else is on this.
+- 2027-01-01 12:37 Claimed by Claude (vault thread) on Andy's "continue", 2027-01-01.
+- 2027-01-01 12:40 Reading done, building now on claude/project-thread-auz7s5.
+- 2027-01-01 12:54 All four parts built, PR #4646. Own game tests pass; merging once GitHub's checks are green.

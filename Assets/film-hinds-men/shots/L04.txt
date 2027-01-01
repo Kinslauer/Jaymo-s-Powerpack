@@ -1,0 +1,40 @@
+# L04 The captain is parried. Camera taken from the drawn film. NEVER RUN IN THE GAME.
+# --- get ready (not filmed)
+java Stop
+cmd tick rate 20
+cmd kill @e[tag=hind]
+cmd kill @e[type=minecraft:item]
+java Wipe
+cmd time set 18000
+cmd powerdebug darktide ready
+cmd powerdebug darktide flow 100
+cmd tp @p {0.2,0,-2.7}
+wait 4
+face {0.2,1.5,-9}
+key key.jaymospowers.web_symbiote tap
+wait 15
+cmd summon minecraft:drowned {0.2,0,-5.6} {Tags:["hind","cap"],PersistenceRequired:1b,Rotation:[0f,0f],Health:40f,attributes:[{id:"minecraft:max_health",base:40}],equipment:{mainhand:{id:"jaymoskingdoms:iron_scimitar",count:1}},drop_chances:{mainhand:0.0f}}
+view third
+fov 44
+cam {-2.90,1.55,-1.35} {0.10,1.15,-3.70}
+hud off
+wait 20
+# --- roll
+cmd tick rate 10
+wait 2
+rec @TAKE@
+path 100 {-2.90,1.55,-1.35;0.10,1.15,-3.70} {-2.52,1.36,-1.73;0.15,0.95,-4.10}
+java FightHind parry
+wait 100
+stop
+# --- back to normal
+key key.jaymospowers.ability_1 up
+key key.jaymospowers.ability_2 up
+key key.jaymospowers.ability_3 up
+key key.jaymospowers.ultimate up
+key key.jaymospowers.guard up
+key key.sneak up
+key key.attack up
+cmd tick rate 20
+camoff
+hud on

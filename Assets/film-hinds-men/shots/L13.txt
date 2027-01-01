@@ -1,0 +1,41 @@
+# L13 Nine shadows taken in. Camera taken from the drawn film. NEVER RUN IN THE GAME.
+# --- get ready (not filmed)
+java Stop
+cmd tick rate 20
+cmd kill @e[tag=hind]
+cmd kill @e[type=minecraft:item]
+java Wipe
+cmd time set 23300
+cmd powerdebug darktide ready
+cmd tp @p {1.15,0,-0.55}
+wait 4
+face {-1.3,1.5,-3.9}
+view third
+fov 42
+cam {-1.30,1.60,-3.90} {1.10,1.00,-0.50}
+hud off
+wait 20
+# --- roll
+cmd tick rate 10
+wait 2
+rec @TAKE@
+path 120 {-1.30,1.60,-3.90;1.10,1.00,-0.50} {-1.05,1.55,-3.30;1.15,1.12,-0.50}
+wait 20
+key key.sneak down
+wait 3
+key key.jaymospowers.ultimate tap
+wait 3
+key key.sneak up
+wait 94
+stop
+# --- back to normal
+key key.jaymospowers.ability_1 up
+key key.jaymospowers.ability_2 up
+key key.jaymospowers.ability_3 up
+key key.jaymospowers.ultimate up
+key key.jaymospowers.guard up
+key key.sneak up
+key key.attack up
+cmd tick rate 20
+camoff
+hud on
