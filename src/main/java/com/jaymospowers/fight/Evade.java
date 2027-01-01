@@ -275,7 +275,7 @@ public enum Evade {
 	/** In time it's free and opens the counter, as a perfect dodge; late, it's a block: it wears the stance and wind down, and a violet blow goes through. */
 	private static boolean turn(LivingEntity body, LivingEntity by, Vec3 at, float power, boolean heavy) {
 		boolean fresh = Dodge.fresh(body);
-		if (!fresh && FightModules.UNBLOCKABLE && by.entityTags().contains(Unparryable.VIOLET)) {
+		if (!fresh && FightModules.UNBLOCKABLE && Unparryable.violet(by)) {
 			return false;
 		}
 		Contact.edges(by, body, at, fresh);

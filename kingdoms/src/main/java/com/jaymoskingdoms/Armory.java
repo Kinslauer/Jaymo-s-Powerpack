@@ -131,6 +131,7 @@ public final class Armory {
 		register("ronin", RONIN, all);
 		BlossomArmour.register(all);
 		EasternArms.register();
+		StuddedClubs.register();
 		register("warlord", WARLORD, all);
 		register("crested_bronze", CRESTED_BRONZE, all);
 		register("heavy_bronze", HEAVY_BRONZE, all);
