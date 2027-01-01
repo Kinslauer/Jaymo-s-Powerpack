@@ -201,6 +201,7 @@ def first_words(c):
 
 
 @scene("people-puts-out-fire", prs=[4004], needs="You are on fire in front of someone: they run over and beat the flames out")
+@in_survival
 def fire(c):
     c.stage()
     tongues(c)
@@ -262,6 +263,7 @@ def drawn_bow(c):
 
 
 @scene("people-thrown-stone", prs=[2661], needs="Something you throw lands with a thud: the townsfolk near it turn and walk over to look")
+@in_survival
 def thrown(c):
     c.stage()
     x, y, z = c.centre
@@ -286,6 +288,7 @@ def thrown(c):
 
 
 @scene("people-monk", prs=[4189], needs="A guardian monk: habit and glaive, a word when clicked, and his glaive for whoever strikes him")
+@in_survival
 def monk(c):
     c.stage()
     tongues(c)
@@ -393,6 +396,7 @@ def neighbours(c):
 
 
 @scene("people-karma-marks", prs=[2720], needs="Your deeds show on your face: gold for light, grey and sallow for blood and malice; crows circle the bloody")
+@in_survival
 def karma(c):
     # (wide: the crows come from 30 to 40 blocks off, and look for the ground there)
     c.stage(size=48)
@@ -564,6 +568,7 @@ def horses(c):
 
 
 @scene("people-scrap", prs=[2930, 3578], needs="Hit a brave one: they hit back and say who they are busy with; put your fists down and they answer that")
+@in_survival
 def scrap(c):
     c.stage()
     tongues(c)

@@ -351,6 +351,7 @@ def web_finishers(c):
 
 
 @scene("web-things-shut", prs=[4489], needs="A web shot sticks a door and a chest shut and pins a dropped item to the wall; fists and fire take the web off")
+@in_survival
 def web_shut(c):
     gift(c, "web")
     c.stage()
@@ -535,6 +536,7 @@ def iter_near(c, kind, seconds):
 
 # ---- learning
 @scene("choose-next-ability", prs=[4196], needs="With the mastery bar full, H opens the leveling page and the player picks which ability opens next")
+@in_survival
 def choose(c):
     gift(c, "wind")
     c.stage()
@@ -584,6 +586,7 @@ def choose(c):
 
 # ---- nanites (last: they stay in the player's body)
 @scene("nanite-long-punch", prs=[3099], needs="The nanite long punch and barrage, and an item snatched from eight blocks")
+@in_survival
 def long_punch(c):
     gift(c, None)
     c.stage()

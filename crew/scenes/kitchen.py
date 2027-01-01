@@ -448,6 +448,7 @@ def search(c):
 
 
 @scene("bad-water", prs=[2916, 2758, 2917], needs="Swamp water looks foul and makes you thirsty; clean water melted from snow ends it at once")
+@in_survival
 def water(c):
     x, y, z = start(c, mode="survival")
     c.op("fillbiome ~-8 ~-4 ~-8 ~8 ~4 ~12 minecraft:swamp")
@@ -487,6 +488,7 @@ def water(c):
 
 
 @scene("steel-in-cold-and-heat", prs=[3512], needs="In snowy land iron makes you colder and leather warmer; in a desert iron makes you hotter than leather")
+@in_survival
 def steel(c):
     start(c, mode="survival")
 
@@ -543,6 +545,7 @@ def sawpit(c):
 
 
 @scene("fish-come-to-bread", prs=[4222], needs="Bread thrown in the water brings the fish: they gather under it nose up and nip it away")
+@in_survival
 def fish(c):
     x, y, z = start(c)
     c.op(f"fill {x - 5} {y + 1} {z} {x + 5} {y + 3} {z + 12} minecraft:glass")
