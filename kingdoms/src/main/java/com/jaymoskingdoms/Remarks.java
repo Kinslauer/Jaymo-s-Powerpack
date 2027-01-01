@@ -122,6 +122,9 @@ public final class Remarks {
 		}
 		long time = server.overworld().getGameTime();
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (!Loaded.under(player)) {
+				continue;
+			}
 			if (player.isSpectator() || !player.isAlive()) {
 				continue;
 			}

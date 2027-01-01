@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.disasters;
 
+import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.sailing.Winds;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -76,6 +77,9 @@ public final class SnowGround {
 		ServerLevel level = server.overworld();
 		RandomSource random = level.getRandom();
 		for (ServerPlayer p : level.players()) {
+			if (!Loaded.under(p)) {
+				continue;
+			}
 			if (p.isSpectator()) {
 				continue;
 			}

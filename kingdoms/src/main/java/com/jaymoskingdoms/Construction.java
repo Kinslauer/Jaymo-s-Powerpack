@@ -116,6 +116,8 @@ public final class Construction {
 	private static final Map<Integer, Long> WAITING = new HashMap<>();
 	/** Faction id → game time it may look for a site again (it found none). */
 	private static final Map<Integer, Long> NEXT_PLAN = new HashMap<>();
+	/** Faction id → the project to finish at once when its land is made ({@link #finishOnceMade}); after a restart its builders build it. */
+	private static final Map<Integer, Works.Project> OWED = new HashMap<>();
 
 	private Construction() {
 	}
@@ -133,6 +135,7 @@ public final class Construction {
 		ORDERS.clear();
 		WAITING.clear();
 		NEXT_PLAN.clear();
+		OWED.clear();
 		Planner.clear();
 		Ruins.clear();
 		Townscape.clear();
@@ -147,6 +150,7 @@ public final class Construction {
 	 */
 	private static void plan(MinecraftServer server) {
 		ServerLevel level = Factions.level(server);
+		finishOwed(level);
 		long now = level.getGameTime();
 		long tickEnd = System.nanoTime() + PLAN_TICK_NANOS;
 		for (Faction f : Factions.all(server)) {
@@ -1164,6 +1168,46 @@ public final class Construction {
 		ORDERS.values().removeIf(order.id::equals);
 		LAYOUTS.values().removeIf(x -> x.entry().equals(p.entry()) && x.min().equals(p.origin()));
 		Planner.forget(f.id());
+	}
+
+	/**
+	 * Finishes {@code p} at once if the land it stands on, and a block round it, is made; if not, it is left in the works and
+	 * tried again each second until it is ({@link #finishOwed}). Breaking a block at the edge of the made land has the
+	 * blocks beside it looked at too, and that waited for the land to be made with the whole server still.
+	 */
+	static void finishOnceMade(ServerLevel level, Faction f, Works.Project p) {
+		Planner.Layout l = layout(level, f, p);
+		if (l != null && !made(level, l)) {
+			OWED.put(f.id(), p);
+			return;
+		}
+		finishNow(level, f, p);
+	}
+
+	/** {@code l}'s land, and a block round it, is made and loaded. */
+	private static boolean made(ServerLevel level, Planner.Layout l) {
+		return Loaded.made(level, l.min().getX() - 1, l.min().getZ() - 1, l.max().getX() + 1, l.max().getZ() + 1);
+	}
+
+	/** The projects {@link #finishOnceMade} is waiting to finish: done once their land is made and no player is by to see it. */
+	private static void finishOwed(ServerLevel level) {
+		if (OWED.isEmpty() || level.getGameTime() % RESUME_TICKS != 0) {
+			return;
+		}
+		MinecraftServer server = level.getServer();
+		for (Map.Entry<Integer, Works.Project> owed : List.copyOf(OWED.entrySet())) {
+			Faction f = Factions.get(server, owed.getKey());
+			Works.Project p = f == null || f.fallen() ? null : Works.project(server, f.id(), owed.getValue());
+			Planner.Layout l = p == null ? null : layout(level, f, p);
+			if (l == null) {
+				// (its builders finished it, or there's nobody left to have it)
+				OWED.remove(owed.getKey());
+			} else if (made(level, l) && !Raids.playerNear(level, l.min().offset(l.width() / 2, 0, l.depth() / 2), TownNeeds.HIDE_RANGE)) {
+				OWED.remove(owed.getKey());
+				finishNow(level, f, p);
+				return;
+			}
+		}
 	}
 
 	/** Finishes a project at once (operators): every remaining column readied and block laid, free. */

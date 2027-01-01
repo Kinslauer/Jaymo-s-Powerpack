@@ -421,7 +421,7 @@ public final class KingdomEvents {
 			Works.Project p = Planner.plan(level, kingdom, true, "farm");
 			Faction now = Factions.get(server, kingdom.id());
 			if (p != null && now != null) {
-				Construction.finishNow(level, now, p);
+				Construction.finishOnceMade(level, now, p);
 			}
 		}
 		Faction now = Factions.get(server, kingdom.id());

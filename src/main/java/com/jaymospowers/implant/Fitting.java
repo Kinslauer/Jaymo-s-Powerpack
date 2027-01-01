@@ -2,6 +2,7 @@ package com.jaymospowers.implant;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Dismember;
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.Prosthetics;
 import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.rig.RigImplant;
@@ -509,6 +510,9 @@ public final class Fitting {
 		}
 		// sat down in a fitting chair: the menu, once a sitting
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (!Loaded.under(player)) {
+				continue;
+			}
 			BlockPos chair = FittingChair.sitsIn(player);
 			if (chair == null) {
 				IN_CHAIR.remove(player.getUUID());

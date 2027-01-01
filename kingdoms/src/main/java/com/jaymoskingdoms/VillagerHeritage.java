@@ -142,13 +142,24 @@ public final class VillagerHeritage {
 	/** The villagers in the world with a heritage (their gifts are kept up; and, out of their land, remarked on: {@link OutOfPlace}). */
 	static final Set<LivingEntity> LOADED = Collections.newSetFromMap(new IdentityHashMap<>());
 
+	/** How far round a villager (blocks) the game may look for room as its size changes. */
+	static final int BODY_ROOM = 3;
+	/** Villagers whose body waits for the land round them to be made ({@link #body}). */
+	private static final Set<LivingEntity> UNSHAPED = Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
 	private VillagerHeritage() {
 	}
 
 	static void register() {
 		ServerEntityEvents.ENTITY_LOAD.register(VillagerHeritage::loaded);
-		ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> LOADED.remove(entity));
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> LOADED.clear());
+		ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
+			LOADED.remove(entity);
+			UNSHAPED.remove(entity);
+		});
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			LOADED.clear();
+			UNSHAPED.clear();
+		});
 		ServerTickEvents.END_SERVER_TICK.register(VillagerHeritage::tick);
 		// an Emberborn villager: fire, lava and burning never hurt; (0.7.106) a Stormborn's, lightning
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> entity instanceof Player
@@ -373,7 +384,7 @@ public final class VillagerHeritage {
 		if (McaCompat.LOADED) {
 			McaBridge.keepSkin(villager, kind);
 			// (0.7.290) and their height and width to its body (BodySizes)
-			McaBridge.keepBody(villager, kind);
+			body(villager, kind);
 			// the sky folk dress by their blood (SkyFolk.outfits)
 			McaBridge.dress(villager);
 		}
@@ -401,6 +412,21 @@ public final class VillagerHeritage {
 		if (oldKind != null && !oldKind.equals(kind.key())) {
 			Faiths.forget(villager);
 		}
+	}
+
+	/**
+	 * {@code villager}'s height and width brought to {@code kind}'s body (MCA's own people only). A change of size has the
+	 * game look for room round them, and they come into the world before their chunk is fully there, so the server waited
+	 * for it: until the land round them is made the change is put off, and {@link #tick} tries again.
+	 */
+	private static void body(LivingEntity villager, Heritage.Kind kind) {
+		BlockPos at = villager.blockPosition();
+		if (!Loaded.made(villager.level(), at.offset(-BODY_ROOM, 0, -BODY_ROOM), at.offset(BODY_ROOM, 0, BODY_ROOM))) {
+			UNSHAPED.add(villager);
+			return;
+		}
+		UNSHAPED.remove(villager);
+		McaBridge.keepBody(villager, kind);
 	}
 
 	/** Takes {@code villager}'s heritage away (a folk set up as something not of flesh and blood). */
@@ -526,7 +552,7 @@ public final class VillagerHeritage {
 			HeritageVariants.settle(living);
 			// (0.7.290) one born before bodies came is brought into its blood's (BodySizes)
 			if (McaCompat.LOADED) {
-				McaBridge.keepBody(living, kind);
+				body(living, kind);
 			}
 		}
 		// (Andy, 2026-12-03) now and then one of the Divine-born come down lives among them; a Divine-born's child is of the fallen
@@ -602,6 +628,9 @@ public final class VillagerHeritage {
 			Heritage.Kind kind = of(villager);
 			if (kind == null) {
 				continue;
+			}
+			if (UNSHAPED.contains(villager)) {
+				body(villager, kind);
 			}
 			// (0.7.490) the kit's gifts and flaws that follow the weather and the land
 			HeritageKits.tick(villager, server.getTickCount());

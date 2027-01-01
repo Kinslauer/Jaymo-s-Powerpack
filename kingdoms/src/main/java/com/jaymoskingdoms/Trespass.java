@@ -114,6 +114,9 @@ public final class Trespass {
 			return;
 		}
 		for (ServerPlayer player : level.players()) {
+			if (!Loaded.under(player)) {
+				continue;
+			}
 			step(level, player, now);
 		}
 	}
