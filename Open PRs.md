@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-31 23:35
+updated: 2026-12-31 23:57
 ---
 # Open PRs
 
-9 open, as of 2026-12-31 23:35. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+7 open, as of 2026-12-31 23:57. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4608](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4608) Web foes to the ground: a web on a downed, tripped or limp foe straps it there (draft)
@@ -33,22 +33,12 @@ Andy merges only on "merge", one at a time.
 
 ## [#4622](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4622) Mohknee's foot soldiers carry matchlocks and fire in a line (draft)
 - **Branch:** `claude/matchlock-line` · **Updated:** 2027-01-01 (today)
-- **Checks:** ❌ failing: Nanite game tests, Kingdoms game tests
-- **Agent:** no agent note
-
-## [#4624](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4624) Players who never made a villager look have a body again (draft)
-- **Branch:** `claude/project-thread-exvhwe` · **Updated:** 2027-01-01 (today)
 - **Checks:** ❌ failing: Nanite game tests
 - **Agent:** no agent note
 
-## [#4625](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4625) Waking inside the black instead of dying
-- **Branch:** `claude/project-thread-6dyybu` · **Updated:** 2027-01-01 (today)
-- **Checks:** ⏳ 4 of 8 running
-- **Agent:** no agent note
-
-## [#4626](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4626) Dragons shut their wings on the ground, and beat them better
+## [#4628](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4628) Eurus, Aeolus, Aetherion and the Wyvern grow new wings
 - **Branch:** `claude/project-thread-pdsfqf` · **Updated:** 2027-01-01 (today)
-- **Checks:** ⏳ 8 of 8 running
+- **Checks:** ⏳ 4 of 10 running
 - **Agent:** no agent note
 
 ## Work with no PR
