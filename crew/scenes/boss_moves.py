@@ -25,25 +25,44 @@ def fallen_icon(c):
 
 @scene("nehemoth-swipes", needs="Every swipe of the Nehemoth is seen: two heavy ones and a quick one, from either side", fixed=True)
 def nehemoth(c):
-    c.stage(time_of_day="midnight")
-    c.op("effect give @s minecraft:resistance 600 4 true")
-    c.op("effect give @s minecraft:night_vision 600 0 true")
-    c.op("summon jaymoskingdoms:nehemoth ~ ~ ~7 {PersistenceRequired:1b}")
-    beast = c.until(lambda: c.near("nehemoth"), 15)
-    if not c.check("it is there", beast):
-        return
-    c.op("gamemode survival @s")
-    seen = set()
+    c.stage()
+    c.view("first")
+    health = lambda: float(c.state().get("health", "0/0").split("/")[0])
+    try:
+        # (hearts enough to stand there: many start on half a heart)
+        c.op("attribute @s minecraft:max_health base set 400")
+        # (and no resistance: at the strength it was given before, not one blow can hurt)
+        c.op("effect give @s minecraft:instant_health 1 7 true")
+        c.op("summon jaymoskingdoms:nehemoth ~ ~ ~7 {PersistenceRequired:1b,Rotation:[180f,0f]}")
+        beast = c.until(lambda: c.near("nehemoth"), 15)
+        if not c.check("it is there", beast):
+            return
+        c.op("gamemode survival @s")
+        c.until(lambda: health() > 300, 5)
+        c.look_at(beast[0])
+        # (it may not notice somebody who stands still: struck, it goes for whoever struck it)
+        c.op("damage @e[type=jaymoskingdoms:nehemoth,distance=..40,limit=1,sort=nearest] 1 minecraft:player_attack by @s")
+        blows, was = [], [health()]
 
-    def fight(c):
-        end = time.time() + 25
-        while time.time() < end:
-            near = c.near("nehemoth")
-            if near:
-                c.look_at(near[0])
-            time.sleep(.3)
-    hp = c.state().get("health")
-    c.film("it fights the player", 25, fight)
-    c.check("it struck the player", c.state().get("health") != hp, c.state().get("health"))
-    c.op("gamemode creative @s")
-    c.op("kill @e[type=jaymoskingdoms:nehemoth,distance=..80]")
+        def fight(c):
+            end = time.time() + 40
+            while time.time() < end and len(blows) < 10:
+                near = c.near("nehemoth")
+                if c.state()["pos"][1] < c.centre[1]:
+                    c.op("tp @s {} {} {}".format(c.centre[0], c.centre[1] + 1, c.centre[2]))
+                if near:
+                    c.look_at(near[0])
+                    if near[0]["dist"] > 12:     # (its blows throw him: back to it, and never off the floor)
+                        c.op("tp @e[type=jaymoskingdoms:nehemoth,limit=1,sort=nearest] ~ ~ ~5")
+                now = health()
+                if now < was[0] - 1.5:
+                    blows.append((round(was[0] - now, 1), near[0]["dist"] if near else None))
+                was[0] = now
+                time.sleep(.1)
+        c.film("it roars once, then fights the player: every blow that lands comes with a swipe you can see, two heavy ones or one quick, from the left and from the right", 40, fight)
+        c.check("it struck the player again and again", len(blows) >= 4, blows)
+        c.note("the swipes themselves can only be judged from the film: an arm must cross in front of it before each blow")
+    finally:
+        c.op("gamemode creative @s")
+        c.op("kill @e[type=jaymoskingdoms:nehemoth,distance=..80]")
+        c.op("attribute @s minecraft:max_health base set 20")
