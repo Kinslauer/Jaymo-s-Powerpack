@@ -1730,3 +1730,11 @@ Start with a complete beach town. All picks accepted except compulsory druid tea
 - **Decided:** the mockup page is approved as shown ("done"): new wings for imps, manticores, winged horses, the Avian, fae, vampires and Skyward Valor; the Harpy is the peak harpy's body in brown; the Night Horror has "the same wings we are giving the vamp"; the Xenoform Wyrm and Elder Wyrm "should use ender dragon models too"; the Pegasus only folds its own; the pale drake is Raevyx turned pale. Crystal wings, the peak harpy, the Seraph and the Stalker stay.
 - **Applies to:** Kingdoms (#4640), Powers Xenoform and the Black Reef (#4641).
 - **Agent:** [[claude-dragon-wings]]
+
+### 2027-01-01: the lore added since Christmas
+- **Decided:** Andy, in Claude Duet, to "Should I approve all 33 new lore paragraphs but number 21, with small fixes?": "All but 21, with fixes". 31 paragraphs in Lore.md are marked approved, and "Heaven's Armoury" (until now only in PR #4299) is added beside the Arsenal's others.
+- **Dropped:** the untitled paragraph on what each heritage eats and where it rests. It read like game rules. The habits stay in the game.
+- **Reworded:** "The six doors": Void and Infernal have one door on each shoulder, and only Convergence has six. "Their bloods": Grimsby is Sylvan, not a Sylvan elf. "The rogue courts": sharks follow the bleeding one, no longer the lone swimmer. "The Akane and the Sumi": the levy carry a spear, a bow or a matchlock. The two untitled elf paragraphs now stand side by side.
+- **Settled with it:** a patron killed in its duel stays dead for good ("The two fires and the last oath"), as the game already does.
+- **Not part of this:** "The night of the lanterns" came after the list and still waits for Andy.
+- **Applies to:** Lore.md only. No code changed.
