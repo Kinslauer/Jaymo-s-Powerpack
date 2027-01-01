@@ -130,7 +130,7 @@ class Whole(unittest.TestCase):
         for i, b, w, h, m, _ in self.cases:
             mv, bd = d["moves"][m], d["bodies"][b]
             ok = b in (mv["bodies"] if isinstance(mv["bodies"], list) else who[mv["bodies"]])
-            ok &= h == "none" and mv["needs"] in ("any", "empty") or h != "none" and bool(bd.get("holds")) and mv["needs"] in ("any", pose.get(h))
+            ok &= h == "none" and mv["needs"] in ("any", "empty") or h != "none" and bool(bd.get("holds")) and (mv["needs"] == "any" or pose.get(h) in mv["needs"].split("+"))
             ok &= (bd["living"] and bd["model"] != "nothing drawn") or bool(census.CORPSE.search(b))
             fits = d["worn"][w]["fits"] if w != "none" else None
             ok &= fits is None or fits in (b, bd.get("build_of")) or b in who.get(fits, ())
@@ -173,8 +173,42 @@ class Whole(unittest.TestCase):
         self.assertEqual([k for k in copies if m[m[k]["alias_of"]].get("alias_of") or same(k) != same(m[k]["alias_of"])], [])
         self.assertEqual([k for k, x in m.items() if k.startswith("clip.") and sum(bool(x.get(y)) for y in ("alias_of", "played", "unplayed")) != 1], [])
         # by plainer means: a clip said to have no player is written out in no class that plays clips
+        here = {k: x for k, x in m.items() if not k.startswith(census.ALONE)}
         text = "\n".join(t for f, t in JAVA.items() if "/pw/" not in f and census.PLAYS.search(t) and not f.endswith("/MobCombat.java") and not f.endswith("/NpcStances.java"))
-        self.assertEqual([k for k, x in m.items() if x.get("unplayed") and re.search(r'[":]' + re.escape(k.split(".", 2)[-1]) + '"', text)], [])
+        self.assertEqual([k for k, x in here.items() if x.get("unplayed") and re.search(r'[":]' + re.escape(k.split(".", 2)[-1]) + '"', text)], [])
+
+    def test_set_ups(self):
+        """Every move, body, look and item says where it can be; Vanilla+ has cases of its own, on what is there without Powers and Kingdoms."""
+        d, alone = self.data, census.ALONE
+        for part in ("moves", "bodies", "worn", "held"):
+            self.assertEqual({x["in"] for x in d[part].values()} - {"powers", "vanilla_plus", "both", "none"}, set(), part)
+        there = {k: x for k, x in d["moves"].items() if k.startswith(alone)}
+        self.assertEqual([k for k, x in there.items() if (x["in"] == "none") != bool(x.get("unplayed")) or x["in"] not in ("none", "vanilla_plus")], [])
+        self.assertEqual([k for k, x in d["moves"].items() if x["in"] == "vanilla_plus" and k not in there], [])
+        self.assertEqual([k for k, x in d["moves"].items() if x.get("vanilla_plus") and there[x["vanilla_plus"]]["in"] != "vanilla_plus"], [])
+        mine = [c for c in self.cases if c[4].startswith(alone)]
+        self.assertEqual(len(mine), d["counts"]["reduced set of Vanilla+"])
+        self.assertEqual({k for k, x in there.items() if x["in"] == "vanilla_plus" and x["bodies"] and not x.get("thing") and not x.get("effect")} - {c[4] for c in mine}, set())
+        items = {census.part(f"{ns}.{i}") for g in d["held"].values() for ns in ("minecraft", "jaymoskitchen") for i in g["items"].get(ns, "").split()}
+        bad = [c[0] for c in mine if not re.match(r"minecraft\.|jaymoskitchen\.|player\.(wide|slim)$", c[1]) or c[3] != "none" and c[3] not in items or c[2] != "none" and d["worn"][c[2]]["in"] != "both" or there[c[4]].get("unplayed")]
+        self.assertEqual(bad, [])
+        self.assertEqual([c[0] for c in self.cases if not c[4].startswith(alone) and d["bodies"][c[1]]["in"] == "vanilla_plus"], [])
+        self.assertEqual([k for k, b in d["bodies"].items() if b["in"] in ("both", "vanilla_plus") and not re.match(r"minecraft\.|jaymoskitchen\.|player\.(wide|slim)$", k)], [])
+
+    def test_kitchens_own_fight(self):
+        """By plainer means: each of Kitchen's clips is played or says why not, and the ones its code writes out are played."""
+        m = {k[len(census.ALONE + "clip.jaymoskitchen."):]: x for k, x in self.data["moves"].items() if k.startswith(census.ALONE + "clip.jaymoskitchen.")}
+        on_disk = {f.split("/player_animations/")[1][:-5] for f, _ in FILES if f.startswith("kitchen/") and "/player_animations/" in f and f.endswith(".json")}
+        self.assertEqual(on_disk - {k.replace("legends_core-", "legends_core/") for k in m}, set())
+        self.assertEqual([k for k, x in m.items() if bool(x.get("played")) == bool(x.get("unplayed"))], [])
+        text = "\n".join(re.sub(r"//[^\n]*|/\*.*?\*/", " ", t, flags=re.S) for f, t in JAVA.items() if f.startswith("kitchen/") and "/pw/" in f)
+        written = {k for k in m if re.search(r'[":]' + re.escape(k) + '"', text)}
+        self.assertGreater(len(written), 15)
+        self.assertEqual({k: m[k]["unplayed"] for k in written if m[k].get("unplayed") and "nothing vanilla or Kitchen has" not in m[k]["unplayed"]}, {})
+        for k in ("fiery_sword_attack_1", "fiery_dual_base_guard", "fiery_sword_shield_base_guard", "fiery_greatsword_slam_attack_0", "string_jab", "launcher_fist"):
+            self.assertTrue(m[k].get("played"), k)
+        for k in ("fiery_sword_slam_attack_0", "fiery_claw_base_guard", "fiery_sword_shield_base_guard_high", "fiery_roll"):
+            self.assertTrue(m[k].get("unplayed"), k)
 
     def test_two_looks(self):
         d = self.data
