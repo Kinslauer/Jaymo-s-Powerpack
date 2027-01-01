@@ -78,7 +78,7 @@ def downed(c):
         c.op("kill @e[type=jaymospowers:severed_part,distance=..40]")
         c.op("summon minecraft:pillager ~ ~ ~2.5 {NoAI:1b,PersistenceRequired:1b,Health:1f,Rotation:[180f,0f]}")
         c.until(lambda: c.near("pillager", 6), 10)
-        c.op("damage @e[type=minecraft:pillager,limit=1,sort=nearest,distance=..6] 3 minecraft:player_attack by @s")
+        c.op("damage @e[type=minecraft:pillager,limit=1,sort=nearest,distance=..6] 3 minecraft:generic")
         if c.until(lambda: count(c, DOWN), 5):
             time.sleep(2)
             lying = c.near("pillager", 6)

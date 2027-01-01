@@ -213,6 +213,19 @@ def main():
         except ValueError as e:
             errors.append(f"{f.relative_to(ROOT).as_posix()} is not valid JSON, so the game would crash at launch: {e}")
 
+    # 6. a skill that can go on the skill bar with no picture: it shows as the game's pink and black square
+    for f in (f for src in [ROOT / "src", *ROOT.glob("*/src")] for f in src.glob("main/resources/data/jaymo*/spell/*.json")):
+        try:
+            spell = json.loads(f.read_text(encoding="utf-8"))
+        except ValueError as e:
+            errors.append(f"{f.relative_to(ROOT).as_posix()} is not valid JSON: {e}")
+            continue
+        hidden = (spell.get("tooltip") or {}).get("show_header") is False      # (a staff's own blows: never on the bar)
+        mod = f.parent.parent.name
+        icon = f.parents[3] / "assets" / mod / "textures/spell" / (f.stem + ".png")
+        if spell.get("type") == "ACTIVE" and not hidden and not icon.is_file():
+            errors.append(f"{f.relative_to(ROOT).as_posix()} has no picture for the skill bar: {icon.relative_to(ROOT).as_posix()}")
+
     if errors:
         print("PR checks failed:\n")
         for e in errors:

@@ -19,7 +19,7 @@ def enter(limit=1500, quick=True):
                 raise SystemExit("the server never answered")
             time.sleep(3)
         print("first kingdom's wait:", crew.op("crewset com.jaymoskingdoms.StoryGround noRealm true"), flush=True)
-    got = crew.join(600)
+    got = crew.join(600 if quick else limit)
     if "error" in got:
         raise SystemExit("never got into the world: " + str(got))
     clear = 0

@@ -113,6 +113,8 @@ class Cast:
         HELD.clear()
         for command in ("gamemode creative", "power clear", "effect clear", "clear", "wounds heal", "wounds mend"):
             crew.op(f"execute as {self.me} at @s run {command} @s")
+        # (a lost eye or limb never heals by itself, and its dark half would cover every film after it)
+        self.op("crewforget jaymospowers:missing_parts jaymospowers:scars")
         if self.peek("com.jaymospowers.client.fight.FightModeClient", "engaged") == "true":
             self.key("key.keyboard.tab")
         self.view("first")
@@ -258,6 +260,7 @@ def errors(path, start):
 def play(names):
     """Plays scenes one after another and writes films/report.json."""
     home, report = crew.HERE, []
+    crew.call("mute")                              # (no "one key, two moves" window over a film: newcomer.py meets those)
     crew.op("chunky pause")                        # (the land is made enough, and the film needs the machine)
     logs = {"server": home + "/srv/console.log", "game": home + "/game/console.log"}
     for n in names:

@@ -50,6 +50,9 @@ public class Driver implements ClientModInitializer {
 			on(s, "/hud", q -> game(() -> { if (q.containsKey("show") && Boolean.parseBoolean(q.get("show")) == mc().gui.hud.isHidden()) mc().gui.hud.toggle(); JsonObject o = ok(); o.addProperty("shown", !mc().gui.hud.isHidden()); return o; }));
 			on(s, "/camera", q -> game(() -> { JsonObject o = ok(); o.addProperty("camera", mc().options.getCameraType().name()); return o; }));
 			on(s, "/peek", q -> game(() -> { JsonObject o = ok(); o.addProperty("value", Peek.read(q.get("class"), q.get("field"))); return o; }));
+			on(s, "/mute", q -> game(() -> { // every shared key counts as kept, in this run only: nothing is written to the player's file
+				java.lang.reflect.Field k = Class.forName("com.jaymospowers.client.KeyClashes").getDeclaredField("keep"); k.setAccessible(true);
+				k.set(null, new HashSet<String>() { @Override public boolean contains(Object o) { return true; } }); return ok(); }));
 			on(s, "/join", q -> game(() -> { if (mc().gui.overlay() != null) throw new IllegalStateException("still loading");
 				String a = q.getOrDefault("at", "127.0.0.1:25565");
 				var d = new net.minecraft.client.multiplayer.ServerData("Crew", a, net.minecraft.client.multiplayer.ServerData.Type.OTHER);
