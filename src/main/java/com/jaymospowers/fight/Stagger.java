@@ -74,7 +74,7 @@ final class Stagger {
 			default -> { }
 		}
 		REEL.merge(body, body.tickCount + ticks, Math::max);
-		DarktideStatus.stun(body, ticks);
+		DarktideStatus.reel(body, ticks);
 	}
 
 	static void fall(LivingEntity body, LivingEntity attacker, boolean heavy) {

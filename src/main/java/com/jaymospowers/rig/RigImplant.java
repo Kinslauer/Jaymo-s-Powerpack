@@ -215,7 +215,7 @@ public final class RigImplant {
 	}
 
 	/**
-	 * (Andy's Cogtail picks, 2026-12-14) A Reactor Implant a Cogtail comes into the world with ({@code combat.tail.Cogtail}):
+	 * (Andy's Cogtail picks, 2026-12-14) A Reactor Implant a Cogtail comes into the world with ({@link com.jaymospowers.implant.Cogtail}):
 	 * a new core put in with no item used and no hurt, quietly. False if one is in already or there's no Rig Core item.
 	 */
 	public static boolean bornWith(ServerPlayer patient) {

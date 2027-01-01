@@ -37,7 +37,7 @@ import net.minecraft.world.phys.Vec3;
  * ogre ({@link #ARMOURED}) lives in orc camps and ogre holds: in plate, its skin one of the orcs' tones, with a great
  * shield it holds up while its foe is near. Blows and shots from in front glance off it; it can't be vaulted (too big).
  * The shield comes off to a heavy blow ({@link #HEAVY_BLOW}) or a blast, a Yank, or a stun ({@link #tearShield}, from
- * Jaymo's Powers' {@code combat/Shields}); then it fights on bare, and angry.
+ * Jaymo's Powers' {@code fight/Shields}); then it fights on bare, and angry.
  */
 public class Ogre extends LegendMonster {
 	public static final int GREEN = 0, CAVE = 1, FIRE = 2, ARMOURED = 3;
@@ -159,7 +159,7 @@ public class Ogre extends LegendMonster {
 
 	/**
 	 * (0.7.623) Knock {@code target}'s shield off, if it's an armoured ogre that still has one ({@code by}: who did it, or
-	 * null). Jaymo's Powers' Yank and stuns call this ({@code combat/Shields}); a heavy blow does it here.
+	 * null). Jaymo's Powers' Yank and stuns call this ({@code fight/Shields}); a heavy blow does it here.
 	 */
 	public static boolean tearShield(LivingEntity target, @org.jspecify.annotations.Nullable LivingEntity by) {
 		if (!(target instanceof Ogre ogre) || !ogre.shield() || !(target.level() instanceof ServerLevel level)) {
