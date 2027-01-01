@@ -97,10 +97,11 @@ public final class BalanceTests {
 	}
 
 	/** Shoved off a height they go limp on the way down and the landing hurts them; shoved down a step they keep their feet. */
-	@GameTest(maxTicks = 80)
+	// (the sky is open: the room's own ceiling would hold the head of one this high up)
+	@GameTest(maxTicks = 80, skyAccess = true)
 	public void shovedOffAHeightTheyTumble(GameTestHelper helper) {
 		floor(helper);
-		int[] tall = {6, 1};
+		int[] tall = {5, 1};
 		Mob[] body = new Mob[2];
 		float[] health = new float[2];
 		boolean[] limp = new boolean[2];
@@ -123,10 +124,12 @@ public final class BalanceTests {
 		}
 		helper.runAfterDelay(41, () -> {
 			float hurt = health[0] - body[0].getHealth();
+			Vec3 at = helper.relativeVec(body[0].position());
 			for (Mob one : body) {
 				one.discard();
 			}
-			check(helper, limp[0], "shoved off six blocks they go limp");
+			check(helper, at.y < 2.5, "they came down: at %s", at);
+			check(helper, limp[0], "shoved off five blocks they go limp: at %s", at);
 			check(helper, hurt > 0.0F, "and the landing hurts them: %s", hurt);
 			check(helper, !limp[1], "shoved down one block they keep their feet");
 			helper.succeed();
