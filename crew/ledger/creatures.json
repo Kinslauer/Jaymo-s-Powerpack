@@ -1,0 +1,744 @@
+[
+ {
+  "pr": "4588",
+  "mod": "powers",
+  "title": "follow Kingdoms' moved classes",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "4524",
+  "mod": "kingdoms",
+  "title": "Hermits write to you when another world is coming",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "4592",
+  "mod": "kingdoms",
+  "title": "a lighter server - saves spread out, far land at rest",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "4541",
+  "mod": "kingdoms",
+  "title": "The Wolf in the Wood",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "4493",
+  "mod": "powers",
+  "title": "Web Slinger: a slow spider bite, and the trace a symbiote leaves",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "4510",
+  "mod": "powers",
+  "title": "Lift and Nadir's Grip hold mobs limp",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "4392",
+  "mod": "powers",
+  "title": "sigil wreath beacons, Star-Iron Citadel Core, Wayfarer's Conduit Staff and Solmeri Gilding",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "4433",
+  "mod": "powers",
+  "title": "the shut eye - a charm that keeps other minds out of yours",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "4390",
+  "mod": "kingdoms",
+  "title": "the Gatekeeper's last seven spells",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "4352",
+  "mod": "kingdoms",
+  "title": "Naturalist animals at work: crab soldiers, races, specialities, companions and wild shapes",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "4285",
+  "mod": "powers",
+  "title": "flying fast into new land gets you about half as far again",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "4301",
+  "mod": "powers",
+  "title": "the Singularity packs the ground round what it caught",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "4305",
+  "mod": "powers",
+  "title": "Cinderwing - Smoke's god-tier ultimate",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "4319",
+  "mod": "powers",
+  "title": "Porbeagle, oceanic whitetip, tiger shark, shark bites and pups in buckets",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "4314",
+  "mod": "kingdoms",
+  "title": "folk who see you feed on the dead think you a monster",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "4204",
+  "mod": "powers",
+  "title": "Under a falling world, globes of water rise off ponds and rivers",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "4223",
+  "mod": "powers",
+  "title": "fish learn where they're fed",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "4224",
+  "mod": "powers",
+  "title": "big schools show as dark patches on the water",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "4236",
+  "mod": "powers",
+  "title": "Monsters and better fighters",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "4243",
+  "mod": "powers",
+  "title": "the Wroth's animals are peaceful again",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "4248",
+  "mod": "powers",
+  "title": "the Wroth's three sides",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "4261",
+  "mod": "powers",
+  "title": "the Seacarver, and the Solmeri throw charged punches too",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "4187",
+  "mod": "kingdoms",
+  "title": "the clans' patrols: riders, meetings and ambushes on Mohknee's roads",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "4220",
+  "mod": "kingdoms",
+  "title": "fish spawn in a One Dimension world's seas and rivers",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "4225",
+  "mod": "kingdoms",
+  "title": "fish come in where you can see them",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "4139",
+  "mod": "kingdoms",
+  "title": "Three new zombie bodies: Gravebound, Starveling, Fallen Soldier",
+  "is": "risen-bodies"
+ },
+ {
+  "pr": "4127",
+  "mod": "kingdoms",
+  "title": "the Brute's raiding axes, Northman furs and skill icons have their own art",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "4122",
+  "mod": "kingdoms",
+  "title": "The scourge: the plague that eats the Solmeri's strength, and bottling their blood",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "4134",
+  "mod": "kingdoms",
+  "title": "the nine element robes have their own art",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "4159",
+  "mod": "kingdoms",
+  "title": "Arrows from a skeleton's quiver always break when pulled out",
+  "is": "quiver-arrows-snap"
+ },
+ {
+  "pr": "4090",
+  "mod": "powers",
+  "title": "Throw a friend at a foe",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "4107",
+  "mod": "powers",
+  "title": "our own Tinkers' remake gives way to the real one",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "4096",
+  "mod": "kingdoms",
+  "title": "The Druid's beast swarm",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "4008",
+  "mod": "kingdoms",
+  "title": "no world-tier weapon for skeletons risen from rotted zombies",
+  "is": "max-world"
+ },
+ {
+  "pr": "4020",
+  "mod": "kingdoms",
+  "title": "/maxworld and /knowledge - test the world at max world tier",
+  "is": "max-world"
+ },
+ {
+  "pr": "3978",
+  "mod": "powers",
+  "title": "Nanite mobs - Nanotech Body's 1.32 mobs, mob to mob spread, Naniteball, Nanite Arrow, Nanite Swarm",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3979",
+  "mod": "powers",
+  "title": "Wild nanites - out of falling stars, three strains, hunting and taking players, starving out, rivals of the symbiotes",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3916",
+  "mod": "kingdoms",
+  "title": "Horse gaits change the speed again",
+  "is": "horse-every-gait"
+ },
+ {
+  "pr": "3929",
+  "mod": "kingdoms",
+  "title": "Bird flocks come in from out of sight instead of appearing mid-air",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3819",
+  "mod": "powers",
+  "title": "Carried over the shoulder as a ragdoll",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3845",
+  "mod": "powers",
+  "title": "YUNG's dungeons, ocean monuments and desert and swamp ruins",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3836",
+  "mod": "powers",
+  "title": "Execution locks are dropped when the victim logs out",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3837",
+  "mod": "powers",
+  "title": "Boss bars go away when you die, change dimension or the boss unloads",
+  "is": "boss-bar-goes-with-you"
+ },
+ {
+  "pr": "3867",
+  "mod": "powers",
+  "title": "Every film can be skipped, a Films setting, and Reduced motion cuts instead of sweeping",
+  "is": "films-set-to-none"
+ },
+ {
+  "pr": "3880",
+  "mod": "powers",
+  "title": "Grab live fish with right-click or the interact key",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3801",
+  "mod": "kingdoms",
+  "title": "Quiet places that aren't the Unlit's",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3811",
+  "mod": "kingdoms",
+  "title": "Hitting back is self-defence; a Hollow is a monster",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3826",
+  "mod": "kingdoms",
+  "title": "Field battles: cavalry charges, set spears and loose horses",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3867",
+  "mod": "kingdoms",
+  "title": "Films follow the Skip Film key, the Films setting and Reduced motion",
+  "is": "corrupted-champion"
+ },
+ {
+  "pr": "3873",
+  "mod": "kingdoms",
+  "title": "The shape and horse wheels follow Powers' Wheels setting",
+  "is": "horse-wheel-steps-back"
+ },
+ {
+  "pr": "3878",
+  "mod": "kingdoms",
+  "title": "lag picks: Field Guide remembers page ids, Valor senses check boxes nothing",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3736",
+  "mod": "powers",
+  "title": "bones and held parts - a skeleton's limb gives bones; heads, limbs and skulls tossed, thrown and stood up by hand",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3743",
+  "mod": "kingdoms",
+  "title": "the Nethermaw: a lava leviathan you can ride across the Nether's lava seas",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3744",
+  "mod": "kingdoms",
+  "title": "Siege engines part 4: pushing and hitching",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3775",
+  "mod": "kingdoms",
+  "title": "Siege engines, part 14: the mangonel, and taking abandoned engines",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3564",
+  "mod": "powers",
+  "title": "Shoulder twins on zombies are always babies",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3565",
+  "mod": "powers",
+  "title": "attack tells - no white/gold stars or line dots, mob attack sounds instead of the bell",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3564",
+  "mod": "kingdoms",
+  "title": "Zombie shoulder twins get the baby zombie weakening",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3531",
+  "mod": "powers",
+  "title": "Soulslike weapon keys, upgrades and the first boss weapons - Ruinblade, Daybringer",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3531",
+  "mod": "powers",
+  "title": "Soulslike night boss weapons - Soul Reaper, Forlorn Scythe, Nightfall, Withered Whimstaff, Draugr",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3537",
+  "mod": "powers",
+  "title": "Vaporized creatures leave their bones with Jaymo's Kitchen",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3545",
+  "mod": "powers",
+  "title": "Severed heads go into your pack as head items",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3557",
+  "mod": "kingdoms",
+  "title": "Mounts and dragons gallop on a double tap of W",
+  "is": "horse-every-gait"
+ },
+ {
+  "pr": "3486",
+  "mod": "powers",
+  "title": "revives never feed a person raw meat",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3405",
+  "mod": "kingdoms",
+  "title": "The Graveyard folded into Kingdoms",
+  "is": "corrupted-champion"
+ },
+ {
+  "pr": "3427",
+  "mod": "kingdoms",
+  "title": "spiders live in cobwebbed places",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3363",
+  "mod": "powers",
+  "title": "hang small animals by the tail: click to shake, hold to kill",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3370",
+  "mod": "powers",
+  "title": "grab logging in the grapple - [grab] powers: lines for a mob that vanishes from your hands",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3340",
+  "mod": "kingdoms",
+  "title": "NPCs see wider, call more friends, duck near misses, react to uproar; gunmen aim by distance and hold fire for friends",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3188",
+  "mod": "powers",
+  "title": "A hooked fish saved mid-fight swims again after a crash",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3207",
+  "mod": "powers",
+  "title": "a copied fishing scrap is easy to find",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3212",
+  "mod": "powers",
+  "title": "The fish log moves into the Traveller's Journal",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3226",
+  "mod": "powers",
+  "title": "Less server work at sea: Flowing Fluids' sea level, faster mob and spawn checks",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3262",
+  "mod": "powers",
+  "title": "Grabs take man-sized mobs again",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3195",
+  "mod": "kingdoms",
+  "title": "Guards step in when a monster eats someone downed, or goes for someone",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3206",
+  "mod": "kingdoms",
+  "title": "Life story: monster births leave the birthplace page, the \"Raised by another people\" card keeps three",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3226",
+  "mod": "kingdoms",
+  "title": "Fewer starfish, urchins, jellyfish and Fish of Thieves fish; slower sea refill; three Hostile Mobs abilities off",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3273",
+  "mod": "kingdoms",
+  "title": "The bandits' roadside cart is a real Kitchen cart",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3302",
+  "mod": "kingdoms",
+  "title": "Old dead in weathered robes",
+  "is": "risen-bodies"
+ },
+ {
+  "pr": "3133",
+  "mod": "powers",
+  "title": "symbiotes haul themselves up to what they can't walk to",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3152",
+  "mod": "powers",
+  "title": "Held players no longer float forever after logging out",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3120",
+  "mod": "kingdoms",
+  "title": "horse and dog wheels - right click steps back to the ] ring",
+  "is": "horse-wheel-steps-back"
+ },
+ {
+  "pr": "3164",
+  "mod": "kingdoms",
+  "title": "place films: nearby places filmed together, smooth glide into your eyes",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3044",
+  "mod": "powers",
+  "title": "fish: blows land, F+M1 tap grab, held by the tail, knock dead in hand",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3047",
+  "mod": "powers",
+  "title": "fish drawn as far as their bubbles show",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "2976",
+  "mod": "powers",
+  "title": "Avatar Addon 2b: Flame Avatar beam, magma, dragon, fire jump and boosters; fire and lightning effects",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3018",
+  "mod": "powers",
+  "title": "hunter's brews - crucible grades, brews feed the poison lean",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "2957",
+  "mod": "kingdoms",
+  "title": "hunt leaders armed, people never an \"Unknown beast\", 3D hair follows the head",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "3007",
+  "mod": "kingdoms",
+  "title": "village mills 1 - horse mill plots, windmills on windy land, the miller",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "2906",
+  "mod": "powers",
+  "title": "Fresh Animations' golem, wolf and other rebuilt mobs drawn whole again",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "2926",
+  "mod": "powers",
+  "title": "Fiery Combat beasts - wind-up, flinch, stun, knockdown and real-animal answers",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "2903",
+  "mod": "kingdoms",
+  "title": "Night vision switch and class ability on the Character page; a reborn Rider gets their horse",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "2819",
+  "mod": "powers",
+  "title": "Future review fixes: survivors remember their dead, hives, the arrival square, the city download",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "2821",
+  "mod": "powers",
+  "title": "fishing - visible bobber nibbles and strike-on-nibble hookset",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "2829",
+  "mod": "powers",
+  "title": "Immersive Armors pack integration, Slime off and Wither 3rd-hit rule",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "2803",
+  "mod": "kingdoms",
+  "title": "dragon scale armour: ember, rime, venom and storm sets",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "2804",
+  "mod": "kingdoms",
+  "title": "Affixes on found gear",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "2811",
+  "mod": "kingdoms",
+  "title": "wyvern scales are venom; the pillager band wears riveted hide",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "2816",
+  "mod": "kingdoms",
+  "title": "dragon lairs - where the great ones lay",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "2756",
+  "mod": "powers",
+  "title": "every tell star a fifth the size",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "2760",
+  "mod": "kingdoms",
+  "title": "Zombie villagers in our jobs no longer purple and black",
+  "is": "zombie-villagers-at-work"
+ },
+ {
+  "pr": "2714",
+  "mod": "powers",
+  "title": "Symbiote tendril counts: fewer for the white one, the most for the red one",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "2723",
+  "mod": "powers",
+  "title": "The Chamber-Worn's Years: who the Keeper's trial boss is, and how to reach him (Z Fighter quests wave 3, part 2)",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "2680",
+  "mod": "kingdoms",
+  "title": "NPC anglers fish only in a real body of water",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "2560",
+  "mod": "powers",
+  "title": "Wind's air hop",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "2567",
+  "mod": "powers",
+  "title": "Smoke hits harder - choking smoke, unseen strikes, Smoke Double, Backdraft",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "2561",
+  "mod": "kingdoms",
+  "title": "Hoarfrost picks 1: living wind and scent on the wind",
+  "is": "later",
+  "why": "not looked at yet"
+ },
+ {
+  "pr": "2573",
+  "mod": "kingdoms",
+  "title": "RPG classes, patch 2 - sign depth, hunter lodges, glyph stones, graves",
+  "is": "later",
+  "why": "not looked at yet"
+ }
+]
