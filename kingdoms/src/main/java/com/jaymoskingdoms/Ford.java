@@ -39,7 +39,7 @@ import org.jspecify.annotations.Nullable;
  * forest beside a river, somewhere between {@link #PLAN_NEAREST} and {@link #PLAN_FURTHEST} blocks from spawn, wherever the
  * map puts one. Nothing is built until someone comes near ({@link #BUILD_NEAR}); then the keep goes up as it always stood: a
  * ruined keep of mossy and cracked stone with a broken corner tower and its gate toward the water, a worn road down to a
- * shallow gravel crossing, rubble, vines and cobwebs, and in the keep a chest holding a page in the gate-warden's hand
+ * crossing of old stones on piers, level with the water, rubble, vines and cobwebs, and in the keep a chest holding a page in the gate-warden's hand
  * ({@code lore/the_wardens_page}).
  * <p>
  * Standing at the ford is the Act II milestone {@code pack/ford} (the Retaking, {@link Retaking}); the first time it counts,
@@ -64,6 +64,10 @@ public final class Ford {
 	static final int HALF = 5, WALL = 8, TOWER = 13;
 	/** The ford's width, and the most blocks of water it crosses. */
 	static final int FORD_WIDTH = 3, FORD_LONGEST = 40;
+	/** How deep (blocks) a river's bed is looked for under the crossing, how much dry ground in midstream doesn't end it, and how far apart its piers stand. */
+	static final int FORD_DEEPEST = 24, FORD_BAR = 4, PIERS = 4;
+	/** The furthest (blocks) the crossing is laid: a river can run wider than the map it was chosen from said. */
+	static final int FORD_REACH = 72;
 	/** How near the ford (blocks) counts as standing at it. */
 	static final double AT_FORD = 16.0;
 
@@ -84,6 +88,10 @@ public final class Ford {
 	static final AttachmentType<Plan> PLAN = AttachmentRegistry.create(JaymosKingdoms.id("long_defence_plan"), builder -> builder.persistent(Plan.CODEC));
 	/** Set once no site could be found on the map, so the search isn't run on every start. */
 	static final AttachmentType<Boolean> NO_SITE = AttachmentRegistry.create(JaymosKingdoms.id("long_defence_no_site"),
+		builder -> builder.persistent(com.mojang.serialization.Codec.BOOL));
+
+	/** Set once the crossing stands clear of the water with the river running under it: one laid as a bed of gravel is rebuilt the next time someone comes near. */
+	static final AttachmentType<Boolean> DRY = AttachmentRegistry.create(JaymosKingdoms.id("long_defence_ford_dry"),
 		builder -> builder.persistent(com.mojang.serialization.Codec.BOOL));
 
 	private Ford() {
@@ -133,7 +141,21 @@ public final class Ford {
 			}
 			return;
 		}
+		boolean dry = level.getAttachedOrElse(DRY, false);
 		for (ServerPlayer player : level.players()) {
+			if (!dry && horizontal(player.blockPosition(), site.ford()) < BUILD_NEAR * BUILD_NEAR && loadedAround(level, site.ford())) {
+				BlockPos way = site.ford().subtract(site.keep());
+				Direction toWater = Direction.getApproximateNearest(way.getX(), 0, way.getZ());
+				if (site.ford().equals(site.keep())) {
+					dry = true;
+				} else if (loadedAcross(level, site.ford(), toWater)) {
+					dry = true;
+					crossing(level, site.ford(), toWater, level.getRandom(), true);
+				}
+				if (dry) {
+					level.setAttached(DRY, true);
+				}
+			}
 			if (player.blockPosition().closerThan(site.ford(), AT_FORD)) {
 				atFord(player);
 			}
@@ -151,6 +173,18 @@ public final class Ford {
 		for (int dx = -reach; dx <= reach; dx += reach) {
 			for (int dz = -reach; dz <= reach; dz += reach) {
 				if (!com.jaymoskingdoms.Loaded.made(level, column.offset(dx, 0, dz))) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	/** All the land the crossing could reach from {@code ford} is made: it isn't laid over land that would have to be made there and then. */
+	private static boolean loadedAcross(ServerLevel level, BlockPos ford, Direction toWater) {
+		for (int i = 0; i <= FORD_REACH; i += 8) {
+			for (int w = -8; w <= 8; w += 8) {
+				if (!com.jaymoskingdoms.Loaded.made(level, ford.relative(toWater, i).relative(toWater.getClockWise(), w))) {
 					return false;
 				}
 			}
@@ -396,25 +430,21 @@ public final class Ford {
 		// the road down from the gate to the water, then the ford across it
 		BlockPos at = keep.relative(toWater);
 		BlockPos ford = null;
+		// (false: the far side wasn't made yet, so the crossing is laid the next time someone comes near)
+		boolean crossed = true;
 		for (int i = 0; i < KEEP_BACK + FORD_LONGEST + 8; i++) {
 			BlockPos top = surface(level, at);
-			boolean wet = !level.getFluidState(top).isEmpty();
-			if (wet && ford == null) {
+			if (!level.getFluidState(top).isEmpty()) {
 				ford = top;
-			}
-			if (!wet && ford != null) {
+				crossed = loadedAcross(level, ford, toWater);
+				if (crossed) {
+					crossing(level, ford, toWater, random, false);
+				}
 				break;
 			}
 			for (int w = -(FORD_WIDTH / 2); w <= FORD_WIDTH / 2; w++) {
 				BlockPos lane = surface(level, at.relative(side, w));
-				if (wet) {
-					// a shallow crossing: the bed raised to one block under the surface
-					BlockPos bed = lane.below();
-					while (bed.getY() > lane.getY() - 6 && !level.getFluidState(bed).isEmpty()) {
-						set(level, bed, random.nextInt(3) == 0 ? Blocks.COBBLESTONE.defaultBlockState() : Blocks.GRAVEL.defaultBlockState());
-						bed = bed.below();
-					}
-				} else if (level.getBlockState(lane).is(Blocks.GRASS_BLOCK) || level.getBlockState(lane).is(Blocks.DIRT)
+				if (level.getBlockState(lane).is(Blocks.GRASS_BLOCK) || level.getBlockState(lane).is(Blocks.DIRT)
 					|| level.getBlockState(lane).is(Blocks.PODZOL) || level.getBlockState(lane).is(Blocks.COARSE_DIRT)) {
 					set(level, lane, random.nextInt(4) == 0 ? Blocks.GRAVEL.defaultBlockState() : Blocks.DIRT_PATH.defaultBlockState());
 					set(level, lane.above(), Blocks.AIR.defaultBlockState());
@@ -422,10 +452,95 @@ public final class Ford {
 			}
 			at = at.relative(toWater);
 		}
+		if (crossed) {
+			level.setAttached(DRY, true);
+		}
 		Site site = new Site(keep.immutable(), (ford == null ? keep : ford).immutable());
 		level.setAttached(SITE, site);
 		JaymosKingdoms.LOGGER.info("The keep above the ford rose at {} (ford {}), base {}", keep, site.ford(), base);
 		return site;
+	}
+
+	/**
+	 * The crossing, from the first of the water at {@code from} to the far bank: stones level with the water's surface, so it
+	 * is walked dry, standing on piers ({@link #PIERS} blocks apart) with the river running through under them. The river
+	 * must have its way through: water flows here, and a bed of gravel from bank to bank drained one side and ran over the
+	 * top. Only water and air are built in. With {@code old}, the gravel bed such a crossing had is dug out between the piers.
+	 */
+	static void crossing(ServerLevel level, BlockPos from, Direction toWater, RandomSource random, boolean old) {
+		Direction side = toWater.getClockWise();
+		int half = FORD_WIDTH / 2, top = from.getY();
+		// level with the river at its fullest along the way (a dammed one is lower on one side)
+		for (int i = 0; i < FORD_REACH; i++) {
+			for (int w = -half - 1; w <= half + 1; w++) {
+				BlockPos at = surface(level, from.relative(toWater, i).relative(side, w));
+				if (at.getY() <= from.getY() + 2 && open(level, at) && !level.getFluidState(at).isEmpty()) {
+					top = Math.max(top, at.getY());
+				}
+			}
+		}
+		// (from two blocks back: the bank may run slantwise, its water reaching further up one side; a little dry ground in
+		// midstream is crossed, more of it is the far bank)
+		BlockPos start = from.atY(top);
+		for (int i = -2, laid = -3; i < FORD_REACH && i - laid <= FORD_BAR + 1; i++) {
+			if (river(level, start.relative(toWater, i), side, half + 1)) {
+				while (laid < i) {
+					laid++;
+					row(level, start.relative(toWater, laid), side, half, Math.floorMod(laid, PIERS) == 0, old, random);
+				}
+			}
+		}
+	}
+
+	/** Whether there is water at the crossing's height or under it in this row, its two sides looked at too. */
+	private static boolean river(ServerLevel level, BlockPos row, Direction side, int reach) {
+		for (int w = -reach; w <= reach; w++) {
+			BlockPos at = row.relative(side, w);
+			for (int y = 0; y < FORD_DEEPEST && open(level, at.below(y)); y++) {
+				if (!level.getFluidState(at.below(y)).isEmpty()) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/** One row of the crossing: the stones, a pier under them or the way through for the river. */
+	private static void row(ServerLevel level, BlockPos row, Direction side, int half, boolean pier, boolean old, RandomSource random) {
+		// the river's own bed beside an old crossing: it is dug out down to that, and no further
+		int bed = old && !pier ? Math.min(bed(level, row.relative(side, half + 1)), bed(level, row.relative(side, -half - 1))) : 0;
+		for (int w = -half; w <= half; w++) {
+			BlockPos at = row.relative(side, w);
+			if (!open(level, at)) {
+				continue;
+			}
+			set(level, at, floor(random));
+			if (pier) {
+				for (BlockPos foot = at.below(); foot.getY() > row.getY() - FORD_DEEPEST && open(level, foot); foot = foot.below()) {
+					set(level, foot, wall(random));
+				}
+			} else if (old) {
+				for (BlockPos dug = at.below(); dug.getY() > bed && dug.getY() > row.getY() - 9; dug = dug.below()) {
+					if (level.getBlockState(dug).is(Blocks.GRAVEL) || level.getBlockState(dug).is(Blocks.COBBLESTONE)) {
+						set(level, dug, Blocks.WATER.defaultBlockState());
+					}
+				}
+			}
+		}
+	}
+
+	/** The height of the ground under {@code pos}, through water and air. */
+	private static int bed(ServerLevel level, BlockPos pos) {
+		BlockPos at = pos;
+		while (at.getY() > pos.getY() - FORD_DEEPEST && open(level, at)) {
+			at = at.below();
+		}
+		return at.getY();
+	}
+
+	/** Water, air or weeds: nothing built and no ground. */
+	private static boolean open(ServerLevel level, BlockPos pos) {
+		return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
 	}
 
 	private static BlockState wall(RandomSource random) {
