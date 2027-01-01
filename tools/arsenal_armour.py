@@ -40,46 +40,124 @@ def row(img, y, k):
 		mul(img, x, y, k)
 
 
-def crown(img, edge):
+def hammered(img):
+	"""Small dints, the same wherever the plate lies."""
+	w, h = img.size
+	for y in range(h):
+		for x in range(w):
+			mul(img, x, y, 0.93 + 0.14 * ((x * 37 + y * 61 + x * y * 7) % 11) / 10)
+
+
+def flutes(img, count):
+	"""Ridges running down the plate. They keep their place across it, so they run on from one band into the next and fan out with it."""
+	w, h = img.size
+	for x in range(w):
+		k = (1.5, 1.0, 0.68)[int(x / w * count * 3) % 3]
+		for y in range(h):
+			mul(img, x, y, k)
+
+
+def bands(img, step=4):
+	"""Narrow lames, each lapping over the next."""
+	for y in range(1, img.size[1] - 1):
+		row(img, y, (1.35, 1.05, 0.9, 0.62)[(y - 1) % step * 4 // step])
+
+
+def rivets(img, edge, y):
+	for x in range(1, img.size[0] - 1, 4):
+		img.putpixel((x, y), blend(img.getpixel((x, y)), edge, 0.5))
+		mul(img, x, y + 1, 0.55)
+
+
+def inlay(img, edge):
+	"""A crack of light let into the metal, wandering down it."""
+	w, h = img.size
+	x = w // 3
+	for y in range(h):
+		to = min(w - 1, max(0, x + (0, 1, 0, 0, -1, 0, 0, -1, 0, 1)[(y + w) % 10]))
+		for at in {x, to}:
+			img.putpixel((at, y), blend(img.getpixel((at, y)), edge, 0.55 if y % 5 == 4 else 0.85))
+		x = to
+
+
+def blend(a, b, k):
+	return tuple(round(p * (1 - k) + q * k) for p, q in zip(a[:3], b)) + (255,)
+
+
+def fluted(img, edge, low):
+	"""Convergence's: fluted from top to foot."""
+	flutes(img, max(2, round(img.size[0] / 4)))
+
+
+def cracked(img, edge, low):
+	"""Riftstrider's: beaten, with its light showing through."""
+	if img.size[0] >= 6:
+		inlay(img, edge)
+
+
+def riveted(img, edge, low):
+	"""Void Sovereign's: broad flutes, and rivets along the foot."""
+	flutes(img, 2)
+	if low and img.size[1] >= 6:
+		rivets(img, edge, img.size[1] - 4)
+
+
+# Each of these paints a plate's face in its metal, given the edges' colour and the form's own work.
+
+def crown(img, edge, work):
 	"""The upper half of a plate made in two bands: a lit upper edge, and no line where it runs on into the lower."""
-	shade(img, 1.3, 1.05)
-	row(img, 0, 1.35)
+	shade(img, 1.35, 1.1)
+	work(img, edge, False)
+	row(img, 0, 1.3)
 
 
-def skirt(img, edge):
+def skirt(img, edge, work):
 	"""The lower half, or a whole plate that comes out from under another: dark at the foot, in the rim's shade."""
-	shade(img, 1.05, 0.8)
-	row(img, img.size[1] - 1, 0.65)
+	shade(img, 1.1, 0.85)
+	work(img, edge, True)
+	row(img, img.size[1] - 1, 0.6)
 
 
-def plain(img, edge):
+def plain(img, edge, work):
 	"""A whole plate."""
-	shade(img, 1.25, 0.8)
+	shade(img, 1.3, 0.85)
+	work(img, edge, True)
 	row(img, 0, 1.35)
-	row(img, img.size[1] - 1, 0.65)
+	row(img, img.size[1] - 1, 0.6)
 
 
-def cuff(img, edge):
+def banded(img, edge, work):
+	"""A limb in narrow lames."""
+	shade(img, 1.3, 1.0)
+	bands(img)
+
+
+def cuff(img, edge, work):
 	"""A plate with its lower edge turned out bright."""
 	shade(img, 1.1, 0.85)
 	for x in range(img.size[0]):
 		img.putpixel((x, img.size[1] - 1), edge + (255,))
 
 
-def point(img, edge):
+def flat(img, edge, work):
+	"""The top or foot of a plate."""
+	shade(img, 1.1, 1.0)
+
+
+def point(img, edge, work):
 	"""The end of a blade, brighter to its tip."""
 	w, h = img.size
+	flutes(img, 1)
 	for y in range(h):
-		k = 1 - y / max(1, h - 1)
 		for x in range(w):
-			img.putpixel((x, y), tuple(round(a * (1 - k) + b * k) for a, b in zip(img.getpixel((x, y)), edge)) + (255,))
+			img.putpixel((x, y), blend(img.getpixel((x, y)), edge, 1 - y / max(1, h - 1)))
 
 
 class Suit:
 	"""The plates, and the line each finger lies along: by pair of wings, then finger."""
 
-	def __init__(self, metal, edge):
-		self.metal, self.edge, self.plates, self.spines = metal, edge, [], {}
+	def __init__(self, metal, edge, work):
+		self.metal, self.edge, self.work, self.plates, self.spines = metal, edge, work, [], {}
 
 	def slab(self, pair, finger, on, top, foot, paint=plain):
 		self.plates.append((pair, finger, on, top, foot, paint))
@@ -106,12 +184,12 @@ class Suit:
 
 # ---- pieces -------------------------------------------------------------------------------------------------------
 
-def dome(s, finger, size=1.0, paint=(crown, skirt)):
+def dome(s, finger, size=1.0):
 	"""A round shoulder plate in two bands."""
 	o = lambda v: 6.3 + (v - 6.3) * size
 	top, mid, foot = (4.6, o(7.6), 26.2, 25.9, 1.5, 1.2, 1.5), (3.9, o(9.0), 25.0, 24.3, 2.7 * size, 2.3 * size, 2.7 * size), (3.5, o(9.8), 22.3, 21.2, 3.4 * size, 2.9 * size, 3.4 * size)
-	s.slab(0, finger, "arm", top, mid, paint[0])
-	s.slab(0, finger, "arm", mid, foot, paint[1])
+	s.slab(0, finger, "arm", top, mid, crown)
+	s.slab(0, finger, "arm", mid, foot, skirt)
 	s.rim(0, finger, "arm", foot)
 
 
@@ -126,38 +204,26 @@ def lame(s, finger, size=1.0):
 def upper_arm(s, finger, foot=17.4):
 	"""Closes the arm between the shoulder and the vambrace."""
 	ring = (4.2, 8.3, foot, foot - 0.3, 2.4, 2.2, 2.4)
-	s.slab(0, finger, "arm", (4.2, 8.4, 21.0, 20.4, 2.4, 2.2, 2.4), ring, skirt)
+	s.slab(0, finger, "arm", (4.2, 8.4, 21.0, 20.4, 2.4, 2.2, 2.4), ring, banded)
 	s.rim(0, finger, "arm", ring)
 
 
 def vambrace(s, finger):
-	s.slab(0, finger, "arm", (4.0, 8.6, 18.0, 18.4, 2.6, 2.4, 2.6), (4.2, 8.1, 13.4, 13.4, 2.1, 2.1, 2.1))
+	s.slab(0, finger, "arm", (4.0, 8.6, 18.0, 18.4, 2.6, 2.4, 2.6), (4.2, 8.1, 13.4, 13.4, 2.1, 2.1, 2.1), banded)
 	s.slab(0, finger, "arm", (4.2, 8.1, 13.4, 13.4, 2.1, 2.1, 2.1), (3.9, 8.6, 12.0, 12.0, 2.5, 2.5, 2.5), cuff)
 	s.ridge(0, finger, "arm", (6.4, 18.6, 2.7), (7.6, 18.7, 2.5), (8.6, 18.6, 1.4), (8.8, 17.9, 0.2), (8.6, 16.0, 0.0), (8.3, 14.0, 0.0), (8.7, 12.0, 0.0))
 
 
-def open_breast(s, pair, fingers):
+def open_breast(s, pair):
 	"""One short plate to a point, with the void open under it between a pair of ribs."""
 	neck, swell, foot = (0.0, 3.7, 22.8, 23.9, 3.0, 2.6, 2.7), (0.0, 4.5, 19.8, 20.0, 4.1, 3.3, 2.9), (0.0, 4.1, 15.6, 18.2, 3.4, 2.9, 2.7)
-	s.slab(pair, fingers[0], "body", neck, swell, crown)
-	s.slab(pair, fingers[0], "body", swell, foot, skirt)
-	s.hem(pair, fingers[0], "body", foot)
-	s.ridge(pair, fingers[1], "body", (1.0, 24.0, 2.9), (2.6, 24.2, 2.6), (3.5, 24.3, 1.2), (3.7, 24.2, -1.0), (3.4, 23.9, -2.7), (1.9, 23.3, -3.0), (0.2, 22.7, -3.2))
+	s.slab(pair, 0, "body", neck, swell, crown)
+	s.slab(pair, 0, "body", swell, foot, skirt)
+	s.hem(pair, 0, "body", foot)
+	s.ridge(pair, 1, "body", (1.0, 24.0, 2.9), (2.6, 24.2, 2.6), (3.5, 24.3, 1.2), (3.7, 24.2, -1.0), (3.4, 23.9, -2.7), (1.9, 23.3, -3.0), (0.2, 22.7, -3.2))
 	rib = (1.6, 4.2, 13.4, 15.2, 3.1, 2.8, 2.6)
-	s.slab(pair, fingers[2], "body", (1.5, 4.2, 14.6, 16.6, 2.9, 2.6, 2.5), rib, skirt)
-	s.hem(pair, fingers[2], "body", rib)
-
-
-def closed_breast(s, pair, fingers):
-	"""One smooth plate from the neck to the waist."""
-	neck, swell, foot = (0.0, 3.7, 22.8, 23.9, 3.0, 2.6, 2.7), (0.0, 4.5, 19.0, 19.2, 4.2, 3.3, 2.9), (0.0, 3.9, 13.6, 14.6, 3.2, 2.7, 2.6)
-	s.slab(pair, fingers[0], "body", neck, swell, crown)
-	s.slab(pair, fingers[0], "body", swell, foot, skirt)
-	s.hem(pair, fingers[0], "body", foot)
-	s.ridge(pair, fingers[1], "body", (1.0, 24.0, 2.9), (2.6, 24.2, 2.6), (3.5, 24.3, 1.2), (3.7, 24.2, -1.0), (3.4, 23.9, -2.7), (1.9, 23.3, -3.0), (0.2, 22.7, -3.2))
-	belt = (0.0, 4.4, 12.0, 12.8, 3.5, 3.0, 2.9)
-	s.slab(pair, fingers[2], "body", (0.0, 3.9, 14.2, 15.0, 3.0, 2.6, 2.5), belt, skirt)
-	s.hem(pair, fingers[2], "body", belt)
+	s.slab(pair, 2, "body", (1.5, 4.2, 14.6, 16.6, 2.9, 2.6, 2.5), rib, skirt)
+	s.hem(pair, 2, "body", rib)
 
 
 def legs(s, pair):
@@ -183,57 +249,34 @@ def framed(s, finger, inner, low, out, tip=0.0):
 
 # ---- forms ----------------------------------------------------------------------------------------------------------
 
-def convergence(shoulders="two", chest="open"):
-	s = Suit((17, 32, 44), (70, 150, 146))
-	if shoulders == "two":
-		dome(s, 0)
-		lame(s, 1)
-		upper_arm(s, 2)
-	else:
-		dome(s, 0, 1.08)
-		upper_arm(s, 1, 19.2)
-		upper_arm(s, 2, 17.4)
+def convergence():
+	s = Suit((14, 27, 36), (70, 150, 146), fluted)
+	dome(s, 0, 1.08)
+	upper_arm(s, 1, 19.2)
+	upper_arm(s, 2, 17.4)
 	vambrace(s, 3)
-	(open_breast if chest == "open" else closed_breast)(s, 1, (0, 1, 2))
+	open_breast(s, 1)
 	legs(s, 2)
 	return s
 
 
-def riftstrider(style="light"):
-	s = Suit((40, 32, 62), (165, 84, 236))
-	if style == "light":
-		dome(s, 0, 0.86)
-		lame(s, 1, 0.86)
-		framed(s, 2, 2.2, 15.4, 2.7, 1.0)
-	else:
-		# one plate swept out to a point
-		top, mid, foot = (4.4, 7.0, 25.8, 25.8, 1.6, 1.3, 1.6), (3.8, 9.0, 24.4, 24.6, 2.7, 1.9, 2.7), (3.6, 8.4, 21.8, 21.2, 2.9, 2.4, 2.9)
-		s.slab(0, 0, "arm", top, mid, crown)
-		s.slab(0, 0, "arm", mid, foot, skirt)
-		s.slab(0, 0, "arm", (11.6, 11.9, 26.4, 26.3, 0.2, 0.1, 0.9), (8.2, 9.0, 24.9, 23.2, 1.9, 1.5, 1.9), point)
-		s.rim(0, 0, "arm", foot)
-		# a collar over the chest's light, and a belt under it
-		neck, hem = (0.0, 3.8, 23.6, 24.4, 2.8, 2.4, 2.7), (0.0, 4.6, 20.4, 21.6, 3.3, 2.8, 2.9)
-		s.slab(0, 1, "body", neck, hem)
-		s.hem(0, 1, "body", hem)
-		belt = (0.0, 4.5, 12.4, 13.4, 3.0, 2.7, 2.7)
-		s.slab(0, 2, "body", (0.0, 4.2, 14.8, 15.0, 2.6, 2.4, 2.4), belt)
-		s.hem(0, 2, "body", belt)
+def riftstrider():
+	s = Suit((44, 35, 68), (165, 84, 236), cracked)
+	dome(s, 0, 0.86)
+	lame(s, 1, 0.86)
+	framed(s, 2, 2.2, 15.4, 2.7, 1.0)
 	vambrace(s, 3)
 	return s
 
 
-def void(style="high"):
-	s = Suit((45, 28, 66), (228, 166, 255))
-	if style == "high":
-		dome(s, 0, 1.06)
-		s.slab(0, 0, "arm", (5.0, 5.4, 29.2, 29.2, 1.0, 1.0, 2.6), (4.9, 5.9, 25.0, 25.0, 2.6, 2.6, 2.6), point)
-		lame(s, 1, 1.02)
-	else:
-		dome(s, 0, 1.02)
-		for top, foot in (((8.6, 8.8, 29.4, 29.3, 0.1, 0.1, 1.2), (6.4, 8.0, 24.9, 24.4, 1.9, 1.7, 1.9)), ((11.8, 11.9, 25.9, 25.7, 0.1, 0.1, 1.0), (8.2, 9.2, 24.0, 21.8, 1.9, 1.6, 1.9))):
-			s.slab(0, 0, "arm", top, foot, point)
-		upper_arm(s, 1, 18.6)
+def void():
+	s = Suit((49, 31, 72), (228, 166, 255), riveted)
+	dome(s, 0, 1.02)
+	# two spikes, one from the top and one from the side
+	for top, foot in (((8.6, 8.8, 29.4, 29.3, 0.1, 0.1, 1.2), (6.4, 8.0, 24.9, 24.4, 1.9, 1.7, 1.9)),
+			((11.8, 11.9, 25.9, 25.7, 0.1, 0.1, 1.0), (8.2, 9.2, 24.0, 21.8, 1.9, 1.6, 1.9))):
+		s.slab(0, 0, "arm", top, foot, point)
+	upper_arm(s, 1, 18.6)
 	framed(s, 2, 2.4, 13.4, 3.6, 0.4)
 	vambrace(s, 3)
 	return s
@@ -277,7 +320,7 @@ def bake(name, s, assets=ASSETS):
 				continue
 			placed = [corners[k] for k in at.split()]
 			w, h = (max(1, round(FINE * max(math.dist(placed[i], placed[j]) for i, j in ends))) for ends in (((0, 3), (1, 2)), ((0, 1), (3, 2))))
-			key = (w, h, plain if face in ("up", "down") else paint)
+			key = (w, h, flat if face in ("up", "down") else paint)
 			if key not in faces:
 				faces.append(key)
 			pairs[pair][finger]["quads"].append((on, placed, key, outward(placed, middle)))
@@ -289,7 +332,8 @@ def bake(name, s, assets=ASSETS):
 			x, y, row = 0, y + row, 0
 		spot[key] = (x, y, w, h)
 		img = Image.new("RGBA", (w, h), s.metal + (255,))
-		paint(img, s.edge)
+		hammered(img)
+		paint(img, s.edge, s.work)
 		sheet.paste(img, (x, y))
 		x, row = x + w, max(row, h)
 	assert y + row <= SIZE, (name, y + row)
