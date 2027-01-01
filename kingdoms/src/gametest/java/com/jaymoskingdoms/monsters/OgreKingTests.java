@@ -6,6 +6,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 
 /** Game tests for the Ogre King's fist and boulder: both are seen coming, and a fist stepped away from misses. */
 public final class OgreKingTests {
@@ -16,6 +17,9 @@ public final class OgreKingTests {
 			}
 		}
 		Ogre king = helper.spawn(Monsters.CAVE_OGRE, new BlockPos(2, 1, 2));
+		// (to OffRoofs this floor is a roof: it puts him out on top of the room, out of sight of his foe)
+		Vec3 at = helper.absoluteVec(new Vec3(2.5, 1.0, 2.5));
+		king.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
 		king.addTag("jaymoskingdoms.ogre_king");
 		king.setTarget(foe);
 		king.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, foe.getEyePosition());
