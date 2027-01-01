@@ -3,10 +3,10 @@ package com.jaymoskingdoms.client;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Valor;
 import com.jaymoskingdoms.ValorWings;
+import com.jaymoskingdoms.client.dragons.GrownWings;
+import com.jaymoskingdoms.client.wings.HeldWings;
+import com.jaymoskingdoms.client.wings.WingMoves;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.jaymoskingdoms.client.bb.BbModel;
-import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.function.Supplier;
@@ -35,47 +35,42 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * (0.7.410) A Skyward Valor's wings ({@link ValorWings}), drawn on whoever has them out: the Valor's own look (iron plates,
- * stone, scales, ash feathers, a heat haze, black lacquer; {@code tools/gen_valor_wings.py}), fading as the pool runs down,
- * the King's coating's soul colour beating along their ribs. They move the way Xenoform Wyrm's do: in flight they beat, and
- * fold back at speed. At rest (coated, on the ground) they lie wound round the arms like a coating ({@link SleevesModel},
+ * (0.7.410) A Skyward Valor's wings ({@link ValorWings}), drawn on whoever has them out: grown ones in the Valor's own look
+ * (iron, stone, scales, ash, a heat haze, black lacquer; {@code tools/gen_creature_wings.py}), see-through and fading as the
+ * pool runs down, the King's coating's soul colour beating along their bones. In flight they beat, and sweep back at speed. At
+ * rest (coated, on the ground) they lie wound round the arms like a coating ({@link SleevesModel},
  * {@code tools/gen_valor_wing_sleeves.py}); when they're used (taking off, catching a blow) they draw up off the arms and
- * unfurl from the back, and wind back down when it's over. All of them wispy: see-through, thinning away at the edges.
+ * open out from the back ({@link BackWings}), and wind back down when it's over.
  * <p>
  * (0.7.480) They used to wrap round the body like Xenoform Wyrm's cloak, swung forward round the sides and closed across
  * the chest, which looked like wings growing out through the chest (Andy); now they're only ever open from the back.
  * <p>
- * Each Valor's wings are one of the pack's dragons' ({@link ValorWings#DESIGNS}, {@code tools/gen_valor_wing_designs.py}):
- * the ender dragon's shape (Xenoform Wyrm's), Notus and Boreas's fire dragon wings (nyxaris's "Fire Dragon", CC BY 4.0),
- * Zephyrus's short ragged wings, or Eurus and Aeolus's wyvern wings (eanncrod's "Kintsugi", CC BY 4.0), all laid out the same
- * way (a wing along x with its membrane trailing back, and a tip) so the same poses move them, recoloured into the look.
+ * Each Valor's wings are after one of the pack's dragons' ({@link ValorWings#DESIGNS}, {@code wings/valor_<design>.json}): the
+ * ender dragon's, Notus and Boreas's broad ones, Zephyrus's short ragged ones, or Eurus and Aeolus's, torn and mended in gold.
  */
 public final class ValorWingsLook {
 	/** The wings' least show as the pool empties (alpha share). */
 	static final float FADE_FLOOR = 0.25F;
-	/** In flight: the beat's speed and depth; folded at speed, the yaw they sweep back to and their lift; how fast is fast (blocks a tick). */
-	static final float FLAP_RATE = 0.55F, FLAP_DEPTH = 0.95F, FOLDED_YAW = 1.35F, FOLDED_LIFT = 0.15F, FAST_FROM = 0.3F, FAST_FULL = 0.6F;
-	/** How far the tips bend behind the beat. */
-	static final float TIP_FLEX = 0.6F;
+	/** One beat of each design's (seconds); how hard they beat in flight, at speed, and held open; how fast is fast (blocks a tick). */
+	static final double[] BEAT = {1.2, 1.2, 1.1, 1.0};
+	static final double FLY_POWER = 1.0, FAST_POWER = 0.35, OPEN_POWER = 0.16;
+	static final float FAST_FROM = 0.3F, FAST_FULL = 0.6F;
+	/** How far they turn up off the back, held open and in flight (degrees), and how their arms are held: open, and swept back at speed. */
+	static final double OPEN_PITCH = -34.0, FLY_PITCH = -52.0;
+	private static final double[] ARM = {16.0, 20.0, 6.0, -16.0}, FAST_ARM = {14.0, 44.0, 8.0, 10.0};
+	/** A flap to catch a blow: its speed (radians a tick) and how hard. */
+	static final double COUNTER_RATE = 1.3, COUNTER_POWER = 1.1;
 	/** Unfurling: how much of the way a tick (opening, winding back onto the arms); a sleeve's growth over the arm, bare or armoured. */
-	static final float UNFURL_RATE = 0.3F, WIND_RATE = 0.1F, SLEEVE_BARE = 0.6F, SLEEVE_ARMOURED = 1.3F;
-	/** Unfurling: the wings come out swept back along the back at this yaw, folded this tight, and spread as they open. */
-	static final float BUD_YAW = 1.45F, BUD_FOLD = 1.6F;
-	/** Each design's size (its wings are drawn from its dragon's at this much). */
-	static final float[] SCALE = {1.0F, 0.36F, 0.6F, 0.115F};
-	/** A flap's speed and depth. */
-	static final float COUNTER_RATE = 1.3F, COUNTER_DEPTH = 1.1F;
-	/** Where each wing roots on the back (model pixels from the neck); the bone's and the tip's length. */
-	static final float ROOT_X = 2.0F, ROOT_Y = 2.0F, ROOT_Z = 2.5F;
-	static final int BONE = 13, TIP = 12;
+	static final float UNFURL_RATE = 0.2F, WIND_RATE = 0.1F, SLEEVE_BARE = 0.6F, SLEEVE_ARMOURED = 1.3F;
 
 	public static final RenderStateDataKey<Wings> KEY = RenderStateDataKey.create(() -> "jaymoskingdoms:valor_wings");
+	private static final RenderStateDataKey<HeldWings.Pair> PAIR = RenderStateDataKey.create(() -> "jaymoskingdoms:valor_wings_held");
 
 	/**
-	 * Wings out: the look, flying, a flap just now, how full the pool is, King's coating and its soul colour, how fast, and
+	 * Wings out: whose, the design and look, flying, a flap just now, how full the pool is, King's coating and its soul colour, how fast, and
 	 * how far unfurled (0 wound round the arms, 1 open on the back).
 	 */
-	public record Wings(int design, int look, boolean flying, boolean flap, float fade, boolean kings, int soul, float speed, float unfurl) {
+	public record Wings(int owner, int design, int look, boolean flying, boolean flap, float fade, boolean kings, int soul, float speed, float unfurl) {
 	}
 
 	/** Each one's unfurling, and when it was last seen (its age in ticks), by entity: eased frame to frame. */
@@ -89,18 +84,17 @@ public final class ValorWingsLook {
 	private ValorWingsLook() {
 	}
 
-	/** wings_<look> for the wyrm's (the first), wings_<design>_<look> for the rest. */
 	static Identifier texture(int design, int look) {
 		int i = Mth.clamp(look, 0, Valor.Look.values().length - 1);
 		if (TEXTURES[design][i] == null) {
-			TEXTURES[design][i] = JaymosKingdoms.id("textures/entity/valor/wings_" + prefix(design) + Valor.Look.values()[i].artKey() + ".png");
+			TEXTURES[design][i] = JaymosKingdoms.id("textures/entity/wings/valor_" + ValorWings.DESIGNS[design] + "_" + Valor.Look.values()[i].artKey() + ".png");
 		}
 		return TEXTURES[design][i];
 	}
 
 	static Identifier veins(int design) {
 		if (VEINS[design] == null) {
-			VEINS[design] = JaymosKingdoms.id("textures/entity/valor/wings_" + prefix(design) + "veins.png");
+			VEINS[design] = JaymosKingdoms.id("textures/entity/wings/valor_" + ValorWings.DESIGNS[design] + "_veins.png");
 		}
 		return VEINS[design];
 	}
@@ -111,10 +105,6 @@ public final class ValorWingsLook {
 			SLEEVES[i] = JaymosKingdoms.id("textures/entity/valor/wings_sleeve_" + Valor.Look.values()[i].artKey() + ".png");
 		}
 		return SLEEVES[i];
-	}
-
-	private static String prefix(int design) {
-		return design == 0 ? "" : ValorWings.DESIGNS[design] + "_";
 	}
 
 	static void register() {
@@ -140,7 +130,7 @@ public final class ValorWingsLook {
 		}
 		int bits = Valor.state(entity);
 		boolean flying = (bits & Valor.FLYING) != 0, flap = (bits & Valor.FLAP) != 0;
-		state.setData(KEY, new Wings(data.wingDesign(), data.look(), flying, flap, Valor.poolShare(entity), (bits & Valor.KINGS) != 0,
+		state.setData(KEY, new Wings(entity.getId(), data.wingDesign(), data.look(), flying, flap, Valor.poolShare(entity), (bits & Valor.KINGS) != 0,
 			data.soulColor(), (float) entity.getDeltaMovement().horizontalDistance(), unfurl(entity, state.ageInTicks, flying || flap)));
 	}
 
@@ -161,7 +151,10 @@ public final class ValorWingsLook {
 	/** On every humanoid (players, MCA's villagers, our own folk): the wings over the body. */
 	static final class Layer<S extends HumanoidRenderState> extends RenderLayer<S, HumanoidModel<S>> {
 		/** By design, made when first drawn. */
-		private final WingsModel[] models = new WingsModel[ValorWings.DESIGNS.length];
+		private final HeldWings[] shapes = new HeldWings[ValorWings.DESIGNS.length];
+		private final BackWings model = new BackWings(this::getParentModel, PAIR);
+		private final WingMoves.Ease flying = new WingMoves.Ease(), flapping = new WingMoves.Ease(), fast = new WingMoves.Ease();
+		private final WingMoves.Beat beat = new WingMoves.Beat();
 		/** The sleeves, [armoured][slim]. */
 		private final SleevesModel[][] sleeves = new SleevesModel[2][2];
 
@@ -175,10 +168,7 @@ public final class ValorWingsLook {
 			if (wings == null || state.isInvisible) {
 				return;
 			}
-			int design = Mth.clamp(wings.design(), 0, this.models.length - 1);
-			if (this.models[design] == null) {
-				this.models[design] = new WingsModel(this::getParentModel, design);
-			}
+			int design = Mth.clamp(wings.design(), 0, this.shapes.length - 1);
 			float fade = FADE_FLOOR + (1.0F - FADE_FLOOR) * Mth.clamp(wings.fade(), 0.0F, 1.0F);
 			float unfurl = Mth.clamp(wings.unfurl(), 0.0F, 1.0F);
 			int glow = wings.kings() ? ValorLook.glow(wings.soul(), state.ageInTicks) : 0;
@@ -202,18 +192,31 @@ public final class ValorWingsLook {
 			}
 			// open on the back
 			if (unfurl > 0.0F) {
-				if (this.models[design] == null) {
-					this.models[design] = new WingsModel(this::getParentModel, design);
+				if (this.shapes[design] == null) {
+					this.shapes[design] = HeldWings.skin("valor_" + ValorWings.DESIGNS[design]);
 				}
-				WingsModel model = this.models[design];
+				state.setData(PAIR, this.shapes[design].pair(hold(design, wings, state, unfurl), false, state.distanceToCameraSq));
 				float show = fade * Math.min(1.0F, unfurl * 2.0F);
-				collector.order(1).submitModel(model, state, poseStack, RenderTypes.entityTranslucent(texture(design, wings.look())), lightCoords,
+				collector.order(1).submitModel(this.model, state, poseStack, RenderTypes.entityTranslucent(texture(design, wings.look())), lightCoords,
 					OverlayTexture.NO_OVERLAY, ARGB.white(show), null, state.outlineColor);
 				if (wings.kings()) {
-					collector.order(2).submitModel(model, state, poseStack, RenderTypes.eyes(veins(design)), lightCoords, OverlayTexture.NO_OVERLAY,
+					collector.order(2).submitModel(this.model, state, poseStack, RenderTypes.eyes(veins(design)), lightCoords, OverlayTexture.NO_OVERLAY,
 						ARGB.scaleRGB(glow, show), null, state.outlineColor);
 				}
 			}
+		}
+
+		/** Open on the back: a slow stir held open, the deep strokes of flight dying away as they sweep back at speed, or a flap's sharp beats. */
+		private GrownWings.Hold hold(int design, Wings wings, S state, float unfurl) {
+			int id = wings.owner();
+			float age = state.ageInTicks;
+			float fly = WingMoves.smooth(this.flying.to(id, age, wings.flying() ? 1.0F : 0.0F, 7.0F, 7.0F));
+			float flap = this.flapping.to(id, age, wings.flap() ? 1.0F : 0.0F, 2.0F, 5.0F);
+			float fast = this.fast.to(id, age, fly * WingMoves.smooth((wings.speed() - FAST_FROM) / (FAST_FULL - FAST_FROM)), 15.0F, 15.0F);
+			double power = Mth.lerp(flap, Mth.lerp(fly, OPEN_POWER, Mth.lerp(fast, FLY_POWER, FAST_POWER)), COUNTER_POWER);
+			double rate = Mth.lerp(flap, Mth.TWO_PI / 20.0 / BEAT[design] * Mth.lerp(fly, 0.5, 1.0), COUNTER_RATE);
+			return new GrownWings.Hold(smooth(unfurl), power, this.beat.at(id, age, rate), 0.0, Mth.lerp(fly, OPEN_PITCH, FLY_PITCH) * unfurl,
+				fast > 0.0F ? WingMoves.arm(ARM, FAST_ARM, fast) : null, WingMoves.LIFT);
 		}
 	}
 
@@ -250,134 +253,6 @@ public final class ValorWingsLook {
 			float left = 1.0F - 0.85F * smooth(wings == null ? 0.0F : Mth.clamp(wings.unfurl(), 0.0F, 1.0F));
 			this.rightArm.yScale *= left;
 			this.leftArm.yScale *= left;
-		}
-	}
-
-	/** The wings: a humanoid with nothing on it but them, so they ride the wearer's body through every pose. */
-	static final class WingsModel extends WornModel {
-		private final int design;
-		private final ModelPart rightWing, leftWing, rightTip, leftTip;
-
-		WingsModel(Supplier<HumanoidModel<?>> wearer, int design) {
-			super(root(design), wearer);
-			this.design = design;
-			this.rightWing = this.body.getChild("right_wing");
-			this.leftWing = this.body.getChild("left_wing");
-			this.rightTip = this.rightWing.getChild("right_wing_tip");
-			this.leftTip = this.leftWing.getChild("left_wing_tip");
-		}
-
-		/** A humanoid with nothing on it but the wings: the wyrm's and Zephyrus's built here, Notus's and Eurus's baked. */
-		private static ModelPart root(int design) {
-			if (design == 1 || design == 3) {
-				BbModel bb = BbModel.load(JaymosKingdoms.MOD_ID, "valor_wings_" + ValorWings.DESIGNS[design]);
-				ModelPart right = bb.part("right_wing"), left = bb.part("left_wing");
-				PartPose r = PartPose.offset(-ROOT_X, ROOT_Y, ROOT_Z).withScale(SCALE[design]), l = PartPose.offset(ROOT_X, ROOT_Y, ROOT_Z).withScale(SCALE[design]);
-				right.setInitialPose(r);
-				right.loadPose(r);
-				left.setInitialPose(l);
-				left.loadPose(l);
-				Map<String, ModelPart> wings = new HashMap<>();
-				wings.put("right_wing", right);
-				wings.put("left_wing", left);
-				Map<String, ModelPart> parts = new HashMap<>();
-				parts.put("head", new ModelPart(List.of(), new HashMap<>(Map.of("hat", empty()))));
-				parts.put("body", new ModelPart(List.of(), wings));
-				for (String limb : new String[] {"right_arm", "left_arm", "right_leg", "left_leg"}) {
-					parts.put(limb, empty());
-				}
-				return new ModelPart(List.of(), parts);
-			}
-			MeshDefinition mesh = new MeshDefinition();
-			PartDefinition root = mesh.getRoot();
-			root.addOrReplaceChild("head", CubeListBuilder.create(), PartPose.ZERO).addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
-			root.addOrReplaceChild("right_arm", CubeListBuilder.create(), PartPose.offset(-5.0F, 2.0F, 0.0F));
-			root.addOrReplaceChild("left_arm", CubeListBuilder.create(), PartPose.offset(5.0F, 2.0F, 0.0F));
-			root.addOrReplaceChild("right_leg", CubeListBuilder.create(), PartPose.offset(-1.9F, 12.0F, 0.0F));
-			root.addOrReplaceChild("left_leg", CubeListBuilder.create(), PartPose.offset(1.9F, 12.0F, 0.0F));
-			PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create(), PartPose.ZERO);
-			if (design == 2) {
-				zephyrus(body);
-				return LayerDefinition.create(mesh, 256, 256).bakeRoot();
-			}
-			wyrm(body);
-			return LayerDefinition.create(mesh, 64, 64).bakeRoot();
-		}
-
-		private static ModelPart empty() {
-			return new ModelPart(List.of(), new HashMap<>());
-		}
-
-		/** Zephyrus's wings (our own Zephyrus's wing boxes, on its sheet), small. */
-		private static void zephyrus(PartDefinition body) {
-			float s = SCALE[2];
-			PartDefinition left = body.addOrReplaceChild("left_wing", CubeListBuilder.create().texOffs(94, 95).addBox(0.0F, -1.5F, -1.5F, 18, 3, 3)
-				.texOffs(112, 0).addBox(0.0F, 0.0F, 1.5F, 18, 0, 26), PartPose.offset(ROOT_X, ROOT_Y, ROOT_Z).withScale(s));
-			left.addOrReplaceChild("left_wing_tip", CubeListBuilder.create().texOffs(0, 103).addBox(0.0F, -1.0F, -1.0F, 20, 2, 2)
-				.texOffs(0, 44).addBox(0.0F, 0.0F, 1.0F, 20, 0, 22), PartPose.offset(17.0F, 0.0F, 0.0F));
-			PartDefinition right = body.addOrReplaceChild("right_wing", CubeListBuilder.create().texOffs(94, 95).mirror().addBox(-18.0F, -1.5F, -1.5F, 18, 3, 3)
-				.texOffs(112, 0).addBox(-18.0F, 0.0F, 1.5F, 18, 0, 26), PartPose.offset(-ROOT_X, ROOT_Y, ROOT_Z).withScale(s));
-			right.addOrReplaceChild("right_wing_tip", CubeListBuilder.create().texOffs(0, 103).mirror().addBox(-20.0F, -1.0F, -1.0F, 20, 2, 2)
-				.texOffs(0, 44).addBox(-20.0F, 0.0F, 1.0F, 20, 0, 22), PartPose.offset(-17.0F, 0.0F, 0.0F));
-		}
-
-		/**
-		 * The wyrm's: each wing a bone with its membrane trailing behind, and a tip with its own (texture: membrane 0,0; the
-		 * tip's 0,14; the bone 0,26; the tip's bone 0,32).
-		 */
-		private static void wyrm(PartDefinition body) {
-			PartDefinition left = body.addOrReplaceChild("left_wing", CubeListBuilder.create().mirror()
-				.addBox("bone", 0.0F, -1.0F, -1.0F, BONE, 2, 2, 0, 26).addBox("skin", 0.0F, 0.0F, 0.0F, BONE, 0, 12, 0, 0),
-				PartPose.offset(ROOT_X, ROOT_Y, ROOT_Z));
-			left.addOrReplaceChild("left_wing_tip", CubeListBuilder.create().mirror()
-				.addBox("bone", 0.0F, -0.5F, -0.5F, TIP, 1, 1, 0, 32).addBox("skin", 0.0F, 0.0F, 0.0F, TIP, 0, 10, 0, 14),
-				PartPose.offset(BONE, 0.0F, 0.0F));
-			PartDefinition right = body.addOrReplaceChild("right_wing", CubeListBuilder.create()
-				.addBox("bone", -BONE, -1.0F, -1.0F, BONE, 2, 2, 0, 26).addBox("skin", -BONE, 0.0F, 0.0F, BONE, 0, 12, 0, 0),
-				PartPose.offset(-ROOT_X, ROOT_Y, ROOT_Z));
-			right.addOrReplaceChild("right_wing_tip", CubeListBuilder.create()
-				.addBox("bone", -TIP, -0.5F, -0.5F, TIP, 1, 1, 0, 32).addBox("skin", -TIP, 0.0F, 0.0F, TIP, 0, 10, 0, 14),
-				PartPose.offset(-BONE, 0.0F, 0.0F));
-		}
-
-		@Override
-		public void setupAnim(HumanoidRenderState state) {
-			super.setupAnim(state);
-			Wings wings = state.getData(KEY);
-			if (wings == null) {
-				return;
-			}
-			float t = state.ageInTicks;
-			float fly = wings.flying() ? 1.0F : 0.0F;
-			float fold = fly * smooth(Mth.clamp((wings.speed() - FAST_FROM) / (FAST_FULL - FAST_FROM), 0.0F, 1.0F));
-			float flap = wings.flap() ? 1.0F : 0.0F;
-			// unfurling: they come out from the back folded tight and swept back along it, growing, then spread
-			float unfurl = smooth(Mth.clamp(wings.unfurl(), 0.0F, 1.0F));
-			float bud = 1.0F - unfurl;
-
-			// open: a slow stir, the deep strokes of flight dying away as they fold at speed, or a flap's sharp beats
-			float idle = Mth.sin(t * 0.25F) * 0.05F;
-			float beat = Mth.lerp(fly, idle, Mth.sin(t * FLAP_RATE) * FLAP_DEPTH * (1.0F - fold));
-			beat += flap * Mth.sin(t * COUNTER_RATE) * COUNTER_DEPTH;
-			float openZ = (-0.3F + beat + fold * FOLDED_LIFT) * unfurl;
-			float openY = Mth.lerp(bud, Mth.lerp(fold, 0.6F + Mth.cos(t * 0.25F) * 0.1F, FOLDED_YAW), BUD_YAW);
-			float openTip = -(Mth.sin(t * FLAP_RATE - 2.0F) + 0.5F) * TIP_FLEX * fly * (1.0F - fold) * unfurl;
-
-			this.rightWing.yRot = openY;
-			this.leftWing.yRot = -openY;
-			this.rightWing.zRot = openZ;
-			this.leftWing.zRot = -openZ;
-			this.rightTip.zRot = openTip;
-			this.leftTip.zRot = -openTip;
-			// budding, the tips fold back along the bones (toward +z, behind)
-			this.rightTip.yRot = BUD_FOLD * bud;
-			this.leftTip.yRot = -BUD_FOLD * bud;
-			float grow = 0.2F + 0.8F * unfurl;
-			for (ModelPart wing : new ModelPart[] {this.rightWing, this.leftWing}) {
-				wing.xScale *= grow;
-				wing.yScale *= grow;
-				wing.zScale *= grow;
-			}
 		}
 	}
 

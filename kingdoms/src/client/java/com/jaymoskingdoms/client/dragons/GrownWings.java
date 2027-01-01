@@ -10,6 +10,7 @@ import java.nio.charset.StandardCharsets;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A dragon's grown wings, in place of its model's own boards: an arm with an elbow, a fan of long fingers off the wrist that
@@ -20,8 +21,11 @@ import org.joml.Matrix4f;
  * <p>How each is built, held, folded and painted is in {@code wings/<name>.json}, which {@code tools/gen_dragon_wings.py}
  * also reads to paint its skins. Lengths are the wearer's model pixels (x out to the side, y down, z behind). This is the
  * dragons' own copy of Jaymo's Powers' {@code WingRig}, which Kingdoms can't reach.
+ *
+ * <p>The smaller winged creatures (imps, manticores, the night horror, vampires, Valor's) wear it too, held as they ask
+ * ({@link Hold}, painted by {@code tools/gen_creature_wings.py}).
  */
-final class GrownWings {
+public final class GrownWings {
 	/** A finger's lengths. */
 	private static final int ALONG = 7;
 	/** The skin's strips across a bay between two fingers, and across the sail between the arm and the body. */
@@ -48,6 +52,14 @@ final class GrownWings {
 		boolean level;
 		double[] spine, shoulder, hip, fingers, rise, sweep, arm;
 		double upper, fore, droop, curl, belly, cut, thick, claw;
+		/** The thumb's and the elbow spur's share of a claw. */
+		double thumb = 1.0, spur = 1.0;
+		/** Texels of its painting to a pixel. */
+		double dense = 1.0;
+		/** Hung on someone who stands upright: how far the whole wing is turned up off the back (degrees), to lie behind them. */
+		double tilt;
+		/** How many times a beat the skin ripples. */
+		double ripple = 3.4;
 		Lean lean;
 		Fold fold;
 		Flare flare;
@@ -75,6 +87,42 @@ final class GrownWings {
 	record Moment(WingBoards.Stance stance, float stride, float walk) {
 	}
 
+	/**
+	 * How a smaller creature holds them: {@code open} of the way from shut to spread (0-1), beating {@code power} hard,
+	 * {@code phase} through the beat (radians); {@code breath} how far its back has risen (-1 to 1); {@code pitch} degrees
+	 * further up off the back, for one that stands upright; {@code arm} held so instead of its own way (rise and sweep of
+	 * the upper arm, then the forearm, and a feathered one's hand), or null; {@code lift} how far a feather bends up at its tip.
+	 */
+	public record Hold(double open, double power, double phase, double breath, double pitch, double @Nullable [] arm, double lift) {
+	}
+
+	/** Turned about the shoulder, from lying level to lying up a back. */
+	private record Tilt(Vec3 about, double cos, double sin) {
+		static final Tilt NONE = new Tilt(Vec3.ZERO, 1.0, 0.0);
+
+		static Tilt of(Shape s, double pitch) {
+			if (s.tilt == 0.0) {
+				return NONE;
+			}
+			double by = (s.tilt + pitch) * Mth.DEG_TO_RAD;
+			return new Tilt(vec(s.shoulder), Math.cos(by), Math.sin(by));
+		}
+
+		Vec3 way(Vec3 d) {
+			return this == NONE ? d : new Vec3(d.x, d.y * this.cos + d.z * this.sin, d.z * this.cos - d.y * this.sin);
+		}
+
+		Vec3 point(Vec3 p) {
+			return this == NONE ? p : way(p.subtract(this.about)).add(this.about);
+		}
+
+		/** A point of the wearer's own, as it lies for the wing before it's turned. */
+		double[] back(double[] p) {
+			double y = p[1] - this.about.y, z = p[2] - this.about.z;
+			return new double[] {p[0], this.about.y + y * this.cos - z * this.sin, this.about.z + y * this.sin + z * this.cos};
+		}
+	}
+
 	/** Which way each bone points, each one long. */
 	private record Chain(Vec3 upper, Vec3 fore, Vec3[][] hand) {
 	}
@@ -83,11 +131,11 @@ final class GrownWings {
 	}
 
 	/** Both wings' quads, ready to draw: x, y, z (blocks), u, v, then the normal, for each corner. */
-	static final class Mesh {
+	public static final class Mesh {
 		private float[] at = new float[8 * 4 * 1024];
 		private int n;
 
-		private void corner(double x, double y, double z, double u, double v, double nx, double ny, double nz) {
+		public void corner(double x, double y, double z, double u, double v, double nx, double ny, double nz) {
 			if (this.n + 8 > this.at.length) {
 				this.at = java.util.Arrays.copyOf(this.at, this.at.length * 2);
 			}
@@ -102,10 +150,25 @@ final class GrownWings {
 			a[this.n++] = (float) nz;
 		}
 
+		/** No longer than it is, to keep. */
+		public Mesh trim() {
+			this.at = java.util.Arrays.copyOf(this.at, this.n);
+			return this;
+		}
+
+		/** How much room it takes (bytes). */
+		public int size() {
+			return this.at.length * 4;
+		}
+
 		void draw(PoseStack.Pose pose, VertexConsumer out, int light, int overlay) {
+			draw(pose, out, light, overlay, -1);
+		}
+
+		public void draw(PoseStack.Pose pose, VertexConsumer out, int light, int overlay, int colour) {
 			float[] a = this.at;
 			for (int i = 0; i < this.n; i += 8) {
-				out.addVertex(pose, a[i], a[i + 1], a[i + 2]).setColor(-1).setUv(a[i + 3], a[i + 4]).setOverlay(overlay).setLight(light)
+				out.addVertex(pose, a[i], a[i + 1], a[i + 2]).setColor(colour).setUv(a[i + 3], a[i + 4]).setOverlay(overlay).setLight(light)
 					.setNormal(pose, a[i + 5], a[i + 6], a[i + 7]);
 			}
 		}
@@ -119,7 +182,8 @@ final class GrownWings {
 	private GrownWings(Shape shape) {
 		this.shape = shape;
 		// the painting is the wing held out still, seen from above
-		Vec3[][][] still = stretch(shape, joints(shape, fly(shape, 0.0, 0.0, shape.arm, 0.0, 1.0, 1.0)), 0.0, 0.0, 0.0, 1);
+		Shape laid = turned(shape, Tilt.of(shape, 0.0));
+		Vec3[][][] still = stretch(laid, joints(laid, fly(laid, 0.0, 0.0, laid.arm, 0.0, 1.0, 1.0)), 0.0, 0.0, 0.0, 1);
 		double x0 = 1.0E9, z0 = 1.0E9, x1 = -1.0E9, z1 = -1.0E9;
 		for (Vec3[][] piece : still) {
 			for (Vec3[] row : piece) {
@@ -131,22 +195,22 @@ final class GrownWings {
 				}
 			}
 		}
-		this.width = Mth.ceil(x1 - x0) + 2;
-		this.height = Mth.ceil(z1 - z0) + 2 + STRIP;
+		this.width = Mth.ceil((x1 - x0) * shape.dense) + 2;
+		this.height = Mth.ceil((z1 - z0) * shape.dense) + 2 + STRIP;
 		this.uv = new float[still.length][][][];
 		for (int i = 0; i < still.length; i++) {
 			this.uv[i] = new float[still[i].length][still[i][0].length][];
 			for (int a = 0; a < still[i].length; a++) {
 				for (int c = 0; c < still[i][a].length; c++) {
 					Vec3 p = still[i][a][c];
-					this.uv[i][a][c] = new float[] {(float) ((p.x - x0 + 1.0) / this.width), (float) ((p.z - z0 + 1.0) / this.height)};
+					this.uv[i][a][c] = new float[] {(float) (((p.x - x0) * shape.dense + 1.0) / this.width), (float) (((p.z - z0) * shape.dense + 1.0) / this.height)};
 				}
 			}
 		}
 	}
 
 	/** The wings of {@code assets/jaymoskingdoms/wings/<name>.json}. */
-	static GrownWings load(String name) {
+	public static GrownWings load(String name) {
 		String path = "/assets/jaymoskingdoms/wings/" + name + ".json";
 		try (InputStream in = GrownWings.class.getResourceAsStream(path)) {
 			if (in == null) {
@@ -172,9 +236,32 @@ final class GrownWings {
 		double power = Mth.lerp(air, ease(s.open()) * (s.baby() ? 0.5 : 0.25), Mth.lerp(s.glide(), 1.0, 0.3));
 		for (int side = 1; side >= -1; side -= 2) {
 			Joints joints = joints(shape, pose(shape, bone, up, side, now));
-			emit(out, shape, joints, stretch(shape, joints, power, phase, 1.0, fine ? 1 : 2), up, side, fine ? 1 : 2);
+			emit(out, shape, joints, stretch(shape, joints, power, phase, 1.0, fine ? 1 : 2), up, side, fine ? 1 : 2, Tilt.NONE, false);
 		}
 		return out;
+	}
+
+	/** One wing held so, in the bone it hangs on; {@code side} 1 or -1, {@code up} as in {@link #mesh}. Drawn with fewer bones unless {@code fine}. */
+	public Mesh held(Hold h, int side, boolean up, boolean fine) {
+		Tilt tilt = Tilt.of(this.shape, h.pitch);
+		Shape s = turned(this.shape, tilt);
+		Chain shut = h.open < 1.0 ? shut(s, h.breath) : null;
+		Chain open = h.open > 0.0 ? fly(s, h.power, h.phase, h.arm == null ? s.arm : h.arm, 0.0, 1.0, 1.0) : null;
+		Joints joints = joints(s, shut == null ? open : open == null ? shut : mix(shut, open, h.open, h.open));
+		Mesh out = new Mesh();
+		emit(out, s, joints, stretch(s, joints, h.power * h.open, h.phase, h.open, fine ? 1 : 2), up, side, fine ? 1 : 2, tilt, !fine);
+		return out.trim();
+	}
+
+	/** The wing's shape with where it meets the body (given on the body) moved to where it lies before it's tilted. */
+	private static Shape turned(Shape s, Tilt tilt) {
+		if (tilt == Tilt.NONE) {
+			return s;
+		}
+		Shape t = copy(s);
+		t.spine = tilt.back(s.spine);
+		t.hip = tilt.back(s.hip);
+		return t;
 	}
 
 	private static double ease(double x) {
@@ -191,8 +278,7 @@ final class GrownWings {
 		return ease(x * 1.25 - 0.25);
 	}
 
-	/** A hatchling's stubby wings, {@code young} of the way back from grown ones. */
-	private static Shape wee(Shape s, double young) {
+	private static Shape copy(Shape s) {
 		Shape w = new Shape();
 		w.mid = s.mid;
 		w.level = s.level;
@@ -209,6 +295,22 @@ final class GrownWings {
 		w.lean = s.lean;
 		w.fold = s.fold;
 		w.flare = s.flare;
+		w.thumb = s.thumb;
+		w.spur = s.spur;
+		w.dense = s.dense;
+		w.tilt = s.tilt;
+		w.ripple = s.ripple;
+		w.upper = s.upper;
+		w.fore = s.fore;
+		w.thick = s.thick;
+		w.claw = s.claw;
+		w.fingers = s.fingers;
+		return w;
+	}
+
+	/** A hatchling's stubby wings, {@code young} of the way back from grown ones. */
+	private static Shape wee(Shape s, double young) {
+		Shape w = copy(s);
 		w.upper = s.upper * Mth.lerp(young, 1.0, WEE_UPPER);
 		w.fore = s.fore * Mth.lerp(young, 1.0, WEE_FORE);
 		w.thick = s.thick * Mth.lerp(young, 1.0, WEE_THICK);
@@ -283,8 +385,12 @@ final class GrownWings {
 	}
 
 	private static Chain folded(Shape s, int side, double age) {
+		return shut(s, Math.sin(age / 60.0 * Mth.TWO_PI + side * 0.3));
+	}
+
+	private static Chain shut(Shape s, double breathed) {
 		Fold f = s.fold;
-		double breath = Math.sin(age / 60.0 * Mth.TWO_PI + side * 0.3) * f.sway;
+		double breath = breathed * f.sway;
 		return new Chain(vec(f.u).add(breath, -breath, 0.0).normalize(), vec(f.f).normalize(), shut(s, f.a, f.b, f.fan));
 	}
 
@@ -402,7 +508,7 @@ final class GrownWings {
 			for (int a = 0; a <= ALONG; a++) {
 				for (int c = 0; c <= across; c++) {
 					double w = c / (double) across, middle = Math.sin(Math.PI * w), s = a / (double) ALONG * (1.0 - cut * middle);
-					double lift = belly * Math.sin(Math.PI * 0.8 * s) + ripple(phase, s, i) * s * power;
+					double lift = belly * Math.sin(Math.PI * 0.8 * s) + ripple(shape, phase, s, i) * s * power;
 					bay[a][c] = along(near, s).lerp(along(far, s), w).add(behind.scale(reach * middle * lift));
 				}
 			}
@@ -428,15 +534,15 @@ final class GrownWings {
 				Vec3 foot = hip.lerp(tip, u).lerp(top, shape.cut * 1.3 * middle);
 				Vec3 edges = top.scale(1.0 - v).add(foot.scale(v)).add(inner.scale(1.0 - u)).add(outer.scale(u));
 				Vec3 corners = shoulder.scale((1.0 - u) * (1.0 - v)).add(wrist.scale(u * (1.0 - v))).add(hip.scale((1.0 - u) * v)).add(tip.scale(u * v));
-				double lift = belly * 0.8 * Math.sin(Math.PI * 0.8 * v) + ripple(phase, v, 5) * v * power;
+				double lift = belly * 0.8 * Math.sin(Math.PI * 0.8 * v) + ripple(shape, phase, v, 5) * v * power;
 				sail[a][c] = edges.subtract(corners).add(behind.scale(reach * middle * lift));
 			}
 		}
 		return sail;
 	}
 
-	private static double ripple(double phase, double s, int piece) {
-		return RIPPLE * Math.sin(phase * 3.4 - s * 7.0 + piece * 1.4);
+	private static double ripple(Shape shape, double phase, double s, int piece) {
+		return RIPPLE * Math.sin(phase * shape.ripple - s * 7.0 + piece * 1.4);
 	}
 
 	private static Vec3 along(Vec3[] finger, double s) {
@@ -454,8 +560,8 @@ final class GrownWings {
 		return new Vec3(v[0], v[1], v[2]);
 	}
 
-	private void emit(Mesh out, Shape shape, Joints j, Vec3[][][] skin, boolean up, int side, int skip) {
-		Pen pen = new Pen(out, up ? -1.0 : 1.0, side, shape.mid, this.width, this.height);
+	private void emit(Mesh out, Shape shape, Joints j, Vec3[][][] skin, boolean up, int side, int skip, Tilt tilt, boolean few) {
+		Pen pen = new Pen(out, up ? -1.0 : 1.0, side, shape.mid, this.width, this.height, shape.dense, tilt);
 		for (int i = 0; i < skin.length; i++) {
 			Vec3[][] g = skin[i], n = normals(g);
 			for (int a = 0; a < g.length - 1; a++) {
@@ -467,7 +573,7 @@ final class GrownWings {
 				}
 			}
 		}
-		bones(shape, j, pen);
+		bones(shape, j, pen, few);
 	}
 
 	private static Vec3[][] normals(Vec3[][] g) {
@@ -487,17 +593,17 @@ final class GrownWings {
 	}
 
 	/** Puts the wing's points on its side of the bone it hangs on. */
-	private record Pen(Mesh out, double y, int side, double mid, int width, int height) {
+	private record Pen(Mesh out, double y, int side, double mid, int width, int height, double dense, Tilt tilt) {
 		private static final int ARM = 0, FINGER = 1, CLAW = 2;
 
 		void skin(Vec3 p, Vec3 n, float[] uv) {
-			this.out.corner((p.x * this.side + this.mid) / 16.0, p.y * this.y / 16.0, p.z / 16.0, uv[0], uv[1], n.x * this.side, n.y * this.y, n.z);
+			corner(p, n, uv[0], uv[1]);
 		}
 
 		/** A length of bone: a square rod, thinner at one end, coloured from its own two rows of the painting. */
 		void rod(Vec3 p, Vec3 q, double from, double to, int kind) {
 			Vec3 on = q.subtract(p).normalize(), h = on.cross(Math.abs(on.y) < 0.9 ? new Vec3(0.0, 1.0, 0.0) : new Vec3(1.0, 0.0, 0.0)).normalize(), v = on.cross(h);
-			double a = from / 2.0 * 1.05, b = Math.max(to / 2.0 * 1.05, 0.12), length = Mth.clamp(q.distanceTo(p), 1.0, this.width - 2);
+			double a = from / 2.0 * 1.05, b = Math.max(to / 2.0 * 1.05, 0.12), length = Mth.clamp(q.distanceTo(p) * this.dense, 1.0, this.width - 2);
 			double start = Math.abs(Math.round(p.x * 7.0 + p.z * 13.0 + kind * 31)) % Math.max(1, (int) (this.width - length - 1)) / (double) this.width, end = start + length / this.width;
 			for (int i = 0; i < 4; i++) {
 				double x = i < 2 ? 1.0 : -1.0, y = i == 0 || i == 3 ? 1.0 : -1.0;
@@ -512,29 +618,35 @@ final class GrownWings {
 			}
 		}
 
-		private void corner(Vec3 p, Vec3 n, double u, double v) {
+		private void corner(Vec3 from, Vec3 facing, double u, double v) {
+			Vec3 p = this.tilt.point(from), n = this.tilt.way(facing);
 			this.out.corner((p.x * this.side + this.mid) / 16.0, p.y * this.y / 16.0, p.z / 16.0, u, v, n.x * this.side, n.y * this.y, n.z);
 		}
 	}
 
-	private static void bones(Shape s, Joints j, Pen out) {
+	/** {@code few}: a finger in three lengths and no claw at its end, for one far off. */
+	private static void bones(Shape s, Joints j, Pen out, boolean few) {
 		double t = s.thick, claw = s.claw;
 		out.rod(j.spine, j.shoulder, 2.4 * t, 2.6 * t, Pen.ARM);
 		limb(out, j.shoulder, j.elbow, 2.6 * t, 3.1 * t, 1.9 * t);
 		limb(out, j.elbow, j.wrist, 2.0 * t, 2.2 * t, 1.5 * t);
 		// a spur off the back of the elbow
-		hook(out, j.elbow, j.elbow.subtract(j.shoulder).normalize().add(0.0, -0.5, 0.35), new Vec3(0.0, 0.1, 0.5), 7.5 * t * claw, 1.5 * t);
+		hook(out, j.elbow, j.elbow.subtract(j.shoulder).normalize().add(0.0, -0.5, 0.35), new Vec3(0.0, 0.1, 0.5), 7.5 * t * claw * s.spur, 1.5 * t);
 		for (int i = 0; i < j.fingers.length; i++) {
 			Vec3[] finger = j.fingers[i];
 			double root = (1.45 - 0.12 * i) * t;
-			for (int k = 0; k < ALONG; k++) {
-				out.rod(finger[k], finger[k + 1], root * girth(k), root * girth(k + 1), Pen.FINGER);
+			for (int k = 0, next; k < ALONG; k = next) {
+				next = few ? Math.min(ALONG, k + 3) : k + 1;
+				out.rod(finger[k], finger[next], root * girth(k), root * girth(next), Pen.FINGER);
+			}
+			if (few) {
+				continue;
 			}
 			hook(out, finger[ALONG], finger[ALONG].subtract(finger[ALONG - 1]), new Vec3(0.0, 0.35, 0.1), (5.0 - 0.5 * i) * t * claw, root * girth(ALONG));
 		}
 		// the thumb: up and out of the wrist, hooking forward over the leading edge
 		Vec3 on = j.wrist.subtract(j.elbow).normalize();
-		hook(out, j.wrist, on.scale(0.5).add(0.0, -1.0, -0.1), on.scale(0.55).add(0.0, 0.25, -0.35), 13.0 * t * claw, 1.7 * t);
+		hook(out, j.wrist, on.scale(0.5).add(0.0, -1.0, -0.1), on.scale(0.55).add(0.0, 0.25, -0.35), 13.0 * t * claw * s.thumb, 1.7 * t);
 	}
 
 	/** How thick a finger is at its {@code k}th joint (of its root): narrowing, with a knuckle a third and two thirds down. */

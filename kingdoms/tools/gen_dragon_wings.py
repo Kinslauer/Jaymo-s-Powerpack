@@ -111,16 +111,16 @@ def laid(w):
 	"""Which piece of the skin each texel is in, and where on it: {(x, y): (piece, across, down)}, and the painting's size."""
 	skin = still(w)
 	flat = [p for piece in skin for row in piece for p in row]
-	x0, z0 = min(p[0] for p in flat), min(p[2] for p in flat)
-	width = math.ceil(max(p[0] for p in flat) - x0) + 2
-	height = math.ceil(max(p[2] for p in flat) - z0) + 2 + STRIP
+	x0, z0, dense = min(p[0] for p in flat), min(p[2] for p in flat), w.get('dense', 1)
+	width = math.ceil((max(p[0] for p in flat) - x0) * dense) + 2
+	height = math.ceil((max(p[2] for p in flat) - z0) * dense) + 2 + STRIP
 	own = {}
 	for bay, g in enumerate(skin):
 		rows, columns = len(g) - 1, len(g[0]) - 1
 		for a in range(rows):
 			for c in range(columns):
 				at = [(a, c), (a, c + 1), (a + 1, c + 1), (a + 1, c)]
-				q = [(g[i][j][0] - x0 + 1, g[i][j][2] - z0 + 1) for i, j in at]
+				q = [((g[i][j][0] - x0) * dense + 1, (g[i][j][2] - z0) * dense + 1) for i, j in at]
 				for tri in ((0, 1, 2), (0, 2, 3)):
 					(ax, ay), (bx, by), (dx, dy) = (q[i] for i in tri)
 					va, vb, vd = ((at[i][1] / columns, at[i][0] / rows) for i in tri)
