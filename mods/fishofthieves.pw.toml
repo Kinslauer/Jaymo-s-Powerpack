@@ -1,0 +1,13 @@
+name = "Fish of Thieves"
+filename = "fish_of_thieves-mc26.3-v26.3.1.3-fabric.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/BzOTnuqM/versions/6TA8ZJB6/fish_of_thieves-mc26.3-v26.3.1.3-fabric.jar"
+hash-format = "sha512"
+hash = "a4ff2f0f97714b65c7e77632a9d692f43249d2e6f08235c4bf28cb1d8c1dc19a1938c1425b188953c5feb8ef5760ca6553e10351aaebc27fe2610e715aece288"
+
+[update]
+[update.modrinth]
+mod-id = "BzOTnuqM"
+version = "6TA8ZJB6"

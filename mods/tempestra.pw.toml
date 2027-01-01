@@ -1,0 +1,8 @@
+name = "Tempestra"
+filename = "tempestra-2.0.0-26.3-jaymo.1.jar"
+side = "client"
+
+[download]
+url = "https://github.com/Kinslauer/jaymo-s-powerpack/releases/download/tester-pack-files/tempestra-2.0.0-26.3-jaymo.1-1fc2f64c5bc4.jar"
+hash-format = "sha256"
+hash = "a251109c44fc86a7b6b3afb4df3c6c721b96487d59d51d7e55394417ad70556b"

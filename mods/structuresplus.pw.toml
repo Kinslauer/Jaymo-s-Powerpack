@@ -1,0 +1,13 @@
+name = "Structures+"
+filename = "Structures+ v3.2.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/6WwYmxGF/versions/KpknLHI9/Structures%2B%20v3.2.jar"
+hash-format = "sha512"
+hash = "8660f2787f1d5b859b698552347bb9aa4f8a40a1203b6eff65939ca7fed1c3723939b8ec62dad8de372312c620d00511d043eee2bb753a78aab28ecfafba1022"
+
+[update]
+[update.modrinth]
+mod-id = "6WwYmxGF"
+version = "KpknLHI9"

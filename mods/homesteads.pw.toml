@@ -1,0 +1,13 @@
+name = "homesteads"
+filename = "homesteads-3.0.1-for-fabric-26.3.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/6ItsEKMh/versions/aFhoa5XF/homesteads-3.0.1-for-fabric-26.3.jar"
+hash-format = "sha512"
+hash = "7d494b8d6be718335053dc6e04ee7881868c61e4da89ee18172eb5d72618e03ad274521f5d3bfea91743372d646e4c5bd0a857000b78a3f7f62fc684c3a2efa2"
+
+[update]
+[update.modrinth]
+mod-id = "6ItsEKMh"
+version = "aFhoa5XF"

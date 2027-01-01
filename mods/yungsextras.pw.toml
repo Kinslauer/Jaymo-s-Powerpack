@@ -1,0 +1,8 @@
+name = "YUNG's Extras"
+filename = "yungsextras-6.1.0+26.3.jaymo.1.jar"
+side = "both"
+
+[download]
+url = "https://github.com/Kinslauer/jaymo-s-powerpack/releases/download/tester-pack-files/yungsextras-6.1.0-26.3.jaymo.1-3af690bb6f71.jar"
+hash-format = "sha256"
+hash = "bb641e6d135a918003ff00d151724734beece528e9072b77cc4279d2947ac975"

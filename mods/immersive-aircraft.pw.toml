@@ -1,0 +1,8 @@
+name = "Immersive Aircraft"
+filename = "immersive-aircraft-1.7.0-26.3-jaymo.2.jar"
+side = "both"
+
+[download]
+url = "https://github.com/Kinslauer/jaymo-s-powerpack/releases/download/tester-pack-files/immersive-aircraft-1.7.0-26.3-jaymo.2-143890004cd0.jar"
+hash-format = "sha256"
+hash = "7722f86a1f2457921fe62d965cccdb567289ddae8128492f8d8a6379802b37a0"

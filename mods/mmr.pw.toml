@@ -1,0 +1,13 @@
+name = "MoogsMineshaftsReimagined"
+filename = "MoogsMineshaftsReimagined-universal-1.21-1.2.1.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/z25hqseO/versions/ADz69qqh/MoogsMineshaftsReimagined-universal-1.21-1.2.1.jar"
+hash-format = "sha512"
+hash = "3540a49694fe5f220832783c491a433e77603368edf0a18cf01da214234215dc32e98663609501216cefad69ce864764e505016625afa1542c37466aee4fb2f6"
+
+[update]
+[update.modrinth]
+mod-id = "z25hqseO"
+version = "ADz69qqh"

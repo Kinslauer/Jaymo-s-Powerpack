@@ -1,0 +1,13 @@
+name = "Country Roads"
+filename = "country-roads-1777943-9876420.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "84658bbfa5d6ca6bb8097e24d8f2e5d263249a17"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 9876420
+project-id = 1777943

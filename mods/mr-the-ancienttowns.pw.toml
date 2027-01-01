@@ -1,0 +1,13 @@
+name = "The Ancient Towns"
+filename = "the-ancient-towns-1.2.2.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/unlSRCag/versions/DXaOeGt2/the-ancient-towns-1.2.2.jar"
+hash-format = "sha512"
+hash = "5010e0178316973c8d912f31a8de2919587fa52d80508302d3c08e36b00104fe9e0e25137563111134d7255fc15d20289acdfe005a3e5fcb49192d63f40e9ee5"
+
+[update]
+[update.modrinth]
+mod-id = "unlSRCag"
+version = "DXaOeGt2"

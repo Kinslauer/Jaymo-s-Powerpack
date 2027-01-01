@@ -1,0 +1,8 @@
+name = "YUNG's Better Ocean Monuments"
+filename = "betteroceanmonuments-5.1.1+26.3.jaymo.1.jar"
+side = "both"
+
+[download]
+url = "https://github.com/Kinslauer/jaymo-s-powerpack/releases/download/tester-pack-files/betteroceanmonuments-5.1.1-26.3.jaymo.1-6932de961b7a.jar"
+hash-format = "sha256"
+hash = "3b74966fdb19aa3e8e640e422d90bb334f75614155223afb768d96be340af677"
