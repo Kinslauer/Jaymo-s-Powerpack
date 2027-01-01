@@ -129,6 +129,9 @@ public final class WeatherLife {
 			}
 		}
 		for (ServerPlayer player : level.players()) {
+			if (!Loaded.under(player)) {
+				continue;
+			}
 			if ((tick + player.getId()) % EVERY == 0 && !player.isSpectator() && player.isAlive()) {
 				look(level, player, raining, now);
 			}

@@ -664,6 +664,9 @@ public final class Careers {
 	private static void tick(MinecraftServer server) {
 		int t = server.getTickCount();
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (!Loaded.under(player)) {
+				continue;
+			}
 			eating(player);
 			if (t % CHECK_TICKS == 0) {
 				smithTags(player);

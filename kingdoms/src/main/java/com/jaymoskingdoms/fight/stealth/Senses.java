@@ -2,6 +2,7 @@ package com.jaymoskingdoms.fight.stealth;
 
 import com.jaymoskingdoms.Arrests;
 import com.jaymoskingdoms.Bearers;
+import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.player.skills.Bridges;
 import com.jaymoskingdoms.CampSuppers;
 import com.jaymoskingdoms.CaptiveConduct;
@@ -1354,6 +1355,9 @@ public final class Senses {
 	private static void tick(MinecraftServer server) {
 		boolean gauge = server.getTickCount() % GAUGE_TICKS == 0;
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (!Loaded.under(player)) {
+				continue;
+			}
 			Vec3 now = player.position();
 			Vec3 was = LAST_POS.put(player.getUUID(), now);
 			double dx = was == null ? 0.0 : now.x - was.x, dz = was == null ? 0.0 : now.z - was.z;

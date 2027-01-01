@@ -171,6 +171,9 @@ public final class IllagerHolds {
 			return;
 		}
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (!Loaded.under(player)) {
+				continue;
+			}
 			if (player.isSpectator() || !(player.level() instanceof ServerLevel level)) {
 				continue;
 			}

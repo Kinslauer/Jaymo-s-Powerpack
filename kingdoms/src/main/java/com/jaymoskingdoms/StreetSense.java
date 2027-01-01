@@ -179,6 +179,9 @@ public final class StreetSense {
 	private static void tick(MinecraftServer server) {
 		int tick = server.getTickCount();
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (!Loaded.under(player)) {
+				continue;
+			}
 			if (player.isSpectator() || !player.isAlive() || Downed.isDowned(player)) {
 				continue;
 			}

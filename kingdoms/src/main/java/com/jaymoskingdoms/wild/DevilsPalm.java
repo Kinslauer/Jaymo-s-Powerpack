@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.wild;
 
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.Loaded;
 import com.mojang.serialization.MapCodec;
 import com.jaymoskingdoms.spirits.SpiritVoice;
 import java.util.ArrayList;
@@ -130,6 +131,9 @@ public final class DevilsPalm extends Structure {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % VISIT_EVERY == 0) {
 				for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+					if (!Loaded.under(player)) {
+						continue;
+					}
 					visit(player);
 				}
 			}
