@@ -187,13 +187,15 @@ public final class WebDown {
 		for (Iterator<Map.Entry<LivingEntity, Hold>> it = HELD.entrySet().iterator(); it.hasNext(); ) {
 			Map.Entry<LivingEntity, Hold> entry = it.next();
 			LivingEntity body = entry.getKey();
+			// (taken now: once removed, this map's entry can't be read)
+			Hold hold = entry.getValue();
 			boolean here = !body.isRemoved() && body.isAlive();
 			if (here && Webbed.layers(body) > 0 && !Carry.isCarried(body) && !KitchenCompat.heldLimp(body)
-				&& body.position().distanceToSqr(entry.getValue().at()) <= TORN * TORN && hold((Mob) body)) {
+				&& body.position().distanceToSqr(hold.at()) <= TORN * TORN && hold((Mob) body)) {
 				continue;
 			}
 			it.remove();
-			freed(body, entry.getValue());
+			freed(body, hold);
 		}
 	}
 
