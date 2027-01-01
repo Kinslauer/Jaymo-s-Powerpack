@@ -155,7 +155,7 @@ public final class NightPlayTests {
 	}
 
 	/** Fed, it burns steady and the watch is kept. */
-	@GameTest(maxTicks = 600)
+	@GameTest(environment = "jaymoskingdoms-test:lamp_fed", maxTicks = 600)
 	public void theLampIsFedAndTheWatchIsKept(final GameTestHelper helper) {
 		final ServerPlayer you = keeping(helper, LAMP);
 		helper.runAfterDelay(60, () -> {

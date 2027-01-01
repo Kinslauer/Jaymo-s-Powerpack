@@ -1,0 +1,16 @@
+{
+  "item.jaymoskingdoms.bosun_anchor": "Bosun's Anchor",
+  "entity.jaymoskingdoms.bosun_anchor": "Bosun's Anchor",
+  "speech.jaymoskingdoms.hinds_men.priest.0": "They went down with a temple's bell. I think they want to hear it, one stroke for each man. I would not swear to that.",
+  "speech.jaymoskingdoms.hinds_men.priest.1": "My old master rang the bell for men like these, once for each. He never would say why.",
+  "speech.jaymoskingdoms.hinds_men.seen.0": "They're only standing there. Somebody ring that bell, or leave them be, but don't strike them.",
+  "speech.jaymoskingdoms.hinds_men.seen.1": "Nine of them, off the sea, and dripping. My gran said you ring the bell for them. Once for each.",
+  "speech.jaymoskingdoms.hinds_men.rested": "That's nine. That's all of them.",
+  "speech.jaymoskingdoms.hinds_men.rested.some": "That's the last of them. Let them lie.",
+  "word.jaymoskingdoms.hinds_men.0": "Nine drowned men walked up out of the sea on the dark of the moon, %3$s. They went straight to the graves.",
+  "word.jaymoskingdoms.hinds_men.1": "There was a bell ringing under the water last night, %3$s. Then the men came up.",
+  "word.jaymoskingdoms.hinds_men.2": "A crew came up the tide %3$s, captain and all. They wouldn't look at anybody. They were looking for the burying ground.",
+  "word.jaymoskingdoms.hinds_rested.0": "They rang the bell for the drowned men %3$s, one stroke each, and they lay down. All nine.",
+  "word.jaymoskingdoms.hinds_rested.1": "The Hind's men are in the ground %3$s. Somebody had the sense to ring for them.",
+  "word.jaymoskingdoms.hinds_rested.2": "Nine strokes in the night, %3$s, and nothing since. The sea's been quiet."
+}

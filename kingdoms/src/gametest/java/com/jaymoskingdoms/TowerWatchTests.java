@@ -57,7 +57,8 @@ public final class TowerWatchTests {
 		over.setAttached(Factions.ALL, over.getAttachedOrElse(Factions.ALL, List.<Faction>of()).stream().filter(f -> f.id() != village.id()).toList());
 	}
 
-	@GameTest(skyAccess = true, maxTicks = 700)
+	// (apart from everyone else's tests: it passes alone, and failed twice in a row among fifty others)
+	@GameTest(environment = "jaymoskingdoms-test:tower_watch", skyAccess = true, maxTicks = 700)
 	public void aLookoutKeepsTheTowerWithALamp(final GameTestHelper helper) {
 		OpenSky.over(helper);
 		final ServerLevel level = helper.getLevel();
