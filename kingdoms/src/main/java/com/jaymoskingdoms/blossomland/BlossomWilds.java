@@ -54,7 +54,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * What grows on Mohknee beside the cherry: the maple and the ginkgo, green until autumn and then red and gold
- * ({@link TurningLeaves}); the red spider lily, which the blossom folk plant on their graves and which is poison;
+ * ({@link TurningLeaves}) and bare in winter ({@link WinterBoughs}); the pink moss of the hillsides ({@link PinkMoss}); the red spider lily, which the blossom folk plant on their graves and which is poison;
  * wisteria, hanging from whatever holds it; and bamboo in thickets. The trees, lilies and bamboo are scattered over the far
  * land's groves, forests and meadows by worldgen (placed features kept to Mohknee by {@link OnMohknee}), and a new
  * village has a few maples and ginkgos planted round it ({@link #plantRound}). The blocks' models, loot and names come
@@ -63,12 +63,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class BlossomWilds {
 	public static Block MAPLE_LEAVES, GINKGO_LEAVES, MAPLE_SAPLING, GINKGO_SAPLING, SPIDER_LILY, WISTERIA, PALE_WISTERIA;
 	public static Block FIR_LOG, FIR_WOOD, STRIPPED_FIR_LOG, STRIPPED_FIR_WOOD, FIR_PLANKS, FIR_SLAB, FIR_STAIRS, FIR_FENCE, FIR_FENCE_GATE, FIR_DOOR;
-	public static Block DARK_BAMBOO, PAMPAS_GRASS, TALL_PAMPAS_GRASS;
+	public static Block DARK_BAMBOO, PAMPAS_GRASS, TALL_PAMPAS_GRASS, PINK_MOSS, WINTER_BOUGHS;
 
 	public static final ResourceKey<Feature> MAPLE = ResourceKey.create(Registries.FEATURE, JaymosKingdoms.id("maple"));
 	public static final ResourceKey<Feature> GINKGO = ResourceKey.create(Registries.FEATURE, JaymosKingdoms.id("ginkgo"));
 	/** The far land's scattered growth, in the order it is laid down. */
-	static final String[] SCATTERED = {"mohknee_maples", "mohknee_ginkgos", "mohknee_bamboo", "mohknee_spider_lilies"};
+	static final String[] SCATTERED = {"mohknee_maples", "mohknee_ginkgos", "mohknee_pink_moss", "mohknee_bamboo", "mohknee_spider_lilies"};
 
 	/**
 	 * The pale grove: the Nether biome the blossom folk's telling of the demons' country comes from (its moss, trees and
@@ -121,6 +121,11 @@ public final class BlossomWilds {
 		TALL_PAMPAS_GRASS = BlossomBlocks.block("tall_pampas_grass", new DoublePlantBlock(BlossomBlocks.copy("tall_pampas_grass", Blocks.TALL_GRASS)),
 			60, 100, DoubleHighBlockItem::new);
 
+		// the pink moss of the hillsides, and the bare boughs of winter (mo-moss)
+		PINK_MOSS = BlossomBlocks.block("pink_moss", new PinkMoss(BlossomBlocks.copy("pink_moss", Blocks.MOSS_CARPET).mapColor(MapColor.COLOR_PINK)), 60, 100);
+		WINTER_BOUGHS = BlossomBlocks.block("winter_boughs", new WinterBoughs(leaves("winter_boughs", MapColor.COLOR_BLACK)), 30, 60);
+		PinkMoss.register();
+		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosKingdoms.id("pink_moss_slopes"), PinkMoss.Slopes.CODEC);
 		Registry.register(BuiltInRegistries.PLACEMENT_MODIFIER_TYPE, JaymosKingdoms.id("on_mohknee"), OnMohknee.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosKingdoms.id("blossom_template"), BlossomTemplateFeature.CODEC);
 		for (String name : SCATTERED) {
@@ -223,6 +228,9 @@ public final class BlossomWilds {
 			}
 			if (Mohknee.on(pos.getX(), pos.getZ())) {
 				HornetNest.tryStart(level, pos, random);
+			}
+			if (WinterBoughs.season(state, level, pos)) {
+				return;
 			}
 			String season = KitchenCompat.season(level);
 			boolean turned = season == null || season.equals("autumn") || season.equals("winter");
