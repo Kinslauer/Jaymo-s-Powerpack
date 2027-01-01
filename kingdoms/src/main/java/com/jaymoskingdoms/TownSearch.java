@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -26,7 +27,8 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import org.jspecify.annotations.Nullable;
 
 /**
- * {@link TownWakes}' search for a land's nearest town, on a background thread. Which village wins a spot's draw is found by
+ * The search for the nearest of some towns, on a background thread: {@link TownWakes}' for a land's own, and
+ * {@link EpicTowns}' for any Epic town further out. Which village wins a spot's draw is found by
  * laying out village after village there ({@link PoolPick#winner}), and a spot can't be left half done: on the server's
  * tick it stopped the game however small the share it was given. Everything it needs of the level is taken on the server
  * thread when it's made; the background reads only the generator and the templates, as the capital's search
@@ -40,14 +42,19 @@ final class TownSearch {
 	private volatile boolean cancelled;
 
 	/**
-	 * Starts looking for {@code town} within {@code rings} spacings of {@code from}, leaving out the start chunks (packed) in
+	 * Starts looking for the nearest of {@code towns} within {@code rings} spacings of {@code from}, leaving out the start chunks (packed) in
 	 * {@code skip}. {@code winners} keeps each spot's winner, so the next land's search (the same spots) needn't draw again.
 	 */
-	TownSearch(ServerLevel level, Holder<Structure> town, ChunkPos from, int rings, Set<Long> skip, Map<Long, Optional<Holder<Structure>>> winners) {
+	TownSearch(ServerLevel level, List<Holder<Structure>> towns, ChunkPos from, int rings, Set<Long> skip, Map<Long, Optional<Holder<Structure>>> winners) {
 		Stacked.Ground ground = Stacked.overworldGround(level);
 		ChunkGeneratorStructureState state = ground.structures();
 		List<Spot> spots = new ArrayList<>();
-		for (StructurePlacement placement : state.getPlacementsForStructure(town)) {
+		// (towns that share a placement share its spots: each is looked at once)
+		Set<StructurePlacement> placements = new LinkedHashSet<>();
+		for (Holder<Structure> town : towns) {
+			placements.addAll(state.getPlacementsForStructure(town));
+		}
+		for (StructurePlacement placement : placements) {
 			if (!(placement instanceof RandomSpreadStructurePlacement spread)) {
 				continue;
 			}
@@ -63,10 +70,10 @@ final class TownSearch {
 		spots.sort(Comparator.comparingInt(Spot::distance));
 		RegistryAccess registries = level.registryAccess();
 		StructureTemplateManager templates = level.getServer().getStructureTemplateManager();
-		this.answer = CompletableFuture.supplyAsync(() -> look(registries, templates, ground, town, spots, winners), Util.backgroundExecutor());
+		this.answer = CompletableFuture.supplyAsync(() -> look(registries, templates, ground, towns, spots, winners), Util.backgroundExecutor());
 	}
 
-	private @Nullable ChunkPos look(RegistryAccess registries, StructureTemplateManager templates, Stacked.Ground ground, Holder<Structure> town,
+	private @Nullable ChunkPos look(RegistryAccess registries, StructureTemplateManager templates, Stacked.Ground ground, List<Holder<Structure>> towns,
 		List<Spot> spots, Map<Long, Optional<Holder<Structure>>> winners) {
 		// (this thread's own: a climate sampler's caches aren't shared between threads)
 		Climate.Sampler climate = ground.randomState().createClimateSampler(SamplerContext.builder().enableCaches().build());
@@ -81,18 +88,21 @@ final class TownSearch {
 			}
 			Optional<Holder<Structure>> winner = winners.get(chunk.pack());
 			if (winner == null) {
-				// the land's own biome first: cheap, and most spots aren't on this town's land
+				// the land's own biome first: cheap, and most spots aren't on these towns' land
 				int x = chunk.getMinBlockX() + 8, z = chunk.getMinBlockZ() + 8;
 				int y = ground.generator().getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, ground.heights(), ground.randomState());
 				Holder<Biome> biome = biomes.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z));
-				if (!town.value().biomes().contains(biome)) {
+				if (towns.stream().noneMatch(town -> town.value().biomes().contains(biome))) {
 					continue;
 				}
 				winner = Optional.ofNullable(PoolPick.winner(registries, templates, ground, climate, chunk, spot.placement()));
 				winners.put(chunk.pack(), winner);
 			}
-			if (winner.isPresent() && winner.get().value() == town.value()) {
-				return chunk;
+			if (winner.isPresent()) {
+				Structure won = winner.get().value();
+				if (towns.stream().anyMatch(town -> town.value() == won)) {
+					return chunk;
+				}
 			}
 		}
 		return null;
