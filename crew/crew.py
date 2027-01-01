@@ -22,13 +22,13 @@ def shot(name):
     jpg=png[:-3]+"jpg"; subprocess.run(["ffmpeg","-y","-loglevel","error","-i",png,"-q:v","4",jpg]); os.remove(png); return {"file":jpg}
 def film_start(name,every=100): 
     d=f"{HERE}/films/{name}"; subprocess.run(["rm","-rf",d]); return call("film",dir=d,every=every)
-def film_end(name):
+def film_end(name,slow=1):
     call("cut"); time.sleep(1.5); d=f"{HERE}/films/{name}"
     st=sorted((int(a),int(b)) for a,b in (l.split() for l in open(d+"/stamps.txt"))); st=[s for s in st if os.path.exists(f"{d}/{s[0]:05d}.png")]
     with open(d+"/list.txt","w") as f:
         for i,(n,t) in enumerate(st):
-            dur=(st[i+1][1]-t if i+1<len(st) else 200)/1000; f.write(f"file '{n:05d}.png'\nduration {max(dur,.01):.3f}\n")
-    out=d+".mp4"; subprocess.run(["ffmpeg","-y","-loglevel","error","-f","concat","-i",d+"/list.txt","-vf","fps=20,format=yuv420p","-crf","24",out],check=True); subprocess.run(["rm","-rf",d]); return {"file":out,"frames":len(st),"seconds":st[-1][1]/1000}
+            dur=(st[i+1][1]-t if i+1<len(st) else 200)/1000/slow; f.write(f"file '{n:05d}.png'\nduration {max(dur,.01):.3f}\n")
+    out=d+".mp4"; subprocess.run(["ffmpeg","-y","-loglevel","error","-f","concat","-i",d+"/list.txt","-vf","fps=20,format=yuv420p","-crf","24",out],check=True); subprocess.run(["rm","-rf",d]); return {"file":out,"frames":len(st),"seconds":round(st[-1][1]/1000/slow,2)}
 def sheet(name,n=12,cols=4):
     src=f"{HERE}/films/{name}.mp4"; dur=float(subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",src],capture_output=True,text=True).stdout)
     out=f"{HERE}/shots/{name}-sheet.jpg"; subprocess.run(["ffmpeg","-y","-loglevel","error","-i",src,"-vf",f"fps={n/dur},scale=480:-1,tile={cols}x{-(-n//cols)}","-frames:v","1","-q:v","4",out]); return {"file":out}

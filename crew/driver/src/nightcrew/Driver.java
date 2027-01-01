@@ -172,6 +172,10 @@ public class Driver implements ClientModInitializer {
 		near.sort(Comparator.comparingDouble(e -> e.distanceTo(p))); JsonArray en = new JsonArray(); int n = 0;
 		for (Entity e : near) { if (++n > 40) { en.add("... " + (near.size() - 40) + " more"); break; } en.add(e.getId() + " " + BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()) + " \"" + e.getName().getString() + "\" " + nums(e.getX(), e.getY(), e.getZ()) + " d=" + Math.round(e.distanceTo(p) * 10) / 10.0 + (e instanceof LivingEntity l ? " hp=" + l.getHealth() + "/" + l.getMaxHealth() : "")); }
 		o.add("near", en);
+		o.addProperty("riding", p.getVehicle() == null ? "" : BuiltInRegistries.ENTITY_TYPE.getKey(p.getVehicle().getType()).toString());
+		// (the line over the hotbar, while it shows)
+		try { var w = mc.gui.hud.getClass().getDeclaredField("overlayMessageString"); w.setAccessible(true); var left = mc.gui.hud.getClass().getDeclaredField("overlayMessageTime"); left.setAccessible(true);
+			Object v = w.get(mc.gui.hud); o.addProperty("words", v != null && left.getInt(mc.gui.hud) > 0 ? ((net.minecraft.network.chat.Component) v).getString() : ""); } catch (ReflectiveOperationException e) { o.addProperty("words", "?" + e); }
 		JsonArray chat = new JsonArray();
 		try { var f = ChatComponent.class.getDeclaredField("allMessages"); f.setAccessible(true); Object hud = mc.gui.hud; ChatComponent cc = null;
 			for (var m : hud.getClass().getMethods()) if (m.getReturnType() == ChatComponent.class && m.getParameterCount() == 0) cc = (ChatComponent) m.invoke(hud);

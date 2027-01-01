@@ -4,7 +4,7 @@ import time
 from scene import *
 
 
-@scene("fallen-icon-weapons", needs="The Fallen Icon holds his mace in his first form and his greatsword in his second, never both")
+@scene("fallen-icon-weapons", needs="The Fallen Icon holds his mace in his first form and his greatsword in his second, never both", fixed=True)
 def fallen_icon(c):
     c.view("first")
     for two, form in ((0, "first form"), (1, "second form")):
@@ -23,7 +23,7 @@ def fallen_icon(c):
             c.film(f"{form}, {side}", 3)
 
 
-@scene("nehemoth-swipes", needs="Every swipe of the Nehemoth is seen: two heavy ones and a quick one, from either side")
+@scene("nehemoth-swipes", needs="Every swipe of the Nehemoth is seen: two heavy ones and a quick one, from either side", fixed=True)
 def nehemoth(c):
     c.stage(time_of_day="midnight")
     c.op("effect give @s minecraft:resistance 600 4 true")
@@ -44,6 +44,6 @@ def nehemoth(c):
             time.sleep(.3)
     hp = c.state().get("health")
     c.film("it fights the player", 25, fight)
-    c.check("it struck the player", c.state().get("health") != hp or c.state().get("hurt"), c.state().get("health"))
+    c.check("it struck the player", c.state().get("health") != hp, c.state().get("health"))
     c.op("gamemode creative @s")
     c.op("kill @e[type=jaymoskingdoms:nehemoth,distance=..80]")

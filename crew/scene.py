@@ -11,22 +11,46 @@
 
 check() is for what a computer can tell (something is there, a number moved, a screen opened). How it looks is judged from
 the film. Commands run as the server, "~" meaning where the player stands.
+
+Once the floor is laid the game runs in slow motion (Clock), so that a computer without a graphics card still draws every
+blow, and films are played back at true speed. All times in a scene are the game's: time.sleep(1) is 20 ticks, however long
+they take. What goes by the computer's own clock instead of ticks looks too quick in a film.
 """
 import json
 import os
 import re
 import sys
-import time
+import time as real
 import traceback
 
 import crew
 
-SCENES = {}
+SCENES, HELD = {}, set()
 
 
-def scene(name, prs=(), needs=""):
+class Clock:
+    """The game's own time, in seconds: what scenes get as `time`."""
+    PACE = int(os.environ.get("CREW_PACE", "5"))     # ticks a second while a scene plays; 20 is true speed
+    slow, was, at = 1.0, 0.0, real.time()
+
+    def rate(self, ticks):
+        self.was, self.at, self.slow = self.time(), real.time(), 20 / ticks
+        crew.op(f"tick rate {ticks}")
+
+    def time(self):
+        return self.was + (real.time() - self.at) / self.slow
+
+    def sleep(self, seconds):
+        real.sleep(max(0, seconds) * self.slow)
+
+
+time = Clock()
+
+
+def scene(name, prs=(), needs="", fixed=False):
+    """fixed: this branch mends it, so it is played in the pack as it is too, and the two are seen side by side."""
     def keep(f):
-        SCENES[name] = dict(name=name, prs=[int(p) for p in prs], needs=needs, run=f, file=os.path.basename(f.__code__.co_filename))
+        SCENES[name] = dict(name=name, prs=[int(p) for p in prs], needs=needs, fixed=fixed, run=f, file=os.path.basename(f.__code__.co_filename))
         return f
     return keep
 
@@ -48,6 +72,7 @@ class Cast:
 
     def stage(self, size=24, at=None, time_of_day="noon"):
         """A flat stone floor high over the land with nothing else near, the player standing in the middle looking along +z."""
+        time.rate(20)
         Cast.spot += 1
         # (over the land round spawn, made already: new land takes minutes)
         n = Cast.spot % 16
@@ -63,8 +88,39 @@ class Cast:
         crew.op(f"time set {time_of_day}")
         crew.op("weather clear 999999")
         crew.op(f"execute in minecraft:overworld run tp {self.me} {x} {y + 1} {z} 0 0")
-        self.close()
-        time.sleep(3)
+        self.calm()
+        time.rate(Clock.PACE)
+
+    def calm(self, seconds=4):
+        """Waits out the windows that open by themselves (key clashes, asked about once a session) and shuts them."""
+        quiet = time.time() + seconds
+        while time.time() < quiet:
+            kind = crew.call("screen").get("screen", "none")
+            if "KeyClash" in kind:
+                if "error" in crew.press("Skip all"):
+                    crew.press("Later")
+                quiet = time.time() + seconds
+            elif kind != "none":
+                self.close(); quiet = time.time() + seconds
+            time.sleep(.5)
+
+    def afresh(self):
+        """What the last scene left on the player is taken off: keys held, power, effects, things carried, a fight."""
+        for name in list(HELD) + ["key.attack", "key.use"]:
+            self.let_go(name)
+        HELD.clear()
+        for command in ("gamemode creative", "power clear", "effect clear", "clear"):
+            crew.op(f"execute as {self.me} at @s run {command} @s" if command != "gamemode creative" else f"gamemode creative {self.me}")
+        if self.peek("com.jaymospowers.client.fight.FightModeClient", "engaged") == "true":
+            self.key("key.keyboard.tab")
+        self.view("first")
+
+    def peek(self, cls, field):
+        """A static field of the game's own, as text; "a.b" looks inside."""
+        return crew.call("peek", **{"class": cls, "field": field}).get("value")
+
+    def scroll(self, by=1):
+        return crew.call("scroll", by=by)
 
     def state(self, **q):
         return crew.state(**q)
@@ -81,12 +137,13 @@ class Cast:
     # ---- hands
     def key(self, name, ms=80):
         """A key by its letter ("g"), its Minecraft name ("key.keyboard.left.shift") or the control's own ("key.jump")."""
-        r = crew.call("key", key=name if "." in name else "key.keyboard." + name, ms=ms)
+        r = crew.call("key", key=name if "." in name else "key.keyboard." + name, ms=round(ms * time.slow))
         if "error" in r:
             self.note(f"key {name}: {r['error']}")
         return r
 
     def hold(self, name):
+        HELD.add(name)
         return crew.call("key", key=name if "." in name else "key.keyboard." + name, action="down")
 
     def let_go(self, name):
@@ -97,17 +154,17 @@ class Cast:
         self.hold(first); time.sleep(.15); self.key(second, ms); time.sleep(.1); self.let_go(first)
 
     def attack(self, ms=60):
-        return crew.call("mouse", button="left", ms=ms)
+        return crew.call("mouse", button="left", ms=round(ms * time.slow))
 
     def use(self, ms=60):
-        return crew.call("mouse", button="right", ms=ms)
+        return crew.call("mouse", button="right", ms=round(ms * time.slow))
 
     def look(self, yaw, pitch=0, ms=0):
-        return crew.call("look", yaw=yaw, pitch=pitch, ms=ms)
+        return crew.call("look", yaw=yaw, pitch=pitch, ms=round(ms * time.slow))
 
     def look_at(self, thing, ms=0):
         """At one from near(), or at (x, y, z)."""
-        return crew.call("look", id=thing["id"], ms=ms) if isinstance(thing, dict) else crew.call("look", x=thing[0], y=thing[1], z=thing[2], ms=ms)
+        return crew.call("look", id=thing["id"], ms=round(ms * time.slow)) if isinstance(thing, dict) else crew.call("look", x=thing[0], y=thing[1], z=thing[2], ms=round(ms * time.slow))
 
     def view(self, which):
         """first, behind or front: F5 until the camera is there."""
@@ -149,7 +206,7 @@ class Cast:
                 during(self)
             time.sleep(max(0, seconds - (time.time() - t)))
         finally:
-            r = crew.film_end(n)
+            r = crew.film_end(n, time.slow)
         crew.sheet(n)
         self.clips.append(dict(label=label, file=f"films/{n}.mp4", sheet=f"shots/{n}-sheet.jpg", frames=r.get("frames"), seconds=r.get("seconds")))
         return r
@@ -199,23 +256,24 @@ def errors(path, start):
 def play(names):
     """Plays scenes one after another and writes films/report.json."""
     home, report = crew.HERE, []
+    crew.op("chunky pause")                        # (the land is made enough, and the film needs the machine)
     logs = {"server": home + "/srv/console.log", "game": home + "/game/console.log"}
     for n in names:
         s, c = SCENES[n], Cast(n)
         c.hud(True)
         print("== " + n, flush=True)
         at = {k: os.path.getsize(p) for k, p in logs.items()}
-        t = time.time(); crash = None
+        t = real.time(); crash = None
         try:
             s["run"](c)
         except Exception:
             crash = traceback.format_exc()[-1500:]; print(crash, flush=True)
-        for k in ("key.attack", "key.use", "key.sneak", "key.forward", "key.sprint", "key.jump"):
-            try: c.let_go(k)
-            except Exception: pass
         alive = "pos" in c.state()
+        if alive:
+            time.rate(20)
+            c.afresh()
         report.append(dict(name=n, prs=s["prs"], needs=s["needs"], file=s["file"], checks=c.checks, clips=c.clips, notes=c.notes, broke=crash, game_alive=alive,
-            errors={k: errors(p, at[k]) for k, p in logs.items()}, took=round(time.time() - t)))
+            errors={k: errors(p, at[k]) for k, p in logs.items()}, took=round(real.time() - t)))
         os.makedirs(home + "/films", exist_ok=True)
         json.dump(report, open(home + "/films/report.json", "w"), indent=1, ensure_ascii=False)
         if not alive:
@@ -230,15 +288,17 @@ if __name__ == "__main__":
     sys.modules["scene"] = sys.modules["__main__"]
     sys.path.insert(0, here + "/scenes")
     for f in sorted(glob.glob(here + "/scenes/*.py")):
-        importlib.import_module(os.path.basename(f)[:-3])
+        importlib.import_module(os.path.basename(f)[:-3]).time = time
     want = sys.argv[1:]
     flag = want.pop(0) if want and want[0].startswith("--") else ""
     size = int(want.pop(0)) if flag == "--batches" else 0
     names = [n for n, s in SCENES.items() if not want or any(w in (n, s["file"], s["file"][:-3]) for w in want)]
     if flag == "--batches":                        # for the night-crew workflow: one machine for each
-        batches = [dict(n=str(i // size + 1), scenes=" ".join(names[i:i + size])) for i in range(0, len(names), size)]
+        def split(pack, names):
+            return [dict(pack=pack, n=str(i // size + 1), scenes=" ".join(names[i:i + size])) for i in range(0, len(names), size)]
+        batches = split("after", names) + split("before", [n for n in names if SCENES[n]["fixed"]])
         if not want or "first-start" in want:      # the very first player in a new world, nothing skipped: a world of its own
-            batches.append(dict(n="first-start", scenes="first-start"))
+            batches.append(dict(pack="after", n="first-start", scenes="first-start"))
         print("batches=" + json.dumps(batches)); sys.exit()
     if not want and not flag:
         print("\n".join(f"{s['file']}: {n}" for n, s in SCENES.items())); sys.exit()

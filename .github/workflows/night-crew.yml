@@ -20,8 +20,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: night-crew-${{ github.ref }}
-  cancel-in-progress: true
+  # (a run's films are worth keeping: a later push plays beside it, it doesn't stop it)
+  group: night-crew-${{ github.run_id }}
 
 env:
   CREW_HOME: /home/runner/night
@@ -43,7 +43,7 @@ jobs:
       - id: b
         env:
           SCENES: ${{ inputs.scenes }}
-        run: python3 crew/scene.py --batches 20 $SCENES >> "$GITHUB_OUTPUT"
+        run: python3 crew/scene.py --batches 6 $SCENES >> "$GITHUB_OUTPUT"
 
   # The mods this branch changes, built, so its changes are played before they merge.
   jars:
@@ -78,16 +78,14 @@ jobs:
 
   play:
     needs: [list, jars]
-    name: ${{ matrix.pack }} ${{ matrix.batch.n }}
+    name: ${{ matrix.batch.pack }} ${{ matrix.batch.n }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: 14
       matrix:
         batch: ${{ fromJson(needs.list.outputs.batches) }}
-        # the same scenes in the pack as it is and with this branch's jars: what a fix changes is seen side by side
-        pack: [before, after]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -105,13 +103,13 @@ jobs:
       - name: Memory to spare
         run: sudo fallocate -l 10G /mnt/crew.swap && sudo chmod 600 /mnt/crew.swap && sudo mkswap /mnt/crew.swap && sudo swapon /mnt/crew.swap
       - uses: actions/download-artifact@v4
-        if: matrix.pack == 'after'
+        if: matrix.batch.pack == 'after'
         with:
           name: jars
           path: jars
       - name: The pack, the game and the driver
         run: |
-          [ ${{ matrix.pack }} = after ] && export OUR_JARS="$(ls -d "$PWD"/jars/*.jar 2>/dev/null | tr '\n' ' ')"
+          [ ${{ matrix.batch.pack }} = after ] && export OUR_JARS="$(ls -d "$PWD"/jars/*.jar 2>/dev/null | tr '\n' ' ')"
           bash crew/setup.sh
       - name: Play
         env:
@@ -129,6 +127,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: crew-${{ matrix.pack }}-${{ matrix.batch.n }}
+          name: crew-${{ matrix.batch.pack }}-${{ matrix.batch.n }}
           path: /home/runner/night/out
           retention-days: 7
