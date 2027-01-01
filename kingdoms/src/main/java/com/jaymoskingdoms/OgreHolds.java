@@ -620,6 +620,11 @@ public final class OgreHolds {
 		return false;
 	}
 
+	/** {@code ogre} is one of the band, or the Bogre, living in camp {@code camp}. */
+	static boolean livesIn(Entity ogre, int camp) {
+		return ogre.entityTags().contains(CAMP_PREFIX + camp);
+	}
+
 	/**
 	 * An ogre and {@code other} leave each other be: ogres and greenskins (goblins and orcs, villager or folk) never set on
 	 * each other unless struck, and a band in an orc camp spares those its orcs spare (one raised among them).

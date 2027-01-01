@@ -64,6 +64,7 @@
   "ship.jaymoskingdoms.cannon.loaded": "Loaded: touch her off with flint struck on iron or a fire charge",
   "ship.jaymoskingdoms.cannon.not_loaded": "She's not loaded: gunpowder, then shot",
   "ship.jaymoskingdoms.sinking": "She's holed below the waterline and going down!",
+  "ship.jaymoskingdoms.falling": "She's too badly hit to stay up, and falling!",
   "ship.jaymoskingdoms.finish_frame": "Finish her frame first: every frame block wants filling",
   "ship.jaymoskingdoms.frame_wants": "This frame wants %s",
   "ship.jaymoskingdoms.frames_left": "%s frame blocks left to fill",

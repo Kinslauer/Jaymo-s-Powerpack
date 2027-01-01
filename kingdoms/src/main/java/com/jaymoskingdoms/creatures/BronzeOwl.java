@@ -85,6 +85,9 @@ public class BronzeOwl extends PathfinderMob {
 	static final double CRUISE = 0.45, DIVE_SPEED = 0.75, HOVER = 0.25;
 	/** How far from its owner it may fight (blocks), and how far it falls behind before it comes straight back. */
 	static final double LEASH = 24.0, CATCH_UP = 28.0;
+	/** Shut in, or behind a wall: no nearer its owner (blocks) for this long (ticks) and out of their sight, it catches up the same way. */
+	static final double HEADWAY = 1.0;
+	static final int STUCK_TICKS = 40;
 	/** Flown by its owner: top speed, and climb and sink speed (blocks/tick); how far a strike reaches for its foe (blocks). */
 	static final double PILOT_SPEED = 0.6, PILOT_CLIMB = 0.35, STRIKE_REACH = 24.0;
 	static final int STRIKE_TICKS = 40, ATTACK_COOLDOWN = 20;
@@ -514,7 +517,8 @@ public class BronzeOwl extends PathfinderMob {
 
 	/** It keeps by its owner's shoulder, or over the spot it guards. */
 	final class KeepGoal extends Goal {
-		private int wander;
+		private int wander, stuck;
+		private double nearest = Double.MAX_VALUE;
 		private Vec3 offset = Vec3.ZERO;
 
 		KeepGoal() {
@@ -550,7 +554,7 @@ public class BronzeOwl extends PathfinderMob {
 					o.steer(o.position(), HOVER, 0.2);
 					return;
 				}
-				if (owner.distanceTo(o) > CATCH_UP && owner.onGround()) {
+				if (owner.onGround() && (owner.distanceTo(o) > CATCH_UP || this.stuck(o, owner))) {
 					o.teleportTo(owner.getX() + this.offset.x, owner.getY() + 2.0, owner.getZ() + this.offset.z);
 					o.setDeltaMovement(Vec3.ZERO);
 					return;
@@ -563,6 +567,22 @@ public class BronzeOwl extends PathfinderMob {
 			if (far < 2.0 && owner != null) {
 				o.getLookControl().setLookAt(owner, 30.0F, 30.0F);
 			}
+		}
+
+		/** It flies straight at its owner, so a wall or a roof between them (its own temple's) holds it: no nearer for a while, and not in sight. */
+		private boolean stuck(BronzeOwl o, Player owner) {
+			double far = o.distanceTo(owner);
+			if (far < 6.0 || far < this.nearest - HEADWAY) {
+				this.nearest = far < 6.0 ? Double.MAX_VALUE : far;
+				this.stuck = 0;
+				return false;
+			}
+			if (++this.stuck < STUCK_TICKS) {
+				return false;
+			}
+			this.stuck = 0;
+			this.nearest = far;
+			return !o.hasLineOfSight(owner);
 		}
 	}
 

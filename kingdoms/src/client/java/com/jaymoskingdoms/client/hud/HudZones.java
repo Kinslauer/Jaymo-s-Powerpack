@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  * A piece calls {@link #place} each frame it draws, with its row (lower rows sit nearer the zone's anchor) and size, and
  * gets back its top-left corner; pieces in the same row sit side by side. Positions come from every piece seen in the last
- * {@link #FRESH_NANOS}, so the order the mods draw in doesn't matter and nothing has to know when anything else shows.
+ * {@link #FRESH_NANOS} (longer on a slow game, {@link #fresh}), so the order the mods draw in doesn't matter and nothing has to know when anything else shows.
  * <p>
  * A copy of Jaymo's Powers' {@code client.hud.HudZones} (the three mods don't depend on each other); they share one table
  * through Fabric Loader's object share. Keep the copies the same.
@@ -82,6 +82,9 @@ public final class HudZones {
 	static final long REST_NANOS = 2_000_000_000L;
 	/** A piece not seen this long is gone (ns). */
 	static final long FRESH_NANOS = 150_000_000L;
+	/** On a slow game a piece is kept this many frames instead, when that's longer, but never as long as this (ns; under {@link #REST_NANOS}). */
+	private static final double FRESH_FRAMES = 2.5;
+	private static final long FRESH_MOST = 1_500_000_000L;
 
 	/** A quiet piece stays up this long after its number last changed (ns): Andy's pick d3, 3 s. */
 	public static final long CHANGED_NANOS = 3_000_000_000L;
@@ -309,7 +312,7 @@ public final class HudZones {
 		Map<String, long[]> pieces = table().computeIfAbsent(zone, z -> new ConcurrentHashMap<>());
 		long[] piece = pieces.get(id);
 		// (still fresh: it only just faded, or the arrange screen is holding it)
-		if (piece == null || now - piece[3] > FRESH_NANOS) {
+		if (piece == null || now - piece[3] > fresh()) {
 			pieces.put(id, new long[] {row, width, height, now - REST_NANOS});
 		}
 	}
@@ -346,7 +349,7 @@ public final class HudZones {
 	/**
 	 * Something drawn outside the zones covers the top-left corner down to {@code y} this frame (Ember's Atlas's minimap
 	 * and its lines, set by Powers' {@code client.EmbersAtlasHud}): the rail starts under it. Said every frame it shows;
-	 * once it's gone for {@link #FRESH_NANOS} the rail goes back up.
+	 * once it's gone for {@link #fresh} the rail goes back up.
 	 */
 	public static void reserveRail(int y) {
 		long[] taken = railTaken();
@@ -369,8 +372,9 @@ public final class HudZones {
 		if (pieces == null) {
 			return rows;
 		}
+		long fresh = fresh();
 		for (Map.Entry<String, long[]> piece : pieces.entrySet()) {
-			if (now - piece.getValue()[3] <= FRESH_NANOS) {
+			if (now - piece.getValue()[3] <= fresh) {
 				rows.computeIfAbsent(piece.getValue()[0], r -> new ArrayList<>()).add(piece);
 			}
 		}
@@ -508,12 +512,17 @@ public final class HudZones {
 			&& minecraft.player.getAttackStrengthScale(0.0F) < 1.0F;
 	}
 
+	/** How long something drawn counts as still there (ns): {@link #FRESH_NANOS}, or a couple of frames where the game is slower than that. */
+	private static long fresh() {
+		return Math.clamp((long)(FRESH_FRAMES * 1.0E9 / Math.max(1, Minecraft.getInstance().getFps())), FRESH_NANOS, FRESH_MOST);
+	}
+
 	private static int railTop() {
 		if (railTop < 0) {
 			railTop = FabricLoader.getInstance().isModLoaded("xaerominimap") ? RAIL_TOP_UNDER_MINIMAP : RAIL_TOP;
 		}
 		long[] taken = railTaken();
-		if (taken[1] != 0 && System.nanoTime() - taken[1] <= FRESH_NANOS) {
+		if (taken[1] != 0 && System.nanoTime() - taken[1] <= fresh()) {
 			return Math.max(railTop, (int)taken[0]);
 		}
 		return railTop;

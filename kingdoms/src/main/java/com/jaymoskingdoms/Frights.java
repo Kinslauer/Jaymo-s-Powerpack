@@ -270,7 +270,7 @@ public final class Frights {
 	}
 
 	/** Where it's running to or hiding at, frightened; null if it isn't. */
-	static @Nullable BlockPos runningTo(UUID villager) {
+	public static @Nullable BlockPos runningTo(UUID villager) {
 		Fright f = FRIGHTS.get(villager);
 		return f != null && !f.cover() ? f.to() : null;
 	}

@@ -123,7 +123,7 @@ def inn(api):
             for x in (1, 7):
                 pane(g, x, y, Z1, True)
 
-    # the door, with a porch roof, a lantern and two posts
+    # the door, with a porch roof, a lantern to one side of it (in front of it, it shut the way in) and two posts
     door(g, DOOR_X, 1, Z0, "south")
     for x in (3, 5):
         fence(g, x, 1, 2)
@@ -131,7 +131,7 @@ def inn(api):
     for x in (3, 4, 5):
         for z in (2, 3):
             slab(g, x, 3, z)
-    lantern(g, DOOR_X, 2, 3, hanging=True)
+    lantern(g, DOOR_X - 1, 2, 3, hanging=True)
 
     # ---- the upper floor (layer 4) and the stairs up, along the west wall
     for x in range(X0 + 1, X1):

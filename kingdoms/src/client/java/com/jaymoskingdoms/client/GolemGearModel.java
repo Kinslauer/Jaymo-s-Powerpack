@@ -3,6 +3,7 @@ package com.jaymoskingdoms.client;
 import com.jaymoskingdoms.GolemGear;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.client.bb.BbModel;
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -19,6 +20,7 @@ import net.minecraft.client.renderer.entity.state.IronGolemRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -41,7 +43,9 @@ final class GolemGearModel extends Model<IronGolemRenderState> {
 	private static final RenderStateDataKey<PartPose[]> BODY = RenderStateDataKey.create(() -> "jaymoskingdoms:golem_body_pose");
 
 	private static final String[] BONES = {"head", "body", "right_arm", "left_arm", "right_leg", "left_leg"};
-	private static final int RIGHT_ARM = 2, LEFT_ARM = 3;
+	private static final int BODY_BONE = 1, RIGHT_ARM = 2, LEFT_ARM = 3;
+	/** The middle of the plain golem's torso, from its body bone (pixels; its box is 18 x 12 x 11 from -9, -2, -6). */
+	private static final float TORSO_Y = 4.0F, TORSO_Z = -0.5F;
 	/** The game's own textures some pieces are drawn with, as the generator names them (gen_golem_gear.py's GAME). */
 	private static final Map<String, String> GAME = Map.of("lantern", "block/lantern", "chain", "block/iron_chain", "keg", "block/barrel_side",
 		"keg_top", "block/barrel_top", "bell", "entity/bell/bell_body", "bark", "block/spruce_log", "moss", "block/moss_block");
@@ -241,7 +245,35 @@ final class GolemGearModel extends Model<IronGolemRenderState> {
 	/** Just before the layers: the golem's pose as Entity Model Features animated it ({@code body}), or null when it didn't. */
 	static void keepBody(EntityRenderState state, @Nullable IronGolemModel body) {
 		if (state.getData(LOOK) != null) {
-			state.setData(BODY, body == null ? null : store(body));
+			PartPose[] pose = body == null ? null : store(body);
+			if (pose != null) {
+				pose[BODY_BONE] = onTorso(body.root().getChild(BONES[BODY_BONE]));
+			}
+			state.setData(BODY, pose);
 		}
+	}
+
+	/**
+	 * {@code body}'s pose, moved to where its torso is drawn. Fresh Animations turns the golem at the waist: its body bone
+	 * sits at the hips and the torso hangs above it in a part of its own, so a breastplate on the bone alone hung a torso
+	 * too low. The torso is the biggest box under the bone; a body whose own box is drawn keeps its pose as it is.
+	 */
+	private static PartPose onTorso(ModelPart body) {
+		float[] biggest = {0.0F};
+		Vector3f drawn = new Vector3f();
+		body.visit(new PoseStack(), (pose, path, index, cube) -> {
+			float size = (cube.maxX - cube.minX) * (cube.maxY - cube.minY) * (cube.maxZ - cube.minZ);
+			if (size > biggest[0]) {
+				biggest[0] = size;
+				pose.pose().transformPosition((cube.minX + cube.maxX) / 32.0F, (cube.minY + cube.maxY) / 32.0F, (cube.minZ + cube.maxZ) / 32.0F, drawn);
+			}
+		});
+		if (biggest[0] <= 0.0F) {
+			return body.storePose();
+		}
+		PoseStack plain = new PoseStack();
+		body.translateAndRotate(plain);
+		Vector3f off = drawn.sub(plain.last().pose().transformPosition(0.0F, TORSO_Y / 16.0F, TORSO_Z / 16.0F, new Vector3f())).mul(16.0F);
+		return body.storePose().translated(off.x, off.y, off.z);
 	}
 }

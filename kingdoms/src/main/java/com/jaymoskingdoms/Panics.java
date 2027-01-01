@@ -574,6 +574,10 @@ final class Panics {
 		z.hidden.put(v.getUUID(), h);
 		IN.put(v.getUUID(), z);
 		Frights.panic(level, v, h.spot, from, now + EVERY * 3);
+		if (!h.open && !h.spot.equals(Frights.runningTo(v.getUUID()))) {
+			// (running from the fight already, to somewhere out in the open: it makes for its hiding place instead)
+			Frights.redirect(v.getUUID(), h.spot);
+		}
 		if (!v.isBaby() && level.getRandom().nextFloat() < SCREAM_CHANCE) {
 			say(level, z, v, "scream", now, false);
 		}

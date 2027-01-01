@@ -62,6 +62,10 @@ public final class HailPrompts {
 			labels[i] = Ui.cut(font, r.label(), WIDE - PAD * 2 - MARK - font.width(OPENS)) + (r.opens() ? OPENS : "");
 			w = Math.max(w, PAD + MARK + font.width(labels[i]) + PAD);
 		}
+		if (own != null) {
+			// (as wide as the line under it, so the line never hangs out past the plate nor off the screen)
+			w = Math.max(w, PAD + font.width(own.line()) + PAD);
+		}
 		w = Math.min(WIDE, w);
 		int plateH = NAME_H + (rows.isEmpty() ? 0 : rows.size() * ROW + 2);
 		int h = plateH + (own != null ? ROW + 2 : 0);
