@@ -100,6 +100,21 @@ public final class Glance {
 		return HudStyle.fade(ms, held);
 	}
 
+	/** How far down the top right corner the effect icons reach just now (gui px; 0 with none shown): vanilla's two rows, good over bad. */
+	static int effectsFoot(LocalPlayer player) {
+		float seen = hudless ? fade() : 1.0F;
+		if (seen <= 0.0F) {
+			return 0;
+		}
+		int foot = 0;
+		for (net.minecraft.world.effect.MobEffectInstance effect : player.getActiveEffects()) {
+			if (effect.showIcon()) {
+				foot = Math.max(foot, effect.getEffect().value().isBeneficial() ? 25 : 51);
+			}
+		}
+		return Math.round(foot * seen);
+	}
+
 	private static void tick(Minecraft minecraft) {
 		hudless = !AutoHudToggle.available() || AutoHudToggle.on();
 		if (minecraft.gui.screen() != null) {

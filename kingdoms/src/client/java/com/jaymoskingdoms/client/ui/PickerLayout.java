@@ -27,6 +27,8 @@ import org.jspecify.annotations.Nullable;
 public final class PickerLayout {
 	/** Outer margin, the gap between columns, the title strip's height, and the least a list column or an info panel may be. */
 	public static final int MARGIN = 8, GAP = 6, TITLE_H = 28, MIN_COL = 100, MIN_INFO = 130;
+	/** What the title and its line stand on. */
+	private static final int HEADER_PLATE = 0xB014100C;
 	/** A list row's tallest and shortest height, and the height at which a row has room for its tag under its name. */
 	public static final int ROW_MAX = 24, ROW_MIN = 13, ROW_TAGGED = 21;
 	/** What one notch of the wheel moves the info panel (pixels). */
@@ -171,6 +173,10 @@ public final class PickerLayout {
 	/** The same with the line under the title in {@code subColor}. */
 	public void header(GuiGraphicsExtractor graphics, Font font, Component title, @Nullable Component sub, int accent, int subColor) {
 		int room = this.width - 2 * MARGIN;
+		// (a dark plate behind them: the world shows through up here, and gold on a bright sky can't be read)
+		int half = Math.min(room, Math.max(font.width(title), sub == null ? 0 : font.width(sub)) + 2 * MARGIN) / 2;
+		int top = this.bodyTop - TITLE_H;
+		graphics.fill(this.width / 2 - half, top + 2, this.width / 2 + half, top + (sub == null ? 15 : 26), HEADER_PLATE);
 		Ui.lineCentred(graphics, font, title, this.width / 2, this.bodyTop - TITLE_H + 5, room, accent);
 		if (sub != null) {
 			Ui.lineCentred(graphics, font, sub, this.width / 2, this.bodyTop - TITLE_H + 16, room, subColor);

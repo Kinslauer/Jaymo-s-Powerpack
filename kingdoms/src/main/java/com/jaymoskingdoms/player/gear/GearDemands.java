@@ -350,7 +350,7 @@ public final class GearDemands {
 			.withStyle(ChatFormatting.GRAY));
 	}
 
-	/** "Might 26 (you have 20), Finesse 14 (12)": the needs {@code check} falls short of. */
+	/** "Might 20 of 26, Finesse 12 of 14": the needs {@code check} falls short of. */
 	public static Component shortList(Check check) {
 		MutableComponent out = Component.empty();
 		boolean first = true;

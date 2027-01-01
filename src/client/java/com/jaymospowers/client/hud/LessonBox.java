@@ -102,7 +102,8 @@ public final class LessonBox {
 		ClientPlayNetworking.registerGlobalReceiver(Lessons.Did.TYPE, (payload, context) -> did(payload.step()));
 		ClientPlayNetworking.registerGlobalReceiver(Drill.Card.TYPE, (payload, context) -> drill(payload));
 		ClientTickEvents.END_CLIENT_TICK.register(LessonBox::tick);
-		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, JaymosPowers.id("lesson"), LessonBox::draw);
+		// (not after the hotbar: Auto HUD slides whatever hangs on that along with it, and the box went off the top of the screen)
+		HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, JaymosPowers.id("lesson"), LessonBox::draw);
 	}
 
 	// ---- how far you are ----------------------------------------------------------------------------------------------
@@ -313,7 +314,9 @@ public final class LessonBox {
 			next();
 			return;
 		}
-		int w = WIDTH + 8, h = 15 + lines * 10 + n.length + 10;
+		List<FormattedCharSequence> foot = font.split(Component.translatable(finished != 0L ? "lesson.jaymospowers.done" : "lesson.jaymospowers.away",
+			Component.keybind("key.jaymospowers.lesson_away")), WIDTH - 2);
+		int w = WIDTH + 8, h = 15 + lines * 10 + n.length + foot.size() * 10;
 		float a = finished != 0L ? 1.0F - (now - finished - DONE) / (float)FADE : 1.0F - (now - changed - STAY) / (float)FADE;
 		a = minecraft.options.keyPlayerList.isDown() ? 1.0F : Math.clamp(a, 0.0F, 1.0F);
 		if (a < 0.06F) {
@@ -336,8 +339,10 @@ public final class LessonBox {
 			}
 			ty++;
 		}
-		g.text(font, Component.translatable(finished != 0L ? "lesson.jaymospowers.done" : "lesson.jaymospowers.away", Component.keybind("key.jaymospowers.lesson_away")), x + 5, ty,
-			fade(finished != 0L ? DONE_GREEN : HudStyle.HINT, a));
+		for (FormattedCharSequence line : foot) {
+			g.text(font, line, x + 5, ty, fade(finished != 0L ? DONE_GREEN : HudStyle.HINT, a));
+			ty += 10;
+		}
 	}
 
 	private static void drawDrill(GuiGraphicsExtractor g, Font font, Drill.Card card) {

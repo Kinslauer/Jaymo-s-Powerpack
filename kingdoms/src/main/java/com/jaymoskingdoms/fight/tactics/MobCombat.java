@@ -604,11 +604,6 @@ public final class MobCombat {
 		boolean mirrored = scripted && WithinOpponents.thrown(mob);
 		// (Andy's pick t1, 2026-12-22) the blow's line and side are read off the swing it throws, as drawn
 		redTell(level, mob, target, red, swing, now, move.animation(), offHand || mirrored);
-		// (Andy's pick m1, 2026-12-16) a swing a player learns tells Powers' ledger as it starts, so seeing it land, blocking
-		// it and stopping it count toward it (Learning)
-		if (offered(offHand ? mob.getOffhandItem() : mob.getMainHandItem(), move.animation())) {
-			PowersCompat.learnThrown(mob, "swing:" + move.animation(), (int) (swing.hitAt - now));
-		}
 		// (st-dodge) a bandit or assassin who sees it coming may roll out of it
 		NpcDodge.incoming(target, mob, (int) (swing.hitAt - now));
 		swing.endsAt = length > natural ? Math.min(now + length, swing.hitAt + Math.max(1, recovery)) : now + length;
@@ -1357,19 +1352,6 @@ public final class MobCombat {
 				like.sound(), like.volume(), like.pitch(), like.pitchSpread(), false, false));
 		}
 		return out;
-	}
-
-	/** Whether {@code animation} is one of the swings Powers offers after {@code weapon}'s own attacks: one a player learns. */
-	static boolean offered(ItemStack weapon, @Nullable String animation) {
-		if (animation == null) {
-			return false;
-		}
-		for (Map.Entry<String, Float> extra : PowersCompat.extraSwings(weapon)) {
-			if (extra.getKey().equals(animation)) {
-				return true;
-			}
-		}
-		return false;
 	}
 
 	/** A swing's length (ticks): the weapon's attack speed, slowed for mobs. */

@@ -32,8 +32,6 @@ public final class DreadVignette {
 	/** Frames between looks round the player, and how fast the strength eases (share of the gap closed per second). */
 	static final int LOOK_EVERY = 20;
 	static final float EASE_IN = 3.5F, EASE_OUT = 2.0F;
-	/** Edge steps drawn (more is smoother). */
-	static final int BANDS = 6;
 
 	private static float target, strength;
 	private static long last;
@@ -83,11 +81,13 @@ public final class DreadVignette {
 		int solid = alpha << 24 | COLOUR;
 		graphics.fillGradient(0, 0, w, edge, solid, COLOUR);
 		graphics.fillGradient(0, h - edge, w, h, COLOUR, solid);
-		int band = Mth.ceil(edge / (float)BANDS);
-		for (int i = 0; i < BANDS; i++) {
-			int a = Math.round(alpha * (1.0F - i / (float)BANDS) * 0.8F);
-			graphics.fill(i * band, 0, i * band + band, h, a << 24 | COLOUR);
-			graphics.fill(w - i * band - band, 0, w - i * band, h, a << 24 | COLOUR);
-		}
+		// the sides: the same gradient (it only runs downward), laid on its side: along is up the screen, down is to the right
+		int side = Math.round(alpha * 0.8F) << 24 | COLOUR;
+		graphics.pose().pushMatrix();
+		graphics.pose().translate(0.0F, h);
+		graphics.pose().rotate(-Mth.HALF_PI);
+		graphics.fillGradient(0, 0, h, edge, side, COLOUR);
+		graphics.fillGradient(0, w - edge, h, w, COLOUR, side);
+		graphics.pose().popMatrix();
 	}
 }

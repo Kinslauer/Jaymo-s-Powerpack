@@ -367,7 +367,7 @@ public final class ZFighterKi {
 		ORBS.clear();
 	}
 
-	static DamageSource source(ServerPlayer player) {
+	public static DamageSource source(ServerPlayer player) {
 		return player.damageSources().source(KI, player);
 	}
 

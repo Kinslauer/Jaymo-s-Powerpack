@@ -1,6 +1,7 @@
 package com.jaymospowers.power.web;
 
 import com.jaymospowers.core.LockOnRegions;
+import com.jaymospowers.core.wounds.BodyPlan;
 import com.jaymospowers.core.wounds.Mortality;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -51,6 +52,8 @@ public final class WebShotAim {
 	static final int REST = 80;
 	/** Struck below this share of the height it's the legs; this near the head's middle (blocks, and shares of the width) it's the face. */
 	static final double LEGS_BELOW = 0.36, FACE_NEAR = 0.34, FACE_WIDE = 0.4;
+	/** Half a standing one's head, as a share of its height. */
+	static final double HEAD_SHARE = 0.125;
 	/** A shot charged at least this far throws; how fast, along the shot and up (blocks a tick), and how long they may fly (ticks). */
 	public static final float FULL = 0.95F;
 	static final double THROW = 1.55, LIFT = 0.32;
@@ -89,12 +92,24 @@ public final class WebShotAim {
 			return aimed;
 		}
 		List<LockOnRegions.Region> has = LockOnRegions.regions(target);
-		if (has.contains(LockOnRegions.Region.HEAD)
-			&& LockOnRegions.point(target, LockOnRegions.Region.HEAD, at).distanceTo(at) < Math.max(FACE_NEAR, target.getBbWidth() * FACE_WIDE)) {
+		if (has.contains(LockOnRegions.Region.HEAD) && head(target, at)) {
 			return LockOnRegions.Region.HEAD;
 		}
 		double up = (at.y - target.getY()) / Math.max(0.1, target.getBbHeight());
 		return has.contains(LockOnRegions.Region.LEGS) && up <= LEGS_BELOW ? LockOnRegions.Region.LEGS : LockOnRegions.Region.TORSO;
+	}
+
+	/**
+	 * Whether {@code at}, a point on {@code target}'s collision box, is at its head: as high as the head is, for one who stands
+	 * upright (the box is wider than the head, so how far off the head's middle it is says little); near it, for any other.
+	 */
+	private static boolean head(LivingEntity target, Vec3 at) {
+		Vec3 middle = LockOnRegions.point(target, LockOnRegions.Region.HEAD, at);
+		double near = Math.max(FACE_NEAR, target.getBbWidth() * FACE_WIDE);
+		if (BodyPlan.of(target) != BodyPlan.HUMANOID) {
+			return middle.distanceTo(at) < near;
+		}
+		return Math.abs(at.y - middle.y) <= target.getBbHeight() * HEAD_SHARE && at.subtract(middle).horizontalDistance() < near + target.getBbWidth() * 0.5;
 	}
 
 	/** Where a shot at {@code from} moving {@code way} meets {@code target}'s body. */
