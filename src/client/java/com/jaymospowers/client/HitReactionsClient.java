@@ -151,7 +151,9 @@ public final class HitReactionsClient {
 		Entity entity = minecraft.level == null ? null : minecraft.level.getEntity(id);
 		int hurt = overStance || entity instanceof Player || entity == null ? 0 : MobHurtStances.hurt((net.minecraft.world.entity.LivingEntity)entity);
 		PoseBlend.Track track = overStance ? null : STANCES.track(id, hurt != 0 && !MotionSettings.reduced());
-		boolean block = entity instanceof net.minecraft.world.entity.LivingEntity body && false;
+		// (a fighter whose guard or blow is drawn whole already has its arms busy)
+		boolean block = entity instanceof net.minecraft.world.entity.LivingEntity body && living.getData(com.jaymospowers.client.fight.SwingPose.KEY) == null
+			&& com.jaymospowers.client.fight.ReflexBlockPose.on(body);
 		// (a shaky block: both arms up over the head, shaking, combat.Tempo)
 		boolean shaky = entity instanceof net.minecraft.world.entity.LivingEntity body && false;
 		if (hit == null && track == null && !block && !shaky) {
@@ -161,8 +163,9 @@ public final class HitReactionsClient {
 		if (rig.body() == null && rig.head() == null) {
 			return;
 		}
-		if (shaky) {
-		} else if (block) {
+		if (block) {
+			com.jaymospowers.client.fight.ReflexBlockPose.apply((net.minecraft.world.entity.LivingEntity)entity, rig.rightArm(), rig.leftArm(),
+				minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
 		}
 		if (track != null && hurt != 0) {
 			stance(rig, hurt, track.weight() * STANCE, living.walkAnimationPos,

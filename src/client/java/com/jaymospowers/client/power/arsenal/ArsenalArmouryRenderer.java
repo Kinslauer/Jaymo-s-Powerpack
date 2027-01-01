@@ -8,6 +8,7 @@ import static com.jaymospowers.client.fx.Flat.quad;
 import static com.jaymospowers.client.fx.Flat.shade;
 import static com.jaymospowers.client.fx.Flat.side;
 
+import com.jaymospowers.client.fx.Flat;
 import com.jaymospowers.client.FlashSettings;
 import com.jaymospowers.client.LowEndMode;
 import com.jaymospowers.power.arsenal.HeavensArmoury;
@@ -21,6 +22,7 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -33,8 +35,8 @@ import net.minecraft.world.phys.Vec3;
  * is worked out here from the one synced record: no sword is an entity, and every client lays the same swords out from its seed.
  * The shapes are flat-coloured quads of our own; nothing is textured.
  *
- * <p>Cost a frame, at the most: about 4,200 quads for the swords and 4,300 for the gates (a quarter of that in low-end mode),
- * and under 1,000 for the blade and its light. Each sword looks for the ground it lands on once.
+ * <p>Cost a frame, at the most: about 4,200 quads for the swords and 5,800 for the gates (a quarter of that in low-end mode),
+ * and under 2,000 for the blade and its light. Each sword looks for the ground it lands on once.
  */
 final class ArsenalArmouryRenderer {
 	// ---- tuning ----
@@ -122,7 +124,15 @@ final class ArsenalArmouryRenderer {
 	// ---------------------------------------------------------------- the gates
 
 	private static void gates(LevelRenderContext context, HeavensArmoury.Armoury a, Vec3 camera, float t, boolean low) {
-		context.submitNodeCollector().submitCustomGeometry(new PoseStack(), RenderTypes.lightning(), (pose, buffer) -> {
+		// the gate itself in plain see-through gold: light added to a day sky would turn it cyan (each
+		// quad is laid down twice here, once from either side, so it's about twice as solid as its alpha says)
+		gates(context, RenderTypes.debugQuads(), false, a, camera, t, low);
+		// and the light on its rim alone
+		gates(context, RenderTypes.lightning(), true, a, camera, t, low);
+	}
+
+	private static void gates(LevelRenderContext context, RenderType type, boolean rim, HeavensArmoury.Armoury a, Vec3 camera, float t, boolean low) {
+		context.submitNodeCollector().submitCustomGeometry(new PoseStack(), type, (pose, buffer) -> {
 			for (int g = 0; g < ROWS * COLUMNS; g += low ? 2 : 1) {
 				float open = openness(g, t);
 				if (open <= 0.01F) {
@@ -133,8 +143,12 @@ final class ArsenalArmouryRenderer {
 				Vec3 side = side(out), up = side.cross(out);
 				Vec3 c = at.subtract(camera);
 				float size = GATE_SIZE * open;
-				hexagon(buffer, pose, c, side, up, size * 0.86F, size, 0.0F, ARGB.color((int)(200 * open), HeavensArmoury.HEART), ARGB.color((int)(120 * open), HeavensArmoury.GOLD));
-				hexagon(buffer, pose, c, side, up, 0.0F, size * 0.86F, 0.0F, ARGB.color((int)(30 * open), HeavensArmoury.HEART), ARGB.color((int)(110 * open), HeavensArmoury.GOLD));
+				if (rim) {
+					hexagon(buffer, pose, c, side, up, size * 0.86F, size, 0.0F, ARGB.color((int)(110 * open), HeavensArmoury.GOLD), ARGB.color((int)(50 * open), HeavensArmoury.GOLD));
+					continue;
+				}
+				hexagon(buffer, pose, c, side, up, size * 0.86F, size, 0.0F, ARGB.color((int)(170 * open), HeavensArmoury.GOLD), ARGB.color((int)(130 * open), HeavensArmoury.GOLD));
+				hexagon(buffer, pose, c, side, up, 0.0F, size * 0.86F, 0.0F, ARGB.color((int)(30 * open), HeavensArmoury.HEART), ARGB.color((int)(90 * open), HeavensArmoury.GOLD));
 				if (!low) {
 					hexagon(buffer, pose, c.add(out.scale(0.06)), side, up, size * 0.5F, size * 0.56F, t * 0.05F + g, ARGB.color((int)(170 * open), HeavensArmoury.HEART), ARGB.color((int)(170 * open), HeavensArmoury.GOLD));
 				}
@@ -227,13 +241,13 @@ final class ArsenalArmouryRenderer {
 					!low && at.lengthSqr() < PLAIN_BEYOND * PLAIN_BEYOND);
 			}
 		});
-		context.submitNodeCollector().submitCustomGeometry(new PoseStack(), RenderTypes.lightning(), (pose, buffer) -> {
+		Flat.glow(context, 0.9F, 0.4F, (buffer, pose, share) -> {
 			for (int i = 0; i < shown * 9; i += 9) {
 				if (s[i + 7] > 0.02F) {
 					// the light it draws behind it, thin and gone at its far end
 					Vec3 at = new Vec3(s[i], s[i + 1], s[i + 2]), way = new Vec3(s[i + 3], s[i + 4], s[i + 5]);
 					Vec3 wide = way.cross(at).normalize().scale(0.12), tail = at.subtract(way.scale(5.0 * s[i + 7]));
-					int bright = ARGB.color((int)(170 * s[i + 7]), HeavensArmoury.GOLD), gone = ARGB.color(0, HeavensArmoury.GOLD);
+					int bright = ARGB.color((int)(170 * share * s[i + 7]), HeavensArmoury.GOLD), gone = ARGB.color(0, HeavensArmoury.GOLD);
 					both(buffer, pose, at.subtract(wide), bright, at.add(wide), bright, tail.add(wide), gone, tail.subtract(wide), gone);
 				}
 			}
@@ -277,11 +291,11 @@ final class ArsenalArmouryRenderer {
 		Vec3 hand = player.getEyePosition(partial).add(side.scale(0.55)).add(up.scale(-0.45)).add(way.scale(0.9)).subtract(camera);
 		context.submitNodeCollector().submitCustomGeometry(new PoseStack(), RenderTypes.debugQuads(), (pose, buffer) ->
 			sword(buffer, pose, hand, way, BLADE_LENGTH * size, BLADE_WIDTH * size * 0.6F, HeavensArmoury.HEART, true));
-		context.submitNodeCollector().submitCustomGeometry(new PoseStack(), RenderTypes.lightning(), (pose, buffer) -> {
+		Flat.glow(context, 0.8F, 0.5F, (buffer, pose, share) -> {
 			for (int i = 0; i < 3; i++) {
 				float r = (0.55F + 0.22F * i) * size;
 				hexagon(buffer, pose, hand.add(way.scale((0.7 + i * 1.1) * size)), side, up, r * 0.93F, r, t * (0.09F - 0.05F * i),
-					ARGB.color(190, HeavensArmoury.HEART), ARGB.color(120, HeavensArmoury.GOLD));
+					ARGB.color((int)(190 * share), HeavensArmoury.HEART), ARGB.color((int)(120 * share), HeavensArmoury.GOLD));
 			}
 		});
 	}
@@ -301,14 +315,14 @@ final class ArsenalArmouryRenderer {
 		Vec3 right = cone.right(), up = cone.up(), origin = cone.origin().subtract(camera);
 		float[] radii = low ? new float[] {0.4F, 0.95F} : new float[] {0.3F, 0.65F, 1.0F};
 		int[] alphas = low ? new int[] {110, 50} : new int[] {110, 55, 30};
-		context.submitNodeCollector().submitCustomGeometry(new PoseStack(), RenderTypes.lightning(), (pose, buffer) -> {
+		Flat.glow(context, 0.6F, 0.5F, (buffer, pose, share) -> {
 			for (int l = 0; l < radii.length; l++) {
 				int rgb = l == 0 ? HeavensArmoury.HEART : HeavensArmoury.GOLD;
 				for (int step = 0; step < steps; step++) {
 					double s0 = front * step / steps, s1 = front * (step + 1) / steps;
 					double r0 = cone.radius(s0) * radii[l] * out, r1 = cone.radius(s1) * radii[l] * out;
-					int c0 = ARGB.color((int)(alphas[l] * strength * (1.0F - 0.5F * step / steps)), rgb);
-					int c1 = ARGB.color((int)(alphas[l] * strength * (1.0F - 0.5F * (step + 1) / steps)), rgb);
+					int c0 = ARGB.color((int)(alphas[l] * strength * share * (1.0F - 0.5F * step / steps)), rgb);
+					int c1 = ARGB.color((int)(alphas[l] * strength * share * (1.0F - 0.5F * (step + 1) / steps)), rgb);
 					Vec3 m0 = origin.add(a.way().scale(s0)), m1 = origin.add(a.way().scale(s1));
 					for (int i = 0; i < sides; i++) {
 						Vec3 p = around(right, up, i * Mth.TWO_PI / sides), q = around(right, up, (i + 1) * Mth.TWO_PI / sides);
@@ -317,7 +331,7 @@ final class ArsenalArmouryRenderer {
 				}
 			}
 			for (int b = 0; b < (low ? 0 : 3); b++) {
-				int lit = ARGB.color((int)(150 * strength), HeavensArmoury.HEART);
+				int lit = ARGB.color((int)(150 * strength * share), HeavensArmoury.HEART);
 				Vec3 was = null, wasEdge = null;
 				for (int i = 0; i <= 24; i++) {
 					double s = front * i / 24.0;

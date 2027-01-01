@@ -743,6 +743,9 @@ public final class Handshakes {
 		if (server.getTickCount() % COME_SCAN == 0) {
 			// (0.7.337) someone may come over to introduce themselves
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+				if (!Loaded.under(player)) {
+					continue;
+				}
 				considerComing(player);
 			}
 		}

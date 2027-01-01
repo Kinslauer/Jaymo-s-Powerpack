@@ -61,6 +61,9 @@ public final class Swoons {
 			return;
 		}
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (!Loaded.under(player)) {
+				continue;
+			}
 			if (player.isSpectator() || !player.isAlive() || !(player.level() instanceof ServerLevel level)) {
 				continue;
 			}

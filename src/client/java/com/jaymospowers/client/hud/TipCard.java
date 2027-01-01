@@ -172,10 +172,21 @@ public final class TipCard {
 				return;
 			}
 			shown = 0L;
+		}
+		Font font = minecraft.font;
+		List<FormattedCharSequence> lines = font.split(showing.text(), WIDTH - 2 * PAD);
+		int h = PAD + 10 + lines.size() * 9 + PAD - 1;
+		// (under the effect icons while they show)
+		int top = MARGIN + Glance.effectsFoot(minecraft.player);
+		if (top + h > ContextHints.top()) {
+			// (it would lie over what can be done to whoever you're looking at: it waits till that's gone)
+			return;
+		}
+		if (shown == 0L) {
 			minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_TOAST_IN, CHIME_PITCH, CHIME_VOLUME));
 		}
 		if (minecraft.gui.screen() == null || shown < FADE_MS) {
-			shown += dt;
+			shown += Math.max(1L, dt);
 		}
 		if (shown >= STAY_MS) {
 			showing = null;
@@ -186,10 +197,7 @@ public final class TipCard {
 		if (alpha < 8) {
 			return;
 		}
-		Font font = minecraft.font;
-		List<FormattedCharSequence> lines = font.split(showing.text(), WIDTH - 2 * PAD);
-		int h = PAD + 10 + lines.size() * 9 + PAD - 1;
-		int x = graphics.guiWidth() - WIDTH - MARGIN, y = MARGIN - HudStyle.slide(fade);
+		int x = graphics.guiWidth() - WIDTH - MARGIN, y = top - HudStyle.slide(fade);
 		HudStyle.plate(graphics, x, y, WIDTH, h, fade(HudStyle.PLATE, fade), 0);
 		HudStyle.frame(graphics, x, y, WIDTH, h, fade);
 		graphics.text(font, showing.title(), x + PAD, y + PAD, fade(HudStyle.GOLD, fade));

@@ -59,6 +59,8 @@ public final class Glance {
 	private static boolean hudless = true;
 	private static @Nullable MethodHandle peek;
 	private static boolean looked;
+	/** Whether a screen was open last tick: Auto HUD's own settings put its watch on effects back ({@link #quietEffects}). */
+	private static boolean inScreen;
 
 	private Glance() {
 	}
@@ -69,7 +71,10 @@ public final class Glance {
 		FabricLoader.getInstance().getObjectShare().put("jaymos:hudless", (BooleanSupplier)Glance::hudless);
 		FabricLoader.getInstance().getObjectShare().put("jaymos:glance", (DoubleSupplier)Glance::fade);
 		ClientTickEvents.END_CLIENT_TICK.register(Glance::tick);
-		ClientLifecycleEvents.CLIENT_STARTED.register(client -> revealTime());
+		ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
+			revealTime();
+			quietEffects();
+		});
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, JaymosPowers.id("glance_place"), Glance::drawPlace);
 		// the effect icons wait for Glance (pick e2); the ones that change how you play show on the body block
 		HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, old -> (graphics, delta) -> {
@@ -95,8 +100,29 @@ public final class Glance {
 		return HudStyle.fade(ms, held);
 	}
 
+	/** How far down the top right corner the effect icons reach just now (gui px; 0 with none shown): vanilla's two rows, good over bad. */
+	static int effectsFoot(LocalPlayer player) {
+		float seen = hudless ? fade() : 1.0F;
+		if (seen <= 0.0F) {
+			return 0;
+		}
+		int foot = 0;
+		for (net.minecraft.world.effect.MobEffectInstance effect : player.getActiveEffects()) {
+			if (effect.showIcon()) {
+				foot = Math.max(foot, effect.getEffect().value().isBeneficial() ? 25 : 51);
+			}
+		}
+		return Math.round(foot * seen);
+	}
+
 	private static void tick(Minecraft minecraft) {
 		hudless = !AutoHudToggle.available() || AutoHudToggle.on();
+		if (minecraft.gui.screen() != null) {
+			inScreen = true;
+		} else if (inScreen) {
+			inScreen = false;
+			quietEffects();
+		}
 		LocalPlayer player = minecraft.player;
 		boolean now = KEY != null && KEY.isDown() && player != null && minecraft.gui.screen() == null;
 		if (now != held) {
@@ -155,6 +181,25 @@ public final class Glance {
 			}
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			JaymosPowers.LOGGER.warn("Auto HUD's reveal time wasn't found; it keeps its own", e);
+		}
+	}
+
+	/**
+	 * Auto HUD sees every running effect as a change each tick (its time left went down), and a change keeps whatever bars
+	 * are up, up: with any effect on you the hotbar and bars never went away again after Glance or a hit. The effect icons
+	 * wait for Glance anyway (pick e2), which reveals every part itself, so Auto HUD stops watching effects. Asked again whenever a screen shuts:
+	 * saving Auto HUD's settings reads its own choice back in.
+	 */
+	private static void quietEffects() {
+		if (!FabricLoader.getInstance().isModLoaded("autohud")) {
+			return;
+		}
+		try {
+			Object effects = Class.forName("mod.crend.autohud.hud.element.HudElements").getField("STATUS_EFFECTS").get(null);
+			Object config = effects.getClass().getField("config").get(effects);
+			config.getClass().getField("onChange").setBoolean(config, false);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosPowers.LOGGER.warn("Auto HUD's effect icons weren't found; an effect may keep its bars up", e);
 		}
 	}
 

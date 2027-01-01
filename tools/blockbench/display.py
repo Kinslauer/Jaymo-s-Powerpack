@@ -33,9 +33,10 @@ def display(tp, fp, gui, center_y, grip_y, flip=False, tilt=0, fp_tilt=0, roll=0
     yaw = 90 if flip else -90
     tp_rot, fp_rot = [tilt, yaw, 0], [fp_tilt, yaw, -25 if flip else 25]
     tp_at, fp_at = _held("thirdperson", tp_rot, tp, grip_y), _held("firstperson", fp_rot, fp, grip_y)
-    # the roll comes first in the turn (the same way in both hands, since the model is not mirrored), the rest as ever
+    # the roll comes first in the turn. The game turns a left hand's y and z round before it applies them, so the left hand's
+    # are all written the other way, the roll's with them: both hands then hold the model alike, as they do a sprite
     right = lambda r: [r[0], r[1], r[2] + roll]
-    left = lambda r: [r[0], -r[1], -r[2] + roll]
+    left = lambda r: [r[0], -r[1], -r[2] - roll]
     return {
         "thirdperson_righthand": {"rotation": right(tp_rot), "translation": tp_at, "scale": [tp] * 3},
         "thirdperson_lefthand": {"rotation": left(tp_rot), "translation": tp_at, "scale": [tp] * 3},

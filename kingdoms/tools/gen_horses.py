@@ -450,8 +450,8 @@ def coat(build, breed, name, spec, pxs, seed):
     out = {}
     for x in pxs:
         c = x.cube
-        if c.kind in ("saddle", "strap", "iron", "rein", "headstall", "wing"):
-            p = tack(x) if c.kind != "wing" else wing(x, (58, 46, 44))
+        if c.kind in ("saddle", "strap", "iron", "rein", "headstall"):
+            p = tack(x)
             if p:
                 out[(x.X, x.Y)] = p
             continue
@@ -480,27 +480,6 @@ def coat(build, breed, name, spec, pxs, seed):
             col = shade(col, 30)
         out[(x.X, x.Y)] = light(x, col) + (255,)
     return out
-
-
-def wing(x, base):
-    """The bat horse's wings: dark membrane between finger bones, lighter at the leading edge."""
-    c = x.cube
-    q = x.q
-    span = (q[0] - c.pos[0]) / c.size[0] if c.size[0] else 0
-    if c.pos[0] < 0:
-        span = 1 - span
-    depth = (q[2] - c.pos[2]) / c.size[2]
-    finger = abs(((depth * 4 + span * 1.2) % 1.0) - 0.5) < 0.08 and depth > 0.15
-    col = base
-    if depth < 0.12:
-        col = shade(base, 26)  # the arm along the front
-    elif finger:
-        col = shade(base, 14)
-    else:
-        col = shade(base, -10 + int(10 * vnoise3(q, 3.0, 5)))
-    if c.region == "tip" and depth > 0.85 and h3(x.X, x.Y, 12, 1) < 0.3:
-        return None
-    return light(x, col, 0.5) + (255,)
 
 
 def nightmare(pxs, seed):

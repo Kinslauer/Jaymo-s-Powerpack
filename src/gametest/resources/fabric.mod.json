@@ -8,6 +8,7 @@
 		"fabric-gametest": [
 			"com.jaymospowers.test.PlotGroundTests",
 			"com.jaymospowers.core.ConduitMonumentTests",
+			"com.jaymospowers.alchemy.RecipeItemsTests",
 			"com.jaymospowers.past.PastDaysTests",
 			"com.jaymospowers.test.FollowUpHitTests",
 			"com.jaymospowers.power.zfighter.CraftTests",
@@ -84,6 +85,7 @@
 			"com.jaymospowers.power.web.WebDownTests",
 			"com.jaymospowers.fight.DodgeTests",
 			"com.jaymospowers.fight.GuardTests",
+			"com.jaymospowers.fight.KingdomsAsksTests",
 			"com.jaymospowers.fight.DrillTests",
 			"com.jaymospowers.fight.GrabPickTests",
 			"com.jaymospowers.fight.ShieldTests",

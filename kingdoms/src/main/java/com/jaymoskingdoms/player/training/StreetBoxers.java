@@ -81,7 +81,6 @@ public final class StreetBoxers {
 			mob.setAttached(FightPit.BOXER, new FightPit.Boxer(index, -1, 0L, -1, 0L, 0L));
 		}
 		mob.addTag(TAG);
-		PowersCompat.learnThrown(mob, "box:" + style, ticks);
 		if (boxer.showAt <= now) {
 			show(mob, boxer, now);
 		}

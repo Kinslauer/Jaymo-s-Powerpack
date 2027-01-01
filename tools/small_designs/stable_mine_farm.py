@@ -32,7 +32,7 @@ def rect(x0, x1, z0, z1):
 def stable(api):
     g = api.Grid(13, 11, 13)
     c = 6
-    ring = [(x, z) for x in range(13) for z in range(13) if x in (1, 11) or z in (1, 11)]
+    ring = [(x, z) for x in range(1, 12) for z in range(1, 12) if x in (1, 11) or z in (1, 11)]
     posts = {(1, 1), (1, 11), (11, 1), (11, 11), (6, 1), (6, 11), (1, 6), (11, 6)}
     # the foundation sits one block under the ground
     for (x, z) in rect(1, 11, 1, 11):

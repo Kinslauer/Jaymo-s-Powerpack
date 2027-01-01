@@ -1,6 +1,7 @@
 package com.jaymoskitchen.rest;
 
 import com.jaymoskitchen.JaymosKitchen;
+import com.jaymoskitchen.Loaded;
 import com.jaymoskitchen.rest.mixin.PlayerSleepAccessor;
 import java.util.HashMap;
 import java.util.Map;
@@ -288,6 +289,9 @@ public final class LieDown {
 
 	private static void tick(MinecraftServer server) {
 		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			if (!Loaded.under(p)) {
+				continue;
+			}
 			if (!onFloor(p)) {
 				continue;
 			}

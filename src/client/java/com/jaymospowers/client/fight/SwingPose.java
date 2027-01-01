@@ -129,6 +129,9 @@ public final class SwingPose {
 		if (GrapplePose.poses(player)) {
 			return; // (the hands are on somebody)
 		}
+		if (SpecialCutPose.poses(player)) {
+			return; // (a special cut has the arms)
+		}
 		SwingAnim anim = SwingAnim.of(player);
 		if (anim == null || anim.style == com.jaymospowers.fight.Style.FIST && !SwingAnim.fistsUp(player)
 			&& EvadePose.boxer(player, partialTicks) == null) {

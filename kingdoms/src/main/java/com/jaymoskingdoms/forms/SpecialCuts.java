@@ -69,7 +69,7 @@ final class SpecialCuts {
 	static final int WHEEL_FEATHERS = 6;
 	static final double WHEEL_REACH = 3.4, WHEEL_ARC = 0.5;
 	static final float WHEEL_DAMAGE = 3.0F;
-	/** Wheel Cut: how long a shield it lands on is out of use (ticks), the poise it wears off (Powers), its shove, its screen shake, and how long the blow itself is drawn (ticks; Powers' {@code ArmedPose.WHEEL_SWEEP_TICKS}). */
+	/** Wheel Cut: how long a shield it lands on is out of use (ticks), the poise it wears off (Powers), its shove, its screen shake, and how long the blow itself is drawn (ticks; Powers' {@code SpecialCutPose.WHEEL_SWEEP_TICKS}). */
 	static final int SHIELD_OUT_TICKS = 100;
 	static final float WHEEL_POISE = 12.0F, WHEEL_SHAKE = 0.6F;
 	static final double WHEEL_SHOVE = 0.6;
@@ -85,7 +85,7 @@ final class SpecialCuts {
 	/** Figure Eight: how much of the front it guards (cosine of the half-angle) and the feathers each blow turned aside costs. */
 	static final double TURN_ARC = 0.5;
 	static final int TURN_FEATHERS = 1;
-	/** Hurled Blade: what it deals (times your attack), the speed it leaves at (blocks/tick) and each rank adds, and how long the throw is drawn after it leaves (ticks; Powers' {@code ArmedPose.HURL_SNAP_TICKS}). */
+	/** Hurled Blade: what it deals (times your attack), the speed it leaves at (blocks/tick) and each rank adds, and how long the throw is drawn after it leaves (ticks; Powers' {@code SpecialCutPose.HURL_SNAP_TICKS}). */
 	static final float HURL_DAMAGE = 1.1F, HURL_SPEED = 1.7F, HURL_RANK_SPEED = 0.15F;
 	static final int HURL_SNAP_TICKS = 6;
 	/** Mill Charge: how long the dash lasts (ticks), its speed (blocks/tick) and each rank adds, how near a foe must be to be struck (blocks), what it deals (times your attack), its shove, and how much of the front it guards (cosine of the half-angle). */
@@ -184,11 +184,6 @@ final class SpecialCuts {
 			Vec3 at = player.getEyePosition().add(player.getLookAngle().scale(0.8)).add(0.0, 0.5, 0.0);
 			if (!PowersCompat.tellGlint(level, at, true)) {
 				level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 8, 0.2, 0.2, 0.2, 0.05);
-			}
-			for (LivingEntity foe : inArc(level, player, Forms.reach(WHEEL_REACH, 1) + 2.0, WHEEL_ARC, flatLook(player))) {
-				if (foe instanceof Player) {
-					PowersCompat.tellIncoming(player, foe, form.windUp(), true);
-				}
 			}
 			whoosh(level, player, 2, 0.8F, 0.8F);
 		} else if (form == HURLED_BLADE) {

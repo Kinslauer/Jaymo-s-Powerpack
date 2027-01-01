@@ -1,0 +1,16 @@
+# A machine the night crew can play on (crew/README.md): Java, a pretend screen with software drawing, film tools, swap.
+name: Crew machine
+description: What a runner needs before crew/setup.sh
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: '25'
+    - name: Screen, drawing and film tools
+      shell: bash
+      run: sudo apt-get update -q && sudo apt-get install -yq xvfb libegl1 libegl-mesa0 libgl1-mesa-dri ffmpeg
+    - name: Memory to spare
+      shell: bash
+      run: sudo fallocate -l 10G /mnt/crew.swap && sudo chmod 600 /mnt/crew.swap && sudo mkswap /mnt/crew.swap && sudo swapon /mnt/crew.swap

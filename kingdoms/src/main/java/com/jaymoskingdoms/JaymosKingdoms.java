@@ -445,6 +445,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		TowerWatch.register();
 		BlossomClans.register();
 		HouseCrests.register();
+		HouseBlades.register();
 		VillageStyles.register();
 		RoadOutposts.register();
 		Outliers.register();
@@ -945,8 +946,6 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("two strangers attachment: {}", TwoStrangers.PACT);
 		LOGGER.debug("moments seen attachment: {}", Moments.SEEN);
 		LOGGER.debug("moves watched attachment: {}", Watching.SEEN);
-		// (the Within) with Powers, moves seen are learnt in its one ledger; this hands it the teachers of forms and boxing
-		Watching.register();
 		LOGGER.debug("named gear attachment: {}", NamedGear.KNOWN);
 		HeartPops.register();
 		Customs.register();
@@ -1996,6 +1995,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("village life attachments: {} {}", Festivals.CALLED, Pets.VILLAGE_PET);
 		Feasts.register();
 		Festivals.register();
+		MoonFestival.register();
+		// the blossom folk's fields, dug up by boar and planted again
+		Paddies.register();
 		Pets.register();
 		// the hunter's pack and bow (their attachments)
 		LOGGER.debug("hunter attachments: {} {}", HunterPack.PACK, HunterBow.CREDITS);
@@ -2038,6 +2040,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		HermitCaller.register();
 		HermitFire.register();
 		SkyCriers.register();
+		SkyBelief.register();
+		PatrolLetters.register();
+		HermitGunner.register();
 		SkyWatchCommand.register();
 		// (Solar day 8) the almanac's tides and the Tideborn elders' tide tables
 		TideTables.register();

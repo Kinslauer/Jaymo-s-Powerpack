@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.night.vampires;
 
 import com.jaymoskingdoms.CastleCourts;
+import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.player.faith.Commandments;
 import com.jaymoskingdoms.Deeds;
 import com.jaymoskingdoms.Faction;
@@ -201,6 +202,9 @@ public final class VampirePlayers {
 		boolean night = Vampires.night(clock);
 		long nightNo = Vampires.nightIndex(clock);
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (!Loaded.under(player)) {
+				continue;
+			}
 			if ((overworld.getGameTime() + player.getId()) % 20 != 0 || !player.isAlive() || player.isSpectator()) {
 				continue;
 			}

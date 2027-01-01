@@ -34,7 +34,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * The animals of the blossom lands, each made to the three rules (it does what the real one does, it changes its
  * surroundings and they come back on it, and looking after it is rewarded): the {@link Koi} of the town ponds, the
  * {@link SnowMonkey}, the {@link Crane}, the {@link ShrineDeer}, the {@link RaccoonDog}, the {@link Serow}, the paper
- * {@link Hornet} and its {@link HornetNest}, and the giant {@link Salamander}. Their
+ * {@link Hornet} and its {@link HornetNest}, the cranes' {@link CraneNest}, and the giant {@link Salamander}. Their
  * shapes and sheets are drawn by {@code kingdoms/tools/gen_blossom_creatures.py}.
  */
 public final class BlossomAnimals {
@@ -47,7 +47,7 @@ public final class BlossomAnimals {
 	public static EntityType<Hornet> HORNET;
 	public static EntityType<Salamander> SALAMANDER;
 	public static EntityType<GreatBear> GREAT_BEAR;
-	public static Block HORNET_NEST;
+	public static Block HORNET_NEST, CRANE_NEST;
 	public static Item PAPER_PULP, RAW_BEAR_MEAT, COOKED_BEAR_MEAT;
 	static final List<Item> EGGS = new ArrayList<>();
 
@@ -77,6 +77,8 @@ public final class BlossomAnimals {
 		egg("hornet", HORNET);
 		HORNET_NEST = BlossomBlocks.block("hornet_nest", new HornetNest(BlossomBlocks.props("hornet_nest").mapColor(MapColor.TERRACOTTA_WHITE).strength(0.6F)
 			.sound(SoundType.WOOD).noOcclusion().pushReaction(PushReaction.POPPED)), 30, 60);
+		CRANE_NEST = BlossomBlocks.block("crane_nest", new CraneNest(BlossomBlocks.props("crane_nest").mapColor(MapColor.WOOD).strength(0.5F)
+			.sound(SoundType.AZALEA).noOcclusion().pushReaction(PushReaction.POPPED)), 30, 60);
 		ResourceKey<Item> pulp = ResourceKey.create(Registries.ITEM, JaymosKingdoms.id("paper_pulp"));
 		PAPER_PULP = Registry.register(BuiltInRegistries.ITEM, pulp, new Item(new Item.Properties().setId(pulp)));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> output.accept(PAPER_PULP));

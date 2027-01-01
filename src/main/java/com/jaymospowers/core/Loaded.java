@@ -8,6 +8,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -22,6 +23,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
  * server thread for it to generate, and on the Steam Deck that ran past the 60 s watchdog again and again (crashes
  * 2026-11-13, worst round fresh land such as Mohknee's). On a server level these answer only for a chunk that is made and
  * loaded; anywhere else (the client, world generation) they're the game's own checks, unchanged.
+ * Ask on the server thread: from any other, a server level's answer is always no.
  */
 public final class Loaded {
 	private Loaded() {
@@ -41,6 +43,15 @@ public final class Loaded {
 			return server.getChunkSource().getChunkNow(x >> 4, z >> 4) != null;
 		}
 		return level.hasChunkAt(x, z);
+	}
+
+	/**
+	 * The land {@code who} stands on is made and loaded. Someone just carried a long way (a teleport, a portal) is over land
+	 * still being made for a while, and every tick's look at the ground they're on then held the whole server still for it:
+	 * a check that goes round the players passes over them until their land is there.
+	 */
+	public static boolean under(Entity who) {
+		return made(who.level(), who.getBlockX(), who.getBlockZ());
 	}
 
 	/**

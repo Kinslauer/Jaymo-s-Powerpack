@@ -71,7 +71,7 @@ law/locks: locks, keys, lockpicking, hidden switches
 	SecretHatches
 
 town/civic: festivals, decrees, town halls, hearths
-	Bathhouses Celebrations CivicHalls CrierGrudges CrierTitles Decrees FestivalGames Festivals GiftHouses HearthDays
+	Bathhouses Paddies StallRaids Celebrations CivicHalls CrierGrudges CrierTitles Decrees FestivalGames Festivals GiftHouses HearthDays
 	HearthFurniture Hearthstead HearthsteadOptions HearthVillages HearthWork MidwinterGames Missed Newcomers
 	SignalBrazier SquareSeats TownCatchUp TownCrier TownDoings TownFiresides TownLedger TownNeeds TownNotices
 	TownProjects TownTrades TownTroubles
@@ -293,7 +293,7 @@ sailing: ships, crews and piracy
 	Shipyards TideTables TownsTowersShips TreasureWrecks
 
 blossomland: Blossomland, its clans and schools
-	Blossom BlossomArmour BlossomClans BlossomSteel BlossomTraders BlossomVillages ClanPatrols HouseCrests TowerWatch EasternArms
+	Blossom BlossomArmour BlossomClans BlossomSteel BlossomTraders BlossomVillages ClanPatrols HouseBlades HouseCrests MoonFestival TowerWatch EasternArms
 	EasternSchools EasternWear GuardianMonks Highwaymen MohkneeBands MohkneeGang MohkneeGear MohkneeTalk
 	MohkneeTravellers OutlawLords RedIronstone RoadRonin Sashimono SwordSchool UnburiedReactions
 

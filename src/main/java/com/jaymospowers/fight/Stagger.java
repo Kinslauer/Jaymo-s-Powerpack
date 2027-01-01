@@ -78,7 +78,7 @@ final class Stagger {
 			default -> { }
 		}
 		REEL.merge(body, body.tickCount + ticks, Math::max);
-		DarktideStatus.stun(body, ticks);
+		DarktideStatus.reel(body, ticks);
 		jolt(swing, body, part, ticks);
 	}
 

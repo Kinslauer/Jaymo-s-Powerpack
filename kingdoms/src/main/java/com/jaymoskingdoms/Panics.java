@@ -493,6 +493,7 @@ final class Panics {
 				Frights.panic(level, v, h.spot, z.at, now + EVERY * 3);
 				to = h.spot;
 			}
+			Frights.keepOn(level, v, now);
 			if (!h.there && v.position().distanceToSqr(Vec3.atBottomCenterOf(to)) <= AT_SPOT * AT_SPOT) {
 				h.there = true;
 				shutDoors(level, v);
@@ -574,6 +575,10 @@ final class Panics {
 		z.hidden.put(v.getUUID(), h);
 		IN.put(v.getUUID(), z);
 		Frights.panic(level, v, h.spot, from, now + EVERY * 3);
+		if (!h.open && !h.spot.equals(Frights.runningTo(v.getUUID()))) {
+			// (running from the fight already, to somewhere out in the open: it makes for its hiding place instead)
+			Frights.redirect(v.getUUID(), h.spot);
+		}
 		if (!v.isBaby() && level.getRandom().nextFloat() < SCREAM_CHANCE) {
 			say(level, z, v, "scream", now, false);
 		}
@@ -764,7 +769,9 @@ final class Panics {
 		Optional<GlobalPos> home = McaCompat.home(v);
 		if (home.isPresent() && home.get().dimension() == level.dimension()) {
 			BlockPos bed = home.get().pos();
-			if (bed.closerThan(v.blockPosition(), HOME_REACH) && bed.distToCenterSqr(danger) > CUT_OFF * CUT_OFF) {
+			// (a house in land that isn't made yet can't be looked over for a hiding place)
+			if (Loaded.made(level, bed.offset(-CELLAR_REACH, 0, -CELLAR_REACH), bed.offset(CELLAR_REACH, 0, CELLAR_REACH))
+				&& bed.closerThan(v.blockPosition(), HOME_REACH) && bed.distToCenterSqr(danger) > CUT_OFF * CUT_OFF) {
 				return refine(level, bed, danger, random);
 			}
 		}
@@ -836,6 +843,10 @@ final class Panics {
 		List<BlockPos> glass = new ArrayList<>();
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
 		int r = HOUSE_REACH + 2;
+		if (!Loaded.made(level, at.offset(-r, 0, -r), at.offset(r, 0, r))) {
+			// (part of the house is in land not made yet: where they'd come in will do)
+			return at;
+		}
 		for (int dx = -r; dx <= r; dx++) {
 			for (int dz = -r; dz <= r; dz++) {
 				for (int dy = -1; dy <= 3; dy++) {
@@ -886,7 +897,7 @@ final class Panics {
 				int stepZ = Math.abs(dx) == r ? 1 : Math.max(1, 2 * r);
 				for (int dz = -r; dz <= r; dz += stepZ) {
 					p.set(o.getX() + dx, o.getY(), o.getZ() + dz);
-					if (!level.isLoaded(p)) {
+					if (!Loaded.made(level, p)) {
 						continue;
 					}
 					for (int dy = -3; dy <= 3; dy++) {
@@ -896,7 +907,8 @@ final class Panics {
 							continue;
 						}
 						double d = p.distSqr(o);
-						if (d >= bestD) {
+						// (the two blocks each side of the door are looked at too)
+						if (d >= bestD || !Loaded.made(level, p.getX() - 2, p.getZ() - 2, p.getX() + 2, p.getZ() + 2)) {
 							continue;
 						}
 						Direction facing = s.getValue(DoorBlock.FACING);

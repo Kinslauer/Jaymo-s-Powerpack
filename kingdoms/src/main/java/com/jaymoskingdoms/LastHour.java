@@ -228,6 +228,13 @@ final class LastHour {
 		PowersCompat.gunSlowed(level.getServer());
 	}
 
+	/** {@code e} is one of the two at it by the gun. */
+	static boolean has(ServerLevel level, net.minecraft.world.entity.Entity e) {
+		Hour hour = level.getAttached(HOUR);
+		String id = e.getUUID().toString();
+		return hour != null && (hour.smith().equals(id) || hour.captain().equals(id));
+	}
+
 	private static @Nullable UUID id(String s) {
 		return s.isEmpty() ? null : UUID.fromString(s);
 	}

@@ -1,0 +1,7 @@
+{
+  "parent": "jaymoskingdoms:block/primal/eagle_nest_base",
+  "textures": {
+    "texture": "jaymoskingdoms:block/crane_nest",
+    "particle": "jaymoskingdoms:block/crane_nest_particle"
+  }
+}

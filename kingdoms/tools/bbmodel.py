@@ -47,7 +47,7 @@ def cube_name(c):
 def parse_name(name):
     bits = (name.split("|") + ["", "", "", ""])[:5]
     region, kind, axis, tip, flag = bits
-    kinds = {"hide", "hair", "hoof", "armor", "headstall", "saddle", "strap", "iron", "rein", "wing", "feather", "horn"}
+    kinds = {"hide", "hair", "hoof", "armor", "headstall", "saddle", "strap", "iron", "rein", "feather", "horn"}
     if not kind and region in kinds:
         kind, region = region, None
     c = hr.Cube((0, 0, 0), (0, 0, 0), kind=kind or "hide", region=region or None, axis=axis or None,

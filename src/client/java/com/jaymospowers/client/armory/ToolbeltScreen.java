@@ -420,7 +420,7 @@ public final class ToolbeltScreen extends Screen {
 			} else if (acts) {
 				ClientPlayNetworking.send(new Toolbelt.Pick(hands ? Toolbelt.HANDS : selected - 1));
 				if (hands && !FightModeClient.active()) {
-					// (Andy, 2026-12-17) holstered by bare hands with combat mode off: you stand down (combat.StandDown), and a
+					// (Andy, 2026-12-17) holstered by bare hands with combat mode off: you stand down (fight.StandDown), and a
 					// lock on one of the people fighting you lowers your guard to talk, as putting combat mode off does
 					FightModeClient.sheathed();
 					com.jaymospowers.client.LockOnClient.lowerGuard();

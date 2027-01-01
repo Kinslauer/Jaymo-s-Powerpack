@@ -1,6 +1,7 @@
 package com.jaymospowers.eden;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.Loaded;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -32,6 +33,8 @@ public final class EdenWind {
 	public static final long TURN_TICKS = 120000L;
 	/** Loose things are pushed within this many blocks of a player. */
 	public static final double NEAR = 48.0;
+	/** How far round a player the land has to be made before the biome is asked for (blocks: a biome cell and the one beyond it). */
+	private static final int CELLS = 8;
 
 	public static final TagKey<Biome> WINDY = TagKey.create(Registries.BIOME, JaymosPowers.id("eden_windy"));
 
@@ -61,7 +64,9 @@ public final class EdenWind {
 		}
 		Vec3 push = null;
 		for (ServerPlayer player : level.players()) {
-			if (!level.getBiome(player.blockPosition()).is(WINDY)) {
+			// (a biome is read from the cells round it too, so the land a little way out has to be made as well)
+			BlockPos at = player.blockPosition();
+			if (!Loaded.made(level, at.offset(-CELLS, 0, -CELLS), at.offset(CELLS, 0, CELLS)) || !level.getBiome(at).is(WINDY)) {
 				continue;
 			}
 			if (push == null) {

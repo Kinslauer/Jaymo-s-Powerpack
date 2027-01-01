@@ -10,6 +10,8 @@ import com.jaymospowers.power.zfighter.ZFighterNet;
 import com.jaymospowers.power.zfighter.ZFighterPower;
 import com.jaymospowers.power.zfighter.ZFighterState;
 import com.jaymospowers.power.zfighter.ZFighterTraining;
+import com.jaymospowers.power.zfighter.ZFighterTwinSuns;
+import com.jaymospowers.power.zfighter.divine.EightfoldGate;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -78,7 +80,9 @@ public final class ZFighterFormMenu extends Screen implements com.jaymospowers.c
 			if (!down) {
 				return false;
 			}
-			if (!Powers.has(player, ZFighterPower.INSTANCE) || player.isShiftKeyDown() || ZFighterLineage.ape(player)) {
+			if (!Powers.has(player, ZFighterPower.INSTANCE) || player.isShiftKeyDown() || ZFighterLineage.ape(player)
+				// (their next C, however long it's held, is the last beam's, or the second sun's)
+				|| EightfoldGate.busy(player) || ZFighterTwinSuns.busy(player)) {
 				passing = true;
 				return true;
 			}

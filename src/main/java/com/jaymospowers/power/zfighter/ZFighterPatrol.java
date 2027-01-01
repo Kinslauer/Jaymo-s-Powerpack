@@ -192,7 +192,7 @@ public final class ZFighterPatrol {
 
 	/** (0.19.1) Why a patrolman came down: there is always a reason. NONE is only an older save's, and he goes home. */
 	public enum Cause {
-		NONE, PURSUIT, RECRUIT, ARREST, PARTNER, SHOWDOWN, SQUAD, POST, GUARD, ASK, ENLIST, SPAR;
+		NONE, PURSUIT, RECRUIT, ARREST, PARTNER, SHOWDOWN, SQUAD, POST, GUARD, ASK, ENLIST, SPAR, CALLED;
 
 		static Cause of(String name) {
 			for (Cause c : values()) {
@@ -673,6 +673,11 @@ public final class ZFighterPatrol {
 	/** A patrolman comes down after {@code foe}, one of a falling world's raiders by {@code near} (incursion.Answer). */
 	public static boolean answer(ServerLevel level, BlockPos near, UUID foe) {
 		return ZFighterNpcs.villagers() && arrive(level, near, level.getRandom().nextInt(NAMES), Cause.SHOWDOWN, foe, SHOWDOWN_LINGER * 2);
+	}
+
+	/** A patrolman comes down by {@code near}, where somebody wrote of a falling world ({@code incursion.SkyWatch}), and looks the town over for {@code stay} ticks, fighting what he finds. */
+	public static boolean called(ServerLevel level, BlockPos near, int stay) {
+		return ZFighterNpcs.villagers() && arrive(level, near, level.getRandom().nextInt(NAMES), Cause.CALLED, new UUID(0L, 0L), stay);
 	}
 
 	/** How long the two who come to ask for something back stay for an answer (ticks). */

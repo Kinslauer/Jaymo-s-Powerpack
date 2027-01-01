@@ -1230,6 +1230,9 @@ public final class Theft {
 			return;
 		}
 		for (ServerPlayer player : level.players()) {
+			if (!Loaded.under(player)) {
+				continue;
+			}
 			if (player.isCreative() || player.isSpectator()) {
 				continue;
 			}

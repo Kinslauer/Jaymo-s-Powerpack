@@ -137,7 +137,7 @@ final class WebSymbioteWingsLayer extends RenderLayer<AvatarRenderState, PlayerM
 				bones(buffer, pose, wing, ease, light);
 			}
 		});
-		collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(TEXTURE), (pose, buffer) -> {
+		collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(TEXTURE), (pose, buffer) -> {
 			for (Vec3[] wing : wings) {
 				membrane(buffer, pose, wing, ease, light);
 			}
@@ -256,7 +256,7 @@ final class WebSymbioteWingsLayer extends RenderLayer<AvatarRenderState, PlayerM
 		return mid.add(wrist.subtract(mid).scale(SCALLOP));
 	}
 
-	/** One panel, drawn both ways round so it shows from either side; its picture laid on by where it sits in the open wing. */
+	/** One panel, both ways round so it shows from either side (the render type leaves out the one turned away, or they'd flicker through each other); its picture laid on by where it sits in the open wing. */
 	private static void tri(VertexConsumer buffer, PoseStack.Pose pose, Vec3 a, Vec3 b, Vec3 c, boolean left, int light) {
 		Vec3 normal = b.subtract(a).cross(c.subtract(a));
 		normal = normal.lengthSqr() < 1.0E-9 ? new Vec3(0.0, 0.0, 1.0) : normal.normalize();

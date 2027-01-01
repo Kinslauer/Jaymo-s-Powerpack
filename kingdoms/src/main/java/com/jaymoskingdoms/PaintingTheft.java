@@ -25,6 +25,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.decoration.HangingEntity;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
@@ -40,6 +41,8 @@ import org.jspecify.annotations.Nullable;
 public final class PaintingTheft {
 	/** Andy's answer: a second for every block it covers. */
 	static final int TICKS_PER_BLOCK = 20;
+	/** A great house's sword is as long coming down as a painting of this many blocks. */
+	static final int BLADE_BLOCKS = 4;
 	/** Let go of use this long and the lift stops. */
 	static final int HOLD_GRACE = 8;
 	/** How far off the painting a lift goes on. */
@@ -96,16 +99,16 @@ public final class PaintingTheft {
 	static void register() {
 		AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
 			if (world.isClientSide() || !(player instanceof ServerPlayer sp) || !(world instanceof ServerLevel level) || !(entity instanceof HangingEntity painting)
-				|| !Artworks.isPicture(painting) || owner(level, painting, sp) == null) {
+				|| !liftable(painting) || owner(level, painting, sp) == null) {
 				return InteractionResult.PASS;
 			}
 			// (no knocking a realm's painting off its nail: it is lifted down, slowly, or not at all)
-			sp.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.painting.lift_hint").withStyle(ChatFormatting.GRAY));
+			sp.sendOverlayMessage(Component.translatable(Artworks.isPicture(painting) ? "message.jaymoskingdoms.painting.lift_hint" : "message.jaymoskingdoms.house_blade.hint").withStyle(ChatFormatting.GRAY));
 			return InteractionResult.FAIL;
 		});
 		UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
 			if (world.isClientSide() || hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp) || !(world instanceof ServerLevel level)
-				|| !(entity instanceof HangingEntity painting) || !Artworks.isPicture(painting) || !sp.isShiftKeyDown() || sp.isSpectator()) {
+				|| !(entity instanceof HangingEntity painting) || !liftable(painting) || !sp.isShiftKeyDown() || sp.isSpectator()) {
 				return InteractionResult.PASS;
 			}
 			long now = level.getGameTime();
@@ -117,7 +120,7 @@ public final class PaintingTheft {
 			if (lift != null || owner(level, painting, sp) == null) {
 				return InteractionResult.PASS;
 			}
-			long need = (long)TICKS_PER_BLOCK * Artworks.blocks(painting);
+			long need = (long)TICKS_PER_BLOCK * (Artworks.isPicture(painting) ? Artworks.blocks(painting) : BLADE_BLOCKS);
 			LIFTING.put(sp.getUUID(), new Lift(painting, need, Math.min(need - 1, KEPT.getOrDefault(painting.getUUID(), 0L)), now));
 			return InteractionResult.SUCCESS;
 		});
@@ -156,7 +159,8 @@ public final class PaintingTheft {
 			if (lift.done < lift.need) {
 				if (lift.done % 2 == 0) {
 					HudBars.hold(player, "painting_lift", lift.done / (float)lift.need, HudBars.GREY,
-						Component.translatable("bar.jaymoskingdoms.painting_lift", Artworks.title(painting)), true);
+						Component.translatable("bar.jaymoskingdoms.painting_lift", Artworks.isPicture(painting) ? Artworks.title(painting)
+							: ((ItemFrame)painting).getItem().getHoverName()), true);
 				}
 				continue;
 			}
@@ -166,8 +170,22 @@ public final class PaintingTheft {
 		}
 	}
 
+	/** A picture, or a great house's sword in its frame ({@link HouseBlades}). */
+	private static boolean liftable(HangingEntity hung) {
+		return Artworks.isPicture(hung) || HouseBlades.hungIn(hung) != null;
+	}
+
 	/** {@code player} has it off the wall: theirs now, and a theft. */
 	private static void lifted(ServerLevel level, ServerPlayer player, HangingEntity painting) {
+		Faction house = HouseBlades.hungIn(painting);
+		if (house != null) {
+			HouseBlades.lifted(level, player, (ItemFrame)painting, house);
+			return;
+		}
+		if (!Artworks.isPicture(painting)) {
+			// (a sword that went from its frame some other way meanwhile)
+			return;
+		}
 		ItemStack stack = Artworks.takenDown(painting);
 		Faction f = owner(level, painting, player);
 		if (f != null && Theft.crimeWitnesses(level, f, player).isEmpty()) {
@@ -192,6 +210,10 @@ public final class PaintingTheft {
 	static @Nullable Faction owner(ServerLevel level, HangingEntity painting, ServerPlayer player) {
 		if (player.isCreative() || player.isSpectator()) {
 			return null;
+		}
+		if (!Artworks.isPicture(painting)) {
+			// (nobody's rank lets them help themselves to a house's sword)
+			return HouseBlades.hungIn(painting);
 		}
 		Artworks.Hang h = painting.getAttached(Artworks.HANG);
 		if (h != null && h.hungBy().isPresent()) {

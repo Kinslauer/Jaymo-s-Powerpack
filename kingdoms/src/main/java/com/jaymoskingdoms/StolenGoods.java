@@ -217,10 +217,10 @@ public final class StolenGoods {
 
 	/**
 	 * {@code realm}'s people know {@code stack} for stolen: taken from them, or a stolen masterwork, which every crier has
-	 * told of whatever realm lost it ({@link PaintingTheft}).
+	 * told of whatever realm lost it ({@link PaintingTheft}), or their own house's sword ({@link HouseBlades}).
 	 */
 	static boolean known(ItemStack stack, int realm) {
-		return stolenFrom(stack, realm) || stolenFrom(stack, -1) && Artworks.masterwork(stack);
+		return stolenFrom(stack, realm) || stolenFrom(stack, -1) && Artworks.masterwork(stack) || HouseBlades.stolenFrom(stack, realm);
 	}
 
 	/** {@code player} carries something taken from {@code realm} (-1: from anyone). */
@@ -253,15 +253,13 @@ public final class StolenGoods {
 	 */
 	static int confiscate(ServerLevel level, ServerPlayer player, Faction f) {
 		var inventory = player.getInventory();
-		ServerLevel home = Factions.level(level.getServer());
 		int n = 0;
 		for (int i = 0; i < inventory.getContainerSize(); i++) {
 			ItemStack s = inventory.getItem(i);
 			if (known(s, f.id())) {
 				ItemStack back = inventory.removeItemNoUpdate(i);
 				n += back.getCount();
-				back.remove(STOLEN);
-				Storage.put(home, f, back);
+				putBack(level.getServer(), f, back);
 			}
 		}
 		if (n > 0) {
@@ -269,6 +267,16 @@ public final class StolenGoods {
 			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.stolen.confiscated", n, f.name()).withStyle(ChatFormatting.RED));
 		}
 		return n;
+	}
+
+	/** {@code back} (taken off a thief) is {@code f}'s again: in its stores, or a house's sword on its wall. */
+	private static void putBack(MinecraftServer server, Faction f, ItemStack back) {
+		if (HouseBlades.stolenFrom(back, f.id())) {
+			HouseBlades.home(server, f);
+			return;
+		}
+		back.remove(STOLEN);
+		Storage.put(Factions.level(server), f, back);
 	}
 
 	// ---- found on you: what it costs ------------------------------------------------------------------------------------
@@ -312,7 +320,7 @@ public final class StolenGoods {
 		boolean masterwork = false;
 		for (ItemStack s : goods) {
 			pieces += s.getCount();
-			masterwork |= Artworks.masterwork(s);
+			masterwork |= Artworks.masterwork(s) || HouseBlades.house(s) >= 0;
 		}
 		return pieces == 0 ? Haul.NONE : new Haul(pieces, Lockpicking.worth(goods), masterwork);
 	}
@@ -521,13 +529,11 @@ public final class StolenGoods {
 	 */
 	static List<ItemStack> takeBack(ServerLevel level, Faction f, List<ItemStack> taken) {
 		List<ItemStack> found = new ArrayList<>();
-		ServerLevel home = Factions.level(level.getServer());
 		for (ItemStack s : taken) {
 			if (known(s, f.id())) {
 				found.add(s.copy());
 				ItemStack back = s.copy();
-				back.remove(STOLEN);
-				Storage.put(home, f, back);
+				putBack(level.getServer(), f, back);
 			}
 		}
 		return found;
@@ -574,8 +580,7 @@ public final class StolenGoods {
 			ItemStack s = menu.getSlot(slot).getItem();
 			if (known(s, f.id())) {
 				ItemStack back = menu.getSlot(slot).remove(s.getCount());
-				back.remove(STOLEN);
-				Storage.put(Factions.level(level.getServer()), f, back);
+				putBack(level.getServer(), f, back);
 				found = true;
 			}
 		}

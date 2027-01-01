@@ -36,8 +36,8 @@ import net.minecraft.world.phys.Vec3;
  * lands on bleeds.
  * <li>Splitting Blow: an overhead that bites into the helmet or chestplate (heavy wear, {@value #SPLIT_SHARE} of what it
  * can take) and leaves a deep wound: fresh cuts and a long bleed.
- * <li>Headsman's Chop (masterstroke, a fallen foe only): the head comes off ({@link PowersCompat#sever}). A Stoneborn only
- * takes the blow.
+ * <li>Headsman's Chop (masterstroke, a fallen foe only): the head comes off ({@link PowersCompat#sever}). A Stoneborn, a
+ * boss, a beast, or a player the server won't let be executed only takes the blow ({@link PowersCompat#mayBehead}).
  * </ul>
  */
 final class AxeForms {
@@ -244,8 +244,8 @@ final class AxeForms {
 			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.STONE.defaultBlockState()), neck.x, neck.y, neck.z, 18, 0.2, 0.2, 0.2, 0.1);
 			level.playSound(null, neck.x, neck.y, neck.z, SoundEvents.STONE_HIT, SoundSource.PLAYERS, 1.0F, 0.7F);
 			CombatArts.strike(level, player, foe, Math.max(CHOP_LEAST, Forms.damage(player, CHOP_DAMAGE, rank)));
-		} else if (!PowersCompat.sever(foe, PowersCompat.HEAD_PART, player) || foe.isAlive()) {
-			// no head to take (or no Powers to take it): the chop lands as a killing blow
+		} else if (!PowersCompat.mayBehead(player, foe) || !PowersCompat.sever(foe, PowersCompat.HEAD_PART, player) || foe.isAlive()) {
+			// no head to take (a beast, a boss, a player the server won't let be executed, or no Powers to take it): only the blow
 			CombatArts.strike(level, player, foe, Math.max(CHOP_LEAST, Forms.damage(player, CHOP_DAMAGE, rank)));
 		}
 		PowersCompat.impactFrame(level, neck);

@@ -604,11 +604,6 @@ public final class MobCombat {
 		boolean mirrored = scripted && WithinOpponents.thrown(mob);
 		// (Andy's pick t1, 2026-12-22) the blow's line and side are read off the swing it throws, as drawn
 		redTell(level, mob, target, red, swing, now, move.animation(), offHand || mirrored);
-		// (Andy's pick m1, 2026-12-16) a swing a player learns tells Powers' ledger as it starts, so seeing it land, blocking
-		// it and stopping it count toward it (Learning)
-		if (offered(offHand ? mob.getOffhandItem() : mob.getMainHandItem(), move.animation())) {
-			PowersCompat.learnThrown(mob, "swing:" + move.animation(), (int) (swing.hitAt - now));
-		}
 		// (st-dodge) a bandit or assassin who sees it coming may roll out of it
 		NpcDodge.incoming(target, mob, (int) (swing.hitAt - now));
 		swing.endsAt = length > natural ? Math.min(now + length, swing.hitAt + Math.max(1, recovery)) : now + length;
@@ -1015,15 +1010,13 @@ public final class MobCombat {
 	/** A swing's tell, {@code ticks} before it lands: on its line where it has one (the star, the shape, the cue), else the glint and the cue. */
 	private static void tellSwing(ServerLevel level, Mob mob, LivingEntity target, boolean red, Swing swing, int ticks) {
 		if (swing.fist && !red) {
-			// (a punch at vanilla's pace shows nothing: the blow is still known to be coming, for the guard's timing)
-			PowersCompat.tellIncoming(mob, target, ticks, false);
+			// (a punch at vanilla's pace shows nothing)
 			return;
 		}
 		if (swing.line != Integer.MIN_VALUE && PowersCompat.tellLine(level, mob, target, swing.line, red, ticks)) {
 			return;
 		}
 		tell(level, mob, red, ticks);
-		PowersCompat.tellIncoming(mob, target, ticks, red);
 	}
 
 	/** Whether a blow at {@code target} comes on a shown line: anyone but a small thing underfoot, with Jaymo's Powers there to show it. */
@@ -1093,7 +1086,6 @@ public final class MobCombat {
 		}
 		AIMS.put(mob, now + GUN_WINDUP);
 		mob.getLookControl().setLookAt(foe, 30.0F, 30.0F);
-		PowersCompat.tellIncoming(mob, foe, GUN_WINDUP, true);
 		Vec3 to = foe.getEyePosition().subtract(mob.getEyePosition());
 		Vec3 at = mob.getEyePosition().add(to.lengthSqr() > 1.0E-4 ? to.normalize().scale(0.8) : Vec3.ZERO).add(0.0, -0.25, 0.0);
 		// (0.7.505) Powers' red star and warning bell when it's loaded
@@ -1144,7 +1136,7 @@ public final class MobCombat {
 		return true;
 	}
 
-	/** Powers' {@code combat.Tempo}: {@code mob}'s poise broke, and the blow it was winding up is spoiled. False if it had none. */
+	/** Powers' {@code fight.Hampered}: {@code mob} is dazed, and the blow it was winding up is spoiled. False if it had none. */
 	public static boolean spoil(Mob mob) {
 		Swing swing = SWINGS.get(mob);
 		if (swing == null || swing.hitAt < 0) {
@@ -1287,7 +1279,7 @@ public final class MobCombat {
 	 * swings Powers offers after them ({@link #extras}), as many as its step allows ({@link FightSkill#handful}), picked
 	 * once by who it is and the weapon and kept, so different fighters throw (and teach) different swings and a master
 	 * all of them. The weapon's opening attack is always in it; a fighter of a school holding its school's weapon picks the
-	 * offered swings first (the school's moves, {@code Learning}'s). In the weapon's own order.
+	 * offered swings first (the school's moves). In the weapon's own order.
 	 */
 	private static List<Move> handful(Mob mob, List<Move> own, ItemStack weapon) {
 		List<Move> pool = new ArrayList<>(own);
@@ -1357,19 +1349,6 @@ public final class MobCombat {
 				like.sound(), like.volume(), like.pitch(), like.pitchSpread(), false, false));
 		}
 		return out;
-	}
-
-	/** Whether {@code animation} is one of the swings Powers offers after {@code weapon}'s own attacks: one a player learns. */
-	static boolean offered(ItemStack weapon, @Nullable String animation) {
-		if (animation == null) {
-			return false;
-		}
-		for (Map.Entry<String, Float> extra : PowersCompat.extraSwings(weapon)) {
-			if (extra.getKey().equals(animation)) {
-				return true;
-			}
-		}
-		return false;
 	}
 
 	/** A swing's length (ticks): the weapon's attack speed, slowed for mobs. */

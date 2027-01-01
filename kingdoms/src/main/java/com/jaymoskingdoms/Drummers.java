@@ -399,7 +399,8 @@ public final class Drummers {
 			leave(m);
 			return;
 		}
-		if (Downed.isDowned(m) || m.isSleeping()) {
+		if (Downed.isDowned(m) || m.isSleeping() || CampAlarm.blowing(m)) {
+			// (nor while it has the alarm horn up: the bones would take its place in the hand)
 			return;
 		}
 		LivingEntity threat = threat(level, m);

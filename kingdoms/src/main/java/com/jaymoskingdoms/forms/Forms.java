@@ -541,7 +541,10 @@ public final class Forms {
 		return target.isAlive() && (Downed.isDowned(target) || PowersCompat.poiseBroken(target) || PowersCompat.helpless(target));
 	}
 
-	/** The nearest fallen foe straight ahead of {@code player} within {@link #MASTER_REACH}, or null: what a masterstroke needs. */
+	/**
+	 * The nearest fallen foe straight ahead of {@code player} within {@link #MASTER_REACH}, or null: what a masterstroke needs.
+	 * Never their own pet, a party member, or a player they may not hurt.
+	 */
 	public static @Nullable LivingEntity masterTarget(ServerPlayer player) {
 		if (!(player.level() instanceof ServerLevel level)) {
 			return null;
@@ -549,7 +552,8 @@ public final class Forms {
 		Vec3 look = player.getLookAngle();
 		LivingEntity best = null;
 		double bestDistance = Double.MAX_VALUE;
-		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(MASTER_REACH), e -> e != player && fallen(e))) {
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(MASTER_REACH), e -> e != player && fallen(e)
+			&& !friendly(player, e) && !(e instanceof Player other && !player.canHarmPlayer(other)))) {
 			Vec3 to = e.getBoundingBox().getCenter().subtract(player.getEyePosition());
 			double d = to.length();
 			if (d <= MASTER_REACH && d > 1.0E-3 && to.scale(1.0 / d).dot(look) > MASTER_FACING && d < bestDistance) {

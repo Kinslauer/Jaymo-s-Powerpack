@@ -137,9 +137,10 @@ public final class ExecutionTests {
 		var rules = helper.getLevel().getGameRules();
 		var server = helper.getLevel().getServer();
 		check(helper, rules.get(Finishers.PLAYERS_TOO) && Finishers.mayKill(player, other), "on unless told otherwise");
+		check(helper, Finishers.mayBehead(player, other), "and so may their head be taken");
 		try {
 			rules.set(Finishers.PLAYERS_TOO, false, server);
-			check(helper, !Finishers.mayKill(player, other), "off, no");
+			check(helper, !Finishers.mayKill(player, other) && !Finishers.mayBehead(player, other), "off, no");
 			Finishers.takedown(player, other.getId(), true, false);
 			check(helper, !Finishers.busy(player) && !Finishers.targeted(other), "and nothing plays");
 			Mob husk = husk(helper);

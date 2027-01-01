@@ -277,7 +277,8 @@ public final class KingdomEvents {
 	/**
 	 * A kingdom where no village stands: an Epic town is raised there for it ({@link EpicTowns}), and if none will do, the
 	 * nearest one further out is looked for, a try at a time ({@link EpicTowns#foundFar}). Never a lone castle: null if
-	 * none stands ready yet (asked again later), when {@link EpicTowns#farLeft} says if there is any left to look at. While
+	 * none stands ready yet or one is still being looked for in the background (asked again later), when
+	 * {@link EpicTowns#farLeft} says if there is any left to look at: null alone never means there is none. While
 	 * the town there is still being laid out ({@link EpicTowns#laying}) no further one is looked for.
 	 */
 	static @Nullable Faction foundTown(ServerLevel level, BlockPos at) {
@@ -420,7 +421,7 @@ public final class KingdomEvents {
 			Works.Project p = Planner.plan(level, kingdom, true, "farm");
 			Faction now = Factions.get(server, kingdom.id());
 			if (p != null && now != null) {
-				Construction.finishNow(level, now, p);
+				Construction.finishOnceMade(level, now, p);
 			}
 		}
 		Faction now = Factions.get(server, kingdom.id());
@@ -716,6 +717,10 @@ public final class KingdomEvents {
 		// (0.7.225) a player wears its crown: only their steward fell
 		if (wasLeader && Crowns.stewardFell(level, faction)) {
 			return;
+		}
+		if (wasLeader) {
+			// (a great house's sword may be left to someone)
+			HouseBlades.leave(level, faction, ruler, killer);
 		}
 		if (OldAge.is(source)) {
 			// (0.5.54) died in his bed, of old age: the realm mourns, and his heir is crowned (no war, no fate decides it);

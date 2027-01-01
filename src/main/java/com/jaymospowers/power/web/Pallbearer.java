@@ -795,9 +795,9 @@ public class Pallbearer extends Entity {
 		return top;
 	}
 
-	/** What the land's made of, that a step leaves be. */
+	/** What the land's made of, that a step leaves be (the dirt tag alone has no grass, podzol, moss or mud in it). */
 	private static boolean land(BlockState state) {
-		return state.is(BlockTags.DIRT) || state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(BlockTags.SAND) || state.is(BlockTags.TERRACOTTA) || state.is(BlockTags.ICE) || state.is(Blocks.GRAVEL)
+		return state.is(BlockTags.SUBSTRATE_OVERWORLD) || state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(BlockTags.SAND) || state.is(BlockTags.TERRACOTTA) || state.is(BlockTags.ICE) || state.is(Blocks.GRAVEL)
 			|| state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.CLAY) || state.is(Blocks.SANDSTONE) || state.is(Blocks.DIRT_PATH) || state.is(Blocks.FARMLAND) || !state.getFluidState().isEmpty();
 	}
 

@@ -249,6 +249,9 @@ public abstract class WindDragon extends AbstractHorse {
 	private static final EntityDataAccessor<Integer> DATA_COOLDOWNS = SynchedEntityData.defineId(WindDragon.class, EntityDataSerializers.INT);
 	/** How far a hatchling has grown (0 just hatched, 100 all but grown): its wings grow with it. */
 	private static final EntityDataAccessor<Byte> DATA_GROWN = SynchedEntityData.defineId(WindDragon.class, EntityDataSerializers.BYTE);
+	/** Whose it is, for the clients: a horse's owner never reaches them, and the owner's own client has to know it steers. */
+	private static final EntityDataAccessor<java.util.Optional<net.minecraft.world.entity.EntityReference<LivingEntity>>> DATA_OWNER =
+		SynchedEntityData.defineId(WindDragon.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE);
 	static final int GROWN_EVERY = 100;
 
 	/** Its head, neck, tail and wings, to be aimed at ({@link DragonPart}). */
@@ -403,6 +406,7 @@ public abstract class WindDragon extends AbstractHorse {
 		builder.define(DATA_LOOK, 0);
 		builder.define(DATA_COOLDOWNS, 0);
 		builder.define(DATA_GROWN, (byte) 0);
+		builder.define(DATA_OWNER, java.util.Optional.empty());
 	}
 
 	@Override
@@ -799,6 +803,8 @@ public abstract class WindDragon extends AbstractHorse {
 		if (!(this.level() instanceof ServerLevel level)) {
 			return;
 		}
+		// (sent only when it changes)
+		this.entityData.set(DATA_OWNER, java.util.Optional.ofNullable(this.getOwnerReference()));
 		this.resetFallDistance();
 		Vec3 here = this.position();
 		Vec3 moved = this.lastPos == null ? Vec3.ZERO : here.subtract(this.lastPos);
@@ -1977,7 +1983,7 @@ public abstract class WindDragon extends AbstractHorse {
 	}
 
 	protected boolean owner(Player player) {
-		var owner = this.getOwnerReference();
+		var owner = this.level().isClientSide() ? this.entityData.get(DATA_OWNER).orElse(null) : this.getOwnerReference();
 		return owner != null && owner.getUUID().equals(player.getUUID());
 	}
 

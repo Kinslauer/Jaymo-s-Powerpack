@@ -1,7 +1,9 @@
 package com.jaymospowers.power.web;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.fx.MagicFx;
+import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.power.chrono.future.Future;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -32,6 +34,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -44,6 +47,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -125,6 +129,17 @@ public final class BestDay {
 	private static final Map<Integer, Room> ROOMS = new HashMap<>();
 	/** How long each of you has been in one (ticks). */
 	private static final Map<UUID, Integer> IN = new HashMap<>();
+	/** Keeps the land a room stands on for a while, once it's been asked for. */
+	private static final TicketType LAND = new TicketType(200L, TicketType.FLAG_LOADING);
+	/** How often a day that waits for its land is looked at, how often they're told (ticks), and how far from the sleeper they may go. */
+	private static final int LOOK = 5, TELL = 40;
+	private static final double STAYS = 6.0;
+	/** Whoever has a hand on a sleeper whose room's land isn't made yet. */
+	private static final Map<UUID, Drift> DRIFTING = new HashMap<>();
+
+	/** Waiting for the {@code place}th of them's day, from {@code at}. */
+	private record Drift(int place, Unburied.Sleeper one, ServerLevel from, Vec3 at) {
+	}
 
 	private BestDay() {
 	}
@@ -156,6 +171,7 @@ public final class BestDay {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			ROOMS.clear();
 			IN.clear();
+			DRIFTING.clear();
 		});
 	}
 
@@ -164,6 +180,45 @@ public final class BestDay {
 	}
 
 	// ---------------------------------------------------------------- in, and out
+
+	/** The land of the {@code place}th room is made; if it isn't, it's asked for, and made without anything waiting for it. */
+	static boolean ready(MinecraftServer server, int place) {
+		ServerLevel level = server.getLevel(where);
+		if (level == null) {
+			return false;
+		}
+		int x = place * APART >> 4;
+		if (Loaded.made(level, x - 1 << 4, -16, (x + 1 << 4) + 15, 31)) {
+			return true;
+		}
+		level.getChunkSource().addTicketWithRadius(LAND, new ChunkPos(x, 0), 1);
+		return false;
+	}
+
+	/** {@link #enter} as soon as the room's land is there: {@code player} drifts off where they are till then, unless they walk away. */
+	static void drift(ServerPlayer player, int place, Unburied.Sleeper one) {
+		if (ready(player.level().getServer(), place)) {
+			DRIFTING.remove(player.getUUID());
+			enter(player, place, one);
+		} else if (DRIFTING.put(player.getUUID(), new Drift(place, one, player.level(), player.position())) == null) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.unburied.drifting").withStyle(ChatFormatting.GRAY));
+		}
+	}
+
+	private static void drifting(MinecraftServer server) {
+		for (Map.Entry<UUID, Drift> entry : List.copyOf(DRIFTING.entrySet())) {
+			ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
+			Drift to = entry.getValue();
+			if (player == null || !player.isAlive() || Downed.isDowned(player) || player.level() != to.from || player.position().distanceToSqr(to.at) > STAYS * STAYS) {
+				DRIFTING.remove(entry.getKey());
+			} else if (ready(server, to.place)) {
+				DRIFTING.remove(entry.getKey());
+				enter(player, to.place, to.one);
+			} else if (server.getTickCount() % TELL == 0) {
+				player.sendOverlayMessage(Component.translatable("message.jaymospowers.unburied.drifting").withStyle(ChatFormatting.GRAY));
+			}
+		}
+	}
 
 	/** {@code player} is in the dream of the {@code place}th of them. */
 	static boolean enter(ServerPlayer player, int place, Unburied.Sleeper one) {
@@ -267,6 +322,9 @@ public final class BestDay {
 	}
 
 	private static void tick(MinecraftServer server) {
+		if (!DRIFTING.isEmpty() && server.getTickCount() % LOOK == 0) {
+			drifting(server);
+		}
 		if (ROOMS.isEmpty()) {
 			return;
 		}

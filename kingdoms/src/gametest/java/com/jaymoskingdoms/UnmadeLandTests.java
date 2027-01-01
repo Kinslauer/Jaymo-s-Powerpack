@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.ai.util.GoalUtils;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
@@ -53,6 +54,22 @@ public final class UnmadeLandTests {
 		Path path = new Path(new ArrayList<>(List.of(new Node(at.getX(), at.getY(), at.getZ()), new Node(at.getX() + 1, at.getY(), at.getZ()))), at.east(), true);
 		cow.getNavigation().moveTo(path, 1.0);
 		helper.assertTrue(path.getNode(0).y == at.getY() + 1, "the step into the cauldron wasn't lifted to its rim");
+		helper.succeed();
+	}
+
+	/** A mob picks nowhere in land not made to walk to, and the land's kind, a grave and a pyre are looked for without making it. */
+	@GameTest
+	public void looksFarOffMakeNothing(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos far = helper.absolutePos(BlockPos.ZERO).offset(-FAR, 0, FAR);
+		Cow cow = helper.spawn(EntityTypes.COW, new BlockPos(2, 2, 2));
+		helper.assertFalse(Loaded.made(level, far), "the far land was already there");
+		helper.assertFalse(GoalUtils.isOutsideLimits(cow.blockPosition(), cow), "where a mob stands counts as outside the world");
+		helper.assertTrue(GoalUtils.isOutsideLimits(far, cow), "a mob may pick land not made to walk to");
+		HomeLands.landsAt(level, far);
+		helper.assertFalse(Undertakers.clear(level, far), "land not made was taken for clear ground");
+		helper.assertTrue(Undertakers.spot(level, far) == null, "found a spot to burn a corpse in land not made");
+		helper.assertFalse(Loaded.made(level, far), "looking at the far land made it");
 		helper.succeed();
 	}
 

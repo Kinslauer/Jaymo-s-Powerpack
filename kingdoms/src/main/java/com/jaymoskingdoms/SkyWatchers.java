@@ -41,7 +41,7 @@ final class SkyWatchers {
 	/** Who's asked. */
 	enum Who {
 		HERMIT("charts", "ended", "stranger", "dark", "others", "helped", "own"),
-		GAZER("hum", "laugh", "helped"),
+		GAZER("hum", "laugh", "patrol", "helped"),
 		SUMS("sums", "smudges", "ended", "glass");
 
 		final List<String> questions;
@@ -58,15 +58,15 @@ final class SkyWatchers {
 	/**
 	 * The sky as one of them has it: the fall there's most to say about (over us, else the soonest), whether two lights are drawing
 	 * together before the next, whether one over us was lately stopped, whether it's a clear night, and what the humming star has hold of and
-	 * for which day.
+	 * for which day, whether the stargazers know where to write to the Patrol ({@link PatrolLetters}), and whether the towns believe them ({@link SkyBelief}).
 	 */
-	record Night(SkyWord.@Nullable Fall fall, boolean signs, boolean after, boolean clear, int @Nullable [] star) {
+	record Night(SkyWord.@Nullable Fall fall, boolean signs, boolean after, boolean clear, int @Nullable [] star, boolean patrol, boolean believed) {
 		static Night of(ServerLevel level) {
 			List<SkyWord.Fall> falls = SkyWord.falls(level.getServer());
 			SkyWord.Fall fall = falls.stream().filter(SkyWord.Fall::home).findFirst().orElse(falls.isEmpty() ? null : falls.get(0));
 			SkyTalk.Sky sky = SkyTalk.sky(level);
 			return new Night(fall, SkyWord.signs(level.getServer()), sky != null && sky.after() && !sky.ended().equals("landed"),
-				level.isDarkOutside() && !level.isRaining(), SkyWord.star(level.getServer()));
+				level.isDarkOutside() && !level.isRaining(), SkyWord.star(level.getServer()), PatrolLetters.known(level.getServer()), SkyBelief.believed(level.getServer()));
 		}
 
 		/** What's up there now (a key after who's asked): nothing, a sign of one, one over us or over another world, or that it's gone. */
@@ -82,6 +82,7 @@ final class SkyWatchers {
 			return switch (question) {
 				case "dark" -> this.clear;
 				case "hum" -> this.star != null;
+				case "patrol" -> this.patrol;
 				default -> true;
 			};
 		}
@@ -117,6 +118,13 @@ final class SkyWatchers {
 		}
 		Night night = Night.of(level);
 		List<Menus.Choice> choices = new ArrayList<>();
+		int kind = who == Who.HERMIT ? SkyLetters.untold(player, night.fall()) : -1;
+		if (kind >= 0) {
+			choices.add(Menus.Choice.of(Component.translatable(K + "q.saw"), p -> {
+				SkyLetters.told(p, speaker);
+				menu(p, speaker, who, Component.translatable(K + "hermit.saw." + kind + "." + speaker.getRandom().nextInt(LINES)), asked);
+			}));
+		}
 		for (String q : who.questions) {
 			if (choices.size() < ASKS && !asked.contains(q) && night.has(q)) {
 				Set<String> next = new HashSet<>(asked);
@@ -158,7 +166,7 @@ final class SkyWatchers {
 	/** What {@code speaker} answers to {@code q}. */
 	private static Component answer(LivingEntity speaker, Who who, String q, Night night) {
 		int n = speaker.getRandom().nextInt(LINES);
-		String key = K + key(who, q, Hermits.story(speaker)) + "." + n;
+		String key = K + (q.equals("laugh") && night.believed() ? "gazer.believed" : key(who, q, Hermits.story(speaker))) + "." + n;
 		if (q.equals("hum") && night.star() != null) {
 			int day = night.star()[1];
 			return Component.translatable(key, SkyWord.name(night.star()[0]), day == 1 ? Component.translatable(K + "night") : Component.translatable(K + "nights", day));

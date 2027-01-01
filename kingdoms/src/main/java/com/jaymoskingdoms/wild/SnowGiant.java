@@ -157,7 +157,7 @@ public class SnowGiant extends Grizzly {
 				this.syncVelocity = true;
 				this.leaping = true;
 				this.leapTicks = 0;
-				com.jaymoskingdoms.PowersCompat.tellIncoming(this, target, 16, true);
+				com.jaymoskingdoms.PowersCompat.tellGreat(level, this, target, 16);
 				this.playSound(SoundEvents.POLAR_BEAR_WARNING, 2.5F, 0.5F);
 			}
 		}

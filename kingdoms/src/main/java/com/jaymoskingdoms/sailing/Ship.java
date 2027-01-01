@@ -2801,7 +2801,7 @@ public final class Ship extends Entity {
 			}
 			for (Player p : level.players()) {
 				if (p.getVehicle() == this || this.aboard(this.toLocal(p.position()), 1.0)) {
-					p.sendOverlayMessage(Component.translatable("ship.jaymoskingdoms.sinking"));
+					p.sendOverlayMessage(Component.translatable(this.flying() ? "ship.jaymoskingdoms.falling" : "ship.jaymoskingdoms.sinking"));
 				}
 			}
 			this.ejectPassengers();

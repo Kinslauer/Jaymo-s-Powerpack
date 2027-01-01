@@ -22975,3 +22975,171 @@ Andy's Pangaea picks, 2026-12-31.
   it, and his picture isn't changed. Without Kingdoms it looks as it did.
 - `EnderBody`, `WyrmHide` (the ender dragon's own texture, looked up and never copied), `client.wings.SkinWings`, `PaleHide`; wings
   in `wings/<name>.json`, made by `tools/gen_wyrm_wings.py`.
+
+## 0.42.17 (2027-01-01): Sky-watchers 3 - the Patrol can be written to, and others can work the great gun (#4646)
+
+- **A pod comes sooner** once somebody at home has written to the Patrol about the world falling on ours: a patrolman comes down
+  to a town you're in a fifth of the way through (`SkyWatch.call`, `ZFighterPatrol.called`, `Cause.CALLED`), stays half a day and
+  has his own words about the letter, and pods for the gifted who'd go up come from then on instead of from half way.
+- **The great gun** can be loaded and mended by townsfolk, laid to the player they're with (`StarGun.fed`, `mended`, `stands`).
+- **Who you've stood among up there** is remembered by kind (`SkyWatch.walked`), for telling a hermit.
+- Kingdoms asks all of this by name; the writing, the hermit and the towns are its.
+- Game tests; not played.
+
+## 0.42.18 (2027-01-01): Alchemy recipe pages - quicker to fill on joining a world (#4649)
+
+- **Joining a world**: the recipe viewer's (JEI's) Infusion Altar and Crucible pages look their ingredients up by name or
+  tag (`client/jei/SpecItems`) where they used to try every item in the game against each of the 122 recipes. Andy's
+  single-player log of 2027-01-01 had that among the top stacks of a 33 second freeze on joining.
+- The pages show the same items in the same order; game test `RecipeItemsTests` holds them to what the altar and crucible take.
+- Not played, and the time saved isn't measured in the full pack.
+
+## 0.42.19 (2027-01-01): The Armory harpoon is a sensible size and held like a spear (#4650)
+
+- **Smaller in the hand.** The Armory harpoon was drawn a little over four blocks long and is two and a half now, with the fist on the shaft and the head leaning forward instead of standing bolt upright. The left hand no longer holds it lying on its side.
+- **Why it was so big:** `tools/polearm_lengths.py` measured a cube model by the side of its box, and the harpoon is drawn corner to corner, so "three blocks" came out at over four. The script now measures from tip to butt, sizes a weapon about the middle of the fist, and has a length of its own for harpoons (`HARPOON`). No other weapon's size changes.
+- **For a new harpoon model:** put it in, set its grip with `display()` in `tools/blockbench/display.py`, and keep its row in `polearm_lengths.py`. Kingdoms and Powers each have their own copy of the model; the Storm Harpoon follows Kingdoms'.
+- In flight, on the ground and in the inventory it looks as it did. Checked in drawings from several sides; not seen in the game.
+
+## 0.42.20 (2027-01-01): Yank tears shields away again, and a Cogtail's parts go in again (#4644)
+
+- **Yank** (B, Web) on a mob holding a shield tears the shield out of its hand, toward you, instead of pulling the mob. On
+  Kingdoms' armoured ogre it knocks the big shield off. Yank again and it pulls as usual. Never a player's shield. This went
+  with the old fight on 2026-12-25.
+- **A shield that could never drop stays in hand**, and the Yank pulls its holder instead: a Mime's copy of yours, a practice
+  shadow's, and many of Kingdoms' guards' and bands', whose gear never drops. Same as Gravity's Tear Loose. What a master
+  handed their own risen shadow does come away, and only once.
+- **Stuns** shake an armoured ogre's shield loose again, whoever gives them: Darktide, Chrono in Time Flow, a broken guard or
+  posture, a mace's or fist's daze, shield moves, grabs, flash bombs and most powers' stuns. The short reel a plain weapon
+  stroke leaves doesn't. No item drops from it.
+- The tail graft, brass eyepiece and Reactor Implant a Cogtail starts with are here again for Kingdoms to fit.
+- `fight/Shields` (`tear`, `comesAway`, `stunned`, `TEAR`), `DarktidePower.letsGo`, `WebPower`, `DarktideStatus` (`reel`), `Stagger`, `ChronoFlow`, `implant/Cogtail`.
+- Compiles; not run or played.
+
+## 0.42.21 (2027-01-01): putting your weapon away calms a fight again, a spirit guards on F again, and a caught blow shows (#4644)
+
+Five things went with the old fight on 2026-12-25 without anyone asking for it. They work on the new one now.
+- **Standing down**: end combat mode yourself (Tab, its key or the ] wheel), or put your weapon away with Tab's bare hands.
+  Your own pets drop the people and animals they were set on and come back to heel. Wild wolves, polar bears and llamas
+  angry at you let it go within five seconds, and so does another player's pet whose owner isn't in the fight. It lasts till
+  you strike someone (a blow that kills outright counts, an old wound still bleeding doesn't), die, or go back into combat mode. Kingdoms' people listen to it too.
+- It won't work on someone you struck within two minutes of calming them, for five minutes. Nor on someone who has seen you
+  fight with a shield while you keep that shield in your off hand. A shield bash, throw, slam, charge or uppercut counts.
+- Ending combat mode also lowers your guard to the person you were locked on to, so you can talk to them.
+- **F with a mana spirit out** (or the Reaper's) is the spirit's guard again, and your own weapon or shield stays down for
+  it. While the spirit's guard is broken, nothing comes up. A power that has F for itself keeps it. In combat mode only.
+- **A blow caught by an armed enemy** brings its shield or weapon up again, for about half a second.
+- Every parry you make is told to Kingdoms again: with a weapon, a shield, bare arms, or the Z Fighter's, Darktide's and
+  Arsenal's own guards. An arrow Arsenal turns names nobody, as with every other guard, so the archer far off isn't tired by it.
+- `fight/StandDown`, `GuardKey`, `ReflexBlock`, `Guard` (`PARRIED`, `cue`), `FightMode.threatening`, client
+  `ReflexBlockPose`, `GuardKeyClient`, `GuardClient`, `FightModeClient`, `HitReactionsClient`. Game tests: `KingdomsAsksTests`.
+- Type-checked only: not built with Gradle, game tests not run, not played. The raised arm is the old one to the number, but
+  nobody has looked at it beside the new fight's poses.
+
+## 0.42.22 (2027-01-01): the hurled blade, the special cuts and the heavy forms' dazes are back for Kingdoms (#4644)
+
+What Jaymo's Kingdoms' weapon forms ask of Powers, brought onto the new fight with the numbers they had.
+- **A hurled blade** flies end over end, strikes once and sticks where it lands (`BladeThrow`, in `armory` now).
+- **The special cuts** (Wheel Cut, Figure Eight, Hurled Blade, Mill Charge) are drawn on the player making them, in the angles they always had. While one
+  lasts it has the arms, so a stroke thrown or a guard raised under it works but isn't drawn, as in the old fight: eight seconds and more for a long Figure
+  Eight (`SpecialCut`, `SpecialCutPose`).
+- **Dazed**: the stroke you were at is lost, you can't begin another, nor a kick or a pair's passing cut, until it passes, you strike weakly and your view sways. You can still move, guard and
+  dodge. Anyone but a player reels where they stand, and a Kingdoms fighter loses the blow it was winding up. **No dodge** (nor a step on into a roll, nor the spirit's leap) and **no guard** for a while are the other two (`Hampered`).
+- Cost: one look at each player's cut as they're drawn. Nothing each tick.
+- Type-checked only: not built with Gradle, not played. The cuts' poses haven't been looked at on the new fight's stances, nor in first person.
+
+## 0.42.23 (2027-01-01): the server no longer stops for land that isn't made yet, and says so while it is stuck (#4644)
+
+- **Carried a long way off** (a teleport, a portal), you no longer hold everyone still while your new land is made. The checks for
+  balancing on a fence, the lava shell, the bonebond vat, hot walls and the fitting chair wait until it is there.
+- The game also kept asking about the block you **last** stood on, in the land you had left: one such stop was 119 s. That block is
+  let go of once its land is gone.
+- **What a player is in** (a ladder, a vine, air) is air for the server until their land is made. The fast run's look at it after
+  each teleport or death held the server still for up to 29 s. `LandUnderInBlockMixin`.
+- **The best day** of a sleeper on the Unburied is made ready as you walk up to them (16 blocks). If its land isn't there when you
+  put a hand on them, you drift off beside them until it is, and walking away ends that. It held everyone still for 125 s before.
+  `BestDay.ready`, `BestDay.drift`.
+- **Building shapes**: the server no longer waits for the shape world generation is reading when it asks for another (a village
+  choosing its houses stopped it for 12 s, explorer maps for 30 s over one run). `TemplatesApartMixin`.
+- **The wind valley's wind** waits for your land to be made before it asks where you are (it held the server for 12 s). `EdenWind`.
+- **Unloaded Activity** and **Stormie Spiders** no longer wait for land still being made at the edge of what's loaded.
+- **The stall watch sees every stop.** It timed only the tick, so a stop between ticks (a console or RCON command, chunk work) was
+  never logged: two of over three minutes went unseen in the crew's first full run. It now watches the server's whole loop, says
+  `[stall] ... still stuck after` at 10 s and again each time that doubles, and a long stop's looks cover all of it, not its first 40 s.
+- Cost: the watch reads one number ten times a second off the server thread; the land checks are a few chunk lookups a player a tick.
+- `StallWatch`, `LandUnder.letGo`, `Loaded.under`, `UnloadedActivityGroupMixin`, `StormieSpidersLoadedMixin`. Game test in `LandUnderTests`.
+- Type-checked, and the stall watch tried on a stand-in server loop. Not built with Gradle, game tests not run, not played.
+
+## 0.42.24 (2027-01-01): menus: nothing lies over anything, the bars go away again, M is the journal (#4644)
+
+- **Glance and the bars**: with any running effect on you, the hotbar, hearts and XP bar never faded again once Caps Lock or a
+  hit had brought them up (Auto HUD took each tick of an effect for a change). They go about half a second after Caps Lock
+  is let go again. `Glance.quietEffects`.
+- **M opens the journal**: Simple Voice Chat had its mute key on M and its off key on N, and until its first-run questions were
+  answered any of its keys opened those instead, so a new player's first M showed them and not the journal. Both keys
+  are unbound (Controls can set them again); both are buttons in its own menu (F6). Once, and only keys on M or N
+  are cleared, a player's own choice of those two included. `KeyConflicts`.
+- **H menu**: the Nanites page's title and the Sound browser's title and help line stand under the menu's bar, not behind it
+  (`NanoScreen`, `SoundBrowserScreen`), and the Notices page has room for its third row of lessons ("Staying alive" lay over
+  the first notice; `NoticesScreen`).
+- **] wheel**: a ring's name and "Right-click: back" stand side by side on a dark strip over the ring; the second line lay on the
+  ring's edge. `ActionWheelScreen`.
+- **Night crew** (`crew/scenes/screens.py`, `crew/scene.py`): the front view uses its own key (F5 never lands on it, so films "from
+  the front" were first person); the Wheels row is found and not taken for its neighbour; the villager, journal, wounds,
+  glance, class tree and H menu scenes fail when what they show is broken.
+- Type-checked; not played.
+
+## 0.42.25 (2027-01-01): faults seen in the night's films: the ultimate's light, the long punch, the body block and more (#4644)
+
+- Charging a great ultimate no longer fills your own view with its ball of light; everyone else still sees it at your chest. The
+  same goes for any ball held at your own body, never for a dome (`MagicFxClient`).
+- Heaven's Armoury's gates are gold against a day sky, no longer pale cyan, with the added light on their rims only
+  (`ArsenalArmouryRenderer`), and the nanite flurry's fists are amethyst, no longer white boxes (`BarrageLook`).
+- Nanite long punch: a dropped item in front of a block in digging reach can be snatched. Press on the item and the hold is the
+  punch's, and the block behind isn't dug; with the right tool for that block in hand you still dig (`PunchClient`, `HeldInput`).
+- The Pallbearer's steps leave grass, podzol, moss and mud alone, as they already left dirt and stone (`Pallbearer`).
+- The key clash window waits while you ride, are off the ground, are down, have a boss's bar up, or something near is out to hurt
+  someone (`KeyClashes`).
+- The body block shows bad water: the Thirst bar turns murky and the word "Thirsty" stands under it while it lasts. The chat's
+  lines move up over the block instead of being written across it, except while the chat is open to type in (`BodyBlock`).
+- On a slow game the key panel stays under the map instead of slipping behind it (`HudZones`, all three copies).
+- The interact key says "See to the animal" for a dragon, camel, llama or anything else you ride that isn't a horse, donkey or mule
+  (`InteractShare`).
+- Type-checked only: not built with Gradle, not played. The colours, the chat's lift and the snatch need a look in the game.
+
+## 0.42.26 (2027-01-01): a shot or a power's blow ends the calm after waking (#4644)
+
+- **Coming back** (a respawn, a story start, a wake after being left for dead) makes you no enemy to any mob until you press a
+  movement key or strike something. Only a blow by hand counted as striking: you could stand still and shoot a boss, and it
+  would never turn on you. Now an arrow, a thrown thing or a power's blow that lands ends the calm too. A bleed you gave before
+  doesn't, nor does anything in your name while you lie out cold, wake, are carried, webbed up or asleep.
+- `SpawnCalm`. Type-checked; not played.
+
+## 0.42.27 (2027-01-01): More faults seen on film, mended (#4644)
+
+- The sun's and the gate's ultimates hit a fighter's foes for what they say. They were struck as bare blows, which a fighter's are held to a punch's 7 to 9 (`GodTier.harm`; it's ki now, for anyone with the fighter's power).
+- Holding C a little long while Eightfold Gate or Twin Suns waits for its next C no longer does nothing (`ZFighterFormMenu`).
+- A web that strikes the head of anyone who stands upright covers the face, from any side of the head (`WebShotAim`).
+- By day, the dying star is black all through with a disc that shows, and Eightfold Gate's signs and beam and Heaven's Armoury's trails and beam keep their gold (`Flat.glow`, `Flat.solidBall`). Each of these lights is drawn twice, so up to twice its quads while it's up.
+- The symbiote's wings no longer flicker with stripes (`WebSymbioteWingsLayer`).
+- With nanites and a race's own left hold already under way (a Sylvan's Wood path), an aim at a dropped item that slips onto the block behind it no longer digs there (`PunchClient`). Which of the two holds should win is still Andy's to say.
+- The lesson box stays put when the hotbar hides, and its last line wraps inside the box (`LessonBox`).
+- A tip card comes in under the effect icons, and waits while it would lie over the list of what you can do to whoever you look at, kill or spare among it (`TipCard`, `Glance`, `ContextHints`).
+- "Carrying ... kg" is at the inventory's top left, clear of other mods' buttons at the right (`PackWeightClient`).
+- The brass fitting's finish buttons are two to a row, wide enough for their names (`FittingScreen`).
+- The dark at the sides of the screen near a great foe is one smooth fade, not stripes (`DreadVignette`).
+- Type-checked only: not built with Gradle, not played.
+
+## 0.42.28 (2027-01-01): A belt of throwables no longer throws on every right click (#4644)
+
+- The belt's throw is on the mouse's first side button and the quiver's next arrowhead on the second, as they were meant to be. The
+  game now numbers mouse buttons from 1, so the throw had landed on **right click** and the quiver on the first side button
+  (`GearClient`).
+- Saved settings still on those wrong buttons are moved over once (`KeyConflicts`, v26). Keys a player set to anything else stay.
+- The first side button is also Kingdoms' Combat Art key, and the second Spell Engine's hotbar bypass, in this pack.
+
+## 0.42.29 (2027-01-01): Darktide's Blade of Dark Water (#4651)
+
+- Water runs along the curved katana. Hits, guards and blade binds throw falling ink droplets. Other weapons keep their sparks.
+- Contact and DarktideGuard share the combat particle budget. The blade keeps its measured reach.
+- Checked the animation loop, grip transforms and six offline views. In-game combat and shaders remain untested.

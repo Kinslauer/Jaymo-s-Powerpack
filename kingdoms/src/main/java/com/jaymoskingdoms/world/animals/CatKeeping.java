@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.world.animals;
 
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.Loaded;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.Map;
@@ -135,6 +136,9 @@ public final class CatKeeping {
 		}
 		long now0 = server.getTickCount() / LOOK_EVERY;
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (!Loaded.under(player)) {
+				continue;
+			}
 			if (!(player.level() instanceof ServerLevel level) || player.isSpectator()) {
 				continue;
 			}

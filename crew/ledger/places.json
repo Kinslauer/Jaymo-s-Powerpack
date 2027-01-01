@@ -1,0 +1,1475 @@
+[
+ {
+  "pr": "4606",
+  "mod": "kingdoms",
+  "title": "every Mohknee house has its own crest",
+  "is": "later",
+  "why": "the crest is drawn from the seed for a real Mohknee village, and only the Solmeri land makes those"
+ },
+ {
+  "pr": "4566",
+  "mod": "powers",
+  "title": "Something wakes in a crypt, and a ship goes down",
+  "is": "red-threads-tomb"
+ },
+ {
+  "pr": "4525",
+  "mod": "kingdoms",
+  "title": "A hermit at your door, violet fires on the islands, and a stargazer nobody believes",
+  "is": "hermit-at-the-door"
+ },
+ {
+  "pr": "4481",
+  "mod": "powers",
+  "title": "Ten peoples, and a town for each",
+  "is": "ten-peoples-town"
+ },
+ {
+  "pr": "4503",
+  "mod": "powers",
+  "title": "a Waydial drive for a ship",
+  "is": "later",
+  "why": "needs a pod or ship in flight with the module fitted; wayfarer-goes-up plays the Wayfarer, not the drive"
+ },
+ {
+  "pr": "4454",
+  "mod": "kingdoms",
+  "title": "The Spared: the Roll calls you up, and gets stolen",
+  "is": "later",
+  "why": "the Roll's call comes days after signing it on the Spared"
+ },
+ {
+  "pr": "4455",
+  "mod": "kingdoms",
+  "title": "The Spared: the odd reports, the ones under the line, and the Still",
+  "is": "later",
+  "why": "four reports gathered over days on the Spared, then two leaders to show the letter to"
+ },
+ {
+  "pr": "4473",
+  "mod": "kingdoms",
+  "title": "No freeze when you arrive somewhere new",
+  "is": "later",
+  "why": "a server stall while new land is made or read from disk: it shows only as a hitch in a fresh or old world, never on the stage's made land"
+ },
+ {
+  "pr": "4456",
+  "mod": "kingdoms",
+  "title": "The Spared: how it ends",
+  "is": "later",
+  "why": "the last scene of the Spared's story, after days of its tasks"
+ },
+ {
+  "pr": "4465",
+  "mod": "kingdoms",
+  "title": "The Spared: which way everybody is",
+  "is": "later",
+  "why": "needs arriving on the Spared itself, far from its people, through a gate"
+ },
+ {
+  "pr": "4503",
+  "mod": "kingdoms",
+  "title": "a Waydial drive in a star engine",
+  "is": "wayfarer-goes-up"
+ },
+ {
+  "pr": "4531",
+  "mod": "kingdoms",
+  "title": "guided first hour: cutscenes and one road",
+  "is": "later",
+  "why": "a film of its own: a new life's whole first hour, step by step"
+ },
+ {
+  "pr": "4378",
+  "mod": "kingdoms",
+  "title": "The blood witch at the haunted castle",
+  "is": "later",
+  "why": "she lives only at the world's first haunted castle, which has to be found in made land"
+ },
+ {
+  "pr": "4398",
+  "mod": "kingdoms",
+  "title": "the Cascades world type",
+  "is": "later",
+  "why": "a world type: needs a new world made as Cascades"
+ },
+ {
+  "pr": "4398",
+  "mod": "kingdoms",
+  "title": "every continent builds its own way",
+  "is": "later",
+  "why": "needs towns of several mods on two continents side by side: a tour of a new world"
+ },
+ {
+  "pr": "4398",
+  "mod": "kingdoms",
+  "title": "Oaths, games and the death of a patron",
+  "is": "later",
+  "why": "rites over several ranks and days; each needs its own temple, witness and champion"
+ },
+ {
+  "pr": "4439",
+  "mod": "kingdoms",
+  "title": "the Spared, part 1: the land and what stands on it",
+  "is": "spared-gate-machines"
+ },
+ {
+  "pr": "4444",
+  "mod": "kingdoms",
+  "title": "The Fall Line: the gate, the road, the robber and the hunters",
+  "is": "spared-gate-machines"
+ },
+ {
+  "pr": "4449",
+  "mod": "kingdoms",
+  "title": "A ruler at home can take up either of the Spared's laws",
+  "is": "later",
+  "why": "needs a ruler at home and a life that has already set foot on the Spared"
+ },
+ {
+  "pr": "4449",
+  "mod": "kingdoms",
+  "title": "A ruler at home can take up either of the Spared's laws",
+  "is": "later",
+  "why": "the same note as the one before it, under a second heading: same reason"
+ },
+ {
+  "pr": "4329",
+  "mod": "kingdoms",
+  "title": "Storefronts: eight shops whose keepers open and shut them by hand",
+  "is": "shop-opens-and-shuts"
+ },
+ {
+  "pr": "4333",
+  "mod": "kingdoms",
+  "title": "The Caravan Hall, a great shop on wheels",
+  "is": "later",
+  "why": "nothing but its own clock brings the Caravan Hall, two or more days into a world: there is no command for it"
+ },
+ {
+  "pr": "4335",
+  "mod": "kingdoms",
+  "title": "Six people on the road, who come back about what you did",
+  "is": "later",
+  "why": "they come up by chance, one at a time, hours apart, and come back days later"
+ },
+ {
+  "pr": "4340",
+  "mod": "kingdoms",
+  "title": "The people of Lastlight, on the Far Shore",
+  "is": "lastlight-people"
+ },
+ {
+  "pr": "4283",
+  "mod": "powers",
+  "title": "flying over saved land no longer stops the server to ask which structure you're in",
+  "is": "later",
+  "why": "a server stall while new land is made or read from disk: it shows only as a hitch in a fresh or old world, never on the stage's made land"
+ },
+ {
+  "pr": "4284",
+  "mod": "kingdoms",
+  "title": "a new world's first castle no longer stops the server while its ground is looked for",
+  "is": "later",
+  "why": "a server stall while new land is made or read from disk: it shows only as a hitch in a fresh or old world, never on the stage's made land"
+ },
+ {
+  "pr": "4219",
+  "mod": "powers",
+  "title": "The raiders' big ship, and taking her",
+  "is": "later",
+  "why": "meets a player out in deep space only; the ship fight needs a flight there first"
+ },
+ {
+  "pr": "4188",
+  "mod": "kingdoms",
+  "title": "ronin and road bandits on Mohknee's roads",
+  "is": "road-bandits-lie-in-wait"
+ },
+ {
+  "pr": "4214",
+  "mod": "kingdoms",
+  "title": "The Solmeri's raid ship can be met on her way",
+  "is": "later",
+  "why": "needs deep space on the last day before the Solmeri come"
+ },
+ {
+  "pr": "4217",
+  "mod": "kingdoms",
+  "title": "Raise the Tinkerer's Wayfarer",
+  "is": "wayfarer-goes-up"
+ },
+ {
+  "pr": "4219",
+  "mod": "kingdoms",
+  "title": "Fighting aboard star ships",
+  "is": "later",
+  "why": "needs the raiders' ship taken in deep space first"
+ },
+ {
+  "pr": "4153",
+  "mod": "kingdoms",
+  "title": "Telling home you were taken (camp raids, part 1)",
+  "is": "later",
+  "why": "needs a life that was taken, got loose and walked home to its realm"
+ },
+ {
+  "pr": "4157",
+  "mod": "kingdoms",
+  "title": "Leading a raid on the camp that held you (camp raids, part 2)",
+  "is": "later",
+  "why": "follows on from telling home: a realm's muster takes an hour of game time"
+ },
+ {
+  "pr": "4158",
+  "mod": "kingdoms",
+  "title": "The camp's side of a raid, and winning it (camp raids, part 3)",
+  "is": "later",
+  "why": "two days of a wary camp and then a whole raid"
+ },
+ {
+  "pr": "4160",
+  "mod": "kingdoms",
+  "title": "What comes of a raid, won or lost, and raising one without the realm (camp raids, part 4)",
+  "is": "later",
+  "why": "what comes after a raid that has to be fought first"
+ },
+ {
+  "pr": "4161",
+  "mod": "kingdoms",
+  "title": "The Solmeri scouts at camps, and a raid's scout who counts the camp (camp raids, part 5)",
+  "is": "later",
+  "why": "one day in eight of a captivity, by chance"
+ },
+ {
+  "pr": "4041",
+  "mod": "kingdoms",
+  "title": "Immersive Aircraft joins the pack - steam town gyrodynes, airships, hoppers and warships, with no biplane",
+  "is": "later",
+  "why": "the craft fly from steam towns in the Cloud Sea; building one by hand is a scene still to write"
+ },
+ {
+  "pr": "4044",
+  "mod": "kingdoms",
+  "title": "Folk fly Immersive Aircraft: town gyrodynes, cargo runs, pirate and realm wings, banners",
+  "is": "later",
+  "why": "town flyers over the Cloud Sea and pirates in the air: needs a steam town"
+ },
+ {
+  "pr": "4046",
+  "mod": "kingdoms",
+  "title": "Immersive Machinery joins the pack: steam towns dig, keep a storehouse bee and a field sheep; Tideborn sell the copperfin",
+  "is": "later",
+  "why": "needs a steam town at work for hours"
+ },
+ {
+  "pr": "4045",
+  "mod": "kingdoms",
+  "title": "Steam town flyers keep to the Cloud Sea's own height",
+  "is": "later",
+  "why": "needs a steam town in the Cloud Sea with its patrols up"
+ },
+ {
+  "pr": "4050",
+  "mod": "kingdoms",
+  "title": "Immersive Pillagers places: his camp and three labs held by our illagers, buried remains, gyrodyne raiders, squad horns and drums",
+  "is": "later",
+  "why": "four large structures found only in made land"
+ },
+ {
+  "pr": "4058",
+  "mod": "kingdoms",
+  "title": "The Solmeri's three kinds, and their three paths",
+  "is": "later",
+  "why": "three births: each needs a new life begun on Solmere"
+ },
+ {
+  "pr": "4063",
+  "mod": "kingdoms",
+  "title": "Solmere, part 3 - they come to conquer",
+  "is": "solmeri-come-to-conquer"
+ },
+ {
+  "pr": "4094",
+  "mod": "kingdoms",
+  "title": "Honor City's harbours",
+  "is": "later",
+  "why": "Honor City stands in one place of a made world only"
+ },
+ {
+  "pr": "4107",
+  "mod": "kingdoms",
+  "title": "towns work the real Tinkers' smeltery",
+  "is": "later",
+  "why": "a town's smelter at its work: needs a grown town with a smeltery"
+ },
+ {
+  "pr": "4033",
+  "mod": "powers",
+  "title": "Castle Shift, and the white hill castle, in the pack",
+  "is": "later",
+  "why": "two structure mods: castles found only in new land"
+ },
+ {
+  "pr": "3997",
+  "mod": "kingdoms",
+  "title": "Some homes are trapped against thieves",
+  "is": "later",
+  "why": "one house in seven, after a nanite nest has rooted in the world"
+ },
+ {
+  "pr": "4002",
+  "mod": "kingdoms",
+  "title": "The Cast Out road empties Ember's Atlas too",
+  "is": "later",
+  "why": "needs a born monster's first days among its own, with the map of Ember's Atlas to look at"
+ },
+ {
+  "pr": "4022",
+  "mod": "kingdoms",
+  "title": "castle sites never cut a building, a hill or the sea",
+  "is": "later",
+  "why": "where a capital's castle is put, seen only over many new worlds"
+ },
+ {
+  "pr": "4024",
+  "mod": "kingdoms",
+  "title": "ships' helms at the stern, and Towns and Towers' ships sail",
+  "is": "later",
+  "why": "where helms stand on ships of the structure mods: needs those ships in made sea"
+ },
+ {
+  "pr": "4023",
+  "mod": "kingdoms",
+  "title": "No kingdoms on small islands",
+  "is": "later",
+  "why": "where kingdoms are not founded: only a look over a whole new world shows it"
+ },
+ {
+  "pr": "4026",
+  "mod": "kingdoms",
+  "title": "the pillager ship has her guns and crew, and every crew lives aboard",
+  "is": "later",
+  "why": "the pillager ship lies off shore in made land only"
+ },
+ {
+  "pr": "4019",
+  "mod": "kingdoms",
+  "title": "Kingdoms on Ember's Atlas's map, as on Xaero's",
+  "is": "later",
+  "why": "waypoints and borders on Ember's Atlas: needs kingdoms standing and its world map open"
+ },
+ {
+  "pr": "4031",
+  "mod": "kingdoms",
+  "title": "salvage - town smiths take a stack apart for coppers",
+  "is": "later",
+  "why": "a smith's wares in the talk screen: a scene still to write"
+ },
+ {
+  "pr": "4033",
+  "mod": "kingdoms",
+  "title": "eight castles and towns from downloaded maps, and ships that sail lava",
+  "is": "later",
+  "why": "eight seats from downloaded maps: each is found in new land or given to a new realm"
+ },
+ {
+  "pr": "3958",
+  "mod": "kingdoms",
+  "title": "chimneys only where they belong: none over hall campfires, led round rooms above",
+  "is": "later",
+  "why": "chimneys on village halls of several mods, put up as land is made"
+ },
+ {
+  "pr": "3959",
+  "mod": "kingdoms",
+  "title": "court held in the throne room: buildings read room by room, and the Room Marker",
+  "is": "king-on-his-throne"
+ },
+ {
+  "pr": "3964",
+  "mod": "kingdoms",
+  "title": "frontier road parleys, warrant-hunters, tavern specialists, patrol triage and haven work orders",
+  "is": "later",
+  "why": "parleys on the road come by chance, and the manhunters need a warrant some days old"
+ },
+ {
+  "pr": "3966",
+  "mod": "kingdoms",
+  "title": "city walls - capitals ringed with a stone wall when the world is made",
+  "is": "later",
+  "why": "the wall is built as a capital's land is made"
+ },
+ {
+  "pr": "3972",
+  "mod": "kingdoms",
+  "title": "city sieges - the wall, then the streets, then the keep",
+  "is": "later",
+  "why": "a war and a walled capital, neither of which the stage can hold"
+ },
+ {
+  "pr": "3973",
+  "mod": "kingdoms",
+  "title": "city sieges - posterns and sallies, breaches mended, battering a wall is a crime",
+  "is": "later",
+  "why": "needs a walled capital under siege"
+ },
+ {
+  "pr": "3974",
+  "mod": "kingdoms",
+  "title": "siege camps before walled cities",
+  "is": "later",
+  "why": "needs a walled city and a band that comes by chance, about every half hour"
+ },
+ {
+  "pr": "3975",
+  "mod": "kingdoms",
+  "title": "fallen walled cities become ruins",
+  "is": "later",
+  "why": "needs a walled capital whose realm has fallen, seen again later"
+ },
+ {
+  "pr": "3976",
+  "mod": "kingdoms",
+  "title": "free walled cities",
+  "is": "later",
+  "why": "one walled town in four of a new world"
+ },
+ {
+  "pr": "3910",
+  "mod": "kingdoms",
+  "title": "A new village signpost doesn't load far-off land",
+  "is": "later",
+  "why": "a server stall while new land is made or read from disk: it shows only as a hitch in a fresh or old world, never on the stage's made land"
+ },
+ {
+  "pr": "3912",
+  "mod": "kingdoms",
+  "title": "Country villa estates",
+  "is": "later",
+  "why": "estates raised 100 to 150 blocks out from a warm-land settlement, now and then"
+ },
+ {
+  "pr": "3911",
+  "mod": "kingdoms",
+  "title": "Twelve new banner patterns for sale",
+  "is": "statues-and-new-arms"
+ },
+ {
+  "pr": "3914",
+  "mod": "kingdoms",
+  "title": "sculptor and statues",
+  "is": "statues-and-new-arms"
+ },
+ {
+  "pr": "3920",
+  "mod": "kingdoms",
+  "title": "taverns calm and smoke-free: the company doesn't frighten the house, every indoor stove has a chimney",
+  "is": "later",
+  "why": "a full tavern at its evening; guild-tavern already plays one house of it"
+ },
+ {
+  "pr": "3951",
+  "mod": "kingdoms",
+  "title": "Hold X to free captives",
+  "is": "captive-freed-by-hand"
+ },
+ {
+  "pr": "3955",
+  "mod": "kingdoms",
+  "title": "the Lost Castle stands in the ground, not on it",
+  "is": "later",
+  "why": "the castle's depth in the ground is set as it is made in natural land"
+ },
+ {
+  "pr": "3884",
+  "mod": "kingdoms",
+  "title": "A tale's \"nearest town\" is one you can walk to, never a sky town overhead",
+  "is": "later",
+  "why": "the last step of a long tale"
+ },
+ {
+  "pr": "3885",
+  "mod": "kingdoms",
+  "title": "The whaler start stops looping: what it tried is kept through its retries",
+  "is": "later",
+  "why": "a start of a life that looks for harbours over a real coast"
+ },
+ {
+  "pr": "3892",
+  "mod": "kingdoms",
+  "title": "Call to arms - a town's bell arms its folk for a day",
+  "is": "later",
+  "why": "needs a player who rules or is a lord of a town with a bell and folk: a scene still to write"
+ },
+ {
+  "pr": "3893",
+  "mod": "kingdoms",
+  "title": "Recruiting halls: hire a whole squad of a town's levy",
+  "is": "later",
+  "why": "needs a town of 34 with barracks and range"
+ },
+ {
+  "pr": "3895",
+  "mod": "kingdoms",
+  "title": "town plan: a realm map you plan from, on the building plan and the mason's table",
+  "is": "later",
+  "why": "needs membership of a realm and its land to draw; the screen is a scene still to write"
+ },
+ {
+  "pr": "3898",
+  "mod": "kingdoms",
+  "title": "Streets on the town plan, laid by the builders",
+  "is": "later",
+  "why": "needs a lord's realm and builders at work for some days"
+ },
+ {
+  "pr": "3899",
+  "mod": "kingdoms",
+  "title": "Towns lay out their own streets",
+  "is": "later",
+  "why": "builders lay them over many days"
+ },
+ {
+  "pr": "3901",
+  "mod": "kingdoms",
+  "title": "a castle beside a new capital looks only at made land",
+  "is": "later",
+  "why": "a server stall while new land is made or read from disk: it shows only as a hitch in a fresh or old world, never on the stage's made land"
+ },
+ {
+  "pr": "3902",
+  "mod": "kingdoms",
+  "title": "a wild camp waits for nearby villages' starts instead of foreseeing them",
+  "is": "later",
+  "why": "a server stall while new land is made or read from disk: it shows only as a hitch in a fresh or old world, never on the stage's made land"
+ },
+ {
+  "pr": "3904",
+  "mod": "kingdoms",
+  "title": "No mod town floats over a valley",
+  "is": "later",
+  "why": "a town's seat in natural hills, as the land is made"
+ },
+ {
+  "pr": "3906",
+  "mod": "kingdoms",
+  "title": "A village signpost no longer freezes the server",
+  "is": "later",
+  "why": "a server stall while new land is made or read from disk: it shows only as a hitch in a fresh or old world, never on the stage's made land"
+ },
+ {
+  "pr": "3788",
+  "mod": "kingdoms",
+  "title": "New-world lag fixes: pregen save, lodges, crocodiles, signposts",
+  "is": "later",
+  "why": "land made ahead by Chunky: hours of it, and no film shows it"
+ },
+ {
+  "pr": "3792",
+  "mod": "kingdoms",
+  "title": "Ask the way to their home; freed captives can be lost and ask a local",
+  "is": "later",
+  "why": "needs a freed villager with a home some way off, and answers that come by chance"
+ },
+ {
+  "pr": "3798",
+  "mod": "kingdoms",
+  "title": "Adventurers' lodges no longer break the chunks they stand in (for real this time)",
+  "is": "later",
+  "why": "a server stall while new land is made or read from disk: it shows only as a hitch in a fresh or old world, never on the stage's made land"
+ },
+ {
+  "pr": "3802",
+  "mod": "kingdoms",
+  "title": "Grand castles: a castle beside every new capital, pattern-book castles in castle towns, portal room a vault",
+  "is": "later",
+  "why": "a castle is given to a new capital once, as it is crowned"
+ },
+ {
+  "pr": "3803",
+  "mod": "kingdoms",
+  "title": "The wild lost castle: a garrisoned castle far out, a cartographer's map, a fief or a crown once cleared",
+  "is": "later",
+  "why": "at most one in 64 chunks each way, 1500 blocks and more from the world's middle"
+ },
+ {
+  "pr": "3805",
+  "mod": "kingdoms",
+  "title": "Castles seized by bandits or a pretender, and taken back",
+  "is": "later",
+  "why": "needs a castle with its ruler, then a usurper who comes in his own time"
+ },
+ {
+  "pr": "3806",
+  "mod": "kingdoms",
+  "title": "Newcomers fill empty homes, and travellers stay where there's room",
+  "is": "later",
+  "why": "a household every two to four game days"
+ },
+ {
+  "pr": "3809",
+  "mod": "kingdoms",
+  "title": "Ready-made homesteads from PaleoTech's maps: a ranch, windmills and a mountain mill",
+  "is": "later",
+  "why": "homesteads found or built in a grown town"
+ },
+ {
+  "pr": "3812",
+  "mod": "kingdoms",
+  "title": "People look after themselves, and a town mourns its dead",
+  "is": "later",
+  "why": "wakes and mourning over a day after a named townsman's death"
+ },
+ {
+  "pr": "3817",
+  "mod": "kingdoms",
+  "title": "The haunted fen manor: laid to rest, and taken back by its heirs or by you with its deed",
+  "is": "later",
+  "why": "a rare manor in made fenland"
+ },
+ {
+  "pr": "3820",
+  "mod": "kingdoms",
+  "title": "Ochanlu, the ruined stepped city in the jungle, cleared of its dead and taken back by its heirs",
+  "is": "later",
+  "why": "a rare ruin in made jungle"
+ },
+ {
+  "pr": "3823",
+  "mod": "kingdoms",
+  "title": "The high citadels: a living capital on a hill of white temples, on the warm coasts",
+  "is": "later",
+  "why": "a rare hill city on warm coasts"
+ },
+ {
+  "pr": "3824",
+  "mod": "kingdoms",
+  "title": "The steel works: where the richest steel realm keeps its steel blueprint",
+  "is": "later",
+  "why": "one works in the richest steel realm"
+ },
+ {
+  "pr": "3839",
+  "mod": "kingdoms",
+  "title": "Timers that only worked in some sessions now work every session",
+  "is": "later",
+  "why": "twenty timers that now run in every session: only hours of play would tell"
+ },
+ {
+  "pr": "3854",
+  "mod": "kingdoms",
+  "title": "House commissions keep their town loaded only while someone's near",
+  "is": "later",
+  "why": "what is not kept loaded while nobody is near: nothing a player can see"
+ },
+ {
+  "pr": "3677",
+  "mod": "kingdoms",
+  "title": "Captors leave a calm captive be: no camp horn, searches or rally on their own captive; hired sellswords count as captors",
+  "is": "later",
+  "why": "what a camp does not do to a quiet captive over hours; taken-to-their-camp only begins that life"
+ },
+ {
+  "pr": "3680",
+  "mod": "kingdoms",
+  "title": "Barbarian camps raid with their own band, raid towns even when nobody's near, and go out for wood, food and water",
+  "is": "later",
+  "why": "bands that go out for wood and raids over days; barbarian-camp plays the camp itself"
+ },
+ {
+  "pr": "3681",
+  "mod": "kingdoms",
+  "title": "Camp sleepers lie still and say nothing, and a Watchful captain can't see a captive slip the shackle through tent walls",
+  "is": "taken-to-their-camp"
+ },
+ {
+  "pr": "3683",
+  "mod": "kingdoms",
+  "title": "Barbarian camps sleep in their tents, snore, and wake to the cry a few at a time when you slip away",
+  "is": "taken-to-their-camp"
+ },
+ {
+  "pr": "3690",
+  "mod": "kingdoms",
+  "title": "spawn-area world fixes - sunken pirate ships, raft chimney walls, nether tp link, leaf drops",
+  "is": "later",
+  "why": "ships and rafts as the land is made"
+ },
+ {
+  "pr": "3708",
+  "mod": "kingdoms",
+  "title": "Overworld wakeups: 17 new places to wake",
+  "is": "later",
+  "why": "seventeen wakings picked by where one falls and by chance"
+ },
+ {
+  "pr": "3718",
+  "mod": "kingdoms",
+  "title": "road page figure shows in spectator",
+  "is": "later",
+  "why": "the road page opens only while a new life is being chosen"
+ },
+ {
+  "pr": "3750",
+  "mod": "kingdoms",
+  "title": "Siege engines part 6: soldiers and town builders put engines up",
+  "is": "later",
+  "why": "needs a company of one's own beside an engine's outline"
+ },
+ {
+  "pr": "3774",
+  "mod": "kingdoms",
+  "title": "A-Life named parties: adventurers, sellswords and Valor folk with names travel the whole land",
+  "is": "later",
+  "why": "parties travel the whole land by the hour and are met by chance"
+ },
+ {
+  "pr": "3778",
+  "mod": "kingdoms",
+  "title": "A-Life lairs and camps: dens left empty refill only far from you, and a cleared camp's ground can be claimed again",
+  "is": "later",
+  "why": "lairs fill again only far off, hours later"
+ },
+ {
+  "pr": "3783",
+  "mod": "kingdoms",
+  "title": "Siege engines part 15d: archers advance behind mantlets",
+  "is": "later",
+  "why": "needs a war party of a rich realm"
+ },
+ {
+  "pr": "3784",
+  "mod": "kingdoms",
+  "title": "Siege engines part 15e: ladders and a siege tower in great wars",
+  "is": "later",
+  "why": "needs a great war; siege-tower plays the tower itself"
+ },
+ {
+  "pr": "3574",
+  "mod": "powers",
+  "title": "Morning Star + flail build-up (Gritshell port)",
+  "is": "morning-star"
+ },
+ {
+  "pr": "3568",
+  "mod": "kingdoms",
+  "title": "/locate and new land no longer freeze the server",
+  "is": "later",
+  "why": "a server stall while new land is made or read from disk: it shows only as a hitch in a fresh or old world, never on the stage's made land"
+ },
+ {
+  "pr": "3593",
+  "mod": "kingdoms",
+  "title": "Devil's Hole pupfish found again in One Dimension worlds",
+  "is": "later",
+  "why": "one fish in one spot of a stacked world"
+ },
+ {
+  "pr": "3652",
+  "mod": "kingdoms",
+  "title": "assassins seen, not read: a real stabbing and the town's panic",
+  "is": "knife-from-the-crowd"
+ },
+ {
+  "pr": "3498",
+  "mod": "kingdoms",
+  "title": "the deep towns, and the shafts' own people",
+  "is": "later",
+  "why": "towns deep under natural land"
+ },
+ {
+  "pr": "3502",
+  "mod": "kingdoms",
+  "title": "Recurring cast: four more, and foes who come back",
+  "is": "later",
+  "why": "four people of the long tales, met again over days"
+ },
+ {
+  "pr": "3509",
+  "mod": "kingdoms",
+  "title": "ground-level building, tactical formations, and kinetic cannon breaches",
+  "is": "later",
+  "why": "where a grown town puts its houses, and a battle's lines"
+ },
+ {
+  "pr": "3525",
+  "mod": "kingdoms",
+  "title": "meat hooks and job blocks in every kind of village",
+  "is": "later",
+  "why": "hooks and job blocks fitted to villages of other mods as they are found"
+ },
+ {
+  "pr": "3524",
+  "mod": "kingdoms",
+  "title": "Eternal Starlight, part 13: the Gatekeeper and the portal ruins",
+  "is": "gatekeeper-trial"
+ },
+ {
+  "pr": "3554",
+  "mod": "kingdoms",
+  "title": "\"Raised by another people\" start raises its camp when none stands",
+  "is": "later",
+  "why": "a start of a life that raises its own camp in a new world"
+ },
+ {
+  "pr": "3560",
+  "mod": "kingdoms",
+  "title": "Orc camps, goblin villages, barbarian camps and pirate coves in world gen",
+  "is": "later",
+  "why": "camps put down by the seed in new land; orc-camp-alarm and barbarian-camp play the camps"
+ },
+ {
+  "pr": "3434",
+  "mod": "kingdoms",
+  "title": "Realms and the Cast Out road on our own maps",
+  "is": "later",
+  "why": "the journal's map needs realms near and a cast-out life; journal-pages opens the book"
+ },
+ {
+  "pr": "3483",
+  "mod": "kingdoms",
+  "title": "pocket rooms: the haunting's worst",
+  "is": "later",
+  "why": "the fifth stage of a haunting, nights on end"
+ },
+ {
+  "pr": "3418",
+  "mod": "powers",
+  "title": "Raised by a demon master: the castle start found, a view of the Nether at the end, scene lines keep their mood",
+  "is": "later",
+  "why": "a start of a life in the Nether band"
+ },
+ {
+  "pr": "3402",
+  "mod": "kingdoms",
+  "title": "Hearthstead ruins sit in the ground, not on a raised slab",
+  "is": "later",
+  "why": "ruined houses as the land is made"
+ },
+ {
+  "pr": "3415",
+  "mod": "kingdoms",
+  "title": "Eternal Starlight, part 1: the Starlight dimension and its portal",
+  "is": "starlight-door"
+ },
+ {
+  "pr": "3419",
+  "mod": "kingdoms",
+  "title": "wings on standing 5x5 buildings",
+  "is": "later",
+  "why": "builders add a wing to a standing house now and then, over days"
+ },
+ {
+  "pr": "3418",
+  "mod": "kingdoms",
+  "title": "NPCs keep a scene's mood; the demon master is a Flame Avatar",
+  "is": "later",
+  "why": "a long scene with the demon master at the start of one life"
+ },
+ {
+  "pr": "3347",
+  "mod": "kingdoms",
+  "title": "Spots: places kept in buildings for cooks, butchers, barkeeps, bards and anyone sitting down indoors",
+  "is": "later",
+  "why": "people take their places over a working day; king-on-his-throne and guild-tavern see some"
+ },
+ {
+  "pr": "3352",
+  "mod": "kingdoms",
+  "title": "Buildings by the 5x5 method: a tavern with a back kitchen and a butcher's house with real rooms",
+  "is": "later",
+  "why": "two houses builders put up; their preview is a scene still to write"
+ },
+ {
+  "pr": "3358",
+  "mod": "kingdoms",
+  "title": "A great hall where a wealthy court feasts with its jester, and townhouses and guardhouses by the 5x5 method",
+  "is": "later",
+  "why": "only a rich kingdom builds the hall; its preview is a scene still to write"
+ },
+ {
+  "pr": "3186",
+  "mod": "powers",
+  "title": "Prism's Crystal Wall comes down in the dimension it was raised in",
+  "is": "later",
+  "why": "needs a way through a portal inside the wall's short time"
+ },
+ {
+  "pr": "3244",
+  "mod": "powers",
+  "title": "Climb a ship's side while she's under sail",
+  "is": "later",
+  "why": "needs a ship of blocks under sail on open water, and to keep alongside her"
+ },
+ {
+  "pr": "3250",
+  "mod": "powers",
+  "title": "Hang from a ship's rail while she's under sail, and pull yourself up onto her deck",
+  "is": "later",
+  "why": "needs a ship of blocks under sail on open water, and to keep alongside her"
+ },
+ {
+  "pr": "3211",
+  "mod": "kingdoms",
+  "title": "Bugs and mice no longer freeze the server in new land or open loot chests",
+  "is": "later",
+  "why": "bugs and mice come by chance, and the rest is a stall in land being made"
+ },
+ {
+  "pr": "3216",
+  "mod": "kingdoms",
+  "title": "Tidal Towns' ship villages float at the higher sea",
+  "is": "later",
+  "why": "ship villages in made sea"
+ },
+ {
+  "pr": "3217",
+  "mod": "kingdoms",
+  "title": "Moog's sea boats get their helm in a One Dimension world",
+  "is": "later",
+  "why": "boats in the made sea of a stacked world"
+ },
+ {
+  "pr": "3219",
+  "mod": "kingdoms",
+  "title": "a raft town's ships get helms, and sailing one off is theft",
+  "is": "later",
+  "why": "ship villages in made sea"
+ },
+ {
+  "pr": "3245",
+  "mod": "kingdoms",
+  "title": "Climb a ship's side while she's under sail (with Powers)",
+  "is": "later",
+  "why": "the other half of the same climb in Powers: needs a ship under sail"
+ },
+ {
+  "pr": "3246",
+  "mod": "kingdoms",
+  "title": "Orcs and the Hornkin speak tongues of their own",
+  "is": "orcs-speak-their-own"
+ },
+ {
+  "pr": "3251",
+  "mod": "kingdoms",
+  "title": "Hang from a ship's rail under sail (with Powers)",
+  "is": "later",
+  "why": "the other half of the same hang in Powers: needs a ship under sail"
+ },
+ {
+  "pr": "3261",
+  "mod": "kingdoms",
+  "title": "camp sleepers can be stealth killed",
+  "is": "later",
+  "why": "a stealth kill on a sleeper: taken-to-their-camp shows them asleep but he is unarmed there"
+ },
+ {
+  "pr": "3125",
+  "mod": "kingdoms",
+  "title": "house commissions: fixes to what's carted, refunds, lost houses and loads in hand",
+  "is": "later",
+  "why": "what a house order pays back, over days of building"
+ },
+ {
+  "pr": "3148",
+  "mod": "kingdoms",
+  "title": "guards get down tower ladders through a hatch, and stop calling out a foe they gave up on",
+  "is": "later",
+  "why": "guards on a tower's ladder with a trapdoor, by chance of their rounds"
+ },
+ {
+  "pr": "3151",
+  "mod": "kingdoms",
+  "title": "house commissions - paid back when the town falls",
+  "is": "later",
+  "why": "a town has to fall while it builds his house"
+ },
+ {
+  "pr": "3161",
+  "mod": "kingdoms",
+  "title": "house commissions - a finished house is yours when its town falls",
+  "is": "later",
+  "why": "a town has to fall after it has built his house"
+ },
+ {
+  "pr": "3171",
+  "mod": "kingdoms",
+  "title": "Ship helms and routes - every crewed boat sails, \"Where are you bound?\"",
+  "is": "later",
+  "why": "crewed boats in made sea"
+ },
+ {
+  "pr": "3179",
+  "mod": "kingdoms",
+  "title": "Ancient trader's raft is a real ship",
+  "is": "later",
+  "why": "a raft in made sea"
+ },
+ {
+  "pr": "3055",
+  "mod": "kingdoms",
+  "title": "Structure checks and town fitting no longer hold the server up while land is being made",
+  "is": "later",
+  "why": "a server stall while new land is made or read from disk: it shows only as a hitch in a fresh or old world, never on the stage's made land"
+ },
+ {
+  "pr": "3078",
+  "mod": "kingdoms",
+  "title": "riverside watermill - one main mill per town, gunpowder before paths",
+  "is": "later",
+  "why": "needs a town by running water and days of building"
+ },
+ {
+  "pr": "3077",
+  "mod": "kingdoms",
+  "title": "Ship sounds: creaks, sails and storms",
+  "is": "later",
+  "why": "sounds only, which neither a check nor a film hears"
+ },
+ {
+  "pr": "3100",
+  "mod": "kingdoms",
+  "title": "house commissions - pay a town's builders to put up your house",
+  "is": "later",
+  "why": "needs a town with a steward and some days of building; the hire screen is a scene still to write"
+ },
+ {
+  "pr": "3101",
+  "mod": "kingdoms",
+  "title": "house commissions - see the house before you pay",
+  "is": "later",
+  "why": "the hire screen: a scene still to write, it needs a town with builders"
+ },
+ {
+  "pr": "3102",
+  "mod": "kingdoms",
+  "title": "house commissions - plan your own house",
+  "is": "later",
+  "why": "the house planner: a scene still to write, it needs a town with builders"
+ },
+ {
+  "pr": "3103",
+  "mod": "kingdoms",
+  "title": "house commissions - a cellar and a deep mine under your own house",
+  "is": "later",
+  "why": "a cellar and a mine dug over days under a house that was paid for"
+ },
+ {
+  "pr": "2963",
+  "mod": "powers",
+  "title": "Planet missions as scenes: the natives' camp, who asks, captains at their posts, the bosses' arrivals, the champions' honour, the flag, and later visits (Z Fighter quests wave 5, part 1)",
+  "is": "later",
+  "why": "needs landing on another planet with its mission open"
+ },
+ {
+  "pr": "2969",
+  "mod": "powers",
+  "title": "Raids and invasions as scenes: the warning, the bell, the held seat, the crashed pod, the razed village, the demon camp and the machine log (Z Fighter quests wave 5, part 3)",
+  "is": "later",
+  "why": "word comes the day before and the invasion a day later"
+ },
+ {
+  "pr": "2970",
+  "mod": "powers",
+  "title": "Tournaments as a town's day out: the crier, the judge's book, bows, kept champions, the ruler's prize and alliances (Z Fighter quests wave 5, part 4)",
+  "is": "step-into-the-ring"
+ },
+ {
+  "pr": "2971",
+  "mod": "powers",
+  "title": "The Other World, deeper: the queue of the dead, the Judge's scroll, road errands, a master you knew, waking where you fell (Z Fighter quests wave 5, part 5)",
+  "is": "later",
+  "why": "needs to die and be judged: a long scene of its own"
+ },
+ {
+  "pr": "2971",
+  "mod": "kingdoms",
+  "title": "The Other World's dead wear their own faces and a halo (Z Fighter quests wave 5, part 5)",
+  "is": "later",
+  "why": "needs the Other World"
+ },
+ {
+  "pr": "2972",
+  "mod": "kingdoms",
+  "title": "Demon folk: ash skin, small horns (Z Fighter quests wave 5, part 6)",
+  "is": "later",
+  "why": "needs a demon village in the Demon Realm"
+ },
+ {
+  "pr": "3004",
+  "mod": "kingdoms",
+  "title": "Someone mourned you (Z Fighter quests wave 6, part 4)",
+  "is": "later",
+  "why": "only after coming back from the afterlife"
+ },
+ {
+  "pr": "3005",
+  "mod": "kingdoms",
+  "title": "villagers cook at home and eat together; eatery cooks and kitchen hands; chimney smoke",
+  "is": "later",
+  "why": "homes cook at meal hours in a settled town"
+ },
+ {
+  "pr": "3015",
+  "mod": "kingdoms",
+  "title": "village mills 3 - the baker, and bread from flour",
+  "is": "later",
+  "why": "needs a town with a mill and a whole working day"
+ },
+ {
+  "pr": "3019",
+  "mod": "kingdoms",
+  "title": "nanite gadgets at the Tinkerer's bench (Andy's nanite picks H13, A5)",
+  "is": "later",
+  "why": "nine gadgets at the bench: a scene still to write"
+ },
+ {
+  "pr": "3035",
+  "mod": "kingdoms",
+  "title": "boats out to the Tideborn isles, isle charts, warm-sea galleys",
+  "is": "later",
+  "why": "needs a shore village and an isle far off"
+ },
+ {
+  "pr": "2908",
+  "mod": "kingdoms",
+  "title": "written starts no longer wait for ever",
+  "is": "later",
+  "why": "starts of a life that used to wait for ever for land"
+ },
+ {
+  "pr": "2923",
+  "mod": "kingdoms",
+  "title": "find a way: diggers tunnel, bridge, build up and carry picks",
+  "is": "later",
+  "why": "diggers climb whatever can be climbed, so it wants a closed room underground; nowhere-to-hide-from-them plays climbing and breaking"
+ },
+ {
+  "pr": "2923",
+  "mod": "kingdoms",
+  "title": "find a way - troll caves, digger-held mines, catacombs and their finds",
+  "is": "later",
+  "why": "caves, held mines and catacombs in made land"
+ },
+ {
+  "pr": "2923",
+  "mod": "kingdoms",
+  "title": "find a way - mobs with no path build, dig and smash; hostile humanoids build",
+  "is": "nowhere-to-hide-from-them"
+ },
+ {
+  "pr": "2934",
+  "mod": "kingdoms",
+  "title": "Captors and saviours tend you - kept alive in camp, cleric at your bed, old wounds on hard starts",
+  "is": "later",
+  "why": "a captor comes over only when the captive is bleeding or starving, after some time"
+ },
+ {
+  "pr": "2866",
+  "mod": "kingdoms",
+  "title": "road mods only plan; King's Roads pave the villages' roads",
+  "is": "later",
+  "why": "roads as they are laid in new land"
+ },
+ {
+  "pr": "2846",
+  "mod": "kingdoms",
+  "title": "Five new civic town buildings (Schoolhouse, Archery Range, Town Library, Mage Tower, Ranch)",
+  "is": "school-library-mage-tower"
+ },
+ {
+  "pr": "2869",
+  "mod": "kingdoms",
+  "title": "Pillared bronze arms in tombs and chests (Mythos p1)",
+  "is": "later",
+  "why": "arms on the dead and in the chests of Pillared tombs, found in made land"
+ },
+ {
+  "pr": "2853",
+  "mod": "kingdoms",
+  "title": "A new world's spawn land no longer waits for Country Roads to plan every road round it",
+  "is": "later",
+  "why": "a server stall while new land is made or read from disk: it shows only as a hitch in a fresh or old world, never on the stage's made land"
+ },
+ {
+  "pr": "2868",
+  "mod": "kingdoms",
+  "title": "Town worker routines, stock orders, drills, magic rounds & kidnapper raids",
+  "is": "later",
+  "why": "a town's working days"
+ },
+ {
+  "pr": "2882",
+  "mod": "kingdoms",
+  "title": "steam fleets moor their great ships as a hub",
+  "is": "later",
+  "why": "a fleet's hub stands in the Cloud Sea"
+ },
+ {
+  "pr": "2895",
+  "mod": "kingdoms",
+  "title": "Village folk mend broken windows and stop trailing you; low health drips only while you bleed",
+  "is": "later",
+  "why": "a villager gets round to the pane in his own time"
+ },
+ {
+  "pr": "2830",
+  "mod": "kingdoms",
+  "title": "Towns and Towers outposts and full building library",
+  "is": "later",
+  "why": "outposts and houses of a structure mod in made land"
+ },
+ {
+  "pr": "2827",
+  "mod": "kingdoms",
+  "title": "Otherworld 12c: the Savage lowlands, more (veld hyena, a second ruin, hot lands, village looks)",
+  "is": "later",
+  "why": "another world's lowlands with their beasts"
+ },
+ {
+  "pr": "2835",
+  "mod": "kingdoms",
+  "title": "Starfall craters left burning",
+  "is": "later",
+  "why": "the star falls somewhere 90 to 300 blocks off and nothing says where"
+ },
+ {
+  "pr": "2789",
+  "mod": "kingdoms",
+  "title": "Stop NPCs from tracking underground or out-of-sight targets indefinitely",
+  "is": "later",
+  "why": "what guards no longer do: it was a fault that showed by chance"
+ },
+ {
+  "pr": "2790",
+  "mod": "kingdoms",
+  "title": "realm signposts - per-realm Signpost variants for roads, builds and inns",
+  "is": "later",
+  "why": "signs by roads, sites and inns of a standing realm"
+ },
+ {
+  "pr": "2796",
+  "mod": "kingdoms",
+  "title": "The Kiln Road: the Emberborn's bridgeheads in the Nether",
+  "is": "later",
+  "why": "needs made Nether land by a fortress"
+ },
+ {
+  "pr": "2762",
+  "mod": "kingdoms",
+  "title": "Place entrances fly out to the place and back into your eyes",
+  "is": "later",
+  "why": "flies to a real structure as one comes to it: needs made land with one in it"
+ },
+ {
+  "pr": "2775",
+  "mod": "kingdoms",
+  "title": "Looking for job sites, bells and beds no longer reads unloaded land off disk",
+  "is": "later",
+  "why": "a server stall while new land is made or read from disk: it shows only as a hitch in a fresh or old world, never on the stage's made land"
+ },
+ {
+  "pr": "2646",
+  "mod": "powers",
+  "title": "Octo Core Arm Build: planes, circles, rings and stairs laid from the Core Hold",
+  "is": "later",
+  "why": "five shapes picked from the rig's menu: a scene still to write"
+ },
+ {
+  "pr": "2663",
+  "mod": "powers",
+  "title": "Lithostitched's structure check no longer loads land on the server thread",
+  "is": "later",
+  "why": "a server stall while new land is made or read from disk: it shows only as a hitch in a fresh or old world, never on the stage's made land"
+ },
+ {
+  "pr": "2691",
+  "mod": "powers",
+  "title": "tinkerer road visits - the Mad Tinkerer turns up on the road",
+  "is": "tinkerer-camp-wares"
+ },
+ {
+  "pr": "2697",
+  "mod": "powers",
+  "title": "tinkerer's tower - his workshop, a copy of him by day, and a chart to it",
+  "is": "tinkerers-tower"
+ },
+ {
+  "pr": "2721",
+  "mod": "powers",
+  "title": "The Rival's Road: Hask comes back and grows with you (Z Fighter quests wave 3, part 1)",
+  "is": "later",
+  "why": "comes some days after sparing him in another tale"
+ },
+ {
+  "pr": "2727",
+  "mod": "powers",
+  "title": "tinkerer road scenes - a mech field test, a grounded pod, Rig flight and an Octo Core dig",
+  "is": "tinkerer-tests-a-mech"
+ },
+ {
+  "pr": "2639",
+  "mod": "kingdoms",
+  "title": "joins no longer hang while villages wake into kingdoms",
+  "is": "later",
+  "why": "a server stall while new land is made or read from disk: it shows only as a hitch in a fresh or old world, never on the stage's made land"
+ },
+ {
+  "pr": "2644",
+  "mod": "kingdoms",
+  "title": "the village waking runs in singleplayer again; fewer far land reads on the server thread",
+  "is": "later",
+  "why": "a server stall while new land is made or read from disk: it shows only as a hitch in a fresh or old world, never on the stage's made land"
+ },
+ {
+  "pr": "2655",
+  "mod": "kingdoms",
+  "title": "Structure searches no longer freeze the server waiting on a chunk read",
+  "is": "later",
+  "why": "a server stall while new land is made or read from disk: it shows only as a hitch in a fresh or old world, never on the stage's made land"
+ },
+ {
+  "pr": "2656",
+  "mod": "kingdoms",
+  "title": "Background structure checks skip land that isn't loaded",
+  "is": "later",
+  "why": "a server stall while new land is made or read from disk: it shows only as a hitch in a fresh or old world, never on the stage's made land"
+ },
+ {
+  "pr": "2662",
+  "mod": "kingdoms",
+  "title": "Steam towns: their engineers sell the steam work harness, and half their builders, miners and tinkers wear one at work",
+  "is": "later",
+  "why": "needs a steam town's workers"
+ },
+ {
+  "pr": "2665",
+  "mod": "kingdoms",
+  "title": "Respawn and chunk loads no longer freeze the server while Country Roads plans its roads",
+  "is": "later",
+  "why": "a server stall while new land is made or read from disk: it shows only as a hitch in a fresh or old world, never on the stage's made land"
+ },
+ {
+  "pr": "2667",
+  "mod": "kingdoms",
+  "title": "Country Roads' village scan no longer holds up world gen",
+  "is": "later",
+  "why": "a server stall while new land is made or read from disk: it shows only as a hitch in a fresh or old world, never on the stage's made land"
+ },
+ {
+  "pr": "2683",
+  "mod": "kingdoms",
+  "title": "captives: the camp's rounds away, talk with fellow captives, bare hands at the bonds",
+  "is": "later",
+  "why": "rounds come every two to five minutes of daylight and the talk needs a captive villager beside him"
+ },
+ {
+  "pr": "2684",
+  "mod": "kingdoms",
+  "title": "road pebbles are loose rocks",
+  "is": "later",
+  "why": "stones laid along new roads only"
+ },
+ {
+  "pr": "2691",
+  "mod": "kingdoms",
+  "title": "road traders - the wandering trader is an MCA caravan",
+  "is": "later",
+  "why": "the game's own trader spawner sends him; no command does"
+ },
+ {
+  "pr": "2691",
+  "mod": "kingdoms",
+  "title": "tinkerer road wares - his bench wares on the road",
+  "is": "tinkerer-camp-wares"
+ },
+ {
+  "pr": "2695",
+  "mod": "kingdoms",
+  "title": "captives who act up: a list of outcomes, not the whole camp",
+  "is": "later",
+  "why": "each outcome needs a captor to see him at it, by chance"
+ },
+ {
+  "pr": "2697",
+  "mod": "kingdoms",
+  "title": "tinkerer's tower - one per world, Moog's cartographer tower fitted out as his",
+  "is": "tinkerers-tower"
+ },
+ {
+  "pr": "2706",
+  "mod": "kingdoms",
+  "title": "Town building plans and village wakings no longer hog the server",
+  "is": "later",
+  "why": "a server stall while new land is made or read from disk: it shows only as a hitch in a fresh or old world, never on the stage's made land"
+ },
+ {
+  "pr": "2708",
+  "mod": "kingdoms",
+  "title": "the camp at night: sleep, the watch's beat, the keeper's key, watch beasts, searches, hiding things",
+  "is": "taken-to-their-camp"
+ },
+ {
+  "pr": "2703",
+  "mod": "kingdoms",
+  "title": "tinkerer's lab - a hall cut under the Toxic Caves",
+  "is": "tinkerers-lab"
+ },
+ {
+  "pr": "2709",
+  "mod": "kingdoms",
+  "title": "carried off to camp for real, hunting parties, the chief's pick of your gear and his locked chest",
+  "is": "later",
+  "why": "carried off needs a captor to bind him while he lies downed, and then a long walk"
+ },
+ {
+  "pr": "2718",
+  "mod": "kingdoms",
+  "title": "fellow captives: trust kept, gifts, passing things (captive escapes wave 5a)",
+  "is": "later",
+  "why": "needs fellow captives and hours of their trust"
+ },
+ {
+  "pr": "2719",
+  "mod": "kingdoms",
+  "title": "fellow captives: they come with you, a breakout together (captive escapes wave 5b)",
+  "is": "later",
+  "why": "needs fellow captives who trust him"
+ },
+ {
+  "pr": "2722",
+  "mod": "kingdoms",
+  "title": "Calling for help from a camp's chains, and road patrols (captive escapes wave 6a)",
+  "is": "later",
+  "why": "patrols pass a few times a week"
+ },
+ {
+  "pr": "2724",
+  "mod": "kingdoms",
+  "title": "The chase: a camp's trackers on your trail (captive escapes wave 6b)",
+  "is": "later",
+  "why": "trackers set off only after the camp misses him, and then hunt for a day"
+ },
+ {
+  "pr": "2558",
+  "mod": "powers",
+  "title": "Hearthstead: Biome Villages added",
+  "is": "later",
+  "why": "villages of a structure mod in new land"
+ },
+ {
+  "pr": "2552",
+  "mod": "kingdoms",
+  "title": "Roads out of towns generate again in One Dimension worlds",
+  "is": "later",
+  "why": "roads as new land is made in a stacked world"
+ },
+ {
+  "pr": "2558",
+  "mod": "kingdoms",
+  "title": "Hearthstead villages settled, Epic town interiors fixed",
+  "is": "later",
+  "why": "rooms and folk of villages in new land"
+ }
+]

@@ -219,7 +219,7 @@ public final class BladeBind {
 				grind(bind);
 			}
 			if (age % 4 == 0 && FightModules.HIT_FEEL) {
-				Contact.grind((ServerLevel) a.level(), a.position().add(b.position()).scale(0.5).add(0.0, bind.at.y - Math.min(a.getY(), b.getY()), 0.0));
+				Contact.grind(a, b, a.position().add(b.position()).scale(0.5).add(0.0, bind.at.y - Math.min(a.getY(), b.getY()), 0.0));
 			}
 		}
 	}

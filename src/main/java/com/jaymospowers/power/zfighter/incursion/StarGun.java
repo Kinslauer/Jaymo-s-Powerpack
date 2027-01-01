@@ -275,6 +275,44 @@ public final class StarGun {
 		pushes(server, state.target(), by, GREAT);
 	}
 
+	/** One more piece of star metal in the Overworld's, put there by somebody other than a player but laid to {@code by}. False if it's full, broken, or there's none. */
+	public static boolean fed(MinecraftServer server, @Nullable ServerPlayer by) {
+		Incursion.State state = Incursion.state(server, SpaceFlight.HOME);
+		Gun gun = state.on() ? of(server, state.target()) : null;
+		if (gun == null || gun.hull() <= 0.0F || gun.loaded() >= HOLDS) {
+			return false;
+		}
+		set(server, state.target(), new Gun(gun.at(), gun.loaded() + 1, gun.hull(), by == null ? gun.by() : Optional.of(by.getUUID()), gun.slow(), gun.bought(), gun.lost()));
+		sounds(server, state.target(), gun.at(), SoundEvents.IRON_TRAPDOOR_CLOSE, 0.7F);
+		return true;
+	}
+
+	/** Somebody other than a player mends the Overworld's by {@code hull} (broken or not). False if it's whole, blown up, or there's none. */
+	public static boolean mended(MinecraftServer server, float hull) {
+		Incursion.State state = Incursion.state(server, SpaceFlight.HOME);
+		Gun gun = state.on() ? of(server, state.target()) : null;
+		if (gun == null || gun.lost() || gun.hull() >= WHOLE) {
+			return false;
+		}
+		set(server, state.target(), gun.hurt(-hull));
+		sounds(server, state.target(), gun.at(), SoundEvents.ANVIL_USE, 1.3F);
+		return true;
+	}
+
+	/** Where the Overworld's stands while a world is falling on it, broken or not; null with none, or once it's blown up. */
+	public static double @Nullable [] stands(MinecraftServer server) {
+		Incursion.State state = Incursion.state(server, SpaceFlight.HOME);
+		Gun gun = state.on() ? of(server, state.target()) : null;
+		return gun == null || gun.lost() ? null : new double[] {gun.at().getX(), gun.at().getY(), gun.at().getZ()};
+	}
+
+	private static void sounds(MinecraftServer server, int world, BlockPos at, net.minecraft.sounds.SoundEvent sound, float pitch) {
+		ServerLevel level = Incursion.level(server, world);
+		if (level != null && level.isLoaded(at)) {
+			level.playSound(null, at, sound, SoundSource.BLOCKS, 0.8F, pitch);
+		}
+	}
+
 	/** One of the two who work it is dead: slower for the rest of this fall. */
 	public static void slowed(MinecraftServer server) {
 		Incursion.State state = Incursion.state(server, SpaceFlight.HOME);

@@ -33223,3 +33223,290 @@ them but the server.
 ## 0.28.49 (2027-01-01): Saint's Dragons credits: Powers' pale drake (#4641)
 
 - The credits for Leon Saint's files say Jaymo's Powers draws its pale drake with Raevyx too, paled as the game loads the skin.
+
+## 0.28.50 (2027-01-01): The great houses' swords, and the family blade wakes on Mohknee (#4638)
+
+- Every great house on Mohknee (the two clans' own realms and the fiefs sworn to them) has one katana with a name of its own, hung in a frame by its lord's seat. Ask the lord about it ("Ask About the Sword").
+- **Earn it**: once the house honours you (400), its lord lets you fight one of the guards in a fair duel. Win and you carry it until you die.
+- **Be left it**: a lord who dies leaves it to their husband or wife, or to the player who is online and revered most (800 or more). It waits on the wall.
+- **Steal it**: sneak and hold use to lift it down. The house hunts whoever has it, wherever they are, in parties of three or more: at once if you were seen, a day later if not. Guards who bring you down or search you take it back. Fences can't clean it. Hand it back to the lord and the hunt stops.
+- It always goes home. One nobody has seen for eight days is forged again, and the old one loses its name.
+- **The family blade** start now gives a katana (Feudal Chronicles' Blade of the Kensei, by Tanner Staheli) with a name of its own, and wakes you in the wilds of Mohknee, whatever your heritage. A lord who sees it lets you fight for the house's sword at 100 standing instead of 400.
+- The family blade was a Tinkers sword before. It is now an ordinary katana with Sharpness II and Unbreaking II, so the Tinkers' parts and upgrades don't apply to it.
+- Classes: `HouseBlades` (new), `PaintingTheft`, `StolenGoods`, `Hunts`, `InteractActions`, `BlossomClans`, `KingdomEvents`, `StoryKit#heirloom`, `LifeStory#mohkneeWild`.
+- Not tested: nothing here has been seen in the game. The duel itself, the hunters taking the sword back, and waking on Mohknee from a real new life have only been read through, not played. Frame and tick cost weren't measured.
+
+## 0.28.51 (2027-01-01): a bat's wings for the bat horse (#4645)
+
+- **Bat horses** have a bat's wings in place of six flat boards: an arm, a fan of long bending fingers and one skin between them,
+  in the coat's own browns, about 7 blocks across. They lie shut along its sides on the ground, clear of the saddle, the barding
+  and a rider's legs, with a stretch now and then. They beat quicker than a winged horse's as it climbs, never glide quite still,
+  and are flung open when it rears with nobody on it.
+- A bat horse given wings of light keeps its own, and one given a horn shows both.
+- `WonderLayer.Pair`, `wings/bat_horse.json`, painted by `kingdoms/tools/gen_creature_wings.py`; the old boards are out of
+  `BreedHorseModel`, `horse_rig.py` and the bat horse's sheet.
+
+## 0.28.52 (2027-01-01): heavy blows that had lost their warning show the red star again (#4637)
+
+- **Three heavy blows came with a sound and nothing to see** since the old fight was taken out: the sand worm's bite, the grab of the thing under a wreck, and the snow giant's leap. Each now shows the red star over its drum from the moment it winds up (`PowersCompat.tellGreat`).
+- **Where the star stands:** these three are so big, or so far under you, that a star at their own eyes would be hidden in their bodies. It stands up to two blocks in front of your eyes instead, on the side the blow comes from. When the creature is straight under or over you (the thing under the wreck), it stands ahead of you.
+- **The rest keep what they show:** captains, champions, bosses' shoves, guns, the frost giant, the grave brute, the bloated dead and form blows already had their own star or sound. Only the call to the old crosshair cue, which did nothing, is gone from them (`PowersCompat.tellIncoming` removed), and with it a warning in the log.
+- The wreck thing's lash is a light blow and is still only heard.
+- Game tests: `GreatTellTests` (the star is near the foe's eyes and never inside the creature). Not seen in game.
+
+## 0.28.53 (2027-01-01): Sky-watchers 3 - the last day by the great gun, and after (#4646)
+
+- **The last day**: with a world falling on ours and none of the Farwatch at it or patrolman by the gun, a hermit comes down to the
+  great gun on the last day (the one who writes to you, if you've met). They put in four pieces of star metal of their own while
+  you're there, keep the gun mended, send whoever's out of doors inside and stay to the end. They can die there; then another of the
+  hermits writes to tell you (`HermitGunner`).
+- **They want to hear it from you**: tell a hermit who you saw, on the ground or through a telescope, and every letter about a falling
+  world after that says who's on it (`SkyLetters.told`).
+- **They write to the Patrol**: once a patrolman has been to a town with a stargazer in it, the stargazer writes the night the next one
+  shows over us, and the Patrol comes sooner (`PatrolLetters`; needs the Powers version with this).
+- **People stop laughing**, for good, once one that fell at ours is over: nobody jokes at the stargazer, a third of the townsfolk near you
+  stay up half the night to look, the bells ring as it closes in, the gun is mended and has three pieces of metal put in it, and people
+  out of doors begin to go in half a day before the last day (`SkyBelief`).
+- A hermit who's come to a town isn't called in for the night with the rest (the one who knocks at your door was too).
+- Operators: `/skywatch gunner`, `patrol`, `believed`, `told`.
+- Game tests; not played. How the hermit gets to the gun on foot in a real town hasn't been seen.
+
+## 0.28.54 (2027-01-01): The full moon festival on Mohknee (#4647)
+
+- On every full moon night (one night in eight) each blossom town and village on Mohknee rings its bell once it's dark. Folk get up, or stay up, and go down to the nearest open water within 64 blocks. A place with no water keeps it at the square.
+- **Lanterns**: everyone sets a paper lantern afloat. They drift, turn at the banks and burn out after two to four minutes. Use a paper lantern of your own on the water there and it floats off with the rest.
+- **Dancing**: up to ten dance in a ring that turns together till first light, to a flute. The festival music plays near it.
+- **Rice cakes**: the rest stand by the water with Kitchen's Sweet Rice Cake (bread without Kitchen). Come and see it and you're given one, and the thanks of the town (+5 standing), once a night. Not if the town dislikes you.
+- The children run about till midnight, then go to bed.
+- Up to 24 of a town come, its miners and builders too. Guards, archers and the ruler keep their usual night.
+- It isn't kept under a blood moon, in the rain, at war or under attack. If another festival is still going that evening, that one ends first.
+- Classes: `MoonFestival` (new), `VillagerFestivalMixin` (new: festival-goers aren't sent to bed by the hour), `Festivals#going`, `PlaceThemes`, `StreetScenes`.
+- Cost: looked at once a second, only on a full moon night and only for towns near a player; no more than 16 lantern display entities a town, and no particles but a few crumbs, notes and wisps of smoke. Nothing extra runs on other nights.
+- Not tested: not seen in the game. Frame and tick cost weren't measured, and it wasn't tried in low-end mode or on the Deck.
+
+## 0.28.55 (2027-01-01): Mohknee's animals: monkeys at the stall, cranes on a nest, boar in the paddy (#4648)
+
+- **Snow monkeys rob market stalls.** By day a hungry one within 14 blocks of a town's stall takes one piece of fruit, veg or bread out of its basket or barrel (or out of the town's stores, if the stall's own is empty), runs off with it in its hand and eats it out of the way. One villager who sees it shouts and gives chase.
+  - Hit it, sprint at it, or let the villager catch it, and it drops what it took and keeps off the stalls for two minutes.
+  - Feed one by hand and the whole troop leaves stalls and fields alone for a day.
+- **Cranes nest.** After a pair's dance (spring only, where there are seasons) they build a nest on a paddy's bank and lay one or two eggs. They take turns on it, and it only comes on while one is there: about a day to hatch. Brown chicks follow their parents and are grown in two days.
+  - Break a nest with eggs in it and the pair cry out, run, and don't build again for three days. Shears or silk touch take a nest up whole.
+  - No nest within 8 blocks of another, and none where 8 cranes already live within 32 blocks.
+- **Wild boar come out of the woods at night** to a blossom village's or town's fields within 48 blocks, root up four plants each, and go home. They stay away for two nights after.
+  - A lamp by a field keeps them off (block light 10 or more). So does a fence.
+  - Out at the fields they leave the villagers alone unless one hits them. They still charge a player who comes within 8 blocks.
+  - By day the villagers plant again what was dug up. It is saved, so a field is set right however long after.
+- Classes: `Paddies`, `StallRaids`, `CraneNest` (new), `SnowMonkey`, `Crane`, `WildBoar`, `HeapedNest` (now public), `CreatureRenderer` (snow monkeys show what they hold).
+- Art: the nest is Primal's nest model, recoloured as rice straw, with Primal's eagle eggs in it. The chick's sheet is our crane's, recoloured.
+- Cost: no new particles that last, and no block entities. A boar looks for a field every 10 seconds, at night only, and skips chunk sections with no crop in them. The replanting check runs once a second and does nothing when nothing is dug up. Not measured.
+- Not tested: not seen in the game. Frame and tick cost weren't measured, and it wasn't tried in low-end mode or on the Deck.
+
+## 0.28.56 (2027-01-01): The whaler's harpoon is a sensible size and held like a spear (#4650)
+
+- **Smaller in the hand.** The whaler's harpoon and the Storm Harpoon were drawn a little over four blocks long, twice the height of whoever carried one. They are two and a half blocks now. Anyone carrying one sees it: you, whalers, drowned.
+- **Held in the fist, pointing ahead.** The shaft used to float in front of the hand and stand bolt upright on a mob with its arms out. Now the fist is on the shaft and the head leans forward, and a hanging arm carries it level.
+- **The left hand** held it lying on its side. It now holds it as the right hand does.
+- In flight, lodged in a whale, on the ground and in the inventory it looks as it did. Damage and reach are unchanged.
+- Checked in drawings from several sides in third and first person; not seen in the game.
+
+## 0.28.57 (2027-01-01): a new world's first start no longer hangs on the loading screen on a slow machine (#4644)
+
+- **The first kingdom is found on a slow machine too**: in a new world with no village near spawn, the first player waits
+  while a town is raised for a kingdom to rise in. On a slow machine that could go on for good: each town further out was
+  given up on before its land could be made, the next one was begun, and the whole server froze for 10-20 s each time. Now a
+  town is waited for as long as its land keeps coming, and the looking no longer stops the server.
+- **The town at the spot gets a fair try**: all the ground round the spot is tried for it. Before, loading the town's
+  buildings for the first time could use up the time after the first try or so.
+- **A trader's second town** is now looked for further out when none will stand near the first, as it was meant to be (for
+  ten minutes at most). Before, that was asked once and forgotten.
+- When the story opens and what the loading screen shows are as they were.
+- `EpicTowns`: `layOut` counts its time (`SEARCH_MS`, 90 s, was 2 s) from the end of its first try, and its log line says how
+  many spots were tried, of how many, in how many ms. `foundFar` and `farLeft` look for the next far town on a background
+  thread (`TownSearch`, which now takes several towns), and `farLeft` is false only once that search has ended with none. A far
+  town is passed over when no more of its 441 chunks have come for `FAR_WAIT_TICKS`, not that long after it was chosen. A
+  search or far town nobody asks after for 300 ticks is let go; all of them stop with the server.
+- `StoryGround`: a whaler's shore asks for a town on that shore only (`EpicTowns.found`).
+- Not measured again, not played.
+
+## 0.28.58 (2027-01-01): the Fallen Icon and the Nehemoth get their lost moves back (#4644)
+
+- **The Fallen Icon** puts his greatsword away in his first form and his mace away once he rises. Both hiding steps, his rise, his
+  death and the way he first appears had been thrown out as unreadable, so he kept both weapons.
+- **The Nehemoth's** left swipe and his quick right swipe are seen again: he struck without moving.
+- Cause: where a part doesn't move, the two animation files said "linear" or "easeInOutSine" instead of 0, and GeckoLib drops the
+  whole move for it. Each now says 0, as the same parts do in their sister moves.
+
+## 0.28.59 (2027-01-01): a Cogtail's tail, eyepiece and reactor are fitted again, and an armoured ogre's shield comes off to a Yank (#4644)
+
+- **Becoming a Cogtail fits you again**: a steel tail, a brass eyepiece and a Reactor Implant go in, each where the place for
+  it is free. Since the old fight was taken out on 2026-12-25 nothing went in, and the look came bare. A Frostborn who grows
+  into one gets the tail again too.
+- **Already a Cogtail?** Every Cogtail player is seen to once, within a minute of joining, whenever they became one. The game
+  can't tell a part that never went in from one cut out before this update. So:
+  - Wearing fewer than two parts (the Reactor isn't counted): the tail, the eyepiece and the Reactor go in wherever the place
+    is free, even if you had them cut out.
+  - Wearing two or more: only the tail, if your spine is free, even if you had it cut out.
+  - When a Reactor goes in, a Rig Core on your chest or an Octo Core on your back comes off into your pack, as with any Reactor.
+  - Parts cut out after that stay gone, as ever.
+- **Armoured ogres**: Web's Yank (B) tears the shield off an armoured ogre's arm again, and so does any stun. That is more
+  than Darktide's and Chrono's: a broken guard or posture, a mace's or fist's daze, a shield slam, throw or charge, a grab, a
+  flash bomb and most powers' stuns all count. The short reel of a plain weapon stroke doesn't. Bare, it comes on faster, as it does when a heavy blow takes the shield.
+- **The lists' lent gear never drops**: a Yank can't turn a bout opponent's borrowed shield into one of yours.
+- `Cogtails` (`FITTED`, `fitPlayer`), `PowersCompat.ogreShields`. Needs the Jaymo's Powers of the same release.
+- Compiles; not run or played.
+
+## 0.28.60 (2027-01-01): people calm when you put your weapon away, back off from a drawn blade, and your parries count again (#4644)
+
+Kingdoms had been asking Powers for things that went with the old fight on 2026-12-25, so these quietly stopped. They're back.
+- **Holster in a fight** and those who can be calmed make up their minds within five seconds: villagers in a scrap, bandits
+  and raiders who take the truce, folk running from your blade, a villager's dog. Each says so, or says no. Guards never do.
+  Followers on the Fight order break off, and the holstering lesson can be passed.
+- **An old wound isn't a new blow**: someone still bleeding from your Rend or an axe form no longer ends your standing
+  down, nor counts as you turning on a person you had just calmed.
+- **Crouch with a weapon drawn** and villagers, children and guards take it for a threat again.
+- **Your parries count**: they fill a Warlord's Composure and give Warlord experience, tire the one you parried, and beat the heavy blows of a weapon art. A band you meet again learns that you parry, and a
+  captain who reads parries does too.
+- **The parry strike**: parry with your spirit out and the foe staggers. Strike it back within a second or so and the spirit
+  steps out and strikes too, in combat mode as well. With a spirit out F is the spirit's, so your weapon can't parry. What opens
+  it is **Grimsby's** own parry as his guard comes up, or a power's guard that keeps F (Z Fighter, Darktide, Arsenal). The other
+  spirits' guards have no parry, so without such a power theirs never opens. An arrow never opens it.
+- **The spirit guard** comes up when you hold F in combat mode, and so does the Reaper's.
+- **Armed enemies and training partners** raise a shield or weapon as they catch your blow, not only sparks and a sound.
+- `PowersCompat` (`standDownLookup`, `guardKeyHeld`, `onParry`, `threatening`, `lookForCuts`), `SpiritParryStrike`, `SpiritStance`. Needs the Jaymo's Powers of
+  the same release.
+- Type-checked only: not built with Gradle, not run or played.
+
+## 0.28.61 (2027-01-01): weapon forms that had lost half their effect work in full again (#4644)
+
+The rebuilt fight took out the pieces of Jaymo's Powers that these forms reached for, so they quietly did less than they say. They reach what lives now.
+- **Headsman's Chop** takes the head off whoever is down instead of only striking them. So does a
+  Brute's execution with an axe or a blade, once Executioner is learned. From the chop a boss, a beast or a Stoneborn takes only the blow: no boss is
+  ended by one stroke, as with the finishers.
+- **Between players**, neither takes a head where players can't hurt each other, in your own party, or with the gamerule
+  `jaymospowers:player_executions` off. No masterstroke picks your own pet, a party member or a player you can't hurt any more.
+- **Crown Crusher** is a crushing blow again: a foe who is down bursts, one still standing may lose a limb and be thrown. Not a Stoneborn, as before.
+- **Hurled Blade** throws the sword in your hand again. You still have to have learned Thrower, and it still comes back only to someone who can call it.
+- **Wheel Cut, Figure Eight, Hurled Blade and Mill Charge** are seen on your body again, by you and by everyone else: the blade circling overhead,
+  the eights, the throw, the shaft turning.
+- **Bell Ringer** stops a player from beginning a stroke, a kick or a pair's passing cut while their head rings. Anyone else reels, and the blow they were
+  winding up is lost, a red one too. **Kneecapper** stops a player's dodge, roll and dash for as long as it limps them. A step can't grow into a roll and a
+  spirit can't throw them into its leap. Rolling as you're thrown off a mount still works. A guard knocked aside (Shield Hook and the like) can't be raised again until it's over.
+- **The stealth ring's red arc** no longer blinks when Flashes is on Soft or Off. Its size setting no longer mentions Blow warning size, which went with
+  the old fight's warnings.
+- **The special cuts sound like blades again**: they had fallen back to the game's own sweep.
+- **Not back**: the seven fighting styles' trades (feathers a landed swing costs, what a block costs, swing speed, how fast feathers come back) still do
+  nothing on a player. They hung on the old fight and the new one has no place for them yet.
+- Needs the Jaymo's Powers of the same release. Without Powers nothing changes.
+- `PowersCompat` (each look-up on its own now, so one that's gone can't stop the next; `bladeSwing`), `StealthRing`, `MobCombat.spoil`, `Forms.masterTarget`.
+- The look-ups were checked against the compiled classes. Not built with Gradle, not played.
+
+## 0.28.62 (2027-01-01): Every weapon art has its picture (#4644)
+
+Seventeen weapon arts, such as Hurled Blade, Headsman's Chop, Bell Ringer and Neck Hook, showed as a pink and black square on the
+skill bar. Each has its own picture now, in its school's colour.
+
+## 0.28.63 (2027-01-01): far fewer stops of the whole server for land that isn't made yet (#4644)
+
+- **Any mob choosing somewhere to walk** picks only land that is there. A Night Bleeder running for shade held the server still for
+  seconds at a time.
+- **Someone just carried to new land** is passed over by the checks that look at the ground round each player (the road's pace, sun and
+  weather, tracks, townsfolk's remarks, wild things coming up) until that land is made.
+- **People out of their own land**, the kind of land is worked out without making it.
+- **Warrens, shallow graves and cellars** are dug only when all the land they reach is made; if not, that place keeps its chance for a
+  later look.
+- **New villages and towns** look at a site only once its land is made. A new kingdom's farm goes up at once if its land is there, else as
+  soon as it is and nobody is near to see (after a restart its builders build it).
+- **Villagers arriving with new land** get their people's height and build as soon as the land round them is there.
+- Undertakers and frightened townsfolk pass over land that isn't made.
+- `GoalUtilsMixin`, `Loaded.under`, `HomeLands`, `RoadPace`, `Haunts`, `VillageStyles`, `Construction.finishOnceMade`,
+  `VillagerHeritage.body`, `Undertakers`, `Panics`. Game test in `UnmadeLandTests`.
+- Type-checked only: not built with Gradle, game tests not run, not played. Still there: an explorer's map looked up while the world is
+  loading the same building's pieces can hold the server (29 s once).
+
+## 0.28.64 (2027-01-01): class trees: a picture in every box, a name you can read, no two perks on one spot (#4644)
+
+- **One box each**: sixteen pairs of perks shared a spot in the Thief's, Brute's and Ranger's trees, one drawn over the other, so the
+  lower one couldn't be seen or pressed. They have boxes of their own now (the Ranger's archery perks stand below the spell
+  upgrades). What each needs, costs and does is unchanged. `FeatureNodes`, `RangerTree`, `ThiefTree`. The log says so if two ever
+  share one again (`ClassTrees.shared`).
+- **Pictures**: every perk's box has its picture (its spell's, its school's, or an item for what it does), dimmed while it can't be
+  learnt; they were all empty. `ClassTreeIcons`.
+- **Names and lines**: the columns stand further apart where the window has room, a long name slides in its own space on a dark
+  strip, and a line that would run behind another perk's box isn't drawn (the panel says what a perk needs). The Mage's sixteen
+  columns are too close for names: the picture and the hover box tell them. `ClassTreeTab`.
+- **Skills page**: the names round the star (Combat Arts, Weapon Forms...) find a free place by their badge instead of running into each
+  other. `SkillScreen`.
+- **Class list**: each row has a dark plate, so its words can be read with a bright sky behind. `PickerLayout`.
+- Type-checked, and every class's tree laid out and looked through for shared spots; not played.
+
+## 0.28.65 (2027-01-01): A newborn Warrior-born no longer starts with half a heart (#4644)
+
+An empty stomach leaves you four hearts, and the early weakness of a Warrior-born (and of one born Solmeri) took four off as well, so they woke with half
+a heart and any scratch put them down. The weakness is now a share of the hearts you have: two fifths fewer at first, less with every few levels, gone when
+it always was. With a full stomach nothing changes; with an empty one they start with about two and a half hearts.
+
+## 0.28.66 (2027-01-01): faults seen in the night's films: panics, orc camps, siege towers, dragons' stables and more (#4644)
+
+- Folk hiding from a panic run to the house found for them, and folk running out of a quake keep to the spot they first chose
+  instead of turning round every two seconds (`Panics`, `QuakeFolk`, `Frights`).
+- Siege towers can be climbed again (`SiegeTower`).
+- An orc camp no longer sounds its alarm at its own ogre, nor do its folk go for it (`CampAlarm`, `OgreHolds`, `Folk`).
+- The camp's buildings have proper names when they are put up (new lang part `camp-buildings`, `BuildNews`).
+- A balloon or airship too badly hit says it is falling, not sinking (`Ship`).
+- The bronze owl comes to you when it has been stuck six or more blocks away and out of sight for two seconds, and always to a spot
+  where it fits, never into a wall or a roof (`BronzeOwl`).
+- A golem's breastplate sits on its chest when a resource pack moves its body (`GolemGearModel`).
+- The small stable has its horse, and no stubs of wall past its corners; the wayside inn's porch lantern hangs clear of the door
+  (`tools/small_structures.py`, `tools/small_designs`, both structures made again). Only ones built from now on.
+- The name plate beside someone you look at is as wide as the line under it (`HailPrompts`), and the top-left pieces of the HUD keep
+  their places on a slow game (`HudZones`).
+- Type-checked only: not built with Gradle, not played.
+
+## 0.28.67 (2027-01-01): the Night Lich turns on whoever calls it (#4644)
+
+- **The Night Lich** takes the player who set the fourth soul star as its foe the moment it comes, as the Nether Gauntlet and the
+  Void Blossom do when something calls them up. It appears 15 to 30 blocks off and brings the night with it, and someone
+  standing still in the dark is noticed from about 26 blocks at most, so it could wander about for a long while as if nobody
+  had called it. Called from creative it still has no foe.
+- `Lich.summon`, `SoulStarItem`. Type-checked; not played.
+
+## 0.28.68 (2027-01-01): More faults seen on film, mended (#4644)
+
+- A tamed dragon can be steered, flown and made to breathe by its owner: the game never told the owner's own screen whose dragon it is (`WindDragon`).
+- The Nehemoth's and the Bulldrogioth's second blow of the same kind shows its swing (`Nehemoth`, `Bulldrogioth`).
+- People frightened by bloodshed away from any town keep making for their hiding spot, and stay there till the all clear (`Frights`, `Panics`).
+- A lookout finds their way to the front of the tower's ladder and climbs it (`TowerWatch`).
+- Someone you hold a drawn bow on, who dares you to shoot or begs, stays where they are while you aim (`StreetSense`).
+- Speech bubbles are no longer drawn over by clouds (`SpeechBubbles`).
+- Nothing else of the screen shows behind a talk's black bars while they slide out, and a long answer wraps onto more lines instead of ending in dots (`DialogueCinematic`, `HudZones`, `TalkList`).
+- The words for a deed stay put when the hotbar hides (`DeedWordsClient`).
+- The line that says a weapon is too much for you is short enough for the screen: "... is too much for you (Might 20 of 26)". It no longer says that it lands weak and slow, with no arts, forms or executions (`gear-demands.json`).
+- The riding box's bars are as long as its words, and the gait's marks stand under the breed's name, not on it (`EquestrianClient`).
+- The class, heritage and patron screens' headings stand on a dark plate (`PickerLayout`).
+- Kingdoms no longer looks for Powers' old move learning, gone since the new fight, nor writes an error about it at every start; moves are learned by watching as they were (`PowersCompat`, `Watching`).
+- Type-checked only: not built with Gradle, not played.
+
+## 0.28.69 (2027-01-01): A town golem wears its armour on its own limbs (#4644)
+
+- A golem's arm plates, axes and shields sit on its arms, its greaves on its legs and its helm on its head, whatever it's doing. Fresh Animations hangs the arms and head on the body, and both legs on the right leg, so the left arm stood bare beside its plates and both legs had none (`GolemGearModel`).
+- Checked with Fresh Animations' own golem files in a small test outside the game (standing, walking, head turned) and with pictures of it. Type-checked only: not built with Gradle, not played.
+
+## 0.28.70 (2027-01-01): Bellwardens take prisoners straight to the cell inside their hall (#4644)
+
+- A guard who lifts you on the hall floor can put you on the chain without first walking back to the entrance. This keeps a blocked route from delaying the handoff until you wake up.
+- ShellHuntersTests checks that the chain belongs to the Bellwardens. No manual playtest.
+
+## 0.28.71 (2027-01-01): Orc camps keep their horn up, and their heavies stop killing each other (#4644)
+
+- An orc raising the alarm horn keeps it in hand: a drummer no longer swaps it for the drum bones, nor is an archer armed again over it
+  (`CampAlarm.blowing`, `Drummers`, `McaEquipmentMixin`).
+- A wide blow of an ogre or a Bogre passes by the other heavies that live in its camp, unless one is who it's after (`OgreHolds.blowSpares`).
+- An ogre or Bogre with no foe walks off a campfire that burns it (`OffTheFire`).
+- A camp's own ogres and creatures striking one of its people don't set off the alarm.
+- What killed the ogre on film isn't proved: these are the ways the code allowed. Not played.
+
+## 0.28.72 (2027-01-01): Whaler's harpoon (#4651)
+
+- The whaler carries a shorter, forward-angled harpoon with twin barbs, a red grip and a white line knot. The Storm Harpoon and the thrown projectile keep their original models.
+- Checked the grip transforms and six offline views. The crew and throwing animations remain untested in game.
+- It is 1.8 blocks long and leans 22 degrees ahead, so its strokes run along the shaft.

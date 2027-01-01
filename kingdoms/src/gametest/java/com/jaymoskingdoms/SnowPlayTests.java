@@ -388,7 +388,8 @@ public final class SnowPlayTests {
 	}
 
 	/** Cryokinesis raises a snowman out of lying snow: it fights for whoever raised it, and a fresh awakening keeps one. */
-	@GameTest(maxTicks = 260, environment = "jaymoskingdoms-test:snow_play")
+	// (by itself: the cold of another of these tests' Cryos reached its maker)
+	@GameTest(maxTicks = 260, environment = "jaymoskingdoms-test:cryo_snowman")
 	public void aSnowmanRisesAndFights(final GameTestHelper helper) throws ReflectiveOperationException {
 		floor(helper);
 		snow(helper, 4);
@@ -411,7 +412,8 @@ public final class SnowPlayTests {
 		helper.runAfterDelay(ARRIVED + 120, step(helper, () -> {
 			check(helper, first[0].isAlive(), "it's still there");
 			check(helper, husk.getHealth() < whole, "its ice shards hurt who its maker fights (target %s, %s of %s)", first[0].getTarget(), husk.getHealth(), whole);
-			check(helper, maker.getHealth() == maker.getMaxHealth(), "and never its maker");
+			check(helper, maker.getHealth() == maker.getMaxHealth(), "and never its maker (%s, %s of %s, hurt by %s)", maker.getScoreboardName(), maker.getHealth(), maker.getMaxHealth(),
+				maker.getLastDamageSource() == null ? "nothing lately" : maker.getLastDamageSource().getMsgId() + " of " + maker.getLastDamageSource().getEntity());
 			ready(maker);
 			// (looking up at the roof, it stands up in front of them, not on the floor above)
 			maker.lookAt(EntityAnchorArgument.Anchor.EYES, helper.absoluteVec(new Vec3(3.5, 8.0, 3.5)));

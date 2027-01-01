@@ -135,7 +135,7 @@ public final class UnburiedTests {
 	}
 
 	/** With everybody awake the thread hangs; only a Star Piece cuts it; and after that the King is dead where he falls and whoever beat him has his place. */
-	@GameTest(maxTicks = 400)
+	@GameTest(maxTicks = 2400)
 	public void itsThreadIsAllThatStandsHimUp(final GameTestHelper helper) {
 		final MinecraftServer server = helper.getLevel().getServer();
 		BestDay.where = Level.NETHER;
@@ -154,7 +154,7 @@ public final class UnburiedTests {
 		final ServerPlayer player = visitor(helper.getLevel());
 		final Vec3 beside = Unburied.beside(reef, 0);
 		player.teleportTo(reef, beside.x, beside.y, beside.z, java.util.Set.of(), 0.0F, 0.0F, true);
-		helper.runAfterDelay(60, () -> {
+		helper.startSequence().thenIdle(60).thenExecute(() -> {
 			// (the Reef's own tick does this there)
 			Unburied.tick(reef, 20);
 			final BlockPos foot = ReefLand.sleeper(reef, 0);
@@ -162,10 +162,11 @@ public final class UnburiedTests {
 			check(helper, !reef.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(foot).inflate(0.5), one -> one.entityTags().contains(Unburied.TAG)).isEmpty(), "with somebody in it");
 			check(helper, player.onGround() || !reef.noCollision(player.getBoundingBox().move(0.0, -0.2, 0.0)), "and a floor beside it");
 			UseBlockCallback.EVENT.invoker().interact(player, reef, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(foot), Direction.UP, foot, false));
-			check(helper, player.level().dimension() == BestDay.where, "a hand on it and you're in their dream");
+			check(helper, player.level() == reef || player.level().dimension() == BestDay.where, "a hand on it and you drift off beside them, or you're there");
+			// (its land is made without the server waiting for it, and then you're in)
+		}).thenWaitUntil(() -> check(helper, player.level().dimension() == BestDay.where, "a hand on it and you're in their dream")).thenExecute(() -> {
 			BestDay.right(player.level(), BestDay.room(player.position()));
-		});
-		helper.runAfterDelay(130, () -> {
+		}).thenIdle(70).thenExecute(() -> {
 			check(helper, player.level() == reef && Unburied.asleep(server) == many - 1, "one of them is awake, and so are you");
 			check(helper, !reef.getBlockState(ReefLand.sleeper(reef, 0)).is(Unburied.COCOON), "with no cocoon left");
 			check(helper, !Unburied.cuts(reef, neck), "nothing to cut while the rest sleep");
@@ -185,8 +186,7 @@ public final class UnburiedTests {
 			for (int i = 0; i < 150; i++) {
 				Unburied.tick(reef, 1);
 			}
-		});
-		helper.runAfterDelay(200, () -> {
+		}).thenIdle(70).thenExecute(() -> {
 			check(helper, !reef.getBlockState(neck).is(Unburied.THREAD) && !reef.getBlockState(neck.below(50)).is(Unburied.THREAD), "and it's gone");
 			final ServerLevel level = helper.getLevel();
 			final Mob king = ReefKing.body(level, Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 2, 3))), 0.0F);
@@ -199,7 +199,6 @@ public final class UnburiedTests {
 			server.overworld().removeAttached(BlackShell.FINISHED);
 			Unburied.reset(server);
 			server.getPlayerList().remove(player);
-			helper.succeed();
-		});
+		}).thenSucceed();
 	}
 }

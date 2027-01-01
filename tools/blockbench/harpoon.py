@@ -16,7 +16,9 @@ faces use one texture, aeternium's; here:
   * the whole model is scaled to SCALE (0.75) of the file's size (the file's is two blocks long) and centred on 8,8,8 along its
     axis, so the thrown harpoon spins and sinks its tip right.
   * display(): the model is a diagonal sprite shape, so display(roll=45) stands it upright for the hand; the grip is a third
-    of the way up the shaft.
+    of the way up the shaft, in the middle of the fist. It is drawn HARPOON blocks long in the hand (tools/polearm_lengths.py)
+    and leans LEAN degrees ahead of a raised arm, so a drowned carries it pointed forward instead of bolt upright. Past 25
+    degrees HeldLine no longer lays it along a stroke.
 The old 16x16 sprite textures/item/armory/harpoon.png stays: the Tinkering "Harpoon Head" part icon is cut from it.
 
 Run from the repo root: python3 -I tools/blockbench/harpoon.py
@@ -27,6 +29,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from bake import bake_cube, build_atlas, flatten, load, texture_images, transform_point, uv_rotation, write_json
 from display import display
+sys.path.insert(0, os.path.join(HERE, ".."))
+from polearm_lengths import HARPOON, far_apart
 
 SRC = os.path.join(HERE, "..", "bbmodels", "harpoon.bbmodel")
 POWERS = "src/main/resources/assets/jaymospowers"
@@ -34,6 +38,7 @@ KINGDOMS = "kingdoms/src/main/resources/assets/jaymoskingdoms"
 VARIANT = 0  # pike_iron
 SCALE = 0.75
 GRIP = 0.34  # how far up the shaft (tail 0, tip 1) the fist holds it
+LEAN = 24  # how far it points ahead of straight up from the forearm, in degrees
 
 bb = load(SRC)
 textures = texture_images(bb)
@@ -89,14 +94,18 @@ reach = (tip_y - 8)
 print(f"{len(elements)} elements, worst tilt error {worst:.1f} degrees; length {tip_y - tail_y:.1f}, tip {reach:.1f} past the middle")
 print(f"x {min(e['from'][0] for e in elements):.1f}..{max(e['to'][0] for e in elements):.1f} y {min(e['from'][1] for e in elements):.1f}..{max(e['to'][1] for e in elements):.1f}")
 
+held = HARPOON * 16 / far_apart(elements)
+
 
 def model(texture):
+    hands = display(tp=round(held, 3), fp=round(held * 0.83, 3), gui=0.62, center_y=8, grip_y=grip_y, roll=45, tilt=-LEAN)
+    hands["ground"]["scale"] = [0.36] * 3  # lying on the ground it stays about as big as any dropped item
     return {
         "credit": "Harpoon (Blockbench Workshop, CC BY 4.0)",
         "texture_size": [16, 16],
         "textures": {"0": texture, "particle": texture},
         "elements": elements,
-        "display": display(tp=0.6, fp=0.5, gui=0.62, center_y=8, grip_y=grip_y, roll=45),
+        "display": hands,
     }
 
 

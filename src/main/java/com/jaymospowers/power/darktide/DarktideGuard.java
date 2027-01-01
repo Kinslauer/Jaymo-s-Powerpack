@@ -1,6 +1,7 @@
 package com.jaymospowers.power.darktide;
 
 import com.jaymospowers.core.fx.MagicFx;
+import com.jaymospowers.fight.Contact;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.api.PowerKey;
 import com.jaymospowers.core.Fate;
@@ -48,8 +49,6 @@ import org.jspecify.annotations.Nullable;
  * shield block); the bounce in {@code DarktideDeflectMixin} (Entity.deflection).
  */
 public final class DarktideGuard {
-	/** The sparks off a blade as the guard swats a shot aside. */
-	static final int SWAT_SPARKS = 5;
 	public static final double FRONT_DEGREES = 150.0;
 	static final float BLOCK_SHARE = 0.75F;
 	static final float STARTER_BLOCK_SHARE = 0.5F;
@@ -249,9 +248,12 @@ public final class DarktideGuard {
 		if (live.flow >= cost) {
 			live.flow -= cost;
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 0.8F, 1.2F);
-			level.sendParticles(MagicFx.mote(DarktideLooks.PALE, 0.9F), player.getX(), player.getY() + 1.2, player.getZ(), 10, 0.3, 0.3, 0.3, 0.1);
-			if (melee && player.getMainHandItem().has(net.minecraft.core.component.DataComponents.WEAPON)) {
-				// a weapon took it: sparks or chips off it
+			if (DarktideBlade.is(player.getMainHandItem())) {
+				if (melee) {
+					Contact.splash(level, player.getEyePosition().add(player.getLookAngle().scale(0.8)).add(0, -0.3, 0));
+				}
+			} else {
+				level.sendParticles(MagicFx.mote(DarktideLooks.PALE, 0.9F), player.getX(), player.getY() + 1.2, player.getZ(), 10, 0.3, 0.3, 0.3, 0.1);
 			}
 			return damage * share;
 		}
@@ -292,7 +294,8 @@ public final class DarktideGuard {
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
 		live.parryReadyAt = now + PARRY_COOLDOWN;
-		if (live.guarding) {
+		if (!core) {
+			com.jaymospowers.fight.Guard.cue(player, attacker, false);
 		}
 		DarktidePower.addFlow(player, PARRY_FLOW);
 		live.empoweredUntil = now + EMPOWER_TICKS;
@@ -303,11 +306,13 @@ public final class DarktideGuard {
 		Vec3 at = player.getEyePosition().add(player.getLookAngle().scale(0.8));
 		// the blow turned: a pale ring off the guard, facing whoever swung
 		MagicFx.ring(level, at.add(0.0, -0.3, 0.0), player.getLookAngle(), 0.9F, DarktideLooks.PALE, MagicFx.RING_TICKS);
-		level.sendParticles(MagicFx.mote(DarktideLooks.PALE, 0.6F), at.x, at.y - 0.3, at.z, 6, 0.25, 0.25, 0.25, 0.05);
-		boolean katana = DarktideWeapons.kit(player) == DarktideWeapons.Kit.KATANA;
-		if (player.getMainHandItem().has(net.minecraft.core.component.DataComponents.WEAPON)) {
-			// a blade turned the blow: sparks off it
+		if (!DarktideBlade.is(player.getMainHandItem())) {
+			level.sendParticles(MagicFx.mote(DarktideLooks.PALE, 0.6F), at.x, at.y - 0.3, at.z, 6, 0.25, 0.25, 0.25, 0.05);
+		} else if (!core && attacker != null) {
+			// Core contacts and projectile swats already carry their own spray.
+			Contact.splash(level, at.add(0, -0.3, 0));
 		}
+		boolean katana = DarktideWeapons.kit(player) == DarktideWeapons.Kit.KATANA;
 		// any parry is a step toward the Abyssal Tide: fists and knives too
 		DarktidePower.countParry(player);
 		if (attacker == null || !attacker.isAlive()) {
@@ -375,9 +380,12 @@ public final class DarktideGuard {
 
 	// ---- reflect (DarktideDeflectMixin) -------------------------------------------------------------------------------
 
-	/** The guard swings at a shot as it arrives from {@code from}: the arm's swing for everyone to see, and sparks where they met (a blade's). */
+	/** Keep the splash at the guard even when the source position is the shooter. */
 	private static void swat(ServerPlayer player, @Nullable Vec3 from) {
-		if (blade(player) && from != null) {
+		if (DarktideBlade.is(player.getMainHandItem())) {
+			Vec3 eye = player.getEyePosition();
+			Vec3 direction = from == null ? player.getLookAngle() : from.subtract(eye).normalize();
+			Contact.splash(player.level(), eye.add(direction.scale(0.8)).add(0, -0.3, 0));
 		}
 	}
 

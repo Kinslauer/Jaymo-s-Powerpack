@@ -371,6 +371,7 @@ public final class PoseTakeover {
 			// worn fist gear (the Fang Gauntlets, boxing's wraps, cestus and bracers), whether in the guard or not: the gear
 			// is drawn on the arms as our poses leave them, so Fresh Animations may not move the arms out from under it
 			|| com.jaymospowers.client.armory.FangGauntletsClient.worn(s)
+			|| com.jaymospowers.client.fight.SpecialCutPose.on(s)
 			|| false || false
 			// a stance, guard or parry clip playing on the body (FieryCombatClient#SHOWN)
 			|| false
