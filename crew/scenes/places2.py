@@ -976,3 +976,222 @@ def civic(c):
         c.check(f"the {name} has what belongs in it", "set down" in said and all(got[p] >= n for p, n in parts.items()), f"{got} | {said}")
         c.film(f"the {name} from the street: whole walls, a roof (a pavilion at the range, fences at the ranch), a way in, nothing floating or cut off", 3)
     c.op("kill @e[type=minecraft:item,distance=..48]")
+
+
+# ---- a realm with its castle: it is raised where the land will have it, so it is asked where that is
+def founded(c, kind):
+    """Founds a kingdom with such a castle; its name, and the seat of its ruler."""
+    said = c.op("kingdom found " + kind)
+    name = (re.search(r"Founded ([^\n\[\]]+)", said) or ["", ""])[1].strip()
+    spot = name and re.search(re.escape(name) + r" \([^()]*\) at (-?\d+), (-?\d+), (-?\d+)", c.op("kingdom list"))
+    return name, [int(v) for v in spot.groups()] if spot else None
+
+
+def many_near(c, who, spot, reach):
+    out = c.op(f"execute positioned {spot[0]} {spot[1]} {spot[2]} if entity @e[distance=..{reach},{who}]")
+    found = re.search(r"[Cc]ount: (\d+)", out)
+    return int(found[1]) if found else 0
+
+
+@scene("king-on-his-throne", prs=[3959],
+       needs="A castle's ruler holds court in the morning, sat on a throne in a throne room, and not standing in a kitchen or a bedroom")
+def king(c):
+    c.stage()
+    x, y, z = c.centre
+    c.op("gamerule advance_time false")
+    c.op("time set 500")
+    try:
+        name, seat = founded(c, "castle")
+        if not c.check("a kingdom is founded, and says where its seat is", name and seat, f"{name}: {seat}"):
+            return
+        a, b, d = seat or c.centre
+        tp(c, a + .5, b, d + .5, 0, 0)
+        c.op("time set 1100")
+        cushion = "@e[tag=jaymoskingdoms_ground_seat,sort=nearest,limit=1]"
+
+        def sits():
+            # (whoever sits nearest the throne, and how he is turned)
+            out = c.op(f"execute positioned {a} {b} {d} as @e[tag=jaymoskingdoms_ground_seat,distance=..6,sort=nearest,limit=1] on passengers run data get entity @s Rotation")
+            return re.search(r"\[(-?[\d.]+)f", out)
+        if not c.check("in the morning the ruler sits on his throne", c.until(sits, 45, 1), c.op(f"execute positioned {a} {b} {d} run data get entity {cushion} Pos")):
+            return
+        turned = float((sits() or ["", 0])[1])
+        ox, oz = -math.sin(math.radians(turned)), math.cos(math.radians(turned))
+        tp(c, a + .5 + ox * 4.5, b, d + .5 + oz * 4.5, turned + 180, 0)
+        c.look_at((a + .5, b + 1.2, d + .5))
+        c.hud(False)
+        c.film("a king or queen sits on a throne with the court's banner by it, facing down the room. Broken: nobody there, or he sits in the floor, in a wall or turned away", 4)
+        c.film("the room he sits in: a hall with a carpet or a dais, no ovens, beds, or stacked barrels round him", 6,
+               lambda c: pan(c, (turned + 180, turned + 260, turned + 360, turned + 460), 5))
+        c.hud(True)
+        low, high = (a - 5, b, d - 5), (a + 5, b + 3, d + 5)
+        stoves = sum(count(c, "minecraft:" + n, low, high) for n in ("furnace", "smoker", "blast_furnace"))
+        beds = count(c, "#minecraft:beds", low, high)
+        c.check("no kitchen and no bedroom round the throne", not stoves and not beds, f"{stoves} stoves, {beds} beds within five blocks")
+        c.op("time set 9000")
+        c.check("his hours over, he gets up", c.until(lambda: not sits(), 30, 1))
+    finally:
+        c.op("gamerule advance_time true")
+
+
+@scene("solmeri-come-to-conquer", prs=[4063],
+       needs="A Solmeri steam airship comes over a castle and hangs there with six aboard, and they come down and fight for the throne")
+def conquer(c):
+    c.stage()
+    name, seat = founded(c, "keep")
+    if not c.check("a kingdom is founded, and says where its seat is", name and seat, f"{name}: {seat}"):
+        return
+    name, (a, b, d) = name or "nobody", seat or c.centre
+    ship, six = "type=jaymoskingdoms:ship", "tag=jaymospowers_solmeri_campaign"
+    perch(c, a - 46, b + 30, d, -90, 0)
+    try:
+        said = c.op(f"solmeri ship {name}")
+        if not c.check("they set out for it", f"Over {name} now" in said, said):
+            return
+        at = lambda: sorted(where(c, ship), key=lambda p: gap(p, (a, b, d)))[:1]
+
+        def over():
+            if at():
+                c.look_at(at()[0])
+            return at() and gap(at()[0], (a, b, d)) < 20 and many_near(c, six, (a, b, d), 90) >= 6
+        c.hud(False)
+        c.film("beside a small castle, looking over its roofs: a big steam airship with a copper boiler, smoking funnels and screws at her sides comes in and hangs over it, ladders down", 10, lambda c: (c.until(over, 26, .5), time.sleep(2)))
+        c.hud(True)
+        c.until(over, 40, .5)
+        if not c.check("her ship hangs over the castle", at() and gap(at()[0], (a, b, d)) < 20, at()):
+            return
+        aboard = many_near(c, six, (a, b, d), 90)
+        c.check("all six are aboard", aboard == 6, aboard)
+        high = lambda: [p[1] for p in where(c, six)]
+        was = high()
+        said = c.op("solmeri hurry")
+
+        def down(c):
+            c.until(lambda: sum(h < b + 12 for h in high()) >= 3, 26, .5)
+            c.look_at((a + .5, b + 2, d + .5)); time.sleep(4)
+        c.film("their hour come, a bell tolls and people in the Solmeri's dress come down out of the ship to the castle, and its guards go for them", 10, down)
+        c.check("the fight for it begins", f"Down in {name}" in said + c.op("solmeri status"), said)
+        c.check("they come down to the castle", sum(h < b + 12 for h in high()) >= 3, f"{was} then {high()} (the throne is at {b})")
+    finally:
+        c.op(f"solmeri free {name}")
+        c.op(f"kill @e[{six}]")
+        c.op(f"kill @e[{ship},distance=..160]")
+
+
+@scene("orcs-speak-their-own", prs=[3246], needs="An orc spoken to by someone without the orc tongue says in his own way that he doesn't follow, and talks once the tongue is known")
+@in_survival
+def orc_tongue(c):
+    c.stage()
+    x, y, z = c.centre
+    c.op("effect give @s minecraft:resistance 300 3 true")
+    c.op("kingdom language set @s orcish 0")
+    c.op(f'summon mca:male_villager {x} {y + 1} {z + 3} {{Tags:["crew_orc"],"fabric:attachments":{{"jaymoskingdoms:heritage":"orc"}}}}')
+    who = "tag=crew_orc"
+    if not c.check("an orc is there", c.until(lambda: where(c, who), 10)):
+        return
+    c.op(f"attribute @e[{who},limit=1] minecraft:movement_speed base set 0")
+    c.op("gamemode survival @s")
+
+    def look():
+        a, _, d = (where(c, who) or [[x + .5, y + 1, z + 3.5]])[0]
+        c.look_at((a, y + 2.5, d))
+    lost = lambda: "language.jaymoskingdoms.foreign" in held(GAME, "instance.gui.hud.overlayMessageString") or "not_understood.orc" in held(BUBBLES, "LAST_HEARD")
+
+    def talk(until, seconds):
+        """Right clicks him and tries one thing after another from his list."""
+        tried = set()
+
+        def go():
+            if until():
+                return True
+            now = rows()
+            if "InteractScreen" not in showing():
+                look(); time.sleep(.3); c.use(); time.sleep(.8)
+            elif not now:
+                crew.call("mouse", button="left", x=4, y=4)
+            else:
+                want = next((r for r in now if r not in tried), None)
+                if want:
+                    tried.add(want); c.key(str(now.index(want) + 1))
+                else:
+                    tried.clear(); c.key("backspace")
+            return until()
+        return bool(c.until(go, seconds, .7)), tried
+    try:
+        seen = {}
+        time.sleep(2)
+        c.film("an orc, green and tusked, in front of the player. Whatever is asked of him, he snorts, shakes his head and says in a few plain words he doesn't follow; "
+               "a grey line over the hotbar says which tongue he speaks", 8, lambda c: (seen.update(lost=talk(lost, 30)), time.sleep(3)))
+        c.check("he says he doesn't understand, in an orc's way", seen["lost"][0], f"{held(BUBBLES, 'LAST_HEARD')[-200:]} | picked {seen['lost'][1]}")
+        c.close()
+        c.op("kingdom language set @s orcish 200")
+        before = held(BUBBLES, "LAST_HEARD")
+        said = lambda: held(BUBBLES, "LAST_HEARD") != before and "not_understood" not in held(BUBBLES, "LAST_HEARD")
+        c.film("the same orc, once the player has his tongue: he answers in words", 6, lambda c: (seen.update(known=talk(said, 25)), time.sleep(2)))
+        c.check("with the tongue learned he answers", seen["known"][0], f"{held(BUBBLES, 'LAST_HEARD')[-200:]} | picked {seen['known'][1]}")
+    finally:
+        c.close()
+        c.op("kingdom language set @s orcish 0")
+        c.op(f"kill @e[{who}]")
+
+
+@scene("statues-and-new-arms", prs=[3914, 3911],
+       needs="The five statues stand in three grades of stone and face whoever sets them down, and the twelve new devices can be had at the loom")
+def statues(c):
+    c.stage()
+    x, y, z = c.centre
+    kinds = ("saint_statue", "knight_statue", "lion_statue", "stone_urn", "ruler_bust")
+    for row, grade in enumerate((0, 1, 2)):
+        for i, kind in enumerate(kinds):
+            c.op(f"setblock {x - 4 + 2 * i} {y + 1 + row} {z + 4 + 2 * row} jaymoskingdoms:{kind}[facing=north,grade={grade}]")
+            if row:
+                c.op(f"fill {x - 4 + 2 * i} {y + 1} {z + 4 + 2 * row} {x - 4 + 2 * i} {y + row} {z + 4 + 2 * row} minecraft:polished_deepslate")
+    stand = sum(count(c, "jaymoskingdoms:" + k, (x - 4, y + 1, z + 4), (x + 4, y + 3, z + 8)) for k in kinds)
+    c.check("all fifteen stand", stand == 15, stand)
+    tp(c, x + .5, y + 2, z + .5, 0, 0)
+    c.hud(False)
+    c.film("three rows of a saint, a knight, a lion, an urn and a bust, facing the player: rough grey stone in front, smooth stone behind, white behind that. "
+           "Broken: purple and black, a plain cube, or a missing piece", 6, lambda c: pan(c, (-18, 0, 18), 4))
+    c.hud(True)
+    # ---- one set down by hand
+    c.op(f"fill {x - 5} {y + 1} {z + 3} {x + 5} {y + 6} {z + 9} minecraft:air")
+    c.op("item replace entity @s hotbar.0 with jaymoskingdoms:lion_statue")
+    c.key("1")
+    tp(c, x + .5, y + 1, z + .5, 0, 0)
+    c.look_at((x + .5, y + 1, z + 3.5)); time.sleep(.3)
+    c.use()
+    faces = lambda: yes(c, f"block {x} {y + 1} {z + 3} jaymoskingdoms:lion_statue[facing=north]")
+    c.check("set down by hand, the lion faces the player", c.until(faces, 4))
+
+    # ---- the new devices, at the loom: a pattern item gives three each
+    c.op(f"fill {x - 5} {y + 1} {z + 2} {x + 5} {y + 6} {z + 9} minecraft:air")
+    c.op(f"setblock {x} {y + 1} {z + 2} minecraft:loom[facing=north]")
+    groups = (("court", "crown key chequer"), ("field", "lion boar oak"), ("town", "tower bridge ship"), ("pilgrim", "sun star shell"))
+    offered = lambda: held(GAME, "instance.gui.screen.menu.selectablePatterns")
+    for group, devices in groups:
+        c.op("clear @s")
+        for n, item in enumerate(("minecraft:white_banner", "minecraft:black_dye", f"jaymoskingdoms:{group}_banner_pattern")):
+            c.op(f"item replace entity @s hotbar.{n} with {item}")
+        c.key("9")
+        try:
+            c.look_at((x + .5, y + 1.6, z + 2)); time.sleep(.3)
+            c.use()
+            if not c.check(f"the loom opens for the {group} pattern", c.until(lambda: "LoomScreen" in showing(), 5), showing()):
+                continue
+
+            def lays(c):
+                # (shift clicks put the banner, the dye and the pattern item where they go)
+                slots = [m for m in (re.match(r"\d+ @(-?\d+),(-?\d+) (.*)", s) for s in crew.call("screen").get("slots", [])) if m]
+                c.hold("key.keyboard.left.shift")
+                try:
+                    for want in ("white_banner", "black_dye", "_banner_pattern"):
+                        for spot in [m for m in slots if want in m[3]][:1]:
+                            crew.call("mouse", button="left", x=int(spot[1]), y=int(spot[2])); time.sleep(.4)
+                finally:
+                    c.let_go("key.keyboard.left.shift")
+                time.sleep(1.5)
+            c.film(f"the loom with a white banner, black dye and the {group} pattern: three devices to pick from ({devices.replace(' ', ', ')}), each a clear old coat of arms. "
+                   "Broken: an empty list, or a purple and black square", 3, lays)
+            c.check(f"the {group} pattern gives the loom its three", all("jaymoskingdoms:" + n in offered() for n in devices.split()), offered()[:300])
+        finally:
+            c.close(); time.sleep(.5)
