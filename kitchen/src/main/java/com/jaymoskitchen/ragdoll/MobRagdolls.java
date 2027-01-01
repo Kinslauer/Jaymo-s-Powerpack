@@ -83,6 +83,8 @@ public final class MobRagdolls {
 		final LevelRagdollWorld world;
 		int ticks, still, sinceSent;
 		boolean wasAsleep, gripped;
+		/** Held to the ground ({@link #keepDown}): it doesn't get up. */
+		boolean kept;
 		/** Held off the ground by a power, not by hands ({@link #hover}): which point it hangs by, where that is, its speed (blocks a second), how long. */
 		boolean hovering;
 		int hoverPoint = -1, hoverTicks, hoverIdle;
@@ -257,6 +259,7 @@ public final class MobRagdolls {
 			}
 			limp = begin(mob);
 		}
+		limp.kept = false;
 		limp.body.setSpeed(vx, vy, vz);
 		// a flick at the head the way the throw goes, or any way for one straight up: it turns over as it flies
 		RagdollBody body = limp.body;
@@ -299,6 +302,19 @@ public final class MobRagdolls {
 			mob.setOnGround(false);
 		}
 		limp.wroteVel = mob.getDeltaMovement();
+		return true;
+	}
+
+	/**
+	 * {@code mob}, limp, is held to the ground while {@code keep} (Jaymo's Powers' webs: {@code WebDown}) and doesn't get up
+	 * however long it has lain; let go, it gets up as ever. Thrown, it comes loose. Whether it's limp.
+	 */
+	public static boolean keepDown(Mob mob, boolean keep) {
+		Limp limp = LIMPS.get(mob);
+		if (limp == null) {
+			return false;
+		}
+		limp.kept = keep;
 		return true;
 	}
 
@@ -778,7 +794,7 @@ public final class MobRagdolls {
 			send(mob, limp);
 		}
 		limp.wasAsleep = asleep;
-		if (knockedOut) {
+		if (knockedOut || limp.kept) {
 			return true;
 		}
 		boolean settled = asleep || limp.still >= STILL_TICKS;

@@ -268,6 +268,10 @@ public final class WebStrength {
 
 	/** Spun up where it stands: a layer of web on it ({@link Webbed}), held fast for {@code ticks} or till it's out of the web. */
 	static void cocoon(ServerLevel level, LivingEntity target, int ticks, boolean dark) {
+		if (WebDown.stick(level, target, null, dark)) {
+			// (lying down already: spun to the floor)
+			return;
+		}
 		bind(level, target, target.position(), ticks, false, dark, false);
 		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.COBWEB_PLACE, SoundSource.PLAYERS, 1.0F, 0.5F);
 	}

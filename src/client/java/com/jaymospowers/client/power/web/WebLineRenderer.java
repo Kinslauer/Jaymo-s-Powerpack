@@ -68,16 +68,25 @@ final class WebLineRenderer {
 	 */
 	private static final java.util.List<net.minecraft.world.entity.Entity> HITCHED = new java.util.ArrayList<>();
 
+	/** Creatures webbed to the ground, found the same way. */
+	private static final java.util.List<net.minecraft.world.entity.Entity> STRAPPED = new java.util.ArrayList<>();
+	/** How high over the floor the straps cross on a body lying there (blocks). */
+	private static final double STRAP_RISE = 0.42;
+
 	private WebLineRenderer() {
 	}
 
 	/** End of every client tick: remember which creatures are hitched. */
 	static void tick(Minecraft minecraft) {
 		HITCHED.clear();
+		STRAPPED.clear();
 		if (minecraft.level != null) {
 			for (net.minecraft.world.entity.Entity entity : minecraft.level.entitiesForRendering()) {
 				if (entity.getAttached(com.jaymospowers.power.web.WebPower.HITCH) != null) {
 					HITCHED.add(entity);
+				}
+				if (entity.getAttached(com.jaymospowers.power.web.WebDown.STRAPPED) != null) {
+					STRAPPED.add(entity);
 				}
 			}
 		}
@@ -287,6 +296,25 @@ final class WebLineRenderer {
 					bundle(context, from.subtract(camera), line.anchor().subtract(camera), width);
 				} else {
 					draw(context.poseStack(), context, from.subtract(camera), line.anchor().subtract(camera), width, false);
+				}
+			}
+		}
+		// creatures webbed to the ground: straps from the floor on one side, over them, to the floor on the other
+		for (net.minecraft.world.entity.Entity entity : STRAPPED) {
+			com.jaymospowers.power.web.WebDown.Straps straps = entity.getAttached(com.jaymospowers.power.web.WebDown.STRAPPED);
+			if (straps == null || entity.isRemoved() || entity.level() != level || entity.distanceToSqr(camera) > 64.0 * 64.0) {
+				continue;
+			}
+			for (int i = 0; i + 1 < straps.ends().size(); i += 2) {
+				Vec3 a = straps.ends().get(i).subtract(camera), b = straps.ends().get(i + 1).subtract(camera);
+				// (each crosses a hair higher than the last, so they don't flicker through each other)
+				Vec3 top = a.lerp(b, 0.5).add(0.0, STRAP_RISE + i * 0.015, 0.0);
+				if (straps.dark()) {
+					bundle(context, top, a, width);
+					bundle(context, top, b, width);
+				} else {
+					draw(context.poseStack(), context, top, a, width, false);
+					draw(context.poseStack(), context, top, b, width, false);
 				}
 			}
 		}

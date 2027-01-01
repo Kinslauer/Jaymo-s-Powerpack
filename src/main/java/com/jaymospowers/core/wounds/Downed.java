@@ -1676,7 +1676,9 @@ public final class Downed {
 		}
 		// (0.14.4) Kingdoms' villagers bandaged it
 		Bleeding.tended(mob);
-		if (comeRound(level, mob)) {
+		// (webbed to the ground: it can't get up, crawl or fight till it's out of the web)
+		boolean stuck = com.jaymospowers.power.web.WebDown.held(mob);
+		if (!stuck && comeRound(level, mob)) {
 			return;
 		}
 		if (mob.entityTags().contains(REVIVE_TAG)) {
@@ -1691,7 +1693,7 @@ public final class Downed {
 		com.jaymospowers.power.web.KitchenCompat.endLegCrawl(mob);
 		long now = level.getGameTime();
 		Long wounds = mob.getAttached(WOUNDS);
-		if (wounds == null && now - since(mob) >= RECOVER_TICKS && !mob.hasAttached(KNOCKED)) {
+		if (!stuck && wounds == null && now - since(mob) >= RECOVER_TICKS && !mob.hasAttached(KNOCKED)) {
 			getUp(level, mob);
 			return;
 		}
@@ -1729,6 +1731,10 @@ public final class Downed {
 			if (!mob.isPassenger() && !mob.isInWater() && !mob.isInLava() && !com.jaymospowers.power.web.KitchenCompat.limpMob(mob)) {
 				com.jaymospowers.power.web.KitchenCompat.knockOutLimp(mob, null);
 			}
+		}
+		if (stuck) {
+			mob.getNavigation().stop();
+			return;
 		}
 		// (Andy 2026-12-03) not lying through another of the fallen
 		DownedSpacing.step(level, mob);

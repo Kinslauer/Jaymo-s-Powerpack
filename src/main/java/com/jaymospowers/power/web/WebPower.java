@@ -366,6 +366,7 @@ public final class WebPower implements Power {
 		WebArmSwap.register();
 		WebSymbioteLife.register();
 		WebStrength.register();
+		WebDown.register();
 		WebShooters.register();
 		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			WebTendrils.releaseAll(handler.player, false);

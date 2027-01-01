@@ -1149,6 +1149,35 @@ public final class KitchenCompat {
 		}
 	}
 
+	private static java.lang.reflect.@Nullable Method mobKeepDown;
+	private static boolean keepDownLooked;
+
+	/**
+	 * {@code mob}, limp on the ground, doesn't get up while {@code keep} ({@code WebDown}), or may again. Whether it's limp;
+	 * false with a Kitchen too old to hold one down.
+	 */
+	public static boolean keepLimp(net.minecraft.world.entity.Mob mob, boolean keep) {
+		if (!LOADED) {
+			return false;
+		}
+		if (!keepDownLooked) {
+			keepDownLooked = true;
+			try {
+				mobKeepDown = Class.forName("com.jaymoskitchen.ragdoll.MobRagdolls").getMethod("keepDown", net.minecraft.world.entity.Mob.class, boolean.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				mobKeepDown = null;
+			}
+		}
+		if (mobKeepDown == null) {
+			return false;
+		}
+		try {
+			return Boolean.TRUE.equals(mobKeepDown.invoke(null, mob, keep));
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
+		}
+	}
+
 	/**
 	 * Adjusts the velocity of a mob that is already limp in Kitchen's ragdoll (AirFight apex hang, rising spacing,
 	 * enemy-step dip, plunge drag) without re-tumbling it or resetting its limp timer. False if not limp or older Kitchen.

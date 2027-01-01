@@ -1,0 +1,100 @@
+package com.jaymospowers.power.web;
+
+import com.jaymospowers.core.wounds.Downed;
+import com.jaymospowers.core.wounds.Tripped;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+
+/** Foes lying on the ground are webbed to it ({@link WebDown}) and stay there till they're out of the web. */
+public final class WebDownTests {
+	private static void check(GameTestHelper helper, boolean ok, String what, Object... args) {
+		if (!ok) {
+			throw helper.assertionException(what, args);
+		}
+	}
+
+	private static Mob husk(GameTestHelper helper) {
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(x, 0, z, Blocks.STONE);
+			}
+		}
+		Mob husk = helper.spawn(EntityTypes.HUSK, new BlockPos(4, 1, 4));
+		husk.setBaby(false);
+		if (husk.getVehicle() != null) {
+			husk.getVehicle().discard();
+			husk.stopRiding();
+		}
+		return husk;
+	}
+
+	private static void cutFree(ServerLevel level, Mob body) {
+		while (Webbed.peel(level, body)) {
+			// every layer
+		}
+	}
+
+	@GameTest
+	public void oneOnItsFeetIsOnlyWebbed(GameTestHelper helper) {
+		Mob foe = husk(helper);
+		check(helper, !WebDown.stick(helper.getLevel(), foe, null, false) && !WebDown.held(foe), "it has to be lying down first");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 200)
+	public void aTrippedFoeStaysDownTillItsCutFree(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		Mob foe = husk(helper);
+		check(helper, Tripped.lay(foe, Tripped.MIN_TICKS), "it goes down");
+		check(helper, WebDown.stick(level, foe, null, false), "and is webbed there");
+		check(helper, Webbed.layers(foe) == Webbed.MOST && WebDown.held(foe), "in every layer");
+		helper.runAfterDelay(110, () -> {
+			check(helper, WebDown.held(foe) && Tripped.tripped(foe), "long after the trip alone would have ended it's still down");
+			cutFree(level, foe);
+		});
+		helper.runAfterDelay(150, () -> {
+			check(helper, !WebDown.held(foe) && !Tripped.tripped(foe), "cut free, it gets up");
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 320)
+	public void aLimpFoeStaysDownTillItsCutFree(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		Mob foe = husk(helper);
+		check(helper, KitchenCompat.throwLimp(foe, 0.0, 0.1, 0.0), "it goes limp");
+		helper.runAfterDelay(20, () -> check(helper, WebDown.stick(level, foe, null, false), "landed, it's webbed there"));
+		helper.runAfterDelay(230, () -> {
+			// (a body gets up within 140 ticks by itself)
+			check(helper, WebDown.held(foe) && KitchenCompat.limpMob(foe), "still lying there");
+			cutFree(level, foe);
+		});
+		helper.runAfterDelay(260, () -> {
+			check(helper, !WebDown.held(foe) && !KitchenCompat.limpMob(foe), "cut free, it gets up");
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 100)
+	public void aDownedFoeCantCrawlAndThrownOffItTearsLoose(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		Mob foe = husk(helper);
+		foe.setAttached(Downed.DOWNED, level.getGameTime());
+		check(helper, WebDown.stick(level, foe, null, false), "a downed one is webbed there");
+		Vec3 at = foe.position();
+		helper.runAfterDelay(60, () -> {
+			check(helper, WebDown.held(foe) && foe.position().distanceTo(at) < 0.3, "and hasn't crawled off: %s", foe.position().distanceTo(at));
+			foe.teleportTo(at.x + 2.0, at.y, at.z);
+		});
+		helper.runAfterDelay(64, () -> {
+			check(helper, !WebDown.held(foe), "dragged off its spot, it's loose");
+			helper.succeed();
+		});
+	}
+}

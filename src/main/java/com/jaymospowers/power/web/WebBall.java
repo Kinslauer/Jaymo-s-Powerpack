@@ -171,7 +171,7 @@ public class WebBall extends ThrowableItemProjectile {
 			// a pellet stings what it hits, and stacks web on it: enough hits in a row and it's webbed up
 			if (direct != null && direct != this.getOwner()) {
 				direct.hurtServer(level, this.damageSources().thrown(this, this.getOwner()), dark ? DARK_PELLET_DAMAGE : PELLET_DAMAGE);
-				if (direct instanceof LivingEntity living && this.getOwner() != null) {
+				if (direct instanceof LivingEntity living && this.getOwner() != null && !WebDown.stick(level, living, this.getOwner(), dark)) {
 					WebStrength.shotHit(level, this.getOwner(), living);
 					// the feet or the face: rooted, or blinded
 					WebShotAim.land(level, living, this.damageSources().thrown(this, this.getOwner()), WebShotAim.meets(living, this.position(), this.getDeltaMovement()),
@@ -199,6 +199,10 @@ public class WebBall extends ThrowableItemProjectile {
 			}
 			int ticks = (int)(slowTicks * strength);
 			com.jaymospowers.core.trials.PowerTrials.count(living != owner ? owner : null, "web.shot", 1);
+			if (WebDown.stick(level, living, owner, dark)) {
+				// lying there: strapped to the ground
+				continue;
+			}
 			if (living == direct) {
 				WebShotAim.land(level, living, this.damageSources().thrown(this, owner), WebShotAim.meets(living, this.position(), this.getDeltaMovement()),
 					this.charge, dark);
