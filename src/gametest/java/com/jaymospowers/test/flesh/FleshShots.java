@@ -111,7 +111,11 @@ public class FleshShots implements FabricClientGameTest {
 				o.enableVsync().set(false);
 				FleshClock.start();
 			});
-			FleshProof.clips(this, new BlockPos(0, this.floor, 0));
+			boolean between = false;
+			for (JsonElement each : JsonParser.parseString(Files.readString(Path.of(cases))).getAsJsonArray()) {
+				between |= number(each.getAsJsonObject(), "fps", 20) > 20;
+			}
+			FleshProof.clips(this, new BlockPos(0, this.floor, 0), between);
 			int plot = 0;
 			FleshCensus census = null;
 			for (JsonElement each : JsonParser.parseString(Files.readString(Path.of(cases))).getAsJsonArray()) {

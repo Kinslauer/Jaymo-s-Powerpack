@@ -179,7 +179,9 @@ final class FleshCheck {
 					case "sneak" -> this.due(tick, 5, "no crouch", s -> s.crouching);
 					case "attack" -> {
 						if (Mods.POWERS) {
-							this.due(tick, 8, "the blow never starts", s -> s.clip.matches(".*(ATTACK|PLUNGE|AERIAL).*"));
+							// (with the guard up it's a shield bash, which is no stroke: whoever it's for is moved by it)
+							this.due(tick, was.myGuard ? 12 : 8, "the blow never starts", s -> s.clip.matches(".*(ATTACK|PLUNGE|AERIAL).*")
+								|| was.myGuard && (!s.state.equals(was.state) || s.at.distanceTo(was.at) > 0.02));
 						}
 					}
 					default -> { }

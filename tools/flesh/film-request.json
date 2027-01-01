@@ -13,9 +13,7 @@
   "e_staff_level",
   "e_spear_level",
   "e_sneak_polearm",
-  "e_flinch_player",
-  "a_kick_stairs",
-  "f_cow_slab"
+  "e_flinch_player"
  ],
  "cases_per_job": 6
 }

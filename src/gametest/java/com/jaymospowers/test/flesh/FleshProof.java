@@ -32,7 +32,7 @@ import org.joml.Matrix3f;
 /**
  * Test-only, before a job films anything: do GeckoLib's clips run at the speed of the game? A twinhorn plays its attack, which
  * turns its neck from one even key to the next, and the neck as drawn (its box against the body's) must stand at each tick
- * where the clip's own file has it: first as most films are drawn, then with pictures between the ticks. If not, the job ends here.
+ * where the clip's own file has it: first as most films are drawn, then, if the job has such films, with pictures between the ticks. If not, the job ends here.
  */
 final class FleshProof {
 	private static final String BODY = "jaymospowers:twinhorn", FILE = "/assets/jaymospowers/geckolib/animations/entity/twinhorn.animation.json", CLIP = "attack", BONE = "neck";
@@ -43,7 +43,7 @@ final class FleshProof {
 	private FleshProof() {
 	}
 
-	static void clips(final FleshShots rig, final BlockPos at) {
+	static void clips(final FleshShots rig, final BlockPos at, final boolean between) {
 		if (!BuiltInRegistries.ENTITY_TYPE.containsKey(Identifier.parse(BODY))) {
 			System.out.println("[flesh] clip speed: not looked at, no " + BODY + " among these mods");
 			return;
@@ -73,7 +73,7 @@ final class FleshProof {
 				return found;
 			});
 			final List<String> wrong = new ArrayList<>();
-			for (int subs : new int[] {1, 2}) {
+			for (int subs : between ? new int[] {1, 2} : new int[] {1}) {
 				rig.context.waitTicks(20);
 				final int starts = rig.context.computeOnClient(client -> {
 					final AnimationController<?> first = controllers(client, id).values().iterator().next();
