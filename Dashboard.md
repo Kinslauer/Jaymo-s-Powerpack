@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2027-01-01 15:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2027-01-01 18:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -25,6 +25,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
 - [ ] #4657 Living Armor no longer fills your view in first person (Powers, 2027-01-01)
+- [ ] #4656 The bosun's anchor reaches as far as it looks (Powers, Kingdoms, 2027-01-01)
 - [ ] #4655 A test that Kitchen's blades take the limb you aimed at (Powers, Kitchen, 2027-01-01)
 - [ ] #4654 The drowned wear what they drowned in (Kingdoms, 2027-01-01)
 - [ ] #4653 Darktide, as the drawn film had it (Powers, 2027-01-01)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4564 the tide climbs higher every day under a falling world (Powers, Kingdoms, 2026-12-31)
 - [ ] #4563 A sapling that grows into a house, and a splinter of raw magic (Powers, 2026-12-31)
 - [ ] #4562 the worlds melt into one, and home is a bigger planet after (Powers, 2026-12-31)
-- [ ] #4561 The Reef's star takes a host (Powers, Kingdoms, 2026-12-31)
-- …and 1632 older ones.
+- …and 1633 older ones.
 
 ## Health
 
