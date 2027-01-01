@@ -387,7 +387,7 @@ public final class WebCounter {
 	 * WebSymbioteInfection's tick). Refused (false) if a counter is already running.
 	 */
 	static boolean seize(ServerPlayer player, LivingEntity target, int kind) {
-		if (player.getAttached(ACTIVE) != null || !target.isAlive()) {
+		if (player.getAttached(ACTIVE) != null || !target.isAlive() || com.jaymospowers.core.finisher.Finishers.busy(player)) {
 			return false;
 		}
 		live(player).lastKind = kind;

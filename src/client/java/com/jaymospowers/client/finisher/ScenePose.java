@@ -371,15 +371,55 @@ public final class ScenePose {
 		}
 		float side = right ? 1.0F : -1.0F;
 		// (in the model's own pixels: y down, the right arm at -x)
-		Quaternionf hips = new Quaternionf().rotationZYX(0.0F, k[Scene.TWIST] * Mth.DEG_TO_RAD, k[Scene.BEND] * Mth.DEG_TO_RAD);
 		Quaternionf arm = new Quaternionf().rotationZYX(side * k[right ? Scene.RAO : Scene.LAO] * Mth.DEG_TO_RAD,
 			-side * k[right ? Scene.RAI : Scene.LAI] * Mth.DEG_TO_RAD, k[right ? Scene.RAX : Scene.LAX] * Mth.DEG_TO_RAD);
-		Vector3f at = arm.transform(new Vector3f(-side, HAND, 0.0F)).add(-5.0F * side, 2.0F - 12.0F, 0.0F);
-		hips.transform(at).add(0.0F, 12.0F, 0.0F);
-		float scale = player.getScale();
-		Vec3 spot = p.stage().spot(k);
-		Act act = new Act(k, 0.0F, 0.0F, 0.0F, p.stage().yaw() + k[Scene.ORBIT], 1.0F);
-		Vector3f hand = placed(act, scale).transformPosition(new Vector3f(-at.x / 16.0F, 1.501F - at.y / 16.0F, at.z / 16.0F)).mul(scale);
-		return spot.add(hand.x, hand.y, hand.z);
+		return world(player, p, k, arm.transform(new Vector3f(-side, HAND, 0.0F)).add(-5.0F * side, 2.0F, 0.0F));
+	}
+
+	/** How far {@code player}'s own scene has gone (its ticks), or -1 if they're doing none. */
+	public static float time(Player player, float partialTicks) {
+		Playing p = playing.isEmpty() ? null : of(player.getId());
+		Finishers.Finish finish = p == null || p.executor() != player.getId() ? null : Finishers.of(player);
+		return finish == null ? -1.0F : finish.at(player.level().getGameTime(), partialTicks);
+	}
+
+	/**
+	 * A point of {@code entity}'s torso as its scene has it, in the world, or null if it's in none: {@code x} to its left,
+	 * {@code y} down from the neck, {@code z} behind it (model pixels).
+	 */
+	public static @Nullable Vec3 torso(LivingEntity entity, float x, float y, float z, float partialTicks) {
+		Playing p = playing.isEmpty() ? null : of(entity.getId());
+		float[] k = p == null ? null : key(entity, p, partialTicks);
+		return k == null ? null : world(entity, p, k, new Vector3f(x, y, z));
+	}
+
+	/** The other way about: where a point in the world is from {@code entity}'s torso as its scene has it (as {@link #torso}), or null. */
+	public static @Nullable Vec3 local(LivingEntity entity, Vec3 point, float partialTicks) {
+		Playing p = playing.isEmpty() ? null : of(entity.getId());
+		float[] k = p == null ? null : key(entity, p, partialTicks);
+		if (k == null) {
+			return null;
+		}
+		Vec3 off = point.subtract(p.stage().spot(k)).scale(1.0 / entity.getScale());
+		Vector3f at = placed(turned(entity, p, k), entity.getScale()).invert().transformPosition(off.toVector3f());
+		at.set(-at.x * 16.0F, (1.501F - at.y) * 16.0F - 12.0F, at.z * 16.0F);
+		hips(k).conjugate().transform(at).add(0.0F, 12.0F, 0.0F);
+		return new Vec3(at.x, at.y, at.z);
+	}
+
+	private static Act turned(Entity entity, Playing p, float[] k) {
+		return new Act(k, 0.0F, 0.0F, 0.0F, p.stage().yaw() + k[Scene.ORBIT] + (entity.getId() == p.executor() ? 0.0F : 180.0F), 1.0F);
+	}
+
+	private static Quaternionf hips(float[] k) {
+		return new Quaternionf().rotationZYX(0.0F, k[Scene.TWIST] * Mth.DEG_TO_RAD, k[Scene.BEND] * Mth.DEG_TO_RAD);
+	}
+
+	/** A point of the torso (pixels, before the hips bend it) in the world. */
+	private static Vec3 world(LivingEntity entity, Playing p, float[] k, Vector3f at) {
+		hips(k).transform(at.sub(0.0F, 12.0F, 0.0F)).add(0.0F, 12.0F, 0.0F);
+		float scale = entity.getScale();
+		Vector3f out = placed(turned(entity, p, k), scale).transformPosition(new Vector3f(-at.x / 16.0F, 1.501F - at.y / 16.0F, at.z / 16.0F)).mul(scale);
+		return p.stage().spot(k).add(out.x, out.y, out.z);
 	}
 }

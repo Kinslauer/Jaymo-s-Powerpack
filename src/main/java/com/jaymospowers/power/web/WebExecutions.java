@@ -575,7 +575,7 @@ public final class WebExecutions {
 			case QUAKE -> {
 				level.playSound(null, x, y, z, SoundEvents.MACE_SMASH_GROUND_HEAVY, SoundSource.PLAYERS, 1.2F, 0.5F);
 				level.playSound(null, x, y, z, SoundEvents.WARDEN_ATTACK_IMPACT, SoundSource.PLAYERS, 1.0F, 0.5F);
-				quake(level, player, body);
+				quake(level, player, body.getX(), body.getBoundingBox().minY, body.getZ());
 				BladeBlood.crushed(body);
 			}
 		}
@@ -625,9 +625,9 @@ public final class WebExecutions {
 	 * ({@code destroyBlockProgress}, as the wall climb's slams), fading after {@link #QUAKE_CRACK_TICKS}, in a burst of
 	 * their dust. Nothing breaks.
 	 */
-	private static void quake(ServerLevel level, ServerPlayer player, LivingEntity body) {
+	public static void quake(ServerLevel level, ServerPlayer player, double x, double y, double z) {
 		long now = level.getGameTime();
-		BlockPos under = BlockPos.containing(body.getX(), body.getBoundingBox().minY - 0.1, body.getZ());
+		BlockPos under = BlockPos.containing(x, y - 0.1, z);
 		List<BlockPos> spots = new ArrayList<>();
 		spots.add(under);
 		for (int i = 0; i < QUAKE_RING; i++) {
