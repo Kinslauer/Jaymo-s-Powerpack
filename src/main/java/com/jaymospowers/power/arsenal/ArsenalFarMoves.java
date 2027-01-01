@@ -139,6 +139,7 @@ public final class ArsenalFarMoves {
 		long now = player.level().getGameTime();
 		RAINING.put(player.getUUID(), now);
 		player.setAttached(POSE, RAIN_STORM);
+		com.jaymospowers.combat.MoveView.show(player, 20);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.5F, 1.6F);
 		return true;
 	}
