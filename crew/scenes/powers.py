@@ -6,6 +6,7 @@ import crew
 from scene import *
 
 C, V, X, SNEAK = "key.jaymospowers.ultimate", "key.jaymospowers.ability_3", "key.jaymospowers.web_symbiote", "key.sneak"
+FRONT = "key.jaymospowers.front_camera"     # (F5 never comes to the front view in this pack: it has its own key)
 LAND = " (a kingdom's own land is never dug)"
 
 
@@ -51,16 +52,45 @@ def watch(c, seconds, *then):
     return seen
 
 
+def both(a, b):
+    """Two watches as one."""
+    return {i: (min(a.get(i, b.get(i))[0], b.get(i, a.get(i))[0]), max(a.get(i, b.get(i))[1], b.get(i, a.get(i))[1])) for i in {*a, *b}}
+
+
 def lost(start, seen):
     return [round(hp - seen.get(i, (hp, 0))[0]) for i, hp in start.items()]
 
 
-def loose(c):
-    """Sneak and C held till the bar is full, then let go."""
+def see(c, which, aim):
+    """Aims, then looks on: "first", "behind" or "front". aim: a place (x, y, z), or (yaw, pitch).
+    From behind, the camera keeps the turn it had as the view was taken and a look no longer moves it, so the aim always comes first, from
+    the player's own eyes."""
+    names = {"first": "FIRST_PERSON", "behind": "THIRD_PERSON_BACK", "front": "THIRD_PERSON_FRONT"}
+
+    def go(want):
+        for _ in range(8):       # (an ultimate's own film holds the camera for a while)
+            now = crew.call("camera").get("camera")
+            if now == want:
+                return True
+            c.key(FRONT if names["front"] in (now, want) else "key.togglePerspective"); time.sleep(.4)
+        c.note(f"the camera never came to {which}: it is at {crew.call('camera').get('camera')}")
+        return False
+    if go(names["first"]):
+        c.look(*aim) if len(aim) == 2 else c.look_at(aim)
+        time.sleep(.2)
+    return go(names[which])
+
+
+def loose(c, wait=3):
+    """Sneak and C held till the bar is full, then let go; waits out the film the first one ever has. What the game said goes in the notes."""
     c.hold(SNEAK); time.sleep(.8)
     c.hold(C); time.sleep(5)
     c.let_go(C); time.sleep(.4)
+    said = c.state().get("words")
     c.let_go(SNEAK)
+    if said:
+        c.note(f"as C was let go the game said: {said}")
+    time.sleep(wait)
 
 
 def press_c(c):
@@ -120,16 +150,15 @@ def armoury(c):
     x, y, z = c.centre
     c.op("effect give @s minecraft:slow_falling 120 0 true")
     start = foes(c, (-6, 15), (0, 17), (6, 15))
-    c.hud(False); c.view("front")
-    c.look_at((x, y + 1, z + 16))
+    there = (x, y + 1, z + 16)
+    c.hud(False); see(c, "front", there)
     seen = {}
 
     def go(c):
         loose(c)
-        time.sleep(2)
-        c.view("behind"); c.look_at((x, y + 1, z + 16))
-        seen.update(watch(c, 20, *[(t, press_c(c)) for t in (6, 8, 10)]))
-    c.film("seen from the front a ball of light swells at the chest, then golden gates open in the air round the player; seen from behind, swords pour "
+        see(c, "behind", there)
+        seen.update(watch(c, 17, *[(t, press_c(c)) for t in (5, 7, 9)]))
+    c.film("seen from the front a ball of light swells at the chest, then gates of golden light (gold, not blue) open in the air round the player; seen from behind, swords pour "
            "out of them on the three husks, every sword rises into one blade of light in the player's hand, and it is loosed as a broad beam that tears "
            "the floor out ahead", 30, go)
     hurt = lost(start, seen)
@@ -144,14 +173,15 @@ def dying_star(c):
     x, y, z = c.centre
     c.op("effect give @s minecraft:slow_falling 120 0 true")
     start = foes(c, (-7, 27), (7, 27), (-4, 33), (4, 33))
-    c.hud(False); c.view("behind")
-    c.look_at((x, y + 1, z + 30))
+    # (it comes over the ground looked at, forty blocks off at the most: a level look goes out past the floor and calls nothing)
+    c.hud(False); see(c, "behind", (x, y + 1, z + 30))
     seen = {}
 
     def go(c):
-        loose(c)
-        c.look_at((x, y + 12, z + 30), 400)
-        seen.update(watch(c, 16))
+        loose(c, 0)
+        first = watch(c, 3)     # (it bursts after seven seconds)
+        see(c, "behind", (x, y + 8, z + 30))
+        seen.update(both(first, watch(c, 14)))
     c.film("a dark ball ringed with fire hangs over the floor ahead, the four husks are dragged up off the ground into it, it goes quiet, then "
            "bursts in a white and orange blast and a wide round crater is left", 24, go)
     c.check("every husk was pulled high off the ground", len(seen) == 4 and min(v[1] for v in seen.values()) > y + 6, seen)
@@ -168,8 +198,7 @@ def stillwinter(c):
     c.op(f"setblock {x - 3} {y - 1} {z + 5} minecraft:smooth_stone")
     c.op(f"setblock {x - 3} {y} {z + 5} minecraft:water")
     start = foes(c, (-5, 9), (0, 11), (5, 9))
-    c.hud(False); c.view("behind")
-    c.look(0, 2)
+    c.hud(False); see(c, "behind", (0, 2))
     hung = []
 
     def into_it():
@@ -182,7 +211,8 @@ def stillwinter(c):
 
     def go(c):
         loose(c)
-        seen.update(watch(c, 21, (4, into_it), (5.5, look), (7.5, look), (7.6, press_c(c)), (9.6, press_c(c)), (11.5, press_c(c))))
+        see(c, "behind", (0, 2))
+        seen.update(watch(c, 17, (.2, into_it), (1.7, look), (3.2, look), (3.3, press_c(c)), (5.1, press_c(c)), (6.9, press_c(c))))
     c.film("a pale dome of ice closes over everything and snow spreads over the floor; an arrow and a husk let go in the air hang there without "
            "falling; the player's three flat white strokes go through the husks; then it all breaks like glass", 30, go)
     c.check("an arrow and a husk in the air hang where they were", len(hung) == 2 and len(hung[0]) == len(hung[1]) == 2
@@ -202,13 +232,13 @@ def red_harvest(c):
     c.op("powerdebug web symbiote level 100")
     c.op("powerdebug web symbiote trust 100")
     start = foes(c, (-7, 6), (0, 9), (7, 6), (-5, 15), (5, 15))
-    c.hud(False); c.view("behind")
-    c.look(0, 8)
+    c.hud(False); see(c, "behind", (0, 8))
     early, seen = {}, {}
 
     def go(c):
         loose(c)
-        early.update(watch(c, 9))
+        see(c, "behind", (0, 8))
+        early.update(watch(c, 5))
         seen.update(watch(c, 9, (1, press_c(c)), (2, press_c(c))))
     c.film("a dark red pool spreads over the floor, red tendrils come up beside each husk and lash over it again and again; then they are lashed "
            "together and swung in one great sweep round the player, leaving curved furrows in the floor", 26, go)
@@ -220,48 +250,47 @@ def red_harvest(c):
 
 @scene("twin-suns", prs=[4306], needs="Twin Suns: two balls of ki meet, and the one sun they make goes through a wall")
 def twin_suns(c):
-    gift(c, "zfighter")
+    gift(c, "zfighter", "ascend")
     c.stage()
     x, y, z = c.centre
     fill(c, x - 8, y + 1, z + 18, x + 8, y + 10, z + 23, "minecraft:stone_bricks")
     start = foes(c, (-5, 12), (5, 12), (0, 15))
     c.op("effect give @s minecraft:slow_falling 120 0 true")
-    c.hud(False); c.view("behind")
-    c.look(0, 0)
+    c.hud(False); see(c, "behind", (0, 0))
     seen = {}
 
     def go(c):
         loose(c)
-        seen.update(watch(c, 15, (5, press_c(c)), (6.5, press_c(c))))
+        see(c, "behind", (0, 0))
+        seen.update(watch(c, 13, (.5, press_c(c)), (2, press_c(c))))
     c.film("a glowing ball from the left hand hangs in front of the brick wall and draws the three husks to it; a second from the right hand joins "
            "it; they become one great sun that goes on through the wall", 24, go)
     hurt = lost(start, seen)
     c.check("the sun took a great part of every husk's health", hurt and min(hurt) >= 40, hurt)
     c.check("there is a hole right through the wall" + LAND, all(block(c, x, y + 2, z + d, "minecraft:air") for d in (18, 20, 23)))
-    c.view("first")
+    see(c, "first", (0, 0))
     c.op(f"tp @s {x} {y + 1} {z + 4} 0 0")
     c.film("the hole it left: round, about eight blocks across, sky seen through it", 3)
 
 
 @scene("eightfold-gate", prs=[4306], needs="The Eightfold Gate: eight golden signs in the sky, beams on every foe, and one last beam")
 def eightfold_gate(c):
-    gift(c, "zfighter")
+    gift(c, "zfighter", "ascend")
     c.stage()
     x, y, z = c.centre
     c.op("tag @s add jaymoskingdoms_heritage_divine")
     start = foes(c, (-9, 12), (0, 16), (9, 12))
-    c.hud(False); c.view("behind")
-    c.look(0, 5)
+    c.hud(False); see(c, "behind", (0, 5))
     early, seen = {}, {}
 
     def go(c):
         loose(c)
-        c.look(0, -35, 400)
-        early.update(watch(c, 5))
-        c.look(0, 5, 400)
-        early.update(watch(c, 5))
-        c.look_at((x, y + 1, z + 16))
-        seen.update(watch(c, 9, (.5, press_c(c)), (2, press_c(c))))
+        see(c, "behind", (0, -35))
+        early.update(watch(c, 3))
+        # (the last beam goes where the player looks, and has to be asked for within thirteen seconds of the signs)
+        see(c, "behind", (x, y + 1, z + 16))
+        early.update(both(early, watch(c, .5)))
+        seen.update(watch(c, 9, (.1, press_c(c)), (1, press_c(c))))
     c.film("eight golden signs, each ringed with small circles, write themselves across the sky; golden beams come down on the three husks one after "
            "another; then all of them come down as one broad golden beam on the husk in the middle", 28, go)
     c.op("tag @s remove jaymoskingdoms_heritage_divine")
@@ -277,6 +306,7 @@ def web_finishers(c):
     for end, label in (("kill", "the player and the husk act out one move together (a throw, a kick or a flip on web lines) and the husk is dead at the end of it"),
                        ("spare", "the same sort of move, and this husk is left lying on the floor wrapped in web, alive")):
         c.stage()
+        x, y, z = c.centre
         c.op("item replace entity @s weapon.mainhand with minecraft:air")
         # (a wall behind him, for the moves that want one)
         c.op("fill ~-3 ~ ~5 ~3 ~5 ~5 minecraft:stone_bricks")
@@ -289,23 +319,32 @@ def web_finishers(c):
             return next((m for m in c.near("husk") if m["id"] == who and m["hp"]), None)
 
         def fists(c):
-            last, landed, t = hp, 0, time.time()
-            while landed < 10 and time.time() - t < 25 and him():
-                c.look_at(him()); c.attack(120); time.sleep(.6)
+            last, landed, t, ready = hp, 0, time.time(), False
+            while not ready and time.time() - t < 25 and him():
+                # (each blow shoves the two of them about: both are put back on their marks, or he drifts round the wall's end)
+                if him()["dist"] > 2.4 or abs(him()["pos"][0] - x - .5) > .6:
+                    c.op(f"tp @s {x + .5} {y + 1} {z + .5}")
+                    c.op(f"tp @e[type=minecraft:husk,name=foe,distance=..30] {x + .5} {y + 1} {z + 2.6}")
+                    time.sleep(.3)
+                c.look_at(him()); c.attack(60)
+                # (the next waits till this one is seen to land, for a slow server; eight buy a finisher, each within five seconds of the last)
+                c.until(lambda: him()["hp"] < last, 1.2, .1)
                 now = him()
                 if now and now["hp"] < last:
                     last, landed = now["hp"], landed + 1
-            c.check(f"{end}: ten blows landed in a row", landed >= 10, landed)
+                ready = landed >= 9
+            if not c.check(f"{end}: a streak of blows landed, enough for a finisher", ready, f"{landed} landed in {time.time() - t:.0f} s, fighting: {c.peek('com.jaymospowers.client.fight.FightModeClient', 'engaged')}"):
+                return
             c.hold(SNEAK); time.sleep(.6)
             if him():
                 c.look_at(him())
-            (c.attack if end == "kill" else c.use)(1500)
+            (c.attack if end == "kill" else c.use)(1000)
             c.let_go(SNEAK)
             time.sleep(6)
         c.view("first")
         c.film("bare fists on a husk; then, with Shift held and a click, " + label, 12, fists)
         if end == "kill":
-            c.check("the finisher killed a husk of 500 health", c.until(lambda: not him(), 8), him())
+            c.check("the finisher killed a husk of 500 health", c.until(lambda: "near" in c.state() and not him(), 8), him())
         else:
             c.check("he is alive, wrapped in web", him() and c.until(lambda: has(c, "foe", "jaymospowers:webbed"), 8), him())
             c.film("the spared husk lies still on the floor in white web", 3)
@@ -381,24 +420,31 @@ def web_shot(c):
     strap_on(c)
     on_wheel(c, "pellets")
     c.op("gamemode creative @s")
-    foe(c, -3, 6, name="legs"); foe(c, 3, 6, name="face")
+    foe(c, -2, 4, name="legs"); foe(c, 2, 4, name="face")
     c.until(lambda: len(c.near("husk")) == 2, 10)
     got = {}
 
     def aimed(c):
-        for name, effect, high in (("legs", "jaymospowers:webbed", .3), ("face", "minecraft:blindness", 1.7)):
-            him = next((m for m in c.near("husk") if m["name"] == name), None)
-            if him:
+        # (a shot drops a little on its way and a face is small: a miss is tried again a little higher)
+        for name, effect, heights in (("legs", "jaymospowers:webbed", (.35, .5, .2)), ("face", "minecraft:blindness", (1.85, 2, 1.7))):
+            for n, high in enumerate(heights):
+                him = next((m for m in c.near("husk") if m["name"] == name), None)
+                if not him:
+                    break
                 c.look_at((him["pos"][0], him["pos"][1] + high, him["pos"][2])); time.sleep(.6)
                 c.key(V, 250)
-                got[name] = c.until(lambda: has(c, name, effect), 5, .1)
-                time.sleep(1.5)
+                got[name] = c.until(lambda: has(c, name, effect), 2, .1)
+                if got[name]:
+                    c.note(f"{name}: webbed by shot {n + 1}, aimed {high} blocks above his feet")
+                    break
+            time.sleep(1.5)
     c.film("one web shot at the left husk's legs: web round his feet; one at the right husk's head: web over his face", 8, aimed)
     c.check("shot in the legs: his feet are webbed", got.get("legs"))
     c.check("shot in the face: he is blinded", got.get("face"))
     c.op("kill @e[type=minecraft:husk,distance=..40]")
-    fill(c, x - 4, y + 1, z + 14, x + 4, y + 6, z + 14, "minecraft:stone_bricks")
-    foe(c, 0, 6, name="thrown"); foe(c, 0, 10, name="crashed")
+    fill(c, x - 4, y + 1, z + 13, x + 4, y + 6, z + 13, "minecraft:stone_bricks")
+    # (the second stands out of the shot's own splash, and a little aside, so the first is seen on the wall past him)
+    foe(c, 0, 5, name="thrown"); foe(c, .8, 10.3, name="crashed")
     on_wheel(c, "blast")
     far = []
 
@@ -408,10 +454,17 @@ def web_shot(c):
             return
         c.look_at(him); time.sleep(.5)
         c.hold(V); time.sleep(5); c.let_go(V)
-        got["crashed"] = c.until(lambda: has(c, "crashed", "jaymospowers:webbed"), 4, .1)
-        far.extend(m["pos"] for m in c.near("husk") if m["name"] == "thrown")
+        end = time.time() + 5
+        while time.time() < end:
+            got["crashed"] = got.get("crashed") or has(c, "crashed", "jaymospowers:webbed")
+            far.extend(m["pos"] for m in c.near("husk") if m["name"] == "thrown")
+            if far and far[-1][2] > z + 11.5 and got["crashed"]:
+                break
+            time.sleep(.1)
+        got["stuck"] = has(c, "thrown", "jaymospowers:webbed")
     c.film("a shot charged for some seconds sends the nearer husk flying into the one behind him and on to the brick wall, where he sticks in web", 11, full)
-    c.check("the full shot threw him to the wall", far and far[0][2] > z + 12, far)
+    c.check("the full shot threw him to the wall", far and max(p[2] for p in far) > z + 11.5, far[-1:])
+    c.check("he hangs there in web", got.get("stuck"))
     c.check("the husk he crashed into is webbed", got.get("crashed"))
 
 
@@ -439,26 +492,32 @@ def symbiote(c):
         m = re.search(r"flags=(\d+)", c.op("powerdebug web symbiote"))
         return m and int(m[1]) & bit
 
-    def round_it():
-        for side in ("front", "behind"):
-            c.view(side)
-            for yaw in (-60, 0, 60):
-                c.look(yaw, 0, 500); time.sleep(1)
-    c.hud(False); c.view("front")
-    c.film("the plain black suit covers the player", 3)
+    def turn(c):
+        for yaw in (-50, 50, 0):
+            c.look(yaw, 0, 500); time.sleep(.5)
+    c.hud(False); see(c, "front", (0, 0))
+    c.film("the plain black suit covers the player, seen from the front", 3, turn)
     c.check("X opens the symbiote's wheel", pick(0, -62))
     big = c.until(lambda: flag(8), 12)
     c.check("the Suit slot brings the big suit up", big, c.op("powerdebug web symbiote"))
     time.sleep(2)
-    c.film("the big suit from the front and the back: broad shoulders and chest, narrow waist, clawed fists, wet black shine, a toothed head that sits "
-           "right on the neck; nothing floats, gapes or pokes through", 8, lambda c: round_it())
-    pick(-14, -44)
-    c.check("the Wings chip spreads its wings", c.until(lambda: flag(256), 8), c.op("powerdebug web symbiote"))
-    time.sleep(2)
-    c.film("wide black ribbed wings spread from the big suit's back, joined to it, from the front and the back", 8, lambda c: round_it())
+    see(c, "front", (0, 0))
+    c.film("the big suit from the front: broad shoulders and chest, narrow waist, clawed fists, wet black shine, a toothed head that sits right on the "
+           "neck; nothing floats, gapes or pokes through", 4, turn)
+    see(c, "behind", (0, 0))
+    c.film("the big suit from behind: its back and tendrils, nothing floating or gaping", 2)
+    for side in ("behind", "front"):
+        see(c, side, (0, 0))
+        # (on the ground they fold by themselves after five seconds: so they are spread afresh for each side, once the camera is there)
+        if not flag(256):
+            pick(-14, -44)
+        c.check(f"the Wings chip spreads its wings ({side})", c.until(lambda: flag(256), 8, .1), c.op("powerdebug web symbiote"))
+        c.film(f"wide wings, black ribs with raw red skin between them, joined to the big suit's back, from {'behind' if side == 'behind' else 'the front'}", 3)
+        c.check(f"they were still spread as that film ended ({side})", flag(256), c.op("powerdebug web symbiote"))
+        c.until(lambda: not flag(256), 10)
     c.op("powerdebug web symbiote blob 0")
     c.op("tp @s ~ ~ ~-4 0 15")
-    c.view("first")
+    see(c, "first", (0, 15))
     c.check("a loose symbiote is there", c.until(lambda: c.near("web_symbiote_blob"), 8))
     c.film("a loose symbiote: a heaving black body on arched tendril legs, with wisps writhing on its back", 6,
            lambda c: [(c.look_at(b[0]), time.sleep(.3)) for b in iter_near(c, "web_symbiote_blob", 5)])
@@ -533,15 +592,18 @@ def long_punch(c):
     c.check("the body takes the nanites", "nanite power is open" in c.op("nanites max @s"))
     c.op("gamemode survival @s")
     c.op("effect give @s minecraft:resistance 120 4 true")
-    c.op(f'summon minecraft:item {x}.0 {y + 1}.0 {z + 6}.0 {{Item:{{id:"minecraft:emerald",count:1}},PickupDelay:32767}}')
+    # (nanites dig from six and a half blocks off and a hold on a block in reach is digging: so it lies further than that, and nearer than eight)
+    c.op(f'summon minecraft:item {x + .5} {y + 1}.0 {z + 7.5} {{Item:{{id:"minecraft:emerald",count:1}},PickupDelay:32767}}')
     c.until(lambda: c.near("minecraft:item"), 8)
 
     def snatch(c):
-        gem = c.near("minecraft:item")
-        if gem:
-            c.look_at((gem[0]["pos"][0], gem[0]["pos"][1] + .2, gem[0]["pos"][2])); time.sleep(.5)
-            c.attack(900)
-    c.film("the arm shoots out as a strand of purple cubes, and the emerald six blocks away is snatched back", 5, snatch)
+        for high in (.15, .3, .05):
+            gem = c.near("minecraft:item")
+            if not gem:
+                break
+            c.look_at((gem[0]["pos"][0], gem[0]["pos"][1] + high, gem[0]["pos"][2])); time.sleep(.5)
+            c.attack(900); time.sleep(2.2)
+    c.film("the arm shoots out as a strand of cubes, and the emerald seven blocks away is snatched back; the floor under it is not dug", 6, snatch)
     c.check("the emerald is in the bag", c.until(lambda: any("minecraft:emerald" in i for i in c.state()["bag"]), 5), c.state().get("bag"))
     start = foes(c, (0, 4.5))
     seen = {}
@@ -555,6 +617,7 @@ def long_punch(c):
             c.let_go("key.attack")
     c.film("the long punch lands on the husk, then both arms blur into a flurry of purple fists; the last blow throws him back with a ring", 9, barrage)
     hurt = lost(start, seen)
-    c.check("it was more than one blow", hurt and hurt[0] >= 6, hurt)
+    # (thirteen blows in two seconds, each a full punch and one more)
+    c.check("the flurry's blows landed one after another", hurt and hurt[0] >= 10, hurt)
     him = c.near("husk")
     c.check("the last blow threw him back", him and him[0]["dist"] > 6, him)
