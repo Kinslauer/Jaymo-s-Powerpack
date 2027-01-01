@@ -129,6 +129,8 @@ public final class BlossomVillages {
 		return floor - level.getSeaLevel() >= TEMPLE_ABOVE_SEA ? Kind.TEMPLE : random.nextFloat() < MARKET_SHARE ? Kind.MARKET : Kind.HAMLET;
 	}
 	private static final Spot TORII = new Spot("blossom_torii", 0, -18, 0, 7);
+	/** How far out from the bell a torii stands: a village's, a town's. */
+	static final int[] TORII_OUT = {18, 36};
 	private static final int[][] LANTERNS = {{-3, -12}, {3, -12}, {-3, -3}, {3, -3}};
 	/** The gravel roads: from the torii to the shrine, and across to each pair of houses (x0, z0, x1, z1). */
 	private static final int[][] ROADS = {{-1, -20, 1, 4}, {-6, -9, 6, -7}, {-6, 3, 6, 5}};

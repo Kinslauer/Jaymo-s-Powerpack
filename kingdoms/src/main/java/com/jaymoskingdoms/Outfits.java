@@ -201,8 +201,10 @@ public final class Outfits {
 		if (clan != null) {
 			// (ck-3) a Blossom clan's arms for every realm and village of it, bordered for all but the clan's own realm
 			boolean sworn = BlossomClans.ownClan(faction) == null || faction.overlord() >= 0;
+			// (a house under a clan has its own crest for a device: HouseCrests)
+			int crest = HouseCrests.of(server, faction);
 			return new Heraldry(clan.color, clan.charge, clan.ordinary, sworn, arms.pattern(), Outfits.material(clan.color), arms.harness(),
-				arms.armoury(), clan.device);
+				arms.armoury(), crest >= 0 ? HouseCrests.DEVICE + crest : clan.device);
 		}
 		if (server != null && RealmFaiths.patron(server, faction) == Patron.TRUTH) {
 			// The Truth's realms bear its cross on shield, surcoat and banner (Andy: "the truth should get that templar cross sigil for everything")
@@ -518,7 +520,12 @@ public final class Outfits {
 	static BannerPatternLayers layers(net.minecraft.core.RegistryAccess access, Heraldry arms) {
 		Registry<BannerPattern> patterns = access.lookupOrThrow(Registries.BANNER_PATTERN);
 		BannerPatternLayers.Builder builder = new BannerPatternLayers.Builder();
-		for (ResourceKey<BannerPattern> key : charges(arms.ordinary())) {
+		ResourceKey<BannerPattern> crest = HouseCrests.pattern(arms.device());
+		if (crest != null) {
+			// (a house's crest stands alone on the field)
+			patterns.get(crest).ifPresent(p -> builder.add(p, arms.charge()));
+		}
+		for (ResourceKey<BannerPattern> key : crest != null ? List.<ResourceKey<BannerPattern>>of() : charges(arms.ordinary())) {
 			patterns.get(key).ifPresent(p -> builder.add(p, arms.charge()));
 		}
 		if (arms.device() >= 0 && arms.device() < HeraldPatterns.DEVICES.size()) {

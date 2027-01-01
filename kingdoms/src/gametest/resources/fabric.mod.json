@@ -119,6 +119,7 @@
 			"com.jaymoskingdoms.UnmadeLandTests",
 			"com.jaymoskingdoms.speed.SpeedTests",
 			"com.jaymoskingdoms.TowerWatchTests",
+			"com.jaymoskingdoms.HouseCrestsTests",
 			"com.jaymoskingdoms.colossus.DivineDuelTests"
 		]
 	},

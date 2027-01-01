@@ -117,6 +117,7 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.MutationLooks.extract(entity, state);
 		com.jaymoskingdoms.client.WeltsLook.extract(entity, state);
 		com.jaymoskingdoms.client.BrandLook.extract(entity, state);
+		com.jaymoskingdoms.client.CrestLook.extract(entity, state);
 		com.jaymoskingdoms.client.DarkEyes.extract(entity, state);
 		com.jaymoskingdoms.client.CaptainMarks.extract(entity, state);
 		com.jaymoskingdoms.client.StoryChains.extract(entity, state);

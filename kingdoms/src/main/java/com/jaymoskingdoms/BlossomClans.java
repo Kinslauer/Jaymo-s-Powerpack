@@ -88,7 +88,7 @@ public final class BlossomClans {
 	static final AttachmentType<Map<String, Integer>> CLANS = AttachmentRegistry.create(JaymosKingdoms.id("blossom_clans"),
 		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT)));
 	/** The same, read once a server starts (it is looked up on every standing a player is judged by). */
-	private static final Map<Integer, Clan> REALMS = new HashMap<>();
+	static final Map<Integer, Clan> REALMS = new HashMap<>();
 
 	private BlossomClans() {
 	}
@@ -164,6 +164,7 @@ public final class BlossomClans {
 			Clan clan = of(server, now);
 			if (clan != null && now != null) {
 				bows(level, now);
+				HouseCrests.tend(level, now, clan);
 			}
 		}
 	}
