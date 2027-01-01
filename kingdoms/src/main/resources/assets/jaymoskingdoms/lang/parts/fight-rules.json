@@ -1,0 +1,9 @@
+{
+  "gamerule.jaymoskingdoms.fight_lunging": "Fighters leap in at a foe who stands off",
+  "gamerule.jaymoskingdoms.fight_circling": "Fighters circle after a blow",
+  "gamerule.jaymoskingdoms.fight_coming_round": "Skilled fighters come in round their foe",
+  "gamerule.jaymoskingdoms.fight_stepping_back": "Fighters step back out of reach after a blow",
+  "gamerule.jaymoskingdoms.fight_punishing": "Fighters strike sooner if you eat or turn your back",
+  "gamerule.jaymoskingdoms.fight_flinching": "A hard blow puts off a fighter's next",
+  "gamerule.jaymoskingdoms.fight_losing_heart": "Raiders may run when their captain falls"
+}

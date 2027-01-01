@@ -177,7 +177,7 @@ public final class Drummers {
 	}
 
 	/** {@code e} has a drummer's beat in its ears: it hits a little harder and won't break and run. */
-	static boolean heartened(LivingEntity e) {
+	public static boolean heartened(LivingEntity e) {
 		Long until = HEARTS.get(e);
 		return until != null && until > e.level().getGameTime();
 	}

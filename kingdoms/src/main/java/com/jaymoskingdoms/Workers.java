@@ -118,6 +118,10 @@ public final class Workers {
 	 */
 	public static boolean step(ServerLevel level, Worker w) {
 		boolean working = workInsteadOfBrain(level, w);
+		if (!working && Comrades.target(w.mob()) != null) {
+			com.jaymoskingdoms.bosses.Duellists.punish(w.mob(), Comrades.target(w.mob()));
+			com.jaymoskingdoms.bosses.Duellists.engaged(w.mob());
+		}
 		// its own mind in charge, and a foe who stands off: now and then it leaps in at them
 		if (!working && com.jaymoskingdoms.fight.tactics.ClosingLunge.consider(w.mob(), Comrades.target(w.mob()))) {
 			return true;

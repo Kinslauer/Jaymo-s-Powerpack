@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.fight.tactics;
 
+import com.jaymoskingdoms.bosses.Duellists;
 import com.jaymoskingdoms.BetterCombatBridge;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.McaCompat;
@@ -82,6 +83,16 @@ public final class Blows {
 	static final float BACK_SPEED = 1.0F;
 	/** The step back stops this share of the way out to the reach it can really strike from, and needs at least this room (blocks). */
 	static final double HIT_KEEP = 0.9, BACK_LEAST = 0.3;
+	/**
+	 * ({@link Duellists#stepsBack}) Right out of reach instead: this far past the reach it strikes from (blocks), for this long at
+	 * most, at this pace (blocks a tick: under a person's {@link com.jaymoskingdoms.fight.pathing.TopSpeeds}), and not again for this long.
+	 */
+	static final double FAR_PAST = 1.6, FAR_PACE = 0.18;
+	static final int FAR_MOST = 14, FAR_AGAIN = 60;
+	/** A hard blow's taken puts its own off by this much (ticks), and not again for this long. */
+	static final int PUT_OFF = 12, PUT_OFF_AGAIN = 60;
+	/** The game's melee goal waits this long between blows (ticks). */
+	private static final int GOAL_WAIT = 20;
 	/** The game's own melee reach past a mob's box (blocks), as {@code Mob.isWithinMeleeAttackRange} has it with no attack range on the item. */
 	static final double GAME_REACH = Math.sqrt(2.04F) - 0.6F;
 	/** Without Better Combat: reach (blocks, from the eyes to the foe's body) by kind of weapon. */
@@ -104,6 +115,13 @@ public final class Blows {
 		@Nullable LivingEntity jumpFoe;
 		/** The blow a step back was taken after, and stepping back until. */
 		long backedFor = Long.MIN_VALUE / 2, backUntil;
+		/** The blow it last made up its mind after whether to step right out of reach, whether it is doing so, and when it next may. */
+		long rolledFor = Long.MIN_VALUE / 2, nextFar;
+		/** Its blow done, still coming down from it or finishing its stroke, as of. */
+		long stoodTo = Long.MIN_VALUE / 2;
+		boolean far;
+		/** A hard blow's taken: its own waits until, and when another may put it off again. */
+		long heldUntil, nextPutOff;
 	}
 
 	private static final Map<Mob, State> STATES = new WeakHashMap<>();
@@ -198,7 +216,7 @@ public final class Blows {
 	 * How far (blocks, eyes to the foe's body) its blow can really be struck from: Powers' core strike reach when fighting on
 	 * it, else the game's melee reach (its box grown by the item's own attack range, or by the game's short reach).
 	 */
-	static double hitReach(Mob mob) {
+	public static double hitReach(Mob mob) {
 		ItemStack held = mob.getMainHandItem();
 		if (PowersCompat.armedFighter(mob)) {
 			double core = BetterCombatBridge.reach(mob, held);
@@ -276,7 +294,7 @@ public final class Blows {
 		}
 		State s = state(mob);
 		long now = level.getGameTime();
-		if (!charged(mob, now - s.lastBlow)) {
+		if (now < s.heldUntil || !charged(mob, now - s.lastBlow)) {
 			return true;
 		}
 		if (now - s.jumpedAt <= JUMP_WINDOW) {
@@ -324,6 +342,8 @@ public final class Blows {
 			s = state(mob);
 		}
 		s.lastBlow = now;
+		// (an opening is good for one blow)
+		MobShields.countered(mob);
 		if (!falling(mob, s, now)) {
 			return damage;
 		}
@@ -339,12 +359,43 @@ public final class Blows {
 		state(mob).lastBlow = mob.level().getGameTime();
 	}
 
+	/** When {@code mob} last struck (game time), landed or not; long ago if it hasn't. */
+	public static long lastBlow(Mob mob) {
+		State s = STATES.get(mob);
+		return s == null ? Long.MIN_VALUE / 2 : s.lastBlow;
+	}
+
+	/** Whether {@code mob} is stepping back after a blow. */
+	public static boolean backing(Mob mob) {
+		State s = STATES.get(mob);
+		return s != null && mob.level().getGameTime() < s.backUntil;
+	}
+
+	/** Whether a hard blow has put {@code mob}'s next off, and it isn't due yet. */
+	public static boolean held(Mob mob) {
+		State s = STATES.get(mob);
+		return s != null && mob.level().getGameTime() < s.heldUntil;
+	}
+
+	/** A hard blow knocks {@code mob} off its rhythm: its next waits {@link #PUT_OFF} longer. False if one lately did. */
+	public static boolean putOff(Mob mob) {
+		State s = state(mob);
+		long now = mob.level().getGameTime();
+		if (now < s.nextPutOff) {
+			return false;
+		}
+		s.nextPutOff = now + PUT_OFF_AGAIN;
+		s.heldUntil = Math.max(now, s.lastBlow + Math.max(GOAL_WAIT, fullCharge(mob))) + PUT_OFF;
+		return true;
+	}
+
 	// ---- ml-reach --------------------------------------------------------------------------------------------------------
 
 	/**
 	 * Every tick in a melee fight (the game's melee goal after its own tick; MCA's through {@link #brainStep}): after a blow, a foe
 	 * left inside its weapon's reach is stepped back from toward that reach (never past where it can really strike from), facing
-	 * it. True while it steps back. Never with fists or with something that isn't a weapon.
+	 * it. Now and then it steps right out of reach instead ({@link Duellists#stepsBack}). True while it steps back. Never with fists or
+	 * with something that isn't a weapon.
 	 */
 	public static boolean space(Mob mob, LivingEntity foe) {
 		if (!(mob.level() instanceof ServerLevel level) || !weapon(mob.getMainHandItem()) || !fighter(mob, foe)) {
@@ -363,19 +414,37 @@ public final class Blows {
 		double reach = reach(mob), gap = MobCombat.gap(mob, foe);
 		// (out to its weapon's reach, but never past where it can strike from; with no room between, no step back)
 		double hold = Math.min(reach * HOLD_SHARE, hitReach(mob) * HIT_KEEP), close = Math.min(reach * CLOSE_SHARE, hold - BACK_LEAST);
-		if (close <= 0.0) {
-			s.backUntil = 0;
-			return false;
-		}
 		if (now >= s.backUntil) {
-			if (now - s.lastBlow > BACK_WINDOW || s.backedFor == s.lastBlow || gap >= close) {
+			if (now - Math.max(s.lastBlow, s.stoodTo) > BACK_WINDOW || s.backedFor == s.lastBlow) {
+				return false;
+			}
+			if (s.rolledFor != s.lastBlow) {
+				if (!mob.onGround() || PowersCompat.striking(mob)) {
+					// one of Powers' strokes is stood to until it is over, and a falling blow until it lands
+					s.stoodTo = now;
+					return false;
+				}
+				s.rolledFor = s.lastBlow;
+				s.far = now >= s.nextFar && Duellists.stepsBack(level, mob, foe);
+			}
+			if (!s.far && (close <= 0.0 || gap >= close)) {
 				return false;
 			}
 			s.backedFor = s.lastBlow;
-			s.backUntil = now + BACK_MOST;
+			s.backUntil = now + (s.far ? FAR_MOST : BACK_MOST);
+			if (s.far) {
+				s.nextFar = now + FAR_AGAIN;
+			}
+		}
+		if (s.far) {
+			hold = hitReach(mob) + FAR_PAST;
+		} else if (close <= 0.0) {
+			s.backUntil = 0;
+			return false;
 		}
 		Vec3 back = new Vec3(mob.getX() - foe.getX(), 0.0, mob.getZ() - foe.getZ());
-		if (gap >= hold || !mob.onGround() || back.lengthSqr() < 1.0E-4 || !footing(level, mob, back.normalize())) {
+		if (gap >= hold || !mob.onGround() || back.lengthSqr() < 1.0E-4 || !footing(level, mob, back.normalize())
+			|| s.far && !Duellists.footing(level, mob, back.normalize(), 1.0)) {
 			s.backUntil = 0;
 			return false;
 		}
@@ -385,7 +454,12 @@ public final class Blows {
 		float yaw = (float) Math.toDegrees(Math.atan2(-back.z, -back.x)) - 90.0F;
 		mob.setYRot(yaw);
 		mob.setYBodyRot(yaw);
-		mob.getMoveControl().strafe(-BACK_SPEED, 0.0F);
+		if (s.far) {
+			Vec3 step = back.normalize().scale(FAR_PACE);
+			mob.setDeltaMovement(step.x, mob.getDeltaMovement().y, step.z);
+		} else {
+			mob.getMoveControl().strafe(-BACK_SPEED, 0.0F);
+		}
 		return true;
 	}
 
@@ -456,7 +530,7 @@ public final class Blows {
 					jump(mob, s, foe, now);
 				}
 			}
-			if (s.jumpAt == 0 && now - s.lastBlow > 1200 && now - s.jumpedAt > 1200) {
+			if (s.jumpAt == 0 && now - s.lastBlow > 1200 && now - s.jumpedAt > 1200 && now > s.nextPutOff) {
 				STATES.remove(mob);
 			}
 		}

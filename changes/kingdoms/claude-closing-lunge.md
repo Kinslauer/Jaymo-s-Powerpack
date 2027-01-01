@@ -1,9 +1,15 @@
-# The closing lunge is back
+# The old fight features are back, each with its own switch
 - **The fortress knight** leaps at a foe who stands off again (4.5 to 10 blocks, every 7 seconds). He stops and draws back under the red star, then crosses the gap and strikes once; a second star stands where the blow will fall and goes as it lands. Step off the line as he leaves the ground and he misses; a guard raised just as that star goes parries him.
 - **Armed people, illagers and skeletons** lunge now and then at someone just out of reach, and at once at a player who eats or turns their back. A heavy weapon's shows the red star; a light one is only heard, and seen drawn back (an illager redrawn by Fresh Animations doesn't show that).
 - Their leap keeps to the top speed a person may move at, so it is short: from about 3.5 to 5 blocks off, by their skill and weapon (a little more with a Speed potion). One who walks away from it is often missed.
 - Nobody leaps over a drop or by lava, in a practice bout, or right after someone else has leapt at the same foe. A hard enough blow while they draw back spoils it, and any blow strikes them out of the air (not a boss).
 - The knight no longer lunges in the middle of his shove or as he turns at half health, nor anyone in the middle of a charge or a shield throw.
 - It had been dead since the old fight system came out. It is its own class now (`ClosingLunge`) and is the same with Powers' armed people switched on or off.
-- Still not back from the old duellists: circling, the step back, flinching out of ordinary swings, and a band losing its nerve.
-- Game tests: `ClosingLungeTests`, `FortressKnightTests`. Not seen in play.
+- **Circling**: after a blow, a fighter without a shield goes round you for a moment instead of standing there. Skilled people come in round you, not straight at you.
+- **Stepping back**: after a blow a fighter may step right out of reach, the careful most often, the reckless and shield-bearers never. It is slower than it used to be, to keep to a person's top speed.
+- **Punishing**: eat, drink or turn your back within a fighter's reach and it drops its guard and strikes at once. A shield-bearer's answer after a block, and this, are now good for one blow, not for every tick of half a second.
+- **Flinching**: a hard hit from your own hand puts off a fighter's next blow by about half a second (the game's blows have no wind-up to spoil). Not a boss's, and not again for 3 seconds.
+- **Losing heart**: when you kill a raid captain, raiders near him may run, by temperament: the timid always, the brave never.
+- Fighters' sidesteps keep away from fire now.
+- Seven game rules, all on: `jaymoskingdoms:fight_lunging` (not the knight's), `fight_circling`, `fight_coming_round`, `fight_stepping_back`, `fight_punishing`, `fight_flinching`, `fight_losing_heart`.
+- Game tests: `ClosingLungeTests`, `FortressKnightTests`, `DuellistsTests`. Not seen in play.

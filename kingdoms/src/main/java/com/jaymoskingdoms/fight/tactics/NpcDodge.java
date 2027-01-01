@@ -148,7 +148,7 @@ public final class NpcDodge {
 	}
 
 	/** Whether {@code mob} is rolling just now (an MCA villager's brain waits). */
-	static boolean rolling(Mob mob) {
+	public static boolean rolling(Mob mob) {
 		State s = STATES.get(mob);
 		return s != null && mob.level().getGameTime() < s.poseUntil;
 	}

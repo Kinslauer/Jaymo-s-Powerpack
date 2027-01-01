@@ -1365,6 +1365,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		WarAlert.register();
 		// 0.4, combat: Better Combat's weapon moves for humanoid mobs, and folk's sidestep (only with Better Combat)
 		MobCombat.register();
+		com.jaymoskingdoms.fight.tactics.FightRules.register();
 		Duellists.register();
 		com.jaymoskingdoms.fight.tactics.ClosingLunge.register();
 		// (0.7.105) Just-In COMBAT's ideas, our own way: shields raised, blades that clash

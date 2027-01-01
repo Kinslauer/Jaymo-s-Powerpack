@@ -55,7 +55,7 @@ abstract class McaMeleeSwingMixin {
 		}
 		boolean armed = com.jaymoskingdoms.PowersCompat.armedFighter(mob);
 		if (!MobCombat.ENABLED || armed) {
-			boolean due = !armed || com.jaymoskingdoms.BetterCombatBridge.rested(mob);
+			boolean due = !armed || com.jaymoskingdoms.BetterCombatBridge.rested(mob) && !Blows.held(mob);
 			// (MCA's own blow: not before a full charge, and a heavy weapon's maybe from a jump's fall;
 			// one who fights with Powers' strokes has their own pace, and no falling blow to jump for)
 			if (!armed && Blows.holds(mob, target)) {
@@ -67,7 +67,7 @@ abstract class McaMeleeSwingMixin {
 				ci.cancel();
 				mob.swingForAttack(mob instanceof VillagerLike<?> villager ? villager.getDominantHand() : InteractionHand.MAIN_HAND);
 				mob.getBrain().setMemoryWithExpiry(MemoryModuleType.ATTACK_COOLING_DOWN, true, this.interval);
-			} else if (com.jaymoskingdoms.BetterCombatBridge.fight(mob, target, true)) {
+			} else if (com.jaymoskingdoms.BetterCombatBridge.fight(mob, target, !Blows.held(mob))) {
 				BehaviorUtils.lookAtEntity(mob, target);
 				ci.cancel();
 			}

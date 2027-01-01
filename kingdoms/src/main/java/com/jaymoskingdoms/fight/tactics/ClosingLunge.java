@@ -170,7 +170,7 @@ public final class ClosingLunge {
 	 * then, from out of its weapon's reach, or at once at someone who has given it an opening, it lunges. True if it began to.
 	 */
 	public static boolean consider(Mob mob, @Nullable LivingEntity foe) {
-		if (foe == null || !(mob.level() instanceof ServerLevel level) || !lunger(mob) || busy(mob)) {
+		if (foe == null || !(mob.level() instanceof ServerLevel level) || !FightRules.on(mob, FightRules.LUNGING) || !lunger(mob) || busy(mob)) {
 			return false;
 		}
 		long now = level.getGameTime();
@@ -186,7 +186,7 @@ public final class ClosingLunge {
 			return false;
 		}
 		if (!wait.sure && (now < wait.ready || now < LUNGED_AT.getOrDefault(foe, Long.MIN_VALUE)
-			|| !(foe instanceof Player player && Duellists.opening(mob, player)) && mob.getRandom().nextFloat() >= CHANCE)) {
+			|| !(foe instanceof Player player && FightRules.on(mob, FightRules.PUNISHING) && Duellists.opening(mob, player)) && mob.getRandom().nextFloat() >= CHANCE)) {
 			return false;
 		}
 		for (Lunge other : LUNGES.values()) {
@@ -194,7 +194,7 @@ public final class ClosingLunge {
 				return false;
 			}
 		}
-		if (mob.entityTags().contains(MobCombat.WAITING_TAG) || mob.entityTags().contains(CROWD_WAITING) || FriendlyBouts.between(mob, foe)
+		if (waiting(mob) || FriendlyBouts.between(mob, foe)
 			|| FriendlyBouts.in(mob.getUUID()) || Duellists.leaderWithBand(level, mob)) {
 			return false;
 		}
@@ -206,10 +206,20 @@ public final class ClosingLunge {
 		return begin(level, mob, foe, Leap.LONG, true);
 	}
 
-	/** Who lunges now and then: an armed person, illager or skeleton fighting hand to hand, with no leap or moves of its own. */
+	/** Whether {@code mob} waits its turn in a crowd (Powers' and Kitchen's marks). */
+	public static boolean waiting(Mob mob) {
+		return mob.entityTags().contains(MobCombat.WAITING_TAG) || mob.entityTags().contains(CROWD_WAITING);
+	}
+
+	/** Who lunges now and then: a {@link #fighter} with no leap of its own. */
 	static boolean lunger(Mob mob) {
+		return fighter(mob) && !BandStyles.heavyHitter(mob);
+	}
+
+	/** An armed person, illager or skeleton fighting hand to hand, and not in a move of its own. */
+	public static boolean fighter(Mob mob) {
 		return MobCombat.humanoid(mob) && !(mob instanceof Zombie) && !(mob instanceof AbstractPiglin) && !mob.isBaby() && !WithinOpponents.figure(mob)
-			&& Blows.weapon(mob.getMainHandItem()) && !Comrades.ranged(mob) && !BandStyles.heavyHitter(mob) && !CaptainWays.moving(mob) && !NpcArts.busy(mob)
+			&& Blows.weapon(mob.getMainHandItem()) && !Comrades.ranged(mob) && !CaptainWays.moving(mob) && !NpcArts.busy(mob)
 			&& (!BossBars.boss(mob) || Duellists.leader(mob));
 	}
 
@@ -302,7 +312,7 @@ public final class ClosingLunge {
 		mob.getNavigation().stop();
 		switch (lunge.phase) {
 			case WINDUP -> {
-				if (!able(mob, lunge.foe) || Duellists.flinches(mob, lunge.health - mob.getHealth())) {
+				if (!able(mob, lunge.foe) || FightRules.on(mob, FightRules.FLINCHING) && Duellists.flinches(mob, lunge.health - mob.getHealth())) {
 					end(level, mob, lunge, true);
 					return false;
 				}

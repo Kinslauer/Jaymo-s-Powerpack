@@ -447,7 +447,6 @@ public final class MobCombat {
 	 * nothing more): starts the next swing of the combo when the target is in reach and the last swing is over.
 	 */
 	public static void attackTick(Mob mob, LivingEntity target) {
-		Duellists.engaged(mob, target);
 		// ((0.7.622) one waiting its turn in a crowd holds its blow: Powers' Crowds, and a fight among people, Turns)
 		if (!(mob.level() instanceof ServerLevel level) || mob.entityTags().contains(WAITING_TAG) || Turns.waiting(mob) || FightStances.breathing(mob)) {
 			return;
@@ -676,7 +675,6 @@ public final class MobCombat {
 	 * is still in reach and sight. Called every tick its melee task would strike; does nothing mid-swing.
 	 */
 	public static void plainBlow(Mob mob, LivingEntity target) {
-		Duellists.engaged(mob, target);
 		// ((0.7.622) one waiting its turn in a crowd holds its blow: Powers' Crowds, and a fight among people, Turns)
 		if (!(mob.level() instanceof ServerLevel level) || mob.entityTags().contains(WAITING_TAG) || Turns.waiting(mob) || FightStances.breathing(mob)) {
 			return;

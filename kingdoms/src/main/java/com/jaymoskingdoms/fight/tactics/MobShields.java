@@ -322,6 +322,27 @@ public final class MobShields {
 		return s != null && mob.level().getGameTime() < s[COUNTER];
 	}
 
+	/** Its foe has left themselves open: the guard comes down, and its own blow comes at once, as after one taken on the shield. False with a shot on its way to it. */
+	public static boolean hurry(Mob mob) {
+		long[] s = state(mob);
+		long now = mob.level().getGameTime();
+		if (now < s[HARD]) {
+			return false;
+		}
+		drop(mob);
+		s[COUNTER] = now + COUNTER_TICKS;
+		mob.getBrain().eraseMemory(MemoryModuleType.ATTACK_COOLING_DOWN);
+		return true;
+	}
+
+	/** Its blow has fallen: the opening it had is used up. */
+	static void countered(Mob mob) {
+		long[] s = STATE.get(mob);
+		if (s != null) {
+			s[COUNTER] = Math.min(s[COUNTER], mob.level().getGameTime());
+		}
+	}
+
 	/** (0.7.245) Knocks {@code mob}'s raised shield aside for {@code seconds} (a spirit's axe, a guard break); false if it had none up. */
 	public static boolean disable(ServerLevel level, Mob mob, float seconds) {
 		PowersCompat.fieryGuarding(mob, false);
