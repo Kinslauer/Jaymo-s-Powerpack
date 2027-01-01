@@ -8,8 +8,10 @@ import net.minecraft.world.phys.Vec3;
 
 /** Game test for the far bank of the ford, where the dead rise: past the water, not on the crossing's stones in the middle of it. */
 public final class SecondDefenceTests {
-	@GameTest
+	@GameTest(skyAccess = true)
 	public void theFarBankIsPastTheWater(final GameTestHelper helper) {
+		// (the test room's roof would be the highest block everywhere)
+		OpenSky.over(helper);
 		// a river four wide (x 1 to 4) with a crossing of stones along z 3, and dry ground beyond it
 		for (int x = 0; x < 8; x++) {
 			for (int z = 0; z < 8; z++) {
