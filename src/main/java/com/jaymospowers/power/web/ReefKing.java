@@ -135,6 +135,9 @@ public final class ReefKing {
 	public static final AttachmentType<Long> STARRED = AttachmentRegistry.create(JaymosPowers.id("reef_king_starred"),
 		b -> b.persistent(Codec.LONG));
 
+	/** On him: the giant that walks with him has come, and is done ({@link Pallbearer}). */
+	static final AttachmentType<Boolean> BORNE = AttachmentRegistry.create(JaymosPowers.id("reef_king_borne"), b -> b.persistent(Codec.BOOL));
+
 	static final class Fight {
 		int state = READY, stateTicks, nextMove = COOLDOWN;
 		boolean frenzy;
@@ -262,14 +265,24 @@ public final class ReefKing {
 		return best;
 	}
 
-	/** Whether a King is up (and loaded) on {@code level}. */
-	static boolean up(ServerLevel level) {
+	/** Him, up (and loaded) on {@code level}, and no shadow of him; or null. */
+	static @Nullable Mob himself(ServerLevel level) {
 		for (Mob king : KINGS) {
 			if (king.level() == level && king.isAlive() && !king.isRemoved() && !Downed.isDowned(king) && !ShellShadow.is(king)) {
-				return true;
+				return king;
 			}
 		}
-		return false;
+		return null;
+	}
+
+	/** Whether {@code player} strikes with light: the star's own, or a Star Piece in hand. */
+	static boolean lit(ServerPlayer player) {
+		return starred(player) || player.getMainHandItem().is(com.jaymospowers.power.zfighter.fuel.PodFuel.STAR_PIECE);
+	}
+
+	/** Whether a King is up (and loaded) on {@code level}. */
+	static boolean up(ServerLevel level) {
+		return himself(level) != null;
 	}
 
 	/** A body for it, standing at {@code at}, not yet in the world. */
@@ -783,7 +796,7 @@ public final class ReefKing {
 
 	private static boolean cracks(net.minecraft.world.damagesource.DamageSource source) {
 		return source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE) || source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION) || source.is(net.minecraft.world.damagesource.DamageTypes.SONIC_BOOM)
-			|| source.getEntity() instanceof ServerPlayer player && (starred(player) || player.getMainHandItem().is(com.jaymospowers.power.zfighter.fuel.PodFuel.STAR_PIECE));
+			|| source.getEntity() instanceof ServerPlayer player && lit(player);
 	}
 
 	/** The plate splits and falls off it. */
@@ -941,6 +954,7 @@ public final class ReefKing {
 			return;
 		}
 		fight.ride.end(king);
+		Pallbearer.over(level);
 		king.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 		for (ServerPlayer player : level.players()) {
 			giveBack(player);

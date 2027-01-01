@@ -158,6 +158,7 @@ public final class ReefWorld {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> output.accept(SCALE));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> output.accept(LIVING_BLADE));
 		ReefKing.register();
+		Pallbearer.register();
 		BlackShell.register();
 		StarHost.register();
 		ServerTickEvents.END_SERVER_TICK.register(ReefWorld::tick);
@@ -168,9 +169,9 @@ public final class ReefWorld {
 		return level.dimension() == ZFighterSpace.DESTS[ZFighterSpace.REEF].level();
 	}
 
-	/** Whether {@code entity} is of the Reef: its drakes, its Xenophages, its King, and whoever he has taken. */
+	/** Whether {@code entity} is of the Reef: its drakes, its Xenophages, its King and his giant, and whoever he has taken. */
 	public static boolean lives(Entity entity) {
-		return entity instanceof ReefDrake || entity instanceof GreatDrake || entity instanceof Xenophage || Taken.is(entity) || entity instanceof LivingEntity body && ReefKing.is(body);
+		return entity instanceof ReefDrake || entity instanceof GreatDrake || entity instanceof Xenophage || entity instanceof PallJoint || Taken.is(entity) || entity instanceof LivingEntity body && ReefKing.is(body);
 	}
 
 	/** Whether the Reef takes {@code entity} for its own: what lives on it, whoever it has let go, and whoever wears the black. */
