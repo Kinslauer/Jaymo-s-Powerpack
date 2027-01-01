@@ -142,9 +142,9 @@ public final class Festivals {
 				.then(Commands.literal("now").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(Festivals::now)))));
 	}
 
-	/** {@code v} is at a festival just now. */
+	/** {@code v} is at a festival just now, a full moon's included ({@link MoonFestival}). */
 	public static boolean going(Villager v) {
-		return GOING.containsKey(v.getUUID());
+		return GOING.containsKey(v.getUUID()) || MoonFestival.going(v);
 	}
 
 	/** ({@link FestivalGames}) {@code v} is wanted for a game: their part in the festival is over for now, and they may join again after. */

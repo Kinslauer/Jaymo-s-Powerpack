@@ -141,6 +141,9 @@ public final class PlaceThemes {
 		if (Remedies.tavernAt(level, player.position()) || cafeNear(level, pos)) {
 			return "tavern";
 		}
+		if (MoonFestival.near(level, pos, FESTIVAL_RADIUS)) {
+			return "festival";
+		}
 		Faction town = Factions.around(server, level, pos, TOWN_RADIUS);
 		if (town != null && !town.fallen() && town.type() != FactionType.BARBARIAN && town.seat().distSqr(pos) <= TOWN_RADIUS * TOWN_RADIUS) {
 			if (Festivals.keeping(level, town) && town.seat().distSqr(pos) <= FESTIVAL_RADIUS * FESTIVAL_RADIUS) {

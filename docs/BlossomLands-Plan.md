@@ -179,7 +179,7 @@ Our own names; told of by blossom folk, never explained on screen. The sea giant
 
 *Built (2026-11-13, `blossomland.NightThings`, `RiverChild`, `SnowWidow`, `Unburied`, `BlackSwell`): the moon's phases
 on open-sky monster spawns, the River Child, the Snow Widow, the Unburied, the Black Swell, and ten lines of blossom
-gossip. Not built: the mountain beasts, the crow-winged hermit, festivals on full moons. Not seen in game.*
+gossip. Not built: the mountain beasts, the crow-winged hermit. Festivals on full moons: `MoonFestival`. Not seen in game.*
 
 ## Patch 15: the pale grove in the Nether (ow_yomi_biome)
 
