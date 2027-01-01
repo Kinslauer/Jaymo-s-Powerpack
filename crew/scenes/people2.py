@@ -36,6 +36,15 @@ def watch(seconds, each, every=.25):
     return seen
 
 
+def heard(c, key):
+    """Whether somebody near has lately said a line of this kind aloud."""
+    return key in str(crew.call("peek", **{"class": "com.jaymoskingdoms.client.SpeechBubbles", "field": "LAST_HEARD"}).get("value", ""))
+
+
+def peek(cls, field):
+    return str(crew.call("peek", **{"class": cls, "field": field}).get("value"))
+
+
 def rows():
     """The answers on the talk list, by their names in the code."""
     up = crew.call("peek", **ROWS).get("value") or ""
@@ -389,3 +398,199 @@ def sick(c):
     c.check("in a plague doctor's mask they talk again", seen.get("mask"), c.state().get("screen"))
     c.close()
     c.op("item replace entity @s armor.head with minecraft:air")
+
+
+@scene("people2-rescue-thanks", prs=[3486, 3490], needs="Get somebody back on their feet: they thank you, hold out what they have, and give it when you take it")
+@in_survival
+def rescue(c):
+    """They fall rather than are struck down by the player: one you felled yourself is spared, not rescued, and says so."""
+    tag = "crew_fallen"
+    c.stage()
+    tongues(c)
+    c.view("first")
+    mortal(c)
+    c.op("item replace entity @s hotbar.0 with minecraft:air")
+    c.op("item replace entity @s hotbar.1 with minecraft:bread 4")
+    c.key("key.hotbar.1")
+    person(c, tag, 0, 4, "gentle")
+    c.until(lambda: where(c, tag), 5)
+    c.op(f"damage @e[tag={tag},sort=nearest,limit=1] 200 minecraft:fall")
+    down = lambda: "passed" in c.op(f"execute if entity @e[tag={tag},tag=jaymospowers_downed]")
+    if not c.check("a hard fall leaves them lying, not dead", c.until(down, 6), c.near("villager", 12)):
+        return
+    seen = {}
+
+    def lift(c):
+        at = where(c, tag)
+        c.op(f"tp @s {at[0]} {at[1]} {at[2] - 1.6} 0 50")
+        time.sleep(1)
+        c.look_at((at[0], at[1] + .2, at[2]))
+        c.hold("key.sneak"); time.sleep(.3)
+        c.hold("key.use")
+        seen["up"] = c.until(lambda: not down(), 9)
+        c.let_go("key.use"); c.let_go("key.sneak")
+        c.look(0, 0)
+        seen["thanks"] = c.until(lambda: face(c, tag) and told(c, tag, "talk_thread.jaymoskingdoms.rescue."), 14, .4)
+        seen["hand"] = c.op(f"data get entity @e[tag={tag},sort=nearest,limit=1] equipment.mainhand")
+        time.sleep(3)
+    try:
+        c.film("the player kneels by someone lying hurt, a bar fills and they stand up; they turn to the player, thank them and hold something out in their hand; "
+               "broken: they walk off as if nothing had happened", 30, lift)
+    finally:
+        c.let_go("key.use"); c.let_go("key.sneak")
+    c.check("Sneak and a held right click gets them up", seen.get("up"), seen)
+    c.check("they thank the player", seen.get("up") and seen.get("thanks"), seen)
+    given = re.search(r'id: "([\w:]+)"', seen.get("hand", ""))
+    if not c.check("what they offer is in their hand", given, seen.get("hand")):
+        return
+    had = str(c.state().get("bag"))
+
+    def take(c):
+        for _ in range(3):
+            face(c, tag)
+            c.use()
+            if c.until(lambda: c.state().get("screen"), 3):
+                break
+        for _ in range(8):
+            c.key("space"); time.sleep(1)
+            c.key("1")
+            if c.until(lambda: str(c.state().get("bag")) != had, 2):
+                break
+    c.film("a right click, the first answer, and the coin, bite or trinket passes from their hand to the player's pack", 16, take)
+    c.check("it is in the player's pack now", given[1] in str(c.state().get("bag")) and str(c.state().get("bag")) != had, c.state().get("bag"))
+    c.close()
+
+
+@scene("people2-carried-child", prs=[3559], needs="F and a click slings a village child over your shoulder: it cries for help, comes along, and gets away when you are hit")
+@in_survival
+def carried_child(c):
+    c.stage()
+    tongues(c)
+    c.view("first")
+    person(c, "crew_child", 0, 2.2, "timid")
+    c.op("data merge entity @e[tag=crew_child,sort=nearest,limit=1] {Age:-24000}")
+    person(c, "crew_parent", 9, 6, "brave")
+    mortal(c)
+    c.op("item replace entity @s hotbar.0 with minecraft:air")
+    c.key("key.hotbar.1")
+    time.sleep(1.5)
+    gap = lambda: round(far(c, "crew_child"), 2)
+    seen = {}
+    if not c.check("a child stands before the player", "Age: -" in c.op("data get entity @e[tag=crew_child,sort=nearest,limit=1]") or gap() < 6, c.near("villager", 12)):
+        return
+
+    def snatch(c):
+        face_low = where(c, "crew_child")
+        c.op(f"tp @s {face_low[0]} {face_low[1]} {face_low[2] - 1.8} 0 25")
+        c.look_at((face_low[0], face_low[1] + .5, face_low[2]))
+        c.hold("key.jaymospowers.guard"); time.sleep(.2)
+        c.attack(150)
+        c.let_go("key.jaymospowers.guard")
+        seen["cry"] = c.until(lambda: heard(c, "raid.kidnap_cry"), 4, .2)
+        c.view("behind")
+        c.look(180, 5)
+        seen["from"] = c.state()["pos"]
+        c.key("key.forward", 2500)
+        seen["walked"] = round(off(seen["from"], c.state()["pos"]), 1)
+        seen["along"] = gap()
+        time.sleep(1.5)
+    try:
+        c.film("the player swings a child up over the shoulder and walks off with it kicking and beating at their back; broken: an empty grab, or the child floats beside them", 14, snatch)
+    finally:
+        c.let_go("key.jaymospowers.guard")
+    c.check("the child cries for help", seen.get("cry"), seen)
+    c.check("the child comes along on the shoulder", seen.get("walked", 0) > 3 and seen.get("along", 99) < 1.3, seen)
+
+    def hit(c):
+        c.op("damage @s 2 minecraft:mob_attack by @e[tag=crew_parent,sort=nearest,limit=1]")
+        seen["away"] = c.until(lambda: gap() > 2, 6, .3) and gap()
+        time.sleep(1)
+    c.film("a blow lands on the player: the child wriggles free and runs", 7, hit)
+    c.check("a blow makes the player let go", seen.get("along", 99) < 1.3 and seen.get("away"), seen)
+
+
+@scene("people2-weapon-asks", prs=[3604], needs="A heavy weapon in untrained hands: its blows land at six tenths and the action bar says what you lack")
+@in_survival
+def weapon_asks(c):
+    """One weapon, one player: in creative nobody is ever short, so that blow is the full one."""
+    c.stage()
+    c.op("summon minecraft:husk ~ ~ ~2 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"crew_post\"],Health:400f,attributes:[{id:\"minecraft:max_health\",base:400}],Rotation:[180f,0f]}")
+    if not c.check("a husk to strike", c.until(lambda: hp(c, "crew_post") > 300, 5), hp(c, "crew_post")):
+        return
+    c.op("item replace entity @s hotbar.0 with minecraft:netherite_axe")
+    c.key("key.hotbar.1")
+    time.sleep(1)
+
+    def blow():
+        """What is left of a blow of twenty, dealt as the player's own."""
+        was = hp(c, "crew_post")
+        c.op("damage @e[tag=crew_post,limit=1] 20 minecraft:player_attack by @s")
+        time.sleep(1.5)
+        return round(was - hp(c, "crew_post"), 2)
+    full = [blow() for _ in range(3)]
+    mortal(c)
+    time.sleep(1)
+    words, real = [], []
+
+    def swing(c):
+        for _ in range(4):
+            was = hp(c, "crew_post")
+            face(c, "crew_post")
+            c.attack()
+            if c.until(lambda: "asks for more than you have" in str(c.state().get("words")), 1.5, .1):
+                words.append(c.state().get("words"))
+            real.append(round(was - hp(c, "crew_post"), 1))
+        time.sleep(1)
+    c.film("slow swings of a netherite axe, and a grey line over the hotbar that names the Might the player lacks", 11, swing)
+    weak = [blow() for _ in range(3)]
+    c.check("the axe still bites", real and max(real) > 0, real)
+    c.check("the action bar says what the weapon asks for", words, c.state().get("words"))
+    c.check("untrained, a blow lands at about six tenths", max(full) > 5 and .5 < sum(weak) / sum(full) < .7, {"trained enough": full, "untrained": weak})
+
+
+@scene("people2-hail-through-bars", prs=[3787, 2587], needs="Hail somebody behind iron bars: they hear you, your words take the list's place, and they answer; behind two blocks of stone nobody hears")
+def hail_bars(c):
+    hails, lines = "com.jaymoskingdoms.client.HailsClient", ("com.jaymoskingdoms.client.SpeechBubbles", "TO_YOU")
+    c.stage()
+    tongues(c)
+    c.view("first")
+    c.op("item replace entity @s weapon.mainhand with minecraft:air")
+    x, y, z = c.centre
+    person(c, "crew_jailed", 0, 5, "cheerful")
+    c.op("attribute @e[tag=crew_jailed,limit=1] minecraft:movement_speed base set 0")
+    c.op(f"fill {x - 2} {y + 1} {z + 3} {x + 2} {y + 3} {z + 3} minecraft:iron_bars")
+    time.sleep(1)
+    seen = {}
+
+    def hail(c):
+        quiet = peek(*lines)
+        face(c, "crew_jailed"); time.sleep(.5)
+        c.key("key.jaymospowers.lock_on", 300)
+        seen["list"] = c.until(lambda: "/" in peek(hails, "shownList"), 8)
+        before = peek(hails, "saidAt")
+        # (the list folds after a few seconds of the computer's own clock: a click on a folded list only opens it)
+        for _ in range(4):
+            time.sleep(.5)
+            c.attack()
+            seen["said"] = c.until(lambda: peek(hails, "saidAt") not in (before, "0") and peek(hails, "sent"), .6, .1)
+            if seen["said"]:
+                break
+        seen["answer"] = c.until(lambda: peek(*lines) != quiet and told(c, "crew_jailed", "jaymoskingdoms"), 8)
+        time.sleep(2)
+    c.film("someone behind a grille is hailed: the short list beside the dot, then the player's own words where the list was, and their answer in a bubble drawn clear of the bars", 14, hail)
+    c.check("the list comes up through the bars", seen.get("list"), peek(hails, "shownList"))
+    c.check("what the player says is let through", seen.get("said"), seen)
+    c.check("they answer", seen.get("said") and seen.get("answer"), seen)
+    for _ in range(2):
+        if peek(hails, "hailedId") != "-1":
+            c.key("key.jaymospowers.lock_on", 300); time.sleep(1)
+    c.op(f"fill {x - 2} {y + 1} {z + 2} {x + 2} {y + 3} {z + 3} minecraft:stone")
+    time.sleep(1)
+
+    def wall(c):
+        face(c, "crew_jailed"); time.sleep(.5)
+        c.key("key.jaymospowers.lock_on", 300)
+        time.sleep(3)
+        seen["walled"] = peek(hails, "hailedId")
+    c.film("behind two blocks of stone no list comes up", 6, wall)
+    c.check("nobody is hailed through a thick wall", seen.get("list") and seen.get("walled") == "-1", seen)
