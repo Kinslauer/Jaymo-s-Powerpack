@@ -364,6 +364,7 @@ public final class SwingPose {
 		if (posed.shieldSide != 0 && posed.shieldStance != null) {
 			rig.poseShieldArm(posed.shieldSide, posed.shieldStance, posed.shieldBash, posed.ownView, posed.slim);
 		}
+		ShieldDraw.lay(state, posed);
 		if (posed.wardSide != 0) {
 			rig.poseWardArm(posed.wardSide, posed.ward, posed.wardTo, posed.wardMeeting, posed.ownView, posed.slim);
 		}
@@ -435,6 +436,11 @@ public final class SwingPose {
 		part.xRot = from.xRot;
 		part.yRot = from.yRot;
 		part.zRot = from.zRot;
+	}
+
+	/** Just before {@code item} is drawn in a hand, {@code poses} at that hand ({@link ShieldDraw#turn}). */
+	public static void turnItem(ArmedEntityRenderState state, ItemStackRenderState item, ItemStack stack, HumanoidArm arm, PoseStack poses) {
+		ShieldDraw.turn(state, item, stack, arm, poses);
 	}
 
 	/** The weapon in the main hand, drawn along the rig's blade; true if drawn (the layer's own drawing skipped). */

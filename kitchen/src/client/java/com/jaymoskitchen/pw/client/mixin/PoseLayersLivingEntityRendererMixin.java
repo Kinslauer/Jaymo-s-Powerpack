@@ -30,5 +30,8 @@ abstract class PoseLayersLivingEntityRendererMixin {
 	private void jaymoskitchen$poseForLayers(LivingEntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera,
 		CallbackInfo ci) {
 		CombatPoses.apply(this.model, state);
+		CombatPoses.over(this.model, state, true);
+		// (a body held in a hit-stop holds its weapon where its hand is kept)
+		com.jaymoskitchen.pw.client.HitStopClient.applyModel(this.model, state);
 	}
 }

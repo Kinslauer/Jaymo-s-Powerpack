@@ -23,4 +23,12 @@ abstract class SwingItemInHandLayerMixin {
 			ci.cancel();
 		}
 	}
+
+	/** A shield between its two holds (see {@code ShieldDraw}). */
+	@Inject(method = "submitArmWithItem", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V"))
+	private void jaymospowers$shieldHold(ArmedEntityRenderState state, ItemStackRenderState item, ItemStack stack, HumanoidArm arm, PoseStack poseStack,
+		SubmitNodeCollector collector, int light, CallbackInfo ci) {
+		SwingPose.turnItem(state, item, stack, arm, poseStack);
+	}
 }

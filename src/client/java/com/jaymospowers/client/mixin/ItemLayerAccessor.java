@@ -13,6 +13,9 @@ public interface ItemLayerAccessor {
 	@Accessor("itemTransform")
 	ItemTransform jaymospowers$transform();
 
+	@Accessor("localTransform")
+	org.joml.Matrix4f jaymospowers$local();
+
 	@Accessor("specialRenderer")
 	@Nullable SpecialModelRenderer<Object> jaymospowers$special();
 }

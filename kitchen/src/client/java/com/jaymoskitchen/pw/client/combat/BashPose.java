@@ -1,30 +1,42 @@
 package com.jaymoskitchen.pw.client.combat;
 
+import com.jaymoskitchen.pw.client.HitStopClient;
 import com.jaymoskitchen.pw.combat.Bash;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
+import java.util.HashMap;
+import java.util.Map;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
  * A body shoving, bashing or kicking ({@link Bash#MOVE}), drawn so the other side can read it:
  * <ul>
- * <li>A charge: the body turns its shoulder back and settles onto its back foot, the weapon arm drawn back (both hands
+ * <li>A charge: the body turns its weapon shoulder back and settles onto its back foot, the weapon arm drawn back (both hands
  * pulled in to the chest, bare-handed), deeper as it fills.</li>
  * <li>The bash: a lunge forward behind the weapon arm thrust out; the push: both arms shot straight out.</li>
- * <li>The tap's shove: a short lean in, one arm out (both, bare-handed).</li>
+ * <li>The tap's shove: a short lean in, the other arm out (both, bare-handed).</li>
  * <li>The kick: the body leans back as the right leg snaps up and out in front, the arms out for balance.</li>
  * </ul>
- * Set from the move's progress (the parts are lerped toward the pose), so laying it twice changes little.
+ * The trunk leans about the hips over planted feet, and the step a bash takes is seen as a step ({@link TrunkLean}). Every
+ * strike starts from nothing and ends at nothing, and a charge let go fades while the blow comes up, so no part of it
+ * jumps. In a hit-stop the blow goes on slowly instead of stopping half way out.
+ * Set from the move's progress (the parts are lerped toward the pose), on a model that has just animated.
  */
 public final class BashPose {
-	/** What the body is doing and how far into it (0-1; a charge's fill). */
-	public record Posed(int kind, float p) {
+	/**
+	 * What the body is doing: the strike (a {@link Bash} kind, or -1) and how much of it shows, a charge's share, whether that
+	 * is with bare fists, whether the right hand is the main one, and the trunk.
+	 */
+	public record Posed(int kind, float strike, float charge, boolean fists, boolean right, TrunkLean trunk) {
 	}
 
 	public static final RenderStateDataKey<Posed> KEY = RenderStateDataKey.create(() -> "jaymoskitchen:bash_move");
@@ -37,29 +49,124 @@ public final class BashPose {
 	private static final float SHOVE_LEAN = 9.0F, SHOVE_ARM = -1.2F;
 	/** The kick: the leg's lift and the lean back (degrees), the arms out (radians). */
 	private static final float KICK_LEG = -1.65F, KICK_LEAN = 12.0F, KICK_ARMS = 0.55F;
+	/** How long a strike takes to come up, and a charge that's over to go (ticks). */
+	private static final float UP = 2.5F, LET_GO = 3.0F;
+	/** How fast a strike goes on while a hit-stop holds the body, and how fast it catches up after. */
+	private static final float HELD = 0.6F, AFTER = 1.5F;
+	/** The longest step drawn, and the least that is one (pixels). */
+	private static final float LONGEST = 14.0F, LEAST = 0.4F;
+	/** Slower than this a body was standing (the walk's own measure). */
+	private static final float STOOD = 0.15F;
+	/** So long after a strike began (ticks) its step has left the walk again. */
+	private static final float SETTLED = 16.0F;
+	/** How much of the lean the head is spared, to go on looking ahead. */
+	private static final float LOOK = 0.7F;
+	private static final int MOST = 128;
+
+	/** A move under way as it's drawn: its own clock runs slower in a hit-stop. */
+	private static final class Course {
+		long start = Long.MIN_VALUE / 2;
+		int kind = -1, ticks;
+		double seen, x, y, z;
+		float shown, steppedAt = -1.0F, charge, walked;
+		boolean fists;
+	}
+
+	private static final Map<Integer, Course> COURSES = new HashMap<>();
 
 	private BashPose() {
 	}
 
 	public static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
 		Bash.Move move = entity.getAttached(Bash.MOVE);
-		if (move == null) {
-			state.setData(KEY, null);
+		Course course = COURSES.get(entity.getId());
+		state.setData(KEY, null);
+		if (move == null && course == null) {
 			return;
 		}
-		float age = entity.level().getGameTime() - move.start() + partialTicks;
-		if (move.charging()) {
-			state.setData(KEY, new Posed(move.kind(), Mth.clamp(age / (Bash.CHARGE_FULL - Bash.CHARGE_MIN), 0.0F, 1.0F)));
+		double now = entity.level().getGameTime() + (double) partialTicks;
+		if (course == null) {
+			if (COURSES.size() > MOST) {
+				COURSES.clear();
+			}
+			course = new Course();
+			course.seen = now;
+			COURSES.put(entity.getId(), course);
+		}
+		float passed = Mth.clamp((float) (now - course.seen), 0.0F, 3.0F);
+		course.seen = now;
+		Vec3 at = entity.getPosition(partialTicks);
+		if (move != null && move.charging()) {
+			course.fists = move.kind() == Bash.CHARGE_FISTS;
+			course.charge = charge(Mth.clamp((float) (now - move.start()) / (Bash.CHARGE_FULL - Bash.CHARGE_MIN), 0.0F, 1.0F));
+		} else {
+			course.charge = Math.max(0.0F, course.charge - passed / LET_GO);
+			if (move != null && move.start() != course.start) {
+				float age = (float) (now - move.start());
+				course.start = move.start();
+				course.ticks = move.ticks();
+				course.kind = age < move.ticks() ? move.kind() : -1;
+				course.shown = Mth.clamp(age, 0.0F, 1.0F);
+				course.steppedAt = -1.0F;
+				course.x = at.x;
+				course.y = at.y;
+				course.z = at.z;
+				course.walked = state.walkAnimationSpeed;
+				passed = 0.0F;
+			}
+		}
+		float before = course.shown;
+		if (course.kind >= 0) {
+			float pace = HitStopClient.held(entity.getId()) ? HELD : AFTER;
+			course.shown = Math.max(course.shown, Math.min((float) (now - course.start), course.shown + passed * pace));
+			if (course.shown >= course.ticks) {
+				course.kind = -1;
+			}
+		}
+		float since = (float) (now - course.start);
+		if (since >= 0.0F && since < SETTLED && course.walked < STOOD && state.walkAnimationSpeed > course.walked) {
+			// (thrown from standing, its step is this one: the walk the game starts for having moved would swing the planted feet)
+			state.walkAnimationSpeed = Mth.lerp(TrunkLean.smooth(since / (SETTLED * 0.5F) - 1.0F), course.walked, state.walkAnimationSpeed);
+		}
+		if (course.kind < 0 && course.charge <= 0.0F) {
+			if (move == null && !(since < SETTLED)) {
+				COURSES.remove(entity.getId());
+			}
 			return;
 		}
-		float p = age / move.ticks();
-		state.setData(KEY, p >= 0.0F && p < 1.0F ? new Posed(move.kind(), p) : null);
+		float strike = course.kind < 0 ? 0.0F : strike(course.shown, course.ticks);
+		boolean right = entity.getMainArm() == HumanoidArm.RIGHT;
+		float lean = -CHARGE_LEAN * course.charge + switch (course.kind) {
+			case Bash.BASH, Bash.PUSH -> LUNGE * strike;
+			case Bash.SHOVE, Bash.SHOVE_HANDS -> SHOVE_LEAN * strike;
+			case Bash.KICK -> -KICK_LEAN * strike;
+			default -> 0.0F;
+		};
+		TrunkLean trunk = new TrunkLean().set(lean, (right ? CHARGE_TURN : -CHARGE_TURN) * course.charge);
+		Minecraft minecraft = Minecraft.getInstance();
+		boolean own = entity == minecraft.getCameraEntity() && minecraft.options.getCameraType().isFirstPerson();
+		if (course.kind >= 0 && !own) {
+			// how far it has stepped ahead since (your own body, seen from its eyes, has to stay under them)
+			float yaw = state.bodyRot * Mth.DEG_TO_RAD;
+			float far = (float) ((at.x - course.x) * -Mth.sin(yaw) + (at.z - course.z) * Mth.cos(yaw)) / (pixel(state) * Math.max(0.01F, entity.getScale()));
+			if (far > LEAST && course.steppedAt < 0.0F) {
+				course.steppedAt = before;
+			}
+			if (course.steppedAt >= 0.0F) {
+				trunk.step(Mth.clamp(far, 0.0F, LONGEST), (float) (at.y - course.y) * 16.0F, course.shown - course.steppedAt);
+			}
+		}
+		state.setData(KEY, new Posed(course.kind, strike, course.charge, course.fists, right, trunk));
 	}
 
-	/** A strike's weight: snapped in over the first quarter, held, eased out over the last half. */
-	private static float strike(float p) {
-		float e = p < 0.25F ? p / 0.25F : p < 0.5F ? 1.0F : 1.0F - (p - 0.5F) / 0.5F;
-		return e * e * (3.0F - 2.0F * e);
+	/** A model pixel on the stack (blocks, before the entity's own scale): a player is drawn a little smaller than its model. */
+	private static float pixel(LivingEntityRenderState state) {
+		return (state instanceof AvatarRenderState ? 0.9375F : 1.0F) / 16.0F;
+	}
+
+	/** A strike's weight {@code age} ticks in: brought up, held to its middle, eased out again. */
+	static float strike(float age, float ticks) {
+		return age < UP ? TrunkLean.smooth(age / UP) : 1.0F - TrunkLean.smooth(2.0F * age / ticks - 1.0F);
 	}
 
 	/** A charge's weight: eased in as it fills. */
@@ -67,96 +174,95 @@ public final class BashPose {
 		return p * (2.0F - p);
 	}
 
-	/** After the body has been turned to face its way: the lean and the turn, about its feet. */
+	/** After the body has been turned to face its way: the trunk's lean and turn, about its hips. */
 	public static void rotate(LivingEntityRenderState state, PoseStack poseStack) {
 		Posed posed = state.getData(KEY);
-		if (posed == null || state.deathTime > 0.0F) {
-			return;
-		}
-		switch (posed.kind()) {
-			case Bash.CHARGE, Bash.CHARGE_FISTS -> {
-				float e = charge(posed.p());
-				poseStack.rotateDegrees(Axis.YP, CHARGE_TURN * e);
-				poseStack.rotateDegrees(Axis.XP, -CHARGE_LEAN * e);
-			}
-			case Bash.BASH, Bash.PUSH -> poseStack.rotateDegrees(Axis.XP, LUNGE * strike(posed.p()));
-			case Bash.SHOVE, Bash.SHOVE_HANDS -> poseStack.rotateDegrees(Axis.XP, SHOVE_LEAN * strike(posed.p()));
-			case Bash.KICK -> poseStack.rotateDegrees(Axis.XP, -KICK_LEAN * strike(posed.p()));
-			default -> {
-			}
+		if (posed != null && state.deathTime <= 0.0F) {
+			posed.trunk().rotate(poseStack, pixel(state));
 		}
 	}
 
-	/** After the model animates: the arms and the kicking leg. */
+	/** After the model animates: the arms, and the legs under the trunk. */
 	public static void applyModel(Model<?> model, Object state) {
 		if (com.jaymoskitchen.client.ragdoll.PackRig.of(model)) {
 			// a resource pack's own rig (Fresh Animations' golem, wolf...): its parts aren't vanilla's, EMF animates it
 			return;
 		}
-		if (!(state instanceof LivingEntityRenderState living)) {
+		if (!(state instanceof LivingEntityRenderState living) || living.deathTime > 0.0F) {
 			return;
 		}
 		Posed posed = living.getData(KEY);
-		if (posed == null) {
+		if (posed == null || model instanceof net.minecraft.client.model.HumanoidModel<?> copy && com.jaymoskitchen.pw.client.PosedCopy.of(copy)) {
 			return;
 		}
 		ModelPart root = model.root();
-		ModelPart right = part(root, "right_arm");
-		ModelPart left = part(root, "left_arm");
-		if (right == null || left == null) {
+		lay(posed, part(root, "head"), part(root, "right_arm"), part(root, "left_arm"), part(root, "right_leg"), part(root, "left_leg"));
+	}
+
+	/** The last thing before the model is drawn: the knees of its step. */
+	public static void fold(Model<?> model, Object state) {
+		if (!(model instanceof net.minecraft.client.model.HumanoidModel<?> person) || !(state instanceof LivingEntityRenderState living) || living.deathTime > 0.0F) {
 			return;
 		}
-		switch (posed.kind()) {
-			case Bash.CHARGE -> {
-				float e = charge(posed.p());
-				right.xRot = Mth.lerp(e, right.xRot, CHARGE_ARM);
-				right.zRot = Mth.lerp(e, right.zRot, 0.25F);
-				left.xRot = Mth.lerp(e, left.xRot, -0.5F);
+		Posed posed = living.getData(KEY);
+		if (posed != null && !com.jaymoskitchen.pw.client.PosedCopy.of(person)) {
+			posed.trunk().fold(posed.right() ? person.leftLeg : person.rightLeg, posed.right() ? person.rightLeg : person.leftLeg);
+		}
+	}
+
+	static void lay(Posed posed, @Nullable ModelPart head, @Nullable ModelPart right, @Nullable ModelPart left, @Nullable ModelPart rightLeg,
+		@Nullable ModelPart leftLeg) {
+		float e = posed.strike(), c = posed.charge();
+		if (right != null && left != null) {
+			// (a left-hander's is the same the other way round)
+			int side = posed.right() ? 1 : -1;
+			ModelPart weapon = posed.right() ? right : left, other = posed.right() ? left : right;
+			if (c > 0.0F && posed.fists()) {
+				arm(weapon, c, -0.7F, -0.35F * side);
+				arm(other, c, -0.7F, 0.35F * side);
+			} else if (c > 0.0F) {
+				arm(weapon, c, CHARGE_ARM, 0.25F * side);
+				other.xRot = Mth.lerp(c, other.xRot, -0.5F);
 			}
-			case Bash.CHARGE_FISTS -> {
-				float e = charge(posed.p());
-				right.xRot = Mth.lerp(e, right.xRot, -0.7F);
-				left.xRot = Mth.lerp(e, left.xRot, -0.7F);
-				right.zRot = Mth.lerp(e, right.zRot, -0.35F);
-				left.zRot = Mth.lerp(e, left.zRot, 0.35F);
-			}
-			case Bash.BASH -> {
-				float e = strike(posed.p());
-				right.xRot = Mth.lerp(e, right.xRot, THRUST);
-				right.yRot = Mth.lerp(e, right.yRot, -0.2F);
-				left.xRot = Mth.lerp(e, left.xRot, 0.3F);
-			}
-			case Bash.PUSH, Bash.SHOVE_HANDS -> {
-				float e = strike(posed.p());
-				float arm = posed.kind() == Bash.PUSH ? THRUST : SHOVE_ARM;
-				right.xRot = Mth.lerp(e, right.xRot, arm);
-				left.xRot = Mth.lerp(e, left.xRot, arm);
-				right.zRot = Mth.lerp(e, right.zRot, 0.1F);
-				left.zRot = Mth.lerp(e, left.zRot, -0.1F);
-			}
-			case Bash.SHOVE -> {
-				float e = strike(posed.p());
-				left.xRot = Mth.lerp(e, left.xRot, SHOVE_ARM);
-			}
-			case Bash.KICK -> {
-				float e = strike(posed.p());
-				ModelPart leg = part(root, "right_leg");
-				ModelPart other = part(root, "left_leg");
-				if (leg != null) {
-					leg.xRot = Mth.lerp(e, leg.xRot, KICK_LEG);
-					leg.zRot = Mth.lerp(e, leg.zRot, 0.0F);
+			switch (posed.kind()) {
+				case Bash.BASH -> {
+					weapon.xRot = Mth.lerp(e, weapon.xRot, THRUST);
+					weapon.yRot = Mth.lerp(e, weapon.yRot, 0.1F * side);
+					other.xRot = Mth.lerp(e, other.xRot, 0.3F);
 				}
-				if (other != null) {
-					other.xRot = Mth.lerp(e, other.xRot, 0.2F);
+				case Bash.PUSH, Bash.SHOVE_HANDS -> {
+					float out = posed.kind() == Bash.PUSH ? THRUST : SHOVE_ARM;
+					arm(right, e, out, 0.1F);
+					arm(left, e, out, -0.1F);
 				}
-				right.zRot = Mth.lerp(e, right.zRot, KICK_ARMS);
-				left.zRot = Mth.lerp(e, left.zRot, -KICK_ARMS);
-				right.xRot = Mth.lerp(e, right.xRot, -0.3F);
-				left.xRot = Mth.lerp(e, left.xRot, -0.3F);
-			}
-			default -> {
+				case Bash.SHOVE -> other.xRot = Mth.lerp(e, other.xRot, SHOVE_ARM);
+				case Bash.KICK -> {
+					arm(right, e, -0.3F, KICK_ARMS);
+					arm(left, e, -0.3F, -KICK_ARMS);
+				}
+				default -> {
+				}
 			}
 		}
+		// (the foot on the weapon's side stands back, so the other one leads)
+		if (rightLeg != null) {
+			posed.trunk().leg(rightLeg, !posed.right());
+			if (posed.kind() == Bash.KICK) {
+				rightLeg.xRot = Mth.lerp(e, rightLeg.xRot, KICK_LEG);
+				rightLeg.zRot = Mth.lerp(e, rightLeg.zRot, 0.0F);
+			}
+		}
+		if (leftLeg != null) {
+			posed.trunk().leg(leftLeg, posed.right());
+		}
+		if (head != null) {
+			posed.trunk().head(head, LOOK);
+		}
+	}
+
+	private static void arm(ModelPart arm, float e, float xRot, float zRot) {
+		arm.xRot = Mth.lerp(e, arm.xRot, xRot);
+		arm.zRot = Mth.lerp(e, arm.zRot, zRot);
 	}
 
 	/** A part on the root, or on its body. */

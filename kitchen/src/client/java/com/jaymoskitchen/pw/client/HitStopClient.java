@@ -108,6 +108,10 @@ public final class HitStopClient {
 		if (id == null || !held(id)) {
 			return;
 		}
+		if (living.getData(com.jaymoskitchen.pw.client.combat.BashPose.KEY) != null) {
+			// (a bash holds its own pose back: stopped here it would stand with the arm half out)
+			return;
+		}
 		List<ModelPart> parts = model.allParts();
 		Map<Model<?>, PartPose[]> models = KEPT.computeIfAbsent(id, i -> new HashMap<>());
 		PartPose[] kept = models.get(model);
