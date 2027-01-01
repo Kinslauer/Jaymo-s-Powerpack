@@ -74,6 +74,8 @@ public final class SecondDefence {
 	static final int GROUP_EVERY = 50, GROUP_LEAST = 2, GROUP_MOST = 4, MOST_STANDING = 24;
 	/** Where they rise: this far past the ford, away from the keep, and this far to either side. */
 	static final int RISE_NEAR = 10, RISE_FAR = 26, RISE_WIDE = 14;
+	/** How far over the water the far bank is looked for (blocks), the width of dry ground that makes it one, and how far to each side of the crossing it is looked for. */
+	static final int BANK_FAR = 72, BANK_DEEP = 3, BANK_BESIDE = 5;
 	/** The share of risen orcs (the rest are zombified piglins). */
 	static final float ORC_SHARE = 0.6F;
 	/** The shade at the back: its health, and how far past the ford it stands. */
@@ -100,6 +102,8 @@ public final class SecondDefence {
 	private static final class Fight {
 		final Ford.Site site;
 		final Vec3 away;
+		/** How far past the ford the far bank begins ({@link #farBank}), 0 while it isn't known. */
+		int bank;
 		final Set<UUID> defenders = new HashSet<>();
 		final List<Mob> standing = new ArrayList<>();
 		/** Which night this is (1 to {@link #NIGHTS}). */
@@ -307,8 +311,38 @@ public final class SecondDefence {
 		}
 	}
 
-	/** A spot {@code out} blocks past the ford (away from the keep) and {@code side} to one side, on dry ground if it can. */
-	private static @Nullable BlockPos risePlace(ServerLevel level, Fight f, int out, int side) {
+	/**
+	 * How far past the ford the far bank begins: the first {@link #BANK_DEEP} blocks of dry ground on both sides of the way
+	 * across (the crossing's own stones, in the middle, don't count). 0 if none is found, or the land there isn't made yet.
+	 */
+	static int farBank(ServerLevel level, BlockPos ford, Vec3 away, int beside) {
+		Vec3 across = new Vec3(-away.z, 0.0, away.x);
+		for (int out = 1, dry = 0; out <= BANK_FAR; out++) {
+			for (int side : new int[] {-beside, beside}) {
+				BlockPos column = BlockPos.containing(Vec3.atBottomCenterOf(ford).add(away.scale(out)).add(across.scale(side)));
+				if (!com.jaymoskingdoms.Loaded.made(level, column)) {
+					return 0;
+				}
+				if (!level.getFluidState(level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column).below()).isEmpty()) {
+					dry = -1;
+				}
+			}
+			if (++dry >= BANK_DEEP) {
+				return out - BANK_DEEP + 1;
+			}
+		}
+		return 0;
+	}
+
+	/**
+	 * A spot {@code out} blocks past the ford (away from the keep) and {@code side} to one side, on dry ground if it can. Over
+	 * a river wider than {@link #RISE_NEAR} it is that much further on, so the dead come up on the far bank.
+	 */
+	private static @Nullable BlockPos risePlace(ServerLevel level, Fight f, int past, int side) {
+		if (f.bank <= 0) {
+			f.bank = farBank(level, f.site.ford(), f.away, BANK_BESIDE);
+		}
+		int out = past + Math.max(0, f.bank - RISE_NEAR);
 		Vec3 across = new Vec3(-f.away.z, 0.0, f.away.x);
 		for (int tries = 0; tries < 6; tries++) {
 			Vec3 at = Vec3.atBottomCenterOf(f.site.ford()).add(f.away.scale(out + tries * 2)).add(across.scale(side));
