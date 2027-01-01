@@ -60,7 +60,7 @@ public class AetherionDragon extends WindDragon implements GeoEntity {
 	static final double CRUISE = 0.7, SWOOP = 1.45;
 	/** Its riders' seat and its mouth (the model drawn at 1.25: the back 3.7 blocks up, the head about 5.6). */
 	static final double SEAT_HEIGHT = 3.65, SEAT_FRONT = 0.3, SEAT_BACK = -0.6;
-	static final double MOUTH_AHEAD_GROUND = 4.4, MOUTH_UP_GROUND = 5.3, MOUTH_AHEAD_AIR = 5.4, MOUTH_UP_AIR = 3.6;
+	static final double MOUTH_AHEAD_GROUND = 4.4, MOUTH_UP_GROUND = 5.3, MOUTH_AHEAD_AIR = 5.1, MOUTH_UP_AIR = 3.4, WING_SPAN = 12.5;
 	static final float FLAP_DRAIN = 1.3F, GLIDE_DRAIN = 0.15F;
 
 	// ---- the beam ----
@@ -192,6 +192,11 @@ public class AetherionDragon extends WindDragon implements GeoEntity {
 	@Override
 	protected double mouthUp(boolean flying) {
 		return flying ? MOUTH_UP_AIR : MOUTH_UP_GROUND;
+	}
+
+	@Override
+	protected double wingSpan() {
+		return WING_SPAN;
 	}
 
 	@Override
@@ -402,5 +407,10 @@ public class AetherionDragon extends WindDragon implements GeoEntity {
 	@Override
 	public float getVoicePitch() {
 		return super.getVoicePitch() * 1.15F;
+	}
+
+	@Override
+	protected float beatSeconds() {
+		return 1.35F;
 	}
 }

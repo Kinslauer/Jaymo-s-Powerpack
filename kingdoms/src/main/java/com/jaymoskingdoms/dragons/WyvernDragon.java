@@ -42,7 +42,7 @@ public class WyvernDragon extends WindDragon {
 	/** Ridden: stamina a second flapping and gliding; the wyvern tires sooner than Eurus (1.1, 0.1). */
 	static final float FLAP_DRAIN = 1.5F, GLIDE_DRAIN = 0.15F;
 	/** Its riders' seat height (blocks), and where its mouth is on the ground and in the air. */
-	static final double SEAT_HEIGHT = 1.5, MOUTH_AHEAD_GROUND = 2.4, MOUTH_UP_GROUND = 1.4, MOUTH_AHEAD_AIR = 2.6, MOUTH_UP_AIR = 0.9;
+	static final double SEAT_HEIGHT = 1.08, SEAT_BACK = 0.95, MOUTH_AHEAD_GROUND = 1.6, MOUTH_UP_GROUND = 1.1, MOUTH_AHEAD_AIR = 1.6, MOUTH_UP_AIR = 1.0, WING_SPAN = 2.6;
 	/** Its venom: how far it reaches (blocks), how wide, what it does and how often, and how long it poisons. */
 	static final double VENOM_RANGE = 12.0, VENOM_CONE = 0.9;
 	static final float VENOM = 3.0F;
@@ -105,13 +105,18 @@ public class WyvernDragon extends WindDragon {
 	}
 
 	@Override
+	protected double wingSpan() {
+		return WING_SPAN;
+	}
+
+	@Override
 	protected double breathRange() {
 		return VENOM_RANGE;
 	}
 
 	@Override
 	protected Vec3 seat(int index) {
-		return new Vec3(0.0, SEAT_HEIGHT, index == 0 ? 0.2 : -0.45);
+		return index == 0 ? new Vec3(0.0, SEAT_HEIGHT, 0.1) : new Vec3(0.0, SEAT_BACK, -0.45);
 	}
 
 	/** A spray of venom: green motes along the aim, and whatever stands in it is bitten by it and poisoned. */
@@ -159,5 +164,10 @@ public class WyvernDragon extends WindDragon {
 	private static boolean quarry(Animal a) {
 		return a.isAlive() && !a.isBaby() && a.getPassengers().isEmpty() && (a instanceof Sheep || a instanceof net.minecraft.world.entity.animal.goat.Goat
 			|| a instanceof net.minecraft.world.entity.animal.equine.Llama llama && !llama.isTamed() || a instanceof net.minecraft.world.entity.animal.cow.Cow);
+	}
+
+	@Override
+	protected float beatSeconds() {
+		return 0.8F;
 	}
 }
