@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 22:47). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-31 22:57). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -32,7 +32,6 @@ kanban-plugin: board
 
 ## Being built
 
-- [ ] [[Agents/claude-dragon-wings|claude-dragon-wings]] · 💻 Odysseus · #4617 · running
 - [ ] [[Agents/claude-wing-spines|claude-wing-spines]] · 💻 Odysseus · #4615 · running
 
 
