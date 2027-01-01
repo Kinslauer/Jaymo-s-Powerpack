@@ -5712,3 +5712,8 @@ Andy's pick: big schools show as dark patches moving under the water.
 
 - Nothing changes in play. Kitchen looks for Kingdoms' `Skills`, `Stats` and `ClassTrees` in their new folder, `player/skills`; update both mods together.
 - Built, not played.
+
+## 0.10.55 (2027-01-01): ragdolls can be held down (#4608)
+
+- `MobRagdolls.keepDown`: Jaymo's Powers' webs can keep a limp mob on the ground; let go, or thrown, it gets up as ever.
+- Built; not played.
