@@ -12,5 +12,6 @@
 - **Armoured ogres**: Web's Yank (B) tears the shield off an armoured ogre's arm again, and so does any stun. That is more
   than Darktide's and Chrono's: a broken guard or posture, a mace's or fist's daze, a shield slam, throw or charge, a grab, a
   flash bomb and most powers' stuns all count. The short reel of a plain weapon stroke doesn't. Bare, it comes on faster, as it does when a heavy blow takes the shield.
+- **The lists' lent gear never drops**: a Yank can't turn a bout opponent's borrowed shield into one of yours.
 - `Cogtails` (`FITTED`, `fitPlayer`), `PowersCompat.ogreShields`. Needs the Jaymo's Powers of the same release.
 - Compiles; not run or played.

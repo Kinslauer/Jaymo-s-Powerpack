@@ -1659,9 +1659,17 @@ public final class Finishers {
 	 * and the server lets them execute each other ({@link #PLAYERS_TOO}, which only the server knows: a client may offer
 	 * the hold and be told no).
 	 */
-	static boolean mayKill(Player player, LivingEntity body) {
+	public static boolean mayKill(Player player, LivingEntity body) {
 		return !(body instanceof Player other) || com.jaymospowers.fight.FightModules.PLAYER_EXECUTIONS && player.canHarmPlayer(other)
 			&& (!(player.level() instanceof ServerLevel level) || level.getGameRules().get(PLAYERS_TOO));
+	}
+
+	/**
+	 * (Jaymo's Kingdoms' Headsman's Chop, by reflection) Whether {@code player} may take {@code body}'s head off in one blow:
+	 * built to lose one, no boss ({@link #BOSS_SHARE}: none is ended by one blow), and someone they may execute at all.
+	 */
+	public static boolean mayBehead(Player player, LivingEntity body) {
+		return Dismember.canLoseParts(body) && !com.jaymospowers.core.wounds.Mortality.boss(body) && mayKill(player, body);
 	}
 
 	// ---- a broken posture (2026-12-09) ---------------------------------------------------------------------------------------

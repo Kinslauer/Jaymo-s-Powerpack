@@ -6,6 +6,7 @@ import com.jaymospowers.armory.Armory;
 import com.jaymospowers.stamina.Feathers;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -70,6 +71,28 @@ public final class KingdomsAsksTests {
 		other.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 2.0F);
 		check(helper, !StandDown.holstered(player), "a blow ends it");
 		check(helper, !StandDown.mayCalm(other, player), "and one struck just after being calmed won't be calmed again");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void anOldWoundIsNoBlowButAKillIs(final GameTestHelper helper) {
+		GuardTests.floor(helper);
+		final ServerPlayer player = GuardTests.fighter(helper, new Vec3(4.5, 1.0, 2.5), 0.0F, ItemStack.EMPTY);
+		final LivingEntity other = helper.spawn(EntityTypes.VILLAGER, new Vec3(4.5, 1.0, 4.1), EntitySpawnReason.MOB_SUMMONED);
+		final LivingEntity hen = helper.spawn(EntityTypes.CHICKEN, new Vec3(3.5, 1.0, 4.1), EntitySpawnReason.MOB_SUMMONED);
+		player.removeAttached(FightMode.MODE);
+		StandDown.holstered(player, new ItemStack(Items.IRON_SWORD));
+		StandDown.calmed(other, player);
+		final BooleanSupplier bleeding = () -> true;
+		StandDown.NO_BLOW.add(bleeding);
+		try {
+			other.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 1.0F);
+		} finally {
+			StandDown.NO_BLOW.remove(bleeding);
+		}
+		check(helper, StandDown.holstered(player) && StandDown.mayCalm(other, player), "a wound still bleeding ends nothing and betrays no one");
+		hen.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 1000.0F);
+		check(helper, !hen.isAlive() && !StandDown.holstered(player), "a blow that kills outright ends it");
 		helper.succeed();
 	}
 

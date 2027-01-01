@@ -386,7 +386,8 @@ public final class BruteSkills {
 		brute.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		Fx.ring(level, target.position().add(0.0, 0.1, 0.0), 1.8F, COLOUR);
 		PowersCompat.shake(brute, 0.6F);
-		if (downed(target) && humanoid(target)) {
+		// (a player the server won't let be executed takes the blow, if anything)
+		if (downed(target) && humanoid(target) && PowersCompat.mayExecute(brute, target)) {
 			execute(level, brute, target);
 			return;
 		}

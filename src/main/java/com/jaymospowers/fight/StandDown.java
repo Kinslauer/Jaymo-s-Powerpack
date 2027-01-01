@@ -2,6 +2,8 @@ package com.jaymospowers.fight;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.armory.BodyWeapons;
+import com.jaymospowers.core.wounds.Bleeding;
+import com.jaymospowers.core.wounds.Wounds;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -9,6 +11,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -27,6 +30,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
@@ -93,6 +97,12 @@ public final class StandDown {
 	public static final AttachmentType<List<UUID>> SHIELD_KNOWN = AttachmentRegistry.create(JaymosPowers.id("shield_known"),
 		builder -> builder.persistent(UUIDUtil.CODEC.listOf()));
 
+	/**
+	 * (Jaymo's Kingdoms, by reflection) True while the harm under way in a player's name is no blow they struck just now: an
+	 * old wound of its own bleeding ({@code CombatArts.bleedTick}). Such harm ends no standing down and betrays no one.
+	 */
+	public static final List<BooleanSupplier> NO_BLOW = new ArrayList<>();
+
 	/** Client to server: combat mode turned off by the player's own hand. */
 	public record Off() implements CustomPacketPayload {
 		public static final Off INSTANCE = new Off();
@@ -129,7 +139,13 @@ public final class StandDown {
 		PayloadTypeRegistry.serverboundPlay().register(Off.TYPE, Off.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Off.TYPE, (payload, context) -> start(context.player(), false));
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
-			if (source.getEntity() instanceof ServerPlayer player && entity != player) {
+			if (source.getEntity() instanceof ServerPlayer player && entity != player && !bleeds(source)) {
+				struck(player, entity);
+			}
+		});
+		// (a blow that kills outright isn't told above. One dying of their wounds, maybe long after, was struck before)
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (source.getEntity() instanceof ServerPlayer player && entity != player && !source.is(Wounds.WOUNDS_DAMAGE) && !bleeds(source)) {
 				struck(player, entity);
 			}
 		});
@@ -228,6 +244,19 @@ public final class StandDown {
 		who.setAttached(SHIELD_KNOWN, next);
 	}
 
+	/** Whether {@code source}'s harm is an old wound bleeding, Powers' own or another mod's ({@link #NO_BLOW}), and no new blow. */
+	private static boolean bleeds(DamageSource source) {
+		if (source.is(Bleeding.BLEEDING_DAMAGE)) {
+			return true;
+		}
+		for (BooleanSupplier none : NO_BLOW) {
+			if (none.getAsBoolean()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** {@code player} struck {@code entity}: they're no longer stood down, and a blow on one they calmed is treachery. */
 	private static void struck(ServerPlayer player, LivingEntity entity) {
 		if (DOWN.containsKey(player.getUUID()) || player.hasAttached(SINCE)) {
@@ -255,6 +284,11 @@ public final class StandDown {
 				if (player != null && player.hasAttached(SINCE)) {
 					player.removeAttached(SINCE);
 				}
+				continue;
+			}
+			if (!player.hasAttached(SINCE)) {
+				// (died and back again between two looks: the new body never stood down)
+				it.remove();
 				continue;
 			}
 			Down down = e.getValue();

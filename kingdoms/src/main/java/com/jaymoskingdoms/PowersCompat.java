@@ -1094,6 +1094,21 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Tells Powers' {@code StandDown} that a Combat Arts bleed's tick is no blow anyone struck just now. Nothing without that Powers. */
+	@SuppressWarnings("unchecked")
+	static void bleedsAreNoBlows() {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class<?> c = Class.forName("com.jaymospowers.fight.StandDown");
+			((java.util.List<java.util.function.BooleanSupplier>)c.getField("NO_BLOW").get(null))
+				.add(com.jaymoskingdoms.fight.combat.CombatArts::bleedTick);
+		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+			JaymosKingdoms.LOGGER.warn("Jaymo's Powers can't be told a bleed from a blow (older Powers?)", e);
+		}
+	}
+
 	// ---- a body's flinch (Powers' HitReactions: the part struck twitches; CourtWhips' lashes) ----
 	private static boolean lookedForTwitch;
 	private static java.lang.invoke.@Nullable MethodHandle hitTwitch;
@@ -10825,8 +10840,11 @@ public final class PowersCompat {
 
 	// ---- the blunt and axe forms: a daze, locked dodges and guards, a crushing blow, a head off ----------------------------
 
-	/** Powers' {@code Hampered.daze}, {@code Hampered.lockDodge}, {@code Hampered.lockGuard}, {@code BlastGore.crushes} and {@code Dismember.sever}. */
-	private static java.lang.invoke.@Nullable MethodHandle dazeOf, lockDodgeOf, lockGuardOf, crushesOf, severOf;
+	/**
+	 * Powers' {@code Hampered.daze}, {@code Hampered.lockDodge}, {@code Hampered.lockGuard}, {@code BlastGore.crushes},
+	 * {@code Dismember.sever}, {@code Finishers.mayKill} and {@code Finishers.mayBehead}.
+	 */
+	private static java.lang.invoke.@Nullable MethodHandle dazeOf, lockDodgeOf, lockGuardOf, crushesOf, severOf, mayKillOf, mayBeheadOf;
 	private static boolean lookedForHeavyForms;
 	/** Powers' {@code Dismember.HEAD}: the head, as a part to take off. */
 	public static final int HEAD_PART = 1;
@@ -10862,6 +10880,14 @@ public final class PowersCompat {
 				java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class, int.class, LivingEntity.class));
 		} catch (ReflectiveOperationException | LinkageError e) {
 			JaymosKingdoms.LOGGER.warn("Couldn't find how Jaymo's Powers takes a limb off (older Powers?)", e);
+		}
+		try {
+			Class<?> finishers = Class.forName("com.jaymospowers.core.finisher.Finishers");
+			var may = java.lang.invoke.MethodType.methodType(boolean.class, Player.class, LivingEntity.class);
+			mayKillOf = lookup.findStatic(finishers, "mayKill", may);
+			mayBeheadOf = lookup.findStatic(finishers, "mayBehead", may);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find whom Jaymo's Powers lets a player execute (older Powers?)", e);
 		}
 	}
 
@@ -10925,6 +10951,36 @@ public final class PowersCompat {
 			// no crushing blows
 		}
 		return false;
+	}
+
+	/**
+	 * Whether {@code player} may execute {@code target}: another player only where players may hurt each other and the server
+	 * lets them execute each other (Powers' {@code Finishers.mayKill}). Without Powers: only the first.
+	 */
+	public static boolean mayExecute(Player player, LivingEntity target) {
+		lookForHeavyForms();
+		try {
+			if (mayKillOf != null) {
+				return (boolean)mayKillOf.invoke(player, target);
+			}
+		} catch (Throwable e) {
+			// the plain rule below
+		}
+		return !(target instanceof Player other) || player.canHarmPlayer(other);
+	}
+
+	/**
+	 * Whether {@code player} may take {@code target}'s head off in one blow: one built to lose it, no boss, and
+	 * {@link #mayExecute} (Powers' {@code Finishers.mayBehead}). Ask before {@link #sever}, which takes the head whether or not
+	 * the death after it is allowed. False without Powers.
+	 */
+	public static boolean mayBehead(Player player, LivingEntity target) {
+		lookForHeavyForms();
+		try {
+			return mayBeheadOf != null && (boolean)mayBeheadOf.invoke(player, target);
+		} catch (Throwable e) {
+			return false;
+		}
 	}
 
 	/** Takes {@code part} ({@link #HEAD_PART}) off {@code target}, {@code by} striking (Powers' {@code Dismember.sever}). False without Powers, or if it didn't come off. */

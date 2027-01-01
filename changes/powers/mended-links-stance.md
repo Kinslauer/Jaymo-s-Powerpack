@@ -3,7 +3,7 @@ Five things went with the old fight on 2026-12-25 without anyone asking for it. 
 - **Standing down**: end combat mode yourself (Tab, its key or the ] wheel), or put your weapon away with Tab's bare hands.
   Your own pets drop the people and animals they were set on and come back to heel. Wild wolves, polar bears and llamas
   angry at you let it go within five seconds, and so does another player's pet whose owner isn't in the fight. It lasts till
-  you strike someone or go back into combat mode. Kingdoms' people listen to it too.
+  you strike someone (a blow that kills outright counts, an old wound still bleeding doesn't), die, or go back into combat mode. Kingdoms' people listen to it too.
 - It won't work on someone you struck within two minutes of calming them, for five minutes. Nor on someone who has seen you
   fight with a shield while you keep that shield in your off hand. A shield bash, throw, slam, charge or uppercut counts.
 - Ending combat mode also lowers your guard to the person you were locked on to, so you can talk to them.

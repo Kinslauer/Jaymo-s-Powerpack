@@ -3,6 +3,8 @@ Kingdoms had been asking Powers for things that went with the old fight on 2026-
 - **Holster in a fight** and those who can be calmed make up their minds within five seconds: villagers in a scrap, bandits
   and raiders who take the truce, folk running from your blade, a villager's dog. Each says so, or says no. Guards never do.
   Followers on the Fight order break off, and the holstering lesson can be passed.
+- **An old wound isn't a new blow**: someone still bleeding from your Rend or an axe form no longer ends your standing
+  down, nor counts as you turning on a person you had just calmed.
 - **Crouch with a weapon drawn** and villagers, children and guards take it for a threat again.
 - **Your parries count**: they fill a Warlord's Composure and give Warlord experience, tire the one you parried, and beat the heavy blows of a weapon art. A band you meet again learns that you parry, and a
   captain who reads parries does too.
