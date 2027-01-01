@@ -49,3 +49,7 @@ His note on the star's host: "this can give a non solmeri their power and gravit
    boxes nobody sees); both knees broken it's down three minutes, and a Tinkerer or a nanite user can climb into its chest and walk it for three. A step tramples what was built there
    (`Pallbearer#tramples`, mob griefing). It goes when he does, and after a restart comes again if he's still up. Model: `tools/gen_pallbearer.py`. Op tests: `/blackshell giant`,
    `/blackshell giant down`, `/blackshell giant end`.
+22. **The Unburied** (`Unburied`, `BestDay`, `BlackDead`, `reef/UnburiedShape`): a headless giant on its back in the air 820 blocks out from his throne, part of the Reef's own land (`ReefShape#unburied`).
+   Six to ten sleep on it in cocoons, up to five of them players' dead characters who died in the black. A hand on one puts you in their best day, a room in `best_day`, with one thing in it wrong to
+   strike. All awake, a thread hangs from its neck (`Unburied#hang`), and a Star Piece cuts it. That's kept for good (`Unburied.CUT`): beaten anywhere, he dies where he falls (`ReefKing#beaten`,
+   `Unburied#dies`) and whoever beat him has the crown. Op tests: `/blackshell unburied`, and `wake`, `cut`, `reset` after it.

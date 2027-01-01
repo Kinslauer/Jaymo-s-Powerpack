@@ -143,6 +143,7 @@
 			"com.jaymospowers.power.web.ReefCrownTests",
 			"com.jaymospowers.power.web.ReefKingTests",
 			"com.jaymospowers.power.web.PallbearerTests",
+			"com.jaymospowers.power.web.UnburiedTests",
 			"com.jaymospowers.power.web.reef.ReefLandTests",
 			"com.jaymospowers.power.web.reef.ReefLifeTests",
 			"com.jaymospowers.power.zfighter.dimmet.DimmetTests",

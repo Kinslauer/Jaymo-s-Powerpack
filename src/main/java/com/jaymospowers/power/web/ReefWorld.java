@@ -159,6 +159,7 @@ public final class ReefWorld {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> output.accept(LIVING_BLADE));
 		ReefKing.register();
 		Pallbearer.register();
+		Unburied.register();
 		BlackShell.register();
 		StarHost.register();
 		ServerTickEvents.END_SERVER_TICK.register(ReefWorld::tick);
@@ -167,6 +168,14 @@ public final class ReefWorld {
 	/** Whether {@code level} is the Reef. */
 	public static boolean is(Level level) {
 		return level.dimension() == ZFighterSpace.DESTS[ZFighterSpace.REEF].level();
+	}
+
+	/** The world {@link #of} gives: the Reef, but for the game tests, whose server has only the ordinary three. */
+	static net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> where = ZFighterSpace.DESTS[ZFighterSpace.REEF].level();
+
+	/** The Reef, or null. */
+	static @Nullable ServerLevel of(MinecraftServer server) {
+		return server.getLevel(where);
 	}
 
 	/** Whether {@code entity} is of the Reef: its drakes, its Xenophages, its King and his giant, and whoever he has taken. */
@@ -264,6 +273,7 @@ public final class ReefWorld {
 		}
 		long now = level.getGameTime();
 		ReefHosts.tick(level);
+		Unburied.tick(level, now);
 		if (ReefHeart.beats(now) || ReefHeart.second(now)) {
 			beat(level, ReefHeart.beats(now) ? 1.0F : 0.7F);
 		}

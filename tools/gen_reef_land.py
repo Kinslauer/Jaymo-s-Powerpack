@@ -123,7 +123,36 @@ def star(x, y, t):
     return STAR[2 if edge < 2.2 else 4 if near[0] < 1.3 + 0.5 * math.sin(t + y) else 3]
 
 
+def silk():
+    """The Unburied's cocoons: pale thread wound slantwise, with the odd strand standing out."""
+    image = Image.new("RGBA", (16, 16))
+    ramp = ((158, 148, 140), (186, 178, 168), (210, 204, 194), (230, 226, 216), (243, 240, 232))
+    for y in range(16):
+        for x in range(16):
+            wound = (y * 2 + x) % 8
+            c = (1, 2, 3, 4, 3, 2, 1, 0)[wound]
+            if (x * 5 + y * 3) % 11 == 0:
+                c = max(0, c - 1)
+            if (y - x) % 16 == 5:
+                c = min(4, c + 1)
+            image.putpixel((x, y), ramp[c] + (255,))
+    return image
+
+
+def thread():
+    """The thread he hangs by: black cords twisted together, and a little red going up them."""
+    image = Image.new("RGBA", (16, 16))
+    ramp = ((8, 7, 11), (18, 15, 23), (32, 27, 40), (52, 45, 62))
+    for y in range(16):
+        for x in range(16):
+            c = (0, 1, 3, 2)[(x + y) % 4]
+            image.putpixel((x, y), ((126, 20, 30) if (x + y) % 16 == 6 and y % 2 else ramp[c]) + (255,))
+    return image
+
+
 def main():
+    save(silk(), "block/reef/pale_silk.png")
+    save(thread(), "block/reef/black_thread.png")
     save(hide(), "block/reef/reef_hide.png")
     save(hide(VEIN), "block/reef/reef_vein.png")
     save(hide(LIT), "block/reef/reef_vein_lit.png")
