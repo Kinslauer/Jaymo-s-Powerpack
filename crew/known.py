@@ -390,8 +390,9 @@ class Known:
         return go_on(rest[n:])
 
     def named(self, word):
-        """A word given to one of our commands (a power, a breed, a class) stands in the code as a name or a constant."""
-        return not re.fullmatch(r"[a-z]\w*", word) or self.written(f'"{word}"') or any(self.written(word.upper() + e) for e in "(,;")
+        """A word given to one of our commands (a power, a breed, a class) stands in the code as a name or a constant, or is a story scene's file."""
+        return not re.fullmatch(r"[a-z]\w*", word) or self.written(f'"{word}"') or any(self.written(word.upper() + e) for e in "(,;") \
+            or any(n.endswith(":" + word) for n in self.files("story_scenes", "data"))
 
     # ---- screens and buttons
     @functools.cached_property
