@@ -88,7 +88,7 @@ public class SceneShots implements FabricClientGameTest {
 					ExecutionCamera.toggle();
 				}
 			});
-			for (Finishers.Kind kind : "ambush".equals(wanted) || "suit".equals(wanted) ? List.<Finishers.Kind>of() : WebFinishers.all()) {
+			for (Finishers.Kind kind : List.of("ambush", "suit", "wild").contains(wanted) ? List.<Finishers.Kind>of() : WebFinishers.all()) {
 				final boolean spare = spared.contains(kind.name());
 				if (!spare && !"all".equals(wanted) && !List.of(wanted.split(",")).contains(kind.name())) {
 					continue;
@@ -137,6 +137,8 @@ public class SceneShots implements FabricClientGameTest {
 			}
 			ambushes(context, server, wanted, spared, foe, film, step);
 			bodies(context, server, wanted, spared, foe, film, step);
+			wilds(context, server, wanted, film, step);
+			taken(context, server, wanted, film, step);
 			if (List.of(wanted.split(",")).contains("TOPPLED")) {
 				toppled(context, server, foe);
 			}
@@ -348,6 +350,161 @@ public class SceneShots implements FabricClientGameTest {
 				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
 				System.out.println("[scene-shots] " + kind + " over: " + (Finishers.of(player) == null) + ", you at " + player.position());
 			});
+		}
+	}
+
+	/** One of the beasts' or the two-man ones: the move, what it's done to and where (ahead, up), whether spared, and how far off the camera is. */
+	private record Wild(Finishers.Kind kind, String foe, double ahead, double up, boolean spare, double camera, double over) {
+	}
+
+	/** Fliers, wolves, the big ones and the finishers with a friend, the same way ("wild" for all of them). */
+	private static void wilds(final ClientGameTestContext context, final TestServerContext server, final String wanted, final boolean film, final int step) {
+		for (Wild one : List.of(
+			new Wild(Finishers.Kind.F_YANK, "minecraft:phantom", 5.0, 3.5, false, 7.0, 2.6),
+			new Wild(Finishers.Kind.F_YANK, "minecraft:bat", 4.0, 3.0, true, 6.0, 2.4),
+			new Wild(Finishers.Kind.F_RIDE, "minecraft:wolf", 1.8, 0.0, true, 4.8, 1.7),
+			new Wild(Finishers.Kind.F_MOUNT, "minecraft:ravager", 2.9, 0.0, false, 7.5, 2.4),
+			new Wild(Finishers.Kind.F_CLIMB_REEL, "minecraft:warden", 1.9, 0.0, false, 7.5, 2.4),
+			new Wild(Finishers.Kind.T_HAND_FIST, "minecraft:husk", 1.6, 0.0, false, 5.0, 1.9),
+			new Wild(Finishers.Kind.T_WEB_HEEL, "minecraft:vindicator", 1.6, 0.0, true, 5.0, 1.9),
+			new Wild(Finishers.Kind.T_SUIT_WEAPON, "minecraft:husk", 1.6, 0.0, false, 5.0, 1.9),
+			new Wild(Finishers.Kind.T_ARMS_FIST, "minecraft:husk", 1.6, 0.0, false, 5.0, 1.9))) {
+			final Finishers.Kind kind = one.kind();
+			if (!"wild".equals(wanted) && !List.of(wanted.split(",")).contains(kind.name())) {
+				continue;
+			}
+			final BlockPos[] o = {null};
+			server.runOnServer(s -> {
+				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+				ServerLevel level = player.level();
+				level.getEntitiesOfClass(Entity.class, player.getBoundingBox().inflate(40.0), e -> !(e instanceof Player)).forEach(Entity::discard);
+				o[0] = new BlockPos(0, level.getMinY() + 4, 0);
+				build(level, o[0], kind);
+				player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+				player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+				player.removeAttached(RigOcto.STATE);
+				player.removeAttached(WebSymbiote.STATE);
+				Powers.set(player, kind.name().startsWith("T_HAND") ? null : WebPower.INSTANCE);
+				if (kind.name().startsWith("T_SUIT")) {
+					player.setAttached(WebSymbiote.STATE, new WebSymbioteState(true, 80, 0, 0, WebSymbioteState.SUIT, -1, 80, WebSymbioteStrain.BLACK.id()));
+				} else if (kind.armsOut()) {
+					ItemStack core = RigOcto.stack();
+					core.set(Rig.CHARGE, Rig.MAX_CHARGE);
+					core.set(Rig.XP, Rig.LEVEL_XP[Rig.LEVEL_XP.length - 1]);
+					player.setItemSlot(EquipmentSlot.CHEST, core);
+					player.setAttached(RigOcto.STATE, RigOcto.OUT);
+				}
+			});
+			server.runCommand("tp @a 0.5 " + o[0].getY() + " 0.5 0 10");
+			server.runCommand("summon " + one.foe() + " 0.5 " + (o[0].getY() + one.up()) + " " + (0.5 + one.ahead()) + " {NoAI:1b,Silent:1b,IsBaby:0b,PersistenceRequired:1b,Rotation:[180f,0f]}");
+			final ServerPlayer[] friend = {null};
+			if (kind.together()) {
+				server.runOnServer(s -> {
+					friend[0] = com.jaymospowers.fight.MonsterBlowTests.real(s, s.getPlayerList().getPlayers().getFirst().level());
+					friend[0].snapTo(2.1, o[0].getY(), 1.9, 100.0F, 0.0F);
+					friend[0].setOnGround(true);
+					if (kind.name().endsWith("HEEL")) {
+						Powers.set(friend[0], WebPower.INSTANCE);
+					} else if (kind.name().endsWith("WEAPON")) {
+						friend[0].setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+					}
+				});
+			}
+			context.waitTicks(kind.together() || kind.armsOut() ? 20 : 8);
+			SwingShots.clear(context);
+			server.runOnServer(s -> {
+				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+				Mob body = player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(14.0)).stream()
+					.min(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(player))).orElseThrow();
+				body.setTarget(player);
+				if (body.getMaxHealth() < 50.0F) {
+					body.setHealth(body.getMaxHealth() * 0.4F);
+				}
+				if (one.up() == 0.0 && kind != Finishers.Kind.F_RIDE) {
+					Opening.offer(body, true);
+				}
+				if (friend[0] != null) {
+					com.jaymospowers.core.finisher.TogetherFinishersTests.hold(player, body, !one.spare());
+					com.jaymospowers.core.finisher.TogetherFinishersTests.hold(friend[0], body, !one.spare());
+				}
+				WebFinishersTests.press(player, body, !one.spare());
+				System.out.println("[scene-shots] " + kind + " began " + Finishers.of(player) + " on " + Stage.of(player));
+			});
+			context.runOnClient(client -> {
+				client.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+				FixedCamera.active = false;
+				if (!film) {
+					FixedCamera.set(0.5 - one.camera(), o[0].getY() + one.over(), 0.5 + Math.max(1.4, one.ahead() * 0.6), -90.0F, 7.0F);
+				}
+			});
+			for (int tick = 0; tick < kind.length + 6; tick += step) {
+				SwingShots.clear(context);
+				context.takeScreenshot(kind.name().toLowerCase(Locale.ROOT) + "_" + one.foe().substring(10) + "-" + String.format(Locale.ROOT, "%02d", tick));
+				context.waitTicks(step);
+			}
+			server.runOnServer(s -> {
+				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+				System.out.println("[scene-shots] " + kind + " over: " + (Finishers.of(player) == null) + ", you at " + player.position());
+				if (friend[0] != null) {
+					s.getPlayerList().remove(friend[0]);
+				}
+			});
+		}
+	}
+
+	/** Done to you: somebody a symbiote has taken ("TAKEN"), then somebody the Web has chosen ("CHOSEN"), you with a heart left. */
+	private static void taken(final ClientGameTestContext context, final TestServerContext server, final String wanted, final boolean film, final int step) {
+		for (String who : List.of("TAKEN", "CHOSEN")) {
+			if (!"wild".equals(wanted) && !List.of(wanted.split(",")).contains(who)) {
+				continue;
+			}
+			final BlockPos[] o = {null};
+			server.runOnServer(s -> {
+				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+				ServerLevel level = player.level();
+				level.getEntitiesOfClass(Entity.class, player.getBoundingBox().inflate(40.0), e -> !(e instanceof Player)).forEach(Entity::discard);
+				o[0] = new BlockPos(0, level.getMinY() + 4, 0);
+				build(level, o[0], Finishers.Kind.Y_WHIRL);
+				player.removeAttached(WebSymbiote.STATE);
+				player.removeAttached(RigOcto.STATE);
+				player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+				Powers.set(player, null);
+			});
+			server.runCommand("effect clear @a");
+			server.runCommand("tp @a 0.5 " + o[0].getY() + " 2.1 180 10");
+			server.runCommand("summon minecraft:vindicator 0.5 " + o[0].getY() + " 0.5 {Silent:1b,PersistenceRequired:1b,equipment:{}}");
+			context.runOnClient(client -> {
+				client.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+				FixedCamera.active = false;
+				if (!film) {
+					FixedCamera.set(-4.8, o[0].getY() + 1.9, 1.9, -90.0F, 7.0F);
+				}
+			});
+			context.waitTicks(4);
+			server.runOnServer(s -> {
+				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+				Mob body = player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(8.0)).getFirst();
+				if (who.equals("TAKEN")) {
+					SuitFinishersTests.take(player.level(), body, WebSymbioteStrain.BLACK);
+				} else {
+					body.setAttached(com.jaymospowers.core.gifted.Gifted.GIFT, new com.jaymospowers.core.gifted.Gifted.Gift(WebPower.INSTANCE.id(), false, 0, 0, 0, 0));
+				}
+				body.setTarget(player);
+				player.setHealth(2.0F);
+			});
+			for (int tick = 0; tick < 80; tick += step) {
+				SwingShots.clear(context);
+				context.takeScreenshot(who.toLowerCase(Locale.ROOT) + "-" + String.format(Locale.ROOT, "%02d", tick));
+				final int at = tick;
+				server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().level().getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(o[0]).inflate(9.0)).forEach(m -> {
+					if (at == step * 8 || at == 0) {
+						System.out.println("[scene-shots] " + who + " at " + at + ": " + Finishers.of(m));
+					}
+				}));
+				context.waitTicks(step);
+			}
+			// (you're dead: the other on another run)
+			return;
 		}
 	}
 

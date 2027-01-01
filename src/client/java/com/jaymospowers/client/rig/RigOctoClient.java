@@ -720,7 +720,7 @@ public final class RigOctoClient {
 			}
 		}
 		float scene = nano || steam ? -1.0F : com.jaymospowers.client.finisher.ScenePose.time(player, partial);
-		if (scene >= 0.0F && com.jaymospowers.core.finisher.Finishers.of(player).type().arms()) {
+		if (scene >= 0.0F && com.jaymospowers.core.finisher.Finishers.of(player).type().armsOut()) {
 			return finisher(player, partial, t, scene, com.jaymospowers.core.finisher.Finishers.of(player).type());
 		}
 		if (claws != null) {
@@ -963,13 +963,15 @@ public final class RigOctoClient {
 		if (!(player.level().getEntity(id) instanceof LivingEntity foe)) {
 			return 0;
 		}
-		float hold = smooth(s, 1.0F, 5.0F) * (1.0F - smooth(s, 51.0F, 58.0F));
+		// (lifted for a friend to strike: let go of as the blow lands)
+		float off = kind.together() ? com.jaymospowers.core.finisher.scene.TogetherScenes.STRUCK - 1.0F : 51.0F;
+		float hold = smooth(s, 1.0F, 5.0F) * (1.0F - smooth(s, off, off + 7.0F));
 		for (int i = 0; i < 2; i++) {
 			// (each on its own side of them, as they face you: your right claw at their left)
 			Vec3 grip = com.jaymospowers.client.finisher.ScenePose.torso(foe, -side(i) * 5.5F, 5.0F, -1.0F, partial);
 			Vec3 local = grip == null ? null : com.jaymospowers.client.finisher.ScenePose.local(player, grip, partial);
 			if (local != null) {
-				at(t, i, tip(base, i).lerp(local, hold), s < 4.0F || s > 51.0F ? 0.9F : 0.0F);
+				at(t, i, tip(base, i).lerp(local, hold), s < 4.0F || s > off ? 0.9F : 0.0F);
 			}
 		}
 		float brace = smooth(s, 4.0F, 9.0F) * (1.0F - smooth(s, 52.0F, 60.0F));
