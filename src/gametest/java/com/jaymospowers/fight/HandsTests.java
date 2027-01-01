@@ -323,7 +323,7 @@ public final class HandsTests {
 		// (the head's middle is four pixels up its own line from the neck)
 		Vec3 neck = new Vec3(rig.head.x, 24.016 - rig.head.y, -rig.head.z);
 		Vec3 head = neck.add(0.0, 4.0 * Math.cos(rig.head.xRot), 4.0 * Math.sin(rig.head.xRot)).scale(BodyRig.PLAYER_SCALE / 16.0);
-		for (Vec3[] arm : rig.arms(Vec3.ZERO, 0.0F, 1.0F)) {
+		for (Vec3[] arm : rig.drawnArms(Vec3.ZERO, 0.0F, 1.0F)) {
 			for (int i = 0; i <= 6; i++) {
 				Vec3 at = arm[1].lerp(arm[2], i / 6.0);
 				// (half the head and half the arm are six pixels straight across; the arms pass its corners, further out)

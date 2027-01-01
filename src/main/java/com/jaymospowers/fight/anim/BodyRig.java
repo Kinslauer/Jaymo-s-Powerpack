@@ -105,7 +105,10 @@ public final class BodyRig {
 	private final Vector3f[] fist = {new Vector3f(), new Vector3f()}, along = {new Vector3f(), new Vector3f()};
 	/** Each arm's elbow and shoulder (model space), the main arm's first; fists only. */
 	private final Vector3f[] elbow = {new Vector3f(), new Vector3f()}, shoulder = {new Vector3f(), new Vector3f()};
-	/** The same before an arm was moved out of the head's way: where a blow of it strikes ({@link #strikeWith}), which that never changes. */
+	/**
+	 * The same before an arm was moved out of the head's way. All a fight is judged on reads these (where a blow strikes, what a
+	 * guard stops, what a blow meets): moving an arm clear only changes how it's drawn.
+	 */
 	private final Vector3f[] blowFist = {new Vector3f(), new Vector3f()}, blowAlong = {new Vector3f(), new Vector3f()}, blowElbow = {new Vector3f(), new Vector3f()};
 	/** Each leg's knee, sole and the line from its hip to it (model space), the main side's first; fists only. */
 	private final Vector3f[] knee = {new Vector3f(), new Vector3f()}, foot = {new Vector3f(), new Vector3f()}, kick = {new Vector3f(), new Vector3f()};
@@ -565,17 +568,26 @@ public final class BodyRig {
 	public Vec3[][] forearms(Vec3 feet, float bodyYaw, float scale, float past) {
 		Vec3[][] arms = new Vec3[2][];
 		for (int i = 0; i < 2; i++) {
-			Vector3f end = this.scratch.set(this.fist[i]).sub(this.elbow[i]).normalize(past).add(this.fist[i]);
-			arms[i] = new Vec3[] {world(this.elbow[i], feet, bodyYaw, scale), world(end, feet, bodyYaw, scale)};
+			Vector3f end = this.scratch.set(this.blowFist[i]).sub(this.blowElbow[i]).normalize(past).add(this.blowFist[i]);
+			arms[i] = new Vec3[] {world(this.blowElbow[i], feet, bodyYaw, scale), world(end, feet, bodyYaw, scale)};
 		}
 		return arms;
 	}
 
 	/** Fists only, after {@link #apply}: both arms in the world, the main one first, each its shoulder, elbow and fist. */
 	public Vec3[][] arms(Vec3 feet, float bodyYaw, float scale) {
+		return arms(this.blowElbow, this.blowFist, feet, bodyYaw, scale);
+	}
+
+	/** {@link #arms} as they're drawn, moved clear of the head. */
+	public Vec3[][] drawnArms(Vec3 feet, float bodyYaw, float scale) {
+		return arms(this.elbow, this.fist, feet, bodyYaw, scale);
+	}
+
+	private Vec3[][] arms(Vector3f[] elbow, Vector3f[] fist, Vec3 feet, float bodyYaw, float scale) {
 		Vec3[][] arms = new Vec3[2][];
 		for (int i = 0; i < 2; i++) {
-			arms[i] = new Vec3[] {world(this.shoulder[i], feet, bodyYaw, scale), world(this.elbow[i], feet, bodyYaw, scale), world(this.fist[i], feet, bodyYaw, scale)};
+			arms[i] = new Vec3[] {world(this.shoulder[i], feet, bodyYaw, scale), world(elbow[i], feet, bodyYaw, scale), world(fist[i], feet, bodyYaw, scale)};
 		}
 		return arms;
 	}
