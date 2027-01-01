@@ -50,6 +50,44 @@ final class FleshBodies {
 		}
 	}
 
+	/** What {@link #dress} put on comes off. */
+	static void undress(final ServerPlayer player) {
+		if (player.getAbilities().mayfly) {
+			player.getAbilities().mayfly = false;
+			player.getAbilities().flying = false;
+			player.onUpdateAbilities();
+		}
+		if (!Mods.POWERS || !dressed) {
+			return;
+		}
+		dressed = false;
+		for (int i = 0; i < 3; i++) {
+			Mods.call(POWERS + "baubles.HandPlace", "set", player, ItemStack.EMPTY);
+		}
+		suit(player, false);
+	}
+
+	private static boolean dressed;
+
+	/** (Powers) "suit": the nanite suit, whole; or an item worn on the hands (claws, web shooters). */
+	static void dress(final ServerPlayer player, final String what) {
+		dressed = true;
+		if (what.equals("suit")) {
+			suit(player, true);
+			return;
+		}
+		final Item item = BuiltInRegistries.ITEM.getOptional(Identifier.parse(what)).orElseThrow(() -> new IllegalStateException("No item " + what));
+		Mods.must(POWERS + "baubles.HandPlace", "wear", player, new ItemStack(item));
+		if (((ItemStack) Mods.call(POWERS + "baubles.HandPlace", "get", player)).isEmpty()) {
+			throw new IllegalStateException("It didn't go on: " + what);
+		}
+	}
+
+	private static void suit(final ServerPlayer player, final boolean on) {
+		final Object state = Mods.call(POWERS + "power.nanite.form.NanoAttachments", "get", player);
+		Mods.call(POWERS + "power.nanite.server.NanoServer", "setForm", player, Mods.on(Mods.on(state, "withAbsorbed", on), "withSuited", on));
+	}
+
 	private static void nano(final ServerPlayer player, final String form) {
 		final Object state = Mods.call(POWERS + "power.nanite.form.NanoAttachments", "get", player);
 		Mods.call(POWERS + "power.nanite.server.NanoServer", "setForm", player, Mods.on(state, "withForm", Mods.constant(POWERS + "power.nanite.form.NanoForm", form)));

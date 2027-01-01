@@ -1,7 +1,11 @@
 {
-	"old": "46549db825bea0d2d127a9520c7d1f860db083d6",
-	"new": "ca5553032246d3ec087e255a0747f5db303a9857",
-	"cases": ["a_*", "b_*", "c_*", "d_*", "r_*", "rest_*"],
-	"cases_per_job": 12,
-	"census": {"ref": "ca5553032246d3ec087e255a0747f5db303a9857", "sample": 100, "jobs": 2, "sides": ["old"]}
+ "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
+ "new": "add35ccab19767848e9351cd50041e187ae4be91",
+ "cases": [
+  "e_*",
+  "d_mob_shield",
+  "r_finisher",
+  "r_ledge"
+ ],
+ "cases_per_job": 11
 }

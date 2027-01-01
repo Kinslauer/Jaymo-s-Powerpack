@@ -168,9 +168,14 @@ public class FleshShots implements FabricClientGameTest {
 		final ServerPlayer[] me = new ServerPlayer[1];
 		// the set
 		this.server.runCommand("clear @a");
+		this.strokes = this.strokeWait = 0;
+		this.server.runOnServer(s -> FleshBodies.undress(player(s)));
 		this.context.runOnClient(client -> {
 			client.options.mainHand().set("left".equals(text(one, "hand", "right")) ? net.minecraft.world.entity.HumanoidArm.LEFT : net.minecraft.world.entity.HumanoidArm.RIGHT);
 			client.options.broadcastOptions();
+			if (Mods.POWERS && Boolean.TRUE.equals(Mods.call("com.jaymospowers.client.CrawlTaps", "prone"))) {
+				Mods.call("com.jaymospowers.client.CrawlTaps", "stop");
+			}
 		});
 		this.server.runOnServer(s -> {
 			me[0] = player(s);
@@ -204,11 +209,15 @@ public class FleshShots implements FabricClientGameTest {
 		}
 		final int watched = isPlayer ? body : this.server.computeOnServer(s -> {
 			final LivingEntity found = near(me[0], stand);
-			if (found instanceof Mob mob) {
+			if (found instanceof Mob mob && !one.has("mind")) {
 				// it does only what the case tells it to, but moves, falls and is pushed as in play
 				((GoalsAccessor) mob).flesh$goals().removeAllGoals(goal -> true);
 				((GoalsAccessor) mob).flesh$targets().removeAllGoals(goal -> true);
 				mob.getBrain().removeAllBehaviors();
+			}
+			if (found instanceof Mob mob && one.has("mind")) {
+				// (it thinks once it's told whom it fights)
+				mob.setNoAi(true);
 			}
 			found.snapTo(stand.x, stand.y, stand.z, 0.0F, 0.0F);
 			found.setYBodyRot(0.0F);
@@ -229,18 +238,27 @@ public class FleshShots implements FabricClientGameTest {
 				me[0].lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, stand.add(0, 1.2, 0));
 			});
 		}
+		if (one.has("worn")) {
+			// (what isn't put on as armour is: on the hands, on the wrists, a suit)
+			this.server.runOnServer(s -> one.getAsJsonArray("worn").forEach(each -> FleshBodies.dress(me[0], each.getAsString())));
+		}
 		if (one.has("hurt")) {
 			this.hurt(me[0], watched, text(one, "hurt", ""));
 		}
 		final int other = shover != null ? this.context.computeOnClient(client -> client.player.getId()) : -1;
 		if (shover != null || isPlayer) {
-			if (!"none".equals(text(one, "fight", "on"))) {
-				this.fightMode();
-			}
+			this.fightMode(!"none".equals(text(one, "fight", "on")));
 		}
 		// the cameras stand round where the body starts, or a place off it ("aim": x, y, z), and don't follow it
 		final JsonArray off = one.getAsJsonArray("aim");
 		final Vec3 look = off == null ? stand.add(0, 1, 0) : stand.add(off.get(0).getAsDouble(), off.get(1).getAsDouble(), off.get(2).getAsDouble());
+		if (one.has("mayfly")) {
+			// (Powers) whoever can fly may strike on in the air
+			this.server.runOnServer(s -> {
+				me[0].getAbilities().mayfly = true;
+				me[0].onUpdateAbilities();
+			});
+		}
 		final double distance = number(one, "distance", 5.0);
 		final String[] views = text(one, "views", String.join(",", VIEWS.keySet())).split(",");
 		this.context.runOnClient(client -> {
@@ -288,7 +306,7 @@ public class FleshShots implements FabricClientGameTest {
 		final String hand = this.server.computeOnServer(s -> ((LivingEntity) me[0].level().getEntity(watched)).getMainHandItem().isEmpty() ? "" : String.valueOf(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(
 			((LivingEntity) me[0].level().getEntity(watched)).getMainHandItem().getItem())));
 		try (Writer dump = gz(id + ".jsonl.gz"); Writer second = other >= 0 && other != watched ? gz(id + ".shover.jsonl.gz") : null; Writer cameras = gz(id + ".views.jsonl.gz");
-			Writer fine = subs > 1 ? gz(id + ".fine.jsonl.gz") : null) {
+			Writer fine = subs > 1 ? gz(id + ".fine.jsonl.gz") : null; Writer proofs = gz(id + ".stills.jsonl.gz")) {
 			final String commit = System.getenv().getOrDefault("FLESH_COMMIT", "");
 			dump.write(head(id, kind, armour, hand, text(one, "move", ""), commit, ground));
 			if (fine != null) {
@@ -307,14 +325,24 @@ public class FleshShots implements FabricClientGameTest {
 						this.letGo(text(move, "key", ""), held);
 					}
 				}
+				this.nextStroke(me[0]);
 				this.context.waitTicks(1);
 				final int f = tick;
 				final String state = this.server.computeOnServer(s -> me[0].level().getEntity(watched) instanceof LivingEntity living ? Mods.state(living) : "dead");
 				final String otherState = second == null ? "" : this.server.computeOnServer(s -> Mods.state(me[0]));
 				final boolean[] grounds = this.server.computeOnServer(s -> new boolean[] {me[0].level().getEntity(watched) instanceof Entity e && e.onGround(), me[0].onGround()});
-				final StringBuilder line = new StringBuilder(), otherLine = new StringBuilder(), between = new StringBuilder(), looks = new StringBuilder();
+				final StringBuilder line = new StringBuilder(), otherLine = new StringBuilder(), between = new StringBuilder(), looks = new StringBuilder(), proof = new StringBuilder();
 				this.context.runOnClient(client -> {
 					tidy(client);
+					if (Mods.POWERS && (isPlayer || other >= 0)) {
+						// (which of its clips the fighter is in, in the log as it changes)
+						final Object anim = Mods.call("com.jaymospowers.client.fight.SwingAnim", "get", client.player);
+						final String clip = anim == null ? "none" : Mods.get(anim, "state") + " " + Mods.get(anim, "motion") + " guard " + Mods.get(anim, "guard");
+						if (!clip.equals(this.clip)) {
+							System.out.println("[flesh] " + id + " tick " + f + ": " + clip);
+							this.clip = clip;
+						}
+					}
 					for (int sub = 1; sub < subs; sub++) {
 						final float part = sub / (float) subs;
 						FleshClock.part(part);
@@ -368,7 +396,17 @@ public class FleshShots implements FabricClientGameTest {
 							// the same moment without shadows, with the bodies and then without: what differs is the bodies alone
 							client.options.entityShadows().set(false);
 							final String name = id + "." + views[v] + "." + String.format(java.util.Locale.ROOT, "%03d", f);
+							// (its boxes are caught again: some poses go a little further each time they're drawn)
+							Recorder.begin();
 							Film.draw(client);
+							Recorder.end();
+							proof.append("{\"view\":\"").append(views[v]).append("\",\"body\":");
+							frame(proof, f, state, grounds[0], client.level.getEntity(watched), watched);
+							if (otherState.length() > 0) {
+								proof.append(",\"shover\":");
+								frame(proof, f, otherState, grounds[1], client.level.getEntity(other), other);
+							}
+							proof.append("}\n");
 							this.still(client, name + ".with.png");
 							Recorder.HIDDEN.addAll(Recorder.WATCHED);
 							Film.draw(client);
@@ -386,6 +424,8 @@ public class FleshShots implements FabricClientGameTest {
 					second.write(otherLine.toString());
 				}
 				cameras.write(looks.toString());
+				// (a row a still: the line ends inside it go)
+				proofs.write(proof.toString().replace("]}\n,", "]},").replace("]}\n}", "]}}"));
 			}
 		} finally {
 			for (KeyMapping key : List.copyOf(held)) {
@@ -454,6 +494,32 @@ public class FleshShots implements FabricClientGameTest {
 			}
 			// (the wheel: with a guard up, its next stance)
 			case "scroll" -> this.context.getInput().scroll(number(move, "by", 1));
+			// so many strokes of a string, each clicked as the one before it is done
+			case "strokes" -> {
+				this.strokes = (int) number(move, "count", 1);
+			}
+			// (Powers) struck on a part, as a blow that landed there shows
+			case "struck" -> this.server.runOnServer(s -> {
+				final LivingEntity it = (LivingEntity) me.level().getEntity(body);
+				final net.minecraft.world.damagesource.DamageSource source = new net.minecraft.world.damagesource.DamageSource(it.damageSources().generic().typeHolder(),
+					it.position().add(0.0, 1.0, 2.0));
+				me.level().broadcastDamageEvent(it, source);
+				Mods.must("com.jaymospowers.core.HitReactions", "onHit", it, source, Mods.constant("com.jaymospowers.core.wounds.BodyPart", text(move, "part", "")), (float) number(move, "by", 5));
+			});
+			// flat on the belly, or up again, as its key does it (it has none set)
+			case "crawl" -> this.context.runOnClient(client -> {
+				if (number(move, "down", 1) > 0) {
+					Mods.must("com.jaymospowers.client.CrawlTaps", "goProne", client.player, false);
+				} else {
+					Mods.must("com.jaymospowers.client.CrawlTaps", "stop");
+				}
+			});
+			// (a mob with its own mind) whom it fights
+			case "target" -> this.server.runOnServer(s -> {
+				((Mob) me.level().getEntity(body)).setNoAi(false);
+				((Mob) me.level().getEntity(body)).setTarget(me);
+				((Mob) me.level().getEntity(body)).setAggressive(true);
+			});
 			case "walk" -> this.server.runOnServer(s -> {
 				final Mob mob = (Mob) me.level().getEntity(body);
 				mob.getNavigation().moveTo(mob.getX() + number(move, "x", 0), mob.getY(), mob.getZ() + number(move, "z", 0), number(move, "speed", 1.0));
@@ -522,17 +588,36 @@ public class FleshShots implements FabricClientGameTest {
 		});
 	}
 
-	/** The player ready to fight, as either pack has it. */
+	/** Strokes of a string still to click, and the clip last said in the log. */
+	private int strokes, strokeWait;
+	private String clip = "";
+
+	private void nextStroke(final ServerPlayer me) {
+		if (this.strokes < 1 || this.strokeWait-- > 0) {
+			return;
+		}
+		final boolean now = this.server.computeOnServer(s -> {
+			final Object swing = Mods.call("com.jaymospowers.fight.Swing", "of", me);
+			return swing == null || !String.valueOf(Mods.get(swing, "state")).equals("ATTACK");
+		});
+		if (now) {
+			this.context.getInput().pressKey(this.key("attack"));
+			this.strokes--;
+			this.strokeWait = 3;
+		}
+	}
+
+	/** The player ready to fight, or not, as either pack has it. */
 	@SuppressWarnings("unchecked")
-	private void fightMode() {
+	void fightMode(final boolean on) {
 		if (Mods.POWERS) {
 			this.context.runOnClient(client -> {
-				if (!Boolean.TRUE.equals(Mods.call("com.jaymospowers.client.fight.FightModeClient", "active"))) {
-					Mods.call("com.jaymospowers.client.fight.FightModeClient", "engage");
+				if (!Boolean.valueOf(on).equals(Mods.call("com.jaymospowers.client.fight.FightModeClient", "active"))) {
+					Mods.call("com.jaymospowers.client.fight.FightModeClient", on ? "engage" : "sheathed");
 				}
 			});
 		} else {
-			this.server.runOnServer(s -> ((AttachmentTarget) player(s)).setAttached((AttachmentType<Boolean>) Mods.field("com.jaymoskitchen.pw.combat.CombatStance", "MODE"), true));
+			this.server.runOnServer(s -> ((AttachmentTarget) player(s)).setAttached((AttachmentType<Boolean>) Mods.field("com.jaymoskitchen.pw.combat.CombatStance", "MODE"), on));
 		}
 	}
 

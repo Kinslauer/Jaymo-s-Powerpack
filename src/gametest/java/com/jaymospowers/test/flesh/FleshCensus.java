@@ -41,7 +41,6 @@ final class FleshCensus {
 	private final Vec3 stand;
 	private final String ground;
 	private int watched;
-	private boolean fighting;
 
 	FleshCensus(final FleshShots rig, final BlockPos at) {
 		this.rig = rig;
@@ -101,7 +100,8 @@ final class FleshCensus {
 
 	/** The body now: itself, or what's left of it. */
 	private LivingEntity body(final net.minecraft.server.MinecraftServer server) {
-		return (LivingEntity) this.me(server).level().getEntity(this.watched);
+		// (a corpse lies there in its place: no living body any more)
+		return this.me(server).level().getEntity(this.watched) instanceof LivingEntity it ? it : null;
 	}
 
 	private Play film(final JsonObject one, final String id, final double[] moved, final int[] frames) throws IOException {
@@ -182,9 +182,8 @@ final class FleshCensus {
 		});
 		// (asked on the drawing thread: some of what a move is read from is the client's)
 		final Play play = this.rig.context.computeOnClient(client -> FleshMoves.of(move, isPlayer, () -> client.isSameThread() ? this.seen() : this.living(), this::meNow));
-		if (isPlayer && play.fight != this.fighting && Mods.POWERS) {
-			this.rig.context.runOnClient(client -> Mods.must("com.jaymospowers.client.fight.FightModeClient", play.fight ? "engage" : "off"));
-			this.fighting = play.fight;
+		if (isPlayer && Mods.POWERS) {
+			this.rig.fightMode(play.fight);
 		}
 		final float tall = this.rig.server.computeOnServer(s -> this.body(s).getBbHeight());
 		this.rig.context.runOnClient(client -> {

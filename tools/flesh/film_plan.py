@@ -80,7 +80,7 @@ for side in ("old", "new"):
         print(f"::warning::Nothing pushed as {ref}, so only old is filmed: {found.stderr.strip()}")
         continue
     sha = json.loads(found.stdout)["sha"]
-    refs.append({"side": side, "ref": ref, "sha": sha, "kingdoms": side in sides or any(c["mods"] == "all" for c in wanted)})
+    refs.append({"side": side, "ref": ref, "sha": sha, "kingdoms": side in sides or any(c["mods"] in ("all", "wild") for c in wanted)})
 plan = pathlib.Path("plan")
 plan.mkdir(exist_ok=True)
 films = []

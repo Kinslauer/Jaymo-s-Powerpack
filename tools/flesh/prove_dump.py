@@ -85,6 +85,9 @@ def main(folder):
         body = {r["f"]: r for r in frames}
         second = folder / f"{case}.shover.jsonl.gz"
         other = {r["f"]: r for r in rows(second)[1:]} if second.exists() else {}
+        # (the boxes of the very drawing the picture is of, in rigs that keep them)
+        kept = folder / f"{case}.stills.jsonl.gz"
+        own = {(r["body"]["f"], r["view"]): r for r in rows(kept)} if kept.exists() else {}
         print(f"{case}: {len(body)} frames, {min(len(r['cubes']) for r in body.values())}-{max(len(r['cubes']) for r in body.values())} boxes a frame, states "
               + " ".join(dict.fromkeys(r["state"] for r in body.values())))
         for still in sorted(folder.glob(f"{case}.*.png")):
@@ -100,7 +103,8 @@ def main(folder):
             drawn = np.abs(shown - empty).max(axis=2) > 2
             mask = Image.new("1", (w, h))
             pen = ImageDraw.Draw(mask)
-            cubes = body[f]["cubes"] + ([] if look["without_shover"] or f not in other else other[f]["cubes"])
+            mine = own.get((f, view), {"body": body[f], "shover": other.get(f)})
+            cubes = mine["body"]["cubes"] + ([] if look["without_shover"] or not mine.get("shover") else mine["shover"]["cubes"])
             cubes = [c for c in cubes if not (c["l"] == "other" and min(c["b"][i + 3] - c["b"][i] for i in range(3)) < 1e-4)]
             for cube in cubes:
                 points = hull(project(cube, look, w, h))

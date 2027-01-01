@@ -138,7 +138,7 @@ jobs:
           else
             cp mods/*.jar play/
             # (TaCZ calls OpenGL itself, which ends the game under the software Vulkan here; no case has a gun)
-            if [ "${{ matrix.mods }}" = all ]; then cp mods/kingdoms/*.jar play/; fi
+            if [ "${{ matrix.mods }}" = all ] || [ "${{ matrix.mods }}" = wild ]; then cp mods/kingdoms/*.jar play/; fi
             rm -f play/tacz-*.jar
           fi
           ls play
@@ -147,9 +147,12 @@ jobs:
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
           FLESH_COMMIT: ${{ matrix.sha }}
+          FLESH_SET: ${{ matrix.mods }}
         run: |
           export FLESH_MODS="$PWD/play" FLESH_CASES="$PWD/play-cases.json" FLESH_OUT="$PWD/out"
           for try in 1 2 3 4 5; do sh ./gradlew --version --no-daemon && break; sleep $((try * 20)); done
+          sh ./gradlew -p tools/flesh/rig extraMods --no-daemon
+          ls play
           xvfb-run -a -s "-screen 0 1280x1024x24" sh ./gradlew -p tools/flesh/rig runFilm --no-daemon --stacktrace
       - name: What came of each case
         if: always() && matrix.census

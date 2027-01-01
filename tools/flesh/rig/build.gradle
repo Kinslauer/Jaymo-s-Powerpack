@@ -10,6 +10,27 @@ repositories {
 		forRepository { maven { url = "https://api.modrinth.com/maven" } }
 		filter { includeGroup "maven.modrinth" }
 	}
+	exclusiveContent {
+		forRepository { maven { url = "https://cursemaven.com" } }
+		filter { includeGroup "curse.maven" }
+	}
+}
+// Mods a set of cases needs beside what the filmed version is built with, the same files as the pack's (build.gradle). Each
+// film job gets them from their own sites: some may not be passed on, so they're never kept with our jars.
+def extras = [
+	// (GeckoLib armour, on its wearer's pose)
+	worn: ["maven.modrinth:fantasy_armor:4VFDvfvz"],
+	// (animals the census counts)
+	wild: ["curse.maven:codxlib-1633207:8893340", "curse.maven:alexs-mobs-continued-1635121:9256210", "curse.maven:cube-animals-1550917:9411257",
+		"maven.modrinth:naturalist:35ZJ5hlX", "maven.modrinth:bear-minimum:L6rn1t3T", "maven.modrinth:resourceful-lib:P6Jq77km",
+		"maven.modrinth:friends-and-foes:RT5VU8LW", "maven.modrinth:puzzles-lib:68hLXNWE", "maven.modrinth:mutant-monsters:XNliGY5t",
+		"maven.modrinth:re-animal:dcNJpLZ7", "maven.modrinth:shatterbyte-lib:yGChlg17", "maven.modrinth:alexs-caves-continued:dq5bmMF9"]
+]
+tasks.register("extraMods", Copy) {
+	def more = configurations.detachedConfiguration(*(extras[System.getenv("FLESH_SET")] ?: []).collect { dependencies.create(it) })
+	more.transitive = false
+	from more
+	into(System.getenv("FLESH_MODS") ?: "build/extra-mods")
 }
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
