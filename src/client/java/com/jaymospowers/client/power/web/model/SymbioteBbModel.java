@@ -281,7 +281,7 @@ public final class SymbioteBbModel {
 			PoseStack local = fromPose(pose);
 			local.scale(scale / 16.0F, scale / 16.0F, scale / 16.0F);
 			for (Node node : this.roots) {
-				renderAnimatedNode(node, local, buffer, light, anim, animSeconds, 0.0F, 0.0F, false, null);
+				renderAnimatedNode(node, local, buffer, light, anim, animSeconds, 0.0F, 0.0F, Without.NOTHING, UNCUT, null);
 			}
 		});
 	}
@@ -296,7 +296,7 @@ public final class SymbioteBbModel {
 			PoseStack local = fromPose(pose);
 			local.scale(scale / 16.0F, -scale / 16.0F, scale / 16.0F);
 			for (Node node : this.roots) {
-				renderAnimatedNode(node, local, buffer, light, anim, animSeconds, 0.0F, 0.0F, false, null);
+				renderAnimatedNode(node, local, buffer, light, anim, animSeconds, 0.0F, 0.0F, Without.NOTHING, UNCUT, null);
 			}
 		});
 	}
