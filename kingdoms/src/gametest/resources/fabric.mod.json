@@ -11,6 +11,8 @@
 		"fabric-gametest": [
 			"com.jaymoskingdoms.whaling.StormHarpoonTests",
 			"com.jaymoskingdoms.ShutSkyTests",
+			"com.jaymoskingdoms.BodyRotTests",
+			"com.jaymoskingdoms.fieldguide.StudyingTests",
 			"com.jaymoskingdoms.QuestMarksTests",
 			"com.jaymoskingdoms.GnawerGroundTests",
 			"com.jaymoskingdoms.ShellWreckTests",

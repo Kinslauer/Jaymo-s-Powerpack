@@ -173,6 +173,16 @@ public class CorpseEntity extends Entity {
 	/** How the body has weathered, painted by clients (see {@link Wear}): charred, rotting, greyed, sunk, frozen, fading, squashed. */
 	private static final EntityDataAccessor<Integer> WEAR = SynchedEntityData.defineId(CorpseEntity.class,
 		EntityDataSerializers.INT);
+	/** How far it has rotted (percent), and {@link #NO_SWELL} if its belly can't swell: {@link #rotShare}, {@link #swell}. */
+	private static final EntityDataAccessor<Integer> ROT = SynchedEntityData.defineId(CorpseEntity.class,
+		EntityDataSerializers.INT);
+	private static final int NO_SWELL = 128;
+	/** Beside it: something has eaten it to the bone somewhere, so bone shows there however the rest dries. */
+	private static final int EATEN = 256;
+	/** How much of the way to where its swelling should be a body goes each tick on the client, so one cut open goes down, not flat at once. */
+	private static final float SWELL_EASE = 0.12F;
+	private float swellNow = -1.0F;
+	private int swellAt;
 	/** How far the fire has flattened the body, 0-100; synced because burnTicks itself is server-side. */
 	private static final EntityDataAccessor<Integer> BURN_SHRINK = SynchedEntityData.defineId(CorpseEntity.class,
 		EntityDataSerializers.INT);
@@ -1415,6 +1425,42 @@ public class CorpseEntity extends Entity {
 		}
 	}
 
+	/** How far it has rotted, 0 (fresh) to 1 (bones). Synced for the renderer. */
+	public float rotShare() {
+		return (this.entityData.get(ROT) & NO_SWELL - 1) / 100.0F;
+	}
+
+	/** Whether bone shows on it because something ate it there, not because it rotted. */
+	public boolean eatenInto() {
+		return (this.entityData.get(ROT) & EATEN) != 0;
+	}
+
+	/** Client: how swollen it's drawn now, 0 to 1 ({@link Wear#swelling}), easing down once something lets the gas out. */
+	public float swell() {
+		float want = (this.entityData.get(ROT) & NO_SWELL) != 0 ? 0.0F : Wear.swelling(rotShare());
+		if (swellNow < 0.0F) {
+			swellNow = want;
+		} else if (tickCount != swellAt) {
+			swellNow += (want - swellNow) * Math.min(1.0F, SWELL_EASE * Math.max(1, tickCount - swellAt));
+		}
+		swellAt = tickCount;
+		return swellNow;
+	}
+
+	/** Server ({@link Decay}): it has rotted this far. Its belly bursts, heard close by, as it passes {@link Wear#BURST_AT}. */
+	void setRot(float share, boolean swells) {
+		int now = Mth.clamp(Math.round(share * 100.0F), 0, 100) | (swells ? 0 : NO_SWELL);
+		int all = this.entityData.get(ROT), was = all & ~EATEN;
+		if (now == was) {
+			return;
+		}
+		this.entityData.set(ROT, now | all & EATEN);
+		int burst = Math.round(Wear.BURST_AT * 100.0F);
+		if (swells && was < burst && was >= Math.round(Wear.SWELL_FROM * 100.0F) && now >= burst && level() instanceof ServerLevel level) {
+			level.playSound(null, getX(), getY(), getZ(), SoundEvents.SLIME_SQUISH, SoundSource.NEUTRAL, 0.5F, 0.55F);
+		}
+	}
+
 	int age() {
 		return age;
 	}
@@ -1554,6 +1600,7 @@ public class CorpseEntity extends Entity {
 		builder.define(DRESSED, 0);
 		builder.define(BORN, 0L);
 		builder.define(WEAR, 0);
+		builder.define(ROT, NO_SWELL);
 		builder.define(BURN_SHRINK, 0);
 		builder.define(BURNED_OFF, 0);
 		builder.define(SLUNG, -1);
@@ -1839,6 +1886,7 @@ public class CorpseEntity extends Entity {
 		int level = Math.min(Wear.LEVELS, (int) (share * (Wear.LEVELS + 1)));
 		if (level > Wear.get(wear(), Wear.BARE)) {
 			setWear(Wear.with(wear(), Wear.BARE, level));
+			this.entityData.set(ROT, this.entityData.get(ROT) | EATEN);
 		}
 	}
 
@@ -7353,6 +7401,7 @@ public class CorpseEntity extends Entity {
 		this.entityData.set(PINNED, input.getIntOr("Pinned", -1));
 		setHook(input.getLong("Hook").map(BlockPos::of).orElse(null));
 		this.entityData.set(WEAR, input.getIntOr("Wear", 0));
+		this.entityData.set(ROT, input.getIntOr("Rot", NO_SWELL));
 		this.collapsed = input.getBooleanOr("Collapsed", false);
 		this.knocks = input.getIntOr("Knocks", 0);
 		this.riseAt = input.getIntOr("RiseAt", 0);
@@ -7448,6 +7497,7 @@ public class CorpseEntity extends Entity {
 			output.putLong("Hook", hook.asLong());
 		}
 		output.putInt("Wear", wear());
+		output.putInt("Rot", this.entityData.get(ROT));
 		output.putBoolean("Collapsed", collapsed);
 		output.putInt("Knocks", knocks);
 		if (riseAt > 0) {

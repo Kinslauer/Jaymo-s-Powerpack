@@ -5,8 +5,10 @@ import net.minecraft.util.Mth;
 /**
  * How a body weathers while it lies ({@link Wear}), worked out on the server a few times a second. Fire blackens and
  * then greys it to ash while flattening it, leaving a flat ashen body at {@link CorpseEntity#burnEnd}. Rot, over the time
- * it has before it rots away (or, for the dead that get up, before they do): the joints lock (rigor), the body goes grey,
- * patches darken, the patches fall away to bone (outer flesh first), and it sinks slowly into the ground.
+ * it has before it rots away (or, for the dead that get up, before they do): the joints lock (rigor), the body goes grey
+ * and its belly swells ({@link Wear#swelling}), the belly bursts as the first sores open, the sores spread out from it, what's
+ * left dries onto the bones ({@link Wear#drying}) and falls away from them, and it sinks slowly into the ground. Every stage
+ * runs on the one share of its time, which clients are told ({@link CorpseEntity#rotShare}).
  */
 final class Decay {
 	/** How often (ticks) a body's wear is worked out. */
@@ -42,7 +44,8 @@ final class Decay {
 
 	/** Works out {@code corpse}'s wear from its age and its burn, and stiffens its joints; sets it if it changed. */
 	static void tick(CorpseEntity corpse) {
-		if (corpse.tickCount % EVERY != 0 || corpse.isMachine()) {
+		// (and on its first tick, so a body loaded half rotted isn't seen fresh)
+		if (corpse.tickCount % EVERY != 0 && corpse.tickCount > 1 || corpse.isMachine()) {
 			return;
 		}
 		int wear = corpse.wear();
@@ -75,5 +78,13 @@ final class Decay {
 		now = Wear.with(now, Wear.SINK, Math.max(sink, Wear.get(wear, Wear.SINK)));
 		corpse.setWear(now);
 		corpse.stiffen(rot >= STIFF_AT ? 1.0F : 0.0F);
+		corpse.setRot(rot, swells(corpse, now, rot));
+	}
+
+	/** Whether gas can gather in it: flesh on it, and nothing that has let it out (a knife, an eater, fire). */
+	private static boolean swells(CorpseEntity corpse, int wear, float rot) {
+		return corpse.kind() != CorpseKind.SKELETON && corpse.burnTicks() <= 0 && Wear.get(wear, Wear.CHAR) == 0
+			&& (corpse.dressed() & (CorpseEntity.DRESSED_GUTTED | CorpseEntity.DRESSED_CUT_MASK << CorpseEntity.DRESSED_CUT_SHIFT)) == 0
+			&& (rot >= BARE_FROM || Wear.get(wear, Wear.BARE) == 0);
 	}
 }
