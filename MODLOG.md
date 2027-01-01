@@ -22660,3 +22660,18 @@ Andy's Pangaea picks, 2026-12-31.
 - **Gone bad** (`Taken#LOCKED_UP`): some of those in their cells turn when they're let out. Beat them down or ring a bell, and they're themselves again.
 - Operators: `/blackshell hunters` brings a band, `/blackshell hunters hall` digs their hall the way you're looking.
 - Built, with game tests in Kingdoms; not played.
+
+## 0.41.96 (2027-01-01): Xanu's wind-swept hair (#4615)
+
+- **Xanu (Reef King)**: his front locks, back mane and mantle ribbons are two-segment chains that move in a travelling rooftop wind (`tools/xanu_model.py`, `xanu.bbmodel`).
+- Seen in offline renders only, not in the game.
+
+## 0.41.97 (2027-01-01): The Arsenal's portal wings fold into their spines (#4615)
+
+- **At rest** the skin of the Riftstrider, Void, Infernal and Convergence wings pours back into a small portal ring between the shoulders, which stays open, and only the bones are left, lying on the body. Riftstrider and Void wear them as armour, wrapped round the ribs to the chest with a claw over each shoulder. Infernal wears them as a cape.
+- **Dimensional Convergence** is now a body of open void, like Nadir, and its armour is its six wings' spines. Each spine broadens into a plate and stands as the rib down its middle, and together they close into layered pauldrons, fluted vambraces, a cuirass, a belt, cuisses and greaves that move with its arms and legs, with the void showing between them. When the wings open, the plates run back into the spines and those leave the body to become the wings.
+- **Opening**: to glide, the spines lift off and swing out and the skin floods back along them. When you use a form's ability (the wing volley, Luce or Demolition), the spines are pulled into the ring and the whole wing comes out through it, then goes back in when the ability is over.
+- **New wings** for all four forms and Xanu: each finger bends along its whole length and follows the beat a little late, and the skin bellies and ripples. The spans are the same as before.
+- **Xanu**'s wings grow out of his symbiote and sink into his back again until nothing shows.
+- Code: `WingRig` (one rig for every wing), `ArsenalWings` (each form's lay), `SpinePlate` (a spine broadened into armour), `Xanu`, `SovereignWindows` (Convergence's void body), `ArsenalCannons.WINGS_CAST` (tells everyone near that a cast holds the wings out), `tools/arsenal_sovereign.py`. The low-end setting draws them without the beat or the star sheets and with half the skin strips.
+- Seen in offline renders of the real drawing code, not in the game.
