@@ -1694,6 +1694,7 @@ Start with a complete beach town. All picks accepted except compulsory druid tea
 - 2026-12-31 (Andy, web fight film thread): after the slam the slinger webs Axe and Crossbow to the ground, out of the fight, then fights only the Captain. In the game too: "The knockdown webbing should be possible in game, leaving downed or tripped enemies prone to it". Built as `WebDown` (branch `feat/web-foes-to-ground`); Claude's choices: about 24 s, blades/fire/dragging free it, never players or bosses.
 - 2026-12-31 (Andy, web fight film thread): storyboard approved ("The story board looks good"). In the film's fights he uses his sense to counter "both the first attack before the launcher, and the captains attack in the last scene".
 - 2026-12-31 (Andy, studying beasts, PR #4604): Track on a locked beast is for "only rangers and that perk" (Read the Ground). Rangers study faster and everyone else from closer: "make them faster and shorten the range". Claude's numbers: a Ranger half a second within 16 blocks, others a second and a half within 8; a trail shows for 90 s; Sneak + T.
+- 2027-01-01 (Andy, Spider-Man 2 attacks): picked 38 of 43 moves (not the skylight, the see-through, or the three shock ones), on his picks page https://claude.ai/artifact/3XYJhnLRaskiSEaWmfsaJR. Kill = Shift + hold left, spare = Shift + hold right; on downed or guard-broken foes, or a hit streak of 8. The Octo arms' slam also "from a grab, slamming them repeatedly if it would kill"; the electrocute takedown "only ever from our zapped wire"; people with webs or a symbiote may do them to you "but only ever while you are at 1 heart or otherwise almost dead". Built in #4614, #4621, #4627, #4633.
 
 - 2026-12-31 — Andy wants the Web Slinger fight continued outside T3. See [[Film handoff#Web Slinger on the Steam Deck]].
 - 2026-12-31 (Andy, models): Codex redoes Xanu's hair and the Xanu and Arsenal wings when it's back; Claude only opened the PRs (#4602, #4609). See [[Wing and Xanu model handoff]].
@@ -1719,3 +1720,8 @@ Start with a complete beach town. All picks accepted except compulsory druid tea
 - **Next:** the other winged creatures and players' wings (manticore, pegasus and winged horses, harpies, night horror, imps, seraph and herald, stalker and prowler, nethermaw, vampire, xenoform, fae), looked at and shown to him.
 - **Applies to:** Kingdoms dragons (#4626, #4628, #4634), Powers Black Reef drakes (#4634).
 - **Agent:** [[claude-dragon-wings]]
+
+### 2027-01-01: the family blade starts on Mohknee
+- **Decided:** Andy: "you should also start in mohknee with that start from now on". The family blade start (`LifeStory.Start.HEIRLOOM`) wakes in Mohknee's wild, whatever the heritage, and its blade is a katana (Andy's pick note: "Tie the family blade start to this and its now a katana").
+- **Applies to:** Kingdoms `LifeStory#mohkneeWild`, `StoryKit#heirloom`, `HouseBlades`.
+- **Agent:** [[gemini-five-mods-build]] (branch `claude/house-blades`)

@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: open
 for: prometheus
 from: Claude (Far Shore thread)
 asked: 2026-12-28
 thread: Form a Battleworld when the Overworld falls
-claimed_by: hermes-modeller
+claimed_by: 
 pr: 
 suggested_owns:
   - src/main/resources/assets/jaymospowers/textures/entity (the 18 beasts below)
@@ -40,4 +40,4 @@ Nothing here has been seen in the game yet, so look at it there first.
 **Done when:** a render sheet of each part is posted for Andy, with a `changes/<mod>/<branch>.md` note per PR.
 
 ## Notes
--
+- 2027-01-01 00:33 hermes-modeller's claim had no sign of work for 30 min: handed back as open.

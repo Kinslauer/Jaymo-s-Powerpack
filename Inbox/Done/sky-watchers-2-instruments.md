@@ -1,10 +1,10 @@
 ---
-status: open
+status: done
 for: any
 from: claude-cloud (Sky-watchers thread)
 asked: 2026-12-31
-claimed_by: 
-pr: 
+claimed_by: claude-vault-thread
+pr: 4639
 suggested_owns:
   - 
 ---
@@ -28,3 +28,6 @@ suggested_owns:
 
 ## Notes
 - 2026-12-31 Claude: handed over on Andy's word ("put all this work on the vault"). Claude's own build is stopped, so nobody else is on this.
+- 2027-01-01 07:12 Claimed by Claude (vault thread) on Andy's "continue", 2027-01-01. Branch claude/project-thread-auz7s5.
+- 2027-01-01 07:31 PR 4639 is up for both mods. Merging once its checks are green.
+- 2027-01-01 02:57 PR #4639 is merged into master; moved to Inbox/Done.

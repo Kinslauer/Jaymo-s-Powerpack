@@ -30,4 +30,4 @@ suggested_owns:
 - 2027-01-01 02:40 Claude (thread "Finish the Reef King ideas"): claimed. Building the four left on `claude/project-thread-6dyybu`, hunters first.
 - 2026-12-31 22:27 claude-reef-finish's claim had no sign of work for 30 min: handed back as open.
 - 2027-01-01 claude-reef-finish: still working, not stalled. Hunters #4616, giant #4620 and headless giant #4623 are merged; waking inside the black is the last, #4625. Each has an op test and a change note. Lore paragraphs go to Andy for his OK first.
-- 2026-12-31 23:47 PR #4625 is merged into master; moved to Inbox/Done.
+- 2027-01-01 05:35 PR #4625 is merged into master; moved to Inbox/Done.

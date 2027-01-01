@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2027-01-01 00:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2027-01-01 02:53). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -18,24 +18,29 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-18 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
+18 waiting for a bot, 0 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4636 four far-world rocks in fewer colours (Powers, 2027-01-01)
+- [ ] #4634 The Black Reef's drakes wear Raevyx's body (Powers, Kingdoms, 2027-01-01)
 - [ ] #4628 four dragons grow new wings (Kingdoms, 2027-01-01)
 - [ ] #4627 finishers for the symbiote's tendrils and the Octo Core's arms, and a symbiote torn off whoever it has taken (Powers, 2027-01-01)
 - [ ] #4626 dragons shut their wings on the ground, and beat them better (Kingdoms, 2027-01-01)
 - [ ] #4625 waking up inside the black instead of dying (Powers, 2027-01-01)
 - [ ] #4623 the Unburied: a headless giant over the Black Reef, and a way to end the Reef King for good (Powers, Kingdoms, 2027-01-01)
+- [ ] #4622 Mohknee's foot soldiers carry matchlocks (Kingdoms, 2027-01-01)
 - [ ] #4621 takedowns the spot makes, weapons torn out of hands, and things pulled down on people (Powers, 2027-01-01)
 - [ ] #4620 the Pallbearer: a giant a hundred blocks tall walks with the Reef King on the last nights (Powers, Kingdoms, 2027-01-01)
+- [ ] #4618 symbiote bodies: white, red and black, and a red body that writhes (Powers, 2027-01-01)
 - [ ] #4617 four dragons' poses the right way round (Kingdoms, 2027-01-01)
 - [ ] #4616 the Bellwardens: people who hunt symbiotes once the sky has broken (Powers, Kingdoms, 2027-01-01)
 - [ ] #4614 web slingers have fourteen finishers of their own (Powers, Kitchen, 2027-01-01)
 - [ ] #4613 more block and parry sounds (Powers, 2027-01-01)
 - [ ] #4610 game tests for ash (Kingdoms, Kitchen, 2027-01-01)
+- [ ] #4608 web foes to the ground (Powers, Kitchen, 2027-01-01)
 - [ ] #4607 the Big Suit is The Wound - a new five block body, hands and feet that bend, glowing veins (Powers, 2027-01-01)
 - [ ] #4606 every Mohknee house has its own crest (Kingdoms, 2027-01-01)
 - [ ] #4605 follow Kingdoms' moved classes and skills (Powers, Kingdoms, Kitchen, 2027-01-01)
@@ -79,12 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4554 pushing a falling world away is the easier way out, and breaking it late rains it on you (Powers, Kingdoms, 2026-12-31)
 - [ ] #4553 Storm harpoon - it holds a drake on a line while the lightning runs through it (Kingdoms, 2026-12-31)
 - [ ] #4552 the joined land is heavier, and you feel it in falls, throws and training (Powers, 2026-12-31)
-- [ ] #4551 UI overhaul step 4c: other mods in the kit (Powers, 2026-12-31)
-- [ ] #4550 UI overhaul step 4a: menus in the kit, and one Menu look setting (Powers, Kingdoms, Kitchen, 2026-12-31)
-- [ ] #4549 UI overhaul step 3b: the downed screen and a ready chime (Powers, Kingdoms, 2026-12-31)
-- [ ] #4548 UI overhaul step 3a: HUD-less play and the Glance key (Powers, Kingdoms, Kitchen, 2026-12-31)
-- [ ] #4547 Solmeri grab takes what the crosshair is on, keeps people in the arms, and tears stone (Powers, 2026-12-31)
-- …and 1618 older ones.
+- …and 1623 older ones.
 
 ## Health
 
