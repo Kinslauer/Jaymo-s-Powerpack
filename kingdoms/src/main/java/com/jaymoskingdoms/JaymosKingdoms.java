@@ -445,6 +445,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		TowerWatch.register();
 		BlossomClans.register();
 		HouseCrests.register();
+		HouseBlades.register();
 		VillageStyles.register();
 		RoadOutposts.register();
 		Outliers.register();

@@ -12,5 +12,5 @@ Andy also said on 2026-12-31: "we have all req permission for the builds too", s
 Still needed for the credits: who gave the permission, and whether it covers the "Player Mob Models" pack.
 
 Andy (Kinslauer) said on 2026-12-31 of all five of the reference mods Gemini rebuilt: "we have permission to ship everything". They are to be
-credited in `docs/PackPage-Credits.md` when anything of theirs goes in. Nothing has been taken yet: the picks are at
+credited in `docs/PackPage-Credits.md` when anything of theirs goes in. Taken so far: the Blade of the Kensei's texture (`textures/item/family_blade.png`). The picks are at
 https://claude.ai/artifact/NsoovfMVKMhoDNJAmQ4k6W.

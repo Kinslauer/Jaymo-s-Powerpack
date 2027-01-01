@@ -1,0 +1,6 @@
+{
+  "parent": "jaymoskingdoms:item/epic_knights/iron_katana",
+  "textures": {
+    "layer0": "jaymoskingdoms:item/family_blade"
+  }
+}

@@ -261,6 +261,8 @@ public final class LifeStory {
 	static final int ROCK_CAMP_MIN = 34, ROCK_CAMP_MAX = 48, ROCK_BOTTOM_FOOD = 3;
 	/** How many standing camps, nearest first, a camp road looks round for a spot before a camp is raised for it ({@link #campSpot}). */
 	static final int CAMP_TRIES = 6;
+	/** A start on Mohknee ({@link #mohkneeWild}): this many spots are looked at, this far (blocks) from any seat. */
+	static final int EAST_TRIES = 64, EAST_CLEAR = 200;
 	/** How long a start that found nowhere waits before it looks again from a new point (ms; {@link Departure#elsewhere}). */
 	static final long ELSEWHERE_MS = 3000L;
 	static final int SENTENCED_REPUTATION = -30;
@@ -807,7 +809,7 @@ public final class LifeStory {
 				Answer.road(Start.HIDEOUT, Items.BARREL),
 				Answer.road(Start.CAST_OUT, Items.SLIME_BALL),
 				Answer.road(Start.GREENSKIN, Items.ROTTEN_FLESH),
-				Answer.road(Start.HEIRLOOM, Items.IRON_SWORD),
+				Answer.road(Start.HEIRLOOM, EasternArms.item("iron_katana", Items.IRON_SWORD)),
 				Answer.road(Start.TRADER, Items.CHEST),
 				Answer.road(Start.PUP, Items.BONE),
 				Answer.road(Start.NOBODIES, Items.WOODEN_SWORD),
@@ -2521,7 +2523,14 @@ public final class LifeStory {
 		// (Tiv) the place the start chose (a seat, a camp, a wreck...), noted as yours once you're there; null: where you woke
 		BlockPos place = null;
 		// (Andy 2026-12-03) the wild starts and the farmhand of a heritage of a harsher land set out from its own land
-		BlockPos home = (HOME_WILD.contains(start) || start == Start.VILLAGE) && !SKIPPING ? homeLand(level, heritage, spawn, setOut) : null;
+		// (Andy 2027-01-01: "you should also start in mohknee with that start from now on") the family blade wakes on Mohknee, whatever
+		// your blood, and nowhere else while the world has it
+		boolean east = start == Start.HEIRLOOM && !SKIPPING && hasMohknee(level);
+		if (east) {
+			// (an ocean from wherever you last died: that death holds no new life near it)
+			DEATH_HARSH = true;
+		}
+		BlockPos home = east ? mohkneeWild(level, setOut, random) : (HOME_WILD.contains(start) || start == Start.VILLAGE) && !SKIPPING ? homeLand(level, heritage, spawn, setOut) : null;
 		BlockPos wildFrom = home != null && start != Start.VILLAGE ? home : spawn;
 		int wildMin = wildFrom == spawn ? WILD_MIN : 0, wildMax = wildFrom == spawn ? WILD_MAX : HOME_NEAR;
 		// (a Solmeri of the blood that stayed wakes in an ordinary town, whose people know nothing of it)
@@ -2834,7 +2843,7 @@ public final class LifeStory {
 			}
 			case HEIRLOOM, PUP, NOBODIES -> {
 				// (0.7.414) the kit roads that set out from the wild: a family blade, a pup, three hired hands
-				to = spot(level, mate, wildFrom, wildMin, wildMax, random);
+				to = east && home == null ? null : spot(level, mate, wildFrom, wildMin, wildMax, random);
 			}
 			case MOON_CURSED -> {
 				// (0.7.417) the wild, or the edge of a village if one stands near (with a mate, beside them)
@@ -3119,7 +3128,7 @@ public final class LifeStory {
 			wanted.chosenWait = !SKIPPING;
 			return null;
 		}
-		if (to == null && !LOOSE_ROADS.contains(start)) {
+		if (to == null && (east || !LOOSE_ROADS.contains(start))) {
 			// (2026-12-03) nowhere for this start round here, nothing left to make for it: never the wild in its stead unless the
 			// player chooses it (the skip load button, StoryBegin); looked for again from a new point (Departure#elsewhere)
 			JaymosKingdoms.LOGGER.info("{}'s start ({}) found no place: none in reach of {}, {}", player.getName().getString(), start, spawn.getX(), spawn.getZ());
@@ -4424,6 +4433,39 @@ public final class LifeStory {
 		}
 		JaymosKingdoms.LOGGER.info("{} land from {}, {}: {} ({} ms)", heritage, from.getX(), from.getZ(),
 			found == null ? "none within " + SNOW_FAR + " blocks" : found.getX() + ", " + found.getZ(), (System.nanoTime() - since) / 1_000_000L);
+		if (wanted != null) {
+			wanted.placeRead = true;
+			wanted.place = found;
+		}
+		return found;
+	}
+
+	/** Whether {@code level} has Mohknee: the Overworld's own ground, with the land inside the world's border. */
+	static boolean hasMohknee(ServerLevel level) {
+		return com.jaymoskingdoms.seas.Mohknee.overworld(Stacked.overworldGround(level).generator())
+			&& level.getWorldBorder().isWithinBounds(new BlockPos(com.jaymoskingdoms.seas.Mohknee.CENTRE_X, 0, com.jaymoskingdoms.seas.Mohknee.CENTRE_Z));
+	}
+
+	/**
+	 * Somewhere in Mohknee's wild: dry by the seed, {@link #EAST_CLEAR} from any seat known there, and as free as any start's place
+	 * ({@link #freeSpot}). Read once a setting out ({@link Wanted#place}). Null: none in {@link #EAST_TRIES} looks.
+	 */
+	static @Nullable BlockPos mohkneeWild(ServerLevel level, @Nullable Wanted wanted, RandomSource random) {
+		if (wanted != null && wanted.placeRead) {
+			return wanted.place;
+		}
+		double reach = com.jaymoskingdoms.seas.Mohknee.LAND - com.jaymoskingdoms.seas.Mohknee.WOBBLE;
+		BlockPos found = null;
+		for (int i = 0; i < EAST_TRIES && found == null; i++) {
+			double angle = random.nextDouble() * Math.PI * 2.0, far = Math.sqrt(random.nextDouble()) * reach;
+			BlockPos at = new BlockPos(com.jaymoskingdoms.seas.Mohknee.CENTRE_X + Mth.floor(Math.cos(angle) * far), 0,
+				com.jaymoskingdoms.seas.Mohknee.CENTRE_Z + Mth.floor(Math.sin(angle) * far));
+			if (freeSpot(level, at) && awayFromDeath(at) && foreseenDry(level, at.getX(), at.getZ())
+				&& Factions.all(level.getServer()).stream().noneMatch(f -> !f.fallen() && flat(f.seat(), at) < (double) EAST_CLEAR * EAST_CLEAR)) {
+				found = at;
+			}
+		}
+		JaymosKingdoms.LOGGER.info("A start on Mohknee: {}", found == null ? "no free dry land in " + EAST_TRIES + " looks" : found.getX() + ", " + found.getZ());
 		if (wanted != null) {
 			wanted.placeRead = true;
 			wanted.place = found;
