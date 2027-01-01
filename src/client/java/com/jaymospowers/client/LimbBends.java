@@ -45,6 +45,8 @@ public final class LimbBends {
 		// and running knees, slides, long jumps, safety taps and sky dives (track 5)
 		com.jaymospowers.client.freerun.RunPose.bendLimbs(model, state);
 		com.jaymospowers.client.freerun.moves.RunMovesPose.bendLimbs(model, state);
+		// and what is left of the folds of the pose before, when one has just given way to another
+		com.jaymospowers.client.fight.PoseGuard.bendLimbs(model, state);
 	}
 
 	/**

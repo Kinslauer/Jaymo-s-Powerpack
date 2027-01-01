@@ -1,6 +1,7 @@
 package com.jaymoskitchen.pw.client.mixin;
 
 import com.jaymoskitchen.pw.client.combat.CombatPoses;
+import com.jaymoskitchen.pw.client.combat.StepStance;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -31,6 +32,7 @@ abstract class PoseLayersLivingEntityRendererMixin {
 		CallbackInfo ci) {
 		CombatPoses.apply(this.model, state);
 		CombatPoses.over(this.model, state, true);
+		StepStance.layers(this.model, state, poseStack, camera);
 		// (a body held in a hit-stop holds its weapon where its hand is kept)
 		com.jaymoskitchen.pw.client.HitStopClient.applyModel(this.model, state);
 	}

@@ -210,6 +210,12 @@ public final class BashPose {
 		}
 	}
 
+	/** How far the right knee (or the left) of a step under way is bent (radians). */
+	static float knee(LivingEntityRenderState state, boolean right) {
+		Posed posed = state.getData(KEY);
+		return posed == null ? 0.0F : right == posed.right() ? posed.trunk().trailKnee : posed.trunk().leadKnee;
+	}
+
 	static void lay(Posed posed, @Nullable ModelPart head, @Nullable ModelPart right, @Nullable ModelPart left, @Nullable ModelPart rightLeg,
 		@Nullable ModelPart leftLeg) {
 		float e = posed.strike(), c = posed.charge();

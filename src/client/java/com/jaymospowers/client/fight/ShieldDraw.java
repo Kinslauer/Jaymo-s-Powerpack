@@ -1,5 +1,6 @@
 package com.jaymospowers.client.fight;
 
+import com.jaymospowers.client.PoseTakeover;
 import com.jaymospowers.client.mixin.ItemLayerAccessor;
 import com.jaymospowers.client.mixin.ItemStateLayersAccessor;
 import com.jaymospowers.fight.Shields;
@@ -10,6 +11,7 @@ import java.util.Map;
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.resources.model.cuboid.ItemTransform;
 import net.minecraft.util.Mth;
@@ -26,7 +28,8 @@ import org.jspecify.annotations.Nullable;
  * and with the fighter's own blade beside it instead of through it.
  * <ul>
  * <li><b>The arm</b> ({@link #arm}) has one pose behind a raised shield and another with the shield down, and the switch is at
- * once. What the last drawn pose was away from the new one fades over {@link #TICKS}.</li>
+ * once. What the last drawn pose was away from the new one fades over {@link #TICKS}.
+ * Before that it's swung out of the chest and the head, if it's in them ({@link ArmClear}).</li>
  * <li><b>The shield in the hand</b> ({@link #turned}) has two holds of its own, one for blocking, and the game changes them
  * at once as well: it turns from one to the other over the same time, about its handle.</li>
  * <li><b>The body</b> ({@link #offBody}): the handle sticks out of the inside of the arm, so the shield is carried just that much further out.</li>
@@ -64,8 +67,9 @@ final class ShieldDraw {
 		final Matrix4f drawn = new Matrix4f();
 		final Quaternionf turned = new Quaternionf();
 		final Vector3f moved = new Vector3f();
-		/** How far it's carried out to clear the body (the hand's frame, blocks). */
+		/** How far it's carried out to clear the body (the hand's frame, blocks), and when that was last asked. */
 		final Vector3f out = new Vector3f();
+		float outAt;
 		boolean easing;
 	}
 
@@ -93,13 +97,15 @@ final class ShieldDraw {
 	}
 
 	private static @Nullable Body body(Object state) {
-		if (!(state instanceof AvatarRenderState avatar)) {
+		Integer id = state instanceof AvatarRenderState avatar ? Integer.valueOf(avatar.id)
+			: state instanceof LivingEntityRenderState mob ? mob.getData(PoseTakeover.MOB_ID) : null;
+		if (id == null) {
 			return null;
 		}
 		if (BODIES.size() > MOST) {
 			BODIES.clear();
 		}
-		return BODIES.computeIfAbsent(avatar.id, i -> new Body(new Arm(), new Arm(), new Hold(), new Hold(), new Blade()));
+		return BODIES.computeIfAbsent(id, i -> new Body(new Arm(), new Arm(), new Hold(), new Hold(), new Blade()));
 	}
 
 	/** How much of a change {@code since} ticks ago is still to go. */
@@ -124,6 +130,9 @@ final class ShieldDraw {
 		int side = right ? -1 : 1;
 		BodyRig.Part arm = right ? posed.rig.rightArm : posed.rig.leftArm;
 		int pose = posed.shieldSide == side && posed.shieldStance != null ? 1 + posed.shieldStance.ordinal() : 0;
+		if (pose != 0) {
+			clear(posed.rig, arm, side, posed.slim);
+		}
 		arm(right ? body.right : body.left, arm, pose, state.ageInTicks);
 		ItemStackRenderState item = right ? state.rightHandItemState : state.leftHandItemState;
 		Matrix4f hold = hold(item);
@@ -134,11 +143,15 @@ final class ShieldDraw {
 		Hold track = right ? body.rightHold : body.leftHold;
 		turned(track, transform(item), held, state.ageInTicks);
 		track.out.zero();
+		track.outAt = state.ageInTicks;
 		boolean plain = special(item);
 		if (plain) {
 			offBody(arm, posed.rig.body, held, side, posed.slim, track.out);
 		}
 		if (posed.mainWeapon && plain) {
+			if (pose != 0) {
+				ahead(posed.rig, -side, posed.slim);
+			}
 			besideShield(body.blade, posed.rig, posed.sprite ? SPRITE : reach(state.getMainHandItemState()), inHand(arm, side, posed.slim).mul(held),
 				side, posed.slim, state.ageInTicks);
 		}
@@ -153,8 +166,40 @@ final class ShieldDraw {
 		}
 		Matrix4f held = new Matrix4f(hold);
 		Hold track = arm == HumanoidArm.RIGHT ? body.rightHold : body.leftHold;
-		if (turned(track, transform(item), held, state.ageInTicks) || track.out.lengthSquared() > 0.0F) {
-			poses.mulPose(held.translateLocal(track.out).mul(hold.invert()));
+		// (a fight's pose that has let go of the arm asks no more: what it was carried out by fades)
+		Vector3f out = new Vector3f(track.out).mul(Math.abs(state.ageInTicks - track.outAt) <= LOST + TICKS ? left(state.ageInTicks - track.outAt) : 0.0F);
+		if (turned(track, transform(item), held, state.ageInTicks) || out.lengthSquared() > 0.0F) {
+			poses.mulPose(held.translateLocal(out).mul(hold.invert()));
+		}
+	}
+
+	private static final ArmClear CLEAR = new ArmClear();
+	private static final ArmClear.Limb LIMB = new ArmClear.Limb();
+
+	/** A raised shield's arm reaches across in front of its own chest: swung clear of it. */
+	static void clear(BodyRig rig, BodyRig.Part arm, int side, boolean slim) {
+		CLEAR.part(0, CHEST, rig.body.x, rig.body.y, rig.body.z, turn(rig.body));
+		CLEAR.part(1, HEAD, rig.head.x, rig.head.y, rig.head.z, turn(rig.head));
+		LIMB.set(ArmClear.arm(side, slim), side, arm.x, arm.y, arm.z, turn(arm), 0.0F);
+		if (CLEAR.swing(LIMB)) {
+			turn(arm, LIMB.turn);
+		}
+	}
+
+	/** The weapon's arm behind a raised shield, clear of the chest with what it holds, before the blade looks for its way past the shield. */
+	static void ahead(BodyRig rig, int side, boolean slim) {
+		BodyRig.Part arm = side < 0 ? rig.rightArm : rig.leftArm;
+		CLEAR.part(0, CHEST, rig.body.x, rig.body.y, rig.body.z, turn(rig.body));
+		CLEAR.part(1, HEAD, rig.head.x, rig.head.y, rig.head.z, turn(rig.head));
+		LIMB.set(ArmClear.arm(side, slim), side, arm.x, arm.y, arm.z, turn(arm), 0.0F);
+		Vector3f way = turn(rig.body).transform(new Vector3f(0.0F, 0.0F, -1.0F));
+		float by = CLEAR.ahead(LIMB, null, way);
+		if (by > 0.0F) {
+			rig.grip.fma(by, way);
+			arm.x = LIMB.x;
+			arm.y = LIMB.y;
+			arm.z = LIMB.z;
+			turn(arm, LIMB.turn);
 		}
 	}
 
@@ -243,8 +288,11 @@ final class ShieldDraw {
 
 	/** Where a hand holds things, in the model's space (blocks), as the game's own layer puts it there. */
 	static Matrix4f inHand(BodyRig.Part arm, int side, boolean slim) {
-		return new Matrix4f().translation((arm.x - (slim ? side * 0.5F : 0.0F)) / 16.0F, arm.y / 16.0F, arm.z / 16.0F).rotateZYX(arm.zRot, arm.yRot, arm.xRot)
-			.rotateX(-Mth.HALF_PI).rotateY(Mth.PI).translate(-side / 16.0F, 0.125F, -0.625F);
+		return inHand(arm.x, arm.y, arm.z, turn(arm), side, slim);
+	}
+
+	static Matrix4f inHand(float x, float y, float z, Quaternionf turn, int side, boolean slim) {
+		return new Matrix4f().translation((x - (slim ? side * 0.5F : 0.0F)) / 16.0F, y / 16.0F, z / 16.0F).rotate(turn).rotateX(-Mth.HALF_PI).rotateY(Mth.PI).translate(-side / 16.0F, 0.125F, -0.625F);
 	}
 
 	// ---- clear of the body ---------------------------------------------------------------------------------------------------
@@ -270,36 +318,7 @@ final class ShieldDraw {
 
 	/** How far two boxes would have to be moved apart to part (pixels), 0 when they don't meet. */
 	static float deep(Matrix4f a, float[] ofA, Matrix4f b, float[] ofB) {
-		Vector3f[] x = axes(a), y = axes(b);
-		Vector3f apart = middle(b, ofB).sub(middle(a, ofA));
-		float least = Float.MAX_VALUE;
-		Vector3f axis = new Vector3f();
-		for (int i = 0; i < 3; i++) {
-			least = Math.min(least, Math.min(over(x[i], x, ofA, y, ofB, apart), over(y[i], x, ofA, y, ofB, apart)));
-			for (int j = 0; j < 3; j++) {
-				if (x[i].cross(y[j], axis).lengthSquared() > 1.0E-4F) {
-					least = Math.min(least, over(axis.normalize(), x, ofA, y, ofB, apart));
-				}
-			}
-		}
-		return Math.max(0.0F, least);
-	}
-
-	private static Vector3f[] axes(Matrix4f m) {
-		return new Vector3f[] {m.transformDirection(new Vector3f(1, 0, 0)).normalize(), m.transformDirection(new Vector3f(0, 1, 0)).normalize(),
-			m.transformDirection(new Vector3f(0, 0, 1)).normalize()};
-	}
-
-	private static Vector3f middle(Matrix4f m, float[] box) {
-		return m.transformPosition(new Vector3f(box[0] + box[3], box[1] + box[4], box[2] + box[5]).mul(0.5F / 16.0F)).mul(16.0F);
-	}
-
-	private static float over(Vector3f axis, Vector3f[] x, float[] a, Vector3f[] y, float[] b, Vector3f apart) {
-		float sum = -Math.abs(axis.dot(apart));
-		for (int i = 0; i < 3; i++) {
-			sum += (a[i + 3] - a[i]) * 0.5F * Math.abs(axis.dot(x[i])) + (b[i + 3] - b[i]) * 0.5F * Math.abs(axis.dot(y[i]));
-		}
-		return sum;
+		return TurnedBox.into(new TurnedBox().set(ofA, a), new TurnedBox().set(ofB, b));
 	}
 
 	// ---- the blade beside the shield ------------------------------------------------------------------------------------------
@@ -334,25 +353,38 @@ final class ShieldDraw {
 		rig.blade.premul(track.turned);
 	}
 
-	/** The turn that costs least: none where the blade's clear as it is. {@code had}: the one it had, if any. */
+	/**
+	 * The turn that costs least: none where the blade's clear as it is. {@code had}: the one it had, if any. Small turns are tried
+	 * first, to every side, so one that's clear ends the search: nothing further round could cost less.
+	 */
 	private static Quaternionf aside(@Nullable Quaternionf had, Vector3f grip, Quaternionf blade, float reach, Matrix4f[] at, float[][] boxes) {
 		Quaternionf best = new Quaternionf();
-		float least = into(grip, blade, reach, at, boxes) * DEEP;
+		TurnedBox[] in = new TurnedBox[boxes.length];
+		for (int i = 0; i < in.length; i++) {
+			in[i] = new TurnedBox().set(boxes[i], at[i]);
+		}
+		TurnedBox held = new TurnedBox();
+		float[] box = {-WIDE, -THICK, -reach, WIDE, THICK, -FIST};
+		float least = into(held.set(box, grip.x, grip.y, grip.z, blade), in, Float.MAX_VALUE) * DEEP;
 		if (least <= 0.0F) {
 			return best;
 		}
+		Vector3f[] about = new Vector3f[WAYS];
 		for (int way = 0; way < WAYS; way++) {
 			float round = way * Mth.TWO_PI / WAYS;
-			Vector3f about = blade.transform(new Vector3f(Mth.cos(round), Mth.sin(round), 0.0F));
-			for (int by = LOOK; by <= ASIDE && by < least; by += LOOK) {
-				Quaternionf turn = new Quaternionf().rotationAxis(by * Mth.DEG_TO_RAD, about);
+			about[way] = blade.transform(new Vector3f(Mth.cos(round), Mth.sin(round), 0.0F));
+		}
+		Quaternionf turn = new Quaternionf(), turned = new Quaternionf();
+		for (int by = LOOK; by <= ASIDE && by < least; by += LOOK) {
+			for (int way = 0; way < WAYS; way++) {
+				turn.rotationAxis(by * Mth.DEG_TO_RAD, about[way]);
 				float cost = by + across(had, turn) * OTHER;
 				if (cost < least) {
-					cost += into(grip, new Quaternionf(turn).mul(blade), reach, at, boxes) * DEEP;
+					cost += into(held.set(box, grip.x, grip.y, grip.z, turn.mul(blade, turned)), in, (least - cost) / DEEP) * DEEP;
 				}
 				if (cost < least) {
 					least = cost;
-					best = turn;
+					best.set(turn);
 				}
 			}
 		}
@@ -364,18 +396,17 @@ final class ShieldDraw {
 		if (had == null) {
 			return 0.0F;
 		}
-		Vector3f a = new Vector3f(had.x, had.y, had.z).mul(had.w < 0.0F ? -1.0F : 1.0F), b = new Vector3f(turn.x, turn.y, turn.z);
-		float long1 = a.length(), long2 = b.length();
-		return long1 < 1.0E-3F ? 0.0F : Math.min(long1, long2) * (1.0F - a.dot(b) / (long1 * long2)) * 2.0F * Mth.RAD_TO_DEG;
+		float sign = had.w < 0.0F ? -1.0F : 1.0F;
+		float long1 = Mth.sqrt(had.x * had.x + had.y * had.y + had.z * had.z), long2 = Mth.sqrt(turn.x * turn.x + turn.y * turn.y + turn.z * turn.z);
+		float dot = (had.x * turn.x + had.y * turn.y + had.z * turn.z) * sign;
+		return long1 < 1.0E-3F ? 0.0F : Math.min(long1, long2) * (1.0F - dot / (long1 * long2)) * 2.0F * Mth.RAD_TO_DEG;
 	}
 
-	/** How deep a blade is in all of {@code boxes} together (pixels), past what only touches. */
-	private static float into(Vector3f grip, Quaternionf blade, float reach, Matrix4f[] at, float[][] boxes) {
-		Matrix4f held = new Matrix4f().translation(grip.x / 16.0F, grip.y / 16.0F, grip.z / 16.0F).rotate(blade);
-		float[] box = {-WIDE, -THICK, -reach, WIDE, THICK, -FIST};
+	/** How deep a blade is in all of {@code in} together (pixels), past what only touches; once it's over {@code most}, that's enough to know. */
+	private static float into(TurnedBox blade, TurnedBox[] in, float most) {
 		float sum = 0.0F;
-		for (int i = 0; i < boxes.length; i++) {
-			sum += Math.max(0.0F, deep(at[i], boxes[i], held, box) - GRAZE);
+		for (int i = 0; i < in.length && sum < most; i++) {
+			sum += Math.max(0.0F, TurnedBox.into(in[i], blade) - GRAZE);
 		}
 		return sum;
 	}

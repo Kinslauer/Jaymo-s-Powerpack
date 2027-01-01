@@ -1,11 +1,12 @@
 package com.jaymoskitchen.pw.client.combat;
 
 import com.jaymoskitchen.pw.client.PoseTakeover;
-import com.jaymoskitchen.pw.client.PosedCopy;
+import com.jaymoskitchen.pw.client.mixin.ModelPartCubesAccessor;
 import com.jaymoskitchen.pw.client.power.wind.CombatAnimCompat;
-import net.minecraft.client.model.HumanoidModel;
+import java.util.List;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.monster.illager.IllagerModel;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
@@ -25,28 +26,31 @@ public final class ArmClear {
 	static final float GRAZE = 0.35F;
 	/** The furthest an arm is swung, and how finely that's looked for (radians). */
 	private static final float MOST = 70.0F * Mth.DEG_TO_RAD, LOOK = 5.0F * Mth.DEG_TO_RAD;
-	/** Where along the arm it counts, against the chest and the head (pixels from the shoulder it turns about): above, it's the joint; and its end. */
+	/** Where along the arm it counts, against the chest and the head (pixels from the shoulder it turns about): above, it's the joint. */
 	private static final float[] FROM = {2.0F, 3.0F};
-	private static final float TO = 10.0F;
-	/** The middle of the chest and of the head, and their half sizes. */
-	private static final float[][] BOXES = {{0, 6, 0, 4, 6, 2}, {0, -4, 0, 4, 4, 4}};
+	/** The game's chest, head and arms, for a model whose own can't be read: least x, y, z, most x, y, z. */
+	private static final float[] CHEST = {-4, 0, -2, 4, 12, 2}, HEAD = {-4, -8, -4, 4, 0, 4}, RIGHT = {-3, -2, -2, 1, 10, 2}, LEFT = {-1, -2, -2, 3, 10, 2},
+		SLIM_RIGHT = {-2, -2, -2, 1, 10, 2}, SLIM_LEFT = {-1, -2, -2, 2, 10, 2};
 
 	private ArmClear() {
 	}
 
 	/** The last of the poses. */
 	public static void apply(Model<?> model, Object renderState) {
-		if (!(model instanceof HumanoidModel<?> person) || !(renderState instanceof LivingEntityRenderState state) || state.isBaby || state.deathTime > 0.0F
-			|| PosedCopy.of(person) || CombatAnimCompat.firstPersonPass(state)) {
+		if (!(renderState instanceof LivingEntityRenderState state) || state.isBaby || state.deathTime > 0.0F || CombatAnimCompat.firstPersonPass(state)) {
 			return;
+		}
+		ModelPart[] parts = PoseEase.parts(model);
+		if (parts == null || !parts[2].visible && model instanceof IllagerModel<?>) {
+			return; // (an illager's crossed arms are one piece, folded before it)
 		}
 		if (state.getData(BashPose.KEY) == null
 			&& (state instanceof AvatarRenderState avatar ? PoseTakeover.posedOtherwise(avatar) : PoseTakeover.mobPosedOtherwise(state))) {
 			return;
 		}
 		boolean slim = state instanceof AvatarRenderState avatar && avatar.skin != null && avatar.skin.model() == PlayerModelType.SLIM;
-		clear(person.head, person.body, person.rightArm, 1, slim);
-		clear(person.head, person.body, person.leftArm, -1, slim);
+		clear(parts[0], parts[1], parts[2], 1, slim);
+		clear(parts[0], parts[1], parts[3], -1, slim);
 	}
 
 	/** {@code side}: 1 the right arm, -1 the left. */
@@ -80,27 +84,20 @@ public final class ArmClear {
 	/** An arm among the chest and the head it might be in. */
 	private static final class Probe {
 		final Quaternionf arm;
-		private final Vector3f shoulder;
-		private final float middle, half;
-		/** Each box's own axes and its middle; and the arm's axes. */
-		private final Vector3f[][] axes = new Vector3f[2][];
-		private final Vector3f[] at = new Vector3f[2];
-		private final Vector3f[] own = {new Vector3f(), new Vector3f(), new Vector3f()};
+		private final float x, y, z;
+		private final float[] box;
+		private final TurnedBox[] in = {new TurnedBox(), new TurnedBox()};
+		private final TurnedBox limb = new TurnedBox();
 		private final Quaternionf swung = new Quaternionf();
-		private final Vector3f apart = new Vector3f(), axis = new Vector3f();
 
 		Probe(ModelPart head, ModelPart body, ModelPart arm, int side, boolean slim) {
 			this.arm = TrunkLean.turn(arm);
-			this.shoulder = new Vector3f(arm.x, arm.y, arm.z);
-			// (an arm reaches a pixel in from its shoulder, and three out, or two)
-			this.middle = side * (slim ? -0.5F : -1.0F);
-			this.half = slim ? 1.5F : 2.0F;
-			ModelPart[] parts = {body, head};
-			for (int b = 0; b < 2; b++) {
-				Quaternionf turn = TrunkLean.turn(parts[b]);
-				this.axes[b] = new Vector3f[] {turn.transform(new Vector3f(1, 0, 0)), turn.transform(new Vector3f(0, 1, 0)), turn.transform(new Vector3f(0, 0, 1))};
-				this.at[b] = turn.transform(new Vector3f(BOXES[b][0], BOXES[b][1], BOXES[b][2])).add(parts[b].x, parts[b].y, parts[b].z);
-			}
+			this.x = arm.x;
+			this.y = arm.y;
+			this.z = arm.z;
+			this.box = box(arm, side > 0 ? slim ? SLIM_RIGHT : RIGHT : slim ? SLIM_LEFT : LEFT).clone();
+			this.in[0].set(box(body, CHEST), body.x, body.y, body.z, TrunkLean.turn(body));
+			this.in[1].set(box(head, HEAD), head.x, head.y, head.z, TrunkLean.turn(head));
 		}
 
 		/** The least turn about {@code way} that brings the arm out, or {@link #MOST}. */
@@ -126,38 +123,27 @@ public final class ArmClear {
 
 		/** How deep the arm, turned by {@code by} about {@code way}, is in the chest or the head (pixels): how far it'd have to be moved to part them. */
 		float depth(@Nullable Vector3f way, float by) {
-			this.swung.set(this.arm);
-			if (way != null) {
-				this.swung.identity().rotationAxis(by, way).mul(this.arm);
+			if (way == null) {
+				this.swung.set(this.arm);
+			} else {
+				this.swung.rotationAxis(by, way).mul(this.arm);
 			}
-			this.swung.transform(this.own[0].set(1, 0, 0));
-			this.swung.transform(this.own[1].set(0, 1, 0));
-			this.swung.transform(this.own[2].set(0, 0, 1));
 			return Math.max(in(0), in(1));
 		}
 
-		private float in(int box) {
-			this.apart.set(this.shoulder).fma(this.middle, this.own[0]).fma((FROM[box] + TO) * 0.5F, this.own[1]).sub(this.at[box]);
-			float least = Float.MAX_VALUE;
-			for (int i = 0; i < 3 && least > 0.0F; i++) {
-				least = Math.min(least, Math.min(over(box, this.own[i]), over(box, this.axes[box][i])));
-				for (int j = 0; j < 3; j++) {
-					this.own[i].cross(this.axes[box][j], this.axis);
-					if (this.axis.lengthSquared() > 1.0E-4F) {
-						least = Math.min(least, over(box, this.axis.normalize()));
-					}
-				}
-			}
-			return Math.max(0.0F, least);
+		private float in(int which) {
+			this.box[1] = FROM[which];
+			return TurnedBox.into(this.limb.set(this.box, this.x, this.y, this.z, this.swung), this.in[which]);
 		}
+	}
 
-		/** How much the two overlap seen along {@code axis}. */
-		private float over(int box, Vector3f axis) {
-			Vector3f[] its = this.axes[box];
-			float[] half = BOXES[box];
-			return this.half * Math.abs(axis.dot(this.own[0])) + (TO - FROM[box]) * 0.5F * Math.abs(axis.dot(this.own[1])) + 2.0F * Math.abs(axis.dot(this.own[2]))
-				+ half[3] * Math.abs(axis.dot(its[0])) + half[4] * Math.abs(axis.dot(its[1])) + half[5] * Math.abs(axis.dot(its[2]))
-				- Math.abs(axis.dot(this.apart));
+	/** A part's own (first) box, or the game's. */
+	private static float[] box(ModelPart part, float[] usual) {
+		List<ModelPart.Cube> cubes = ((ModelPartCubesAccessor) (Object) part).jaymoskitchen$cubes();
+		if (cubes.isEmpty()) {
+			return usual;
 		}
+		ModelPart.Cube cube = cubes.getFirst();
+		return new float[] {cube.minX, cube.minY, cube.minZ, cube.maxX, cube.maxY, cube.maxZ};
 	}
 }

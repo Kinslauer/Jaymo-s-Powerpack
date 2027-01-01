@@ -84,9 +84,29 @@ public final class KneeBend {
 	}
 
 	/** How {@code part} is bent now: the angle, the joint and 1 if sideways, or null if it's straight. */
-	static float @org.jspecify.annotations.Nullable [] of(ModelPart part) {
+	public static float @org.jspecify.annotations.Nullable [] of(ModelPart part) {
 		return SWAPPED.containsKey(part) && ((ModelPartCubesAccessor) (Object) part).jaymospowers$cubes().getFirst() instanceof Bent b
 			? new float[] {b.angle, b.joint, b.sideways ? 1.0F : 0.0F} : null;
+	}
+
+	/** {@code limb} bent by {@code angle} more than it is, if it folds that way already; or bent, if it's straight. */
+	public static void more(ModelPart limb, float angle, float joint, boolean sideways) {
+		if (Math.abs(angle) < EPS) {
+			return;
+		}
+		if (!SWAPPED.containsKey(limb)) {
+			bend(limb, angle, joint, sideways);
+			return;
+		}
+		for (ModelPart part : limb.getAllParts()) {
+			if (SWAPPED.containsKey(part)) {
+				for (ModelPart.Cube cube : ((ModelPartCubesAccessor) (Object) part).jaymospowers$cubes()) {
+					if (cube instanceof Bent bent && bent.sideways == sideways) {
+						bent.angle += angle;
+					}
+				}
+			}
+		}
 	}
 
 	/** Every bent part back to its own boxes. */

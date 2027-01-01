@@ -93,6 +93,9 @@ public final class SwingPose {
 		@Nullable Posed under;
 		float @Nullable [] legs;
 		boolean ready;
+		/** The hands are on something at its own spot, so {@link PoseGuard} leaves them; and which clip this is, where it's told apart from the next by that alone. */
+		boolean pinned;
+		int clip;
 
 		Posed(float[] pose, int hand, boolean slim, float headYaw, float headPitch, Grip hold, boolean offFree, boolean sprite) {
 			this.hold = hold;
@@ -193,6 +196,7 @@ public final class SwingPose {
 		boolean slim = state.skin != null && state.skin.model() == PlayerModelType.SLIM;
 		Posed posed = new Posed(pose, hand, slim, state.yRot, state.xRot, anim.grip, !player.getOffhandItem().isEmpty(), Greatsword.is(stack));
 		posed.armless = armless;
+		posed.clip = anim.style.ordinal();
 		posed.sink = evading == null || own ? 0.0F : evading.evade().sink * evading.lean();
 		posed.stance = evading == null || own ? 0.0F : evading.lean();
 		posed.ownView = own;
@@ -441,9 +445,25 @@ public final class SwingPose {
 		part.zRot = from.zRot;
 	}
 
-	/** Just before {@code item} is drawn in a hand, {@code poses} at that hand ({@link ShieldDraw#turn}). */
+	/** Just before {@code item} is drawn in a hand, {@code poses} at that hand ({@link ShieldDraw#turn}, {@link PoseGuard#hold}). */
 	public static void turnItem(ArmedEntityRenderState state, ItemStackRenderState item, ItemStack stack, HumanoidArm arm, PoseStack poses) {
 		ShieldDraw.turn(state, item, stack, arm, poses);
+		if (!com.jaymospowers.fight.Shields.isShield(stack)) {
+			org.joml.Matrix4f turn = PoseGuard.hold(state, stack, arm, null);
+			if (turn != null) {
+				poses.mulPose(turn);
+			}
+		}
+	}
+
+	/** Where {@link #submitItem} draws a weapon, in the model's space (blocks). */
+	private static org.joml.Matrix4f line(ItemStackRenderState item, org.joml.Vector3f grip, Quaternionf blade) {
+		PoseStack at = new PoseStack();
+		at.translate(grip.x / 16.0F, grip.y / 16.0F, grip.z / 16.0F);
+		at.rotate(blade);
+		at.rotate(ALIGN_HELD);
+		HeldLine.lay(item, at);
+		return at.last().pose();
 	}
 
 	/** The weapon in the main hand, drawn along the rig's blade; true if drawn (the layer's own drawing skipped). */
@@ -474,6 +494,10 @@ public final class SwingPose {
 				poses.scale(VIEW_CLAYMORE_WIDE, VIEW_CLAYMORE_LONG, VIEW_CLAYMORE_WIDE);
 			}
 			HeldLine.lay(item, poses);
+			org.joml.Matrix4f turn = posed.ownView ? null : PoseGuard.hold(state, arm == HumanoidArm.RIGHT ? state.rightHandItemStack : state.leftHandItemStack, arm, line(item, grip, other ? rig.offBlade : rig.blade));
+			if (turn != null) {
+				poses.mulPose(turn);
+			}
 			item.submit(poses, collector, light, OverlayTexture.NO_OVERLAY, state.outlineColor);
 		}
 		poses.popPose();

@@ -14,6 +14,7 @@ abstract class HitPoseModelFeatureRendererMixin {
 		shift = At.Shift.AFTER))
 	private void jaymoskitchen$hitPose(ModelFeatureRenderer.Submit<?> submit, CallbackInfo ci) {
 		CombatPoses.over(submit.model(), submit.state(), false);
+		com.jaymoskitchen.pw.client.combat.StepStance.draw(submit.model(), submit.state());
 	}
 
 	@Inject(method = "prepareModel", at = @At(value = "INVOKE",

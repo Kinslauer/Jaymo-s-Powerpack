@@ -222,6 +222,11 @@ public final class PoseTakeover {
 		return false;
 	}
 
+	/** Whether a body is held, lies or carries in a way only Kitchen, Kingdoms or Carry On poses it. */
+	public static boolean held(LivingEntityRenderState s) {
+		return kitchenPosed(s) || cuddled(s) || carryingBlock(s) || !(s instanceof AvatarRenderState) && kingdomsPosed(s);
+	}
+
 	private static net.fabricmc.fabric.api.client.rendering.v1.@Nullable RenderStateDataKey<?> balanceKey;
 	private static boolean balanceLooked;
 

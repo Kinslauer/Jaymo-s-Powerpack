@@ -1,0 +1,128 @@
+package com.jaymospowers.client.fight;
+
+import net.minecraft.util.Mth;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/**
+ * No body jumps from one pose into another. Each pose moves smoothly by itself, but where one leaves the body and the next
+ * takes it, head and limbs were somewhere else from one frame to the next. Whenever that happens, how far the new pose is from
+ * the last one drawn is kept, and let go over {@link #TICKS}: the new pose runs at its own pace from the start, and the
+ * difference fades away over it. While one pose has the body nothing is changed, so no blow is softened. Only the sums are
+ * here; whose pose it is, {@link PoseGuard} says.
+ */
+final class PoseEase {
+	/** How long a change of pose takes (ticks). */
+	static final float TICKS = 4.0F;
+	/** Not seen for this long (ticks), a body starts afresh. */
+	private static final float LOST = 3.0F;
+	/** The head, body, right and left arm, right and left leg; of which the limbs bend. */
+	static final int PARTS = 6, LIMBS = 4;
+
+	/** Where a body's parts are and how they're turned. */
+	static final class Parts {
+		final Vector3f[] at = new Vector3f[PARTS];
+		final Quaternionf[] turn = new Quaternionf[PARTS];
+
+		Parts() {
+			for (int i = 0; i < PARTS; i++) {
+				this.at[i] = new Vector3f();
+				this.turn[i] = new Quaternionf();
+			}
+		}
+
+		void set(Parts from) {
+			for (int i = 0; i < PARTS; i++) {
+				this.at[i].set(from.at[i]);
+				this.turn[i].set(from.turn[i]);
+			}
+		}
+	}
+
+	/** One body: whose pose it had, how it was drawn last, and how far that was from the pose after. */
+	static final class Track {
+		private long owner;
+		private float seen = Float.NaN, since;
+		private boolean easing;
+		private final Parts drawn = new Parts(), off = new Parts();
+		/** The elbows and knees the same way: the angle, the joint and 1 for a sideways one (as {@code KneeBend} has them). */
+		private final float[][] bent = new float[LIMBS][3], bendOff = new float[LIMBS][3];
+		/** The pose has changed, and how far its elbows and knees are off isn't known yet. */
+		private boolean bends;
+	}
+
+	private PoseEase() {
+	}
+
+	/**
+	 * One frame of a body at {@code now} (ticks), posed as {@code parts}, which is moved to where it's to be drawn; the share
+	 * of the last change that's still to go (0 for none). {@code pinned}: the hands or feet are at one spot, and go there at once.
+	 */
+	static float step(Track track, Parts parts, long owner, boolean pinned, float now) {
+		float passed = now - track.seen;
+		if (!(Math.abs(passed) <= LOST)) {
+			track.easing = track.bends = false;
+			track.owner = owner;
+			for (int i = 0; i < LIMBS; i++) {
+				track.bent[i][0] = track.bendOff[i][0] = 0.0F;
+			}
+		} else if (passed == 0.0F && owner != track.owner) {
+			return 0.0F; // (the same body shown a second time in a frame, in another state)
+		}
+		if (owner != track.owner) {
+			track.owner = owner;
+			track.easing = track.bends = !pinned;
+			track.since = track.seen;
+			for (int i = 0; i < PARTS && !pinned; i++) {
+				track.drawn.at[i].sub(parts.at[i], track.off.at[i]);
+				track.off.turn[i].set(parts.turn[i]).conjugate().premul(track.drawn.turn[i]);
+			}
+		}
+		float left = 0.0F;
+		if (track.easing) {
+			left = left(now - track.since);
+			track.easing = left > 0.0F;
+			for (int i = 0; i < PARTS && left > 0.0F; i++) {
+				parts.at[i].fma(left, track.off.at[i]);
+				parts.turn[i].premul(new Quaternionf().slerp(track.off.turn[i], left));
+			}
+		}
+		return left;
+	}
+
+	/** How much of a change {@code since} ticks ago is still to go. */
+	static float left(float since) {
+		float e = Mth.clamp(since / TICKS, 0.0F, 1.0F);
+		return 1.0F - e * e * (3.0F - 2.0F * e);
+	}
+
+	/** Once {@code parts} is as it will be drawn. */
+	static void drawn(Track track, Parts parts, float now) {
+		if (now != track.seen) {
+			track.drawn.set(parts);
+			track.seen = now;
+		}
+	}
+
+	/** {@code bends}: how each elbow and knee is folded (the angle, the joint and 1 if sideways); how much further it's to be is written there. */
+	static void bend(Track track, float[][] bends, float left) {
+		for (int i = 0; i < LIMBS; i++) {
+			float[] now = bends[i], was = track.bent[i], off = track.bendOff[i];
+			if (track.bends) {
+				// (a joint can't ease from one way of folding into another)
+				boolean alike = now[0] == 0.0F || was[0] == 0.0F || now[2] == was[2];
+				float[] like = now[0] == 0.0F ? was : now;
+				off[0] = alike ? was[0] - now[0] : 0.0F;
+				off[1] = like[1];
+				off[2] = like[2];
+			}
+			boolean straight = now[0] == 0.0F;
+			float more = left > 0.0F && (straight || now[2] == off[2]) ? off[0] * left : 0.0F;
+			was[0] = now[0] + more;
+			was[1] = now[1] = straight ? off[1] : now[1];
+			was[2] = now[2] = straight ? off[2] : now[2];
+			now[0] = more;
+		}
+		track.bends = false;
+	}
+}

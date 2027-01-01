@@ -9,9 +9,14 @@ import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.monster.illager.IllagerModel;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.entity.state.IllagerRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.entity.state.PiglinRenderState;
+import net.minecraft.client.renderer.entity.state.SkeletonRenderState;
+import net.minecraft.client.renderer.entity.state.ZombieRenderState;
 import org.joml.Quaternionf;
 import org.jspecify.annotations.Nullable;
 
@@ -68,18 +73,63 @@ public final class PoseEase {
 			owner |= person.currentSwing != null ? 32 : 0;
 			owner |= person.rightArmPose.ordinal() << 8 | person.leftArmPose.ordinal() << 16;
 		}
+		owner |= switch (state) {
+			case IllagerRenderState illager -> illager.armPose.ordinal() << 24;
+			case PiglinRenderState piglin -> piglin.armPose.ordinal() << 24;
+			case ZombieRenderState zombie -> zombie.isAggressive ? 1 << 24 : 0;
+			case SkeletonRenderState skeleton -> skeleton.isAggressive ? 1 << 24 : 0;
+			default -> 0;
+		};
 		return owner;
+	}
+
+	/** The head, body, right and left arm, right and left leg of a person or an illager, or null for any other model. */
+	static ModelPart @Nullable [] parts(Model<?> model) {
+		if (model instanceof HumanoidModel<?> person) {
+			return PosedCopy.of(person) ? null : new ModelPart[] {person.head, person.body, person.rightArm, person.leftArm, person.rightLeg, person.leftLeg};
+		}
+		if (model instanceof IllagerModel<?> illager) {
+			ModelPart root = illager.root();
+			return new ModelPart[] {root.getChild("head"), root.getChild("body"), root.getChild("right_arm"), root.getChild("left_arm"),
+				root.getChild("right_leg"), root.getChild("left_leg")};
+		}
+		return null;
+	}
+
+	/** The two arms an illager has besides its crossed ones (which are one piece), put where those are. */
+	private static void unfold(IllagerModel<?> illager, ModelPart[] parts) {
+		ModelPart crossed = illager.root().getChild("arms");
+		for (int i = 2; i <= 3; i++) {
+			parts[i].x = crossed.x + (i == 2 ? -5.0F : 5.0F);
+			parts[i].y = crossed.y;
+			parts[i].z = crossed.z;
+			parts[i].xRot = crossed.xRot;
+			parts[i].yRot = crossed.yRot;
+			parts[i].zRot = crossed.zRot;
+		}
+	}
+
+	/** Those two drawn in the place of the crossed ones, while they come out of the fold or go back to it. */
+	private static void shown(IllagerModel<?> illager, ModelPart[] parts) {
+		illager.root().getChild("arms").visible = false;
+		parts[2].visible = parts[3].visible = true;
 	}
 
 	/** After the stances, guards and holds, before a strike or a flinch. {@code layers}: posed for its layers, which comes first. */
 	public static void apply(Model<?> model, Object renderState, boolean layers) {
-		if (!(model instanceof HumanoidModel<?> person) || !(renderState instanceof LivingEntityRenderState state) || PosedCopy.of(person)) {
+		ModelPart[] parts = renderState instanceof LivingEntityRenderState ? parts(model) : null;
+		if (parts == null) {
 			return;
 		}
-		ModelPart[] parts = {person.head, person.body, person.rightArm, person.leftArm, person.rightLeg, person.leftLeg};
+		LivingEntityRenderState state = (LivingEntityRenderState) renderState;
+		boolean folded = model instanceof IllagerModel<?> && !parts[2].visible;
 		if (!layers) {
 			Laid laid = state.getData(KEY);
 			if (laid != null) {
+				if (folded) {
+					unfold((IllagerModel<?>) model, parts);
+					shown((IllagerModel<?>) model, parts);
+				}
 				lay(parts, laid.moved, laid.turned, laid.weight, laid.legs);
 			}
 			return;
@@ -93,9 +143,15 @@ public final class PoseEase {
 			TRACKS.clear();
 		}
 		Track track = TRACKS.computeIfAbsent(id, i -> new Track());
+		if (folded) {
+			unfold((IllagerModel<?>) model, parts);
+		}
 		float[] weight = step(track, parts, owner(state), state.ageInTicks,
 			state.getData(BashPose.KEY) != null || state instanceof HumanoidRenderState swinging && swinging.currentSwing != null);
 		if (weight != null) {
+			if (folded) {
+				shown((IllagerModel<?>) model, parts);
+			}
 			state.setData(KEY, new Laid(track.moved, track.turned, weight[0], weight[1]));
 		}
 	}

@@ -202,7 +202,7 @@
 		"TextureManagerAccessor",
 		"HiddenArmorAvatarRendererMixin",
 		"LimbPickMixin",
-		"PoseLayersLivingEntityRendererMixin",
+		"PoseLayersLivingEntityRendererMixin", "PoseGuardModelFeatureRendererMixin",
 		"CostumePoseLivingEntityRendererMixin",
 		"PoseTakeoverLivingEntityRendererMixin",
 		"ScreenShakeMixin",
