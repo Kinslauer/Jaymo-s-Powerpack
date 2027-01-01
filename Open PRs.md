@@ -1,14 +1,14 @@
 ---
-updated: 2026-12-31 23:15
+updated: 2026-12-31 23:17
 ---
 # Open PRs
 
-8 open, as of 2026-12-31 23:15. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+8 open, as of 2026-12-31 23:17. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4605](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4605) Kingdoms tidy-up 6: classes and skills get their own folder (draft)
 - **Branch:** `claude/kingdoms-move-6` · **Updated:** 2027-01-01 (today)
-- **Checks:** ⏳ 4 of 10 running
+- **Checks:** ⏳ 3 of 10 running
 - **Agent:** no agent note
 
 ## [#4608](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4608) Web foes to the ground: a web on a downed, tripped or limp foe straps it there (draft)
@@ -36,14 +36,14 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 10 passed
 - **Agent:** no agent note
 
-## [#4619](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4619) Illagers' torsos follow their swings, and bare arms stay out of the head (draft)
-- **Branch:** `claude/project-thread-exvhwe` · **Updated:** 2027-01-01 (today)
-- **Checks:** ✅ 10 passed
-- **Agent:** no agent note
-
 ## [#4622](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4622) Mohknee's foot soldiers carry matchlocks and fire in a line (draft)
 - **Branch:** `claude/matchlock-line` · **Updated:** 2027-01-01 (today)
-- **Checks:** ⏳ 2 of 10 running
+- **Checks:** ⏳ 8 of 8 running
+- **Agent:** no agent note
+
+## [#4623](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4623) The Unburied: a headless giant over the Reef, its sleepers' best days, and a thread that ends the King for good
+- **Branch:** `claude/project-thread-6dyybu` · **Updated:** 2027-01-01 (today)
+- **Checks:** ⏳ 7 of 8 running
 - **Agent:** no agent note
 
 ## Work with no PR
