@@ -63,10 +63,11 @@ def euler(x=0, y=0, z=0):
 
 
 class Film:
-    """pose(f) gives {bone: {"r": (x, y, z) degrees, "t": (x, y, z) px}}, root(f) the root in px."""
+    """pose(f) gives {bone: {"r": (x, y, z) degrees, "t": (x, y, z) px}}, root(f) the root in px. "bend": degrees at the knee,
+    half way down the limb, written as the film rig writes it: the upper box, and the lower one as bone/shin."""
 
     def __init__(self, pose=lambda f: {}, root=lambda f: (0, 0, 0), frames=40, state=lambda f: "standing", move="test", armour=0, held=False, grip=3,
-                 cape=False, extra=None, name="case", place=(0, 0, 0), yaw=0.0, scale=1.0, model_space=False, ground=None, drop=None, beast=False):
+                 cape=False, extra=None, name="case", place=(0, 0, 0), yaw=0.0, scale=1.0, model_space=False, ground=None, drop=None, beast=False, on_ground=None):
         self.__dict__.update(locals())
 
     def lines(self):
@@ -83,7 +84,7 @@ class Film:
                 at = np.asarray(at, float)
                 box = np.array(box, float)
                 if self.model_space and not self.beast:  # as GeckoLib does: the cube is stored around the model's feet, not its pivot
-                    pivot = np.array(bones.get(bone, ((0, 24, 2),))[0], float)
+                    pivot = np.array(bones.get(bone.removesuffix(ms.BENT), ((0, 24, 2),))[0], float)
                     box = box + np.tile(pivot, 2)
                     at = at - R @ pivot
                 M = np.concatenate([turn @ R * self.scale, (turn @ (root + at * self.scale) / 16)[:, None] + np.array(self.place)[:, None]], 1)
@@ -103,7 +104,13 @@ class Film:
                 R, at = euler(*p.get("r", (0, 0, 0))), np.array(pivot, float) + p.get("t", (0, 0, 0))
                 if self.drop and self.drop(f, bone):
                     continue
-                put("body", "skin", bone, box, R, at)
+                if p.get("bend"):
+                    mid = np.array((0, (box[1] + box[4]) / 2, 0))
+                    put("body", "skin", bone, (*box[:1], mid[1], *box[2:]), R, at)
+                    B2 = R @ euler(p["bend"])
+                    put("body", "skin", bone + ms.BENT, (*box[:4], mid[1], box[5]), B2, at + R @ mid - B2 @ mid)
+                else:
+                    put("body", "skin", bone, box, R, at)
                 if self.armour and bone in PLAYER:
                     a = np.array(box, float) + np.repeat([-self.armour, self.armour], 3)
                     w = pose.get("plate_" + bone)
@@ -118,7 +125,8 @@ class Film:
             if self.cape:
                 p = pose.get("cape", {})
                 put("cape", "cape", "cape", (-5, -16, 0, 5, 0, 1), euler(*p.get("r", (0, 0, 0))), np.array((0, 24, 2), float) + p.get("t", (0, 0, 0)))
-            yield {"f": f, "t": f + 0.5, "state": self.state(f), "root": (turn @ root / 16 + self.place).tolist(), "yaw": self.yaw, "cubes": cubes}
+            flag = {} if self.on_ground is None else {"on_ground": self.on_ground(f)}
+            yield {"f": f, "t": f + 0.5, **flag, "state": self.state(f), "root": (turn @ root / 16 + self.place).tolist(), "yaw": self.yaw, "cubes": cubes}
 
     def write(self, folder):
         path = Path(folder) / f"{self.name}.jsonl.gz"
@@ -280,9 +288,33 @@ def cases():
         d = r.uniform(.9, 4)
         return dict(root=lambda f: (0, -d * smooth(f, 8, 12), 0))
 
-    @case("hovering", ("float",), ("float",))
+    # The body is drawn in the air while the entity stands on the ground.
+    def high(d, more=lambda f, x: {}, at=12, hold=12):
+        def pose(f):
+            x = smooth(f, 4, 8) - smooth(f, at + hold, 8)
+            more_ = more(f, x)
+            return {b: {"t": (0, d * x, 0), **more_.get(b, {})} for b in PLAYER}
+        return pose
+    knees = lambda a: lambda f, x: {s + "_leg": {"r": (a * x, 0, 0), "bend": -2 * a * x} for s in ("right", "left")}
+    case("hangs over its landing", ("hang",))(lambda r: dict(pose=high(r.uniform(4, 16))))
+    case("hangs with folded legs", ("hang",))(lambda r: dict(pose=high(r.uniform(4, 16), knees(r.uniform(20, 55)))))
+    case("folds its legs in the air", ("hang",))(lambda r: dict(pose=high(0, knees(r.uniform(50, 60)))))
+    case("hangs, legs not recorded", ("hang", "undrawn"))(lambda r: dict(pose=high(r.uniform(4, 16)), drop=lambda f, b: "leg" in b and 8 < f < 28))
+    case("hangs limp", ("hang",))(lambda r: dict(state=lambda f: "limp", pose=high(r.uniform(4, 16))))
+    case("hangs over a stair", ("hang",))(lambda r: dict(ground=FLOOR + [[-2, 0, -2, 2, .5, 2]], root=lambda f: (0, 8, 0), pose=high(r.uniform(4, 16))))
+    case("legs not recorded, body in place", ("undrawn",))(lambda r: dict(drop=lambda f, b: "leg" in b and 8 < f < 28))
+    case("crouches on bent knees", ())(lambda r: (lambda a: dict(pose=lambda f: (lambda q, x: {b: {
+        "t": (0, 12 * cos(radians(q)) + 2 * sin(radians(q)) - 12, 0), **knees(a)(f, x).get(b, {})} for b in PLAYER})(a * ramp(1, f, 8, 12), ramp(1, f, 8, 12))))(r.uniform(15, 35)))
+    # Both feet are over 2 px up for 3 frames a stride, the hips stay.
+    case("a stiff run on the spot", ())(lambda r: dict(pose=lambda f: {k + "_leg": {"r": (x * 60 * sin(pi * f / 6), 0, 0)} for k, x in (("right", 1), ("left", -1))}))
+    case("lies limp on the floor", ())(lambda r: dict(state=lambda f: "limp", pose=lambda f: (lambda a: {
+        b: {"r": (a, 0, 0), "t": tuple(euler(a) @ np.array(v[0], float) - v[0] + (0, -4 * sin(radians(a)), 0))} for b, v in PLAYER.items()})(-90 * smooth(f, 3, 18))))
+
+    case("a little off the floor", ("float",))(lambda r: dict(pose=lambda f: {b: {"t": (0, 1.7 * smooth(f, 8, 8), 0)} for b in PLAYER}))
+
+    @case("hovering", ("hang",))
     def _(r):
-        d = r.uniform(1.6, 3.5)
+        d = r.uniform(2.4, 4)
         return dict(pose=lambda f: {b: {"t": (0, d * smooth(f, 8, 8), 0)} for b in PLAYER})
 
     @case("arm snaps", ("jump_turn",))
@@ -557,7 +589,37 @@ class Truth(unittest.TestCase):
 
     def test_cube_missing_for_some_frames(self):
         r = measure(Film(held=True, drop=lambda f, b: b == "right_arm" and 10 < f < 14))
-        self.assertEqual(kinds(r), set())
+        self.assertEqual(kinds(r), {"undrawn"})
+        self.assertIn("frames 11 to 13", " ".join(r["notes"]))
+
+    def test_hang_by_the_games_word(self):
+        up = lambda f: {b: {"t": (0, 6, 0)} for b in PLAYER}
+        rising = Film(pose=up, root=lambda f: (0, 3, 0))
+        self.assertEqual(kinds(measure(rising)), set())  # a little off the floor: taken for a leap
+        rising.on_ground = lambda f: True
+        self.assertEqual(kinds(measure(rising)), {"hang"})
+        low = Film(pose=up, on_ground=lambda f: False)
+        self.assertNotIn("hang", kinds(measure(low)))
+
+    def test_what_hovers_at_rest_may_hover(self):
+        up = lambda f: {b: {"t": (0, 9, 0)} for b in PLAYER}
+        ms.use_limits("fine")
+        with tempfile.TemporaryDirectory() as d:
+            rest = ms.Case(Film(name="rest", move="rest", frames=2, pose=up).write(d))
+            r = ms.measure_case(ms.Case(Film(pose=up).write(d)), rest)
+        self.assertNotIn("hang", kinds(r))
+
+    def test_clean_count_with_the_rest_list(self):
+        row = {"kind": "clip", "group": "body > body", "a": "a", "b": "b", "worst": 1.0}
+        c = lambda n, moving, rest: {"case": n, "faults": moving, "rest_faults": rest, "shove": None, "notes": [], "rest": "x"}
+        hidden = {**row, "kind": "clip_hidden"}
+        cs = [c("1", [], []), c("2", [], [row]), c("3", [{**row, "frames": 1}], []), c("4", [], [hidden])]
+        s = ms.summarise(cs)
+        self.assertEqual((s["clean_cases"], s["clean_with_rest"]), (3, 2))
+        rep = {"cases": cs, "errors": [], "thresholds": {}, "summary": s}
+        text = ms.compare_table(ms.compare(rep, {**rep, "cases": cs[:2] + [{**cs[2], "faults": []}] + cs[3:]}))
+        self.assertIn("in motion:       3 before, 4 after", text)
+        self.assertIn("rest included:  2 before, 3 after", text)
 
     def test_speed(self):
         rng = np.random.default_rng(1)

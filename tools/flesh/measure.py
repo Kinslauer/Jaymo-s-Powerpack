@@ -66,6 +66,12 @@ T = {
     # Daylight under a planted foot, and for how long: runs have real moments with no foot down, a quarter second is not.
     "float_px": 1.0,
     "float_s": 0.25,
+    # An entity stands on the ground while its body is drawn this far above where it stands at rest, and no part reaches the
+    # floor. 2 px is more than a breath or a bob. Two frames, because the drawn body may lag one behind the entity.
+    "hang_px": 2.0,
+    "hang_s": 0.1,
+    # With the hips no higher than straight legs hold them, only the feet are up: a fast run does that for 2 or 3 frames.
+    "hang_legs_s": 0.2,
     # Higher than this, or with its sole tipped more than this, a still foot is a raised leg, not one that misses the floor.
     "raised_px": 4.0,
     "raised_deg": 15.0,
@@ -142,7 +148,9 @@ NOT_FOOT = re.compile(r"body|torso|tail|robe|cape|head|arm|wing|skirt|root$", re
 UPRIGHT = ("standing", "staggering")
 FELL = ("limp", "down", "dead")
 SHOVE = re.compile(r"shove|push|stagger", re.I)
-UNITS = {"jump_turn": "deg", "shove": "falls"}
+UNITS = {"jump_turn": "deg", "shove": "falls", "undrawn": "frames"}
+# The film rig writes a limb drawn bent as its upper box and, below the knee or elbow, a box named path + this.
+BENT = "/shin"
 
 
 class BadDump(Exception):
@@ -156,7 +164,7 @@ class Case:
     def __init__(self, path):
         opener = gzip.open if str(path).endswith(".gz") else open
         self.path, self.bad = str(path), 0
-        index, rows, self.state, roots, yaws, fs, ts = {}, [], [], [], [], [], []
+        index, rows, self.state, roots, yaws, fs, ts, landed = {}, [], [], [], [], [], [], []
         try:
             with opener(path, "rt", encoding="utf-8") as fh:
                 self.head = json.loads(fh.readline())
@@ -186,6 +194,7 @@ class Case:
                     self.state.append(fr.get("state", "standing"))
                     roots.append(root - origin)
                     yaws.append(fr.get("yaw", 0.0))
+                    landed.append(fr.get("on_ground"))
                     fs.append(fr["f"])
                     ts.append(fr.get("t", fr["f"]))
         except BadDump:
@@ -225,7 +234,17 @@ class Case:
         g = np.array(self.head.get("ground") or [], float).reshape(-1, 6)
         self.ground = np.concatenate([np.minimum(g[:, :3], g[:, 3:]), np.maximum(g[:, :3], g[:, 3:])], 1) - np.tile(origin, 2)
         self.origin = origin
+        # Is the entity itself on the ground? What the game says if the dump has it, else its feet against the floor.
+        self.on_ground = np.array([np.nan if x is None else float(x) for x in landed])
         self.layer = np.array([k[0] for k in self.keys])
+        self.limb = {}  # lower box of a bent limb: the limb it is part of
+        where = {k: c for c, k in enumerate(self.keys)}
+        for c, k in enumerate(self.keys):
+            if k[1].endswith(BENT):
+                whole = where.get((k[0], k[1][:-len(BENT)], *k[2:]))
+                # A model may have a shin bone of its own: that one is there in every frame.
+                if whole is not None and not (self.on[:, c] == self.on[:, whole]).all():
+                    self.limb[c] = whole
         self.scale = 1.0
         if T["scale_with_body"]:
             sizes = size[self.on & (self.layer == "body")]
@@ -280,16 +299,31 @@ class Case:
                     if np.isfinite(M[c, 0, 0]) and np.isfinite(M[q, 0, 0]):
                         grow = (corners(M[q], B[q]) - corners(M[c], B[c])) * PX / max(np.linalg.norm(M[q, :, 0]), 1e-6)
                         self.skin[c] |= np.abs(grow).max() <= 0.9
+        for c, whole in self.limb.items():
+            self.skin[c] = self.skin[whole]
 
     def _stillest(self):
         """The calmest of the first ten standing frames: the pose to fall back on when there is no rest film."""
         up = [i for i, s in enumerate(self.state) if s == "standing"][:10] or [0]
-        full = max(self.on[i].sum() for i in up)
-        up = [i for i in up if self.on[i].sum() == full]
+        # Most parts drawn, and of those the fewest bent limbs.
+        half = np.array([c in self.limb for c in range(len(self.keys))])
+        count = [(self.on[i][~half].sum(), -self.on[i][half].sum()) for i in up]
+        up = [i for i, n in zip(up, count) if n == max(count)]
         if len(up) < 2:
             return up[0]
         move = [np.nansum(np.abs(self.M[i] - self.M[j])) for i, j in zip(up, up[1:])]
         return up[int(np.argmin(move))]
+
+    def straight(self):
+        """Matrices with the lower half of every limb in place also when it is drawn in one piece, and one box per cube."""
+        M = self.M.copy()
+        for c, whole in self.limb.items():
+            gap = ~self.on[:, c]
+            M[gap, c] = self.M[gap, whole]
+        first = np.argmax(self.on, 0)
+        box = self.B[first, np.arange(len(self.keys))]
+        box = np.where(np.isfinite(self.B[self.still]), self.B[self.still], box)
+        return M, box
 
     def view(self, frame):
         return self.M[frame], self.B[frame]
@@ -321,6 +355,7 @@ def _kin(a, b):
 
 def _mirrored(a, b):
     swap = lambda s: re.sub(r"left|right", lambda m: "right" if m[0] == "left" else "left", s.lower())
+    a, b = a.removesuffix(BENT), b.removesuffix(BENT)
     return a.lower() != b.lower() and swap(a) == b.lower()
 
 
@@ -426,7 +461,12 @@ class Rules:
             M, B = rest.view(rest.still)
             self.views.append((np.where((m >= 0)[:, None, None], M[m], np.nan), np.where((m >= 0)[:, None, None], B[m], np.nan), "rest film " + rest.id, rest))
         M, B = case.view(case.still)
+        M, B = M.copy(), B.copy()
         self.views.append((M, B, "rest film " + case.id if rest is case else "own first still frame", case))
+        for M, B, *_ in self.views:  # at rest the lower half of a limb is simply the lower half of the straight limb
+            for c, whole in case.limb.items():
+                if not np.isfinite(M[c, 0, 0]):
+                    M[c], B[c] = M[whole], self._any(c)
         n = len(case.keys)
         i, j = np.triu_indices(n, 1)
         keep = case.own[i] != case.own[j]
@@ -434,6 +474,11 @@ class Rules:
         k = np.unique([k[2] for k in case.keys], return_inverse=True)[1]
         keep &= ~(held[i] & held[j] & (k[i] == k[j]))  # one weapon
         keep &= ~case.skin[i] & ~case.skin[j]
+        # The two halves of a bent limb are drawn mitred together, and the dump leaves their corners square.
+        halves = np.zeros((n, n), bool)
+        for c, whole in case.limb.items():
+            halves[c, case.own == case.own[whole]] = True
+        keep &= ~halves[i, j] & ~halves[j, i]
         self.i, self.j = i[keep], j[keep]
         self.cuts = {}
         self._hands()
@@ -1101,7 +1146,11 @@ def feet_of(case, view):
             if want(case.keys[q][1].rsplit("/", 1)[-1]):
                 feet[case.keys[q][1]].append(q)
         if feet:
-            return feet
+            for c, whole in case.limb.items():  # bent, the foot is on the lower half
+                name = case.keys[whole][1]
+                if name in feet and c not in feet[name]:
+                    feet[name].append(c)
+            return {k: v for k, v in feet.items() if not any(k == o + BENT for o in feet)}
     return {}
 
 
@@ -1125,19 +1174,24 @@ def grounding(case, rules, faults, rest_faults, notes):
         at = corners(case.M[f, q], case.B[f, q])
         faults.add("ground", str(case.layer[q]), _label(case, q), "ground", sink[f, q], f, at[at[:, 1].argmin()], sink[f, q] - rest[q])
 
-    view = next(v for v in rules.views if (np.isfinite(v[0][:, 0, 0]) & (case.layer == "body")).any()) if (case.layer == "body").any() else None
-    feet = feet_of(case, view) if view else {}
-    if not feet:
-        notes.append("no feet found: slide and float not measured")
-        return
     n = len(case.M)
     up = np.array([s in UPRIGHT for s in case.state])
     rs = surface(case.ground, case.root)
     base = np.abs(case.root[:, 1] - rs) * PX <= 1.0  # the body itself is on the floor, not in a leap
+    base = np.where(np.isfinite(case.on_ground), case.on_ground > 0, base)
+    view = next(v for v in rules.views if (np.isfinite(v[0][:, 0, 0]) & (case.layer == "body")).any()) if (case.layer == "body").any() else None
+    hung = _hang(case, view, up, base, faults) if view else np.zeros(n, bool)
+    feet = feet_of(case, view) if view else {}
+    if not feet:
+        notes.append("no feet found: slide and float not measured")
+        return
     step_root = np.diff(case.root[:, [0, 2]], axis=0) * PX
     heights, rest_h = {}, {}
+    full, box = case.straight()
     for name, cubes in feet.items():
-        p = corners(case.M[:, cubes], case.B[:, cubes]).reshape(n, -1, 3)
+        # A bent leg stands on its lower half, so that half is followed through the film, bent or not.
+        cubes = feet[name] = [q for q in cubes if q in case.limb] or cubes
+        p = corners(full[:, cubes], np.broadcast_to(box[cubes], (n, len(cubes), 2, 3))).reshape(n, -1, 3)
         flat = np.nan_to_num(p.reshape(-1, 3), nan=1e6)
         h = _levels(case, case.ground, flat).reshape(n, -1)
         h = np.where(np.isfinite(p[..., 0]), h, np.nan)
@@ -1149,7 +1203,70 @@ def grounding(case, rules, faults, rest_faults, notes):
         if src is case and not _nm.startswith("rest film"):  # its first still frame may already be a step
             rest_h[name] = min(rest_h[name], max(heights[name].min(), 0))
         _slide(case, name, p, h, max(rest_h[name], 0), up, step_root, faults)
-    _float(case, view, feet, heights, rest_h, up & base, faults, rest_faults)
+    _float(case, view, feet, heights, rest_h, up & base & ~hung, faults, rest_faults)
+
+
+def _hang(case, view, up, base, faults):
+    """The entity is on the ground and its body is drawn in the air. Returns the frames where it is."""
+    M, B, _name, src = view
+    n = len(case.M)
+    body = np.flatnonzero((case.layer == "body") & ~case.skin & np.isfinite(M[:, 0, 0]))
+    limb = np.array([any(FOOT.search(x) or ARM.search(x) for x in case.keys[q][1].split("/")) for q in body])
+    now = corners(case.M, case.B)[..., 1]
+    drawn = np.flatnonzero((case.layer == "body") & ~case.skin)
+    floor = surface(case.ground, case.root)
+    low = (np.where(np.isfinite(now[:, drawn]), now[:, drawn], np.inf).min((1, 2)) - floor) * PX
+    rest = corners(M, B)[..., 1]
+    under = surface(src.ground, src.root[:1] if src is not case else case.root[case.still:case.still + 1])[0] if len(src.ground) else np.nan
+    if not np.isfinite(under):
+        return np.zeros(n, bool)
+    low = low - max((rest[body].min() - under) * PX, 0)
+    whole = np.isfinite(case.M[:, body, 0, 0]).all(1)
+    # Legs the dump does not show leave it open whether a foot is down. But a hip that is higher over the floor than a
+    # straight leg holds it at rest leaves no foot down. The hips are taken to go where the trunk goes.
+    rise = np.full(n, -np.inf)
+    legs = [q for cubes in feet_of(case, view).values() for q in cubes if q not in case.limb]
+    trunk = [q for q in body[~limb] if not re.search("head|hat|nose", case.keys[q][1], re.I)]
+    if legs and trunk:
+        t = max(trunk, key=lambda q: np.prod(np.ptp(B[q], axis=0)))
+        top = corners(M, B)[legs]
+        hips = np.array([[*(c.min(0) + c.max(0))[[0]] / 2, c[:, 1].max(), (c.min(0) + c.max(0))[2] / 2] for c in top])
+        own = (hips - M[t, :, 3]) @ np.linalg.inv(M[t, :, :3]).T
+        y = np.einsum("fj,hj->fh", case.M[:, t, 1, :3], own) + case.M[:, t, 1, 3, None]
+        rise = (y - floor[:, None] - (hips[:, 1] - under)).min(1) * PX
+    out = np.zeros(n, bool)
+    lim = T["hang_px"]
+    for bad, gap, sec in ((base & up & (np.minimum(low, rise) > lim), np.minimum(low, rise), T["hang_s"]),
+                          (base & whole & np.isfinite(low) & (low > lim), low, T["hang_legs_s"])):
+        need = max(2, int(np.ceil(sec * case.fps - 1e-6)))
+        for f, e in _runs(bad & np.isfinite(gap)):
+            if e - f < need:
+                continue
+            for x in range(f, e):
+                if not out[x]:
+                    faults.add("hang", "body", "whole body", "ground", gap[x], x, case.root[x])
+            out[f:e] = True
+    return out
+
+
+def _runs(mask):
+    edge = np.flatnonzero(np.diff(np.concatenate([[0], np.asarray(mask, int), [0]])))
+    return list(zip(edge[::2].tolist(), edge[1::2].tolist()))
+
+
+def undrawn(case, faults, notes):
+    """A bone that is there at rest and then is not. Either it vanished from the screen or the dump lost it. In both cases
+    nothing about it was measured in those frames, so the film is not clean."""
+    there = np.isfinite(case.M[..., 0, 0])
+    body = np.flatnonzero((case.layer == "body") & ~case.skin & there[case.still])
+    some = there[:, body].any(1)
+    for name in dict.fromkeys(case.keys[q][1] for q in body):
+        own = [q for q in body if case.keys[q][1] == name]
+        gone = some & ~there[:, own].any(1)
+        for f, e in _runs(gone):
+            notes.append(f"{name} is not in the dump in frames {case.f[f]} to {case.f[e - 1]}: look whether it is on screen")
+            for x in range(f, e):
+                faults.add("undrawn", "body", f"body:{name}", "", e - f, x)
 
 
 def _slide(case, name, p, h, rest, up, step_root, faults):
@@ -1225,6 +1342,7 @@ def _float(case, view, feet, heights, rest_h, ok, faults, rest_faults):
                 yield from range(f, e)
             f = max(e, f + 1)
 
+    full, box = case.straight()
     low = np.min(list(gap.values()), 0)
     none = ok & (low > T["float_px"]) & np.isfinite(low)
     lowest = list(gap)
@@ -1232,13 +1350,14 @@ def _float(case, view, feet, heights, rest_h, ok, faults, rest_faults):
         k = lowest[int(np.argmin([gap[x][f] for x in lowest]))]
         faults.add("float", "no foot down", f"body:{k}", "ground", low[f], f)
     for k, cubes in feet.items():
-        pos = case.M[:, cubes[0], :, 3] + np.einsum("fij,fj->fi", case.M[:, cubes[0], :, :3], case.B[:, cubes[0]].mean(1))
+        F = full[:, cubes[0]]
+        pos = F[:, :, 3] + F[:, :, :3] @ box[cubes[0]].mean(0)
         v = np.linalg.norm(np.diff(pos, axis=0), axis=1) * PX / case.dt if n > 1 else np.zeros(0)
         still = np.zeros(n, bool)
         still[1:] |= v < T["still_px_s"]
         still[:-1] |= v < T["still_px_s"]
         M, B = view[:2]
-        flat = turn_of_sole(M[cubes[0]], case.M[:, cubes[0]]) < T["raised_deg"]
+        flat = turn_of_sole(M[cubes[0]], F) < T["raised_deg"]
         mask = ok & still & flat & (gap[k] > T["float_px"]) & (gap[k] < T["raised_px"]) & ~none
         for f in runs(mask):
             faults.add("float", "one foot", f"body:{k}", "ground", gap[k][f], f)
@@ -1291,7 +1410,9 @@ def jumps(case, rules, faults):
         mapped = case.bone_name[case.own[q]][0] == "body" and k[0] != "body"
         if not mapped and not case.skin[q]:  # armour goes where its limb goes; armour_poke tells when it does not
             first.setdefault((k[0], k[1]), q)
-    c = np.einsum("fcij,fcj->fci", case.M[..., :3], case.B.mean(2)) + case.M[..., 3]
+    full, box = case.straight()
+    # One point per part, the same all film long: a limb's box gets shorter when it is drawn bent.
+    c = np.einsum("fcij,cj->fci", full[..., :3], box.mean(1)) + full[..., 3]
     M, B = rules.views[-1][:2]
     p = corners(M, B)[..., 1]
     tall = (np.nanmax(p) - np.nanmin(p)) * PX if np.isfinite(p).any() else 32
@@ -1310,9 +1431,9 @@ def jumps(case, rules, faults):
             while "/" in up and parent is None:
                 up = up.rsplit("/", 1)[0]
                 parent = first.get((layer, up), first.get(("body", up)))
-        R, x = rotation(case.M[:, q, :, :3]), c[:, q] - case.root
+        R, x = rotation(full[:, q, :, :3]), c[:, q] - case.root
         if parent is not None:
-            Rp = rotation(case.M[:, parent, :, :3])
+            Rp = rotation(full[:, parent, :, :3])
             x = np.einsum("fji,fj->fi", Rp, c[:, q] - c[:, parent])
             R = np.swapaxes(Rp, 1, 2) @ R
         else:
@@ -1322,7 +1443,7 @@ def jumps(case, rules, faults):
             a, p0, b, q0 = hinge[layer, path]
             gap = np.einsum("fij,j->fi", case.M[:, a, :, :3], p0) + case.M[:, a, :, 3]
             gap -= np.einsum("fij,j->fi", case.M[:, b, :, :3], q0) + case.M[:, b, :, 3]
-            x = np.einsum("fji,fj->fi", rotation(case.M[:, b, :, :3]), gap)
+            x = np.einsum("fji,fj->fi", rotation(full[:, b, :, :3]), gap)
         w, w2 = turn(R[:-1], R[1:]), turn(R[:-2], R[2:])
         d, d2 = np.linalg.norm(x[1:] - x[:-1], axis=1) * PX, np.linalg.norm(x[2:] - x[:-2], axis=1) * PX
         a = snaps(w, w2, case.dt, T["jump_turn_deg"], T["top_turn_deg_s"], T["jump_calm_deg"])
@@ -1406,6 +1527,7 @@ def measure_case(case, rest=None):
     apart(case, rules, faults)
     grounding(case, rules, faults, rest_faults, notes)
     jumps(case, rules, faults)
+    undrawn(case, faults, notes)
     if case.bad:
         notes.append(f"{case.bad} squashed cubes skipped")
     if len(case.M) < 3:
@@ -1502,14 +1624,17 @@ def summarise(cases):
     for s in sh:
         out["shoves"][s["result"]] = out["shoves"].get(s["result"], 0) + (s["result"] != "stood")
     out["cases"] = len(cases)
-    out["clean_cases"] = sum(not [r for r in c["faults"] if r["kind"] != "clip_hidden"] for c in cases)
+    visible = lambda rows: [r for r in rows if r["kind"] not in ("clip_hidden", "enclosed")]
+    out["clean_cases"] = sum(not visible(c["faults"]) for c in cases)
+    # CHECKING.md: overlap at rest is not a free pass.
+    out["clean_with_rest"] = sum(not visible(c["faults"]) and not visible(c["rest_faults"]) for c in cases)
     return out
 
 
 # ---- text ----
 def table(report):
     s = report["summary"]
-    lines = [f"{s['cases']} cases, {s['clean_cases']} with no visible fault"]
+    lines = [f"{s['cases']} cases, {s['clean_cases']} with no visible fault in motion, {s['clean_with_rest']} with none at rest either"]
     for name, title in (("faults", "In motion"), ("rest_faults", "Already there at rest")):
         lines += ["", f"{title:<34}{'worst':>10}{'frames':>9}{'cases':>7}{'pairs':>7}"]
         for k, r in s[name].items():
@@ -1547,7 +1672,9 @@ def compare(old, new):
 
 
 def compare_table(c):
-    lines = [f"{c['cases']} cases filmed both times. No visible fault: {c['old']['clean_cases']} before, {c['new']['clean_cases']} after.", "",
+    lines = [f"{c['cases']} cases filmed both times.",
+             f"No visible fault in motion:       {c['old']['clean_cases']} before, {c['new']['clean_cases']} after",
+             f"No visible fault, rest included:  {c['old']['clean_with_rest']} before, {c['new']['clean_with_rest']} after", "",
              f"{'':<34}{'worst':>17}{'frames':>17}{'cases':>13}"]
     for name, title in (("faults", "In motion"), ("rest_faults", "Already there at rest")):
         lines.append(title)
