@@ -11,17 +11,27 @@ ASSETS = "kingdoms/src/main/resources/assets/jaymoskingdoms"
 HATS = {"sea_captains_hat": ((27, 30, 54), (224, 176, 60)), "pirate_captains_hat": ((38, 32, 31), (224, 176, 60)), "masters_hat": ((92, 62, 38), (190, 142, 78))}
 
 
+def ramp(base, steps):
+    """One colour's ramp, dark to light: the darks lean cool, the lights warm."""
+    return [tuple(max(0, min(255, round(c * k + w))) for c, w in zip(base, ((k - 1) * 10, 0, (1 - k) * 14))) + (255,) for k in steps]
+
+
 def texture(name, felt, trim):
+    """Felt in five flat shades, worn in clusters of a few pixels, under a braid of four."""
     random.seed(name)
-    im = Image.new("RGBA", (32, 32))
-    for y in range(32):
-        for x in range(32):
-            k = random.choice((-5, -3, 0, 0, 3, 5)) + (-7 if y > 14 else 0)
-            im.putpixel((x, y), tuple(max(0, min(255, c + k)) for c in felt) + (255,))
-    for x in range(32):  # a braid along the top of the turned-up brim, worn darker here and there
-        for y in (0, 1):
-            k = random.choice((-26, -12, 0, 0, 10)) - 30 * y
-            im.putpixel((x, y), tuple(max(0, min(255, c + k)) for c in trim) + (255,))
+    cloth, braid = ramp(felt, (0.62, 0.8, 1.0, 1.24, 1.5)), ramp(trim, (0.6, 0.82, 1.0, 1.25))
+    im = Image.new("RGBA", (32, 32), cloth[2])
+    im.paste(cloth[1], (0, 15, 32, 32))
+    for _ in range(46):  # wear: a patch a step lighter or darker than the felt round it
+        x, y, step = random.randrange(32), random.randrange(3, 32), random.choice((-1, -1, 1))
+        w, h = random.choice(((2, 1), (3, 1), (2, 2), (1, 2)))
+        for px in range(x, min(32, x + w)):
+            for py in range(y, min(32, y + h)):
+                im.putpixel((px, py), cloth[(1 if py > 14 else 2) + step])
+    for x in range(32):  # a braid along the top of the turned-up brim, in stitches of three, its shadow under it
+        im.putpixel((x, 0), braid[3 if x % 6 < 2 else 2])
+        im.putpixel((x, 1), braid[0 if x % 6 == 5 else 1])
+        im.putpixel((x, 2), cloth[0])
     im.save(f"{ASSETS}/textures/item/{name}.png")
 
 
