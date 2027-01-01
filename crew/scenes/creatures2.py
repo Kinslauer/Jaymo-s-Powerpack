@@ -102,7 +102,9 @@ def risen_bodies(c):
         worn = data(c, "crew_" + egg, f'{ATTACHED}."jaymoskingdoms:risen_body"')
         c.check(f"the {name} egg raises one with that body", worn == str(number_), worn or "no body on it")
         at = spot(c, "crew_" + egg)
-        names[name] = [n["name"] for n in c.near("zombie", 30) if at and away(n["pos"], at) < 1.5]
+        # (the player's game sees it stand there a moment after the server has put it there)
+        called = lambda: [n["name"] for n in c.near("zombie", 30) if at and away(n["pos"], at) < 1.5]
+        names[name] = c.until(called, 4, .2) or []
     c.check("each has its own name, not Zombie", all(name in "".join(names[name]) for name in names), names)
     unseen(c)
     c.op("item replace entity @s weapon.mainhand with minecraft:air")
