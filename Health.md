@@ -1,9 +1,9 @@
-<!-- Written by tools/vault_sync.py on every sync (2027-01-01 12:38). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2027-01-01 13:31). Don't edit. -->
 # Vault health
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
 
-**20 problems.**
+**21 problems.**
 
 ## Statuses the pipeline doesn't know
 
@@ -21,6 +21,7 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 - [[Agents/arsenal-rift-form|arsenal-rift-form]]: in review with no `pr:`.
 - [[Agents/biobuilt-vault-upgrade|biobuilt-vault-upgrade]]: in review with no `pr:`.
 - [[Agents/chrono-tunnel-windows|chrono-tunnel-windows]]: in review with no `pr:`.
+- [[Agents/codex-tide-weapons|codex-tide-weapons]]: in review with no `pr:`.
 - [[Agents/dragonblood-models|dragonblood-models]]: in review with no `pr:`.
 - [[Agents/model-visual-qa|model-visual-qa]]: in review with no `pr:`.
 
