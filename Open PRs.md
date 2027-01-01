@@ -1,9 +1,9 @@
 ---
-updated: 2027-01-01 07:51
+updated: 2027-01-01 07:56
 ---
 # Open PRs
 
-5 open, as of 2027-01-01 07:51. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+6 open, as of 2027-01-01 07:56. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4637](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4637) Heavy blows that had lost their warning show the red star again (draft)
@@ -28,7 +28,12 @@ Andy merges only on "merge", one at a time.
 
 ## [#4645](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4645) A bat's wings for the bat horse
 - **Branch:** `claude/project-thread-pdsfqf` · **Updated:** 2027-01-01 (today)
-- **Checks:** ⏳ 6 of 8 running
+- **Checks:** ⏳ 2 of 10 running
+- **Agent:** no agent note
+
+## [#4646](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4646) Sky-watchers 3: the last day by the great gun, and after
+- **Branch:** `claude/project-thread-auz7s5` · **Updated:** 2027-01-01 (today)
+- **Checks:** ⏳ 4 of 8 running
 - **Agent:** no agent note
 
 ## Work with no PR
