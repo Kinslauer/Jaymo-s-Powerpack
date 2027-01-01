@@ -17,7 +17,8 @@ import org.spongepowered.asm.mixin.injection.At;
  * the server thread until it was made, and a block set at the edge of one that was made told the blocks beside it, in land
  * still being made, with the same wait (together 99 s of stops in one crew run). A chunk joins in only when it and the
  * eight round it are made; until then it is left out, as the mod leaves out one that isn't loaded, and has its own turn
- * when it ticks itself (the game only ticks a chunk whose neighbours are there). Skipped when Unloaded Activity isn't there.
+ * when it ticks itself (the game only ticks a chunk whose neighbours are there). That holds while the mod's own
+ * {@code maxForcedChunkLoads} is 0, as it comes: above that it loads left-out chunks itself, and waits for them. Skipped when Unloaded Activity isn't there.
  */
 @Pseudo
 @Mixin(targets = "dev.moono.unloadedactivity.TimeMachine", remap = false)

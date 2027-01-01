@@ -23,6 +23,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
  * server thread for it to generate, and on the Steam Deck that ran past the 60 s watchdog again and again (crashes
  * 2026-11-13, worst round fresh land such as Mohknee's). On a server level these answer only for a chunk that is made and
  * loaded; anywhere else (the client, world generation) they're the game's own checks, unchanged.
+ * Ask on the server thread: from any other, a server level's answer is always no.
  */
 public final class Loaded {
 	private Loaded() {
