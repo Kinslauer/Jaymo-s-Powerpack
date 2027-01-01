@@ -129,6 +129,7 @@ class Cast:
         self.op("kill @e[type=!minecraft:player,distance=..70]")      # (a tame beast would follow him into the next film)
         self.hearts()
         self.upright()
+        self.step()
         if self.peek("com.jaymospowers.client.fight.FightModeClient", "engaged") == "true":
             self.key("key.keyboard.tab")
         self.view("first")
@@ -169,6 +170,12 @@ class Cast:
             return True
         self.note(f"he would not get to his feet: {self.state().get('pose')}")
         return False
+
+    def step(self):
+        """A step forward and one back. Who has just woken, or come back from the dead, is no enemy to any mob until they press a
+        movement key or strike something (Powers' SpawnCalm): being teleported doesn't count, and a boss would only stand there."""
+        for name in ("key.forward", "key.back"):
+            self.key(name, 150); time.sleep(.4)
 
     def peek(self, cls, field):
         """A static field of the game's own, as text; "a.b" looks inside."""
@@ -264,6 +271,11 @@ class Cast:
             time.sleep(max(0, seconds - (time.time() - t)))
         finally:
             r = crew.film_end(n, time.slow)
+        if "file" not in r:
+            self.note(f"no film of \"{label}\": {r['error']}")
+            if not self.until(lambda: "pos" in self.state(), 20):      # (or every check after it would blame the pack)
+                raise RuntimeError("the game went away during this scene")
+            return r
         crew.sheet(n)
         self.clips.append(dict(label=label, file=f"films/{n}.mp4", sheet=f"shots/{n}-sheet.jpg", frames=r.get("frames"), seconds=r.get("seconds")))
         return r
