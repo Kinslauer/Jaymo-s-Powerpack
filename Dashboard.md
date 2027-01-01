@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2027-01-01 01:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2027-01-01 02:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -40,6 +40,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4614 web slingers have fourteen finishers of their own (Powers, Kitchen, 2027-01-01)
 - [ ] #4613 more block and parry sounds (Powers, 2027-01-01)
 - [ ] #4610 game tests for ash (Kingdoms, Kitchen, 2027-01-01)
+- [ ] #4608 web foes to the ground (Powers, Kitchen, 2027-01-01)
 - [ ] #4607 the Big Suit is The Wound - a new five block body, hands and feet that bend, glowing veins (Powers, 2027-01-01)
 - [ ] #4606 every Mohknee house has its own crest (Kingdoms, 2027-01-01)
 - [ ] #4605 follow Kingdoms' moved classes and skills (Powers, Kingdoms, Kitchen, 2027-01-01)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4554 pushing a falling world away is the easier way out, and breaking it late rains it on you (Powers, Kingdoms, 2026-12-31)
 - [ ] #4553 Storm harpoon - it holds a drake on a line while the lightning runs through it (Kingdoms, 2026-12-31)
 - [ ] #4552 the joined land is heavier, and you feel it in falls, throws and training (Powers, 2026-12-31)
-- [ ] #4551 UI overhaul step 4c: other mods in the kit (Powers, 2026-12-31)
-- …and 1622 older ones.
+- …and 1623 older ones.
 
 ## Health
 
