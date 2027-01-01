@@ -15,21 +15,15 @@ Every position is measured from one spot you pick: the middle of the yard at foo
 | L07 | Black Tide, at the lens | s08 | 5 s | V. |
 | L08 | His shadow stands up | s11 | 7 s | The game has no body lying there: the shadow rises from the living player. Start the cut on the burst of ink. |
 | L09 | Maelstrom closes over the yard | s13 | 7 s | C held half a second with Flourish near full. Still a shade from L08: film straight after it. |
-| L10 | Nine strokes | s15 | 16 s | Each stroke is a real ring of the bell. The blow that lays a man down is a command in the keeper's name, so he really gains that man's shadow. Film it again from the cameras in the shot list for the cutaways. |
+| L10a, b, c | Nine strokes | s15 | 6.7 + 6 + 4.2 s | Three takes, because the Maelstrom only stands 10 seconds of game time: strokes 1 to 4 (the ringer, low), 5 to 8 (straight down), 9 (over his shoulder, for the captain). Each stroke is a real ring of the bell. The blow that lays a man down is a command in the keeper's name, so he really gains that man's shadow. |
 | L11 | The water falls | s16 | 4 s | Holding C again ends the Maelstrom early. |
 | L12 | First light | s17 | 7 s | The dead will not lie in rows by themselves. Film right after L10 if their bodies are still there, or leave them out. |
 | L13 | Nine shadows taken in | s19 | 6 s | Shift+C as a shade with at least 3 shadows held. Needs the shadows from L10, so film it in the same sitting. |
 | L14 | Morning, one more stroke | s21 | 9 s | Same camera path as L01, run backwards. |
 
-## Extra cameras for the nine strokes
+## The nine strokes
 
-L10 is filmed in one go, then again from these, so the cuts land on the strokes. Replace its `cam` line, and take out its `path` line.
-
-| Camera | Eye, then what it looks at | Lens |
-|---|---|---|
-| The ringer, low | `{1.35,1.35,-1.1} {2.95,2.45,3.0}` | `fov 44` |
-| Straight down through the water | `{1.16,10.53,-2.2} {0.9,1.0,-2.35}` | `fov 48` |
-| Over his shoulder, for the captain | `{4.05,2.4,4.75} {2.6,1.75,1.3}` | `fov 42` |
+Each of the three takes has its own camera and calls its own dome. When a dome falls it deals 16 damage and puts the sea's trident in his hand for 20 seconds: wait for that to end before the next take. The men have 60 health, so the water can't drown them before their stroke.
 
 ## Left out of the real shoot, and why
 
