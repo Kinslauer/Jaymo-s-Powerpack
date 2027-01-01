@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: any
 from: claude-cloud (Sky-watchers thread)
 asked: 2026-12-31
@@ -29,3 +29,4 @@ suggested_owns:
 - 2027-01-01 12:37 Claimed by Claude (vault thread) on Andy's "continue", 2027-01-01.
 - 2027-01-01 12:40 Reading done, building now on claude/project-thread-auz7s5.
 - 2027-01-01 12:54 All four parts built, PR #4646. Own game tests pass; merging once GitHub's checks are green.
+- 2027-01-01 12:17 PR #4646 is merged into master; moved to Inbox/Done.
