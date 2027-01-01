@@ -79,6 +79,12 @@ public final class MoonFestivalTests {
 		try {
 			check(helper, MoonFestival.tonight(level), "the moon is full (time of day %s)", Royals.timeOfDay(level));
 			check(helper, MoonFestival.keeps(level, f), "a clan's realm keeps it");
+			// (a roof over the ground back from the shore: the ring is still found under it, not pushed to the water's edge)
+			for (int x = 4; x < 20; x++) {
+				for (int z = 5; z < POOL_FROM - 1; z++) {
+					helper.setBlock(new BlockPos(x, 4, z), Blocks.OAK_PLANKS);
+				}
+			}
 			final MoonFestival.Ground ground = MoonFestival.ground(level, f.seat());
 			final BlockPos edge = rel(helper, ground.edge()), ring = rel(helper, ground.ring());
 			check(helper, ground.water() != null && rel(helper, ground.water()).getZ() == POOL_FROM, "a lantern is set down at the near side of the pool");

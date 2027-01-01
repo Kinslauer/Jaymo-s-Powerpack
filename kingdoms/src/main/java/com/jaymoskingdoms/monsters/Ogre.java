@@ -66,6 +66,8 @@ public class Ogre extends LegendMonster {
 	static final int SMASH_WINDUP = 8;
 	/** One ogre in this many has two heads (and a club). */
 	static final int TWO_HEAD_ODDS = 2;
+	/** A two-headed ogre's club comes away with it one time in this many. */
+	static final int CLUB_DROP_ODDS = 3;
 	/** How long the fire ogre's blows burn (seconds). */
 	static final float FIRE_SECONDS = 5.0F;
 
@@ -77,6 +79,8 @@ public class Ogre extends LegendMonster {
 
 	private final int kind;
 	private int smashCooldown = SMASH_TICKS, windup, wallBlow;
+	/** The arm its blow under way is struck with (chosen before it lands, so a club blow can be known), 0 for none. */
+	private int striking;
 
 	/** The Ogre King's fist: how long from its tell till it lands, and how long before that the arm goes up (ticks). */
 	static final int FIST_WINDUP = 12, FIST_ARM = 8;
@@ -246,6 +250,9 @@ public class Ogre extends LegendMonster {
 		if (this.kind == ARMOURED) {
 			// ((0.7.623) the shield's on the left)
 			return RIGHT;
+		}
+		if (this.striking != 0) {
+			return this.striking;
 		}
 		// a two-headed ogre favours its club arm
 		return this.twoHeads() && this.random.nextInt(3) > 0 ? LEFT : this.random.nextBoolean() ? LEFT : RIGHT;
@@ -438,11 +445,35 @@ public class Ogre extends LegendMonster {
 			}
 			return false;
 		}
-		boolean hit = super.doHurtTarget(level, target);
+		// (a two-headed ogre's club is a studded club: its blow goes through a guard, as the club does in a player's hands)
+		this.striking = this.nextArm();
+		boolean club = this.twoHeads() && this.striking == LEFT && this.addTag(com.jaymoskingdoms.PowersCompat.UNBLOCKABLE_TAG);
+		boolean hit;
+		try {
+			hit = super.doHurtTarget(level, target);
+		} finally {
+			this.striking = 0;
+			if (club) {
+				this.removeTag(com.jaymoskingdoms.PowersCompat.UNBLOCKABLE_TAG);
+			}
+		}
 		if (hit && this.kind == FIRE) {
 			target.igniteForSeconds(FIRE_SECONDS);
 		}
 		return hit;
+	}
+
+	@Override
+	protected void dropCustomDeathLoot(ServerLevel level, net.minecraft.world.damagesource.DamageSource source, boolean killedByPlayer) {
+		super.dropCustomDeathLoot(level, source, killedByPlayer);
+		if (this.twoHeads() && this.random.nextInt(CLUB_DROP_ODDS) == 0) {
+			net.minecraft.world.item.ItemStack club = com.jaymoskingdoms.StuddedClubs.club("iron");
+			if (!club.isEmpty()) {
+				// (well used)
+				club.setDamageValue(club.getMaxDamage() / 2 + this.random.nextInt(Math.max(1, club.getMaxDamage() / 3)));
+				this.spawnAtLocation(level, club);
+			}
+		}
 	}
 
 	@Override

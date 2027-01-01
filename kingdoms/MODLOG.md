@@ -33523,3 +33523,26 @@ it always was. With a full stomach nothing changes; with an empty one they start
 - Art: our own, drawn for this (pink and green moss, black twigs).
 - Cost: leaves that shed tick at the game's random tick rate, and do nothing but a quick check off Mohknee or out of winter. Every cherry, oak, birch, maple and ginkgo block on Mohknee changes once at the start of winter and once at the start of spring, spread over a few minutes. Not measured.
 - Not tested: not seen in the game. Frame and tick cost weren't measured, and it wasn't tried in low-end mode or on the Deck.
+
+## 0.28.74 (2027-01-01): The drowned wear what they drowned in (#4654)
+
+- Most grown drowned now come up in a sailor's, fisher's, whaler's or pirate's clothes, and now and then a captain's coat and hat: 60 looks, made from our own sailors' outfits, soaked, torn and hung with weed.
+- The water decides who you meet: fishers in rivers and swamps, whalers in cold and deep sea, pirates in warm seas.
+- About one in four is still the plain old drowned. Children stay plain.
+- Drowned already in your world are dressed the next time they load.
+- Checked with game tests and offline drawings. Not seen in game.
+
+## 0.28.75 (2027-01-01): Studded clubs that go through a guard, and the two-headed ogre's club (#4658)
+
+- **Studded clubs** (Feudal Chronicles' kanabo, with its model and art, by permission): long clubs of hard wood bound in iron, in stone, iron, gold, steel, diamond and netherite. An iron one hits for 7 (an iron sword 6) and swings slowly (-3 speed over its material, as Feudal's).
+  - They fight as two-handed maces: blunt, bone-breaking, and they slow what they hit, as every mace does.
+  - **Every blow goes through a guard.** A held guard or a raised shield is beaten aside and the blow lands. A guard raised in time still parries it, and a well-timed dodge still slips it. This is the yellow blow the pack already knows.
+  - Made: stone at the bench (stone, a log and a stick); iron, gold and steel on Powers' smithing anvil (3 ingots); netherite from steel at a smithing table. Diamond, like all diamond gear, is never made or found.
+  - Enchantable as weapons (Smite, Bane of Arthropods, Knockback, Looting, Fire Aspect, Unbreaking, Mending), not with Sharpness or Sweeping Edge.
+- **Ogres:** a two-headed ogre's club is a studded club now. Blows from its club arm go through a guard; its fist's don't. One time in three it drops its iron studded club, well used.
+- Left out: Feudal's wooden kanabo (an eku, an oar), the blocking poses, and the Kanabo of Otakemaru (it belongs to the named weapons, fg-legends).
+- Classes: `StuddedClubs` (new), `monsters/Ogre`, `fight/tactics/Blows` (the clubs count as heavy and two-handed). Art and data: `tools/feudal_clubs.py`.
+- Tests: `StuddedClubsTests` (3).
+- Not tested: not seen in the game. Not tried against a Kingdoms guard with a shield in a real fight.
+- Fix: the pink moss hillsides (`PinkMoss.Slopes`) read the ground by the world-surface heightmap. The worldgen-only one it read isn't kept up in a live world (made once, it never follows later blocks), so its game test read the slope it had just levelled and failed. Worldgen itself was right.
+- Fix: the full moon festival's dancing ring is found under a roof, a cart or a bough over the shore (`MoonFestival.bank` looks for standing room at the bank's height instead of from the sky down). Before, anything overhead pushed the ring to the water's edge. `MoonFestivalTests.itsHeldByTheWater` now roofs the shore.

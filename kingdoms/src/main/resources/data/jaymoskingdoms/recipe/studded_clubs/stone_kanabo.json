@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "#minecraft:stone_tool_materials",
+    "S": "minecraft:stick",
+    "L": "minecraft:oak_log"
+  },
+  "pattern": [
+    " M",
+    "ML",
+    "S "
+  ],
+  "result": {
+    "id": "jaymoskingdoms:stone_kanabo"
+  }
+}

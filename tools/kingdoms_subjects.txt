@@ -293,7 +293,7 @@ sailing: ships, crews and piracy
 	Shipyards TideTables TownsTowersShips TreasureWrecks
 
 blossomland: Blossomland, its clans and schools
-	Blossom BlossomArmour BlossomClans BlossomSteel BlossomTraders BlossomVillages ClanPatrols HouseBlades HouseCrests MoonFestival TowerWatch EasternArms
+	Blossom BlossomArmour BlossomClans BlossomSteel BlossomTraders BlossomVillages ClanPatrols HouseBlades HouseCrests MoonFestival TowerWatch EasternArms StuddedClubs
 	EasternSchools EasternWear GuardianMonks Highwaymen MohkneeBands MohkneeGang MohkneeGear MohkneeTalk
 	MohkneeTravellers OutlawLords RedIronstone RoadRonin Sashimono SwordSchool UnburiedReactions
 

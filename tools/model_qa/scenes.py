@@ -168,6 +168,85 @@ def blockbench(path):
     return s.finish()
 
 
+def item_model(path):
+    """A Minecraft JSON block or item model of box elements: its parents, its textures (one sheet each) and rotations."""
+    path = Path(path)
+    parts = path.resolve().parts
+    if "assets" not in parts:
+        raise ValueError("Give a model inside an assets folder")
+    assets = Path(*parts[: len(parts) - parts[::-1].index("assets")])
+
+    def file(ref, kind, ext):
+        ns, _, rest = ref.partition(":") if ":" in ref else ("minecraft", "", ref)
+        return assets / ns / kind / (rest + ext)
+
+    textures, elements, d = {}, None, json.loads(path.read_text(encoding="utf8"))
+    while True:
+        textures = {**d.get("textures", {}), **textures}
+        if elements is None and "elements" in d:
+            elements = d["elements"]
+        if "parent" not in d:
+            break
+        d = json.loads(file(d["parent"], "models", ".json").read_text(encoding="utf8"))
+    if not elements:
+        raise ValueError("No box elements: use rendered views for flat or built-in models")
+
+    def resolve(ref, seen=()):
+        if ref.startswith("#"):
+            key = ref[1:]
+            if key in seen or key not in textures:
+                raise ValueError("Unresolved texture " + ref)
+            return resolve(textures[key], seen + (key,))
+        return ref
+
+    s = Scene()
+    sheets = {}
+    axes = np.diag([-1, -1, 1])
+    mapping = {"north": "front", "south": "back", "east": "right", "west": "left", "up": "top", "down": "bottom"}
+    turn = {"x": 0, "y": 1, "z": 2}
+    for n, e in enumerate(elements):
+        low, high = np.array(e["from"], float), np.array(e["to"], float)
+        r = e.get("rotation") or {}
+        angles = [0.0, 0.0, 0.0]
+        if r.get("angle"):
+            angles[turn[r["axis"]]] = r["angle"]
+        pivot = np.array(r.get("origin", [8, 8, 8]), float)
+        R = rot(*np.radians(angles))
+        O = axes @ (pivot - R @ pivot)
+        M = axes @ R
+        faces = {}
+        for key, face in e.get("faces", {}).items():
+            if face.get("rotation", 0):
+                raise ValueError("Use rendered views for rotated face UVs")
+            ref = resolve(face["texture"])
+            if ref not in sheets:
+                img = Image.open(file(ref, "textures", ".png"))
+                sheets[ref] = (s.texture(img), img.width / 16, img.height / 16)
+            offset, sx, sy = sheets[ref]
+            u, v, u2, v2 = face.get("uv") or {
+                "north": (16 - high[0], 16 - high[1], 16 - low[0], 16 - low[1]),
+                "south": (low[0], 16 - high[1], high[0], 16 - low[1]),
+                "east": (16 - high[2], 16 - high[1], 16 - low[2], 16 - low[1]),
+                "west": (low[2], 16 - high[1], high[2], 16 - low[1]),
+                "up": (low[0], low[2], high[0], high[2]),
+                "down": (low[0], 16 - high[2], high[0], 16 - low[2]),
+            }[key]
+            if key in ("up", "down"):
+                u, u2 = u2, u
+            # (a mirrored face runs its UV backwards: a negative width or height, its start nudged inside the face)
+            eps = 1e-6
+            faces[mapping[key]] = (
+                u * sx - (eps if u2 < u else 0),
+                v * sy + offset - (eps if v2 < v else 0),
+                (u2 - u) * sx,
+                (v2 - v) * sy,
+            )
+        size = np.maximum(high - low, 0.02)
+        if faces:
+            s.box(f"element.{n}", O, M, [-low[0] - size[0], -low[1] - size[1], low[2]], size, faces)
+    return s.finish()
+
+
 def export(repo, model):
     if model.startswith("face:"):
         key, index = model[5:].rsplit(":", 1)
@@ -179,4 +258,6 @@ def export(repo, model):
         return biobuilt(repo, name, int(form))
     if model.endswith(".bbmodel"):
         return blockbench(repo / model)
-    raise ValueError("Choose face:k:dragonblood:0, bio:seamed:2, a .bbmodel or views")
+    if model.startswith("item:"):
+        return item_model(repo / model[5:])
+    raise ValueError("Choose face:k:dragonblood:0, bio:seamed:2, a .bbmodel, item:<path to a model .json> or views")

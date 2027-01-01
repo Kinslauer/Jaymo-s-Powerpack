@@ -395,6 +395,29 @@ public final class GuardTests {
 		helper.succeed();
 	}
 
+	/** A club ({@link Unparryable#THROUGH_GUARD}: in these tests, a blaze rod) throws violet blows without the tag. */
+	@GameTest
+	public void aClubPassesAHeldGuardButNotAParry(final GameTestHelper helper) {
+		floor(helper);
+		Mob foe = attacker(helper);
+		foe.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.BLAZE_ROD));
+		check(helper, Unparryable.violet(foe) && !foe.entityTags().contains(Unparryable.VIOLET), "the club alone makes its blows violet");
+		LivingEntity defender = dummy(helper);
+		stand(helper, defender, new Vec3(4.5, 1, 4.1), 180, stack(Style.SWORD));
+		Guard.hold(defender, true, GuardStance.MIDDLE);
+		run(helper, 1, defender);
+		defender.hurtServer(helper.getLevel(), defender.damageSources().mobAttack(foe), 5);
+		check(helper, Guard.riposte(defender) > 1 && defender.getHealth() == defender.getMaxHealth(), "a fresh guard parries the club");
+		run(helper, Guard.PARRY_TICKS + 1, defender);
+		defender.hurtServer(helper.getLevel(), defender.damageSources().mobAttack(foe), 5);
+		check(helper, !Guard.guards(defender) && defender.getHealth() < defender.getMaxHealth(), "the club goes through a held guard");
+		foe.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		check(helper, !Unparryable.violet(foe), "empty-handed, it's a plain blow again");
+		foe.discard();
+		done(helper, defender);
+		helper.succeed();
+	}
+
 	@GameTest
 	public void aLatePressStartsTheNextStroke(final GameTestHelper helper) {
 		floor(helper);
