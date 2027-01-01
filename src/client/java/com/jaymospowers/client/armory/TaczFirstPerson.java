@@ -38,19 +38,40 @@ public final class TaczFirstPerson {
 	private TaczFirstPerson() {
 	}
 
+	/**
+	 * With a gun in hand, the body First-person Model draws in your own view keeps its arms to itself: the gun is already in the
+	 * arms TaCZ draws, and the body's pair showed in front of you besides, worst crouched or lying prone. An emote's arms still
+	 * show ({@code EmoteBodyArmsMixin}). Right before the model is drawn.
+	 */
+	public static void hideBodyArms(net.minecraft.client.model.Model<?> model, @org.jspecify.annotations.Nullable Object state) {
+		if (state instanceof net.minecraft.client.renderer.entity.state.AvatarRenderState avatar
+			&& model instanceof net.minecraft.client.model.HumanoidModel<?> h
+			&& com.jaymospowers.client.power.web.FirstPersonCompat.isCameraBody(avatar)
+			&& holdingGun(net.minecraft.client.Minecraft.getInstance().player) && !GunOnBack.shown()
+			&& !(com.jaymospowers.client.EmoteFirstPerson.hands(net.minecraft.client.Minecraft.getInstance().player, 0.0F)
+				instanceof com.jaymospowers.client.EmoteFirstPerson.Hands hands && hands.k() > 0.0F)) {
+			h.rightArm.visible = false;
+			h.leftArm.visible = false;
+		}
+	}
+
 	/** {@code entity} has a TaCZ gun in either hand. */
 	public static boolean holdingGun(Object entity) {
 		if (!LOADED || !(entity instanceof LivingEntity living)) {
 			return false;
 		}
+		return isGun(living.getMainHandItem()) || isGun(living.getOffhandItem());
+	}
+
+	/** {@code stack} is a TaCZ gun. */
+	public static boolean isGun(ItemStack stack) {
+		if (!LOADED || stack.isEmpty()) {
+			return false;
+		}
 		if (gun == null) {
 			gun = BuiltInRegistries.ITEM.getValue(Identifier.parse(GUN_ITEM));
 		}
-		return gun != Items.AIR && (isGun(living.getMainHandItem()) || isGun(living.getOffhandItem()));
-	}
-
-	private static boolean isGun(ItemStack stack) {
-		return stack.is(gun);
+		return gun != Items.AIR && stack.is(gun);
 	}
 
 	public static void init() {

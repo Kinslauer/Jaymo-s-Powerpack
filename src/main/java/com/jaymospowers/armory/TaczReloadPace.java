@@ -34,6 +34,42 @@ public final class TaczReloadPace {
 	private TaczReloadPace() {
 	}
 
+	/**
+	 * A reload's share of its usual speed (Andy, 2026-12-31): lying down with a long gun loaded with a ramrod, it's "hand over hand
+	 * passed so you can reach the ramrod, tip it over and reload all while prone. taking the most time, so you should probably stand
+	 * to reload"; with a pistol in each hand, "the other hand should sheathe the weapon, and then be used on the ramrod and frizzen,
+	 * same for the other pistol, so reloads take longer". The drills' lengths follow these ({@code tools/gen_tacz_flintlocks.py}:
+	 * PRONE_PACE, TWIN_PACE).
+	 */
+	public static final float PRONE = 0.42F, TWIN = 0.72F;
+	/** Our long guns loaded with a ramrod, and how long that takes standing (seconds, as in their gunpack data). */
+	private static final java.util.Map<String, Float> RAMROD = java.util.Map.of("musket", 3.2F, "blunderbuss", 3.0F, "musketoon", 7.0F,
+		"handgonne", 6.0F, "arquebus", 4.0F);
+	/** The share each shooter's reload under way goes at, set as it began: getting up half way changes nothing. */
+	private static final java.util.Map<LivingEntity, Float> STANCE = new java.util.WeakHashMap<>();
+
+	private static float standing(ItemStack gun) {
+		String name = TaczGuns.LOADED ? TaczGuns.flintlockName(gun) : null;
+		return name == null ? 0.0F : RAMROD.getOrDefault(name.startsWith("musket_bayonet") ? "musket" : name, 0.0F);
+	}
+
+	/** Whether {@code who} lies down with one of our ramrod-loaded long guns in the main hand. */
+	public static boolean ramrodLyingDown(LivingEntity who) {
+		return who instanceof net.minecraft.world.entity.player.Player && who.isVisuallySwimming() && !who.isInWater() && standing(who.getMainHandItem()) > 0.0F;
+	}
+
+	/** How long (seconds) {@code who}, lying down with a ramrod-loaded long gun, takes to reload it. */
+	public static float lyingSeconds(LivingEntity who) {
+		ItemStack gun = who.getMainHandItem();
+		return standing(gun) / (PRONE * pace(gun));
+	}
+
+	/** The share of its usual speed a reload {@code who} begins now goes at. */
+	public static float stance(LivingEntity who) {
+		return !(who instanceof net.minecraft.world.entity.player.Player) ? 1.0F
+			: TwinGuns.brace(who.getMainHandItem(), who.getOffhandItem()) ? TWIN : ramrodLyingDown(who) ? PRONE : 1.0F;
+	}
+
 	/** How many times as fast a reload of {@code gun} goes (1: as TaCZ has it). */
 	public static float pace(ItemStack gun) {
 		if (!TaczGuns.LOADED || gun.isEmpty() || !"tacz".equals(BuiltInRegistries.ITEM.getKey(gun.getItem()).getNamespace())) {
@@ -65,7 +101,7 @@ public final class TaczReloadPace {
 	 */
 	public static void hurry(Object reload, LivingEntity shooter) {
 		float pace = pace(shooter.getMainHandItem());
-		if (pace == 1.0F || broken) {
+		if (broken || pace == 1.0F && !STANCE.containsKey(shooter) && stance(shooter) == 1.0F) {
 			return;
 		}
 		try {
@@ -84,8 +120,10 @@ public final class TaczReloadPace {
 			Object held = data.get(reload);
 			Object state = held == null ? null : stateType.get(held);
 			if (state == null || !Boolean.TRUE.equals(reloading.invoke(state))) {
+				STANCE.remove(shooter);
 				return;
 			}
+			pace *= STANCE.computeIfAbsent(shooter, TaczReloadPace::stance);
 			long at = stamp.getLong(held);
 			if (at > 0L) {
 				stamp.setLong(held, at - Math.round(TICK_MS * (pace - 1.0F)));

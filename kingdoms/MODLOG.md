@@ -33141,3 +33141,8 @@ them but the server.
 - Our old Zephyrus model is gone; a Valor's ragged wings still wear its hides.
 - New: `SaintsArt.SYLVESTRIA`, `SaintsArt.Young`, `WindDragon.sitSink`; `tools/import_saints_art.py` takes hatchlings.
 - Built, and looked at outside the game; not played.
+
+## 0.28.43 (2027-01-01): the handgonne and arquebus kick (#4611)
+
+- **Recoil**: firing a handgonne or an arquebus throws your view up, as it was always meant to. The server turned your aim but never
+  told your screen, so nothing moved (`EarlyGuns.kickUp`). The handgonne's comes when its match takes, with the shot.
