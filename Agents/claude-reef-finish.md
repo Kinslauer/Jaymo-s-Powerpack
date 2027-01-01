@@ -1,9 +1,9 @@
 ---
-status: stalled
+status: in-review
 task: reef-king-finish
 branch: claude/project-thread-6dyybu
 with: 
-pr: 
+pr: 4625
 mods: powers, kingdoms
 versions: 
 started: 2027-01-01
@@ -24,3 +24,4 @@ owns:
 
 ## Done
 - 2026-12-31 22:27 No sign of work for 30 min: marked stalled (whoever ran it stopped).
+- 2027-01-01 Merged: hunters #4616, giant #4620, headless giant #4623. Waking inside the black is #4625, merging once green.
