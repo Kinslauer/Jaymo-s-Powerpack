@@ -1,0 +1,21 @@
+{
+ "schemaVersion": 1,
+ "id": "nightcrew",
+ "version": "1",
+ "name": "Night crew driver",
+ "environment": "*",
+ "entrypoints": {
+  "client": [
+   "nightcrew.Driver"
+  ],
+  "main": [
+   "nightcrew.Peek"
+  ]
+ },
+ "mixins": [
+  "nightcrew.mixins.json"
+ ],
+ "depends": {
+  "minecraft": "26.3"
+ }
+}

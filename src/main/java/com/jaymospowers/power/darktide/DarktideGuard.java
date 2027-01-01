@@ -292,7 +292,8 @@ public final class DarktideGuard {
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
 		live.parryReadyAt = now + PARRY_COOLDOWN;
-		if (live.guarding) {
+		if (!core) {
+			com.jaymospowers.fight.Guard.cue(player, attacker, false);
 		}
 		DarktidePower.addFlow(player, PARRY_FLOW);
 		live.empoweredUntil = now + EMPOWER_TICKS;

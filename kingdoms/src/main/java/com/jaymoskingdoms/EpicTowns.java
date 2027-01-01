@@ -1,15 +1,17 @@
 package com.jaymoskingdoms;
 
-import com.mojang.datafixers.util.Pair;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
@@ -66,24 +68,63 @@ public final class EpicTowns {
 	static final int START_SEARCH = 4;
 	/** The most starts that pass those checks to look at the ground under (each loads its chunks) before giving up. */
 	static final int GROUND_LOOKS = 3;
-	/** The most time (ms) the background search may take: each try lays a whole town out and has its rivers checked. */
-	static final long SEARCH_MS = 2000;
+	/**
+	 * The most time (ms) the background search may take once its first spot is tried: each try lays a whole town out and has
+	 * its rivers checked. The first one in a session also loads (and upgrades) the towns' templates, 10-20 s on the Deck, so
+	 * it isn't counted: counted from the start, and 2 s in all, one slow first try used up the time and the other spots were
+	 * never looked at. No tick waits for it: whoever asked asks again ({@link #laying}).
+	 */
+	static final long SEARCH_MS = 90_000;
 	/**
 	 * Only an Epic town is crowned (Andy, 2026-11-18): where none can be raised at the spot, the nearest one world
 	 * generation starts is looked for further out, {@link #FAR_RINGS} village spacings round it (a spacing is 34 chunks),
-	 * worked out without making a chunk ({@link Scout}).
+	 * worked out without making a chunk, on a background thread ({@link TownSearch}).
 	 */
 	static final int FAR_RINGS = 6;
-	/** A far town's land is made in the background, up to this many chunks round its start, for at most this long (ticks) before it is passed over. */
+	/**
+	 * A far town's land is made in the background, up to this many chunks round its start, and it is passed over once no
+	 * more of that land has come for this long (ticks): a slow machine is waited for, land that has stopped coming isn't.
+	 * (Counted from when it was chosen, its 441 chunks outlasted the wait at 2-3 a second, and every far town was passed over
+	 * in turn.) There is no other limit: each wait must bring a chunk more of those 441, so it always ends, and one on the
+	 * whole would only send a slow machine on to begin the next town's land from nothing.
+	 */
 	static final int FAR_LAND = 10, FAR_WAIT_TICKS = 1200;
 	/** Keeps a far town's chunks loaded (made, not run) while it waits; lapses on its own if the search is dropped. */
 	private static final TicketType FAR = new TicketType(300L, TicketType.FLAG_LOADING);
+	/** A far town, or the search for one, that nobody has asked after for this long (ticks) is let go: as long as its land is held. */
+	static final long FAR_HELD = 300L;
 	/** The start chunks (packed) found to hold no town, or no use, so not looked at again; and the spots a town was already tried to be raised at. */
 	private static final Set<Long> PASSED = new HashSet<>(), RAISE_FAILED = new HashSet<>();
-	/** The far town being waited on: where, which, and when it was chosen (null: none). */
+	/** The far town being waited on (null: none). */
 	private static @Nullable Far far;
 
-	private record Far(ChunkPos chunk, long since) {
+	/** A far town: where, how many chunks of its land are made, since when it has been no more, and when it was last asked after (game time). */
+	private record Far(ChunkPos chunk, int made, long since, long asked) {
+		/** Asked after {@code now}, with {@code land} chunks of its land made. */
+		Far look(int land, long now) {
+			return land > this.made ? new Far(this.chunk, land, now, now) : new Far(this.chunk, this.made, this.since, now);
+		}
+	}
+
+	/**
+	 * The searches for the nearest far town, by the spot asked from (its chunk, packed). Which village stands at a spot is
+	 * found by laying towns out, which held the server thread 18 s for one search: only the answer is read there.
+	 */
+	private static final Map<Long, FarSearch> FAR_SEARCHES = new HashMap<>();
+	/** Each spot's winning village, kept so a search after the next far town needn't draw the same spots again. */
+	private static Map<Long, Optional<Holder<Structure>>> farWinners = new ConcurrentHashMap<>();
+
+	private static final class FarSearch {
+		final TownSearch search;
+		final long begun = System.nanoTime();
+		/** When it was last asked after (game time). */
+		long asked;
+		/** Its answer was read ({@link #foundFar}): none is left, or it broke off. False while it still looks. */
+		boolean none;
+
+		FarSearch(TownSearch search) {
+			this.search = search;
+		}
 	}
 
 	/**
@@ -92,11 +133,18 @@ public final class EpicTowns {
 	 * minute, inside a whaler start's packet, and the watchdog killed the server. Read only once done.
 	 */
 	private static final Map<Long, Laying> LAYING = new HashMap<>();
-	/** Spots whose kingdom was asked for by a caller that asks only once ({@link #foundLater}): asked again each try until their towns are laid out. */
-	private static final List<BlockPos> LATER = new ArrayList<>();
+	/**
+	 * Spots whose kingdom was asked for by a caller that asks only once ({@link #foundLater}), and until when (game time)
+	 * one is looked for further out: asked again each try until it is founded or no town is left.
+	 */
+	private static final Map<BlockPos, Long> LATER = new LinkedHashMap<>();
 
-	/** The town being laid out round a spot, and its starts as they come (nearest first, at most {@link #GROUND_LOOKS}). */
-	private record Laying(Holder.Reference<Structure> holder, String id, CompletableFuture<List<Laid>> starts) {
+	/** The town being laid out round a spot, what came of it once done, and the word to stop (the server is stopping). */
+	private record Laying(Holder.Reference<Structure> holder, String id, CompletableFuture<Tries> tries, AtomicBoolean stop) {
+	}
+
+	/** The towns that would start (nearest first, at most {@link #GROUND_LOOKS}), how many spots of how many were tried, and the time it took. */
+	private record Tries(List<Laid> laid, int tried, int spots, long ms) {
 	}
 
 	/** A town laid out at a start chunk, not yet placed. */
@@ -135,15 +183,27 @@ public final class EpicTowns {
 	static void register() {
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> widen(server.registryAccess()));
 		ServerTickEvents.END_SERVER_TICK.register(EpicTowns::seekTick);
+		// (told to stop before the server waits for its background work)
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> stopLooking());
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			lands = Map.of();
 			seeking = null;
 			far = null;
 			PASSED.clear();
 			RAISE_FAILED.clear();
-			LAYING.clear();
+			stopLooking();
 			LATER.clear();
+			// (a new map: a search still at its last spot writes into the old one)
+			farWinners = new ConcurrentHashMap<>();
 		});
+	}
+
+	/** Every background search is told to stop at its next spot, and forgotten. */
+	private static void stopLooking() {
+		LAYING.values().forEach(laying -> laying.stop().set(true));
+		LAYING.clear();
+		FAR_SEARCHES.values().forEach(looking -> looking.search.cancel());
+		FAR_SEARCHES.clear();
 	}
 
 	/** The land {@code structure} may stand on, if it is an Epic town; null for any other structure. */
@@ -204,11 +264,12 @@ public final class EpicTowns {
 		if (server.getTickCount() % SEEK_EVERY != 0) {
 			return;
 		}
+		letGo(Factions.level(server).getGameTime());
 		if (!LATER.isEmpty()) {
 			ServerLevel level = Factions.level(server);
-			for (BlockPos at : List.copyOf(LATER)) {
-				KingdomEvents.foundTown(level, at);
-				if (!laying(at)) {
+			for (BlockPos at : List.copyOf(LATER.keySet())) {
+				Faction town = KingdomEvents.foundTown(level, at);
+				if (town != null || !laying(at) && (level.getGameTime() > LATER.get(at) || !farLeft(level, at))) {
 					LATER.remove(at);
 				}
 			}
@@ -222,13 +283,30 @@ public final class EpicTowns {
 			// (a far town's land waits while someone joins or arrives, or the server is behind; the look goes on after, its
 			// time to be made counted from then)
 			if (far != null) {
-				far = new Far(far.chunk(), level.getGameTime());
+				far = new Far(far.chunk(), far.made(), level.getGameTime(), level.getGameTime());
 			}
 			return;
 		}
 		if (level.getGameTime() > seekUntil || foundFar(level, from) != null || !farLeft(level, from)) {
 			seeking = null;
 		}
+	}
+
+	/**
+	 * What nobody asks after any more (a realm founded meanwhile, a player gone) is let go: the far town waited on, so a
+	 * later caller looks for the one nearest itself, and the searches, which stop. Not passed over: it may be looked at again.
+	 */
+	private static void letGo(long now) {
+		if (far != null && now - far.asked() > FAR_HELD) {
+			far = null;
+		}
+		FAR_SEARCHES.values().removeIf(looking -> {
+			if (now - looking.asked <= FAR_HELD) {
+				return false;
+			}
+			looking.search.cancel();
+			return true;
+		});
 	}
 
 	/** The village id for {@code land}: vanilla's five, which Epic Structures redraws. */
@@ -271,26 +349,27 @@ public final class EpicTowns {
 			if (holder.isEmpty()) {
 				return null;
 			}
-			LAYING.put(centre.pack(), new Laying(holder.get(), id, layOut(level, holder.get(), centre)));
+			AtomicBoolean stop = new AtomicBoolean();
+			LAYING.put(centre.pack(), new Laying(holder.get(), id, layOut(level, holder.get(), centre, stop), stop));
 			return null;
 		}
-		if (!laying.starts().isDone()) {
+		if (!laying.tries().isDone()) {
 			return null;
 		}
 		LAYING.remove(centre.pack());
 		RAISE_FAILED.add(centre.pack());
 		String id = laying.id();
-		List<Laid> laid;
+		Tries tries;
 		try {
-			laid = laying.starts().join();
+			tries = laying.tries().join();
 		} catch (RuntimeException e) {
 			JaymosKingdoms.LOGGER.warn("The {} by {} couldn't be laid out", id, at, e);
-			laid = List.of();
+			tries = new Tries(List.of(), 0, 0, 0L);
 		}
 		StructureStart start = null;
 		ChunkPos origin = null;
 		int looks = 0;
-		for (Laid tried : laid) {
+		for (Laid tried : tries.laid()) {
 			if (wet(level, tried.start())) {
 				if (++looks >= GROUND_LOOKS) {
 					break;
@@ -302,7 +381,8 @@ public final class EpicTowns {
 			break;
 		}
 		if (start == null) {
-			JaymosKingdoms.LOGGER.info("No {} would generate by {} ({} spots in water)", id, at, looks);
+			JaymosKingdoms.LOGGER.info("No {} would generate by {} ({} of {} spots tried in {} ms, {} laid out there in water)", id, at, tries.tried(),
+				tries.spots(), tries.ms(), looks);
 			return null;
 		}
 		place(level, laying.holder().value(), start, origin);
@@ -316,21 +396,21 @@ public final class EpicTowns {
 
 	/**
 	 * {@link KingdomEvents#foundTown} for a caller that asks only once: if its towns are still being laid out, it is asked
-	 * again each {@link #SEEK_EVERY} ticks until they are, and the kingdom founded then.
+	 * again each {@link #SEEK_EVERY} ticks until they are, and the kingdom founded then; if none will do there, it goes on being
+	 * asked while the nearest further out is looked for and its land made ({@link #farLeft}), for {@link #SEEK_TICKS} at most.
 	 */
 	static void foundLater(ServerLevel level, BlockPos at) {
-		KingdomEvents.foundTown(level, at);
-		if (laying(at) && !LATER.contains(at)) {
-			LATER.add(at);
+		if (KingdomEvents.foundTown(level, at) == null && farLeft(level, at)) {
+			LATER.putIfAbsent(at, level.getGameTime() + SEEK_TICKS);
 		}
 	}
 
 	/**
 	 * Lays {@code holder}'s town out at the chunks round {@code centre}, nearest first, on a background thread, as world
 	 * generation lays structures out (by the Overworld's ground, read here on the server thread): the first
-	 * {@link #GROUND_LOOKS} that will start, within {@link #SEARCH_MS}. Nothing is placed.
+	 * {@link #GROUND_LOOKS} that will start, within {@link #SEARCH_MS} of the first try, or until {@code stop}. Nothing is placed.
 	 */
-	private static CompletableFuture<List<Laid>> layOut(ServerLevel level, Holder.Reference<Structure> holder, ChunkPos centre) {
+	private static CompletableFuture<Tries> layOut(ServerLevel level, Holder.Reference<Structure> holder, ChunkPos centre, AtomicBoolean stop) {
 		List<ChunkPos> around = new ArrayList<>();
 		for (int dx = -START_SEARCH; dx <= START_SEARCH; dx++) {
 			for (int dz = -START_SEARCH; dz <= START_SEARCH; dz++) {
@@ -346,17 +426,22 @@ public final class EpicTowns {
 		long seed = level.getSeed();
 		return CompletableFuture.supplyAsync(() -> {
 			List<Laid> laid = new ArrayList<>();
-			long until = System.nanoTime() + SEARCH_MS * 1_000_000L;
+			long begun = System.nanoTime(), counted = begun;
+			int spots = 0;
 			for (ChunkPos c : around) {
-				if (laid.size() >= GROUND_LOOKS || System.nanoTime() > until) {
+				if (stop.get() || laid.size() >= GROUND_LOOKS || spots > 0 && System.nanoTime() - counted > SEARCH_MS * 1_000_000L) {
 					break;
 				}
 				StructureStart tried = GrandSeats.generate(dimension, registries, templates, seed, holder, c, ground);
 				if (tried != null) {
 					laid.add(new Laid(c, tried));
 				}
+				if (spots++ == 0) {
+					// (the first try loaded the templates: the time is counted from here)
+					counted = System.nanoTime();
+				}
 			}
-			return laid;
+			return new Tries(laid, spots, around.size(), (System.nanoTime() - begun) / 1_000_000L);
 		}, Util.backgroundExecutor());
 	}
 
@@ -410,36 +495,83 @@ public final class EpicTowns {
 		return HolderSet.direct(out);
 	}
 
-	/** The nearest Epic town's start world generation makes beyond the ones passed over, within {@link #FAR_RINGS} spacings of {@code from}. */
-	private static @Nullable Pair<BlockPos, Holder<Structure>> nextFar(ServerLevel level, BlockPos from) {
-		return Scout.find(level, towns(level), from, FAR_RINGS, chunk -> PASSED.contains(chunk.pack()));
+	/**
+	 * The search for the nearest Epic town's start world generation makes beyond the ones passed over, within
+	 * {@link #FAR_RINGS} spacings of {@code from}: the one under way from there, else a new one.
+	 */
+	private static FarSearch farSearch(ServerLevel level, BlockPos from) {
+		ChunkPos centre = ChunkPos.containing(from);
+		FarSearch looking = FAR_SEARCHES.get(centre.pack());
+		if (looking == null) {
+			// (a world made without structures has none: nothing to look for)
+			List<Holder<Structure>> towns = level.structureManager().shouldGenerateStructures() ? towns(level).stream().toList() : List.of();
+			looking = new FarSearch(new TownSearch(level, towns, centre, FAR_RINGS, PASSED, farWinners));
+			FAR_SEARCHES.put(centre.pack(), looking);
+		}
+		looking.asked = level.getGameTime();
+		return looking;
 	}
 
-	/** Whether the towns at {@code from} are still being laid out ({@link #laying}), a far town is being waited on, or another is still to look at ({@link #foundFar}). */
+	/**
+	 * Whether the towns at {@code from} are still being laid out ({@link #laying}), a far town is being waited on, or another is
+	 * still being looked for or to look at. False only once {@link #foundFar}, asked first, has read that none is left.
+	 */
 	static boolean farLeft(ServerLevel level, BlockPos from) {
-		return laying(from) || far != null || nextFar(level, from) != null;
+		return laying(from) || far != null || !farSearch(level, from).none;
+	}
+
+	/** How many chunks of a far town's land ({@link #FAR_LAND} round {@code centre}) are made and loaded. */
+	private static int landMade(ServerLevel level, ChunkPos centre) {
+		int made = 0;
+		for (int dx = -FAR_LAND; dx <= FAR_LAND; dx++) {
+			for (int dz = -FAR_LAND; dz <= FAR_LAND; dz++) {
+				if (level.getChunkSource().getChunkNow(centre.x() + dx, centre.z() + dz) != null) {
+					made++;
+				}
+			}
+		}
+		return made;
 	}
 
 	/**
 	 * A new kingdom in the nearest Epic town that is not too near another faction, further out than the spot asked for: the
-	 * town world generation made there (never one laid over it). Its land is made in the background, a try at a time
-	 * ({@link #FAR_LAND}), so this never holds the server: null (try again later) until it stands ready, and then also
-	 * null if it holds no building fit for a king, when the next is looked at. {@link #farLeft} says if any is left.
+	 * town world generation made there (never one laid over it). It is looked for ({@link TownSearch}) and its land made
+	 * ({@link #FAR_LAND}) in the background, a try at a time, so neither holds the server: null (try again later) until it
+	 * stands ready, and then also null if it holds no building fit for a king, when the next is looked for. {@link #farLeft}
+	 * says if any is left: null alone doesn't.
 	 */
 	static @Nullable Faction foundFar(ServerLevel level, BlockPos from) {
 		long now = level.getGameTime();
 		if (far == null) {
-			Pair<BlockPos, Holder<Structure>> next = nextFar(level, from);
+			FarSearch search = farSearch(level, from);
+			if (!search.search.done()) {
+				return null;
+			}
+			if (search.search.failed()) {
+				search.none = true;
+				JaymosKingdoms.LOGGER.error("The search for an Epic town further out than {} broke off", from, search.search.error());
+				return null;
+			}
+			ChunkPos next = search.search.found();
 			if (next == null) {
+				search.none = true;
 				JaymosKingdoms.LOGGER.info("No Epic town left to look at within {} spacings of {}", FAR_RINGS, from);
 				return null;
 			}
-			far = new Far(ChunkPos.containing(next.getFirst()), now);
-			JaymosKingdoms.LOGGER.info("Looking for a kingdom in the Epic town at {} (from {})", next.getFirst(), from);
+			FAR_SEARCHES.remove(ChunkPos.containing(from).pack());
+			if (PASSED.contains(next.pack())) {
+				// (looked at for another caller meanwhile: the next try looks for the one after it)
+				return null;
+			}
+			far = new Far(next, 0, now, now);
+			JaymosKingdoms.LOGGER.info("Looking for a kingdom in the Epic town at chunk {} (from {}; found in {} ms)", next, from,
+				(System.nanoTime() - search.begun) / 1_000_000L);
 		}
+		far = far.look(landMade(level, far.chunk()), now);
 		Far looking = far;
 		if (now - looking.since() > FAR_WAIT_TICKS) {
-			return pass(looking, "its land was not made in time");
+			int side = 2 * FAR_LAND + 1;
+			return pass(looking, "its land has stopped being made (" + looking.made() + " of " + side * side + " chunks)");
 		}
 		if (Isles.small(level, looking.chunk().getMiddleBlockX(), looking.chunk().getMiddleBlockZ())) {
 			// (before its land is made)

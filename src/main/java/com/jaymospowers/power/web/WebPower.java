@@ -1905,6 +1905,13 @@ public final class WebPower implements Power {
 		com.jaymospowers.combat.HitStreak.kept(player);
 		// a rider is plucked off their mount
 		target = WebHeft.pluck(player, target);
+		if (target instanceof LivingEntity shielded && com.jaymospowers.fight.Shields.tear(shielded, player)) {
+			// a shield is torn from its arm instead (a mob's, or Kingdoms' armoured ogre's): that's the Yank
+			player.setAttached(COOLDOWNS, new WebCooldowns(cooldowns.zip(), cooldowns.shot(), now + yankCooldown(player)));
+			thwip(player);
+			level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.LEAD_BREAK, SoundSource.PLAYERS, 1.0F, 0.8F);
+			return;
+		}
 		if (player.isShiftKeyDown() && target instanceof LivingEntity victim && WebLead.yankUp(player, victim)) {
 			// Sneak + B: yank the foe upward into the air; hits hold them up briefly, and manual midair B yanks them back up
 			player.setAttached(COOLDOWNS, new WebCooldowns(cooldowns.zip(), cooldowns.shot(), now + yankCooldown(player)));

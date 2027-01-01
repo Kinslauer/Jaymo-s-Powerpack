@@ -1144,7 +1144,7 @@ public final class MobCombat {
 		return true;
 	}
 
-	/** Powers' {@code combat.Tempo}: {@code mob}'s poise broke, and the blow it was winding up is spoiled. False if it had none. */
+	/** Powers' {@code fight.Hampered}: {@code mob} is dazed, and the blow it was winding up is spoiled. False if it had none. */
 	public static boolean spoil(Mob mob) {
 		Swing swing = SWINGS.get(mob);
 		if (swing == null || swing.hitAt < 0) {

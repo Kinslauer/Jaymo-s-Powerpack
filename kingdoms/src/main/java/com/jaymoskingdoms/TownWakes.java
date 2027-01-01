@@ -167,7 +167,7 @@ public final class TownWakes {
 					EXHAUSTED.add(town);
 					return;
 				}
-				searching = new Searching(town, new TownSearch(level, structure.get(), ChunkPos.containing(level.getRespawnData().pos()), RINGS,
+				searching = new Searching(town, new TownSearch(level, List.of(structure.get()), ChunkPos.containing(level.getRespawnData().pos()), RINGS,
 					Set.copyOf(PASSED), winners));
 			}
 			TownSearch search = searching.search();
