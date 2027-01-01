@@ -26,7 +26,6 @@ kanban-plugin: board
 - [ ] [[Inbox/sky-watchers-8-somebodys-looking-back|sky-watchers-8-somebodys-looking-back]] · for any · open
 - [ ] [[Inbox/uncharted-space-build|uncharted-space-build]] · for any · open
 - [ ] [[Inbox/black-reef-rerecord|black-reef-rerecord]] · for any · open
-- [ ] [[Inbox/reef-king-finish|reef-king-finish]] · for any · open
 - [ ] [[Inbox/gemini-five-mods-build|gemini-five-mods-build]] · for any · open
 
 
