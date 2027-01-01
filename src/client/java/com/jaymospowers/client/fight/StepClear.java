@@ -16,6 +16,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.joml.Vector4f;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -30,6 +31,8 @@ final class StepClear {
 	private static final float STEP = 0.1F, COME = 0.5F, GO = 0.25F;
 	/** What rises less than this over the feet is the floor (blocks), and how far out and up legs are looked after. */
 	private static final double FLOOR = 0.07, WIDE = 0.9, HIGH = 0.75;
+	/** How far about the middle and how far down the floor is looked for (blocks). */
+	private static final double UNDER = 0.3, BELOW = 2.5;
 	private static final float KNEE = 6.0F, LEG = 12.0F, LOST = 3.0F;
 	private static final float[] THIGH = {-2, 2, -2, 2, KNEE, 2}, SHIN = {-2, KNEE, -2, 2, LEG, 2};
 
@@ -40,6 +43,8 @@ final class StepClear {
 		private int tick = Integer.MIN_VALUE;
 		private double x, y, z;
 		private List<AABB> steps = List.of();
+		private int floorTick = Integer.MIN_VALUE;
+		private double floor = Double.NaN;
 	}
 
 	/** The steps about a body seen from its model (pixels there), and which way is down. */
@@ -74,6 +79,41 @@ final class StepClear {
 			track.steps = steps;
 		}
 		return track.steps.isEmpty() ? null : near(track.steps, at, eye);
+	}
+
+	/**
+	 * The floor under {@code state} seen from its model: which way is down, and how far that way from the model's own middle it lies (pixels);
+	 * null if there's none near, or it isn't drawn where it stands. Taken for flat: what's beside it isn't asked.
+	 */
+	static @Nullable Vector4f floor(Track track, LivingEntityRenderState state, PoseStack poseStack, CameraRenderState camera) {
+		ClientLevel level = Minecraft.getInstance().level;
+		Matrix4f at = poseStack.last().pose();
+		Vec3 eye = camera.pos;
+		if (level == null || eye == null || state.pose != Pose.STANDING && state.pose != Pose.CROUCHING || Math.abs(eye.x + at.m30() - state.x) > 1.0
+			|| Math.abs(eye.z + at.m32() - state.z) > 1.0 || Math.abs(eye.y + at.m31() - state.y) > 3.0 * Math.max(1.0F, state.scale)) {
+			return null; // (lying, swimming, or drawn on a screen)
+		}
+		int tick = (int) state.ageInTicks;
+		if (tick != track.floorTick) {
+			track.floorTick = tick;
+			track.floor = Double.NaN;
+			for (VoxelShape shape : level.getBlockCollisionsFromContext(CollisionContext.empty(), new AABB(state.x - UNDER, state.y - BELOW * state.scale, state.z - UNDER,
+				state.x + UNDER, state.y + FLOOR, state.z + UNDER))) {
+				for (AABB box : shape.toAabbs()) {
+					if (box.maxY <= state.y + FLOOR && !(box.maxY <= track.floor)) {
+						track.floor = box.maxY;
+					}
+				}
+			}
+		}
+		return Double.isNaN(track.floor) ? null : floor((float) (track.floor - eye.y), at);
+	}
+
+	/** The level {@code y} (seen from the eye) as a model at {@code at} has it. */
+	static Vector4f floor(float y, Matrix4f at) {
+		float pixel = (float) Math.cbrt(Math.abs(at.determinant3x3())) / 16.0F;
+		Vector3f down = new Matrix4f(at).invert().getNormalizedRotation(new Quaternionf()).transform(new Vector3f(0.0F, -1.0F, 0.0F));
+		return new Vector4f(down, (at.m31() - y) / pixel);
 	}
 
 	/** {@code steps} (the world) seen from a model at {@code at}, itself seen from {@code eye}. */

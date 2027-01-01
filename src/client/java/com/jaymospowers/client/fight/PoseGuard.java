@@ -280,13 +280,16 @@ public final class PoseGuard {
 		float[] chest = box(parts[1], ArmClear.CHEST), head = box(parts[0], ArmClear.HEAD), right = box(parts[RIGHT], ArmClear.arm(-1, slim)),
 			leftArm = box(parts[LEFT], ArmClear.arm(1, slim));
 		track.arms.fold[0] = track.arms.fold[1] = 0.0F;
+		boolean armed = clear && held && posed.hold != com.jaymospowers.fight.anim.BodyRig.Grip.FISTS;
+		HeldArms.about(armed ? SwingPose.reach(state, posed, false) : null, armed && posed.rig.second != null ? SwingPose.reach(state, posed, true) : null,
+			armed && !state.isPassenger ? StepClear.floor(track.steps, state, poseStack, camera) : null, armed && posed.blow);
 		boolean folds = clear && folds(model, state);
 		if (clear) {
 			HeldArms.solve(track.arms, NOW, held ? posed : null, posed, folds, state.ageInTicks, chest, head, right, leftArm);
 		}
 		SOLVED.set(NOW);
 		float left = PoseEase.step(track.ease, NOW, owner(state, posed, pinned), pinned, pinned && !PoseTakeover.held(state) && !any(state, HEAD_TOO), state.ageInTicks);
-		boolean carried = left > 0.0F && HeldArms.carry(track.arms, NOW, held ? posed : null, posed, left, track.ease.changed, folds, state.ageInTicks, chest, head, right, leftArm);
+		boolean carried = left > 0.0F && HeldArms.carry(track.arms, NOW, held ? posed : null, posed, left, track.ease.changed, state.ageInTicks, chest, head, right, leftArm);
 		boolean fists = posed != null && posed.hold == com.jaymospowers.fight.anim.BodyRig.Grip.FISTS;
 		for (int i = 0; i < 2; i++) {
 			// (a boxer's own folds are laid by its pose; KneeBend counts an elbow the other way)
@@ -297,6 +300,9 @@ public final class PoseGuard {
 			HeldArms.follow(track.arms, SOLVED, NOW, held ? posed : null, posed, left, BENT, clear, chest, head, right, leftArm);
 		}
 		HeldArms.drawn(track.arms, NOW, held ? posed : null, state.ageInTicks, BENT, right, leftArm);
+		if (armed) {
+			HeldArms.turn(track.arms, NOW, posed, state.ageInTicks, chest, head);
+		}
 		PoseEase.drawn(track.ease, NOW, state.ageInTicks);
 		StepClear.Near near = clear && !state.isPassenger ? StepClear.near(track.steps, state, poseStack, camera) : null;
 		float passed = state.ageInTicks - track.steps.seen;

@@ -38,6 +38,8 @@ import org.jspecify.annotations.Nullable;
 public final class SwingPose {
 	/** The 32-pixel blade runs corner to corner; its grip is 11.5 pixels below and left of the middle. */
 	private static final float GRIP_TO_CENTER = 11.5F * Mth.SQRT_OF_TWO;
+	/** Half as long as that sprite's blade and hilt are, corner to corner (pixels). */
+	private static final float SPRITE_HALF = 21.0F;
 	/** A hand's own frame (the weapon up +y, its edge toward -z) laid on the rig's (the blade out along -z, its edge +x). */
 	private static final Quaternionf ALIGN_HELD = new Quaternionf().setFromNormalized(new Matrix3f(0, 1, 0, 0, 0, -1, -1, 0, 0));
 	private static final Quaternionf ALIGN_TEXTURE = new Quaternionf().rotationX(-Mth.HALF_PI).rotateZ(Mth.PI / 4);
@@ -96,6 +98,8 @@ public final class SwingPose {
 		/** The hands are on something at its own spot, so {@link PoseGuard} leaves them; and which clip this is, where it's told apart from the next by that alone. */
 		boolean pinned;
 		int clip;
+		/** A stroke is being struck (not drawn back from, nor held in guard). */
+		boolean blow;
 
 		Posed(float[] pose, int hand, boolean slim, float headYaw, float headPitch, Grip hold, boolean offFree, boolean sprite) {
 			this.hold = hold;
@@ -197,6 +201,7 @@ public final class SwingPose {
 		Posed posed = new Posed(pose, hand, slim, state.yRot, state.xRot, anim.grip, !player.getOffhandItem().isEmpty(), Greatsword.is(stack));
 		posed.armless = armless;
 		posed.clip = anim.style.ordinal();
+		posed.blow = anim.striking();
 		posed.sink = evading == null || own ? 0.0F : evading.evade().sink * evading.lean();
 		posed.stance = evading == null || own ? 0.0F : evading.lean();
 		posed.ownView = own;
@@ -464,6 +469,26 @@ public final class SwingPose {
 		at.rotate(ALIGN_HELD);
 		HeldLine.lay(item, at);
 		return at.last().pose();
+	}
+
+	/** How far the weapon in the main hand ({@code other}: the other one) reaches from its grip, where {@link #submitItem} draws it; null if there's none or it can't be told. */
+	static ShaftClear.@Nullable Reach reach(HumanoidRenderState state, Posed posed, boolean other) {
+		if (posed.sprite && !other) {
+			return posed.blade.isEmpty() ? null : new ShaftClear.Reach(GRIP_TO_CENTER + SPRITE_HALF, SPRITE_HALF - GRIP_TO_CENTER);
+		}
+		ItemStackRenderState item = state.mainArm == HumanoidArm.RIGHT == other ? state.leftHandItemState : state.rightHandItemState;
+		if (item.isEmpty()) {
+			return null;
+		}
+		org.joml.Matrix4f line = line(item, new org.joml.Vector3f(), new Quaternionf());
+		float[] ends = {0.0F, 0.0F};
+		org.joml.Vector3f at = new org.joml.Vector3f();
+		item.visitExtents(p -> {
+			float z = line.transformPosition(at.set(p)).z * 16.0F;
+			ends[0] = Math.max(ends[0], -z);
+			ends[1] = Math.max(ends[1], z);
+		});
+		return ends[0] + ends[1] <= 0.0F || ends[0] > 64.0F || ends[1] > 64.0F ? null : new ShaftClear.Reach(ends[0], ends[1]);
 	}
 
 	/** The weapon in the main hand, drawn along the rig's blade; true if drawn (the layer's own drawing skipped). */

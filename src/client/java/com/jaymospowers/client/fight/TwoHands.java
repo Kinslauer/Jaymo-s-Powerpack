@@ -29,7 +29,8 @@ final class TwoHands {
 	/** Nearer its shoulder than this (pixels), a hand has the shoulder give way: an arm folded double turns too fast. */
 	private static final float NEAR = 8.0F;
 	/** How far apart hands stay on a haft, how far one slides, how finely that's looked for, and how far off the body its middle is free (pixels). */
-	private static final float APART = 4.0F, SLIDE = 4.0F, LOOK = 0.25F, FREE = 2.6F;
+	static final float APART = 4.0F;
+	private static final float SLIDE = 4.0F, LOOK = 0.25F, FREE = 2.6F;
 	/** What a pixel of sliding is worth in pixels of a hand in the body. */
 	private static final float KEEP = 0.15F;
 	/** The furthest the weapon is brought ahead (pixels): as far as the shoulders go. */

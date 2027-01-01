@@ -15,13 +15,16 @@
   clear the chest less well.
 - **Landing a plunge, and every other change of pose with a long weapon**: both hands stay on the shaft. They came up to 11 pixels off it for a
   quarter of a second, and the shaft turned with the wrist. The weapon itself now goes over from one pose to the next, in any hand, and the arms follow it.
+- **Staffs, spears and polearms** went through the trunk, the head or a leg nearly all the time, resting too. They're now turned and moved a little
+  out of them, and their ends and a greatsword's tip stay out of a flat floor as a plunge lands. A strike is turned less, to keep pointing where it goes,
+  so a spear still goes into the chest in most of its blows, about half as deep as before. One-handed weapons are turned in the fist the same way.
 - **A flinch** no longer pushes an arm into the chest, and what's held or worn flinches along.
 - **Fantasy Armor** takes its wearer's pose (fighting, crawling, downed); it walked on inside it. Nanite suits keep to the corrected arms too.
 - **Gauntlets, web shooters, the web shield and the xenoform band** go along with a bent elbow.
 - **Mobs with a shield** now hold it up in their guard, in the same stance as a player.
 - **Legs stay out of a stair or block** beside the body: a wide stance's foot is drawn in under its hip.
 - Only the drawing changed: `Shields`, `Guard` and `BodyRig` are as they were.
-- `PoseGuard`, `PoseEase`, `ArmClear`, `HeldArms`, `TwoHands`, `StepClear`, `TurnedBox`, `MobSwingPose`, `ShieldDraw`, `SwingPose`, `SwingItemInHandLayerMixin`, `ItemLayerAccessor`,
+- `PoseGuard`, `PoseEase`, `ArmClear`, `HeldArms`, `TwoHands`, `ShaftClear`, `StepClear`, `TurnedBox`, `MobSwingPose`, `ShieldDraw`, `SwingPose`, `SwingItemInHandLayerMixin`, `ItemLayerAccessor`,
   `HitReactionsClient`, `HitPoseModelFeatureRendererMixin`, `PoseLayersLivingEntityRendererMixin`, `ModelPoses`, `GeoArmorPoseMixin`, `NanoLook`, `LimbBends`.
 - The blade and the handle are measured against the game's own shield shape only; other shields just get the smooth turn.
 - Compiled and checked by numbers on the clips and filmed poses; not built as a mod, and not played. Worn models (Fantasy Armor, nanites,

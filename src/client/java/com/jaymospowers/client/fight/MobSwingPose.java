@@ -153,6 +153,7 @@ public final class MobSwingPose {
 		}
 		posed.rig.second = second;
 		posed.clip = clip * 16 + style.ordinal();
+		posed.blow = STROKES.get(entity) != null && STROKES.get(entity).phase.state() == 1;
 		posed.mainWeapon = com.jaymospowers.fight.Swing.fights(entity.getMainHandItem());
 		GuardStance raised = GUARDS.get(entity);
 		if (raised != null && STROKES.get(entity) == null) {
