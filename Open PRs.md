@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-31 23:57
+updated: 2027-01-01 00:16
 ---
 # Open PRs
 
-7 open, as of 2026-12-31 23:57. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+13 open, as of 2027-01-01 00:16. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4608](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4608) Web foes to the ground: a web on a downed, tripped or limp foe straps it there (draft)
@@ -28,17 +28,47 @@ Andy merges only on "merge", one at a time.
 
 ## [#4618](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4618) Symbiote suits in white, red and black: no bare arms or gaps, and the All-Black won from Xanu (draft)
 - **Branch:** `claude/symbiote-suit-faults` · **Updated:** 2027-01-01 (today)
-- **Checks:** ✅ 10 passed
+- **Checks:** ⏳ 4 of 8 running
 - **Agent:** no agent note
 
 ## [#4622](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4622) Mohknee's foot soldiers carry matchlocks and fire in a line (draft)
 - **Branch:** `claude/matchlock-line` · **Updated:** 2027-01-01 (today)
-- **Checks:** ❌ failing: Nanite game tests
+- **Checks:** ✅ 10 passed
 - **Agent:** no agent note
 
-## [#4628](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4628) Eurus, Aeolus, Aetherion and the Wyvern grow new wings
+## [#4629](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4629) The rising drop kick really pulls a webbed foe in (draft)
+- **Branch:** `claude/project-thread-exvhwe` · **Updated:** 2027-01-01 (today)
+- **Checks:** ⏳ 1 of 10 running
+- **Agent:** no agent note
+
+## [#4630](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4630) The ford below the Keep is walked dry, and no longer dams its river (draft)
+- **Branch:** `claude/dry-ford` · **Updated:** 2027-01-01 (today)
+- **Checks:** ✅ 10 passed
+- **Agent:** no agent note
+
+## [#4631](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4631) The Ogre King's fist and boulder are seen coming (draft)
+- **Branch:** `claude/ogre-king-tells` · **Updated:** 2027-01-01 (today)
+- **Checks:** ❌ failing: Kingdoms game tests
+- **Agent:** no agent note
+
+## [#4632](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4632) The dead at the ford rise on the far bank, however wide the river (draft)
+- **Branch:** `claude/ford-far-bank` · **Updated:** 2027-01-01 (today)
+- **Checks:** ❌ failing: Kingdoms game tests
+- **Agent:** no agent note
+
+## [#4633](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4633) Finish someone together, beasts and big foes, and finishers done to you (draft)
+- **Branch:** `claude/project-thread-ba5jv8` · **Updated:** 2027-01-01 (today)
+- **Checks:** ⏳ 1 of 10 running
+- **Agent:** no agent note
+
+## [#4634](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4634) Zephyrus wears Sylvestria, and the Reef's drakes wear Raevyx
 - **Branch:** `claude/project-thread-pdsfqf` · **Updated:** 2027-01-01 (today)
-- **Checks:** ⏳ 4 of 10 running
+- **Checks:** ⏳ 3 of 10 running
+- **Agent:** [[claude-dragon-wings]]
+
+## [#4635](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4635) Give the folded portal wings real plate to carry (draft)
+- **Branch:** `claude/project-thread-fj545u` · **Updated:** 2027-01-01 (today)
+- **Checks:** ⏳ 6 of 8 running
 - **Agent:** no agent note
 
 ## Work with no PR
