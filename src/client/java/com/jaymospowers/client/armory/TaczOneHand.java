@@ -49,7 +49,7 @@ public final class TaczOneHand {
 	private TaczOneHand() {
 	}
 
-	private static boolean looked;
+	private static boolean looked, lookedReload;
 	private static @Nullable Method holdName, stopAll, operatorOf, reloadState, stateType, reloading;
 
 	/**
@@ -60,11 +60,6 @@ public final class TaczOneHand {
 		if (!looked) {
 			looked = true;
 			try {
-				Class<?> operator = Class.forName("com.tacz.guns.api.entity.IGunOperator");
-				operatorOf = operator.getMethod("fromLivingEntity", LivingEntity.class);
-				reloadState = operator.getMethod("getSynReloadState");
-				stateType = reloadState.getReturnType().getMethod("getStateType");
-				reloading = stateType.getReturnType().getMethod("isReloading");
 				stopAll = Class.forName("com.tacz.guns.compat.playeranimator.PlayerAnimatorCompat").getMethod("stopAllAnimation", LivingEntity.class);
 				holdName = display.getClass().getMethod("getThirdPersonAnimation");
 			} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
@@ -72,18 +67,76 @@ public final class TaczOneHand {
 				com.jaymospowers.JaymosPowers.LOGGER.warn("TaCZ's own animation holds our pistols from outside: {}", e.toString());
 			}
 		}
-		if (holdName == null || operatorOf == null || reloadState == null || stateType == null || reloading == null || stopAll == null) {
+		if (holdName == null || stopAll == null) {
 			return false;
 		}
 		try {
 			if (!brace(who.getMainHandItem(), who.getOffhandItem()) && !NAME.equals(holdName.invoke(display))) {
 				return false;
 			}
-			if ((boolean) reloading.invoke(stateType.invoke(reloadState.invoke(operatorOf.invoke(null, who))))) {
+			if (reloading(who)) {
 				return false;
 			}
 			stopAll.invoke(null, who);
 			return true;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
+		}
+	}
+
+	/** When each player's last reload began (ms). */
+	private static final Map<LivingEntity, Long> RELOADS = new WeakHashMap<>();
+	/** TaCZ says a gun is being reloaded this long (ms) after the reload begins, at most: until then its animation would be stopped by our hold. */
+	private static final long RELOAD_SOON = 600L;
+
+	/** TaCZ's reload event, on this side: its animation from outside starts now. */
+	static void startedReload(Object event) {
+		try {
+			if ("CLIENT".equals(String.valueOf(event.getClass().getMethod("getLogicalSide").invoke(event)))
+				&& event.getClass().getMethod("getEntity").invoke(event) instanceof LivingEntity who) {
+				RELOADS.put(who, Util.getMillis());
+			}
+		} catch (ReflectiveOperationException e) {
+			// our hold stays up through it
+		}
+	}
+
+	/** One stroke of the ramrod, lying down (seconds). */
+	private static final float RAM = 1.1F;
+
+	/** Lying down, where the free hand is in its strokes up and down the barrel while {@code who} reloads: -1 to 1, or NaN when they aren't. */
+	public static float ramming(@Nullable Object who) {
+		if (!(who instanceof LivingEntity living) || !reloading(living)) {
+			return Float.NaN;
+		}
+		Long began = RELOADS.get(living);
+		return Mth.sin((Util.getMillis() - (began == null ? 0L : began)) % (long) (RAM * 1000.0F) / (RAM * 1000.0F) * Mth.TWO_PI);
+	}
+
+	/** Whether {@code who} is reloading a TaCZ gun. */
+	static boolean reloading(LivingEntity who) {
+		Long began = RELOADS.get(who);
+		if (began != null && Util.getMillis() - began < RELOAD_SOON) {
+			return true;
+		}
+		if (!lookedReload) {
+			lookedReload = true;
+			try {
+				Class<?> operator = Class.forName("com.tacz.guns.api.entity.IGunOperator");
+				operatorOf = operator.getMethod("fromLivingEntity", LivingEntity.class);
+				reloadState = operator.getMethod("getSynReloadState");
+				stateType = reloadState.getReturnType().getMethod("getStateType");
+				reloading = stateType.getReturnType().getMethod("isReloading");
+			} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+				reloading = null;
+				com.jaymospowers.JaymosPowers.LOGGER.warn("Can't tell when a TaCZ gun is reloading: {}", e.toString());
+			}
+		}
+		if (operatorOf == null || reloadState == null || stateType == null || reloading == null) {
+			return false;
+		}
+		try {
+			return (boolean) reloading.invoke(stateType.invoke(reloadState.invoke(operatorOf.invoke(null, who))));
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			return false;
 		}
@@ -106,6 +159,11 @@ public final class TaczOneHand {
 		}
 		float t = (Util.getMillis() - at[arm]) / JUMP_MS;
 		return t >= 1.0F ? 0.0F : JUMP * (t < JUMP_TOP ? t / JUMP_TOP : Mth.square((1.0F - t) / (1.0F - JUMP_TOP)));
+	}
+
+	/** How far {@code who}'s left or right arm is up from its last shot (radians), for a pose of our own. */
+	public static float jump(@Nullable Object who, boolean left) {
+		return who instanceof LivingEntity living ? jump(SHOTS.get(living), left ? 1 : 0) : 0.0F;
 	}
 
 	public static void register() {

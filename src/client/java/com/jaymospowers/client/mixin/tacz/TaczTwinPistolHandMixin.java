@@ -33,7 +33,7 @@ abstract class TaczTwinPistolHandMixin {
 	private void jaymospowers$bracePistol(ArmedEntityRenderState state, ItemStackRenderState item, ItemStack stack, HumanoidArm arm, PoseStack pose,
 		SubmitNodeCollector collector, int light, CallbackInfo ci) {
 		if (arm != HumanoidArm.LEFT || item.isEmpty() || !TaczOneHand.brace(state.rightHandItemStack, state.leftHandItemStack)
-			|| FirstPersonCompat.isCameraBody(state)) {
+			|| FirstPersonCompat.isCameraBody(state) && !com.jaymospowers.client.armory.GunOnBack.shown()) {
 			return;
 		}
 		if (!(((RenderLayer<?, ?>)(Object)this).getParentModel() instanceof ArmedModel armed)) {

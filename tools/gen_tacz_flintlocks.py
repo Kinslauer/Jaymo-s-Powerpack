@@ -853,7 +853,7 @@ class Rig:
 
 # where the hands go and which way the arms run, in view space (x right, y up, z towards you)
 RIGHT_ARM_HIP = ([-0.3, 0.12, -1.0], [-0.6, 0.75, 0.0])   # from the lower right, inner side up and in to the wrist
-LEFT_ARM_HIP = ([-0.18, 0.45, -1.0], [0.25, 0.9, 0.2])      # up from below, palm up under the forestock
+LEFT_ARM_HIP = ([0.62, 0.5, -1.0], [0.25, 0.9, 0.2])      # from the lower left, palm up under the forestock: seen beside the gun, not hidden behind it
 
 
 def ease(f):

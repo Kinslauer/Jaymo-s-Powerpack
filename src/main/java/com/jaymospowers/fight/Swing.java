@@ -366,6 +366,29 @@ public final class Swing {
 		return true;
 	}
 
+	/**
+	 * {@code player} throws both blades of a pair across at once, on no string, carried {@code past} blocks out behind the foe ahead
+	 * ({@link PairBlow}); a short step in with none there. False while another stroke is under way.
+	 */
+	static boolean cross(ServerPlayer player, float share, double past) {
+		cancelRecovery(player);
+		if (busy(player)) {
+			return false;
+		}
+		Swing swing = LIVE.computeIfAbsent(player, Swing::new);
+		swing.throwing = Wield.BOTH;
+		swing.begin(style(player).moves[0]);
+		swing.throwing = Wield.MAIN;
+		swing.bonus *= share;
+		swing.waited = true; // (its button isn't held for a heavier one)
+		Vec3 way = Vec3.directionFromRotation(0.0F, player.getYRot());
+		LivingEntity foe = DashBlow.foe(player, way, DashBlow.REACH, Set.of());
+		double out = foe == null ? 0.0 : past + foe.getBbWidth() * 0.5;
+		// (as far as it takes to come out behind them, wherever in reach they stand)
+		DashBlow.carry(player, way, foe == null ? DashBlow.PLAIN : DashBlow.REACH + out, out, Set.of());
+		return true;
+	}
+
 	/** A click from {@code player}: a first stroke, the second queued or begun, or nothing while it can't be. */
 	static void press(ServerPlayer player) {
 		press(player, Strings.NONE);

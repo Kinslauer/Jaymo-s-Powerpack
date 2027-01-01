@@ -19,9 +19,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Pseudo
 @Mixin(targets = "com.tacz.guns.client.renderer.item.GunItemRendererWrapper", remap = false)
 abstract class TaczTwinViewMixin {
-	@Inject(method = "renderFirstPerson", at = @At("HEAD"), require = 0, remap = false)
+	@Inject(method = "renderFirstPerson", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
 	private void jaymospowers$hold(LocalPlayer player, ItemStack stack, ItemDisplayContext context, PoseStack pose, @Coerce Object buffers,
 		int light, float partialTick, CallbackInfo ci) {
+		if (com.jaymospowers.client.armory.GunOnBack.shown()) {
+			ci.cancel();
+			return;
+		}
 		TwinGunsView.hold(player, pose, partialTick);
 	}
 

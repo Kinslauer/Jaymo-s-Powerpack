@@ -47,7 +47,7 @@ public final class TaczFirstPerson {
 		if (state instanceof net.minecraft.client.renderer.entity.state.AvatarRenderState avatar
 			&& model instanceof net.minecraft.client.model.HumanoidModel<?> h
 			&& com.jaymospowers.client.power.web.FirstPersonCompat.isCameraBody(avatar)
-			&& holdingGun(net.minecraft.client.Minecraft.getInstance().player)
+			&& holdingGun(net.minecraft.client.Minecraft.getInstance().player) && !GunOnBack.shown()
 			&& !(com.jaymospowers.client.EmoteFirstPerson.hands(net.minecraft.client.Minecraft.getInstance().player, 0.0F)
 				instanceof com.jaymospowers.client.EmoteFirstPerson.Hands hands && hands.k() > 0.0F)) {
 			h.rightArm.visible = false;
@@ -60,14 +60,18 @@ public final class TaczFirstPerson {
 		if (!LOADED || !(entity instanceof LivingEntity living)) {
 			return false;
 		}
+		return isGun(living.getMainHandItem()) || isGun(living.getOffhandItem());
+	}
+
+	/** {@code stack} is a TaCZ gun. */
+	public static boolean isGun(ItemStack stack) {
+		if (!LOADED || stack.isEmpty()) {
+			return false;
+		}
 		if (gun == null) {
 			gun = BuiltInRegistries.ITEM.getValue(Identifier.parse(GUN_ITEM));
 		}
-		return gun != Items.AIR && (isGun(living.getMainHandItem()) || isGun(living.getOffhandItem()));
-	}
-
-	private static boolean isGun(ItemStack stack) {
-		return stack.is(gun);
+		return gun != Items.AIR && stack.is(gun);
 	}
 
 	public static void init() {

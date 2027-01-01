@@ -1,5 +1,7 @@
 package com.jaymospowers.client.armory;
 
+import com.jaymospowers.power.arsenal.ArsenalLeaning;
+import com.jaymospowers.client.fight.GuardKeyClient;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.armory.FlintlockString;
 import com.jaymospowers.armory.GunBlast;
@@ -197,6 +199,11 @@ public final class TwinGunsClient {
 			if (pressed) {
 				SPENT[i] = DRY[i] = false;
 				KEPT[i] = KEPT_TICKS;
+				if (i == 1 && GuardKeyClient.down() && !ArsenalLeaning.ownsGuardKey(player)) {
+					// the guard key and left click: the other pistol goes off with this one (no hand is free for the grab)
+					SPENT[0] = DRY[0] = false;
+					KEPT[0] = KEPT_TICKS + 1;
+				}
 			}
 			boolean off = i == 1;
 			ItemStack gun = off ? player.getOffhandItem() : player.getMainHandItem();

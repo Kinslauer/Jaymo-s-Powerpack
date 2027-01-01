@@ -142,7 +142,7 @@
 		"MeditateAvatarRendererMixin",
 		"MeditateModelFeatureRendererMixin",
 		"TendAvatarRendererMixin",
-		"TendModelFeatureRendererMixin", "SwingAvatarRendererMixin", "MobSwingRendererMixin", "IllagerSwingRendererMixin", "SwingInputMixin", "FistInputMixin", "RaisedJavelinItemInHandLayerMixin", "SwingItemInHandLayerMixin",
+		"TendModelFeatureRendererMixin", "SwingAvatarRendererMixin", "MobSwingRendererMixin", "IllagerSwingRendererMixin", "SwingInputMixin", "FistInputMixin", "RaisedJavelinItemInHandLayerMixin", "LongGunItemInHandLayerMixin", "SwingItemInHandLayerMixin",
 		"DismemberLivingEntityRendererMixin",
 		"DismemberModelFeatureRendererMixin",
 		"DismemberGeoEntityRendererMixin",

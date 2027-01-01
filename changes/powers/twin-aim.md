@@ -6,7 +6,7 @@
   - **Blades, and a fist weapon on each hand** (`Wield.eachHand`), in combat mode: each button swings or punches with its own hand,
     in the air and out of a sprint too. A pair's last stroke of the string is still both blades'. With both buttons yours to pick
     from, the third no longer crosses both. Right click with a pair out swings, so doors and chests wait until combat mode is off.
-  - F is as it was: the guard, F + left click the grab, F + right click the kick. One weapon alone is as it was too.
+  - F is still the guard, and F + right click the kick; F + left click is further down. One weapon alone is as it was too.
   - Twin batons are one item, and right click stays their trip, cable and wheel.
 - **Sneaking is a pair of pistols' aim, and there's no other** (Andy: "when you sneak the aim tightens, but thats all you get"): both
   come in toward the middle of the view, side by side, neither looked down. No zoom, and the crosshair stays. Their shots go half
@@ -38,3 +38,35 @@
   drifts on the wind, pools under a ceiling and parts as you walk through it (`SmokeField.powder`). Every old gun, by its powder: a
   flintlock leaves a wisp, a musketoon a bank. Enough of it hides you from mobs, as any smoke does. The flame, flash and sparks are
   as they were. Far fewer particles a shot: a musket's went from 54 smoke particles, and more every tick after, to 5.
+- **Honeycomb Fire can be reached**: it wanted five hits no more than 0.7 seconds apart, but a flintlock fires once a second in each
+  hand. It's now five hits on one foe within 3.5 seconds, which two hands can do and one can't.
+- **Lying down with a gun, the arms point it where you look**, seen from outside (Andy: "when prone, the arms should face front in
+  third person too"): past your head on the belly, over your feet on the back, both hands on a long gun, and a shot jumps the arm
+  (`CrawlPose.aimGuns`). They used to rest under your face, as empty hands do.
+- **Lying on your belly, you're propped up with your head raised** (Andy: "keeping the user's head elevated so they can look at and
+  see their target"): the chest lifts at the hips, up on the elbows, the face goes where you look, and the body rests on the ground
+  where it floated a little over it (`CrawlPose.prop`).
+- **A long gun lying down is held in both hands**, the body turned a little side on to reach (Andy: "a more bladed stance so both hands
+  can touch the weapon"): the arms bend to the grip and the barrel, and the gun goes where you look (`LongGunHold`,
+  `LongGunItemInHandLayerMixin`). The standing hold is as it was.
+- **On your back your own view shows your body's own arms and guns**, the size everyone else sees them (Andy: "the flintlocks are drawn
+  much smaller above the torso. They should be consistent with the third person player model"; `armory/GunOnBack`). Aiming a single
+  gun or reloading still shows the close-up.
+- **Arms that swam about while prone**: another mod starts the arms from other angles on some frames than on others, and the
+  springs settled between the two, or chased a whole turn. Lying down, the head and arms are now sprung to where they should be,
+  wherever they started (`PoseBlend.Track.hold`).
+- **On your back, your chest starts right under your chin** in your own view (Andy: "your head looks detached from the torso"). The
+  drawn body lay a third of a block too far ahead, and its top was cut off as it is standing up. The view is also at the head's own
+  height now, a tenth of a block lower.
+- **F + left click with a weapon in each hand is a special cut, not the grab** (Andy: "f + left click shouldnt grab with two weapons, as
+  both hands are occupied, it should do some kind of special attack"): both blades cross on the foe ahead as you go right past them, and
+  you come out behind (`fight/PairBlow`). Each blade does 1.4 times its usual stroke, for one feather; with nobody ahead it's a
+  short step in. It can be guarded and parried; F + right click's kick still knocks a guard aside. After a parry the click is still the
+  riposte.
+  - **Two pistols** go off together with F + left click.
+  - A fist weapon on each hand still grabs (the hands are free inside them), and so does one weapon alone. The Arsenal's F is its own.
+- **The support hand shows on a long gun in your own view** (Andy: "the support hand was not visible when holding the musket and standing
+  in first person"): its arm ran straight back from the barrel, right behind the stock. It now comes in from the lower left. Every
+  two-handed old gun, standing, aiming and through the reload (`LEFT_ARM_HIP` in `tools/gen_tacz_flintlocks.py`).
+- **Reloading shows from outside**: our one-handed hold stopped TaCZ's reload animation as it began, so a pistol was loaded standing still.
+  Lying down the free hand now works the ramrod, for a pistol or a long gun (`TaczOneHand.ramming`).

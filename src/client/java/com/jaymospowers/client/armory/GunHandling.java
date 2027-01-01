@@ -119,6 +119,7 @@ public final class GunHandling {
 				}
 			}
 		});
+		listen("com.tacz.guns.api.event.common.GunReloadEvent", TaczOneHand::startedReload);
 		listen("com.tacz.guns.api.event.common.GunFireEvent", event -> {
 			if (local(event)) {
 				shot();
@@ -129,7 +130,7 @@ public final class GunHandling {
 	}
 
 	/** Hears TaCZ's event {@code eventClass} (its {@code CALLBACK} and {@code Callback.post}), as {@code MuzzleFlash} does. */
-	private static void listen(String eventClass, Consumer<Object> heard) {
+	static void listen(String eventClass, Consumer<Object> heard) {
 		try {
 			Class<?> event = Class.forName(eventClass);
 			Class<?> callback = Class.forName(eventClass + "$Callback");

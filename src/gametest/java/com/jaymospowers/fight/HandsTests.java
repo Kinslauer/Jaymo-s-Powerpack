@@ -105,6 +105,23 @@ public final class HandsTests {
 		helper.succeed();
 	}
 
+	/** F + left click with a weapon in each hand is both blades' passing cut, not a grab (Andy, 2026-12-31). */
+	@GameTest
+	public void twoWeaponsCutPastInsteadOfGrabbing(GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer player = with(helper, new ItemStack(Items.IRON_SWORD), new ItemStack(Items.IRON_SWORD));
+		check(helper, PairBlow.press(player), "two swords throw it");
+		Swing swing = Swing.of(player);
+		check(helper, swing != null && swing.hands == Wield.BOTH && swing.move == swing.style.moves[0] && swing.beat == 0, "both blades, on no string");
+		check(helper, swing.lunge != null, "and it carries them in");
+		check(helper, !PairBlow.press(player), "not again while it's going");
+		done(helper, player);
+		ServerPlayer one = with(helper, new ItemStack(Items.IRON_SWORD), ItemStack.EMPTY);
+		check(helper, !PairBlow.press(one), "one sword has a hand free, and grabs");
+		done(helper, one);
+		helper.succeed();
+	}
+
 	@GameTest
 	public void branchingKicks(GameTestHelper helper) {
 		floor(helper);
