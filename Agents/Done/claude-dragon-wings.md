@@ -23,4 +23,4 @@ owns:
 
 ## Notes
 - #4617 comes first: Notus, Boreas, Zephyrus and Aetherion played their own poses with x and y the wrong way round.
-- 2026-12-31 22:57 PR #4617 is merged into master; moved to Agents/Done.
+- 2027-01-01 04:03 PR #4617 is merged into master; moved to Agents/Done.
