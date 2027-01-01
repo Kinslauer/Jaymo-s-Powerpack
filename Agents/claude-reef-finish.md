@@ -1,5 +1,5 @@
 ---
-status: running
+status: stalled
 task: reef-king-finish
 branch: claude/project-thread-6dyybu
 with: 
@@ -23,3 +23,4 @@ owns:
 - 
 
 ## Done
+- 2026-12-31 22:24 No sign of work for 30 min: marked stalled (whoever ran it stopped).
