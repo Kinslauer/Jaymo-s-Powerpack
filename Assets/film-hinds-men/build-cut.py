@@ -33,7 +33,7 @@ def main():
         rows.append((shot, left))
     graph = ';'.join(chains) + ';' + ''.join(f'[v{i}]' for i in range(len(SHOTS))) + f'concat=n={len(SHOTS)}:v=1[v]'
     subprocess.run(['nice', '-n', '19', 'ionice', '-c', '3', 'ffmpeg', '-y', '-v', 'error', *ins, '-filter_complex_threads', '2', '-filter_complex', graph,
-                    '-map', '[v]', '-r', str(FPS), '-c:v', 'libx264', '-crf', '22', '-preset', 'veryfast', '-threads', '2', '-movflags', '+faststart', sys.argv[1]], check=True, stdin=subprocess.DEVNULL)
+                    '-map', '[v]', '-r', str(FPS), '-c:v', 'libx264', '-crf', '22', '-preset', 'veryfast', '-threads', '2', '-g', '30', '-movflags', '+faststart', sys.argv[1]], check=True, stdin=subprocess.DEVNULL)
     with open(HERE / 'sound' / 'cut.csv', 'w') as f:
         f.write('shot,length\n'); t = 0
         for shot, n in rows: f.write(f'{shot},{n / FPS:.4f}\n'); print(shot, f'starts {t / FPS:.3f}', f'lasts {n / FPS:.3f}'); t += n
