@@ -1733,6 +1733,10 @@ public final class Downed {
 			}
 		}
 		if (stuck) {
+			if (DownedFight.act(mob) != null) {
+				// (a bow half drawn, a kick begun)
+				DownedFight.forget(mob);
+			}
 			mob.getNavigation().stop();
 			return;
 		}

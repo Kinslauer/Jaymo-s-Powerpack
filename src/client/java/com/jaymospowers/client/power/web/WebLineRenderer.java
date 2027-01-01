@@ -307,8 +307,9 @@ final class WebLineRenderer {
 			}
 			for (int i = 0; i + 1 < straps.ends().size(); i += 2) {
 				Vec3 a = straps.ends().get(i).subtract(camera), b = straps.ends().get(i + 1).subtract(camera);
-				// (each crosses a hair higher than the last, so they don't flicker through each other)
-				Vec3 top = a.lerp(b, 0.5).add(0.0, STRAP_RISE + i * 0.015, 0.0);
+				// (over the body, whatever the floor does either side; each a hair higher than the last, so they don't flicker)
+				Vec3 middle = straps.middle().subtract(camera), across = a.lerp(b, 0.5);
+				Vec3 top = new Vec3(across.x, Math.max(across.y, middle.y) + STRAP_RISE + i * 0.015, across.z);
 				if (straps.dark()) {
 					bundle(context, top, a, width);
 					bundle(context, top, b, width);

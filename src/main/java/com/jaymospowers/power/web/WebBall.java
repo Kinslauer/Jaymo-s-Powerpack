@@ -1,5 +1,6 @@
 package com.jaymospowers.power.web;
 
+import com.jaymospowers.core.wounds.Downed;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -169,9 +170,11 @@ public class WebBall extends ThrowableItemProjectile {
 		}
 		if (this.pellet) {
 			// a pellet stings what it hits, and stacks web on it: enough hits in a row and it's webbed up
-			if (direct != null && direct != this.getOwner()) {
+			boolean stuck = direct instanceof LivingEntity lying && direct != this.getOwner() && WebDown.stick(level, lying, this.getOwner(), dark);
+			// (strapping the downed to the ground is no blow: it takes them out of the fight, it doesn't finish them)
+			if (direct != null && direct != this.getOwner() && !(stuck && Downed.isDowned(direct))) {
 				direct.hurtServer(level, this.damageSources().thrown(this, this.getOwner()), dark ? DARK_PELLET_DAMAGE : PELLET_DAMAGE);
-				if (direct instanceof LivingEntity living && this.getOwner() != null && !WebDown.stick(level, living, this.getOwner(), dark)) {
+				if (direct instanceof LivingEntity living && this.getOwner() != null && !stuck) {
 					WebStrength.shotHit(level, this.getOwner(), living);
 					// the feet or the face: rooted, or blinded
 					WebShotAim.land(level, living, this.damageSources().thrown(this, this.getOwner()), WebShotAim.meets(living, this.position(), this.getDeltaMovement()),
@@ -194,12 +197,13 @@ public class WebBall extends ThrowableItemProjectile {
 			}
 			double strength = living == direct ? 1.0 : 1.0 - distance / radius;
 			float hurt = living == direct ? damage : (float)(damage * 0.5 * strength);
-			if (hurt >= 0.5F) {
+			boolean stuck = WebDown.stick(level, living, owner, dark);
+			if (hurt >= 0.5F && !(stuck && Downed.isDowned(living))) {
 				living.hurtServer(level, this.damageSources().thrown(this, owner), hurt);
 			}
 			int ticks = (int)(slowTicks * strength);
 			com.jaymospowers.core.trials.PowerTrials.count(living != owner ? owner : null, "web.shot", 1);
-			if (WebDown.stick(level, living, owner, dark)) {
+			if (stuck) {
 				// lying there: strapped to the ground
 				continue;
 			}

@@ -115,7 +115,10 @@ public final class WebFistCombo {
 		} else if (SHOVE[i] > 0.0 || LIFT[i] > 0.0) {
 			Vec3 side = i == 3 ? new Vec3(-flat.z, 0.0, flat.x).scale(player.getRandom().nextBoolean() ? 1.0 : -1.0) : flat;
 			Vec3 shove = side.scale(SHOVE[i] * more).add(0.0, LIFT[i] * more, 0.0);
-			if (inString) {
+			if (WebDown.held(target)) {
+				// (webbed to the ground: only the crush throws it out of that)
+				target.setDeltaMovement(Vec3.ZERO);
+			} else if (inString) {
 				com.jaymospowers.fight.Knock.change(target, v -> v.add(shove));
 			} else {
 				WebHaul.push(target, target.getDeltaMovement().add(shove));

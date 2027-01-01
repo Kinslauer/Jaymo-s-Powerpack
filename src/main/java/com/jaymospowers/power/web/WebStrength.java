@@ -125,11 +125,16 @@ public final class WebStrength {
 	private static final class FistCocoon {
 		final UUID by;
 		final boolean dark;
+		final ResourceKey<Level> dimension;
+		/** When it's done, on a foe webbed to the ground ({@link WebDown}: that hold is longer, and no {@link Bind}). */
+		final long until;
 		boolean tied;
 
-		FistCocoon(UUID by, boolean dark) {
+		FistCocoon(UUID by, boolean dark, ResourceKey<Level> dimension, long until) {
 			this.by = by;
 			this.dark = dark;
+			this.dimension = dimension;
+			this.until = until;
 		}
 	}
 
@@ -261,14 +266,15 @@ public final class WebStrength {
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.SLIME_BLOCK_PLACE, SoundSource.PLAYERS, 1.0F, 0.6F);
 	}
 
-	/** Ends the cocoon or pin on {@code target} (the crush of a fist combo throws it free). */
+	/** Ends the cocoon or pin on {@code target}, or tears it off the ground (the crush of a fist combo throws it free). */
 	static void unbind(LivingEntity target) {
+		WebDown.tear(target);
 		BINDS.remove(target.getUUID());
 	}
 
-	/** Spun up where it stands: a layer of web on it ({@link Webbed}), held fast for {@code ticks} or till it's out of the web. */
-	static void cocoon(ServerLevel level, LivingEntity target, int ticks, boolean dark) {
-		if (WebDown.stick(level, target, null, dark)) {
+	/** {@code owner}'s web (null: nobody's) spins it up where it stands: a layer of web on it ({@link Webbed}), held fast for {@code ticks} or till it's out of the web. */
+	static void cocoon(ServerLevel level, LivingEntity target, int ticks, @org.jspecify.annotations.Nullable Entity owner, boolean dark) {
+		if (WebDown.stick(level, target, owner, dark)) {
 			// (lying down already: spun to the floor)
 			return;
 		}
@@ -429,7 +435,7 @@ public final class WebStrength {
 	 * A punch with webbed fists sticks, and the blows chain ({@link WebFistCombo}): jab, kick, uppercut, twist, crush. Each is
 	 * slower than the last, the third cocoons, and the fifth throws it. A blow comes within {@link #FISTS_SLOW_TICKS} of the last.
 	 */
-	private static void stickyHit(ServerPlayer player, LivingEntity target) {
+	static void stickyHit(ServerPlayer player, LivingEntity target) {
 		if (!target.isAlive() || !(target.level() instanceof ServerLevel level)) {
 			return;
 		}
@@ -446,8 +452,8 @@ public final class WebStrength {
 			barb(target);
 		}
 		if (hits == FISTS_COCOON_HIT) {
-			cocoon(level, target, FISTS_COCOON_TICKS, false);
-			FIST_COCOONS.put(target.getUUID(), new FistCocoon(player.getUUID(), dark));
+			cocoon(level, target, FISTS_COCOON_TICKS, player, false);
+			FIST_COCOONS.put(target.getUUID(), new FistCocoon(player.getUUID(), dark, level.dimension(), clock + FISTS_COCOON_TICKS));
 			if (!dark && com.jaymospowers.core.wounds.Downed.isDowned(target)) {
 				// light road, Cocoon: a cocooned foe is bound, taken alive
 				com.jaymospowers.core.Roads.bindAlive(level, target);
@@ -477,12 +483,9 @@ public final class WebStrength {
 			Map.Entry<UUID, FistCocoon> entry = it.next();
 			FistCocoon cocoon = entry.getValue();
 			Bind bind = BINDS.get(entry.getKey());
-			Entity entity = null;
-			ServerLevel level = bind == null ? null : server.getLevel(bind.dimension());
-			if (level != null) {
-				entity = level.getEntity(entry.getKey());
-			}
-			if (bind == null || !(entity instanceof LivingEntity living) || !living.isAlive()) {
+			ServerLevel level = server.getLevel(cocoon.dimension);
+			Entity entity = level == null ? null : level.getEntity(entry.getKey());
+			if (!(entity instanceof LivingEntity living) || !living.isAlive() || bind == null && (clock > cocoon.until || !WebDown.held(living))) {
 				it.remove();
 				continue;
 			}
@@ -499,7 +502,7 @@ public final class WebStrength {
 			if (by == null) {
 				continue;
 			}
-			float harm = Math.min(TIGHTEN_MOST, TIGHTEN_HARM + TIGHTEN_GROWS * (float)((FISTS_COCOON_TICKS - Math.max(0L, bind.until() - clock)) / TIGHTEN_EVERY));
+			float harm = Math.min(TIGHTEN_MOST, TIGHTEN_HARM + TIGHTEN_GROWS * (float)((FISTS_COCOON_TICKS - Math.max(0L, (bind == null ? cocoon.until : bind.until()) - clock)) / TIGHTEN_EVERY));
 			if (com.jaymospowers.core.wounds.Downed.isDowned(living)) {
 				com.jaymospowers.core.Roads.finish(level, living, by);
 			} else {
@@ -525,7 +528,7 @@ public final class WebStrength {
 		int hits = (old != null && old.by().equals(shooter.getUUID()) ? old.hits() : 0) + 1;
 		if (hits >= SHOT_WRAP_HITS) {
 			SHOT_STUCK.remove(target.getUUID());
-			cocoon(level, target, SHOT_WRAP_TICKS, false);
+			cocoon(level, target, SHOT_WRAP_TICKS, shooter, false);
 			return;
 		}
 		SHOT_STUCK.put(target.getUUID(), new Stuck(shooter.getUUID(), hits, clock + SHOT_STACK_TICKS));
@@ -543,7 +546,7 @@ public final class WebStrength {
 		net.minecraft.world.phys.AABB area = new net.minecraft.world.phys.AABB(center, center).inflate(AbilityPower.size(owner, BOMB_RADIUS));
 		for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, area, e -> e.isAlive() && !e.isSpectator() && e != owner)) {
 			if (living.distanceToSqr(center) <= AbilityPower.size(owner, BOMB_RADIUS) * AbilityPower.size(owner, BOMB_RADIUS)) {
-				cocoon(level, living, BOMB_COCOON_TICKS, dark);
+				cocoon(level, living, BOMB_COCOON_TICKS, owner, dark);
 			}
 		}
 		WebTraps.scatter(level, center, AbilityPower.size(owner, BOMB_RADIUS), 10, dark);

@@ -1518,6 +1518,10 @@ public final class WebPower implements Power {
 			state.tetherStrain--;
 		}
 		if (distance > TETHER_LENGTH) {
+			if (target instanceof LivingEntity body) {
+				// (a taut lead tears it off the ground it was webbed to)
+				WebDown.tear(body);
+			}
 			Vec3 dir = to.scale(1.0 / distance);
 			Vec3 v = target.getDeltaMovement();
 			double inward = v.dot(dir);
@@ -1819,6 +1823,9 @@ public final class WebPower implements Power {
 
 	/** Yank's pull: {@code target} flies on a rough ballistic arc to land a couple of blocks in front of {@code player}. */
 	static void pullIn(Entity target, ServerPlayer player) {
+		if (target instanceof LivingEntity body) {
+			WebDown.tear(body);
+		}
 		Vec3 to = player.position().subtract(target.position());
 		double horizontal = to.horizontalDistance();
 		double speed = Math.min(2.0, Math.max(0.0, horizontal - 2.0) * 0.14 + 0.15);

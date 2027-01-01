@@ -2,6 +2,7 @@ package com.jaymospowers.power.web;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Carry;
+import com.jaymospowers.core.Roads;
 import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.core.wounds.Mortality;
 import com.jaymospowers.core.wounds.Tripped;
@@ -15,6 +16,7 @@ import java.util.Map;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -26,7 +28,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
@@ -39,8 +41,9 @@ import org.jspecify.annotations.Nullable;
  * leaving downed or tripped enemies prone to it"): a web shot, web bomb or cocoon that lands on a foe already lying there
  * (downed, tripped or limp in Kitchen's ragdoll) straps it to the floor. It wears every layer of {@link Webbed} at once and
  * stays down as long as any of them holds, neither getting up, crawling nor fighting from the floor. Whatever frees a body of
- * web frees it: a blade's cuts, fire, or the web wearing out ({@link #HOLD_TICKS}). Dragged or thrown off its spot, it tears
- * loose. Never a player (being floored and then webbed there would leave them nothing to do), a boss, or anything too big.
+ * web frees it: a blade's cuts, fire, or the web wearing out ({@link #HOLD_TICKS}). Yanked, dragged or thrown off its spot, it
+ * tears loose ({@link #tear}). Never a player (being floored and then webbed there would leave them nothing to do), a boss,
+ * anything too big, a pet, or a friend of whoever's web it is.
  */
 public final class WebDown {
 	/** How long the top layer holds (ticks); the ones under it add {@link Webbed#UNDER_TICKS_MOB} each. */
@@ -52,12 +55,14 @@ public final class WebDown {
 	static final double REACH = 0.85;
 	/** How far from its feet the middle of a body lying at full length is (blocks). */
 	private static final double HALF_LENGTH = 0.85;
+	/** Torn loose, a shred of web still clings this long (ticks): a tap of Yank can follow with the rising kick. */
+	static final int SHRED_TICKS = 20;
 	/** How often a tripped one's stun is put on again (ticks). */
 	private static final int STUN_EVERY = 10;
 
-	/** The straps, for everyone to draw: where each end is stuck (two by two, either side of the body), and whether it's the suit's black web. */
-	public record Straps(List<Vec3> ends, boolean dark) {
-		public static final StreamCodec<ByteBuf, Straps> STREAM_CODEC = StreamCodec.composite(
+	/** The straps, for everyone to draw: the body's middle, where each end is stuck (two by two, either side of it), and whether it's the suit's black web. */
+	public record Straps(Vec3 middle, List<Vec3> ends, boolean dark) {
+		public static final StreamCodec<ByteBuf, Straps> STREAM_CODEC = StreamCodec.composite(Vec3.STREAM_CODEC, Straps::middle,
 			Vec3.STREAM_CODEC.apply(ByteBufCodecs.list(STRAPS * 2)), Straps::ends, ByteBufCodecs.BOOL, Straps::dark, Straps::new);
 	}
 
@@ -65,8 +70,11 @@ public final class WebDown {
 	public static final AttachmentType<Straps> STRAPPED = AttachmentRegistry.create(JaymosPowers.id("webbed_down"),
 		builder -> builder.syncWith(Straps.STREAM_CODEC, AttachmentSyncPredicate.all()));
 
-	/** Who is webbed down, and where they lay as it was done. */
-	private static final Map<LivingEntity, Vec3> HELD = new IdentityHashMap<>();
+	/** Where a body lay as it was strapped down, and the trip it was down from, if it was one. */
+	private record Hold(Vec3 at, Tripped.@Nullable Trip trip) {
+	}
+
+	private static final Map<LivingEntity, Hold> HELD = new IdentityHashMap<>();
 
 	private WebDown() {
 	}
@@ -74,6 +82,12 @@ public final class WebDown {
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> tick());
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> HELD.clear());
+		// (through a portal it's a new body, and nothing holds that one: the straps copied onto it come off)
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof LivingEntity body && !HELD.containsKey(body)) {
+				body.removeAttached(STRAPPED);
+			}
+		});
 	}
 
 	/** Whether {@code body} is webbed to the ground. */
@@ -81,16 +95,19 @@ public final class WebDown {
 		return body.getAttached(STRAPPED) != null;
 	}
 
-	/** Whether {@code body} lies on the ground: downed, tripped, or limp and come to land. */
+	/** Whether {@code body} lies on the ground: downed, tripped or limp, with a floor under it (not stuck up on a ceiling, nor falling). */
 	static boolean lying(LivingEntity body) {
-		return Downed.isDowned(body) || Tripped.tripped(body) || KitchenCompat.limpMob(body) && body.onGround();
+		if (KitchenCompat.limpMob(body)) {
+			return body.onGround();
+		}
+		return (Downed.isDowned(body) || Tripped.tripped(body)) && !body.level().noCollision(body, body.getBoundingBox().expandTowards(0.0, -0.3, 0.0));
 	}
 
 	/** {@code owner}'s web (null: nobody's) landed on {@code target}: straps it down if it's lying there. False if it isn't, or can't be. */
 	static boolean stick(ServerLevel level, LivingEntity target, @Nullable Entity owner, boolean dark) {
 		if (!(target instanceof Mob mob) || !target.isAlive() || !lying(target) || Mortality.boss(target) || !WebHaul.haulable(target)
 			|| target.isPassenger() || target.isInWater() || Carry.isCarried(target) || KitchenCompat.heldLimp(target)
-			|| target instanceof TamableAnimal pet && owner instanceof LivingEntity master && pet.isOwnedBy(master)) {
+			|| target instanceof OwnableEntity pet && pet.getOwnerReference() != null || owner instanceof Player player && Roads.friend(player, target)) {
 			return false;
 		}
 		if (!Webbed.wrap(target, HOLD_TICKS, Webbed.MOST)) {
@@ -98,10 +115,10 @@ public final class WebDown {
 			return false;
 		}
 		mob.getNavigation().stop();
-		mob.setTarget(null);
+		WebShotAim.lose(mob);
 		Vec3 middle = middle(target);
-		if (HELD.put(target, target.position()) == null || target.getAttached(STRAPPED) == null) {
-			target.setAttached(STRAPPED, new Straps(ends(level, target, middle), dark));
+		if (HELD.putIfAbsent(target, new Hold(target.position(), target.getAttached(Tripped.TRIP))) == null || target.getAttached(STRAPPED) == null) {
+			target.setAttached(STRAPPED, new Straps(middle, ends(level, target, middle), dark));
 		}
 		hold(mob);
 		level.sendParticles(dark ? WebSymbiote.dust(1.4F) : ParticleTypes.ITEM_COBWEB, middle.x, middle.y + 0.2, middle.z, 26, 0.6, 0.12, 0.6, 0.02);
@@ -118,7 +135,14 @@ public final class WebDown {
 		}
 		Tripped.Trip trip = body.getAttached(Tripped.TRIP);
 		float head = trip == null ? com.jaymospowers.core.wounds.DownedLie.lies(body)[1] : body.yBodyRot + (trip.back() ? 180.0F : 0.0F);
-		return body.position().add(Vec3.directionFromRotation(0.0F, head).scale(HALF_LENGTH * body.getScale()));
+		Vec3 along = Vec3.directionFromRotation(0.0F, head).scale(HALF_LENGTH * body.getScale());
+		// (lying up against a wall, no further than the wall)
+		Vec3 from = body.position().add(0.0, 0.3, 0.0);
+		BlockHitResult wall = body.level().clip(new ClipContext(from, from.add(along), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, body));
+		if (wall.getType() == HitResult.Type.BLOCK) {
+			along = along.scale(Math.max(0.0, wall.getLocation().distanceTo(from) / along.length() - 0.3));
+		}
+		return body.position().add(along);
 	}
 
 	private static List<Vec3> ends(ServerLevel level, LivingEntity body, Vec3 middle) {
@@ -145,20 +169,36 @@ public final class WebDown {
 	}
 
 	private static void tick() {
-		for (Iterator<Map.Entry<LivingEntity, Vec3>> it = HELD.entrySet().iterator(); it.hasNext(); ) {
-			Map.Entry<LivingEntity, Vec3> entry = it.next();
+		for (Iterator<Map.Entry<LivingEntity, Hold>> it = HELD.entrySet().iterator(); it.hasNext(); ) {
+			Map.Entry<LivingEntity, Hold> entry = it.next();
 			LivingEntity body = entry.getKey();
 			boolean here = !body.isRemoved() && body.isAlive();
 			if (here && Webbed.layers(body) > 0 && !Carry.isCarried(body) && !KitchenCompat.heldLimp(body)
-				&& body.position().distanceToSqr(entry.getValue()) <= TORN * TORN && hold((Mob) body)) {
+				&& body.position().distanceToSqr(entry.getValue().at()) <= TORN * TORN && hold((Mob) body)) {
 				continue;
 			}
 			it.remove();
-			body.removeAttached(STRAPPED);
-			if (here) {
-				KitchenCompat.keepLimp((Mob) body, false);
-				Tripped.release(body);
-			}
+			freed(body, entry.getValue());
+		}
+	}
+
+	/** {@code body} is pulled, thrown or carried off the ground it was webbed to: loose, with only a shred of web left on it. */
+	static void tear(LivingEntity body) {
+		Hold hold = HELD.remove(body);
+		if (hold != null) {
+			freed(body, hold);
+		}
+	}
+
+	private static void freed(LivingEntity body, Hold hold) {
+		body.removeAttached(STRAPPED);
+		if (body.isRemoved() || !body.isAlive()) {
+			return;
+		}
+		KitchenCompat.keepLimp((Mob) body, false);
+		Tripped.release(body, hold.trip());
+		if (body.level() instanceof ServerLevel level) {
+			Webbed.loosen(level, body, SHRED_TICKS);
 		}
 	}
 

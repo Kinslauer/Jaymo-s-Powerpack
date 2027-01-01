@@ -276,6 +276,17 @@ public final class Webbed {
 		return true;
 	}
 
+	/** {@code body} tears out of all but a shred of its web, which holds {@code ticks} at most (no stuck fast, no shrugging off the next). */
+	static void loosen(ServerLevel level, LivingEntity body, int ticks) {
+		MobEffectInstance now = EFFECT == null ? null : body.getEffect(EFFECT);
+		if (now == null) {
+			return;
+		}
+		WAS_FULL.remove(body.getUUID());
+		set(body, 1, Math.min(ticks, now.getDuration()));
+		peelFx(level, body, true);
+	}
+
 	/** Fire (or an Emberborn's heat) takes every layer off at once. */
 	public static void burn(ServerLevel level, LivingEntity body) {
 		if (EFFECT != null && body.removeEffect(EFFECT)) {

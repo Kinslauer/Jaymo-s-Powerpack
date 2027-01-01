@@ -151,7 +151,7 @@ public final class WebStorm {
 				foe.damageCooldownTime = 0;
 				foe.hurtServer(level, player.damageSources().mobAttack(player), BURST_DAMAGE);
 				if (foe.isAlive()) {
-					WebStrength.cocoon(level, foe, BURST_TICKS, live.dark());
+					WebStrength.cocoon(level, foe, BURST_TICKS, player, live.dark());
 				}
 			}
 		}
