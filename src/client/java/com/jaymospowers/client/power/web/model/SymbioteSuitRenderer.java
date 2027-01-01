@@ -1,6 +1,8 @@
 package com.jaymospowers.client.power.web.model;
 
+import com.jaymospowers.client.FirstPersonTrim;
 import com.jaymospowers.client.costume.SymbioteEmblem;
+import com.jaymospowers.client.power.web.FirstPersonCompat;
 import com.jaymospowers.client.power.web.WebBloom;
 import com.jaymospowers.client.power.web.WebMorphLayer;
 import com.jaymospowers.client.power.web.WebStrainLook;
@@ -136,7 +138,11 @@ public final class SymbioteSuitRenderer {
 		Identifier tex = spec.textureForProgress(progress);
 		boolean ownFp = WebSymbioteClient.ownFirstPerson(state);
 		boolean skipHead = ownFp || WebSuitGrowth.faceShown(state);
-		Identifier emblem = progress >= 0.65F && !state.isInvisible ? SymbioteEmblem.raw(state) : null;
+		// (round your own eyes, chest and shoulders are all you'd see; and First-person Model hides your body's arms while your
+		// hands are drawn the game's way, which these bodies' arms don't know of)
+		boolean ownView = FirstPersonTrim.trims(state);
+		SymbioteBbModel.Without without = new SymbioteBbModel.Without(skipHead, ownView, ownView && FirstPersonCompat.vanillaHandsShown());
+		Identifier emblem = progress >= 0.65F && !state.isInvisible && !ownView ? SymbioteEmblem.raw(state) : null;
 
 		if (spec.mode == SymbioteModelSpec.Mode.ANIMATED_BODY) {
 			SymbioteBbModel.Animation anim = pickIntermediaryAnimation(model, state, progress);
@@ -144,18 +150,18 @@ public final class SymbioteSuitRenderer {
 			float smooth = SymbioteExtraVisuals.growthBridge(progress);
 			float scale = spec.scale * (1.014F - 0.014F * smooth);
 			model.submitAnimated(poseStack, collector, RenderTypes.entityCutout(tex), lightCoords,
-				anim, animTime, state.yRot, state.xRot, scale, skipHead);
+				anim, animTime, state.yRot, state.xRot, scale, without);
 			if (emblem != null) {
 				model.submitAnimatedEmblem(poseStack, collector.order(2), RenderTypes.entityCutout(emblem), lightCoords,
 					anim, animTime, scale);
 			}
 			if (spec.emissiveTexture != null && progress >= 0.85F && !state.isInvisible) {
 				model.submitAnimated(poseStack, collector.order(3), RenderTypes.eyes(spec.emissiveTexture),
-					LightCoordsUtil.FULL_BRIGHT, anim, animTime, state.yRot, state.xRot, scale * 1.003F, skipHead);
+					LightCoordsUtil.FULL_BRIGHT, anim, animTime, state.yRot, state.xRot, scale * 1.003F, without);
 			}
 		} else if (spec.mode == SymbioteModelSpec.Mode.JOINTED_BODY) {
 			model.submitJointed(poseStack, collector, RenderTypes.entityCutout(tex), lightCoords, parent, state.yRot, state.xRot,
-				spec.scale, skipHead);
+				spec.scale, without);
 			if (emblem != null) {
 				poseStack.pushPose();
 				poseStack.translate(0.0F, model.jointedDrop(spec.scale), 0.0F);
@@ -165,17 +171,17 @@ public final class SymbioteSuitRenderer {
 			}
 			if (spec.emissiveTexture != null && progress >= 0.85F && !state.isInvisible) {
 				model.submitJointed(poseStack, collector.order(3), RenderTypes.eyes(spec.emissiveTexture), LightCoordsUtil.FULL_BRIGHT,
-					parent, state.yRot, state.xRot, spec.scale * 1.003F, skipHead);
+					parent, state.yRot, state.xRot, spec.scale * 1.003F, without);
 			}
 		} else {
-			model.submitAttached(poseStack, collector, RenderTypes.entityCutout(tex), lightCoords, parent, spec.scale, skipHead);
+			model.submitAttached(poseStack, collector, RenderTypes.entityCutout(tex), lightCoords, parent, spec.scale, without);
 			if (emblem != null) {
 				model.submitAttachedEmblem(poseStack, collector.order(2), RenderTypes.entityCutout(emblem), lightCoords,
 					parent, spec.scale);
 			}
 			if (spec.emissiveTexture != null && progress >= 0.85F && !state.isInvisible) {
 				model.submitAttached(poseStack, collector.order(3), RenderTypes.eyes(spec.emissiveTexture),
-					LightCoordsUtil.FULL_BRIGHT, parent, spec.scale * 1.003F, skipHead);
+					LightCoordsUtil.FULL_BRIGHT, parent, spec.scale * 1.003F, without);
 			}
 		}
 		return true;
@@ -261,14 +267,15 @@ public final class SymbioteSuitRenderer {
 		SymbioteModelSpec spec = resolve(state);
 		Identifier microTex = SymbioteExtraVisuals.textureFor(state, spec);
 		boolean ownFp = WebSymbioteClient.ownFirstPerson(state);
+		boolean trimmed = FirstPersonTrim.trims(state);
 		WebSuitGrowth.Growth growth = state.getData(WebSuitGrowth.KEY);
 
 		if (growth != null) {
 			float p = progressOf(growth);
 			boolean hulk = Math.max(growth.from(), growth.to()) == 2;
-			SymbioteExtraVisuals.submitBodyCrawl(poseStack, collector, lightCoords, state, parent, p, hulk, ownFp, microTex);
-			SymbioteExtraVisuals.submitEdgeTendrils(poseStack, collector, lightCoords, state, parent, p, ownFp, microTex);
-			SymbioteExtraVisuals.submitMicroTendrils(poseStack, collector, lightCoords, state, parent, p, microTex);
+			SymbioteExtraVisuals.submitBodyCrawl(poseStack, collector, lightCoords, state, parent, p, hulk, ownFp, trimmed, microTex);
+			SymbioteExtraVisuals.submitEdgeTendrils(poseStack, collector, lightCoords, state, parent, p, ownFp, trimmed, microTex);
+			SymbioteExtraVisuals.submitMicroTendrils(poseStack, collector, lightCoords, state, parent, p, trimmed, microTex);
 			return;
 		}
 
@@ -277,15 +284,15 @@ public final class SymbioteSuitRenderer {
 		boolean suit = state.getData(WebSymbioteClient.SUIT) != null;
 		if (!big && inter != null && inter > 0.02F) {
 			float p = Mth.clamp(inter, 0.0F, 1.0F);
-			SymbioteExtraVisuals.submitBodyCrawl(poseStack, collector, lightCoords, state, parent, p, false, ownFp, microTex);
+			SymbioteExtraVisuals.submitBodyCrawl(poseStack, collector, lightCoords, state, parent, p, false, ownFp, trimmed, microTex);
 			if (p < 0.98F) {
-				SymbioteExtraVisuals.submitEdgeTendrils(poseStack, collector, lightCoords, state, parent, p, ownFp, microTex);
+				SymbioteExtraVisuals.submitEdgeTendrils(poseStack, collector, lightCoords, state, parent, p, ownFp, trimmed, microTex);
 			}
-			SymbioteExtraVisuals.submitMicroTendrils(poseStack, collector, lightCoords, state, parent, Math.max(0.65F, p), microTex);
+			SymbioteExtraVisuals.submitMicroTendrils(poseStack, collector, lightCoords, state, parent, Math.max(0.65F, p), trimmed, microTex);
 		} else if (big || suit) {
 			// Idle crawling body strands & arm micro-tendrils while wearing Living Armor / Big Suit / suit
-			SymbioteExtraVisuals.submitBodyCrawl(poseStack, collector, lightCoords, state, parent, big ? 1.0F : 0.55F, big, ownFp, microTex);
-			SymbioteExtraVisuals.submitMicroTendrils(poseStack, collector, lightCoords, state, parent, big ? 1.0F : 0.65F, microTex);
+			SymbioteExtraVisuals.submitBodyCrawl(poseStack, collector, lightCoords, state, parent, big ? 1.0F : 0.55F, big, ownFp, trimmed, microTex);
+			SymbioteExtraVisuals.submitMicroTendrils(poseStack, collector, lightCoords, state, parent, big ? 1.0F : 0.65F, trimmed, microTex);
 		}
 
 		// Ground entanglement tendrils while bracing for fall cushion or fighting a takeover hold
