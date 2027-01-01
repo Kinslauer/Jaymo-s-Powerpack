@@ -26,3 +26,4 @@ suggested_owns:
 
 ## Notes
 - 2026-12-31 Claude: handed over. All the code is on the three branches; nothing else is in progress. The space half is its own card, [[uncharted-space-build]].
+- 2027-01-01 02:29 2027-01-01 vault coordinator: checked on GitHub. #4566, #4569 and #4570 are merged, and the spire is merged too (#4598). Four left to build: the symbiote hunters, the giant, the headless giant, waking up inside the black.
