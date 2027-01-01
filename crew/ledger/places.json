@@ -476,8 +476,7 @@
   "pr": "3951",
   "mod": "kingdoms",
   "title": "Hold X to free captives",
-  "is": "later",
-  "why": "not looked at yet"
+  "is": "captive-freed-by-hand"
  },
  {
   "pr": "3955",
@@ -812,8 +811,7 @@
   "pr": "3524",
   "mod": "kingdoms",
   "title": "Eternal Starlight, part 13: the Gatekeeper and the portal ruins",
-  "is": "later",
-  "why": "not looked at yet"
+  "is": "gatekeeper-trial"
  },
  {
   "pr": "3554",
@@ -861,8 +859,7 @@
   "pr": "3415",
   "mod": "kingdoms",
   "title": "Eternal Starlight, part 1: the Starlight dimension and its portal",
-  "is": "later",
-  "why": "not looked at yet"
+  "is": "starlight-door"
  },
  {
   "pr": "3419",
@@ -1169,8 +1166,7 @@
   "pr": "2923",
   "mod": "kingdoms",
   "title": "find a way - mobs with no path build, dig and smash; hostile humanoids build",
-  "is": "later",
-  "why": "not looked at yet"
+  "is": "nowhere-to-hide-from-them"
  },
  {
   "pr": "2934",
@@ -1190,8 +1186,7 @@
   "pr": "2846",
   "mod": "kingdoms",
   "title": "Five new civic town buildings (Schoolhouse, Archery Range, Town Library, Mage Tower, Ranch)",
-  "is": "later",
-  "why": "not looked at yet"
+  "is": "school-library-mage-tower"
  },
  {
   "pr": "2869",

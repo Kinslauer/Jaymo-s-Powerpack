@@ -5,7 +5,7 @@ import time
 
 import crew
 from scene import *
-from places import LAND, alone, count, many, number, perch, raise_building, tp, where, yes
+from places import LAND, alone, campers, count, many, number, perch, raise_building, tp, where, yes
 
 BUBBLES = "com.jaymoskingdoms.client.SpeechBubbles"
 GAME, HAILS, TALK = "net.minecraft.client.Minecraft", "com.jaymoskingdoms.client.AskHails", "TalkScreen"
@@ -714,3 +714,265 @@ def spared(c):
     finally:
         c.op("power clear @s")
         home(c)
+
+
+@scene("nowhere-to-hide-from-them", prs=[2923],
+       needs="A zombie with no way up to the player lays blocks and climbs to him, and a troll breaks a hole in the wall he hides behind")
+@in_survival
+def find_a_way(c):
+    c.stage()
+    x, y, z = c.centre
+    c.op("effect give @s minecraft:resistance 300 3 true")
+    c.op(f"fill {x - 1} {y + 1} {z} {x + 1} {y + 5} {z + 2} minecraft:stone")
+    box = (x - 9, y + 1, z - 9), (x + 9, y + 9, z + 12)
+    laid = lambda: sum(count(c, "minecraft:" + b, *box) for b in ("dirt", "oak_planks", "cobblestone"))
+    c.check("the rule that lets mobs change blocks is on", "true" in c.op("gamerule mob_griefing"), c.op("gamerule mob_griefing"))
+    tp(c, x + .5, y + 6, z + 1.5, 0, 45)
+    c.op("gamemode survival @s")
+    who = "tag=crew_climber"
+    try:
+        # (a helmet, or the noon sun burns it)
+        c.op(f'summon minecraft:zombie {x} {y + 1} {z + 9} {{Tags:["crew_climber"],PersistenceRequired:1b,equipment:{{head:{{id:"minecraft:iron_helmet"}}}}}}')
+        if not c.check("the zombie is there", c.until(lambda: where(c, who), 6)):
+            return
+        c.step()
+        full, up = hp(c), [0]
+
+        def climbs(c):
+            def near_him():
+                spot = where(c, who)
+                if spot:
+                    up[0] = max(up[0], spot[0][1] - y - 1)
+                    c.look_at((spot[0][0], spot[0][1] + 1.2, spot[0][2]))
+                return up[0] >= 3.5 or hp(c) < full
+            c.until(near_him, 30, .4)
+        c.film("seen from the top of a stone block five high: a zombie walks up to it, and puts blocks of dirt or wood under its own feet, hop by hop, "
+               "until it stands level with the player. Broken: it only stands at the foot", 8, climbs)
+        c.check("it laid blocks of its own", laid() >= 2, laid())
+        c.check("it came up to him", up[0] >= 3.5, f"{up[0]:.1f} blocks up")
+        c.op(f"kill @e[{who}]")
+
+        # ---- a wall, and a troll outside it
+        c.op(f"fill {x - 9} {y + 1} {z - 9} {x + 9} {y + 9} {z + 12} minecraft:air")
+        c.op("kill @e[type=minecraft:item,distance=..32]")
+        low, high = (x - 3, y + 1, z - 3), (x + 3, y + 4, z + 3)
+        c.op(f"fill {x - 3} {y + 1} {z - 3} {x + 3} {y + 4} {z + 3} minecraft:cobblestone hollow")
+        c.op(f"fill {x - 2} {y + 1} {z - 2} {x + 2} {y + 3} {z + 2} minecraft:air")
+        c.op(f"setblock {x} {y + 3} {z - 2} minecraft:lantern[hanging=true]")
+        tp(c, x + .5, y + 1, z - 1, 0, 5)
+        stone = count(c, "minecraft:cobblestone", low, high)
+        c.op(f'summon jaymoskingdoms:troll {x} {y + 1} {z + 9} {{Tags:["crew_troll"],PersistenceRequired:1b}}')
+        if not c.check("the troll is there", c.until(lambda: where(c, "tag=crew_troll"), 6)):
+            return
+        left = [stone]
+
+        def smashes(c):
+            # (he hits it from behind his wall, so that it has someone to be angry with)
+            c.op(f"damage @e[tag=crew_troll,limit=1] 1 minecraft:player_attack by {c.me}")
+
+            def open_wall():
+                left[0] = count(c, "minecraft:cobblestone", low, high)
+                return left[0] <= stone - 4
+            watch(c, open_wall, 30, .5); time.sleep(2)
+        c.film("inside a shut cobblestone room: heavy steps outside, and then a piece of the wall two wide and three high bursts in and a troll stands in the gap. "
+               "Broken: nothing comes through", 8, smashes)
+        c.check("the troll broke a hole big enough for itself", left[0] <= stone - 4, f"{stone} cobblestone, then {left[0]}")
+    finally:
+        c.op("kill @e[tag=crew_climber]")
+        c.op("kill @e[tag=crew_troll]")
+
+
+@scene("starlight-door", prs=[3415],
+       needs="A diamond of chiseled voidstone lit with the Orb of Prophecy is a door to the Starlight, and the door there leads back")
+@in_survival
+def starlight(c):
+    c.stage()
+    x, y, z = c.centre
+    c.op(f"fill {x - 5} {y + 1} {z + 2} {x + 5} {y + 8} {z + 6} minecraft:air")
+    for a, b in ((0, 0), (-1, 1), (1, 1), (-2, 2), (2, 2), (-1, 3), (1, 3), (0, 4)):
+        c.op(f"setblock {x + a} {y + 1 + b} {z + 4} jaymoskingdoms:chiseled_voidstone")
+    c.op(f"setblock {x} {y + 1} {z + 3} minecraft:stone_bricks")          # (a step up to it)
+    lit = lambda: count(c, "jaymoskingdoms:starlight_portal", (x - 2, y + 1, z + 4), (x + 2, y + 5, z + 4))
+    c.op("item replace entity @s hotbar.0 with jaymoskingdoms:orb_of_prophecy")
+    c.key("1")
+    tp(c, x + .5, y + 1, z + .5, 0, 0)
+    there = lambda: c.state().get("world") == "jaymoskingdoms:starlight"
+    here = lambda: c.state().get("world") == "minecraft:overworld"
+
+    def lights(c):
+        time.sleep(1)
+        c.look_at((x + .5, y + 1.5, z + 4)); time.sleep(.3)
+        # (the step stands before the lowest stone, so the one beside it)
+        c.look_at((x + 1.5, y + 2.5, z + 4)); time.sleep(.3)
+        c.use(); c.until(lit, 5, .3)
+        c.look(0, -5); time.sleep(2)
+    c.film("a diamond of dark carved stone with nothing in it; the orb is used on it and a glowing pane fills it at once, tip to tip", 4, lights)
+    if not c.check("the orb lights the door, five blocks of it", lit() == 5, lit()):
+        return
+    try:
+        c.op("gamemode survival @s")
+
+        def goes(c):
+            tp(c, x + .5, y + 2, z + 3.5, 0, 0)
+            c.key("key.forward", 250)
+            c.until(there, 25)
+        c.film("the player steps up into the pane and stands in it: the picture swims for about four seconds, then he is somewhere else", 4, goes)
+        if not c.check("four seconds in the door lead to the Starlight", c.until(there, 30), c.state().get("world")):
+            return
+        c.until(lambda: "pos" in c.state(), 20)
+        c.check("he steps out of a door there too", c.until(lambda: yes(c, "block ~ ~ ~ jaymoskingdoms:starlight_portal"), 8), c.state().get("pos"))
+        c.op("gamemode creative @s")
+        # (out of the pane, or it takes him straight home again)
+        a, b, d = c.state()["pos"]
+        c.op("tp @s ^ ^1 ^5")
+        c.until(lambda: gap(c.state()["pos"], (a, b, d)) > 3, 5)
+        c.hud(False)
+        c.op("effect give @s minecraft:slow_falling 60 0 true")
+        c.film("the Starlight: a night that never ends with stars over grey hills and purple trees, not a black void or missing colours", 7,
+               lambda c: pan(c, (60, 140, 220), 2))
+        biome = str(c.state().get("biome"))
+        c.check("the land there is the Starlight's own, no meadow or void", biome.startswith("jaymoskingdoms:"), biome)
+        c.look_at((a, b + 1, d))
+        c.film("the door he came out of, standing whole on the ground there", 3)
+        c.hud(True)
+        c.op(f"tp @s {a} {b} {d}")
+        c.check("the door leads home", c.until(here, 30), c.state().get("world"))
+    finally:
+        home(c)
+
+
+@scene("gatekeeper-trial", prs=[3524],
+       needs="The Gatekeeper at a portal ruin is talked to, won't trade with a stranger, and fights the one who challenges him")
+@in_survival
+def gatekeeper(c):
+    c.stage(size=32)
+    x, y, z = c.centre
+    who = "tag=crew_keeper"
+    c.op("effect give @s minecraft:resistance 300 3 true")
+    c.op(f'summon jaymoskingdoms:the_gatekeeper {x} {y + 1} {z + 4} {{Tags:["crew_keeper"]}}')
+    spot = c.until(lambda: where(c, who), 8)
+    if not c.check("the Gatekeeper is there", spot):
+        return
+    face = lambda: c.look_at((where(c, who)[0][0], y + 2.4, where(c, who)[0][2]))
+    boss = lambda: "GatekeeperScreen" in showing()
+
+    def talks(go):
+        def once():
+            face(); time.sleep(.3); c.use()
+            return c.until(boss, 3, .3)
+        return c.until(once, 15, .5) and go()
+    try:
+        c.op("gamemode survival @s")
+        tp(c, x + .5, y + 1, z + 1.5, 0, 0)
+        seen = {}
+        c.film("the Gatekeeper, a tall man in a cloak with a wreath, waits; a right click opens his words in a panel with answers under it", 4,
+               lambda c: seen.update(open=talks(lambda: True)))
+        if not c.check("he talks", seen["open"], showing()):
+            return
+        c.film("asked to trade, he says no to one who hasn't passed his trial", 3, lambda c: (time.sleep(.5), c.press("Trade"), time.sleep(1.5)))
+        c.check("he won't trade with a stranger", "deny_trade" in held(GAME, "instance.gui.screen.line"), held(GAME, "instance.gui.screen.line"))
+        c.close(); time.sleep(1)
+        full, began = hp(c), where(c, who)[0]
+        fight = dict(moved=0, hurt=False)
+
+        def trial(c):
+            if not talks(lambda: True):
+                return
+            time.sleep(.5); c.press("Challenge"); time.sleep(1); c.press("Challenge")
+            c.until(lambda: not boss(), 4)
+            c.step()
+
+            def fighting():
+                spot = where(c, who)
+                if spot:
+                    fight["moved"] = max(fight["moved"], gap(spot[0], began))
+                    c.look_at((spot[0][0], spot[0][1] + 1.3, spot[0][2]))
+                fight["hurt"] = hp(c) < full
+                return fight["hurt"] and fight["moved"] > 1
+            c.until(fighting, 30, .4); time.sleep(3)
+        c.film("challenged twice over, he takes up a great weapon, his boss bar comes up, and he goes for the player with swings, leaps or shots", 9, trial)
+        c.check("the trial begins: he leaves his post", fight["moved"] > 1, fight)
+        c.check("he strikes the player", fight["hurt"], fight)
+        c.check("he knows who his foe is", "data:" in c.op(f"data get entity @e[{who},limit=1] foe"), c.op(f"data get entity @e[{who},limit=1] foe"))
+    finally:
+        c.close()
+        c.op(f"kill @e[{who}]")
+
+
+@scene("captive-freed-by-hand", prs=[3951], needs="Holding the interact key on someone in a camp's chains works the chain loose until it gives")
+def captive(c):
+    # (near an older village the law would have them out of their chains already, and the command says nothing)
+    for _ in range(3):
+        c.stage(size=32)
+        said = c.op("kingdom captive")
+        if "captive in chains" in said:
+            break
+        c.note("no captive could be held here (a settlement's own ground): another spot")
+    x, y, z = c.centre
+    alone(c)
+    c.op("kill @e[type=!minecraft:player,distance=..30]")
+    c.op("kingdom camp found barbarian")
+    if not c.check("the camp has its people", c.until(lambda: campers(c), 10)):
+        return
+    tp(c, x + .5, y + 1, z + 28.5, 0, 0)
+    c.op("clear @s")                   # (an empty hand, and no blade: bare hands take a few seconds)
+    c.op("kingdom captive")
+    chained = 'nbt={"fabric:attachments":{"jaymoskingdoms:bound":1b}}'
+    c.op(f"execute positioned {x + .5} {y + 1} {z + 30.5} run tag @e[distance=..3,{chained},sort=nearest,limit=1] add crew_bound")
+    who = "tag=crew_bound"
+    bound = lambda: many(c, f"{who},{chained}")
+    if not c.check("somebody sits there in chains", c.until(bound, 6) == 1, bound()):
+        return
+    try:
+        words = []
+
+        def works(c):
+            at = (where(c, who) or [[x + .5, y + 1, z + 30.5]])[0]
+            c.look_at((at[0], at[1] + .7, at[2])); time.sleep(1.5)
+            c.hold("key.jaymoskitchen.interact")
+            try:
+                def gives():
+                    said = held(GAME, "instance.gui.hud.overlayMessageString")
+                    if "captive.working" in said and not words:
+                        words.append(said)
+                    return not bound()
+                c.until(gives, 25, .3)
+            finally:
+                c.let_go("key.jaymoskitchen.interact")
+            time.sleep(3)
+        c.film("somebody in chains by a camp's gate; the prompt says free them (hold); the key is held once and never let go, the chain clanks and after some "
+               "seconds breaks, and they stand up and speak. Broken: it stops after one clank", 9, works)
+        c.check("the player is told to keep holding", words, held(GAME, "instance.gui.hud.overlayMessageString"))
+        c.check("one long press takes the chains off", not bound(), bound())
+        freed = c.op(f'data get entity @e[{who},limit=1] "fabric:attachments"."jaymoskingdoms:captive".rescuer')
+        c.check("they know who freed them", "[I;" in freed, freed)
+    finally:
+        c.let_go("key.jaymoskitchen.interact")
+        c.op(f"kill @e[{who}]")
+
+
+@scene("school-library-mage-tower", prs=[2846],
+       needs="The five newer town buildings stand whole: a school, an archery range, a library, a mage's tower and a ranch")
+def civic(c):
+    c.stage(size=36)
+    x, y, z = c.centre
+    alone(c)
+    tp(c, x + .5, y + 1, z - 23.5)
+    c.op("kingdom found village")
+    c.hud(False)
+    # (entry, wide, deep, tall, from where, what can't be missing in it)
+    row = (("schoolhouse", 9, 11, 12, -32, {"bell": 1, "lectern": 1, "bookshelf": 2}),
+           ("archery_range", 9, 15, 8, -20, {"target": 3, "fletching_table": 1}),
+           ("town_library", 11, 11, 13, -8, {"bookshelf": 16, "lectern": 2}),
+           ("mage_tower", 9, 9, 19, 6, {"enchanting_table": 1, "ladder": 8, "brewing_stand": 1}),
+           ("ranch", 15, 13, 11, 18, {"hay_block": 4, "barrel": 2, "#fence_gates": 3}))
+    for entry, wide, deep, tall, a, parts in row:
+        name = entry.replace("_", " ")
+        tp(c, x + a + .5, y + 1, z + 3.5)
+        said = c.op(f"kingdom project preview {entry} 1")
+        tp(c, x + a + wide // 2 + .5, y + 2.5, z - 3.5, 0, -8)
+        box = (x + a, y, z + 6), (x + a + wide - 1, y + tall + 1, z + 6 + deep - 1)
+        got = {p: count(c, ("#minecraft:" + p[1:]) if p[0] == "#" else "minecraft:" + p, *box) for p in parts}
+        c.check(f"the {name} has what belongs in it", "set down" in said and all(got[p] >= n for p, n in parts.items()), f"{got} | {said}")
+        c.film(f"the {name} from the street: whole walls, a roof (a pavilion at the range, fences at the ranch), a way in, nothing floating or cut off", 3)
+    c.op("kill @e[type=minecraft:item,distance=..48]")
