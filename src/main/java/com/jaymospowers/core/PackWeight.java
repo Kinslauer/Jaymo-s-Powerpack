@@ -211,7 +211,7 @@ public final class PackWeight {
 			return null;
 		}
 		try {
-			return Class.forName("com.jaymoskingdoms.Stats").getMethod("carryKg", Player.class);
+			return Class.forName("com.jaymoskingdoms.player.skills.Stats").getMethod("carryKg", Player.class);
 		} catch (ReflectiveOperationException | LinkageError e) {
 			return null;
 		}

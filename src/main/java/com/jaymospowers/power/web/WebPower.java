@@ -1865,6 +1865,12 @@ public final class WebPower implements Power {
 			thwip(player);
 			return;
 		}
+		if (WebHeft.topple(player)) {
+			// a pile, a lantern, a brazier, a keg: down on whoever it's over or beside
+			player.setAttached(COOLDOWNS, new WebCooldowns(cooldowns.zip(), cooldowns.shot(), now + yankCooldown(player)));
+			thwip(player);
+			return;
+		}
 		// (aimed like a swing web: the creature nearest the crosshair, not only one dead under it)
 		Entity target = WebLead.aim(player, YANK_RANGE * WebSymbiote.reachScale(player) * WebShooters.rangeScale(player, WebNet.MAIN));
 		if (target == null) {

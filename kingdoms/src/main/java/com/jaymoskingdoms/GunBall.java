@@ -70,7 +70,7 @@ public final class GunBall extends Projectile implements ItemSupplier {
 	}
 
 	/** A ball fired by {@code shooter} from {@code muzzle} along {@code dir} at {@code speed} blocks a tick, to hit for {@code damage}. */
-	static void shot(ServerLevel level, LivingEntity shooter, Vec3 muzzle, Vec3 dir, double speed, float damage) {
+	public static void shot(ServerLevel level, LivingEntity shooter, Vec3 muzzle, Vec3 dir, double speed, float damage) {
 		GunBall ball = new GunBall(TYPE, level);
 		ball.setOwner(shooter);
 		ball.damage = damage;

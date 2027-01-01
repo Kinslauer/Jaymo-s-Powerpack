@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.colossus;
 
-import com.jaymoskingdoms.ClassTrees;
-import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
 import com.jaymoskingdoms.player.faith.Commandments;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.JaymosKingdoms;

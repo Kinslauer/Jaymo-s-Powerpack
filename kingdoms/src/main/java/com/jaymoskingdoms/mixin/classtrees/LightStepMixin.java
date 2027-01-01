@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.classtrees;
 
-import com.jaymoskingdoms.FaithExtras;
+import com.jaymoskingdoms.player.skills.FaithExtras;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;

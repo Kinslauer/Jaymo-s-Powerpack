@@ -1,9 +1,9 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.ClassTrees;
-import com.jaymoskingdoms.Classes;
-import com.jaymoskingdoms.Classes.PlayerClass;
-import com.jaymoskingdoms.Skills;
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.Skills;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;

@@ -2,7 +2,7 @@ package com.jaymoskingdoms.world.hunters;
 
 import com.jaymoskingdoms.Arcana;
 import com.jaymoskingdoms.Casting;
-import com.jaymoskingdoms.ClassTrees;
+import com.jaymoskingdoms.player.skills.ClassTrees;
 import com.jaymoskingdoms.fight.combat.CombatArts;
 import com.jaymoskingdoms.Concentration;
 import com.jaymoskingdoms.Downed;

@@ -1,9 +1,9 @@
 package com.jaymoskingdoms.trees;
 
-import static com.jaymoskingdoms.Classes.PlayerClass.HUNTER;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.HUNTER;
 
-import com.jaymoskingdoms.ClassForks;
-import com.jaymoskingdoms.ClassTrees;
+import com.jaymoskingdoms.player.skills.ClassForks;
+import com.jaymoskingdoms.player.skills.ClassTrees;
 import com.jaymoskingdoms.world.hunters.HunterAdrenaline;
 import com.jaymoskingdoms.world.hunters.HunterRolls;
 import com.jaymoskingdoms.world.hunters.HunterSigns;
@@ -32,7 +32,7 @@ final class HunterTree {
 	}
 
 	static void build() {
-		Set<com.jaymoskingdoms.Classes.PlayerClass> hunter = Set.of(HUNTER);
+		Set<com.jaymoskingdoms.player.skills.Classes.PlayerClass> hunter = Set.of(HUNTER);
 		// the cuts and the battle trance (a sword in hand), and Monster Lore
 		ClassTrees.add(HunterCuts.LUNGE, hunter, 1, 1, 1, 0, 0, List.of(), List.of());
 		ClassTrees.add(HunterCuts.OVERHEAD, hunter, 1, 2, 12 - EARLIER, 0, 1, List.of(), List.of());

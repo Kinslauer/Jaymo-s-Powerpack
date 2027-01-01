@@ -76,7 +76,7 @@ public final class TakedownsClient {
 	/** Whether a held Shift + left click kills the one in your sights just now (the hint's red line). */
 	public static boolean killOffered(Minecraft minecraft) {
 		LivingEntity body = candidate(minecraft);
-		return body != null && minecraft.player != null && minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() == body
+		return body != null && minecraft.player != null && (minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() == body || body == AmbushClient.candidate(minecraft))
 			&& Finishers.lethalTakedown(minecraft.player, body);
 	}
 
@@ -118,6 +118,10 @@ public final class TakedownsClient {
 		if (minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity body
 			&& (Finishers.lethalTakedown(player, body) || Finishers.quietTakedown(player, body) || searchable(player, body))) {
 			return body;
+		}
+		LivingEntity ambush = AmbushClient.candidate(minecraft);
+		if (ambush != null) {
+			return ambush;
 		}
 		if (!Takedowns.powerTakedown(player)) {
 			return null;
@@ -245,7 +249,7 @@ public final class TakedownsClient {
 		}
 	}
 
-	private static @Nullable LivingEntity lookedAt(LocalPlayer player, double range) {
+	static @Nullable LivingEntity lookedAt(LocalPlayer player, double range) {
 		Vec3 eye = player.getEyePosition();
 		Vec3 look = player.getViewVector(1.0F);
 		Vec3 end = eye.add(look.scale(range));

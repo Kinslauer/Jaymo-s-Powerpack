@@ -3,6 +3,10 @@ package com.jaymoskingdoms;
 import com.jaymoskingdoms.bosses.Knowledge;
 import com.jaymoskingdoms.night.vampires.Kinship;
 import com.jaymoskingdoms.night.vampires.NightbornBlood;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.Skills;
+import com.jaymoskingdoms.player.skills.Stats;
+import com.jaymoskingdoms.player.skills.TreeLocks;
 import com.jaymoskingdoms.storm.StormSpells;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.serialization.Codec;
@@ -623,14 +627,14 @@ public final class Heritage {
 	}
 
 	/** Opens the heritage screen for {@code player} (if their client has this mod). */
-	static void ask(ServerPlayer player, boolean forced) {
+	public static void ask(ServerPlayer player, boolean forced) {
 		if (ServerPlayNetworking.canSend(player, Open.TYPE)) {
 			ServerPlayNetworking.send(player, new Open(forced));
 		}
 	}
 
 	/** Whether the heritage screen can be put up for {@code player} (their client has this mod). */
-	static boolean canAsk(ServerPlayer player) {
+	public static boolean canAsk(ServerPlayer player) {
 		return ServerPlayNetworking.canSend(player, Open.TYPE);
 	}
 
@@ -739,7 +743,7 @@ public final class Heritage {
 	}
 
 	/** Puts {@code player}'s heritage on them as they stand (the attributes that don't change with the light). */
-	static void attributes(ServerPlayer player) {
+	public static void attributes(ServerPlayer player) {
 		Kind kind = of(player);
 		if (kind != null && !player.entityTags().contains(TAG + kind.key())) {
 			// (picked before the tags were kept)
@@ -1029,7 +1033,7 @@ public final class Heritage {
 	}
 
 	/** The factor on {@code player}'s hunger drain from their heritage, where they are now. */
-	static float exhaustion(ServerPlayer player) {
+	public static float exhaustion(ServerPlayer player) {
 		Kind kind = of(player);
 		if (kind == null) {
 			return 1.0F;
@@ -1094,7 +1098,7 @@ public final class Heritage {
 	}
 
 	/** Earthling: the factor on skill experience. */
-	static float xpFactor(Player player) {
+	public static float xpFactor(Player player) {
 		return is(player, Kind.EARTHLING) ? 1.0F + (float) ((EARTHLING_XP - 1.0F) * grow(player)) : 1.0F;
 	}
 
@@ -1172,7 +1176,7 @@ public final class Heritage {
 	}
 
 	/** Sylvan: the share off how far sneaking is seen. */
-	static double sneak(Player player) {
+	public static double sneak(Player player) {
 		return is(player, Kind.SYLVAN) ? SYLVAN_SNEAK * grow(player) : 0.0;
 	}
 

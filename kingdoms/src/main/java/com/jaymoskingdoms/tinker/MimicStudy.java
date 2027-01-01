@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.tinker;
 
-import com.jaymoskingdoms.Classes;
-import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
 import com.jaymoskingdoms.fight.tactics.FoeStudy;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.fight.pathing.Pace;
@@ -301,7 +301,7 @@ public final class MimicStudy {
 	/** {@code player} studies each of {@code mimics} {@code ticks} more. */
 	private static void add(ServerPlayer player, ServerLevel level, Set<Mimic> mimics, int ticks) {
 		// (class trees) a Tinkerer studies faster with their level (practice), and with Imitation one sight is enough
-		ticks = com.jaymoskingdoms.TinkerPerks.study(player, ticks);
+		ticks = com.jaymoskingdoms.player.skills.TinkerPerks.study(player, ticks);
 		Map<String, Integer> studied = null;
 		for (Mimic m : mimics) {
 			if (knows(player, m)) {
@@ -324,7 +324,7 @@ public final class MimicStudy {
 	}
 
 	private static void learned(ServerPlayer player, ServerLevel level, Mimic m) {
-		com.jaymoskingdoms.ClassTrees.give(player, PlayerClass.TINKERER, com.jaymoskingdoms.ClassTrees.XP_STUDIED);
+		com.jaymoskingdoms.player.skills.ClassTrees.give(player, PlayerClass.TINKERER, com.jaymoskingdoms.player.skills.ClassTrees.XP_STUDIED);
 		level.sendParticles(ParticleTypes.WAX_ON, player.getX(), player.getY(1.0), player.getZ(), 14, 0.4, 0.5, 0.4, 0.02);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0F, 1.0F);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.4F, 1.8F);

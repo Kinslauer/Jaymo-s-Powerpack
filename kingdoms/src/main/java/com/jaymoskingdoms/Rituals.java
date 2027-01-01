@@ -2,6 +2,8 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.night.undead.Thralls;
 import com.jaymoskingdoms.player.gear.ItemCurses;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.FeatsMagic;
 import com.jaymoskingdoms.world.animals.Passers;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -121,7 +123,7 @@ public final class Rituals {
 	}
 
 	/** Begins {@code spell} as a ritual for {@code player}. */
-	static void begin(ServerPlayer player, String spell) {
+	public static void begin(ServerPlayer player, String spell) {
 		if (!(player.level() instanceof ServerLevel level) || GOING.containsKey(player.getUUID())) {
 			return;
 		}

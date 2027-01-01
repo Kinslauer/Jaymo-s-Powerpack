@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.locks;
 
-import com.jaymoskingdoms.TreeLocks;
+import com.jaymoskingdoms.player.skills.TreeLocks;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ResultSlot;
 import net.minecraft.world.inventory.Slot;

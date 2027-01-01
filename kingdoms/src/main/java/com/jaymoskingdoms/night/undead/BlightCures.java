@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.night.undead;
 
-import com.jaymoskingdoms.Classes;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.Groves;
 import com.jaymoskingdoms.JaymosKingdoms;

@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.McaCompat;
-import com.jaymoskingdoms.StrongBodies;
+import com.jaymoskingdoms.player.skills.StrongBodies;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Map;
 import java.util.WeakHashMap;

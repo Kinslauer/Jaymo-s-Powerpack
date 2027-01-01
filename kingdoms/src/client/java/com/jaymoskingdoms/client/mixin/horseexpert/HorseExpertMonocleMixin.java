@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client.mixin.horseexpert;
 
-import com.jaymoskingdoms.TreeLocks;
+import com.jaymoskingdoms.player.skills.TreeLocks;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;

@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.fight.combat;
 
 import com.jaymoskingdoms.Downed;
-import com.jaymoskingdoms.Stats;
+import com.jaymoskingdoms.player.skills.Stats;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.core.registries.Registries;

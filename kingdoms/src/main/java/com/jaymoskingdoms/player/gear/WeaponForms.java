@@ -3,7 +3,7 @@ package com.jaymoskingdoms.player.gear;
 import com.jaymoskingdoms.Assassins;
 import com.jaymoskingdoms.CourtWizards;
 import com.jaymoskingdoms.Folk;
-import com.jaymoskingdoms.Skills;
+import com.jaymoskingdoms.player.skills.Skills;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;

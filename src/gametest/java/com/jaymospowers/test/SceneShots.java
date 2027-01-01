@@ -6,10 +6,13 @@ import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.finisher.ExecutionPicks;
 import com.jaymospowers.core.finisher.Finishers;
 import com.jaymospowers.core.finisher.scene.Stage;
+import com.jaymospowers.core.finisher.AmbushShots;
 import com.jaymospowers.core.within.WithinExecutions;
+import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.fight.Opening;
 import com.jaymospowers.fight.Style;
 import com.jaymospowers.power.web.WebFinishers;
+import com.jaymospowers.power.web.WebParkour;
 import com.jaymospowers.power.web.WebPower;
 import com.jaymospowers.test.nanite.FixedCamera;
 import java.util.List;
@@ -19,15 +22,25 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.CameraType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
- * Test-only photo shoot of the two-body finishers, side on: each named in SCENE_SHOTS (commas between, or "all") done to a
+ * Test-only photo shoot of the two-body finishers, side on: each named in SCENE_SHOTS (commas between, "all", or "ambush" for the
+ * ones a spot makes) done to a
  * husk with its guard broken (or whatever SCENE_FOE names), those in SCENE_SPARE to a vindicator and spared, a picture every
  * SCENE_STEP ticks, then the Executions page's Web tab. SCENE_VIEW "film" leaves the execution camera to it. Runs only with SCENE_SHOTS set. Screenshots land in build/clientgametest/screenshots.
  */
@@ -67,7 +80,7 @@ public class SceneShots implements FabricClientGameTest {
 					ExecutionCamera.toggle();
 				}
 			});
-			for (Finishers.Kind kind : WebFinishers.all()) {
+			for (Finishers.Kind kind : "ambush".equals(wanted) ? List.<Finishers.Kind>of() : WebFinishers.all()) {
 				final boolean spare = spared.contains(kind.name());
 				if (!spare && !"all".equals(wanted) && !List.of(wanted.split(",")).contains(kind.name())) {
 					continue;
@@ -114,9 +127,183 @@ public class SceneShots implements FabricClientGameTest {
 					System.out.println("[scene-shots] " + kind + " over: " + (Finishers.of(player) == null) + ", you at " + player.position());
 				});
 			}
+			ambushes(context, server, wanted, spared, foe, film, step);
+			if (List.of(wanted.split(",")).contains("TOPPLED")) {
+				toppled(context, server, foe);
+			}
 			FixedCamera.active = false;
-			page(context, server, step);
+			if (!"none".equals(System.getenv("SCENE_PAGE"))) {
+				page(context, server, step);
+			}
 			System.out.println("[scene-shots] done");
+		}
+	}
+
+	/** Where the two of them and the camera stand for one of the spots' takedowns, from the floor's middle, and what's built there. */
+	private record Spot(Vec3 me, Vec3 foe, float foeYaw, @Nullable Direction clung, double camera, double up, double along) {
+	}
+
+	private static Spot build(final ServerLevel level, final BlockPos o, final Finishers.Kind kind) {
+		for (BlockPos p : BlockPos.betweenClosed(o.offset(-6, 0, -5), o.offset(6, 9, 12))) {
+			level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+		}
+		switch (kind) {
+			case A_ZIP_KICK, A_STICK -> {
+				fill(level, o, -2, 0, -3, 2, 4, 0, Blocks.STONE_BRICKS);
+				return kind == Finishers.Kind.A_STICK ? new Spot(new Vec3(0, 5, 0), new Vec3(0, 0, 2.3), 0.0F, null, 7.0, 3.5, 2.0)
+					: new Spot(new Vec3(0, 5, 0), new Vec3(0, 0, 6.5), 0.0F, null, 8.5, 3.0, 4.0);
+			}
+			case A_STICK_WALL -> {
+				fill(level, o, -2, 0, -1, 2, 8, -1, Blocks.STONE_BRICKS);
+				return new Spot(new Vec3(0, 4.2, -0.2), new Vec3(0, 0, 1.6), 0.0F, Direction.NORTH, 7.0, 3.5, 1.5);
+			}
+			case A_CEILING -> {
+				fill(level, o, -1, 5, -2, 2, 5, 7, Blocks.OAK_PLANKS);
+				return new Spot(new Vec3(0, 3.2, 0.5), new Vec3(0, 0, 3.5), 0.0F, Direction.UP, 7.0, 2.3, 2.5);
+			}
+			case A_EDGE -> {
+				fill(level, o, -2, 0, -3, 2, 3, 2, Blocks.STONE_BRICKS);
+				return new Spot(new Vec3(0, 4, 0.7), new Vec3(0, 4, 2.0), 0.0F, null, 7.0, 3.0, 2.8);
+			}
+			case A_HATCH -> {
+				fill(level, o, -2, 2, -2, 2, 2, 2, Blocks.OAK_PLANKS);
+				level.setBlock(o.offset(0, 2, 0), Blocks.OAK_TRAPDOOR.defaultBlockState(), 2);
+				return new Spot(new Vec3(0, 0, 0), new Vec3(0, 2.1875, 0), 0.0F, null, 5.5, 1.9, 0.5);
+			}
+			case A_SHAFT -> {
+				fill(level, o, -2, 4, -2, 2, 4, 2, Blocks.OAK_PLANKS);
+				fill(level, o, 0, 0, 1, 0, 3, 1, Blocks.STONE_BRICKS);
+				fill(level, o, 0, 0, 0, 0, 3, 0, Blocks.LADDER);
+				level.setBlock(o.offset(0, 4, 0), Blocks.OAK_TRAPDOOR.defaultBlockState(), 2);
+				return new Spot(new Vec3(0, 2, 0), new Vec3(0, 4.1875, 0), 0.0F, null, 6.0, 2.6, 0.5);
+			}
+			case A_COVER -> {
+				fill(level, o, -2, 0, 1, 2, 0, 1, Blocks.COBBLESTONE);
+				return new Spot(new Vec3(0, 0, -0.1), new Vec3(0, 0, 2.0), 90.0F, null, 5.0, 1.9, 0.8);
+			}
+			case A_WRENCH_LINE -> {
+				return new Spot(new Vec3(0, 0, 0), new Vec3(0, 0, 6.0), 180.0F, null, 6.5, 2.0, 2.8);
+			}
+			case D_POUNCE -> {
+				return new Spot(new Vec3(0, 1.9, 0.9), new Vec3(0, 0, 1.3), 180.0F, null, 5.0, 1.9, 1.3);
+			}
+			default -> {
+				return new Spot(new Vec3(0, 0, 0), new Vec3(0, 0, 1.6), 180.0F, null, 5.0, 1.9, 1.3);
+			}
+		}
+	}
+
+	private static void fill(final ServerLevel level, final BlockPos o, int x0, int y0, int z0, int x1, int y1, int z1, final Block block) {
+		for (BlockPos p : BlockPos.betweenClosed(o.offset(x0, y0, z0), o.offset(x1, y1, z1))) {
+			level.setBlock(p, block.defaultBlockState(), 2);
+		}
+	}
+
+	/** The takedowns a spot makes, each on a set of its own, the same way. */
+	private static void ambushes(final ClientGameTestContext context, final TestServerContext server, final String wanted, final List<String> spared, final String foe,
+		final boolean film, final int step) {
+		for (Finishers.Kind kind : Finishers.Kind.values()) {
+			final boolean spare = spared.contains(kind.name());
+			if (!kind.ambush() && kind != Finishers.Kind.D_POUNCE || !spare && !"ambush".equals(wanted) && !List.of(wanted.split(",")).contains(kind.name())) {
+				continue;
+			}
+			final Spot[] spot = {null};
+			final BlockPos[] o = {null};
+			server.runOnServer(s -> {
+				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+				ServerLevel level = player.level();
+				level.getEntitiesOfClass(Entity.class, player.getBoundingBox().inflate(40.0), e -> !(e instanceof Player)).forEach(Entity::discard);
+				o[0] = new BlockPos(0, level.getMinY() + 4, 0);
+				player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+				spot[0] = build(level, o[0], kind);
+			});
+			final Vec3 base = new Vec3(0.5, o[0].getY(), 0.5), me = base.add(spot[0].me()), them = base.add(spot[0].foe());
+			server.runCommand("tp @a " + me.x + " " + me.y + " " + me.z + " 0 20");
+			server.runCommand("summon " + (spare ? "minecraft:vindicator" : foe) + " " + them.x + " " + them.y + " " + them.z
+				+ " {NoAI:1b,Silent:1b,IsBaby:0b,PersistenceRequired:1b,Rotation:[" + spot[0].foeYaw() + "f,0f]}");
+			context.waitTicks(12);
+			if (spot[0].clung() != null || kind == Finishers.Kind.D_POUNCE || kind == Finishers.Kind.A_SHAFT) {
+				server.runCommand("tp @a " + me.x + " " + me.y + " " + me.z + " 0 20");
+				context.waitTicks(1);
+			}
+			SwingShots.clear(context);
+			server.runOnServer(s -> {
+				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+				Mob body = player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(12.0)).getFirst();
+				if (spot[0].clung() != null) {
+					player.setOnGround(false);
+					player.setAttached(WebParkour.MOVE, WebParkour.CLING * 8 + spot[0].clung().get3DDataValue() + 1);
+				}
+				player.setShiftKeyDown(true);
+				if (kind == Finishers.Kind.D_POUNCE) {
+					Downed.knockOut(player.level(), body, 400, true, "message.jaymospowers.drop.knocked_down");
+					Finishers.drop(player.level(), player, body, Finishers.Kind.D_FIST, !spare);
+				} else {
+					if (!kind.unseen()) {
+						body.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(spare ? Items.IRON_AXE : Items.IRON_SWORD));
+						Opening.offer(body, true);
+					}
+					for (int i = 0; i < 60 && Finishers.of(player) == null; i++) {
+						AmbushShots.press(player, body, spare);
+					}
+				}
+				player.setShiftKeyDown(false);
+				player.removeAttached(WebParkour.MOVE);
+				System.out.println("[scene-shots] " + kind + " began " + Finishers.of(player) + " on " + Stage.of(player));
+			});
+			context.runOnClient(client -> {
+				client.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+				FixedCamera.active = false;
+				if (!film) {
+					FixedCamera.set(0.5 - spot[0].camera(), o[0].getY() + spot[0].up(), 0.5 + spot[0].along(), -90.0F, 5.0F);
+				}
+			});
+			for (int tick = 0; tick < (kind == Finishers.Kind.A_CEILING ? 74 : 62); tick += step) {
+				SwingShots.clear(context);
+				context.takeScreenshot(kind.name().toLowerCase(Locale.ROOT) + "-" + String.format(Locale.ROOT, "%02d", tick));
+				context.waitTicks(step);
+			}
+			server.runOnServer(s -> {
+				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+				System.out.println("[scene-shots] " + kind + " over: " + (Finishers.of(player) == null) + ", you at " + player.position() + " holding " + player.getMainHandItem());
+			});
+		}
+	}
+
+	/** What a pull brings down on someone: a bell on its chain, then a stack of barrels on a shelf. */
+	private static void toppled(final ClientGameTestContext context, final TestServerContext server, final String foe) {
+		for (String what : List.of("bell", "barrels")) {
+			final BlockPos[] o = {null};
+			server.runOnServer(s -> {
+				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+				ServerLevel level = player.level();
+				level.getEntitiesOfClass(Entity.class, player.getBoundingBox().inflate(40.0), e -> !(e instanceof Player)).forEach(Entity::discard);
+				o[0] = new BlockPos(0, level.getMinY() + 4, 0);
+				build(level, o[0], Finishers.Kind.A_WRENCH_LINE);
+				if (what.equals("bell")) {
+					fill(level, o[0], -1, 8, 4, 1, 8, 6, Blocks.OAK_PLANKS);
+					fill(level, o[0], 0, 6, 5, 0, 7, 5, Blocks.IRON_CHAIN);
+					level.setBlock(o[0].offset(0, 5, 5), Blocks.BELL.defaultBlockState().setValue(net.minecraft.world.level.block.BellBlock.ATTACHMENT,
+						net.minecraft.world.level.block.state.properties.BellAttachType.CEILING), 2);
+				} else {
+					fill(level, o[0], -1, 3, 6, 1, 3, 7, Blocks.STONE_BRICKS);
+					fill(level, o[0], -1, 4, 6, 1, 5, 6, Blocks.BARREL);
+				}
+			});
+			server.runCommand("tp @a 0.5 " + o[0].getY() + " 0.5 0 -20");
+			server.runCommand("summon " + foe + " 0.5 " + o[0].getY() + " 5.5 {NoAI:1b,Silent:1b,IsBaby:0b,PersistenceRequired:1b}");
+			context.runOnClient(client -> FixedCamera.set(-7.0, o[0].getY() + 3.0, 4.0, -90.0F, 5.0F));
+			context.waitTicks(12);
+			server.runOnServer(s -> {
+				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+				boolean came = com.jaymospowers.core.topple.Topple.yank(player, o[0].offset(0, what.equals("bell") ? 5 : 4, what.equals("bell") ? 5 : 6));
+				System.out.println("[scene-shots] " + what + " came down " + came);
+			});
+			for (int tick = 0; tick < 32; tick += 2) {
+				SwingShots.clear(context);
+				context.takeScreenshot(what + "-" + String.format(Locale.ROOT, "%02d", tick));
+				context.waitTicks(2);
+			}
 		}
 	}
 

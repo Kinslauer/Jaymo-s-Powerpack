@@ -5,6 +5,8 @@ import com.jaymoskingdoms.fight.combat.CombatArts;
 import com.jaymoskingdoms.fight.combat.Will;
 import com.jaymoskingdoms.night.undead.Thralls;
 import com.jaymoskingdoms.player.faith.Blessings;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.Skills;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.serialization.Codec;
@@ -415,7 +417,7 @@ public final class Valor {
 	private Valor() {
 	}
 
-	static void register() {
+	public static void register() {
 		PayloadTypeRegistry.serverboundPlay().register(Use.TYPE, Use.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Use.TYPE, (payload, context) -> use(context.player(), payload.what()));
 		ServerTickEvents.END_SERVER_TICK.register(Valor::tick);
@@ -921,7 +923,7 @@ public final class Valor {
 	// ---- the coatings ----------------------------------------------------------------------------------------------
 
 	/** From the Valor key: the coatings up (every art opened) or down. */
-	static void use(ServerPlayer sp, int what) {
+	public static void use(ServerPlayer sp, int what) {
 		Data data = sp.getAttached(VALOR);
 		if (data == null || !sp.isAlive() || sp.isSpectator() || Downed.isDowned(sp)) {
 			return;

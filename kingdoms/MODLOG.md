@@ -33058,3 +33058,29 @@ them but the server.
 - Nobody they take dies of it. Two or three people are in the cells when it's dug, and four more at most wait to go in them.
 - Cost: nothing while no band is out; five people thinking once a tick while one is.
 - Built, with game tests; not played.
+
+## 0.28.33 (2027-01-01): a Tinkerer can climb into the Reef King's giant (#4620)
+
+- `TinkerPerks#tinkerer` tells Jaymo's Powers who is a Tinkerer, for the Pallbearer's open chest.
+
+## 0.28.34 (2027-01-01): every Mohknee house has its own crest (#4606)
+
+- Andy (Mohknee picks): "Every house its own crest. A mark on its banners, its gate and its people's clothes, so you know whose land you're on."
+- Every realm and village sworn to the Akane or the Sumi keeps its clan's colours and is given one of twelve crests for good: blossom, three commas, moon, three scales, four diamonds, crane, wave, fan, maple, bamboo, mountain, four eyes. No two houses of a clan share one until all twelve are in use. Settlements that already stand get theirs too.
+- It's on their shields and banners (a castle's own banners are changed for it), on two new banners either side of the torii, and on the back and breast of everyone who lives there. The clans' own people wear the clan's mark, the sun or the disc.
+- `HouseCrests` (new), `CrestLook` (client), `Outfits.heraldry` and `layers`, `BlossomClans.tick`; art by `tools/gen_house_crests.py`. Under a cape or a bulky armour the mark on the body may not show. Not played: how it sits on people is unseen.
+
+## 0.28.35 (2027-01-01): illagers keep their body together when they swing (#4619)
+
+- **Illagers**: a vindicator's or pillager's torso now leans and turns with its swings, stances, rolls and two-handed holds. Before, only the head, arms and legs took the pose and the torso stayed upright behind them (`MobAnimations.apply`).
+- **Vindicators walking to a fight**: the upper body was drawn half a block ahead of the legs. Its hips sit over them again (`sof_vindicator_walk`, `tools/sof_clips.py`).
+
+## 0.28.36 (2027-01-01): faces for the people asleep on the Reef King's headless giant (#4623)
+
+- `PastFolk` keeps how somebody looked, a dead character of yours too, and puts it on them again for Jaymo's Powers, in their dream and out of it.
+
+## 0.28.37 (2027-01-01): Kingdoms' classes and skills in a folder of their own (#4605)
+
+- **Nothing changes in play.** 83 loose classes moved out of the first package, by subject (tools/kingdoms_subjects.txt), into `player/skills`: the classes, their skill trees, perks, stats and points.
+- 324 classes, methods and fields that only neighbours could use are public now, since those neighbours are a folder away. Names Powers and Kitchen know them by follow, and so do the two scripts that read or write these classes.
+- Built, not played.

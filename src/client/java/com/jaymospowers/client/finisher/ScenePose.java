@@ -5,9 +5,11 @@ import com.jaymospowers.client.KneelLegs;
 import com.jaymospowers.client.PoseBlend;
 import com.jaymospowers.client.PosedCopy;
 import com.jaymospowers.core.finisher.Finishers;
+import com.jaymospowers.core.finisher.scene.AmbushScenes;
 import com.jaymospowers.core.finisher.scene.Scene;
 import com.jaymospowers.core.finisher.scene.Stage;
 import com.jaymospowers.power.web.KitchenCompat;
+import com.jaymospowers.power.web.WebHanging;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -46,7 +48,7 @@ public final class ScenePose {
 	/** Game ticks eased in from how they stood or lay, and back out to it at the end; how long a foe brought down is held. */
 	static final float IN = 4.5F, OUT = 4.0F, HELD = 3.0F, LET_GO = 5.0F;
 	/** How fast your own body keeps up with where you're drawn (blocks a tick), so the view goes with it. */
-	static final double DRIFT = 0.6;
+	static final double DRIFT = 0.6, CLIMB = 1.2;
 	/** The hand, down the arm from the shoulder (pixels). */
 	static final float HAND = 10.0F;
 
@@ -64,6 +66,16 @@ public final class ScenePose {
 		/** The page's stage faces across the page, its middle this far ahead of the mark. */
 		static final float YAW = 62.0F, AHEAD = 1.25F;
 		public static @Nullable Demo shown;
+	}
+
+	/** How someone stuck flat to a wall is: the last of {@link AmbushScenes}' haul, its feet at their own. */
+	private static final float[] FLAT = flat();
+
+	private static float[] flat() {
+		Scene scene = AmbushScenes.of("A_STICK");
+		float[] key = scene.foe.sample(scene.length, new float[Scene.CHANNELS]);
+		key[Scene.UP] = 0.0F;
+		return key;
 	}
 
 	public static final RenderStateDataKey<Act> KEY = RenderStateDataKey.create(() -> "jaymospowers:scene");
@@ -118,7 +130,9 @@ public final class ScenePose {
 		double dx = to.x - self.getX(), dz = to.z - self.getZ(), off = Math.sqrt(dx * dx + dz * dz), step = Math.min(DRIFT, off);
 		// (rooted, so this is all that moves them)
 		self.setSprinting(false);
-		self.setDeltaMovement(off < 1.0E-3 ? 0.0 : dx / off * step, self.getDeltaMovement().y, off < 1.0E-3 ? 0.0 : dz / off * step);
+		// (one that goes from a perch to the floor, or off a ceiling and back, takes them up and down with it too)
+		double up = finish.type().ambush() && own.stage().air() > 0.0F ? Mth.clamp(to.y - self.getY(), -CLIMB, CLIMB) : self.getDeltaMovement().y;
+		self.setDeltaMovement(off < 1.0E-3 ? 0.0 : dx / off * step, up, off < 1.0E-3 ? 0.0 : dz / off * step);
 	}
 
 	private static @Nullable Playing of(int id) {
@@ -156,6 +170,10 @@ public final class ScenePose {
 			// (dead, and its corpse not here yet: it lies as it landed till then, not stood up to topple over)
 			return in;
 		}
+		if (p.scene().held) {
+			// (stuck up there, and drawn so from here on: FLAT)
+			return in;
+		}
 		return in * (1.0F - PoseBlend.smooth(Mth.clamp((t - p.scene().kill - HELD * pace) / (LET_GO * pace), 0.0F, 1.0F)));
 	}
 
@@ -178,6 +196,12 @@ public final class ScenePose {
 	static @Nullable Vec3 foeMiddle(Entity executor, float t) {
 		Playing p = playing.isEmpty() ? null : of(executor.getId());
 		return p == null ? null : p.stage().spot(p.scene().foe.sample(t, new float[Scene.CHANNELS])).add(0.0, Scene.MIDDLE, 0.0);
+	}
+
+	/** As {@link #foeMiddle}, the one doing it. */
+	static @Nullable Vec3 meMiddle(Entity executor, float t) {
+		Playing p = playing.isEmpty() ? null : of(executor.getId());
+		return p == null ? null : p.stage().spot(p.scene().me.sample(t, new float[Scene.CHANNELS])).add(0.0, Scene.MIDDLE, 0.0);
 	}
 
 	/** Where {@code entity}'s feet would be as the scene has it, or null if it's in none. */
@@ -205,7 +229,7 @@ public final class ScenePose {
 		Demo demo = Demo.shown;
 		if (demo != null) {
 			float[] key = (demo.foe() ? demo.scene().foe : demo.scene().me).sample(demo.time(), new float[Scene.CHANNELS]);
-			float[] at = Scene.place(key, 1.2F, 1.5F, 0.0F);
+			float[] at = Scene.place(key, 1.2F, 1.5F, 0.0F, 0.0F);
 			double r = Math.toRadians(Demo.YAW), ahead = at[0] - Demo.AHEAD;
 			act = new Act(key, (float) (-Math.sin(r) * ahead - Math.cos(r) * at[2]), at[1], (float) (Math.cos(r) * ahead - Math.sin(r) * at[2]),
 				Demo.YAW + at[3] + (demo.foe() ? 180.0F : 0.0F), 1.0F);
@@ -221,6 +245,11 @@ public final class ScenePose {
 						p.stage().yaw() + key[Scene.ORBIT] + (entity.getId() == p.executor() ? 0.0F : 180.0F), weight);
 				}
 			}
+		}
+		Float out = act == null && demo == null ? entity.getAttached(WebHanging.FLAT) : null;
+		if (out != null) {
+			// stuck flat to a wall: as the scene that puts them there leaves them
+			act = new Act(FLAT, (float) (Math.sin(Math.toRadians(out)) * Stage.OFF_WALL), 0.0F, (float) (-Math.cos(Math.toRadians(out)) * Stage.OFF_WALL), out + 180.0F, 1.0F);
 		}
 		state.setData(KEY, act);
 		if (act == null) {

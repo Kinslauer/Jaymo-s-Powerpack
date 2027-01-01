@@ -28,14 +28,15 @@ import org.jspecify.annotations.Nullable;
  * @param far the clear way on past where the foe would come down, as far as the scene goes ({@link #FAR})
  * @param wall whether there's a wall at the end of that way
  * @param lift how high over the floor a line overhead is stuck (0: no line goes up)
+ * @param drop how far down past the floor the foe goes (off a ledge, down a shaft)
  * @param spare they're to be left out cold, not dead
  */
-public record Stage(double x, double y, double z, float yaw, float air, float back, float far, boolean wall, float lift, boolean spare) {
+public record Stage(double x, double y, double z, float yaw, float air, float back, float far, boolean wall, float lift, float drop, boolean spare) {
 	public static final StreamCodec<ByteBuf, Stage> CODEC = StreamCodec.of((buf, s) -> {
 		buf.writeDouble(s.x).writeDouble(s.y).writeDouble(s.z).writeFloat(s.yaw).writeFloat(s.air).writeFloat(s.back).writeFloat(s.far)
-			.writeBoolean(s.wall).writeFloat(s.lift).writeBoolean(s.spare);
+			.writeBoolean(s.wall).writeFloat(s.lift).writeFloat(s.drop).writeBoolean(s.spare);
 	}, buf -> new Stage(buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
-		buf.readBoolean(), buf.readFloat(), buf.readBoolean()));
+		buf.readBoolean(), buf.readFloat(), buf.readFloat(), buf.readBoolean()));
 
 	public static final AttachmentType<Stage> ON = AttachmentRegistry.create(JaymosPowers.id("execution_stage"),
 		builder -> builder.syncWith(CODEC, AttachmentSyncPredicate.all()));
@@ -54,6 +55,8 @@ public record Stage(double x, double y, double z, float yaw, float air, float ba
 	static final double STEP = 0.55;
 	/** How far down the ground is looked for under two in the air. */
 	static final double DROP = 10.0;
+	/** How far out from where it's drawn flat to a wall a body is really kept, clear of the wall (blocks). */
+	public static final double OFF_WALL = 0.17;
 	/** In the air: both at least this far off the ground. */
 	public static final double HIGH = 1.1;
 	/** The turns tried about the foe for a mark with room (degrees from the side they came from). */
@@ -73,12 +76,27 @@ public record Stage(double x, double y, double z, float yaw, float air, float ba
 
 	/** The scene {@code kind} plays, or null (it plays on the spot). */
 	public static @Nullable Scene scene(Finishers.Kind kind) {
-		return kind.scene() ? WebScenes.of(kind.name()) : null;
+		if (!kind.scene()) {
+			return null;
+		}
+		Scene scene = WebScenes.of(kind.name());
+		return scene != null ? scene : AmbushScenes.of(kind.name());
+	}
+
+	/** Where the body itself is put as {@code scene} sets it down: on the floor it comes down on, or held where it's stuck up. */
+	public Vec3 landing(Scene scene) {
+		float[] key = scene.foe.sample(scene.kill, new float[Scene.CHANNELS]);
+		Vec3 at = spot(key);
+		if (scene.held) {
+			// (flat to a wall, its middle is nearer it than a body stood there could be: off it by what it's drawn back)
+			return this.lift <= 0.0F ? at.add(at(OFF_WALL, 0.0, 0.0).subtract(at(0.0, 0.0, 0.0))) : at;
+		}
+		return new Vec3(at.x, at.y - key[Scene.UP], at.z);
 	}
 
 	/** A spot of the scene in the world, from a sampled key. */
 	public Vec3 spot(float[] key) {
-		float[] at = Scene.place(key, this.air, this.back, this.far);
+		float[] at = Scene.place(key, this.air, this.back, this.far, this.drop);
 		return at(at[0], at[1], at[2]);
 	}
 
@@ -144,12 +162,12 @@ public record Stage(double x, double y, double z, float yaw, float air, float ba
 			float far = 0.0F;
 			boolean wall = false;
 			if (last[Scene.FAR] > 0.0F) {
-				float down = Scene.place(last, 0.0F, 0.0F, 0.0F)[0];
+				float down = Scene.place(last, 0.0F, 0.0F, 0.0F, 0.0F)[0];
 				float clear = clear(level, executioner, mark.add(way.scale(down - 0.6)), way, FAR + HALF + 0.6F) - 0.6F;
 				wall = clear < FAR + HALF - 0.01F;
 				far = Mth.clamp(clear - HALF, 0.0F, FAR);
 			}
-			Stage stage = new Stage(mark.x, mark.y, mark.z, yaw, wantsAir ? (float) high : 0.0F, back, far, wall, lift, spare);
+			Stage stage = new Stage(mark.x, mark.y, mark.z, yaw, wantsAir ? (float) high : 0.0F, back, far, wall, lift, 0.0F, spare);
 			if (stage.room(level, executioner, foe, scene)) {
 				return stage;
 			}
@@ -167,34 +185,48 @@ public record Stage(double x, double y, double z, float yaw, float air, float ba
 	}
 
 	/** Whether both bodies can go all the way through {@code scene} here without going into a block, and come down on something. */
-	private boolean room(Level level, LivingEntity executioner, LivingEntity foe, Scene scene) {
+	boolean room(Level level, LivingEntity executioner, LivingEntity foe, Scene scene) {
+		return room(level, executioner, foe, scene, 4.0F, 4.0F);
+	}
+
+	/** The same, each looked at only from these ticks on (what's before is a way out through something, a hatch say). */
+	boolean room(Level level, LivingEntity executioner, LivingEntity foe, Scene scene, float meFrom, float foeFrom) {
 		float[] key = new float[Scene.CHANNELS];
 		for (float t = 4.0F; t <= scene.length; t += 2.0F) {
-			if (!fits(level, executioner, scene.me.sample(t, key)) || t <= scene.kill && !fits(level, foe, scene.foe.sample(t, key))) {
+			if (t >= meFrom && !fits(level, executioner, scene.me.sample(t, key)) || t >= foeFrom && t <= scene.kill && !fits(level, foe, scene.foe.sample(t, key))) {
 				return false;
 			}
 		}
-		Vec3 down = spot(scene.foe.sample(scene.kill, key));
-		Vec3 end = spot(scene.me.sample(scene.length, key));
-		double a = floor(level, foe, new Vec3(down.x, this.y + 0.4, down.z), 1.4), b = floor(level, executioner, new Vec3(end.x, this.y + 0.4, end.z), 1.4);
-		return !Double.isNaN(a) && Math.abs(a - this.y) <= STEP && !Double.isNaN(b) && Math.abs(b - this.y) <= STEP;
+		return (scene.held || stands(level, foe, scene.foe.sample(scene.kill, key))) && (scene.held || stands(level, executioner, scene.me.sample(scene.length, key)));
+	}
+
+	/** Whether there's a floor under where {@code key} has a body, about where the scene thinks there is. */
+	private boolean stands(Level level, LivingEntity body, float[] key) {
+		Vec3 at = spot(key);
+		double y = at.y - key[Scene.UP], floor = floor(level, body, new Vec3(at.x, y + 0.4, at.z), 1.4);
+		return !Double.isNaN(floor) && Math.abs(floor - y) <= STEP;
+	}
+
+	/** Whether {@code body} as {@code key} has it is clear of every block. */
+	boolean clearAt(Level level, LivingEntity body, float[] key) {
+		return fits(level, body, key);
 	}
 
 	private boolean fits(Level level, LivingEntity body, float[] key) {
 		// (its middle, kept a hair off the floor it may be lying on)
-		Vec3 middle = spot(key).add(0.0, Scene.MIDDLE, 0.0);
-		double y = Math.max(middle.y, this.y + ROOM_TALL + 0.05);
-		return level.noBlockCollision(body, new AABB(middle.x - ROOM, y - ROOM_TALL, middle.z - ROOM, middle.x + ROOM, y + ROOM_TALL, middle.z + ROOM));
+		Vec3 spot = spot(key);
+		double y = Math.max(spot.y + Scene.MIDDLE, spot.y - key[Scene.UP] + ROOM_TALL + 0.05);
+		return level.noBlockCollision(body, new AABB(spot.x - ROOM, y - ROOM_TALL, spot.z - ROOM, spot.x + ROOM, y + ROOM_TALL, spot.z + ROOM));
 	}
 
 	/** The height of the floor under {@code at}, looked for this far down; NaN for none (or water). */
-	private static double floor(Level level, LivingEntity body, Vec3 at, double down) {
+	static double floor(Level level, LivingEntity body, Vec3 at, double down) {
 		BlockHitResult hit = level.clip(new ClipContext(at.add(0.0, 0.3, 0.0), at.add(0.0, -down, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, body));
 		return hit.getType() == HitResult.Type.MISS || !level.getFluidState(hit.getBlockPos()).isEmpty() ? Double.NaN : hit.getLocation().y;
 	}
 
 	/** How far it's clear along {@code way} from {@code from} (flat), low and at the chest, up to {@code most}. */
-	private static float clear(Level level, LivingEntity body, Vec3 from, Vec3 way, float most) {
+	static float clear(Level level, LivingEntity body, Vec3 from, Vec3 way, float most) {
 		float clear = most;
 		for (double up : new double[] {0.35, 1.0}) {
 			Vec3 a = from.add(0.0, up, 0.0);

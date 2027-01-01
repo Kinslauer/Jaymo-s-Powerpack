@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.money.Money;
 import com.jaymoskingdoms.money.Coinage;
+import com.jaymoskingdoms.player.skills.RogueExtras;
 import com.jaymoskingdoms.world.hunters.DeadWord;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

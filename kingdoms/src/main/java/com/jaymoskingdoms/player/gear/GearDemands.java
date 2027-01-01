@@ -3,7 +3,7 @@ package com.jaymoskingdoms.player.gear;
 import com.jaymoskingdoms.BetterCombatBridge;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Stats;
+import com.jaymoskingdoms.player.skills.Stats;
 import com.jaymoskingdoms.fight.tactics.Arsenal;
 import com.jaymoskingdoms.fight.tactics.Blows;
 import com.jaymoskingdoms.fight.tactics.FightSkill;

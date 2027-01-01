@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.fight.stealth;
 
-import com.jaymoskingdoms.Skills;
+import com.jaymoskingdoms.player.skills.Skills;
 import com.jaymoskingdoms.Speech;
 import java.util.HashMap;
 import java.util.Iterator;

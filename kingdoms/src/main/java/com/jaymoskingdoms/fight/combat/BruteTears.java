@@ -1,8 +1,8 @@
 package com.jaymoskingdoms.fight.combat;
 
-import com.jaymoskingdoms.BruteRage;
-import com.jaymoskingdoms.Classes.PlayerClass;
-import com.jaymoskingdoms.Classes;
+import com.jaymoskingdoms.player.skills.BruteRage;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.jaymoskingdoms.Heritage;
 import net.minecraft.world.entity.player.Player;
 

@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.player.gear;
 
-import com.jaymoskingdoms.ClassPerks;
+import com.jaymoskingdoms.player.skills.ClassPerks;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.SkyFolk;
 import com.jaymoskingdoms.WorldTiers;

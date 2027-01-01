@@ -38,8 +38,8 @@ public final class TowerWatchTests {
 	/** Raises a tower as {@code BlossomVillages.watchTower} does; its village's bell would be {@link #OUT} the other way. */
 	private static BlockPos raise(final GameTestHelper helper, final Faction village, final Direction front) {
 		final ServerLevel level = helper.getLevel();
-		for (int x = 0; x < 9; x++) {
-			for (int z = 0; z < 9; z++) {
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
 				helper.setBlock(new BlockPos(x, 0, z), Blocks.GRASS_BLOCK);
 			}
 		}
@@ -50,7 +50,7 @@ public final class TowerWatchTests {
 	}
 
 	private static void clear(final GameTestHelper helper, final Faction village) {
-		for (final BlockPos p : BlockPos.betweenClosed(helper.absolutePos(new BlockPos(0, 1, 0)), helper.absolutePos(new BlockPos(8, 14, 8)))) {
+		for (final BlockPos p : BlockPos.betweenClosed(helper.absolutePos(new BlockPos(0, 1, 0)), helper.absolutePos(new BlockPos(7, 14, 7)))) {
 			helper.getLevel().setBlock(p, Blocks.AIR.defaultBlockState(), 2);
 		}
 		final ServerLevel over = Factions.level(helper.getLevel().getServer());

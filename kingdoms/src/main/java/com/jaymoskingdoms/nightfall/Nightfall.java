@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.nightfall;
 
-import com.jaymoskingdoms.Skills;
+import com.jaymoskingdoms.player.skills.Skills;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.night.vampires.Vampires;
 import java.util.ArrayList;

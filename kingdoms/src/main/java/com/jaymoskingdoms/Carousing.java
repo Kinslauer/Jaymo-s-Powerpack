@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.skills.Presence;
+import com.jaymoskingdoms.player.skills.Sparks;
+import com.jaymoskingdoms.player.skills.Stats;
 import com.jaymoskingdoms.world.hunters.HunterDread;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

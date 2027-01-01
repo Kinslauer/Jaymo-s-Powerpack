@@ -22675,3 +22675,53 @@ Andy's Pangaea picks, 2026-12-31.
 - **Xanu**'s wings grow out of his symbiote and sink into his back again until nothing shows.
 - Code: `WingRig` (one rig for every wing), `ArsenalWings` (each form's lay), `SpinePlate` (a spine broadened into armour), `Xanu`, `SovereignWindows` (Convergence's void body), `ArsenalCannons.WINGS_CAST` (tells everyone near that a cast holds the wings out), `tools/arsenal_sovereign.py`. The low-end setting draws them without the beat or the star sheets and with half the skin strips.
 - Seen in offline renders of the real drawing code, not in the game.
+
+## 0.41.98 (2027-01-01): takedowns the spot makes, weapons torn out of hands, and things pulled down on people (#4621)
+
+- Takedowns the spot makes, on someone who hasn't seen you, with the same held Shift clicks (left kills, right leaves them out cold). A web slinger with bare hands can fly at them off a ledge, haul them up and stick them to the wall underneath, drop off a ceiling behind them and hang them from it, boot them off an edge, or pull them down through the trapdoor or grate they're standing on. Dropping on someone as a web slinger pins them and webs them to the floor.
+- Anyone crouched behind a low wall, a hedge or crates can drag down whoever walks past the other side.
+- Break the guard of someone holding a weapon, with your own hands empty, and now and then the kill or the spare tears it off them and turns it on them. You keep it. A web slinger can snatch it on a line from further off.
+- The zapped tripwire now whips whoever walks into it off to the nearest wall and sticks them there, or hangs them up if there isn't one.
+- Yank (web slinger) brings things down on people: barrels, crates, logs, hay and sand piled over them, lanterns, bells and whatever hangs on a chain, lit braziers and campfires, and TNT. An arrow or a thrown blade cuts down what hangs, for anyone. None of it works on a kingdom's or a village's land.
+- None of the takedowns is named on screen. They count as stealth kills and make no noise (the weapon ones aside). No room for one, and the click does what it did before.
+- A hatch swings open and shuts again after them, and a grate goes back where it was, also when the server stops.
+- A pile is at most 12 blocks joined together: a log house and a standing tree stay up. Chests' worth of goods in a barrel spills out.
+- `core/finisher/Ambushes` (which spot offers what), `scene/Spots` (its measures), `scene/AmbushScenes` (the two bodies), `WebHanging#stick/hang/whip`, `core/topple/Topple`, `HungShotMixin`; block tags `toppled`, `hung`, `tipped_fire`, `pulled_through`; `AmbushesTests`, `ToppleTests`, `WebWhipTests`.
+- There's no cargo net block in the pack, so nothing stands for one: the Kitchen's safety net on a chain comes down.
+- Filmed in a test window on a husk and a vindicator. Not tried: another player caught by the wire, MCA villagers, GeckoLib foes, and a real fight. Not played.
+- Cost: with Shift down, one look a tick at who's under the crosshair and, every third tick, at who's within 4.5 blocks; the rays and boxes only for someone who passes everything else. Nothing falling, nothing done.
+
+## 0.41.99 (2027-01-01): the Pallbearer: a giant a hundred blocks tall walks with the Reef King on the last nights (#4620)
+
+- **It comes over the hill** (`Pallbearer`): once the sky is all shut, when he comes down to fight, a faceless giant in black plates gets up far off and walks to
+  him. Its feet stay where they're planted, and what grows or was built where it steps goes under (with mob griefing on; chests and the land itself stay).
+- **The stamp and the swat**: a foot comes down on a marked place and a ring runs out that throws down whoever it meets on the ground (jump it). Whoever is up in the
+  air is knocked out of it, and off whatever they ride.
+- **Bring it down**: only its ankles and knees can be hurt. Lightning, starlight and loud noises hurt it twice as much. With both knees broken it's down for three minutes.
+- **Walk it**: a Tinkerer, or anybody with nanites in them, can put a hand on its open chest and climb in. For three minutes it goes where they go, stamps on left
+  click and swats on right click, at his drakes and at him. Then the black falls off it and it comes apart, as it does at once if he's beaten.
+- Its model and skin are our own (`tools/gen_pallbearer.py`). Operators: `/blackshell giant`, `/blackshell giant down`, `/blackshell giant end`.
+- Built, with game tests; not played.
+
+## 0.42.0 (2027-01-01): bare fists stay out of your own head (#4619)
+
+- **Fist poses**: bare arms held a fist stance with the forearm two to five pixels inside the fighter's own head, worst in the air and when looking down. A bent arm is now drawn swung out and down just far enough to clear it (`BodyRig.fist`, `inHead`). It's only the drawing: where a blow strikes, what a guard stops and what a blow meets are read from the arm as it was (`blowFist`, `blowElbow`), and your own first-person view is unchanged.
+- Game test: `HandsTests.bareArmsStayOutOfTheHead`.
+
+## 0.42.1 (2027-01-01): the Unburied: a headless giant over the Black Reef, and a way to end the Reef King for good (#4623)
+
+- **It hangs far out past his throne** (`Unburied`, `reef/UnburiedShape`): a dead giant on its back in the air over the Black Reef, 195 blocks long, with no head. While his sky
+  is shut the red in the ground runs toward it. It doesn't fight; up to four drakes circle it. Fly or sail up and walk about on it.
+- **Six to ten people asleep on it**, in pale cocoons: folk from long ago, and up to five of your own dead characters who died in the black (`BlackDead`).
+- **Their best day** (`BestDay`, in a world of its own): a hand on a cocoon and you're in it: a feast, a wedding, a harvest or a child's first steps, with one thing in the room that
+  doesn't belong. Strike it and they wake and go quiet. The door lets you out. Stay longer than 45 seconds and you come out slow and heavy, the longer the worse.
+- **The thread**: with all of them awake a black thread hangs from its neck to the ground. A Star Piece used on it cuts it.
+- **From then on he dies where he falls**, wherever he's beaten: nobody has to carry him to the sun, and whoever beat him has his place.
+- Operators: `/blackshell unburied`, `/blackshell unburied wake`, `/blackshell unburied cut`, `/blackshell unburied reset`.
+- Built, with game tests; not played.
+
+## 0.42.2 (2027-01-01): follow Kingdoms' moved classes and skills (#4605)
+
+- Nothing changes in play. Where Powers calls Kingdoms by a class's name as text, it has the new folder in it: `Skills`, `Stats`, `Classes`, `ClassTrees`, `ClassPerks`, `Learnables`, `Rangers`, `TinkerPerks`, `TreeLocks`, `Feats`, `Renown`, `BruteRage`, `SmokeScreen`.
+- **Update Powers and Kingdoms together**: an older one of either doesn't find the other's skills and stats.
+- Built, not played.

@@ -18,7 +18,7 @@ import com.jaymoskingdoms.Quest;
 import com.jaymoskingdoms.QuestJobs;
 import com.jaymoskingdoms.Quests;
 import com.jaymoskingdoms.Reputation;
-import com.jaymoskingdoms.Skills;
+import com.jaymoskingdoms.player.skills.Skills;
 import com.jaymoskingdoms.TaleWays;
 import com.jaymoskingdoms.Tales;
 import com.jaymoskingdoms.night.vampires.Vampires;

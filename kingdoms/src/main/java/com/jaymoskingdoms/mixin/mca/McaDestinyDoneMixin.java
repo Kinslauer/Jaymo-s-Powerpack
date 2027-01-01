@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.mca;
 
-import com.jaymoskingdoms.Classes;
+import com.jaymoskingdoms.player.skills.Classes;
 import net.conczin.mca.network.c2s.DestinyMessage;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;

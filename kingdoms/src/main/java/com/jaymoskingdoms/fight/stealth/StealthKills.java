@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.fight.stealth;
 
-import com.jaymoskingdoms.Skills;
+import com.jaymoskingdoms.player.skills.Skills;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
