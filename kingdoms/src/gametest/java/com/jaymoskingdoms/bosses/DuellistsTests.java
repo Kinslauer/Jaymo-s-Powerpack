@@ -21,6 +21,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -105,10 +107,13 @@ public final class DuellistsTests {
 	@GameTest(environment = "jaymoskingdoms-test:duel_retreat", maxTicks = 400)
 	public void theCarefulStepOutOfReach(GameTestHelper helper) {
 		floor(helper);
-		Folk soldier = soldier(helper, 3.5, 4.5, Temperament.SUSPICIOUS);
-		Husk foe = foe(helper, 3.5, 6.0);
+		// (in the middle of the floor: room to step back whichever side it has come round to)
+		Folk soldier = soldier(helper, 4.0, 2.5, Temperament.SUSPICIOUS);
+		Husk foe = foe(helper, 4.0, 4.0);
 		// Keep the target planted so that the measured gap comes from the retreat alone.
 		foe.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1.0);
+		// (Powers wounds each part of a body, which setHealth doesn't mend: a few blows would fell it, and end the fight)
+		foe.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, MobEffectInstance.INFINITE_DURATION, 4, false, false));
 		double[] most = {0.0, 0.0, Double.NaN, Double.NaN};
 		helper.onEachTick(() -> {
 			foe.setHealth(foe.getMaxHealth());
@@ -123,7 +128,7 @@ public final class DuellistsTests {
 			most[3] = soldier.getZ();
 			helper.assertTrue(most[1] < 0.3, "it stepped back at " + most[1] + " blocks a tick");
 		});
-		helper.succeedWhen(() -> helper.assertTrue(most[0] > 0.8, "it only got " + most[0] + " blocks out of reach, last blow " + Blows.lastBlow(soldier)));
+		helper.succeedWhen(() -> helper.assertTrue(most[0] > 0.8, "it only got " + most[0] + " blocks out of reach, last blow " + (helper.getLevel().getGameTime() - Blows.lastBlow(soldier)) + " ticks ago, its foe " + (foe.isAlive() ? "standing" : "dead")));
 	}
 
 	@GameTest(environment = "jaymoskingdoms-test:duel_approach", maxTicks = 200)

@@ -1,11 +1,14 @@
 package com.jaymoskingdoms.fight.tactics;
 
+import com.jaymoskingdoms.BetterCombatBridge;
 import com.jaymoskingdoms.Folk;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.McaBridge;
 import com.jaymoskingdoms.McaCompat;
+import com.jaymoskingdoms.NightLights;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.SolmeriTests;
+import com.jaymoskingdoms.VillagerHeritage;
 import java.util.Locale;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -21,6 +24,9 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.ai.Brain;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.ItemStack;
@@ -84,6 +90,9 @@ public final class ClosingLungeTests {
 		void look() {
 			this.tick++;
 			boolean busy = ClosingLunge.busy(this.mob);
+			if (this.began < 0 && !busy && (this.tick == 5 || this.tick == 60)) {
+				this.seen.append(" | ").append(this.tick).append(": ").append(this.why());
+			}
 			if (busy && this.began < 0) {
 				this.began = this.tick;
 			}
@@ -97,6 +106,7 @@ public final class ClosingLungeTests {
 				// (only its own blow counts: whoever else struck its foe is named, in the log and in a failure)
 				var source = this.foe.getLastDamageSource();
 				if (source != null && source.getEntity() == this.mob) {
+					this.seen.append(String.format(Locale.ROOT, " | %d: its foe lost %.1f to its %s (%s)", this.tick, this.health - this.foe.getHealth(), source.getMsgId(), source.getDirectEntity()));
 					if (this.hurtAt < 0 && this.over < 0) {
 						this.hurtAt = this.tick;
 					}
@@ -119,6 +129,22 @@ public final class ClosingLungeTests {
 				this.last = now;
 				this.seen.append(" | ").append(this.tick).append(": ").append(now);
 			}
+		}
+
+		/** What might be keeping it from lunging. */
+		private String why() {
+			var brain = this.mob.getBrain();
+			return String.format(Locale.ROOT, "no lunge yet: fighter %b, may %b, can attack %b, sees %b, light %d, farthest %.1f, waiting %b, busy %b, shoots %b, guarding %b, stunned %b, striking %b, on ground %b, using %b, pose %s, "
+				+ "no ai %b, holds %s, blood %s, aimed %b, target kept %s, walks to %s, at %s",
+				ClosingLunge.lunger(this.mob), BetterCombatBridge.ordinary(this.mob, this.foe), this.mob.canAttack(this.foe), this.mob.hasLineOfSight(this.foe),
+				NightLights.ambient(this.helper.getLevel(), BlockPos.containing(this.foe.getEyePosition())), ClosingLunge.farthest(this.mob), ClosingLunge.waiting(this.mob),
+				Comrades.busy(this.mob), Comrades.ranged(this.mob), MobShields.guarding(this.mob), PowersCompat.stunned(this.mob), PowersCompat.striking(this.mob), this.mob.onGround(),
+				this.mob.isUsingItem(), this.mob.getPose(), this.mob.isNoAi(), this.mob.getMainHandItem(), VillagerHeritage.of(this.mob), this.mob.getTarget() == this.foe,
+				memory(brain, MemoryModuleType.ATTACK_TARGET), memory(brain, MemoryModuleType.WALK_TARGET), brain.getActiveActivities());
+		}
+
+		private static String memory(Brain<?> brain, MemoryModuleType<?> type) {
+			return !brain.checkMemory(type, MemoryStatus.REGISTERED) ? "unknown" : brain.hasMemoryValue(type) ? "yes" : "no";
 		}
 
 		void check(boolean value, String what) {
