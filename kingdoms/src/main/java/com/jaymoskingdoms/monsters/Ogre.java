@@ -121,6 +121,7 @@ public class Ogre extends LegendMonster {
 	@Override
 	protected void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
+		this.goalSelector.addGoal(2, new OffTheFire(this, 1.0));
 		this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.1, true));
 		this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8));
 		this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 10.0F));
@@ -305,7 +306,7 @@ public class Ogre extends LegendMonster {
 		for (LivingEntity hit : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(SMASH_RANGE),
 			e -> e != this && !(e instanceof Ogre) && e.isAlive() && e.distanceToSqr(at) < SMASH_RANGE * SMASH_RANGE
 				// ((0.7.474) the greenskins about it are spared the blow, so a fight in an orc camp doesn't turn them on each other)
-				&& !com.jaymoskingdoms.OgreHolds.spares(this, e))) {
+				&& !com.jaymoskingdoms.OgreHolds.blowSpares(this, e))) {
 			if (hit instanceof Player p && (p.isCreative() || p.isSpectator())) {
 				continue;
 			}
