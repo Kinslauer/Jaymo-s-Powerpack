@@ -80,7 +80,8 @@ public final class AshTests {
 			check(helper, left.size() == 1 && left.getFirst().entityTags().contains("jaymoskitchen.bones_alight"), "burning bones should be left, not %s", left);
 			bones[0] = left.getFirst();
 			first[0] = layers(helper);
-			check(helper, first[0] > 0, "the flesh left no ash");
+			check(helper, first[0] > 0, "the flesh left no ash: pig %s, bones %s, test at %s, on %s in %s", pig.position(), bones[0].position(),
+				helper.absolutePos(BlockPos.ZERO), helper.getLevel().getBlockState(bones[0].blockPosition().below()), helper.getLevel().getBlockState(bones[0].blockPosition()));
 			set(bones[0], "age", 600);
 		}).thenIdle(5).thenExecute(() -> {
 			check(helper, bones[0].isRemoved() && bodies(helper, pig).isEmpty(), "the bones should be ash");

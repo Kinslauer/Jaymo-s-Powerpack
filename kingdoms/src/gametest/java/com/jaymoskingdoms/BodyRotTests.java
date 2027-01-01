@@ -97,7 +97,8 @@ public final class BodyRotTests {
 			}).thenIdle(5).thenExecute(() -> {
 				check(helper, found[0].isRemoved(), "the body should have gone, and left its skeleton");
 				final List<Entity> bones = bodies(helper, found[0]);
-				check(helper, bones.size() == 1, "one skeleton should be left, not %s", bones.size());
+				check(helper, bones.size() == 1, "one skeleton should be left, not %s; the test is at %s", bones.stream().map(e -> e.position() + " " + e.entityTags()).toList(),
+					helper.absolutePos(BlockPos.ZERO));
 				final int wear = (int) call(bones.getFirst(), "wear");
 				check(helper, (wear >> FRAME_BIT & 1) == 1 && (wear >>> DRY_BIT) == 1, "bones with dried scraps on them should be left, not wear %s", wear);
 			}).thenSucceed();

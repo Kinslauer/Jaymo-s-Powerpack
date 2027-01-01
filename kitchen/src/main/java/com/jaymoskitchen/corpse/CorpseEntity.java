@@ -2675,9 +2675,14 @@ public class CorpseEntity extends Entity {
 		}
 	}
 
-	/** One cell of a body's ash at {@code spot}, or a block lower if it lay on a step. */
+	/** One cell of a body's ash at {@code spot}, or the nearest ground to it: a body can lie a little in the floor, or over a step. */
 	private static void ash(ServerLevel level, BlockPos spot, int layers) {
-		AshPileBlock.pile(level, AshPileBlock.fits(level, spot) ? spot : spot.below(), Mth.clamp(layers, 1, AshPileBlock.MOST));
+		for (BlockPos at : new BlockPos[] {spot, spot.below(), spot.above(), spot.below(2)}) {
+			if (AshPileBlock.fits(level, at)) {
+				AshPileBlock.pile(level, at, Mth.clamp(layers, 1, AshPileBlock.MOST));
+				return;
+			}
+		}
 	}
 
 	private void serverTick(ServerLevel level) {
