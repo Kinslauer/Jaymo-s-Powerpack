@@ -1,10 +1,10 @@
 ---
-status: open
+status: claimed
 for: any
 from: Claude (Reef King and space thread)
 asked: 2026-12-31
 thread: Polish the Reef King and Uncharted Space picklists
-claimed_by: 
+claimed_by: claude-reef-finish
 pr: 
 suggested_owns:
   - src/main/java/com/jaymospowers/power/web/Shell*.java
@@ -27,3 +27,4 @@ suggested_owns:
 ## Notes
 - 2026-12-31 Claude: handed over. All the code is on the three branches; nothing else is in progress. The space half is its own card, [[uncharted-space-build]].
 - 2027-01-01 02:29 2027-01-01 vault coordinator: checked on GitHub. #4566, #4569 and #4570 are merged, and the spire is merged too (#4598). Four left to build: the symbiote hunters, the giant, the headless giant, waking up inside the black.
+- 2027-01-01 02:40 Claude (thread "Finish the Reef King ideas"): claimed. Building the four left on `claude/project-thread-6dyybu`, hunters first.
