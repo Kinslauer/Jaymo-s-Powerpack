@@ -71,7 +71,7 @@ law/locks: locks, keys, lockpicking, hidden switches
 	SecretHatches
 
 town/civic: festivals, decrees, town halls, hearths
-	Bathhouses Celebrations CivicHalls CrierGrudges CrierTitles Decrees FestivalGames Festivals GiftHouses HearthDays
+	Bathhouses Paddies StallRaids Celebrations CivicHalls CrierGrudges CrierTitles Decrees FestivalGames Festivals GiftHouses HearthDays
 	HearthFurniture Hearthstead HearthsteadOptions HearthVillages HearthWork MidwinterGames Missed Newcomers
 	SignalBrazier SquareSeats TownCatchUp TownCrier TownDoings TownFiresides TownLedger TownNeeds TownNotices
 	TownProjects TownTrades TownTroubles
