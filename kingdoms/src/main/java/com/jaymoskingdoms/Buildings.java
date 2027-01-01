@@ -2086,6 +2086,11 @@ public final class Buildings {
 			return weathered(p, x, y, z, 0);
 		}
 
+		/** A bell hung from the wall on its {@code wall} side: one stood on a fence post or on nothing drops off at the first change beside it. */
+		static BlockState wallBell(Direction wall) {
+			return facing(Blocks.BELL, wall).setValue(BlockStateProperties.BELL_ATTACHMENT, net.minecraft.world.level.block.state.properties.BellAttachType.SINGLE_WALL);
+		}
+
 		/** (0.5.7) The same, its mossy and cracked stones placed by {@code salt} (each building its own). */
 		public static BlockState weathered(Palette p, int x, int y, int z, int salt) {
 			int n = Math.floorMod(x * 31 + y * 17 + z * 7 + salt, 11);

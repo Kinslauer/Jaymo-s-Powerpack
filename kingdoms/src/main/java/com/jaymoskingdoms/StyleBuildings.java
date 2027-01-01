@@ -1072,7 +1072,7 @@ public final class StyleBuildings {
 			s.set(x, 1, 14, l.floor());
 		}
 		s.set(5, 2, 14, Blocks.LECTERN.defaultBlockState());
-		s.set(5, 5, 15, Blocks.BELL.defaultBlockState());
+		s.set(5, 5, 15, Buildings.Sketch.wallBell(Direction.SOUTH));
 		s.set(3, 1, 15, Blocks.CANDLE.defaultBlockState());
 		s.set(7, 1, 15, Blocks.CANDLE.defaultBlockState());
 		for (int y = 8; y <= 12; y++) {

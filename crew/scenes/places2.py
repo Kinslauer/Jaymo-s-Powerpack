@@ -1374,12 +1374,23 @@ def star(c):
     near = lambda: c.until(lambda: c.near("minecraft:husk", 12), 2, .2)
     aim = lambda: [c.look_at(h) for h in (near() or [])[:1]]
     lowest, health = [pace()], lambda: (near() or [{"hp": 0}])[0]["hp"] or 0
+    # (a right click that was taken wears the star: one that wasn't is made again, as anyone would)
+    wear = lambda slot: int((re.findall(r"data: (\d+)", c.op(f'data get entity @s {slot}.components."minecraft:damage"')) or ["0"])[-1])
+
+    def click(slot):
+        for go in range(1, 4):
+            worn = wear(slot)
+            c.use()
+            if c.until(lambda: wear(slot) > worn, 1.5, .1):
+                c.note(f"the star took right click {go}")
+                return
+        c.note("the star took no right click of three")
     try:
         was, before = lowest[0], health()
 
         def flat(c):
             c.until(lambda: (near() or [{"dist": 9}])[0]["dist"] < 3, 5, .2)
-            aim(); c.use()
+            aim(); click("SelectedItem")
             c.until(lambda: lowest.append(pace()) or lowest[-1] < was * .5, 2, .15)
             time.sleep(2)
         c.view("behind")
@@ -1431,7 +1442,7 @@ def star(c):
         def bang(c):
             c.key("key.forward", 200)
             c.until(lambda: far() and max(far()) < 6, 8, .2)
-            gone.append(far()); c.use()
+            gone.append(far()); click("equipment.offhand")
             time.sleep(2.2)
             gone.append(far())
         c.film("three husks come at him; he bangs the ball on his shield with a right click and all three turn and run. Broken: they come on as if nothing was heard", 11, bang)
