@@ -1153,3 +1153,127 @@ def kaiju(c):
         c.hud(True)
         c.op("kill @e[tag=crew_deep]")
     c.check("each stands as tall as its kind should", not wrong, wrong)
+
+
+@scene("people2-blast-throws-blocks", prs=[2577], needs="Light a charge under a heap of planks and dirt: whole blocks fly out tumbling and land as blocks some way off")
+def blast(c):
+    c.stage()
+    x, y, z = c.centre
+    c.view("first")
+    c.op(f"tp @s {x + .5} {y + 1} {z - 9} 0 0")
+    c.op(f"fill {x - 2} {y + 1} {z + 6} {x + 2} {y + 2} {z + 10} minecraft:oak_planks")
+    c.op(f"fill {x - 2} {y + 3} {z + 6} {x + 2} {y + 3} {z + 10} minecraft:dirt")
+    c.op(f"setblock {x} {y + 2} {z + 8} minecraft:air")
+    time.sleep(1)
+    air, most = (lambda: int((re.findall(r"(?i)count: (\d+)", c.op("execute if entity @e[type=jaymoskingdoms:thrown_block]")) or [0])[0])), [0]
+
+    def bang(c):
+        c.op(f"summon minecraft:tnt {x + .5} {y + 2} {z + 8.5} {{fuse:50}}")
+        for n in watch(6, air, .1):
+            most[0] = max(most[0], n)
+    c.film("a heap of planks under earth bursts: whole blocks turn over in the air trailing dust, bounce nobody knows where and lie as blocks round the hole; broken: the blocks just vanish", 9, bang)
+    c.check("whole blocks fly", most[0] > 0, most[0])
+    c.check("no more than ten fly from one charge", 0 < most[0] <= 10, most[0])
+    c.check("they all come down", most[0] and c.until(lambda: air() == 0, 8), air())
+    # (the heap's own ground is left out: what lies beyond it got there through the air)
+    lie = 0
+    for box in ((-22, -22, 22, 5), (-22, 11, 22, 22), (-22, 6, -3, 10), (3, 6, 22, 10)):
+        for was, now in (("oak_planks", "birch_planks"), ("dirt", "coarse_dirt")):
+            said = c.op(f"fill {x + box[0]} {y + 1} {z + box[1]} {x + box[2]} {y + 3} {z + box[3]} minecraft:{now} replace minecraft:{was}")
+            lie += int((re.findall(r"filled (\d+)", said) or [0])[0])
+    c.check("some lie as blocks beyond the heap", lie > 0, lie)
+
+
+@scene("people2-danger-in-sight", prs=[2773, 2676], needs="A monster shut away behind stone does not stop a townsperson talking; one they can see does, and they run somewhere instead of on the spot")
+@in_survival
+def danger(c):
+    c.stage()
+    tongues(c)
+    c.view("first")
+    x, y, z = c.centre
+    c.op("item replace entity @s hotbar.0 with minecraft:air")
+    c.key("key.hotbar.1")
+    # a stone box with a zombie in it, eight blocks behind them
+    c.op(f"fill {x - 1} {y + 1} {z + 11} {x + 1} {y + 4} {z + 13} minecraft:stone hollow")
+    c.op(f'summon minecraft:zombie {x + .5} {y + 1} {z + 12.5} {{NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:["crew_shut"],equipment:{{head:{{id:"minecraft:iron_helmet",count:1}}}}}}')
+    c.op(f"setblock {x} {y + 2} {z + 12} minecraft:air")
+    person(c, "crew_calm", 0, 3, "gentle")
+    time.sleep(3)
+    seen = {}
+
+    def chat(c):
+        seen["talks"] = open_talk(c, "crew_calm", 3)
+        time.sleep(1.5)
+    c.film("a stone box stands behind them with a zombie shut inside; they talk as on any day; broken: they will not stop, and nobody can see why", 14, chat)
+    c.check("a monster behind stone stops nobody talking", "zombie" in str(c.near("zombie", 24)) and seen.get("talks"), (seen, c.near("zombie", 24)))
+    c.close()
+    time.sleep(1)
+    began = where(c, "crew_calm") or [0, 0, 0]
+    steps = []
+
+    def sight(c):
+        c.op(f"fill {x - 1} {y + 1} {z + 11} {x + 1} {y + 4} {z + 13} minecraft:air")
+        c.op(f"tp @e[tag=crew_calm,limit=1] {x + .5} {y + 1} {z + 6.5} 0 0")
+        began[:] = [x + .5, y + 1, z + 6.5]
+        for _ in range(14):
+            at = where(c, "crew_calm")
+            if at:
+                steps.append(round(off(at, began), 1))
+                c.look_at(at, 100)
+            time.sleep(.7)
+    c.film("the box is gone and the zombie stands in the open: they see it and run well away from it; broken: they run on the spot", 14, sight)
+    c.check("seeing it, they get away from it", steps and max(steps) > 5, steps)
+    at = where(c, "crew_calm") or began
+    c.check("away, not past it", steps and max(steps) > 5 and off(at, [x + .5, y + 1, z + 12.5]) > 8, (at, steps))
+
+
+@scene("people2-life-story-pages", prs=[3555, 3562, 3672, 3144], needs="A new life story: a man and a woman side by side, steady; pick one, turn the answers of a page with the arrows, and go back; then a life begins")
+def life_story(c):
+    import newcomer
+    page = ("com.jaymoskingdoms.client.LifeStoryScreen", "draft.step")
+    gender = ("com.jaymoskingdoms.client.LifeStoryScreen", "draft.gender")
+    up = lambda: "LifeStoryScreen" in str(c.state().get("screen"))
+    words = lambda: [p["text"] for p in c.screen().get("parts", []) if p.get("text") and not p.get("off")]
+    was = kept(c, "jaymoskingdoms:heritage").strip('"')
+    c.stage()
+    seen = {}
+    c.op("kingdom story reset @s")
+    try:
+        if not c.check("the life story opens", c.until(up, 20), c.state().get("screen")):
+            return
+        time.sleep(1)
+        seen["page"], seen["none"] = peek(*page), peek(*gender)
+        # (a step further, if it opens on some page before the first)
+        c.film("Who are you? A man on the left and a woman on the right, large, looking slowly about; broken: one flickers or pops in and out, or a head turned right round", 7)
+        w, h = (c.screen().get("size") or [400, 240])[:2]
+        c.check("nobody is picked yet, and the story cannot be skipped before one is", seen["none"] == "-1" and not any("second thought" in t for t in words()), (seen, words()))
+        crew.call("mouse", button="left", x=w * .75, y=h * .45)
+        c.check("a click on the right half picks the woman", c.until(lambda: peek(*gender) == "1", 4), peek(*gender))
+        crew.call("mouse", button="left", x=w * .25, y=h * .45)
+        c.check("a click on the left half picks the man", c.until(lambda: peek(*gender) == "0", 4), peek(*gender))
+
+        def pages(c):
+            if "Next" in words():
+                c.press("Next")
+            seen["second"] = c.until(lambda: peek(*page) not in (seen["page"], "null"), 4) and peek(*page)
+            for _ in range(5):
+                time.sleep(1.2)
+                c.key("right")
+            time.sleep(1.5)
+            if "Back" in words():
+                c.press("Back")
+            seen["back"] = c.until(lambda: peek(*page) == seen["page"], 4)
+        c.film("the first question: the answer's picture between two arrows on the left, the player on the right changing with each answer; then back to the man and the woman", 20, pages)
+        c.check("Next turns the page", seen.get("second"), seen)
+        c.check("Back goes back to the first page", seen.get("second") and seen.get("back"), seen)
+    finally:
+        # everything left to fate, as a player in a hurry does, until the world is there again
+        end, clear = time.time() + 80, 0
+        while time.time() < end and clear < 3:
+            s = crew.call("screen")
+            kind = (s.get("screen") or "none").split(".")[-1]
+            newcomer.step(kind, s, [p["text"] for p in s.get("parts", []) if p.get("text") and not p.get("off")])
+            clear = clear + 1 if kind == "none" else 0
+            time.sleep(1.5)
+        c.op(f"kingdom heritage set @s {was}" if was else "kingdom heritage clear @s")
+    c.check("a life begins", clear >= 3 and c.state().get("pos"), c.state().get("screen"))
