@@ -21,6 +21,7 @@ import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -208,6 +209,8 @@ public final class WebFinishersTests {
 		leaveOn(player, Kind.W_FLASH_KICK);
 		// (a husk has no wits to knock out of it: a person's shape that can be)
 		Mob body = helper.spawn(EntityTypes.VINDICATOR, new Vec3(4.5, 1.0, 3.2), EntitySpawnReason.MOB_SUMMONED);
+		// (empty-handed: an axe in it is now and then torn away instead, Ambushes)
+		body.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 		body.setNoAi(true);
 		body.setYRot(180.0F);
 		body.setYBodyRot(180.0F);
