@@ -113,7 +113,7 @@ public final class RiftstriderLayer extends RenderLayer<AvatarRenderState, Playe
 			pose.popPose();
 		}
 		var now = new ArsenalWings.Moment(open, push, state.ageInTicks, 0, low);
-		ArsenalWings.submitPair(pose, collector, WINGS, ArsenalWings.RIFT_ATLAS, ArsenalWings.RIFTSTRIDER, now, null, false, RiftPortals.FULL_BRIGHT);
+		ArsenalWings.submitPair(pose, collector, WINGS, ArsenalWings.RIFT_ATLAS, ArsenalWings.RIFTSTRIDER, now, open < 1 ? ArsenalWings.Limbs.of(parent) : null, false, RiftPortals.FULL_BRIGHT);
 		ArsenalWings.submitGate(pose, collector, WINGS, ArsenalWings.RIFT_ATLAS, now, false, RiftPortals.FULL_BRIGHT);
 		pose.popPose();
 	}

@@ -110,6 +110,11 @@ for y in range(32, 42):
     for x in range(16):
         wings.paint(x, y, dark[4 if y == 39 else 2])
 
+# (20..30, 33..45): a spine rolled round the edge of a plate.
+for y in range(12):
+    for x in range(10):
+        wings.paint(20 + x, 33 + y, rift[3 if x in (4, 5) and y < 2 else 2 if 2 <= x < 8 else 1])
+
 skin.save(OUT / "riftstrider.png")
 wings.save(OUT / "riftstrider_wings.png")
 print("riftstrider skin and wing atlas written")
