@@ -114,6 +114,7 @@
 			"com.jaymospowers.core.LimbSidesTests",
 			"com.jaymospowers.core.wounds.LeadWoundsTests",
 			"com.jaymospowers.core.finisher.ExecutionTests",
+			"com.jaymospowers.core.finisher.WebFinishersTests",
 			"com.jaymospowers.power.zfighter.SpaceRoomTests",
 			"com.jaymospowers.power.zfighter.incursion.IncursionTests",
 			"com.jaymospowers.power.zfighter.farwatch.FarwatchTests",
@@ -168,6 +169,7 @@
 		],
 		"fabric-client-gametest": [
 			"com.jaymospowers.test.SwingShots",
+			"com.jaymospowers.test.SceneShots",
 			"com.jaymospowers.power.zfighter.solmere.SolmeriShots",
 			"com.jaymospowers.test.WildNaniteShots",
 			"com.jaymospowers.test.NaniteColdShots",
