@@ -1,6 +1,10 @@
 package com.jaymoskingdoms.client.monsters;
 
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.client.dragons.GrownWings;
+import com.jaymoskingdoms.client.wings.HeldWings;
+import com.jaymoskingdoms.client.wings.PartWings;
+import com.jaymoskingdoms.client.wings.WingMoves;
 import com.jaymoskingdoms.monsters.BigGolem;
 import com.jaymoskingdoms.monsters.GolemRock;
 import com.jaymoskingdoms.monsters.Critter;
@@ -53,13 +57,15 @@ public final class MocBeastsClient {
 				state.stinging = scorpion.stinging();
 				state.clawCounter = (int)(state.attackAnim * 20.0F);
 			}, scorpion -> scorpion.isBaby() ? 0.5F : 1.0F));
+		WingMoves.Ease open = new WingMoves.Ease();
 		EntityRenderers.register(MocBeasts.MANTICORE, c -> new Beast<Manticore>(c, new ManticoreModel(ManticoreModel.createBodyLayer().bakeRoot()), 0.9F, 1.25F,
-			s -> texture(MANTICORE_COATS[Math.floorMod(s.variant, MANTICORE_COATS.length)]), (manticore, state) -> {
+			s -> texture(coat(s)), (manticore, state) -> {
 				state.variant = manticore.getUUID().hashCode();
 				state.airborne = state.flapping = manticore.airborne();
 				state.stinging = manticore.stinging();
 				state.mouth = (int)(state.attackAnim * 20.0F);
-			}, manticore -> 1.0F));
+				state.wings = manticoreWings(open, manticore, state.ageInTicks);
+			}, manticore -> 1.0F).winged("manticore", s -> JaymosKingdoms.id("textures/entity/wings/" + coat(s) + ".png"), (model, pose) -> ((ManticoreModel)model).toChest(pose)));
 		EntityRenderers.register(MocBeasts.ZEBRA, c -> zebra(c, "zebra"));
 		EntityRenderers.register(MocBeasts.ZORSE, c -> zebra(c, "zorse"));
 		com.jaymoskingdoms.client.dragons.WyvernClient.register();
@@ -121,7 +127,22 @@ public final class MocBeastsClient {
 		}, horse -> horse.isBaby() ? 0.5F : 1.0F);
 	}
 
+	/** One of a manticore's wingbeats (seconds). */
+	private static final double MANTICORE_BEAT = 1.05;
 	private static final String[] MANTICORE_COATS = {"manticore", "manticore_dark", "manticore_blue", "manticore_green"};
+
+	private static String coat(BeastState state) {
+		return MANTICORE_COATS[Math.floorMod(state.variant, MANTICORE_COATS.length)];
+	}
+
+	/** Beating in the air, shut along its sides on its feet, with a stretch now and then. */
+	private static GrownWings.Hold manticoreWings(WingMoves.Ease open, Manticore manticore, float age) {
+		int id = manticore.getId();
+		float out = WingMoves.smooth(open.to(id, age, manticore.airborne() && manticore.isAlive() ? 1.0F : 0.0F, 7.0F, 12.0F));
+		float stretch = manticore.isAlive() && manticore.getTarget() == null ? WingMoves.stretch(id, age) * (1.0F - out) : 0.0F;
+		return new GrownWings.Hold(Math.max(out, stretch), out, WingMoves.phase(age, MANTICORE_BEAT, id),
+			HeldWings.breath(age, id), 0.0, null, WingMoves.LIFT);
+	}
 
 	/** One renderer for the beasts that only need a model, a texture, a size and a few flags copied across. */
 	static final class Beast<T extends Mob> extends MobRenderer<T, BeastState, EntityModel<BeastState>> {
@@ -137,6 +158,12 @@ public final class MocBeastsClient {
 			this.extract = extract;
 			this.size = size;
 			this.scale = scale;
+		}
+
+		/** With wings of {@code wings/<name>.json}, held as its state says, on the part {@code toPart} moves to. */
+		Beast<T> winged(String name, Function<BeastState, Identifier> skin, BiConsumer<EntityModel<BeastState>, PoseStack> toPart) {
+			this.addLayer(new PartWings<>(this, HeldWings.skin(name).from(HeldWings.NEAR_BIG), state -> state.wings, skin, toPart));
+			return this;
 		}
 
 		@Override

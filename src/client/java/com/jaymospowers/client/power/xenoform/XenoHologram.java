@@ -122,7 +122,7 @@ final class XenoHologram {
 		poseStack.translate(0.0F, -FEET_PX / 16.0F, 0.0F);
 		int alpha = Mth.clamp((int)(ALPHA * fade * 255.0F), 0, 255);
 		// submitModelPart draws the part from its rest pose (a fresh Model round it, posed at the flush), so the figure stands still
-		collector.submitModelPart(model.root(), poseStack, RenderTypes.eyes(model.texture), FULL_BRIGHT, OverlayTexture.NO_OVERLAY, null, alpha << 24 | tint);
+		collector.submitModelPart(model.root(), poseStack, RenderTypes.eyes(model.lit != null ? model.lit : model.texture), FULL_BRIGHT, OverlayTexture.NO_OVERLAY, null, alpha << 24 | tint);
 		poseStack.popPose();
 	}
 }

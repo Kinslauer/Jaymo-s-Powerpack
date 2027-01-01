@@ -13,8 +13,8 @@ import net.minecraft.util.Mth;
 /**
  * The manticore, from {@code MoCModelManticore} (a {@code MoCModelNewBigCat} with its wings, mane, sabre teeth and stinger on)
  * of DrZhark's Mo' Creatures (GPL-3, see {@code licenses/mocreatures}), ported to 26.3: its boxes and animation as they were
- * (a lion's stride, wings that beat in the air and fold on the ground, a scorpion's tail that rears and strikes), without the
- * saddle, harness, collar and chest the original also carried.
+ * (a lion's stride, a scorpion's tail that rears and strikes), without the saddle, harness, collar and chest the original also
+ * carried. Its own wings are left off: it wears grown ones, hung on its chest ({@code wings/manticore.json}).
  */
 final class ManticoreModel extends EntityModel<BeastState> {
 	private static final float RAD = 57.29578F;
@@ -170,13 +170,22 @@ final class ManticoreModel extends EntityModel<BeastState> {
 		this.isMovingVertically = state.airborne;
 		this.isFlyer = !state.plain;
 		this.hasStinger = !state.plain;
-		for (ModelPart p : new ModelPart[] {InnerWing, MidWing, OuterWing, InnerWingR, MidWingR, OuterWingR, STailRoot, STail2, STail3, STail4, STail5, StingerLump, Stinger}) {
+		for (ModelPart p : new ModelPart[] {InnerWing, MidWing, OuterWing, InnerWingR, MidWingR, OuterWingR}) {
+			p.visible = false;
+		}
+		for (ModelPart p : new ModelPart[] {STailRoot, STail2, STail3, STail4, STail5, StingerLump, Stinger}) {
 			p.visible = !state.plain;
 		}
 		for (ModelPart p : new ModelPart[] {Mane, NeckHair, ChinHair, ForeheadHair, LeftChinBeard, RightChinBeard}) {
 			p.visible = !state.maneless;
 		}
 		rig(state.walkAnimationPos, state.walkAnimationSpeed, state.ageInTicks, state.yRot, state.xRot);
+	}
+
+	/** Moves {@code pose} from the model's root to its chest, as it's posed now. */
+	void toChest(com.mojang.blaze3d.vertex.PoseStack pose) {
+		this.root().translateAndRotate(pose);
+		this.Chest.translateAndRotate(pose);
 	}
 
 	private void rig(float f, float f1, float f2, float f3, float f4) {

@@ -95,7 +95,7 @@ public final class XenoformHand {
 		}
 		if (XenoformState.ending(player)) {
 			float time = player.tickCount + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
-			collector.submitModelPart(limb, poseStack, RenderTypes.eyes(skin), light, OverlayTexture.NO_OVERLAY, null, XenoformLayer.glow(time));
+			collector.submitModelPart(limb, poseStack, RenderTypes.eyes(model.lit != null ? model.lit : skin), light, OverlayTexture.NO_OVERLAY, null, XenoformLayer.glow(time));
 		}
 		poseStack.popPose();
 		return true;

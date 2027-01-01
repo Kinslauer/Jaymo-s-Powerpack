@@ -16,8 +16,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Whose body the Black Reef's drakes wear (Andy's pick, 2027-01-01): Raevyx's, by Leon Saint, from Saint's Dragons. His model, animations
  * and skins ship in Jaymo's Kingdoms with his permission and credit ({@code textures/entity/saints/CREDITS.txt} there), and are drawn from
- * there as they are; only the white eyes laid over them are ours ({@code tools/gen_drake_eyes.py}). Without Kingdoms the drakes keep the
- * Black Panther Mod's symbiote dragon (CC0 1.0), which {@link PaleDrake} always wears.
+ * there as they are; only the white eyes laid over them are ours ({@code tools/gen_drake_eyes.py}). The pale one
+ * ({@link PaleDrake}) is him too, paled as his skin is loaded. Without Kingdoms the drakes keep the Black Panther Mod's symbiote dragon (CC0 1.0).
  *
  * <p>Everything measured off a body is here: how large it's drawn, where its back and its jaws are (blocks, as it flies), how much room it takes.
  */
@@ -48,6 +48,8 @@ public final class DrakeBody {
 	static final RawAnimation CRASHED = RAEVYX ? loop("stunned", "") : RawAnimation.begin().thenPlay("animation.grendel_dragon.crash").thenLoop("animation.grendel_dragon.landed");
 	/** Killed in the air its wings fold and it drops, head first. */
 	static final RawAnimation DEATH = RAEVYX ? DIVING : RawAnimation.begin().thenPlayAndHold("animation.grendel_dragon.death");
+	/** Chained down; and up again on the ground (his wings shut; the other body has no such movement, and hovers). */
+	static final RawAnimation LIES = loop("sit", "landed"), STANDS = loop("idle", "hover");
 	private static final RawAnimation ROAR = RawAnimation.begin().thenPlay("animation.raevyx.roar");
 	/** Raevyx's flap and his hover hold four beats in 7.2 seconds, and his roar lasts two. */
 	private static final float BEAT_TICKS = 36.0F, ROAR_TICKS = 40.0F;

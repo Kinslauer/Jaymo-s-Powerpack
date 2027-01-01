@@ -1,16 +1,6 @@
-"""Valor wings (Kingdoms 0.7.410): a Skyward Valor's wings (ValorWings), one 64x64 texture per Valor.Look, drawn by
-ValorWingsLook over its own wing model (each wing a bone with a membrane trailing behind it, and a tip with its own):
-
-  membrane       0,0   50x12 (the box's up and down faces; rows run from the bone back to the trailing edge)
-  tip membrane   0,14  44x10
-  bone           0,26  30x4
-  tip bone       0,32  26x2
-
-  wings_<look>.png   the wing in its look: feathers of iron plate, stone, scale, ash, heat haze or black lacquer, a ragged
-                     feathered trailing edge
-  wings_veins.png    the bones and each feather's shaft in white, drawn emissive in the soul colour under King's coating
-
-Everything is our own: plain colour ramps and patterns. Run from the kingdoms folder:  python -I tools/gen_valor_wings.py
+"""The feather patterns of a Skyward Valor's six looks (Valor.Look: iron plate, stone, scale, ash, heat haze, black lacquer), on a
+wing's 64x64 sheet, and the faint streaks that make them wispy. gen_valor_wing_sleeves.py winds them round the arms as the wings at
+rest; the open wings are painted by gen_creature_wings.py. Plain colour ramps and patterns, all our own.
 """
 import math
 import os
@@ -150,9 +140,3 @@ def wisp(img, seed):
             px[x, y] = (r, g, b, int(a[x, y] * k))
     return img
 
-
-if __name__ == "__main__":
-    for look in LOOKS:
-        wisp(wing(look, False), len(look)).save(os.path.join(OUT, "wings_" + look + ".png"))
-    wing("iron", True).save(os.path.join(OUT, "wings_veins.png"))
-    print("wrote", len(LOOKS) + 1, "wing textures to", os.path.normpath(OUT))

@@ -92,10 +92,9 @@ if __name__ == '__main__':
         # (no glowing marks: its original has none; an empty sheet is what the renderer's glow layer draws)
         Image.new('RGBA', img.size, (0, 0, 0, 0)).save(DRAGON + 'marks_%d.png' % i)
 
-    # the wonder horse sheet (256x256, the model's 128x128 at twice the size): wings from the original's pegasus, a horn of ivory
+    # the horned horse's sheet (256x256, the model's 128x128 at twice the size): a horn of ivory (the wings of a winged one are
+    # painted by gen_creature_wings.py)
     sheet = Image.new('RGBA', (256, 256), (0, 0, 0, 0))
-    pegasus = Image.open(original('horsepegasus')).convert('RGBA')
-    sheet.paste(pegasus.crop((0, 136, 256, 256)), (0, 136))
     px = sheet.load()
     for y in range(0, 48):
         for x in range(0, 32):

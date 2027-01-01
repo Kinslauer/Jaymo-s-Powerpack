@@ -1,0 +1,8 @@
+{
+  "dense": 2,
+  "panes": [
+    {"root":[1,2.6,2.3],"len":16.5,"w":6,"rise":30,"sweep":48,"chord":-14},
+    {"root":[1,3.8,2.3],"len":13,"w":5,"rise":2,"sweep":54,"chord":-4},
+    {"root":[1,4.8,2.3],"len":8.5,"w":4,"rise":-28,"sweep":58,"chord":6}
+  ]
+}
