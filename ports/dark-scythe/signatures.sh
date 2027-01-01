@@ -2,7 +2,7 @@
 # TEMPORARY, while the port is being written (no Minecraft jar where it's written): prints the method and field
 # signatures (names only, no code) of the classes in signatures.txt. Goes before the PR is ready.
 sh ./gradlew compileJava --no-daemon -q || true
-jar=$(find ~/.gradle/caches/fabric-loom .gradle/loom-cache -name 'minecraft*.jar' ! -name '*sources*' -size +5M 2>/dev/null | xargs ls -S | head -1)
+jar=$(find ~/.gradle/caches/fabric-loom/minecraftMaven -name "minecraft-merged-deobf*.jar" | head -1)
 echo "JAR $jar"; find ~/.gradle/caches/fabric-loom .gradle/loom-cache -name '*.jar' -size +1M | head -20
 unzip -Z1 "$jar" | grep '\.class$' | sed 's/\.class$//' > /tmp/classes.txt
 python3 - <<'P' > /tmp/wanted.txt
