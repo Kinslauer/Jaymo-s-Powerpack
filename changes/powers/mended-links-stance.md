@@ -11,7 +11,7 @@ Five things went with the old fight on 2026-12-25 without anyone asking for it. 
   it. While the spirit's guard is broken, nothing comes up. A power that has F for itself keeps it. In combat mode only.
 - **A blow caught by an armed enemy** brings its shield or weapon up again, for about half a second.
 - Every parry you make is told to Kingdoms again: with a weapon, a shield, bare arms, or the Z Fighter's, Darktide's and
-  Arsenal's own guards.
+  Arsenal's own guards. An arrow Arsenal turns names nobody, as with every other guard, so the archer far off isn't tired by it.
 - `fight/StandDown`, `GuardKey`, `ReflexBlock`, `Guard` (`PARRIED`, `cue`), `FightMode.threatening`, client
   `ReflexBlockPose`, `GuardKeyClient`, `GuardClient`, `FightModeClient`, `HitReactionsClient`. Game tests: `KingdomsAsksTests`.
 - Type-checked only: not built with Gradle, game tests not run, not played. The raised arm is the old one to the number, but

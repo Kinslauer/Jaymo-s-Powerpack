@@ -2,6 +2,7 @@ package com.jaymospowers.fight;
 
 import com.google.common.collect.MapMaker;
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.compat.KingdomsCompat;
 import java.util.Map;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -11,6 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 
 /**
@@ -20,7 +22,7 @@ import net.minecraft.world.entity.player.Player;
  */
 public final class Hampered {
 	/** The game time until which a player can't dodge. Told to them alone, since their own client moves first; not saved. */
-	private static final AttachmentType<Long> NO_DODGE = AttachmentRegistry.create(JaymosPowers.id("no_dodge"),
+	static final AttachmentType<Long> NO_DODGE = AttachmentRegistry.create(JaymosPowers.id("no_dodge"),
 		builder -> builder.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.targetOnly()));
 
 	/** Until when (their own ticks) each player can't begin a stroke. */
@@ -44,11 +46,15 @@ public final class Hampered {
 			// (the sway eases in and out, so it runs a second past the daze)
 			player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, ticks + 20, 0, false, false));
 		} else {
+			if (target instanceof Mob mob) {
+				// (Kingdoms' fighters swing by their own clock, which a reel alone doesn't stop)
+				KingdomsCompat.spoilBlow(mob);
+			}
 			Stagger.off(target, ticks);
 		}
 	}
 
-	/** Whether {@code player} is too dazed to begin a stroke (the server's to ask). */
+	/** Whether {@code player} is too dazed to begin a stroke, a kick's or a pair's passing cut's too (the server's to ask). */
 	static boolean dazed(Player player) {
 		return !DAZED.isEmpty() && player.tickCount < DAZED.getOrDefault(player, 0);
 	}

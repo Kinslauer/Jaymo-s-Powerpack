@@ -3,6 +3,7 @@ package com.jaymospowers.fight;
 import static com.jaymospowers.fight.GuardTests.check;
 
 import com.jaymospowers.armory.Armory;
+import com.jaymospowers.stamina.Feathers;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -12,6 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
@@ -111,6 +113,54 @@ public final class KingdomsAsksTests {
 		player.setAttached(FightMode.MODE, true);
 		GuardKey.hold(player, false);
 		check(helper, !GuardKey.held(player), "nor once it's let go");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aDazeStopsEveryBlow(final GameTestHelper helper) {
+		GuardTests.floor(helper);
+		final ServerPlayer player = GuardTests.fighter(helper, new Vec3(4.5, 1.0, 2.5), 0.0F, new ItemStack(Items.IRON_SWORD));
+		player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.IRON_SWORD));
+		Feathers.fill(player);
+		Hampered.daze(player, 10);
+		check(helper, !FrontKick.press(player), "no kick while dazed");
+		check(helper, !PairBlow.press(player), "nor the pair's passing cut");
+		Swing.press(player);
+		check(helper, !Swing.busy(player), "nor a stroke");
+		GuardTests.run(helper, 11, player);
+		check(helper, PairBlow.press(player), "once it has passed, the pair's cut goes");
+		player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+		GuardTests.done(helper, player);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aStepDoesntGrowIntoARollWhileLocked(final GameTestHelper helper) {
+		GuardTests.floor(helper);
+		final ServerPlayer player = GuardTests.fighter(helper, new Vec3(4.5, 1.0, 2.5), 0.0F, new ItemStack(Items.IRON_SWORD));
+		Feathers.fill(player);
+		check(helper, Dodge.start(player, 0.0F, 0.0F, false), "the step goes");
+		Hampered.lockDodge(player, 100);
+		GuardTests.run(helper, Dodge.ROLL_HOLD_TICKS, player);
+		check(helper, !Dodge.extend(player), "struck on the way, it doesn't grow into a roll");
+		player.removeAttached(Hampered.NO_DODGE);
+		check(helper, Dodge.extend(player), "and with the lock gone it does");
+		GuardTests.done(helper, player);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void onlyAShieldThatCouldDropComesAway(final GameTestHelper helper) {
+		GuardTests.floor(helper);
+		final ServerPlayer player = GuardTests.fighter(helper, new Vec3(4.5, 1.0, 2.5), 0.0F, ItemStack.EMPTY);
+		final Zombie foe = helper.spawn(EntityTypes.ZOMBIE, new Vec3(4.5, 1.0, 4.1), EntitySpawnReason.MOB_SUMMONED);
+		foe.setNoAi(true);
+		foe.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
+		foe.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
+		check(helper, !Shields.tear(foe, player) && foe.getOffhandItem().is(Items.SHIELD), "one that never drops stays");
+		foe.setDropChance(EquipmentSlot.OFFHAND, 0.085F);
+		check(helper, Shields.tear(foe, player) && foe.getOffhandItem().isEmpty(), "one that may drop comes away");
+		GuardTests.done(helper, player);
 		helper.succeed();
 	}
 }

@@ -8,7 +8,6 @@ com.jaymospowers.client.combat.ClashFxClient | left over from the old fight, tak
 com.jaymospowers.client.combat.FieryCombatClient | left over from the old fight, taken out of Powers on 2026-12-25 (#4118)
 com.jaymospowers.client.jump.EnemyStepClient | left over from the old fight, taken out of Powers on 2026-12-25 (#4118)
 com.jaymospowers.combat.Bind | left over from the old fight, taken out of Powers on 2026-12-25 (#4118)
-com.jaymospowers.combat.BladeSounds | left over from the old fight, taken out of Powers on 2026-12-25 (#4118)
 com.jaymospowers.combat.BladeStyle | left over from the old fight, taken out of Powers on 2026-12-25 (#4118)
 com.jaymospowers.combat.Clash | left over from the old fight, taken out of Powers on 2026-12-25 (#4118)
 com.jaymospowers.combat.ClashFx | left over from the old fight, taken out of Powers on 2026-12-25 (#4118)

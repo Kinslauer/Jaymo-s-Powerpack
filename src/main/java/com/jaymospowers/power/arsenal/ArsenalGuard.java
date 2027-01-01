@@ -295,7 +295,7 @@ public final class ArsenalGuard {
 			return true;
 		}
 		if (state.releaseUntil >= now && attacker != null) {
-			release(level, player, state, attacker, amount);
+			release(level, player, state, attacker, shot, amount);
 			return true;
 		}
 		boolean ready = now >= state.readyAt;
@@ -304,7 +304,7 @@ public final class ArsenalGuard {
 			if (held < SLIVER_TICKS) {
 				sliver(level, player, attacker, direct, shot);
 			} else {
-				parry(level, player, attacker, held <= PERFECT_TICKS);
+				parry(level, player, attacker, shot, held <= PERFECT_TICKS);
 			}
 			return true;
 		}
@@ -341,7 +341,7 @@ public final class ArsenalGuard {
 	}
 
 	/** The release met {@code attacker}'s blow: everything kept, and the blow too, goes back into it out of a rift. */
-	private static void release(ServerLevel level, ServerPlayer player, State state, LivingEntity attacker, float blow) {
+	private static void release(ServerLevel level, ServerPlayer player, State state, LivingEntity attacker, boolean shot, float blow) {
 		float damage = state.stored + blow;
 		state.stored = 0.0F;
 		state.releaseUntil = -1L;
@@ -352,7 +352,7 @@ public final class ArsenalGuard {
 		away = away.lengthSqr() < 1.0E-4 ? player.getLookAngle() : away.normalize();
 		attacker.push(away.x * 1.4, 0.35, away.z * 1.4);
 		attacker.needsSync = true;
-		com.jaymospowers.fight.Guard.cue(player, attacker, true);
+		com.jaymospowers.fight.Guard.cue(player, shot ? null : attacker, true);
 		MagicFx.blast(level, at, 1.0F + damage * 0.05F, MagicFx.VOID_COLOR);
 		level.sendParticles(MagicFx.VOID, at.x, at.y, at.z, 16 + (int)damage, 0.3, 0.3, 0.3, 0.1);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.9F, 0.5F);
@@ -361,7 +361,7 @@ public final class ArsenalGuard {
 	}
 
 	/** A parry ({@code perfect} or not): the attacker thrown back reeling, the riposte ready, feathers back on a perfect one. */
-	private static void parry(ServerLevel level, ServerPlayer player, @Nullable LivingEntity attacker, boolean perfect) {
+	private static void parry(ServerLevel level, ServerPlayer player, @Nullable LivingEntity attacker, boolean shot, boolean perfect) {
 		if (attacker != null) {
 			Vec3 away = attacker.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
 			away = away.lengthSqr() < 1.0E-4 ? player.getLookAngle() : away.normalize();
@@ -372,7 +372,7 @@ public final class ArsenalGuard {
 		if (perfect) {
 			Feathers.refund(player, 4);
 		}
-		com.jaymospowers.fight.Guard.cue(player, attacker, perfect);
+		com.jaymospowers.fight.Guard.cue(player, shot ? null : attacker, perfect);
 		Vec3 at = player.getEyePosition().add(player.getLookAngle().scale(0.7));
 		MagicFx.ring(level, at, perfect ? 1.2F : 0.8F, MagicFx.VOID_COLOR);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ANVIL_PLACE, SoundSource.PLAYERS, 0.5F, perfect ? 1.8F : 1.4F);
@@ -381,7 +381,7 @@ public final class ArsenalGuard {
 
 	/** The red sliver: the portal closes on the attacker (its arm off, or the whole of it gone into the void). */
 	private static void sliver(ServerLevel level, ServerPlayer player, @Nullable LivingEntity attacker, @Nullable Entity direct, boolean shot) {
-		com.jaymospowers.fight.Guard.cue(player, attacker, true);
+		com.jaymospowers.fight.Guard.cue(player, shot ? null : attacker, true);
 		Feathers.refund(player, 6);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.END_PORTAL_SPAWN, SoundSource.PLAYERS, 0.35F, 1.9F);
 		if (shot || attacker == null) {

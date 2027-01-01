@@ -1,5 +1,7 @@
 package com.jaymospowers.fight;
 
+import com.jaymospowers.core.within.WithinShadow;
+import com.jaymospowers.power.darktide.DarktidePower;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -11,6 +13,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -154,7 +157,7 @@ public final class Shields {
 
 	/**
 	 * {@code by} tears {@code target}'s shield away (Yank): a mob's held shield flies off toward them, or another mod's comes
-	 * off. True if a shield came away (the Yank does nothing more). Never a player's.
+	 * off. True if a shield came away (the Yank does nothing more). Never a player's, nor one that wouldn't drop ({@link #comesAway}).
 	 */
 	public static boolean tear(LivingEntity target, LivingEntity by) {
 		if (!(target.level() instanceof ServerLevel level)) {
@@ -163,7 +166,7 @@ public final class Shields {
 		if (target instanceof Mob mob) {
 			for (InteractionHand hand : InteractionHand.values()) {
 				ItemStack held = mob.getItemInHand(hand);
-				if (isShield(held)) {
+				if (isShield(held) && comesAway(mob, hand)) {
 					mob.stopUsingItem();
 					mob.setItemInHand(hand, ItemStack.EMPTY);
 					Vec3 at = mob.getEyePosition().subtract(0.0, 0.4, 0.0);
@@ -178,6 +181,15 @@ public final class Shields {
 			}
 		}
 		return loosen(target, by);
+	}
+
+	/**
+	 * Whether what {@code mob} holds in {@code hand} can be had off it: not what would never drop (a Mime's copy of your own
+	 * shield, a practice shadow's), as with Gravity's Tear Loose, but for what a player handed their own risen shadow, which is real.
+	 */
+	private static boolean comesAway(Mob mob, InteractionHand hand) {
+		EquipmentSlot slot = hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
+		return !(mob instanceof WithinShadow) && (mob.getDropChances().byEquipment(slot) > 0.0F || DarktidePower.letsGo(mob, slot));
 	}
 
 	/** {@code target} was stunned: what other mods' shields hang on shakes loose, with no one to blame. */

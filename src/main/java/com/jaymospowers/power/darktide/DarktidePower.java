@@ -393,6 +393,15 @@ public final class DarktidePower implements Power {
 		return DarktideTide.hollow(mob) || mob.getAttached(DarktideState.RISEN) != null;
 	}
 
+	/**
+	 * What its master handed the risen shadow {@code mob} for {@code slot} is being taken off it: its record lets go of it, so it
+	 * can't come back a second time. False for anyone else, and for what it only rose with.
+	 */
+	public static boolean letsGo(Mob mob, net.minecraft.world.entity.EquipmentSlot slot) {
+		DarktideShadow shadow = DarktideTide.shadowOf(mob);
+		return shadow != null && shadow.gear.remove(slot) != null;
+	}
+
 	public static boolean risenSpares(Mob mob, @Nullable LivingEntity target) {
 		return DarktideTide.spares(mob, target);
 	}

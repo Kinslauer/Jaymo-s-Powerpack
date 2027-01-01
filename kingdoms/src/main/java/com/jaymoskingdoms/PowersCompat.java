@@ -9608,7 +9608,7 @@ public final class PowersCompat {
 	public static final int CUT_WHEEL = 0, CUT_EIGHT = 1, CUT_HURL = 2, CUT_MILL = 4;
 
 	private static boolean lookedForCuts;
-	private static java.lang.invoke.@Nullable MethodHandle feathers, cutPose, endCutPose, hurlBlade, styleSet, styleClear, bladeSwing;
+	private static java.lang.invoke.@Nullable MethodHandle feathers, cutPose, endCutPose, hurlBlade, styleSet, styleClear;
 
 	private static void lookForCuts() {
 		if (lookedForCuts) {
@@ -9664,12 +9664,6 @@ public final class PowersCompat {
 			styleClear = lookup.findStatic(style, "clear", java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerPlayer.class));
 		} catch (ReflectiveOperationException | LinkageError e) {
 			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no fighting styles (older Powers?)", e);
-		}
-		try {
-			bladeSwing = lookup.findStatic(Class.forName("com.jaymospowers.combat.BladeSounds"), "swing", java.lang.invoke.MethodType.methodType(void.class,
-				net.minecraft.server.level.ServerLevel.class, net.minecraft.world.phys.Vec3.class, int.class, float.class, float.class));
-		} catch (ReflectiveOperationException | LinkageError e) {
-			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no blade sounds (older Powers?)", e);
 		}
 	}
 
@@ -9856,21 +9850,24 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Powers' sounds of a blade's swing, by weight (light, medium, heavy), and how far a play's pitch wanders. */
+	private static final net.minecraft.sounds.SoundEvent[] BLADE_SWINGS = java.util.stream.Stream.of("light", "medium", "heavy")
+		.map(weight -> net.minecraft.sounds.SoundEvent.createVariableRangeEvent(
+			net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", "armed.swing." + weight)))
+		.toArray(net.minecraft.sounds.SoundEvent[]::new);
+	private static final float BLADE_SWING_SPREAD = 0.08F;
+
 	/**
 	 * A blade's swing at {@code at} in Powers' own sounds ({@code weight}: 0 light, 1 medium, 2 heavy). False without
 	 * Powers, and the caller plays vanilla's sweep.
 	 */
 	public static boolean bladeSwing(net.minecraft.server.level.ServerLevel level, net.minecraft.world.phys.Vec3 at, int weight, float volume, float pitch) {
-		lookForCuts();
-		try {
-			if (bladeSwing != null) {
-				bladeSwing.invoke(level, at, weight, volume, pitch);
-				return true;
-			}
-		} catch (Throwable ignored) {
-			// only a sound
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return false;
 		}
-		return false;
+		level.playSound(null, at.x, at.y, at.z, BLADE_SWINGS[Math.clamp(weight, 0, BLADE_SWINGS.length - 1)], net.minecraft.sounds.SoundSource.PLAYERS, volume,
+			pitch + (level.getRandom().nextFloat() - 0.5F) * 2.0F * BLADE_SWING_SPREAD);
+		return true;
 	}
 
 	/** Powers' {@code LimbEaters.toreAt(Mob, LivingEntity, int)}. */

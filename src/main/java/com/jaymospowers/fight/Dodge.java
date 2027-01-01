@@ -233,6 +233,11 @@ public final class Dodge {
 		return player.onGround() && fit(player) && !player.isUsingItem();
 	}
 
+	/** Whether {@code player} was struck so that no dodge goes, nor a step on into the roll, nor the spirit's leap ({@link Hampered}; both sides). */
+	public static boolean locked(Player player) {
+		return Hampered.rooted(player);
+	}
+
 	public static void predictParry(Player player) {
 		Ripostes.predict(player);
 	}
@@ -421,7 +426,7 @@ public final class Dodge {
 	static boolean extend(ServerPlayer player) {
 		Dodge dodge = LIVE.get(player);
 		Rolling rolling = player.getAttached(ROLLING);
-		if (!dodges || dodge == null || rolling == null || dodge.kind != STEP && Evade.of(dodge.kind) == null || dodge.since() >= drawn(dodge.kind) || dodge.rolled
+		if (!dodges || dodge == null || rolling == null || Hampered.rooted(player) || dodge.kind != STEP && Evade.of(dodge.kind) == null || dodge.since() >= drawn(dodge.kind) || dodge.rolled
 			|| !Swing.yields(player) || !dodge.pay(player, cost(player, ROLL_COST - (dodge.kind == STEP ? STEP_COST : Evade.cost(player))), dodge.paid)) {
 			return false;
 		}
@@ -448,7 +453,7 @@ public final class Dodge {
 	/** A sprinting jump the mana spirit threw into a leap: the roll's stamina and the dodge's wait. */
 	private static void leap(ServerPlayer player) {
 		Dodge dodge = of(player);
-		if (!dodges || dodge.cooling() || !spiritCarries(player) || player.onGround() && !player.isSprinting() || !Breaks.legsUsable(player)
+		if (!dodges || dodge.cooling() || !spiritCarries(player) || Hampered.rooted(player) || player.onGround() && !player.isSprinting() || !Breaks.legsUsable(player)
 			|| !Feathers.spend(player, cost(player, ROLL_COST))) {
 			return;
 		}
