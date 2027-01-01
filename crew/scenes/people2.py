@@ -781,3 +781,191 @@ def decaying_king(c):
     c.film("beaten, he burns away in smoke and leaves something lying", 24, fall)
     c.check("the king is dead", seen.get("woke") and c.until(lambda: not c.near("decaying_king", 60), 6), c.near("decaying_king", 60))
     c.check("one of his spoils lies there", seen.get("drop") or any(s in str(c.state().get("bag")) for s in spoils), (seen.get("drop"), c.state().get("bag")))
+
+
+@scene("people2-solmeri-scouts", prs=[4144, 4185], needs="Two Solmeri scouts stand over you: one kneels and talks, bronze over the uniform and golden arms bare; say no and they leave bread and mutton")
+def scouts(c):
+    two = "@e[tag=jaymospowers_solmere_scout]"
+    many = lambda: int((re.findall(r"(?i)count: (\d+)", c.op(f"execute if entity {two}")) or [0])[0])
+    playing = lambda: peek("com.jaymoskingdoms.client.scenes.StorySceneClient", "running") == "true"
+    offers = lambda: [p["text"] for p in c.screen().get("parts", []) if p.get("text")]
+    c.stage()
+    tongues(c)
+    c.view("first")
+    c.op("clear @s minecraft:bread")
+    c.op("clear @s minecraft:cooked_mutton")
+    c.op("solmere scouts")
+    if not c.check("two scouts are there", c.until(lambda: many() == 2, 5), c.near("villager", 12)):
+        return
+    c.check("each wears the bronze cuirass", re.search("(?i)count: 2", c.op('execute if entity @e[tag=jaymospowers_solmere_scout,nbt={equipment:{chest:{id:"jaymoskingdoms:muscle_cuirass"}}}]')),
+            c.op(f"data get entity {two[:-1]},limit=1] equipment"))
+    seen = {}
+
+    def talk(c):
+        seen["on"] = c.until(playing, 8)
+        # (Space goes on to the next line; the question waits for its Y or N)
+        for _ in range(14):
+            up = offers()
+            if any("Say what you came to say" in t for t in up):
+                c.press("Say what you came to say.")
+                break
+            c.key("space"); time.sleep(.7)
+        for _ in range(12):
+            time.sleep(.8)
+            seen["asked"] = seen.get("asked") or any("Solmere with them" in t for t in offers())
+            c.key("space"); c.key("n")
+            if "bread" in str(c.state().get("bag")):
+                break
+        seen["bread"] = c.until(lambda: "bread" in str(c.state().get("bag")), 3)
+        for _ in range(6):
+            if not playing():
+                break
+            c.key("space"); time.sleep(.8)
+        time.sleep(1)
+    c.film("two people in dark uniforms, a bronze muscle cuirass over it and arms of bare gold; one on a knee speaks, the other stands watch; broken: armour through the cloth, no gold, a camera inside a head", 31, talk)
+    c.check("their talk opens by itself", seen.get("on"), seen)
+    c.check("no, and they leave three loaves and the mutton", seen.get("bread") and "cooked_mutton" in str(c.state().get("bag")), (seen, c.state().get("bag")))
+    c.check("the scouts go", seen.get("on") and c.until(lambda: many() == 0, 12), c.near("villager", 20))
+
+
+@scene("people2-painting-easel", prs=[3074, 4037], needs="Paint at an easel: Sneak and a click sets the size, a held right click with a canvas and a dye paints for five seconds, and a signed work is yours")
+@in_survival
+def easel(c):
+    c.stage()
+    x, y, z = c.centre
+    c.view("first")
+    works = ("minecraft:painting", "immersive_paintings:painting")
+    for thing in works + ("minecraft:red_dye", "jaymoskingdoms:blank_canvas"):
+        c.op(f"clear @s {thing}")
+    c.op(f"setblock {x} {y + 1} {z + 2} jaymoskingdoms:easel[facing=north]")
+    c.op("item replace entity @s hotbar.0 with jaymoskingdoms:blank_canvas 2")
+    c.op("item replace entity @s hotbar.1 with minecraft:red_dye 4")
+    c.key("key.hotbar.1")
+    c.op("gamemode survival @s")
+    c.look_at((x + .5, y + 1.6, z + 2.5))
+    time.sleep(1)
+    sizes = []
+    for _ in range(4):
+        c.hold("key.sneak"); time.sleep(.2)
+        c.use(); time.sleep(.4)
+        c.let_go("key.sneak")
+        sizes.append(str(c.state().get("words")))
+        time.sleep(.3)
+    c.check("Sneak and a click goes through the four sizes", len(set(sizes)) == 4 and "None" not in sizes, sizes)
+    # (four clicks are back where they began, one block by one)
+    seen = {}
+
+    def paint(c):
+        c.hold("key.use")
+        seen["work"] = c.until(lambda: any(w in str(c.state().get("bag")) for w in works), 9)
+        c.let_go("key.use")
+        time.sleep(1)
+    try:
+        c.film("the player dabs at a canvas on an easel while a gold bar fills, and a picture goes into the pack; broken: a missing easel model, or a bar that never ends", 11, paint)
+    finally:
+        c.let_go("key.use"); c.let_go("key.sneak")
+    bag = str(c.state().get("bag"))
+    c.check("a picture is in the pack", seen.get("work"), bag)
+    c.check("one canvas and one dye are spent", "blank_canvas x1" in bag and "red_dye x3" in bag, bag)
+    work = c.op("data get entity @s Inventory")
+    c.check("it is signed by its painter", seen.get("work") and '"jaymoskingdoms:work"' in work and "painter:" in work, work[-600:])
+    c.close()
+
+
+@scene("people2-starlight-garden", prs=[3452, 3453, 3454, 3455, 3456, 3457], needs="Bring the Starlight's plants and stone home: saplings and mushrooms grow with bone meal, stellagmite turns molten with flint and steel and cools by water")
+def starlight(c):
+    c.stage()
+    x, y, z = c.centre
+    c.view("first")
+    c.hud(False)
+    ours = "jaymoskingdoms:"
+    c.op(f"fill {x - 9} {y} {z + 4} {x + 9} {y} {z + 11} minecraft:moss_block")
+    plants = ("amaramber_grass", "mauve_fern", "conebloom", "gladespike", "withered_starlight_flower", "swamp_rose", "gloomcandle_root", "shining_mushroom", "torreya_sapling")
+    # (a shining mushroom gives too much light of its own to stand on common ground)
+    c.op(f"setblock {x + 6} {y} {z + 5} {ours}fantasy_grass_block")
+    for i, name in enumerate(plants):
+        c.op(f"setblock {x - 8 + 2 * i} {y + 1} {z + 5} {ours}{name}")
+    stones = ("torreya_log", "torreya_planks", "torreya_tiles", "torreya_leaves", "springstone_bricks", "thermal_springstone", "stellagmite", "polished_stellagmite", "nightfall_mud_bricks", "cave_moss_block", "shining_mushroom_block", "bouldershroom_block")
+    for i, name in enumerate(stones):
+        c.op(f"setblock {x - 6 + i} {y + 1} {z + 8} {ours}{name}")
+    time.sleep(1)
+    stands = lambda dx, dz, name: "passed" in c.op(f"execute if block {x + dx} {y + 1} {z + dz} {ours}{name}")
+    c.op("tp @s ~ ~1 ~1 0 20")
+    c.film("a row of odd plants and, behind it, a row of blocks; broken: purple and black squares, or an empty place in a row", 5)
+    gone = [n for i, n in enumerate(plants) if not stands(-8 + 2 * i, 5, n)] + [n for i, n in enumerate(stones) if not stands(-6 + i, 8, n)]
+    c.check("every plant and block stands where it was put", not gone, gone)
+    c.hud(True)
+    grown = {}
+
+    def grow(c):
+        c.op("item replace entity @s hotbar.0 with minecraft:bone_meal 64")
+        c.key("key.hotbar.1")
+        # (one at a time, with room round it; each click is a chance, not a promise)
+        for name, log in (("torreya_sapling", "torreya_log"), ("shining_mushroom", "shining_mushroom_stem")):
+            c.op(f"fill {x - 9} {y + 1} {z + 3} {x + 9} {y + 20} {z + 12} minecraft:air")
+            # (on the isle's own grass: it stands there in any light)
+            c.op(f"setblock {x} {y} {z + 6} {ours + 'fantasy_grass_block' if 'mushroom' in name else 'minecraft:grass_block'}")
+            c.op(f"setblock {x} {y + 1} {z + 6} {ours}{name}")
+            c.op(f"tp @s {x + .5} {y + 1} {z + 3.2} 0 20")
+            time.sleep(.5)
+            for _ in range(14):
+                c.look_at((x + .5, y + 1.3, z + 6.5), 60)
+                c.use(60)
+                grown[name] = "passed" in c.op(f"execute if block {x} {y + 1} {z + 6} {ours}{log}")
+                if grown[name]:
+                    break
+            c.look(0, -30)
+            time.sleep(1.5)
+    c.film("bone meal on a torreya sapling until a tall dark tree with a red crown stands there; then on a shining mushroom until it is huge", 32, grow)
+    for name in ("torreya_sapling", "shining_mushroom"):
+        c.check(f"bone meal grows {name.replace('_', ' ')}", grown.get(name), grown)
+    c.op(f"fill {x - 9} {y + 1} {z + 3} {x + 9} {y + 30} {z + 12} minecraft:air")
+    c.op(f"setblock {x} {y + 1} {z + 5} {ours}stellagmite")
+    c.op("item replace entity @s hotbar.0 with minecraft:flint_and_steel")
+    time.sleep(.5)
+    c.look_at((x + .5, y + 1.5, z + 5))
+    c.use(); time.sleep(1)
+    lit = stands(0, 5, "molten_stellagmite")
+    c.shot("one block glowing like a coal")
+    c.check("flint and steel turns stellagmite molten", lit, lit)
+    c.op(f"setblock {x + 1} {y + 1} {z + 5} minecraft:water")
+    c.check("water cools it again", lit and c.until(lambda: stands(0, 5, "stellagmite"), 4), lit)
+
+
+@scene("people2-element-staves", prs=[4133], needs="The nine elements' staves and wands each have a head of their own, in the hand and in the bag")
+def staves(c):
+    elements = ("water", "fire", "earth", "air", "lightning", "ice", "restoration", "death", "blood")
+    makes = ("wooden", "iron", "steel", "netherite")
+    c.stage(time_of_day="midnight")
+    c.op("clear @s")
+    c.view("first")
+    names = [f"jaymoskingdoms:{m}_{e}_{k}" for m in makes for e in elements for k in ("staff", "wand")]
+    missing = []
+    for i, n in enumerate(names[:36]):
+        c.op(f"item replace entity @s {'hotbar' if i < 9 else 'inventory'}.{i if i < 9 else i - 9} with {n}")
+    time.sleep(1)
+    bag = str(c.state().get("bag"))
+    missing += [n for n in names[:36] if n not in bag]
+    c.key("key.inventory"); time.sleep(1.5)
+    c.film("the bag full of wooden and iron staves and wands: nine heads to tell apart at a glance; broken: purple and black squares, or the same stick 36 times", 4)
+    c.close()
+    for i, n in enumerate(names[36:]):
+        c.op(f"item replace entity @s {'hotbar' if i < 9 else 'inventory'}.{i if i < 9 else i - 9} with {n}")
+    time.sleep(1)
+    bag = str(c.state().get("bag"))
+    missing += [n for n in names[36:] if n not in bag]
+    c.check("all seventy-two are in the game", not missing, missing)
+    front(c)
+    for i, e in enumerate(elements):
+        c.op(f"item replace entity @s hotbar.{i} with jaymoskingdoms:netherite_{e}_staff")
+
+    def show(c):
+        for i in range(9):
+            c.key(f"key.hotbar.{i + 1}")
+            time.sleep(1.4)
+    c.hud(False)
+    try:
+        c.film("the player at night from the front with nine gold-shafted staves one after another: a wave, a brazier's flame, a mossy boulder, a feathered hoop, a spark, ice crystals, a small sun, a crowned skull, a red stone between wings; the flames and eyes glow", 15, show)
+    finally:
+        c.hud(True)
+        c.op("clear @s")
