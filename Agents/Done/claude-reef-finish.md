@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: reef-king-finish
 branch: claude/project-thread-6dyybu
 with: 
@@ -25,3 +25,4 @@ owns:
 ## Done
 - 2026-12-31 22:27 No sign of work for 30 min: marked stalled (whoever ran it stopped).
 - 2027-01-01 Merged: hunters #4616, giant #4620, headless giant #4623. Waking inside the black is #4625, merging once green.
+- 2027-01-01 05:35 PR #4625 is merged into master; moved to Agents/Done.
