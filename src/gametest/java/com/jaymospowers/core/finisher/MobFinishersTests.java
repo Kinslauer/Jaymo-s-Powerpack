@@ -6,10 +6,12 @@ import static com.jaymospowers.core.finisher.FinisherStand.floor;
 import static com.jaymospowers.core.finisher.FinisherStand.leave;
 import static com.jaymospowers.core.finisher.FinisherStand.player;
 
+import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.finisher.scene.Stage;
 import com.jaymospowers.core.gifted.Gifted;
 import com.jaymospowers.core.wounds.MobExecutions;
 import com.jaymospowers.power.web.SuitFinishersTests;
+import com.jaymospowers.power.web.WebBehemoth;
 import com.jaymospowers.power.web.WebPower;
 import com.jaymospowers.power.web.WebSymbioteBlob;
 import com.jaymospowers.power.web.WebSymbioteStrain;
@@ -18,9 +20,13 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 
 /** People a symbiote has taken doing the tendrils' finishers to you, and those with the Web its own: only with a heart or less left, and you can get out of it. */
 public final class MobFinishersTests {
+	private static final AttributeModifier HARMLESS = new AttributeModifier(JaymosPowers.id("test_harmless"), -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+
 	private static Mob taken(GameTestHelper helper, ServerPlayer player) {
 		Mob mob = body(helper, EntityTypes.VINDICATOR, 3.5, 1.0, 4.6);
 		SuitFinishersTests.take(helper.getLevel(), mob, WebSymbioteStrain.BLACK);
@@ -34,8 +40,11 @@ public final class MobFinishersTests {
 		helper.getLevel().getEntitiesOfClass(WebSymbioteBlob.class, player.getBoundingBox().inflate(48.0)).forEach(e -> e.discard());
 	}
 
-	/** It's kept from hitting you otherwise, and on you. */
+	/** It's kept on you, its tendrils' lash and slam stopped and its fists harmless: one of those would down you before it could begin. */
 	private static void fight(Mob mob, ServerPlayer player) {
+		mob.removeAttached(WebBehemoth.STRIKE);
+		mob.removeAttached(WebBehemoth.SLAM);
+		mob.getAttribute(Attributes.ATTACK_DAMAGE).addOrUpdateTransientModifier(HARMLESS);
 		if (!MobExecutions.busy(mob)) {
 			mob.setTarget(player);
 			mob.setPos(player.getX(), player.getY(), player.getZ() + 1.8);
@@ -118,7 +127,7 @@ public final class MobFinishersTests {
 		helper.succeedWhen(() -> {
 			check(helper, had[0] && Finishers.of(mob) == null && Stage.of(mob) == null, "it had you, and you got out");
 			check(helper, player.isAlive() && !ExecutionLock.locked(player), "alive, and free");
-			check(helper, player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) > 0.0, "and can walk");
+			check(helper, player.getAttributeValue(Attributes.MOVEMENT_SPEED) > 0.0, "and can walk");
 			clear(helper, player);
 			leave(helper, mob, player);
 		});
