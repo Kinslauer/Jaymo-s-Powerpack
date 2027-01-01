@@ -141,6 +141,22 @@ public final class SkyLastDayTests {
 		}
 	}
 
+	@GameTest
+	public void aLetterWaitsForTheAbsentReader(GameTestHelper helper) {
+		ServerLevel home = helper.getLevel().getServer().overworld();
+		ServerPlayer reader = helper.makeMockServerPlayerInLevel();
+		SkyLetters.Friend friend = new SkyLetters.Friend("Tamsin Roe", "sea");
+		reader.setAttached(SkyLetters.FRIEND, friend);
+		HermitGunner.over(home, new HermitGunner.Stand(java.util.UUID.randomUUID().toString(), friend.name(), reader.getUUID().toString(), 0, true));
+		check(helper, reader.hasAttached(SkyLetters.FRIEND), "the reader hasn't come back yet");
+		HermitGunner.deliver(reader);
+		check(helper, !reader.hasAttached(SkyLetters.FRIEND), "the news reached them when they came back");
+		reader.setAttached(SkyLetters.FRIEND, friend);
+		HermitGunner.deliver(reader);
+		check(helper, reader.hasAttached(SkyLetters.FRIEND), "the letter only came once");
+		helper.succeed();
+	}
+
 	/** A hermit comes to the gun, mends it, loads what they have with whoever's there, and can die of it; and then another writes. */
 	@GameTest
 	public void aHermitWorksTheGunWithYou(final GameTestHelper helper) {
@@ -153,7 +169,7 @@ public final class SkyLastDayTests {
 			falling(server, gun, () -> {
 				check(helper, gun.equals(PowersCompat.gunStands(server)), "the gun should be found at %s, not %s", gun, PowersCompat.gunStands(server));
 				final PathfinderMob hermit = McaBridge.visitingHermit(level, Vec3.atBottomCenterOf(gun.offset(1, 0, 0)), gun, 16, 1, HermitGunner.TAG,
-					id -> home.setAttached(HermitGunner.STAND, new HermitGunner.Stand(id.toString(), "Tamsin Roe", HermitGunner.METAL, false)));
+					id -> home.setAttached(HermitGunner.STAND, new HermitGunner.Stand(id.toString(), "Tamsin Roe", player.getUUID().toString(), HermitGunner.METAL, false)));
 				check(helper, hermit != null && HermitGunner.is(hermit) && !StarMuster.mayGo(hermit), "a hermit, who isn't swept up with the rest");
 				for (int i = 1; i <= HermitGunner.METAL + 2; i++) {
 					HermitGunner.works(level, home.getAttached(HermitGunner.STAND), hermit, gun, i * 400);

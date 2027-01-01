@@ -67,10 +67,11 @@ final class HermitGunner {
 	private static final String K = "talk.jaymoskingdoms.watch.gunner.";
 
 	/** Who came for this fall, what they're called, how much star metal they have left, and whether they're dead. */
-	record Stand(String hermit, String name, int metal, boolean dead) {
+	record Stand(String hermit, String name, String reader, int metal, boolean dead) {
 		static final Codec<Stand> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.STRING.fieldOf("hermit").forGetter(Stand::hermit),
 			Codec.STRING.optionalFieldOf("name", "").forGetter(Stand::name),
+			Codec.STRING.optionalFieldOf("reader", "").forGetter(Stand::reader),
 			Codec.INT.optionalFieldOf("metal", 0).forGetter(Stand::metal),
 			Codec.BOOL.optionalFieldOf("dead", false).forGetter(Stand::dead)).apply(i, Stand::new));
 
@@ -87,10 +88,31 @@ final class HermitGunner {
 	/** Who has been greeted by the one who's here. */
 	private static final Set<UUID> GREETED = new HashSet<>();
 
+	private static final AttachmentType<Map<String, String>> MAIL = AttachmentRegistry.create(JaymosKingdoms.id("hermit_lost_mail"),
+		b -> b.persistent(Codec.unboundedMap(Codec.STRING, Codec.STRING)));
+
+	static void deliver(ServerPlayer player) {
+		ServerLevel home = Factions.level(player.level().getServer());
+		Map<String, String> mail = home.getAttachedOrElse(MAIL, Map.of());
+		String key = player.getUUID().toString();
+		String name = mail.get(key);
+		if (name == null) {
+			return;
+		}
+		Map<String, String> left = new HashMap<>(mail);
+		left.remove(key);
+		home.setAttached(MAIL, Map.copyOf(left));
+		SkyLetters.Friend friend = player.getAttached(SkyLetters.FRIEND);
+		if (friend != null && friend.name().equals(name)) {
+			SkyLetters.lost(player, name);
+		}
+	}
+
 	private HermitGunner() {
 	}
 
 	static void register() {
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> deliver(handler.player));
 		JaymosKingdoms.LOGGER.debug("hermit gunner attachment: {}", STAND);
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % EVERY == 0) {
@@ -127,7 +149,7 @@ final class HermitGunner {
 		ServerLevel home = Factions.level(level.getServer());
 		Stand stand = home.getAttached(STAND);
 		if (stand != null && stand.is(hermit)) {
-			home.setAttached(STAND, new Stand(stand.hermit(), stand.name(), 0, true));
+			home.setAttached(STAND, new Stand(stand.hermit(), stand.name(), stand.reader(), 0, true));
 		}
 	}
 
@@ -175,7 +197,7 @@ final class HermitGunner {
 		GREETED.clear();
 		// (known before they're in the world, so they aren't taken for one left over)
 		PathfinderMob hermit = McaBridge.visitingHermit(level, Vec3.atBottomCenterOf(from), gun, FROM + FROM_MORE + 16, where, TAG,
-			id -> level.setAttached(STAND, new Stand(id.toString(), friend == null ? "" : friend.name(), METAL, false)));
+			id -> level.setAttached(STAND, new Stand(id.toString(), friend == null ? "" : friend.name(), player.getUUID().toString(), METAL, false)));
 		if (hermit == null) {
 			level.removeAttached(STAND);
 		} else if (friend != null) {
@@ -206,12 +228,13 @@ final class HermitGunner {
 		level.removeAttached(STAND);
 		GREETED.clear();
 		if (stand.dead()) {
-			if (!stand.name().isEmpty()) {
-				for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
-					SkyLetters.Friend friend = player.getAttached(SkyLetters.FRIEND);
-					if (friend != null && friend.name().equals(stand.name())) {
-						SkyLetters.lost(player, stand.name());
-					}
+			if (!stand.name().isEmpty() && !stand.reader().isEmpty()) {
+				Map<String, String> mail = new HashMap<>(level.getAttachedOrElse(MAIL, Map.of()));
+				mail.put(stand.reader(), stand.name());
+				level.setAttached(MAIL, Map.copyOf(mail));
+				ServerPlayer reader = level.getServer().getPlayerList().getPlayer(UUID.fromString(stand.reader()));
+				if (reader != null) {
+					deliver(reader);
 				}
 			}
 			return;
@@ -282,7 +305,7 @@ final class HermitGunner {
 		}
 		if (now % LOADS_EVERY == 0 && stand.metal() > 0 && level.getNearestPlayer(gun.getX(), gun.getY(), gun.getZ(), WITH, false) instanceof ServerPlayer player
 			&& PowersCompat.gunFed(server, player)) {
-			level.setAttached(STAND, new Stand(stand.hermit(), stand.name(), stand.metal() - 1, false));
+			level.setAttached(STAND, new Stand(stand.hermit(), stand.name(), stand.reader(), stand.metal() - 1, false));
 			hermit.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 			Speech.say(level, hermit, line(stand.metal() > 1 ? "loads" : "last", hermit), Hermits.COLOR, SPEECH);
 		} else if (now % CALLS_EVERY == CALLS_EVERY / 2 && SkyBelief.callIn(level, gun, CALLS, CALLED) > 0) {
