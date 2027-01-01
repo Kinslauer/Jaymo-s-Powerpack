@@ -370,6 +370,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		FrontCamera.init();
 		AimCrosshair.init();
 		GreatHelmView.init();
+		MoveCamera.init();
 		Ambience.init();
 		// our own take on ImmersiveFX's sounds: footsteps, armour, water, jets, stations, drops, beds, the sound browser
 		com.jaymospowers.client.sound.ImmersiveSounds.init();

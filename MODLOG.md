@@ -22922,3 +22922,24 @@ Andy's Pangaea picks, 2026-12-31.
   in three grips, clear of your legs, tipped over with the ramrod on top, charged, rammed, righted and passed out again (`reload_prone`). It takes 2.4 times
   as long as standing: a musket 7.6 seconds, an arquebus 9.5, a handgonne 14.3, a musketoon 16.7. Seen from outside too
   (`LongGunHold`). Getting up half way through doesn't hurry it.
+
+## 0.42.12 (2027-01-01): four far-world rocks in fewer colours (#4636)
+
+- **Cinder rock, Maw rock, Rustfall rock and the top of the Field Anvil** are drawn in 24 shades each instead of 42 to 72, nearer how vanilla's
+  stones are made. The patterns are the same and the change is hard to see (no shade moved by more than 10 in 255).
+- Only the pictures changed (`textures/block/farworld`). Compared outside the game; not played.
+
+## 0.42.13 (2027-01-01): see your own moves from outside - in first person, a showy move is watched from beside you for a moment (#4612)
+
+- **The move camera** (Andy, 2026-12-31: "I like the freecam shots ... that should happen during gameplay for certain moves so players can
+  see their animations if they play in first person. and it can be toggled off if they always want the FPP"): in first person, these
+  moves are seen from beside you, and your own eyes are back as they end (`client/MoveCamera`, `combat/MoveView`).
+  - Arsenal: Million Stab, Dance Macabre, Real Impact, Fireworks, Gun Stinger, Honeycomb, Rain Storm, Mustang's vault.
+  - Darktide: Wheel Kick, Starfall, Earth Shatter, Deep Stinger.
+  - Anyone: the two-weapon blow (F + left click with a blade in each hand).
+  - Another move is added with one line in `MoveView.MOVES`.
+- **The switch**: Settings, Camera and motion, "See my moves". Films on None and Reduced motion leave it out as well.
+- It stands about 3.6 blocks to your right, or your left with no room there, and not at all in a tight place. Aim and keys are as they
+  were, and it never goes behind the way you faced. A blow taken, Backspace (Skip Film) or changing your view ends it at once. At least
+  1.5 seconds pass between two.
+- Cost: one small packet a move, only to whoever threw it, and a few short ray casts a frame while it's on.

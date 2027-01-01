@@ -131,6 +131,7 @@ public final class Flourish {
 
 	/** Records a named move (e.g. a parry, taunt, or power ability) into variety and awards points. */
 	public static void note(ServerPlayer player, String kind, int bonus) {
+		MoveView.noted(player, kind);
 		if (!eligible(player)) {
 			return;
 		}

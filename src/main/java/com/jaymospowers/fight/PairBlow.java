@@ -20,6 +20,9 @@ public final class PairBlow {
 	private PairBlow() {
 	}
 
+	/** How long it's watched from outside (ticks, {@link com.jaymospowers.combat.MoveView}). */
+	private static final int SEEN = 26;
+
 	/** {@code player} throws it, if they can now. */
 	static boolean press(ServerPlayer player) {
 		if (!Wield.pair(player) || !Swing.ready(player) || Ripostes.locked(player) || Seize.grappling(player)
@@ -27,6 +30,10 @@ public final class PairBlow {
 			return false;
 		}
 		Guard.drop(player);
-		return Swing.cross(player, SHARE, PAST);
+		if (!Swing.cross(player, SHARE, PAST)) {
+			return false;
+		}
+		com.jaymospowers.combat.MoveView.show(player, SEEN);
+		return true;
 	}
 }
