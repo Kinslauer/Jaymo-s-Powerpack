@@ -21,6 +21,9 @@ final class DragonBoarding {
 	/** How far each wing is lowered (or, for the ones that hang folded at rest, let out) towards a ramp (radians about z). */
 	static final float WING_RAMP = 32.0F * Mth.DEG_TO_RAD;
 
+	/** How big a hatchling's head is drawn for its body. */
+	static final float YOUNG_HEAD = 1.3F;
+
 	static final DataTicket<PowersClimbClient.Pose> POSE = DataTicket.create("jaymoskingdoms_dragon_boarding", PowersClimbClient.Pose.class);
 	private static final PowersClimbClient.Pose NONE = new PowersClimbClient.Pose(0, 0, 0.0F, 0.0F);
 
@@ -40,6 +43,22 @@ final class DragonBoarding {
 	/** From {@code addRenderData}: the climb onto the render state. */
 	static void extract(WindDragon dragon, LivingEntityRenderState state, float partialTicks) {
 		state.addGeckolibData(POSE, pose(dragon, partialTicks));
+	}
+
+	/** What its wings are doing this frame, {@code own} of them ours to pose (after {@link #extract}). */
+	static WingBoards.Stance stance(WindDragon dragon, LivingEntityRenderState state, float partialTicks, float own) {
+		PowersClimbClient.Pose climb = state.getOrDefaultGeckolibData(POSE, NONE);
+		return new WingBoards.Stance(Mth.lerp(partialTicks, dragon.flyAnimO, dragon.flyAnim), Mth.lerp(partialTicks, dragon.glideAnimO, dragon.glideAnim),
+			Mth.lerp(partialTicks, dragon.flapPhaseO, dragon.flapPhase), Mth.lerp(partialTicks, dragon.wingsAnimO, dragon.wingsAnim),
+			climb.style() == PowersClimbClient.WING ? climb.amount() : 0.0F, dragon.tickCount + partialTicks, dragon.isBaby(), dragon.grown(), own);
+	}
+
+	/** A hatchling's head is big for it, and its body catches up as it grows. */
+	static void youngHead(BoneSnapshots snapshots, String head, WingBoards.Stance wings) {
+		if (wings.baby()) {
+			float size = Mth.lerp(wings.grown(), YOUNG_HEAD, 1.0F);
+			snapshots.ifPresent(head, b -> b.setScale(size, size, size));
+		}
 	}
 
 	/**

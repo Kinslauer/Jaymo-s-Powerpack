@@ -38,6 +38,9 @@ final class FireDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEnti
 	static final DataTicket<Float> BREATH = DataTicket.create("jaymoskingdoms_dragon_breath", Float.class);
 	static final DataTicket<Float> PITCH = DataTicket.create("jaymoskingdoms_dragon_pitch", Float.class);
 
+	static final DataTicket<WingBoards.Stance> WINGS = DataTicket.create("jaymoskingdoms_dragon_wings", WingBoards.Stance.class);
+
+	private static final WingBoards BOARDS = WingBoards.fireDragon();
 	private final float scale;
 	private final float reach;
 
@@ -55,6 +58,7 @@ final class FireDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEnti
 		super.addRenderData(dragon, related, state, partialTick);
 		DragonBoarding.extract(dragon, state, partialTick);
 		state.addGeckolibData(LOOK, dragon.look());
+		state.addGeckolibData(WINGS, DragonBoarding.stance(dragon, state, partialTick, 1.0F - dragon.crashAnim));
 		state.addGeckolibData(FLY, Mth.lerp(partialTick, dragon.flyAnimO, dragon.flyAnim));
 		state.addGeckolibData(BREATH, Mth.lerp(partialTick, dragon.breathAnimO, dragon.breathAnim));
 		state.addGeckolibData(PITCH, Mth.lerp(partialTick, dragon.pitchAnimO, dragon.pitchAnim));
@@ -69,7 +73,12 @@ final class FireDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEnti
 	@Override
 	public void adjustModelBonesForRender(RenderPassInfo<LivingEntityRenderState> info, BoneSnapshots snapshots) {
 		super.adjustModelBonesForRender(info, snapshots);
-		DragonBoarding.apply(info, snapshots, new String[] {"cuello1", "cuello2"}, "HEAD", new DragonBoarding.Wing("leftAla", 1.0F), new DragonBoarding.Wing("righAla", -1.0F));
+		WingBoards.Stance wings = info.getGeckolibData(WINGS);
+		if (wings != null) {
+			BOARDS.pose(info.model(), snapshots, wings);
+			DragonBoarding.youngHead(snapshots, "HEAD", wings);
+		}
+		DragonBoarding.apply(info, snapshots, new String[] {"cuello1", "cuello2"}, "HEAD");
 		LivingEntityRenderState state = info.renderState();
 		float fly = info.getOrDefaultGeckolibData(FLY, 0.0F);
 		float breath = info.getOrDefaultGeckolibData(BREATH, 0.0F);

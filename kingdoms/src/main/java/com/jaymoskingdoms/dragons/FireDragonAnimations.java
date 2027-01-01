@@ -23,8 +23,8 @@ public final class FireDragonAnimations {
 	static final int BLEND = 5;
 	/** Ticks to blend into and out of a bite or a sweep. */
 	static final int ACTION_BLEND = 3;
-	/** The wingbeat's stroke rate (radians of {@link WindDragon#flapPhase} a tick) at which it plays at its own speed. */
-	static final float WINGBEAT_RATE = Mth.TWO_PI / (1.0833F * 20.0F);
+	/** One wingbeat of its fly loop (seconds). */
+	static final float BEAT = 1.0833F;
 	/** The walk's speed: played at its own speed at this walk speed, and never slower than the floor. */
 	static final float WALK_AT = 0.6F, WALK_FLOOR = 0.4F;
 
@@ -55,7 +55,7 @@ public final class FireDragonAnimations {
 				anim = GLIDE;
 			} else {
 				anim = FLY;
-				speed = (dragon.flapPhase - dragon.flapPhaseO) / WINGBEAT_RATE;
+				speed = dragon.beatSpeed(test.controller(), FLY, BEAT);
 			}
 		} else if (dragon.crashAnim > SHOWN) {
 			anim = CRASH;

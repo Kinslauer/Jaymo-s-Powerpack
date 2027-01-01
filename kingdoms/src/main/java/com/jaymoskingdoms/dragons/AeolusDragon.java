@@ -249,6 +249,7 @@ public class AeolusDragon extends WindDragon {
 			this.phase = now;
 			if (!first && now > 1) {
 				level.playSound(null, this.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 6.0F, 0.5F);
+				flare();
 				announce(level, now == 2 ? "message.jaymoskingdoms.aeolus.phase2" : "message.jaymoskingdoms.aeolus.phase3");
 				this.gustIn = 40;
 				this.galeIn = GALE_EVERY / 2;
@@ -265,6 +266,7 @@ public class AeolusDragon extends WindDragon {
 			this.galeIn--;
 			if (this.galeIn == GALE_WARNING) {
 				level.playSound(null, this.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 8.0F, 0.4F);
+				flare();
 				announce(level, "message.jaymoskingdoms.aeolus.gale");
 			}
 			if (this.galeIn <= GALE_WARNING && this.galeIn > 0 && this.tickCount % 3 == 0) {
