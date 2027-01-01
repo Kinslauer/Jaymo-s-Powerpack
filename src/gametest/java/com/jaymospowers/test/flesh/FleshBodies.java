@@ -221,8 +221,22 @@ final class FleshBodies {
 				return 10;
 			}
 			case "symbiote" -> {
-				if (form.contains(".")) {
-					throw new Cannot("a part of a suit, not a body");
+				if (form.equals("xanu")) {
+					attach(player, POWERS + "power.web.ReefKing", "WINGED", true);
+					return 20;
+				}
+				if (form.startsWith("nano.")) {
+					// (one module of the nanite gear, on the plain player)
+					final String gear = POWERS + "power.web.WebNanoGear", bit = switch (form.substring(5)) {
+						case "nano_suit" -> "BIT_SUIT";
+						case "nano_suit_jetpack" -> "BIT_JETPACK";
+						case "nano_dragonfly_wings" -> "BIT_WINGS";
+						case "nano_eye_module" -> "BIT_EYE";
+						case "nano_blade" -> "BIT_BLADE";
+						default -> throw new Cannot("no module " + form);
+					};
+					attach(player, gear, "ACTIVE", Mods.field(gear, bit));
+					return 30;
 				}
 				Force.suit = Mods.constant(POWERS + "client.power.web.model.SymbioteModelSpec", form);
 				// (bonded, the suit and its armour and tendrils out, the bond whole)
@@ -355,6 +369,15 @@ final class FleshBodies {
 				for (Item item : BuiltInRegistries.ITEM) {
 					final Object of = Mods.call(KINGDOMS + "client.ArmoryLayer", "lookOf", item);
 					if (of != null && Names.same((String) Mods.get(of, "shape"), rest)) {
+						put(look, item);
+					}
+				}
+			}
+			case "code" -> {
+				// (pieces drawn by a renderer of our own, by that renderer's class)
+				for (Item item : BuiltInRegistries.ITEM) {
+					final Object by = Mods.call("net.fabricmc.fabric.impl.client.rendering.ArmorRendererRegistryImpl", "get", item);
+					if (by != null && by.getClass().getName().toLowerCase(java.util.Locale.ROOT).replaceAll("^.*\\.", "").startsWith(rest)) {
 						put(look, item);
 					}
 				}

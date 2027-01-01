@@ -10,6 +10,7 @@ import com.google.gson.JsonObject;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
@@ -683,12 +684,13 @@ public final class FleshMoves {
 				};
 			}
 			case "downed_fight.act" -> throw new Cannot("made only by one who's down");
-			default -> own(play, move, set, name, body);
+			default -> own(play, move, set, name, body, me);
 		}
 	}
 
 	/** A creature's own move: its class takes it in one of the ways our creatures do. */
-	private static void own(final Play play, final JsonObject move, final String set, final String name, final java.util.function.Supplier<LivingEntity> body) {
+	private static void own(final Play play, final JsonObject move, final String set, final String name, final java.util.function.Supplier<LivingEntity> body,
+		final java.util.function.Supplier<ServerPlayer> me) {
 		final Class<?> in = type(move);
 		Object constant = null;
 		for (Class<?> each : in.isEnum() ? new Class<?>[] {in} : in.getDeclaredClasses()) {
@@ -709,7 +711,8 @@ public final class FleshMoves {
 			}
 		}
 		if (found == null) {
-			throw new Cannot(in.getSimpleName() + " has no one way to begin a move");
+			ownWays(play, in, wanted, name, body, me);
+			return;
 		}
 		final String way = found.getName();
 		play.ticks = MOST;
@@ -719,6 +722,69 @@ public final class FleshMoves {
 			}
 			Mods.on(body.get(), way, wanted);
 		});
+	}
+
+	/** Ways that take more than the move, or are the move's own method. */
+	private static void ownWays(final Play play, final Class<?> in, final Object wanted, final String name, final java.util.function.Supplier<LivingEntity> body,
+		final java.util.function.Supplier<ServerPlayer> me) {
+		Method found = null;
+		for (Method each : in.getDeclaredMethods()) {
+			final boolean takes = each.getParameterCount() > 0 && each.getParameterTypes()[0].isInstance(wanted) && List.of("begin", "start", "act", "pose", "setMood").contains(each.getName());
+			final boolean itself = each.getParameterCount() > 0 && Names.snake(each.getName()).equals(name) && each.getParameterTypes()[0] == net.minecraft.server.level.ServerLevel.class;
+			if (!Modifier.isStatic(each.getModifiers()) && (takes || found == null && itself)) {
+				found = each;
+			}
+		}
+		if (found == null) {
+			throw new Cannot(in.getSimpleName() + " has no one way to begin a move");
+		}
+		final Method way = found;
+		way.setAccessible(true);
+		play.ticks = MOST;
+		play.note = "begun by " + in.getSimpleName() + "." + way.getName() + ", its other numbers made up";
+		play.server = once(() -> {
+			if (!in.isInstance(body.get())) {
+				throw new Cannot("not a " + in.getSimpleName());
+			}
+			final Object[] with = new Object[way.getParameterCount()];
+			int ints = 0;
+			for (int i = 0; i < with.length; i++) {
+				final Class<?> wants = way.getParameterTypes()[i];
+				if (wants.isInstance(wanted)) {
+					with[i] = wanted;
+				} else if (wants == net.minecraft.server.level.ServerLevel.class) {
+					with[i] = me.get().level();
+				} else if (wants.isAssignableFrom(ServerPlayer.class)) {
+					with[i] = me.get();
+				} else if (wants == int.class) {
+					// (a pose's first tick and its length; else how long it lasts)
+					with[i] = way.getName().equals("pose") && ints++ == 0 ? 0 : 30;
+				} else if (wants == boolean.class) {
+					with[i] = false;
+				} else if (wants == String.class) {
+					with[i] = clipOf(wanted);
+				} else {
+					throw new Cannot(in.getSimpleName() + "." + way.getName() + " wants a " + wants.getSimpleName());
+				}
+			}
+			try {
+				way.invoke(body.get(), with);
+			} catch (ReflectiveOperationException e) {
+				throw new Cannot(in.getSimpleName() + "." + way.getName() + " failed: " + e.getCause());
+			}
+		});
+	}
+
+	/** The clip a move of ours names, if it has such a field. */
+	private static String clipOf(final Object move) {
+		for (String field : new String[] {"clip", "anim", "animation"}) {
+			try {
+				return String.valueOf(Mods.get(move, field));
+			} catch (IllegalStateException e) {
+				// (not this one)
+			}
+		}
+		return null;
 	}
 
 	/** Someone to do it to, standing still before {@code me}. */

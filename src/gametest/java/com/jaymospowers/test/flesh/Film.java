@@ -38,7 +38,8 @@ public final class Film {
 
 	/** The same, {@code partial} of the way from the last tick to this one, {@code passed} ticks after the picture before. */
 	static void draw(final Minecraft client, final float partial, final float passed) {
-		now = new Moment(partial, passed);
+		// (never a whole 1: GeckoLib takes that for a stopped game, and notes the time as passed without moving its clips on)
+		now = new Moment(Math.min(partial, 0.9999F), passed);
 		try {
 			client.gameRenderer.update(now);
 			client.gameRenderer.extract(now, true);

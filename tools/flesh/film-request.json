@@ -41,7 +41,10 @@
    "*__pose.*": 40,
    "*__act.*": 40,
    "*__school.*": 8,
-   "player.*__fight.*": 10
+   "player.*__fight.*": 10,
+   "*symbiote.nano*": 3,
+   "*xanu*": 3,
+   "*code.*": 3
   }
  }
 }
