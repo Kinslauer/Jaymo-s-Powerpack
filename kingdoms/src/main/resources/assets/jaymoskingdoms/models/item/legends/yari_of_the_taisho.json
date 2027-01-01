@@ -1,0 +1,14 @@
+{
+  "parent": "jaymoskingdoms:item/legends/yari",
+  "textures": {
+    "0": "jaymoskingdoms:item/legends/yari_of_the_taisho"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "minecraft:blocking": 1
+      },
+      "model": "feudal_chronicles:item/yari_of_the_taisho_blocking"
+    }
+  ]
+}

@@ -33546,3 +33546,21 @@ it always was. With a full stomach nothing changes; with an empty one they start
 - Not tested: not seen in the game. Not tried against a Kingdoms guard with a shield in a real fight.
 - Fix: the pink moss hillsides (`PinkMoss.Slopes`) read the ground by the world-surface heightmap. The worldgen-only one it read isn't kept up in a live world (made once, it never follows later blocks), so its game test read the slope it had just levelled and failed. Worldgen itself was right.
 - Fix: the full moon festival's dancing ring is found under a roof, a cart or a bough over the shore (`MoonFestival.bank` looks for standing room at the bank's height instead of from the sky down). Before, anything overhead pushed the ring to the water's edge. `MoonFestivalTests.itsHeldByTheWater` now roofs the shore.
+
+## 0.28.76 (2027-01-01): Seven weapons with a name, one of each in the world (#4659)
+
+- **Named weapons** (Feudal Chronicles' Kensei weapons, with their own models and art, by permission). There is only ever one of each, and each is carried by somebody its name fits:
+  - the **Naginata of the Nobushi** by a bandit camp's chief;
+  - the **Odachi of the Shugodai** by the lord of a fief sworn to a Mohknee clan;
+  - the **Yari of the Taishō** by a Mohknee clan's own ruler;
+  - the **Tetsubo of the Hatamoto** by a great house's captain;
+  - the **Kanabo of Ōtakemaru** by the Ogre King;
+  - the **Splitting Axe of Kintarō** by a hermit wizard;
+  - the **Tanto of Tamatori-hime** by a fisher of a Mohknee village.
+- A weapon with nobody goes to the first fitting holder near a player. They keep it (it isn't drawn in their hand) and it falls where they die. Pick it up and it's yours.
+- **Whoever takes one is known.** Every player hears who has it, and the people of the one who carried it hunt them as for a great house's stolen sword. If nobody's people stand behind it, the nearest camp comes instead.
+- **Never lost.** If whoever has it dies, or it lies about or sits in a chest unseen for eight days, or its holder vanishes, it is made again for a new holder. The old one is only the weapon it was made from, a fine diamond one, its name and shape gone.
+- Each is a diamond weapon of its kind (naginata, odachi, yari, a wakizashi for the tanto, an axe, and studded clubs for the kanabo and tetsubo, which go through a guard), with Sharpness IV (the clubs Knockback II) and Unbreaking III.
+- The **family blade** of the heirloom start now has the Blade of the Kensei's own shape, not only its colours.
+- Left out: their netherite versions, their blocking poses, and the Feudal Warlord who carried the odachi.
+- Test only: the full moon festival's dance test now also has a sleeper who is a town miner, called out of bed like the rest. Its failure message names each villager's town and why a worker isn't free.

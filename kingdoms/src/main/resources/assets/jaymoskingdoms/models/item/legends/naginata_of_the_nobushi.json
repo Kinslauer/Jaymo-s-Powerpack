@@ -1,0 +1,14 @@
+{
+  "parent": "jaymoskingdoms:item/legends/naginata",
+  "textures": {
+    "0": "jaymoskingdoms:item/legends/naginata_of_the_nobushi"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "minecraft:blocking": 1
+      },
+      "model": "feudal_chronicles:item/naginata_of_the_nobushi_blocking"
+    }
+  ]
+}
