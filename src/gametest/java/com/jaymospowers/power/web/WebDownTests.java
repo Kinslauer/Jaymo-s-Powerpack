@@ -69,7 +69,7 @@ public final class WebDownTests {
 		});
 	}
 
-	@GameTest(maxTicks = 420)
+	@GameTest(environment = "jaymospowers-test:web_limp", maxTicks = 420)
 	public void aLimpFoeStaysDownTillItsCutFree(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		Mob foe = husk(helper);
@@ -85,7 +85,8 @@ public final class WebDownTests {
 		helper.runAfterDelay(61, () -> check(helper, WebDown.held(foe), "landed, it's webbed there"));
 		helper.runAfterDelay(230, () -> {
 			// (a body gets up within 140 ticks by itself)
-			check(helper, WebDown.held(foe) && KitchenCompat.limpMob(foe), "still lying there");
+			check(helper, WebDown.held(foe), "web released early at " + foe.position() + ", alive=" + foe.isAlive() + ", layers=" + Webbed.layers(foe));
+			check(helper, KitchenCompat.limpMob(foe), "stood up while still webbed");
 			cutFree(level, foe);
 		});
 		// (soon if it lies still, and one still rocking a little by the longest a body ever lies)
