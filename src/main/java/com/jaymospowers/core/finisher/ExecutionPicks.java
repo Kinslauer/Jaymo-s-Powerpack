@@ -37,6 +37,9 @@ import org.jspecify.annotations.Nullable;
  * Kingdoms' hidden blade still takes over when it applies.</li>
  * <li><b>The Killing Cleave</b> ({@link #CLEAVE}): a blade's and an axe's or great weapon's swap ({@link #cleaveOptions}).</li>
  * </ul>
+ * <p>
+ * A web slinger's bare hands have a list of their own ({@link #WEB}), each switched on or off.
+ * <p>
  * Each pick is one execution, several (a mix: one of them at random each time), or {@link #RANDOM} (any of them). One
  * that needs a perk the character hasn't got ({@link Option#lock}) can't be picked, and is shown greyed. Saved, kept
  * through an ordinary death, wiped by Reincarnate with the rest of the character; the owner's client sees them.
@@ -44,8 +47,10 @@ import org.jspecify.annotations.Nullable;
 public final class ExecutionPicks {
 	/** The ways a foe can be when you finish them. */
 	public static final String BROKEN = "broken/", DOWNED = "downed/", BEHIND = "behind/", DROP = "drop/", CLEAVE = "cleave/";
+	/** The web slinger's own, bare-handed ({@code WebFinishers}): kept the other way round, as the ones switched off. */
+	public static final String WEB = "web/";
 	/** All of them, in the editor's order. */
-	public static final List<String> WHATS = List.of(BROKEN, DOWNED, BEHIND, DROP, CLEAVE);
+	public static final List<String> WHATS = List.of(BROKEN, DOWNED, BEHIND, DROP, CLEAVE, WEB);
 	/** The kept value for "any of them, at random". */
 	public static final String RANDOM = "*";
 	/** What {@link #set} is asked: back to the usual, any at random, or the kinds given. */
@@ -130,10 +135,26 @@ public final class ExecutionPicks {
 				boolean blades = stack.isEmpty() && com.jaymospowers.implant.SpringBlades.out(player);
 				cleaveOptions(Finishers.cleaveKind(stack, blades)).forEach(kind -> out.add(new Option(kind, lock)));
 			}
+			case WEB -> {
+				if (stack.isEmpty() && com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.web.WebPower.INSTANCE)) {
+					com.jaymospowers.power.web.WebFinishers.all().forEach(kind -> out.add(new Option(kind,
+						com.jaymospowers.power.web.WebFinishers.has(player, kind) ? "" : WEB_LOCK)));
+				}
+			}
 			default -> {
 			}
 		}
 		return out;
+	}
+
+	/** The {@link Option#lock} of a web slinger's move that hasn't come yet (no Kingdoms perk: the power growing brings it). */
+	public static final String WEB_LOCK = "web_growth";
+
+	/** The web slinger's moves {@code player} has left switched on ({@link #WEB}). Either side. */
+	public static List<Finishers.Kind> web(Player player) {
+		List<Finishers.Kind> off = picked(player, WEB, ItemStack.EMPTY), on = new ArrayList<>(com.jaymospowers.power.web.WebFinishers.all());
+		on.removeAll(off);
+		return on;
 	}
 
 	private static void downed(Player player, ItemStack stack, List<Option> out) {
@@ -199,7 +220,7 @@ public final class ExecutionPicks {
 	 */
 	public static List<Finishers.Kind> usual(Player player, String what, ItemStack stack) {
 		List<Option> options = options(player, what, stack);
-		if (options.isEmpty() || what.equals(BROKEN)) {
+		if (options.isEmpty() || what.equals(BROKEN) || what.equals(WEB)) {
 			return List.of();
 		}
 		return switch (what) {
@@ -251,7 +272,15 @@ public final class ExecutionPicks {
 			return;
 		}
 		String value = null;
-		if (ask == ANY) {
+		if (what.equals(WEB)) {
+			// (asked for the ones to leave on: kept as the ones off, so a new one comes switched on)
+			if (ask == THESE && stack.isEmpty()) {
+				List<Finishers.Kind> off = new ArrayList<>(com.jaymospowers.power.web.WebFinishers.all());
+				off.removeAll(kinds);
+				off.removeIf(kind -> !com.jaymospowers.power.web.WebFinishers.has(player, kind));
+				value = off.isEmpty() ? null : String.join(",", off.stream().map(Finishers.Kind::name).toList());
+			}
+		} else if (ask == ANY) {
 			value = RANDOM;
 		} else if (ask == THESE) {
 			List<Finishers.Kind> open = new ArrayList<>();

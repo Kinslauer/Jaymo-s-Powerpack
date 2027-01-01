@@ -219,6 +219,11 @@ public final class LockOnClient {
 	/** The scroll wheel while the lock is the social one (Kingdoms: what to say); true when it took the scroll. */
 	public static DoublePredicate softScroll = y -> false;
 	/**
+	 * While this says so the social lock turns the camera after the one it holds, as a fight's does (Kingdoms: the study key
+	 * held on a beast, {@code StudyClient}). Turning it by hand still takes it back.
+	 */
+	public static java.util.function.BooleanSupplier softFollow = () -> false;
+	/**
 	 * Andy (2026-12-09, Kingdoms' hail picks b2, f4): "the hail wheel works on anyone in earshot" while you're downed. Kingdoms
 	 * sets {@code downedHails} so the lock-on key stays live for an awake downed player ({@code DownedKeysMixin}), and
 	 * {@code hailWheelUp} says when its hail wheel is up for them, so a press of attack (pick) and of use (back) gets through
@@ -873,6 +878,11 @@ public final class LockOnClient {
 			eased = true;
 			return;
 		}
+		turnToward(player, target);
+	}
+
+	/** One tick's turn of the camera toward {@code target}. */
+	private static void turnToward(LocalPlayer player, LivingEntity target) {
 		Vec3 eye = player.getEyePosition();
 		Vec3 to = LockOnRegions.point(target, LockOnRegions.fit(target, region), eye).subtract(eye);
 		float yaw = (float)(Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90.0F;
@@ -892,8 +902,11 @@ public final class LockOnClient {
 	 */
 	private static void hold(Minecraft minecraft, LocalPlayer player, LivingEntity target) {
 		blind = 0;
-		eased = false;
-		freeLook = 0;
+		boolean follow = softFollow.getAsBoolean();
+		if (!follow) {
+			eased = false;
+			freeLook = 0;
+		}
 		// (a fight's lock on a monster, combat mode over: nobody to talk to)
 		if (!PARLEY.contains(target.getId())
 			&& (!social.test(target) || target.isSleeping() || com.jaymospowers.core.wounds.Downed.isDowned(target))) {
@@ -918,6 +931,19 @@ public final class LockOnClient {
 		}
 		int w = minecraft.getWindow().getGuiScaledWidth(), h = minecraft.getWindow().getGuiScaledHeight();
 		attending = HAIL.holding() || offCentre(minecraft, target, w, h) <= zone(w);
+		if (follow && minecraft.gui.screen() == null) {
+			if (eased && Math.abs(Mth.wrapDegrees(player.getYRot() - easedYaw)) + Math.abs(player.getXRot() - easedPitch) > FREE_LOOK_DEGREES) {
+				freeLook = FREE_LOOK_TICKS;
+			}
+			if (freeLook > 0) {
+				freeLook--;
+				easedYaw = player.getYRot();
+				easedPitch = player.getXRot();
+				eased = true;
+			} else {
+				turnToward(player, target);
+			}
+		}
 	}
 
 	/**

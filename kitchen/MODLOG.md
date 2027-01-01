@@ -5678,3 +5678,32 @@ Andy's pick: big schools show as dark patches moving under the water.
 - `MobRagdolls.setSpeed` (Jaymo's Powers' air combos) leaves a gripped or hovering mob alone, and refuses a speed that isn't a finite number.
 - `MobRagdolls.held` tells Powers whether a limp mob is in somebody's hold.
 - Built; not played.
+
+## 0.10.50 (2027-01-01): follow Kingdoms' moved commandments (#4601)
+
+- Nothing changes in play. `Finishers` looks for Kingdoms' `Commandments` in its new folder, `player/faith`; update both mods together.
+- Built, not played.
+
+## 0.10.51 (2027-01-01): bodies rot in one piece: swelling, bursting, drying, bones (#4604)
+
+- **One sequence** (Andy, 2026-12-31, after a Red Dead Redemption 2 clip): a body goes pale and its belly swells, the belly bursts (a quiet squelch) as the first sores open there, the sores spread to the limbs with hands and feet last, what's left dries to hide and shrinks onto the ribs with the skull bare first, then only bones are left. How long a body lasts, when its meat spoils and when the dead get up are unchanged.
+- **Dead villagers rot**: MCA draws people as skin, clothes, hair and face layers, and the rot was only painted on a body model it never draws, so they lay fresh until they were a skeleton. Each layer now rots its own way: clothes stain and wear into holes, hair falls out, eyes sink to dark sockets.
+- **Bones match the body**: a skeleton left by rot has scraps of dried hide on it. Red scraps are kept for bodies that were eaten or butchered.
+- **No swelling** for a body that was cut open, gutted, eaten or burnt, nor with streamer safe on.
+- **Eaten bodies** keep the bone that was bared as the rest of them dries.
+- `Wear` (swelling, drying, `DRY_BIT`), `Decay`, `CorpseEntity#rotShare`/`#swell`, client `RotPaint`, `Swell`, `McaRot`, `McaLayerRotMixin`.
+- Stages looked at in an offline render of the player and cow models; not seen in game. GeckoLib bodies are painted as before and don't change shape.
+
+## 0.10.52 (2027-01-01): ash blows away and piles up; bodies burn flesh, then bone, then to ash (#4610)
+
+- **Ash blows away again** (Andy, 2026-12-31: "make the ash blow away again"): under the open sky a heap loses a layer every three minutes or so, sooner in a gust or rain, in a puff that goes downwind. Under a roof it stays. It reads the wind balloons and airships feel.
+- **Ash piles up like stones** ("it should also pile like sticks and stones"): ash falling on ash heaps it higher, up to eight, and the rest slides onto the ground beside. Ash in hand goes on the heap, and an empty hand takes one back. A shovel still gathers it all, and a punch still makes it dust. With its ground gone it's dust too.
+- **Flesh burns first, then bone, leaving ash** ("flesh should still burn first, then bone, leaving ash"): a burned body's charred skeleton now goes on burning for 30 seconds in the ash of its flesh, then falls to ash on top of it. Animals with a skeleton burn this way too. They used to shrink to an ashen body first.
+- Water or rain puts burning bones out, and they stay to be picked for charcoal, bone and ash. Bodies without a skeleton still shrink to an ashen body.
+- `AshPileBlock#pile`, `#wind`; `CharredBones#burn`; `CorpseEntity#bareBones`, `#bonesToAsh`; `AshTests`.
+- Built; not played.
+
+## 0.10.53 (2027-01-01): a body thrown down dead starts out lying as it landed (#4614)
+
+- A mob killed by one of Powers' two-body finishers goes limp from how it was lying, instead of standing up to topple over.
+- `MobRagdolls#knock`, `Corpses#lyingFrom`.

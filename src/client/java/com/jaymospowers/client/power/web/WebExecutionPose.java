@@ -381,7 +381,7 @@ public final class WebExecutionPose {
 			step = Mth.clamp((float) Math.sqrt(dx * dx + dz * dz) - REACH, 0.0F, STEP_MAX) * ease * ease * (3.0F - 2.0F * ease);
 			// its middle in the model's root space: the renderer turns the body to face its way, flips the model and lifts it 1.501
 			Vec3 d = body.getPosition(partialTicks).add(0.0, body.getBbHeight() * 0.5, 0.0).subtract(entity.getPosition(partialTicks));
-			float scale = Math.max(avatar.scale, 0.01F);
+			float scale = Math.max(avatar.scale, 0.01F) * WebHulk.fit(avatar);
 			Vector3f q = Axis.YP.rotationDegrees(-(180.0F - yaw)).transform(new Vector3f((float) d.x / scale, (float) d.y / scale, (float) d.z / scale));
 			target = new Vec3(-q.x, 1.501F - q.y, q.z).scale(16.0);
 			width = body.getBbWidth() / scale * 16.0F;
@@ -455,9 +455,13 @@ public final class WebExecutionPose {
 		if (run == null || avatar.getData(WebArms.KEY) != null) {
 			return;
 		}
+		// (the big body kept in its frame: WebSuitGrowth.frame)
+		WebSuitGrowth.frame(h, avatar);
 		float[] was = WebFeral.snapshot(h);
 		pose(h, avatar, run.key());
+		WebSuitGrowth.frame(h, avatar);
 		WebFeral.blend(h, was, run.in());
+		WebSuitGrowth.framed(h, avatar);
 		// (0.21.28) a kneel's knees (KneelLegs)
 		com.jaymospowers.client.KneelLegs.Legs legs = com.jaymospowers.client.KneelLegs.remap(run.key().sink(), run.key().rightLeg(),
 			run.key().leftLeg());

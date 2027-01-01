@@ -33014,3 +33014,47 @@ them but the server.
 - Villages that already stand get one too, as long as their tower does.
 - Farmers of every settlement among the cherry trees wear a straw hat. One taken off them stays off.
 - `TowerWatch` (new), `BlossomVillages.hats`, `KingdomEvents.spawnArcher`, `WallArchers.step`. Needs MCA. Every ten seconds, for villages with players about; nothing per frame. Not played.
+
+## 0.28.28 (2027-01-01): Kingdoms' gear, faith and training in folders of their own (#4601)
+
+- **Nothing changes in play.** 84 loose classes moved out of the first package, by subject (tools/kingdoms_subjects.txt): `player/gear` (37), `player/faith` (34) and `player/training` (13).
+- 364 classes, methods and fields that only neighbours could use are public now, since those neighbours are a folder away. Names Powers and Kitchen know them by follow.
+- Built, not played.
+
+## 0.28.29 (2027-01-01): study a beast you've locked onto (#4604)
+
+- **Hold T to study** (Andy, 2026-12-31: "lock onto a rat and study it with a key"): lock onto a beast with the middle mouse button and hold the Inspect key for a second and a half (half a second for a Ranger). It gets its Field Guide page, with everything a spyglass scan gives (a Druid's shape, a Ranger's star). In sight, and within 8 blocks, or 16 for a Ranger.
+- **T: Show info** once you know it: opens its page.
+- **Sneak + T: Track**, only for Rangers and anyone with Read the Ground, on a beast they know: its prints alone show for 90 seconds, in sight of it or not, as far and as old as they can read. Again to stop.
+- The prompt sits with the other key hints at the right edge, with a bar that fills while you hold. The camera follows the beast while you study it; turning the mouse takes it back.
+- **Tinkerers** holding T on someone using an ability they can copy take notes three times as fast, with a bar showing how far along they are.
+- `fieldguide.Studying`, client `StudyClient`, `MimicStudy#noting`/`#note`. `TrailReading#follow`. Game tests `BodyRotTests` (Kitchen's rot, end to end) and `StudyingTests` (who can track, and how far each studies).
+- Not played.
+
+## 0.28.30 (2027-01-01): game tests for ash (#4610)
+
+- Nothing to see in play: two game tests for Kitchen's ash (`AshTests`). A burned pig goes flesh, burning bones, then ash, and the wind takes ash in the open but not under a roof.
+
+## 0.28.31 (2027-01-01): four dragons' poses the right way round (#4617)
+
+- **Notus and Boreas stand on four feet again.** On the ground they had been rearing straight up on their tails with their wings crossed over their heads. Standing, walking, sitting, crashed, landing, biting and sweeping now look as they were drawn: level, neck up, wings folded over the back. Their wingbeat is unchanged, and the tail streams out a little straighter in a glide.
+- **Aetherion** flies with its neck stretched ahead instead of bent up and back, and folds its wings back along its sides on the ground.
+- **Zephyrus** no longer stands with its folded wings straight up like boards, and holds its head, legs and tail as its old model did.
+- Cause: these poses were written with turns the Java way round, and Blockbench and GeckoLib turn a part's x and y the other way. `gen_fire_dragon_geo.py`, `gen_zephyrus_geo.py` and `gen_aetherion_geo.py` now turn them round as they write them, and the animation files are written again. `tools/bbmodel_bake.py --blockbench-keys` previews a model the way GeckoLib plays it.
+- Aetherion's sitting and crashed poses last 2 seconds a loop instead of one frame, so a slow screen holds them (Notus, Boreas and Zephyrus had this already).
+- Checked against GeckoLib 5.5.7's own code and in offline renders; not played. Zephyrus's folded wings still sink into the ground, as its old model's did.
+
+## 0.28.32 (2027-01-01): the Bellwardens: people who hunt symbiotes once the sky has broken (#4616)
+
+- **They come for you** (`ShellHunters`): for 20 days after the Reef King's sky breaks, or till their hall is broken, a band of three to five in heavy plate
+  with bell-metal knuckles comes every day or two for one person wearing a symbiote. Their fists ring it loose, and now and then one slams the ground and
+  knocks everybody near off their feet. On the way they go for anybody else one has taken.
+- **They take you too**: brought down, you're bound and carried off over a shoulder, and wake on a chain in a cell. Your weapons and tools are in the barrel
+  by the anvil. Everything that gets you out of a camp's chains works here; off the chain, the watch comes after you.
+- **And anybody sheltering a host**: stay within six blocks of one after they've told you to step away, or strike one of them, and they take you as well.
+  Townsfolk who stand up to them are carried off too, and go home again once you let them out.
+- **Their hall**: dug into a hillside 300 to 700 blocks off. A great bell, six tanks (yours is in one), three cells and a few on watch. Beat the band and the last of
+  them walk home, so you can follow. Somebody in the cells may have gone bad, and fights you once they're out.
+- Nobody they take dies of it. Two or three people are in the cells when it's dug, and four more at most wait to go in them.
+- Cost: nothing while no band is out; five people thinking once a tick while one is.
+- Built, with game tests; not played.

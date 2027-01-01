@@ -75,6 +75,13 @@ public final class KneelLegs {
 		k[1] = Math.max(k[1], leftKnee);
 	}
 
+	/** {@code state}'s knees bent just so, {@code w} of the way there from whatever was asked for before. */
+	public static void only(Object state, float rightKnee, float leftKnee, float w) {
+		float[] k = WANTED.computeIfAbsent(state, s -> new float[2]);
+		k[0] = Mth.lerp(w, k[0], rightKnee);
+		k[1] = Mth.lerp(w, k[1], leftKnee);
+	}
+
 	/** Right before the model is drawn: the knees asked for this frame, bent ({@link KneeBend#restore} once drawn). */
 	public static void bend(Model<?> model, Object state) {
 		float[] k = WANTED.remove(state);

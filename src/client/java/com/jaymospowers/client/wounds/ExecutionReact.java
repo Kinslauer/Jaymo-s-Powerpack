@@ -94,7 +94,7 @@ final class ExecutionReact {
 					case CRUSH, KI, POWER -> Blow.CRUSH;
 					case SHOT, BOLT, BLAST -> Blow.SHOT;
 					case SNAP -> Blow.CHOKE;
-					case HOLD, SILENT -> null;
+					case HOLD, SILENT, SCENE -> null;
 				};
 				int tear = kind == Finishers.Kind.TEAR_HEAD ? HEAD_TEAR : kind == Finishers.Kind.TEAR_SPLIT ? SPLIT_TEAR : NO_TEAR;
 				return blow == null ? null : react(blow, kind.beats, finish.at(entity.level().getGameTime(), partialTicks), false, tear);

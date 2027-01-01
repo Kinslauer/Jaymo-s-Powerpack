@@ -224,6 +224,11 @@ final class WebSlender {
 	/** Where each body's legs were last sunk to. */
 	private static final java.util.Map<ModelPart, Float> SUNK = new java.util.WeakHashMap<>();
 
+	/** This model's hunch is done for this pose. */
+	static void hunched(HumanoidModel<?> h) {
+		HUNCHED.put(h.body, h.body.xRot);
+	}
+
 	/** Hunches a model drawn for a body in its stance, {@code k} of the way (before the frame shift, so the shoulders and neck follow). */
 	static void hunch(HumanoidModel<?> h, AvatarRenderState s, float k, Stance st) {
 		if (k <= 0.0F || s.isPassenger || s.isFallFlying || s.swimAmount > 0.0F) {

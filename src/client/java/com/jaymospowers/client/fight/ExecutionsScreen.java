@@ -2,6 +2,7 @@ package com.jaymospowers.client.fight;
 
 import com.jaymospowers.client.UiStyle;
 import com.jaymospowers.client.finisher.FinisherPose;
+import com.jaymospowers.client.finisher.ScenePose;
 import com.jaymospowers.client.ui.FlatButton;
 import com.jaymospowers.core.finisher.ExecutionPicks;
 import com.jaymospowers.core.finisher.Finishers;
@@ -37,6 +38,9 @@ public final class ExecutionsScreen extends Screen {
 	private static final int HEIGHT = 214, FIGURE_W = 112, ROW_H = 18, ROWS = 6;
 	/** The figure's rest between two showings of a move (ticks). */
 	private static final int REST = 14;
+	/** A two-body move's figures: small enough for a leap and a throw to stay in the frame. */
+	private static final float SCENE_SCALE = 24.0F;
+	private static final int HUSK_ID = -61_284;
 	private static final float FIGURE_SCALE = 44.0F, FIGURE_YAW = 40.0F;
 	private static int tab = 1;
 
@@ -45,6 +49,8 @@ public final class ExecutionsScreen extends Screen {
 	/** The move the figure shows, and when it began (ms). */
 	private Finishers.Kind showing;
 	private long began;
+	/** Whoever a two-body move is shown on (made once the page first shows one). */
+	private @org.jspecify.annotations.Nullable LivingEntity husk;
 
 	static void register() {
 		ClientPlayNetworking.registerGlobalReceiver(WithinExecutions.Page.TYPE, (page, ctx) -> {
@@ -54,6 +60,7 @@ public final class ExecutionsScreen extends Screen {
 					now.scroll = old.scroll;
 					now.showing = old.showing;
 					now.began = old.began;
+					now.husk = old.husk;
 				}
 				ctx.client().gui.setScreen(now);
 			}
@@ -88,6 +95,11 @@ public final class ExecutionsScreen extends Screen {
 		return this.page.rows().stream().filter(row -> row.what() == tab).toList();
 	}
 
+	/** The web slinger's own page: theirs are switched on and off, all on to begin with. */
+	private static boolean web() {
+		return ExecutionPicks.WHATS.get(tab).equals(ExecutionPicks.WEB);
+	}
+
 	private boolean random() {
 		return (this.page.random() & 1 << tab) != 0;
 	}
@@ -110,14 +122,23 @@ public final class ExecutionsScreen extends Screen {
 
 	@Override
 	protected void init() {
-		int x = left(), y = top(), w = panelWidth(), ways = ExecutionPicks.WHATS.size(), each = (w - 14 - (ways - 1) * 3) / ways;
+		int x = left(), y = top(), w = panelWidth(), ways = ExecutionPicks.WHATS.size();
+		// (each tab as wide as its word, and the room left over shared out)
+		int words = 0;
 		for (int i = 0; i < ways; i++) {
-			int at = i;
+			words += this.font.width(text(way(i)));
+		}
+		float spare = (w - 14 - (ways - 1) * 3 - words) / (float) ways, tabX = x + 7;
+		for (int i = 0; i < ways; i++) {
+			int at = i, from = Math.round(tabX);
+			tabX += this.font.width(text(way(i))) + spare;
+			int each = Math.round(tabX) - from;
+			tabX += 3;
 			addRenderableWidget(FlatButton.builder(text(way(i)), b -> {
 				tab = at;
 				this.scroll = 0;
 				rebuildWidgets();
-			}).tooltip(Tooltip.create(text(way(i) + ".tip"))).bounds(x + 7 + i * (each + 3), y + 38, each, 16).build()).active = tab != i;
+			}).tooltip(Tooltip.create(text(way(i) + ".tip"))).bounds(from, y + 38, each, 16).build()).active = tab != i;
 		}
 		List<WithinExecutions.Row> rows = rows();
 		this.scroll = Math.clamp(this.scroll, 0, Math.max(0, rows.size() - ROWS));
@@ -126,18 +147,20 @@ public final class ExecutionsScreen extends Screen {
 			boolean open = row.lock().isEmpty();
 			Component label = Component.literal(row.picked() ? "\u2714 " : random() && open ? "~ " : "").append(name(row.kind()))
 				.append(row.usual() && open ? Component.literal(" ").append(text("execution_usual")) : Component.empty());
-			var button = FlatButton.builder(label, b -> pick(row, false)).bounds(x + 7, y + 60 + i * ROW_H, listWidth(), ROW_H - 2);
+			// (the web slinger's are each switched on and off; the rest are picked one over another)
+			var button = FlatButton.builder(label, b -> pick(row, web())).bounds(x + 7, y + 60 + i * ROW_H, listWidth(), ROW_H - 2);
 			if (!open) {
-				button.tooltip(Tooltip.create(Component.translatable("screen.jaymospowers.within.execution_needs",
-					Component.translatable("skill.jaymoskingdoms.perk." + row.lock()))));
+				button.tooltip(Tooltip.create(row.lock().equals(ExecutionPicks.WEB_LOCK) ? text("execution_web_growth")
+					: Component.translatable("screen.jaymospowers.within.execution_needs", Component.translatable("skill.jaymoskingdoms.perk." + row.lock()))));
 			}
 			addRenderableWidget(button.build()).active = open;
 		}
 		int third = (w - 22) / 3, foot = y + HEIGHT - 24;
 		addRenderableWidget(FlatButton.builder(text("execution_reset"), b -> ask(ExecutionPicks.USUAL, List.of())).bounds(x + 7, foot, third, 18).build())
-			.active = !rows.isEmpty() && (random() || rows.stream().anyMatch(WithinExecutions.Row::picked));
+			.active = !rows.isEmpty() && (web() ? rows.stream().anyMatch(r -> r.lock().isEmpty() && !r.picked())
+				: random() || rows.stream().anyMatch(WithinExecutions.Row::picked));
 		addRenderableWidget(FlatButton.builder(text("execution_random"), b -> ask(ExecutionPicks.ANY, List.of())).bounds(x + 11 + third, foot, third, 18).build())
-			.active = !rows.isEmpty() && !random();
+			.active = !web() && !rows.isEmpty() && !random();
 		addRenderableWidget(FlatButton.builder(text("page.string"), b -> ClientPlayNetworking.send(new WithinEditor.Ask(this.page.style())))
 			.bounds(x + 15 + 2 * third, foot, third, 18).build());
 	}
@@ -155,7 +178,7 @@ public final class ExecutionsScreen extends Screen {
 		if (!mix || !row.picked()) {
 			kinds.add(row.kind());
 		}
-		ask(kinds.isEmpty() ? ExecutionPicks.USUAL : ExecutionPicks.THESE, kinds);
+		ask(kinds.isEmpty() && !web() ? ExecutionPicks.USUAL : ExecutionPicks.THESE, kinds);
 	}
 
 	/** The row under the mouse, or null. */
@@ -195,7 +218,7 @@ public final class ExecutionsScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partial) {
 		int x = left(), y = top(), w = panelWidth();
 		UiStyle.panel(graphics, x, y, w, HEIGHT, UiStyle.ACCENT);
-		UiStyle.header(graphics, this.font, x, y, w, null, this.title, text("hint.executions_short"), UiStyle.ACCENT, 0);
+		UiStyle.header(graphics, this.font, x, y, w, null, this.title, text(web() ? "hint.executions_web" : "hint.executions_short"), UiStyle.ACCENT, 0);
 		List<WithinExecutions.Row> rows = rows();
 		if (rows.isEmpty()) {
 			UiStyle.line(graphics, this.font, text("execution_none"), x + 10, y + 66, listWidth() - 4, UiStyle.HINT);
@@ -227,6 +250,10 @@ public final class ExecutionsScreen extends Screen {
 			this.began = now;
 		}
 		float t = (now - this.began) / 50.0F * Finishers.pace(kind, true) % (kind.length + REST);
+		if (kind.scene()) {
+			scene(graphics, player, kind, t, x, y, h);
+			return;
+		}
 		EntityRenderer<? super LivingEntity, ?> renderer = this.minecraft.getEntityRenderDispatcher().getRenderer((LivingEntity) player);
 		EntityRenderState state;
 		FinisherPose.Demo.shown = new FinisherPose.Demo(kind, Math.min(t, kind.length - 0.01F), !this.page.weapon().isEmpty());
@@ -236,6 +263,42 @@ public final class ExecutionsScreen extends Screen {
 			FinisherPose.Demo.shown = null;
 		}
 		drawFigure(graphics, player, state, this.page.weapon(), x, y, FIGURE_W, h);
+	}
+
+	/** You and a husk, acting a two-body move out side on. */
+	private void scene(GuiGraphicsExtractor graphics, LocalPlayer player, Finishers.Kind kind, float t, int x, int y, int h) {
+		if (this.husk == null) {
+			this.husk = net.minecraft.world.entity.EntityTypes.HUSK.create(player.level(), net.minecraft.world.entity.EntitySpawnReason.LOAD);
+		}
+		if (this.husk == null) {
+			return;
+		}
+		// (never in the world, so it has no id till it's given one, and the renderers ask for it)
+		this.husk.setId(HUSK_ID);
+		float at = Math.min(t, kind.length - 0.01F);
+		sceneFigure(graphics, this.husk, kind, at, true, x, y, h);
+		sceneFigure(graphics, player, kind, at, false, x, y, h);
+	}
+
+	private void sceneFigure(GuiGraphicsExtractor graphics, LivingEntity entity, Finishers.Kind kind, float t, boolean foe, int x, int y, int h) {
+		EntityRenderer<? super LivingEntity, ?> renderer = this.minecraft.getEntityRenderDispatcher().getRenderer(entity);
+		EntityRenderState state;
+		ScenePose.Demo.shown = new ScenePose.Demo(com.jaymospowers.core.finisher.scene.Stage.scene(kind), t, foe);
+		try {
+			state = renderer.createRenderState(entity, 1.0F);
+		} finally {
+			ScenePose.Demo.shown = null;
+		}
+		state.shadowPieces.clear();
+		state.outlineColor = 0;
+		if (state instanceof LivingEntityRenderState living) {
+			living.boundingBoxWidth /= living.scale;
+			living.boundingBoxHeight /= living.scale;
+			living.scale = 1.0F;
+		}
+		Quaternionf camera = new Quaternionf().rotateX(-8.0F * (float) (Math.PI / 180.0));
+		Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI).mul(camera);
+		graphics.entity(state, SCENE_SCALE, new Vector3f(0.0F, 1.35F, 0.0F), rotation, camera, x + 1, y + 1, x + FIGURE_W - 1, y + h - 1);
 	}
 
 	static void drawFigure(GuiGraphicsExtractor graphics, LocalPlayer player, EntityRenderState state, net.minecraft.world.item.ItemStack weapon,
