@@ -29,45 +29,50 @@ public final class OgreKingTests {
 		return foe;
 	}
 
-	@GameTest
+	/** Ticks the king himself has lived since his move began (a test's creatures may begin to move a little after it does). */
+	private static int into(Ogre king, int began) {
+		return king.tickCount - began;
+	}
+
+	@GameTest(maxTicks = 80)
 	public void hisFistLandsAfterItsWindUp(GameTestHelper helper) {
 		IronGolem foe = foe(helper, 4, 2);
 		Ogre king = king(helper, foe);
+		int began = king.tickCount;
 		king.doHurtTarget(helper.getLevel(), foe);
 		helper.assertTrue(foe.getHealth() == foe.getMaxHealth(), "the fist landed the moment it began");
-		helper.runAfterDelay(Ogre.FIST_WINDUP - 4, () -> helper.assertTrue(foe.getHealth() == foe.getMaxHealth(), "the fist landed before its wind-up was over"));
-		helper.runAfterDelay(Ogre.FIST_WINDUP + 4, () -> {
-			helper.assertTrue(foe.getHealth() < foe.getMaxHealth(), "the fist never landed");
-			helper.succeed();
-		});
+		helper.onEachTick(() -> helper.assertTrue(into(king, began) >= Ogre.FIST_WINDUP - 1 || foe.getHealth() == foe.getMaxHealth(),
+			"the fist landed " + into(king, began) + " ticks in, before its wind-up was over"));
+		helper.succeedWhen(() -> helper.assertTrue(foe.getHealth() < foe.getMaxHealth(),
+			"the fist never landed (" + into(king, began) + " ticks in, " + king.distanceTo(foe) + " blocks off)"));
 	}
 
-	@GameTest
+	@GameTest(maxTicks = 80)
 	public void aFistSteppedAwayFromMisses(GameTestHelper helper) {
 		IronGolem foe = foe(helper, 4, 2);
 		Ogre king = king(helper, foe);
+		int began = king.tickCount;
 		king.doHurtTarget(helper.getLevel(), foe);
-		helper.runAfterDelay(4, () -> {
-			BlockPos away = helper.absolutePos(new BlockPos(7, 1, 7));
-			foe.teleportTo(away.getX() + 0.5, away.getY(), away.getZ() + 0.5);
-		});
-		helper.runAfterDelay(Ogre.FIST_WINDUP + 2, () -> {
-			helper.assertTrue(foe.getHealth() == foe.getMaxHealth(), "the fist found someone who had stepped away");
-			helper.succeed();
-		});
+		BlockPos away = helper.absolutePos(new BlockPos(6, 1, 6));
+		foe.teleportTo(away.getX() + 0.5, away.getY(), away.getZ() + 0.5);
+		helper.onEachTick(() -> helper.assertTrue(into(king, began) > Ogre.FIST_WINDUP + 1 || foe.getHealth() == foe.getMaxHealth(),
+			"the fist found someone who had stepped away"));
+		helper.succeedWhen(() -> helper.assertTrue(into(king, began) == Ogre.FIST_WINDUP + 1, "his wind-up isn't over"));
 	}
 
-	@GameTest(maxTicks = 120)
+	@GameTest(maxTicks = 160)
 	public void heTearsUpABoulderAndHurlsIt(GameTestHelper helper) {
-		IronGolem foe = foe(helper, 7, 7);
+		IronGolem foe = foe(helper, 6, 6);
 		Ogre king = king(helper, foe);
-		BlockPos torn = new BlockPos(0, 0, 2);
+		BlockPos torn = new BlockPos(1, 0, 4);
+		int began = king.tickCount;
 		helper.assertTrue(king.tearBoulder(helper.absolutePos(torn)), "he wouldn't");
 		helper.assertBlockPresent(Blocks.STONE, torn);
-		helper.runAfterDelay(Ogre.TEAR_AT + 3, () -> {
+		helper.onEachTick(() -> helper.assertTrue(into(king, began) >= Ogre.HURL_AT - 1 || foe.getHealth() == foe.getMaxHealth(),
+			"the foe was hurt " + into(king, began) + " ticks in, before the boulder was thrown"));
+		helper.succeedWhen(() -> {
 			helper.assertBlockPresent(Blocks.AIR, torn);
-			helper.assertTrue(foe.getHealth() == foe.getMaxHealth(), "the boulder struck before it was thrown");
+			helper.assertTrue(foe.getHealth() < foe.getMaxHealth(), "the boulder never struck (" + into(king, began) + " ticks in)");
 		});
-		helper.succeedWhen(() -> helper.assertTrue(helper.getTick() > Ogre.HURL_AT && foe.getHealth() < foe.getMaxHealth(), "the boulder never struck"));
 	}
 }

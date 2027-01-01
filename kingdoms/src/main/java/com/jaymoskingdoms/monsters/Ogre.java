@@ -328,7 +328,7 @@ public class Ogre extends LegendMonster {
 	 */
 	public boolean tearBoulder(net.minecraft.core.BlockPos from) {
 		LivingEntity target = this.getTarget();
-		if (this.busy() || target == null) {
+		if (this.busy() || target == null || !(this.level() instanceof ServerLevel level)) {
 			return false;
 		}
 		this.tearing = from.immutable();
@@ -336,7 +336,7 @@ public class Ogre extends LegendMonster {
 		this.lastStep = this.tickCount;
 		this.swingArm(BOTH);
 		this.playSound(SoundEvents.RAVAGER_ROAR, 1.8F, 0.6F);
-		com.jaymoskingdoms.PowersCompat.tellIncoming(this, target, HURL_AT, false);
+		com.jaymoskingdoms.PowersCompat.tellGlint(level, this.getEyePosition().add(0.0, 0.6, 0.0), true, HURL_AT, this);
 		return true;
 	}
 
@@ -430,8 +430,8 @@ public class Ogre extends LegendMonster {
 				this.fist = FIST_WINDUP;
 				this.fistAt = foe;
 				this.lastStep = this.tickCount;
-				this.playSound(SoundEvents.RAVAGER_AMBIENT, 1.4F, 0.6F);
-				com.jaymoskingdoms.PowersCompat.tellIncoming(this, foe, FIST_WINDUP, false);
+				// (a plain blow is only heard, in his own voice; a red star is for the heavy ones, as his boulder)
+				this.playSound(SoundEvents.RAVAGER_AMBIENT, 1.8F, 0.6F);
 			}
 			return false;
 		}
