@@ -729,3 +729,230 @@ def web_tricks(c):
         c.op("gamemode creative @s")
         c.op("crewforget jaymospowers:web_shooters")
         c.hud(True)
+
+
+# ---- nanites (their own keys have no key until the player gives them one, so they're picked on the ] wheel)
+NANITES_SLOT = "34"                     # (ActionWheelScreen.NANITES)
+SCREEN = "instance.gui.screen."
+
+
+def slots(c):
+    """What the nanites' own wheel offers now, clockwise from the top."""
+    return re.findall(r"Slot\[name=(.*?), does=", peek("net.minecraft.client.Minecraft", SCREEN + "slots"))
+
+
+def nanites(c, name, see=None):
+    """Hold ], the nanites' wheel (by way of the first wheel's Powers ring), this pick, and the Wheel pick key to do it."""
+    wheel = lambda: crew.call("screen").get("screen", "none")
+    done = False
+    c.hold("key.jaymospowers.sit")
+    try:
+        c.until(lambda: "ActionWheelScreen" in wheel() or "PowerWheel" in wheel(), 10, .2)
+        if "ActionWheelScreen" in wheel():
+            c.key("key.keyboard.tab"); time.sleep(.6)
+            w, h = c.screen()["size"]
+            for a in range(0, 360, 20):
+                crew.call("cursor", x=w / 2 + 70 * math.sin(math.radians(a)), y=h / 2 - 70 * math.cos(math.radians(a)))
+                if c.until(lambda: peek("net.minecraft.client.Minecraft", SCREEN + "selected") == NANITES_SLOT, .4, .1):
+                    crew.call("mouse", button="left")
+                    break
+            c.until(lambda: "PowerWheel" in wheel(), 5, .2)
+        c.let_go("key.jaymospowers.sit")
+        time.sleep(.4)
+        there = slots(c)
+        if name in there:
+            w, h = c.screen()["size"]
+            a = 2 * math.pi * there.index(name) / len(there)
+            crew.call("cursor", x=w / 2 + 60 * math.sin(a), y=h / 2 - 60 * math.cos(a)); time.sleep(.5)
+            if see:
+                c.shot(see)
+            crew.call("mouse", button="left")
+            done = c.until(lambda: wheel() == "none", 5, .2)
+        return c.check(f"the nanites' wheel offers {name}", done, there)
+    finally:
+        c.let_go("key.jaymospowers.sit")
+        c.close()
+
+
+def go(c):
+    c.key("key.jaymospowers.wheel_pick", 150)
+
+
+def form(c):
+    m = re.search(r"form: ?(\d+)", attached(c, "jaymosnanites:state"))
+    return int(m[1]) if m else 0                # (NanoForm's place in its list; not saved while it's the body)
+
+
+LEGS, SWARM, RISEN, PLATFORM = 6, 8, 14, 15
+
+
+def with_nanites(scene_):
+    """Nanites in him with everything open, and back to a new host's own body after."""
+    @functools.wraps(scene_)
+    def play(c):
+        c.stage(size=32); clean(c)
+        c.op("nanites max @s"); time.sleep(.5)
+        try:
+            scene_(c)
+        finally:
+            for name in (JUMP, SNEAK, "key.forward", "key.attack", "key.use", "key.sprint"):
+                c.let_go(name)
+            c.op("nanites reset @s")
+            c.op("crewforget jaymosnanites:state jaymosnanites:back_legs_out jaymosnanites:back_legs_all_out jaymosnanites:unbound jaymosnanites:unbound_rested")
+            c.op("gamemode creative @s")
+            c.view("first"); c.hud(True)
+    return play
+
+
+@scene("nanite-legs-tail-and-six-legs", prs=[3097, 3110, 3113, 3027], needs="The legs form's tail of loose cubes, rising on six legs, and climbing a wall on them")
+@with_nanites
+def nanite_legs(c):
+    x, y, z = c.centre
+    fill(c, x - 4, y + 1, z + 9, x + 4, y + 9, z + 10, "minecraft:stone_bricks")
+    if not nanites(c, "Nanite legs", "the nanites' wheel: a ring of pictures, the one pointed at named with what it does; nothing runs over the edge"):
+        return
+    c.hud(False); c.look(0, 0); c.view("front")
+    c.film("seen from the front: his own legs come apart into small cubes that flow into one hanging tail below the waist, thick at the hips, thin at the tip, in his trousers' colours with a violet glow between. "
+           "Broken: no lower half at all, or his plain legs", 4, lambda c: (time.sleep(.5), go(c)), every=60)
+    c.check("he is in the legs form", c.until(lambda: form(c) == LEGS, 5), form(c))
+    c.view("behind")
+    c.film("the tail trails behind him as he goes and sheds cubes from its tip", 3, lambda c: c.key("key.forward", 1300), every=60)
+    c.view("first"); c.hud(True)
+    low = c.state()["pos"][1]
+    if not nanites(c, "Rise up"):
+        return
+    c.hud(False); c.view("front")
+    c.film("the tail splits into six streams of cubes that reach out and plant on the floor round him, and lift him two blocks up. Broken: he floats with no legs under him", 4,
+           lambda c: (time.sleep(.5), go(c)), every=60)
+    high = c.state()["pos"][1]
+    c.check("he stands up on the six legs", form(c) == RISEN and high > low + 1.2, (form(c), low, high))
+    c.view("behind"); c.look(0, -10)
+    tops = []
+
+    def climb(c):
+        c.hold("key.forward")
+        end = time.time() + 7
+        while time.time() < end:
+            tops.append(round(c.state()["pos"][1] - y - 1, 1))
+            time.sleep(.3)
+        c.let_go("key.forward")
+    c.film("he walks on the six legs to the brick wall and up it, the legs' tips stepping from hold to hold on the bricks. Broken: he stops at its foot, or the legs hang in the air", 8, climb, every=60)
+    c.check("the six legs climbed the wall", tops and max(tops) > 5, tops[::3])
+
+
+@scene("nanite-four-back-legs", prs=[3540, 3553], needs="Four legs out of his back: they stand round him, strike beside him, and spare him a fall")
+@in_survival
+@with_nanites
+def back_legs(c):
+    x, y, z = c.centre
+    c.op("gamemode survival @s")
+    if not nanites(c, "Four legs out"):
+        return
+    c.hud(False); c.look(0, 0); c.view("behind")
+    c.film("seen from behind: a small dark block between his shoulders, and out of it four pointed legs pour, harden from the root to the tip and plant on the floor round him. "
+           "Broken: legs out of his stomach, or standing on nothing", 4, lambda c: (time.sleep(.5), go(c)), every=60)
+    c.check("the four legs are out", c.until(lambda: form(c) == LEGS and "Four legs in" in offers(c), 6), form(c))
+    c.view("first")
+    him = foe(c, 0, 3, hp=200, still=True, hits=0)
+    c.op("item replace entity @s weapon.mainhand with minecraft:stick")
+    if him:
+        c.look_at(him); time.sleep(.5)
+        c.op("crewblows on")
+        c.view("behind")
+        c.film("he hits the husk, and a beat after it two of the legs stab it from either side of him", 3, lambda c: (time.sleep(.5), c.attack()), every=50)
+        blows = c.op("crewblows read")
+        mine = re.findall(rf" {him['id']} took \S+ ([\d.]+)", blows)
+        c.check("two legs struck after his own blow", len(mine) >= 3, blows[:500])
+        c.view("first")
+    c.op("kill @e[type=minecraft:husk,distance=..40]")
+    c.hearts()
+    c.op("tp @s ~ ~18 ~"); time.sleep(.3)
+    c.until(lambda: c.state()["ground"], 8, .1); time.sleep(.5)
+    c.check("a fall of eighteen blocks with the legs out costs nothing", c.state()["ground"] and health(c) >= 20, c.state().get("health"))
+
+
+def offers(c):
+    """What the nanites' wheel says, opened and shut again."""
+    c.hold("key.jaymospowers.sit")
+    up = c.until(lambda: "PowerWheel" in crew.call("screen").get("screen", ""), 5, .2)
+    c.let_go("key.jaymospowers.sit")
+    there = slots(c) if up else []
+    c.close()
+    return there
+
+
+@scene("nanite-platform-and-form-to-form", prs=[3992], needs="Straight from the scout swarm to the building platform: it rises, slides with a passenger, and comes in softly")
+@with_nanites
+def platform(c):
+    x, y, z = c.centre
+    c.op(f"tp @s {x + .5} {y + 1} {z - 6.5} 0 0")
+    if not nanites(c, "Scout swarm"):
+        return
+    c.hud(False); c.view("behind")
+    c.film("he comes apart into a flying cloud of cubes", 3, lambda c: (time.sleep(.5), go(c)), every=60)
+    c.check("he is the swarm", c.until(lambda: form(c) == SWARM, 5), form(c))
+    c.look(0, 0)
+    c.key(JUMP, 700); time.sleep(.5)
+    c.hud(True)
+    if not nanites(c, "Building platform"):
+        return
+    c.hud(False)
+    c.film("the cloud turns straight into him again, standing on a flat pad of nine dark blocks in the air, with no moment as himself on the floor", 3, lambda c: (time.sleep(.5), go(c)), every=60)
+    if not c.check("straight from the swarm to the platform", c.until(lambda: form(c) == PLATFORM, 5), form(c)):
+        return
+    under = lambda p: yes(c, f"block {math.floor(p[0])} {math.floor(p[1] - .5)} {math.floor(p[2])} jaymosnanites:nanite_block")
+    a = c.state()["pos"]
+    c.check("its blocks are under him", under(a), a)
+    c.op('summon minecraft:pig ~1 ~0.1 ~ {NoAI:0b,PersistenceRequired:1b,Tags:["crew_rider"]}')
+    c.key(JUMP, 1600); time.sleep(.5)
+    b = c.state()["pos"]
+    c.check("holding Jump raised it", b[1] >= a[1] + 1 and under(b), (a, b))
+
+    def slide(c):
+        for _ in range(3):
+            c.key("key.forward", 60); time.sleep(.12); c.key("key.forward", 60); time.sleep(1)
+    c.film("the pad slides ahead a block at a time with him and the pig on it. Broken: the pig is left in the air, or blocks stay behind in a trail", 5, slide, every=60)
+    d = c.state()["pos"]
+    pig = c.near("minecraft:pig")
+    c.check("two taps forward slid it on", d[2] >= b[2] + 1 and under(d), (b, d))
+    c.check("the pig rode along", pig and pig[0]["dist"] < 3, pig)
+    c.key(JUMP, 60); time.sleep(.12); c.key(JUMP, 60)
+    c.until(lambda: form(c) != PLATFORM and c.state()["ground"], 8)
+    left = c.op(f"execute as @s run fill {math.floor(d[0]) - 6} {math.floor(d[1]) - 4} {math.floor(d[2]) - 6} {math.floor(d[0]) + 6} {math.floor(d[1]) + 2} {math.floor(d[2]) + 6} minecraft:air replace jaymosnanites:nanite_block")
+    c.check("two jumps took it in, and no block of it was left behind", form(c) != PLATFORM and not re.search(r"[1-9]\d* block", left), (form(c), left))
+
+
+@scene("nanite-unbound", prs=[3983], needs="The Unbound: the swarm's ultimate gathers, streams cubes, dives through foes, and splits in three")
+@with_nanites
+def unbound(c):
+    x, y, z = c.centre
+    c.op(f"tp @s {x + .5} {y + 1} {z - 9.5} 0 0")
+    if not nanites(c, "Scout swarm"):
+        return
+    go(c)
+    c.check("he is the swarm", c.until(lambda: form(c) == SWARM, 6), form(c))
+    c.key(JUMP, 300)
+    him = foe(c, 0, 6, hp=300, still=True)
+    # (Back and C)
+    c.hold("key.back"); time.sleep(.2)
+    c.film("a short film: the small cloud swells into a huge one of cubes round a glowing core. Broken: the picture stays black, or only the small swarm is there", 7, lambda c: c.key(C, 200), every=80)
+    c.let_go("key.back")
+    c.calm()
+    live = lambda: peek("net.minecraft.client.Minecraft", "instance.player.dimensions")
+    if not c.check("he is The Unbound: nearly two blocks wide", c.until(lambda: "1.8" in live(), 6), live()):
+        return
+    him = him and again(c, him, 60)
+    if him:
+        c.look_at(him); time.sleep(.3)
+        c.hud(False)
+        c.film("holding attack, a stream of dark cubes flies from the cloud at the husk", 3, lambda c: c.attack(2200), every=60)
+        hit = again(c, him, 60)
+        c.check("the stream hurts the husk", hit and hit["hp"] <= him["hp"] - 10, (him["hp"], hit))
+        c.look_at(hit or him); time.sleep(.3)
+        before = c.state()["pos"]
+        c.film("one tap of use: the whole cloud dives through the husk", 3, lambda c: (time.sleep(.3), c.use(90)), every=50)
+        dived = again(c, him, 60)
+        c.check("the dive went through it for a hard blow", dived and hit and dived["hp"] <= hit["hp"] - 15, (hit, dived))
+        c.check("and carried him on", math.dist(before, c.state()["pos"]) > 5, (before, c.state()["pos"]))
+    c.film("C again: one cloud becomes three smaller ones, and two dart at the husk on their own", 5, lambda c: (time.sleep(.3), c.key(C, 150)), every=60)
+    c.check("it split: his own third is smaller", "1.2" in live(), live())
