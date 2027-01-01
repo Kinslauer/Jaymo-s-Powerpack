@@ -971,7 +971,7 @@ def staves(c):
         c.op("clear @s")
 
 
-@scene("people2-illager-kin", prs=[3264, 3239], needs="Born an illager: a vindicator lets you walk up to it, its talk card opens friendly, and one blow from you turns it on you")
+@scene("people2-illager-kin", prs=[3264], needs="Born an illager: a vindicator lets you walk up to it, its talk card opens friendly, and one blow from you turns it on you")
 @in_survival
 def illager_kin(c):
     card = ("net.minecraft.client.Minecraft", "instance.gui.screen.card.attitude")
@@ -1227,7 +1227,39 @@ def danger(c):
     c.check("away, not past it", steps and max(steps) > 5 and off(at, [x + .5, y + 1, z + 12.5]) > 8, (at, steps))
 
 
-@scene("people2-life-story-pages", prs=[3555, 3562, 3672, 3144], needs="A new life story: a man and a woman side by side, steady; pick one, turn the answers of a page with the arrows, and go back; then a life begins")
+@scene("people2-pyre-keeper", prs=[4294], needs="The Pyre Keeper by night: a horned swordsman in black and red armour with a great odachi, who comes for you with it")
+@in_survival
+def pyre_keeper(c):
+    """Its sword once broke the drawing of every creature in the game: the player and a cow are in the film for that."""
+    c.stage(time_of_day="midnight")
+    c.view("first")
+    c.op('summon minecraft:cow ~2 ~ ~4 {NoAI:1b,PersistenceRequired:1b,Tags:["crew_cow"]}')
+    c.op('summon jaymoskingdoms:pyre_keeper ~ ~ ~9 {PersistenceRequired:1b,Tags:["crew_pyre"],Rotation:[180f,0f]}')
+    if not c.check("he stands there", c.until(lambda: where(c, "crew_pyre"), 6), c.near("pyre_keeper", 24)):
+        return
+    mortal(c)
+    c.op("effect give @s minecraft:regeneration 600 2 true")
+    full, seen = health(c), {"least": 99}
+
+    def fight(c):
+        c.key("key.forward", 400)
+        end = time.time() + 20
+        while time.time() < end:
+            at = where(c, "crew_pyre")
+            if at:
+                c.look_at((at[0], at[1] + 1.6, at[2]), 100)
+            seen["least"] = min(seen["least"], health(c))
+            time.sleep(.2)
+    c.hud(False)
+    try:
+        c.film("a horned fighter in black and red armour swings a very long sword in the dark, with fire on some of the cuts; a cow stands by; broken: no sword in his hands, or nobody and nothing is drawn at all", 22, fight)
+    finally:
+        c.hud(True)
+    c.check("his sword finds the player", seen["least"] < full - .5, (full, seen))
+    c.check("the game still draws", c.state().get("fps", 0) > 0 and where(c, "crew_pyre"), c.state().get("fps"))
+
+
+@scene("people2-life-story-pages", prs=[3555, 3562, 3672, 3144, 2842], needs="A new life story: a man and a woman side by side, steady; pick one, turn the answers of a page with the arrows, and go back; then a life begins")
 def life_story(c):
     import newcomer
     page = ("com.jaymoskingdoms.client.LifeStoryScreen", "draft.step")
@@ -1263,7 +1295,7 @@ def life_story(c):
             if "Back" in words():
                 c.press("Back")
             seen["back"] = c.until(lambda: peek(*page) == seen["page"], 4)
-        c.film("the first question: the answer's picture between two arrows on the left, the player on the right changing with each answer; then back to the man and the woman", 20, pages)
+        c.film("the first question: the answer's picture between two arrows on the left, the player on the right changing with each answer, Back and On second thought each in a row of their own at the foot; then back to the man and the woman", 20, pages)
         c.check("Next turns the page", seen.get("second"), seen)
         c.check("Back goes back to the first page", seen.get("second") and seen.get("back"), seen)
     finally:
