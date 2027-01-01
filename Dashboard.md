@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2027-01-01 02:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2027-01-01 00:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -18,13 +18,27 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-19 waiting for a bot, 0 being built, 0 in review: see [[Kanban]].
+18 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4628 four dragons grow new wings (Kingdoms, 2027-01-01)
+- [ ] #4627 finishers for the symbiote's tendrils and the Octo Core's arms, and a symbiote torn off whoever it has taken (Powers, 2027-01-01)
+- [ ] #4626 dragons shut their wings on the ground, and beat them better (Kingdoms, 2027-01-01)
+- [ ] #4625 waking up inside the black instead of dying (Powers, 2027-01-01)
+- [ ] #4623 the Unburied: a headless giant over the Black Reef, and a way to end the Reef King for good (Powers, Kingdoms, 2027-01-01)
+- [ ] #4621 takedowns the spot makes, weapons torn out of hands, and things pulled down on people (Powers, 2027-01-01)
+- [ ] #4620 the Pallbearer: a giant a hundred blocks tall walks with the Reef King on the last nights (Powers, Kingdoms, 2027-01-01)
+- [ ] #4617 four dragons' poses the right way round (Kingdoms, 2027-01-01)
+- [ ] #4616 the Bellwardens: people who hunt symbiotes once the sky has broken (Powers, Kingdoms, 2027-01-01)
+- [ ] #4614 web slingers have fourteen finishers of their own (Powers, Kitchen, 2027-01-01)
+- [ ] #4613 more block and parry sounds (Powers, 2027-01-01)
 - [ ] #4610 game tests for ash (Kingdoms, Kitchen, 2027-01-01)
+- [ ] #4607 the Big Suit is The Wound - a new five block body, hands and feet that bend, glowing veins (Powers, 2027-01-01)
+- [ ] #4606 every Mohknee house has its own crest (Kingdoms, 2027-01-01)
+- [ ] #4605 follow Kingdoms' moved classes and skills (Powers, Kingdoms, Kitchen, 2027-01-01)
 - [ ] #4604 the camera can follow the one your lock holds out of combat (Powers, Kingdoms, Kitchen, 2027-01-01)
 - [ ] #4601 follow Kingdoms' moved gear, faith and training (Powers, Kingdoms, Kitchen, 2027-01-01)
 - [ ] #4603 lookouts in the Blossom watch towers, straw hats on the farmers (Kingdoms, 2026-12-31)
@@ -70,21 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4549 UI overhaul step 3b: the downed screen and a ready chime (Powers, Kingdoms, 2026-12-31)
 - [ ] #4548 UI overhaul step 3a: HUD-less play and the Glance key (Powers, Kingdoms, Kitchen, 2026-12-31)
 - [ ] #4547 Solmeri grab takes what the crosshair is on, keeps people in the arms, and tears stone (Powers, 2026-12-31)
-- [ ] #4546 UI overhaul step 2: one message line, place names, quiet in a fight (Powers, Kitchen, 2026-12-31)
-- [ ] #4545 Fists that don't block your own view, and weapons that lie in the hands (Powers, 2026-12-31)
-- [ ] #4544 A Solmeri's boulder is in their hands (Powers, Kingdoms, 2026-12-31)
-- [ ] #4543 remove Interactive Foliage and SWAY API for now (Powers, 2026-12-31)
-- [ ] #4542 People sitting on stairs, benches and chairs no longer float (Kingdoms, 2026-12-31)
-- [ ] #4541 The Wolf in the Wood (Kingdoms, 2026-12-31)
-- [ ] #4539 After Longbone: who was there, and whether the crew go home (Powers, Kingdoms, 2026-12-31)
-- [ ] #4538 What the Well Was Promised (Kingdoms, 2026-12-31)
-- [ ] #4535 The Lantern That Went Out: nights two and three (Kingdoms, 2026-12-31)
-- [ ] #4526 A nest to break into, a capsule to do it with, and a hound that finds the taken (Powers, 2026-12-31)
-- [ ] #4525 A hermit at your door, violet fires on the islands, and a stargazer nobody believes (Kingdoms, 2026-12-31)
-- [ ] #4524 The Farwatch's post writes letters (Powers, Kingdoms, 2026-12-31)
-- [ ] #4522 Wake the Living Blade, and ride a drake into a wall (Powers, 2026-12-31)
-- [ ] #4521 Everyone you free weakens the Reef King, and you can pull your symbiote back (Powers, 2026-12-31)
-- …and 1604 older ones.
+- …and 1618 older ones.
 
 ## Health
 

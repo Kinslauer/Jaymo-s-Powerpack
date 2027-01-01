@@ -1695,3 +1695,28 @@ Start with a complete beach town. All picks accepted except compulsory druid tea
 - 2026-12-31 (Andy, web fight film thread): storyboard approved ("The story board looks good"). In the film's fights he uses his sense to counter "both the first attack before the launcher, and the captains attack in the last scene".
 - 2026-12-31 (Andy, studying beasts, PR #4604): Track on a locked beast is for "only rangers and that perk" (Read the Ground). Rangers study faster and everyone else from closer: "make them faster and shorten the range". Claude's numbers: a Ranger half a second within 16 blocks, others a second and a half within 8; a trail shows for 90 s; Sneak + T.
 - 2027-01-01 (Andy, Spider-Man 2 attacks): picked 38 of 43 moves (not the skylight, the see-through, or the three shock ones), on his picks page https://claude.ai/artifact/3XYJhnLRaskiSEaWmfsaJR. Kill = Shift + hold left, spare = Shift + hold right; on downed or guard-broken foes, or a hit streak of 8. The Octo arms' slam also "from a grab, slamming them repeatedly if it would kill"; the electrocute takedown "only ever from our zapped wire"; people with webs or a symbiote may do them to you "but only ever while you are at 1 heart or otherwise almost dead". Built in #4614, #4621, #4627, #4633.
+
+- 2026-12-31 — Andy wants the Web Slinger fight continued outside T3. See [[Film handoff#Web Slinger on the Steam Deck]].
+- 2026-12-31 (Andy, models): Codex redoes Xanu's hair and the Xanu and Arsenal wings when it's back; Claude only opened the PRs (#4602, #4609). See [[Wing and Xanu model handoff]].
+- 2026-12-31 (Andy, symbiotes): every form is white, red or black, except Netherrack and Voidborn. Veyl goes, or is strictly an enemy on Mohknee. Beithir is an imp demon. The full-size Red body is fleshy, with more tendrils that its body contorts with. Built in #4609, with Veyl removed.
+
+### 2026-12-31: Arsenal wings fold into spine armour
+- **Decided:** "these wings should collapse into the portals totally, leaving an armor like overlay using the spines. folding over the body when not in use." All four portal wings do it (Riftstrider, Void, Infernal, Convergence). The skin runs into a small portal ring on the back that stays open; the bones carry no portal lines. Wings are out while gliding and while casting a form ability. Xanu's don't fold into spines: "these wings are made from the symbiote so it collapses into the mass, not visible like the rest."
+- **Decided:** the Black Reef film gets re-recorded whole, later: "we'll rerecord the entire thing but later, so put a task for it on the vault." Task: [[black-reef-rerecord]].
+- **Open:** how the spines lie (armour, back ridge, cape), how the wings open and which wing build; Andy wants to see mockups of each first.
+- **Applies to:** Powers / Arsenal, Xanu / `ArsenalWings`, `RiftstriderLayer`, `SovereignModel`, `Xanu`.
+- **Agent:** [[claude-wing-spines]]
+
+### 2027-01-01: how the folded wings lie, open and who gets the rework
+- **Decided:** each form wears its own lay: Riftstrider, Void Sovereign and Dimensional Convergence wear the spines as armour, Infernal Sovereign as a cape. The spines swing out to glide, and the wings go out through the portal to cast. Every wing uses the `WingRig` rework, Xanu's too. "dimensional's armor should be made of the spines, revealing the full void like nadir underneath. this way it looks less like it's just running straight up and down the body, and moreso making up the armor peices."
+- **Also decided:** "I think all our dragons need the wing rework too. I know some of them are really struggling." That's a task of its own and starts once #4615 has merged.
+- **Applies to:** Powers / Arsenal, Xanu, every dragon / `WingRig`, `ArsenalWings`, `SovereignWindows`, `Xanu`.
+- **Agent:** [[claude-wing-spines]]
+
+### 2027-01-01: the dragons' wing rework
+- **Decided:** every dragon gets its own wing shape and pace, shown old beside new first and all eight approved ("done"). Wings open on the ground only to roar, warn somebody off or land, plus a stretch now and then. Hatchlings have stubby wings they can't manage yet.
+- **Decided:** Zephyrus wears Saint's Sylvestria at 0.65 ("do we have a better model for this from saints?"). The Reef Drake and the Great Drake wear Raevyx ("use raevyx in this' place."), the Great Drake "as wide as today, with a shorter body". Eurus and Aeolus keep Kintsugi, baked the right way round ("use the proper model"). Ignivorus keeps its wings shut on the ground when it comes at you too. Raevyx is left alone.
+- **Claude's choice:** the pale drake inside the black keeps its old body (it wasn't on the page).
+- **Next:** the other winged creatures and players' wings (manticore, pegasus and winged horses, harpies, night horror, imps, seraph and herald, stalker and prowler, nethermaw, vampire, xenoform, fae), looked at and shown to him.
+- **Applies to:** Kingdoms dragons (#4626, #4628, #4634), Powers Black Reef drakes (#4634).
+- **Agent:** [[claude-dragon-wings]]

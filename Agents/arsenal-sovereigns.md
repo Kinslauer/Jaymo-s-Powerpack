@@ -2,6 +2,7 @@
 status: in-review
 task: Three Sovereign forms for Arsenal
 branch: codex/arsenal-sovereigns
+pr: 4590
 mods: powers
 owns:
   - src/main/java/com/jaymospowers/power/arsenal/
@@ -17,3 +18,5 @@ Local 69edec7d29 supersedes the earlier unlock description. Infernal on the Neth
 Draft PR https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4590 against master, head 531ecfee6f. Merged Overdrive, Flourish upkeep, Luce and Demolition. Convergence now wears blue-black End plate with teal edges, paired pauldrons, chestplate, plated spine, leggings and greaves. Both wings use the End sky. All 18 final offline views have a connected silhouette. Shader motion and combat poses still need in-game review.
 PR #4590 head 6d87635804. Wing count now 2/2/6, close fold at rest, larger Convergence spread, animated void crown. Powers build and packaged textures verified. Xanu named in Reef-Invasion-Plan.md. His projected wings use the player crown rig at the boss scale for comparison only.
 PR #4590 head 295c200300 supersedes the earlier wing projection. Xanu now uses the Black Reef v2 body, white locks, ember and rally wing geometry adapted from king2.py. Chose the existing frenzy threshold to reveal wings. No combat changes. Offline masks measured 15/9/9 block Sovereign spans, unchanged folds. Check animation, shader and frenzy in game.
+
+PR #4590 merged 2026-12-31. The follow-up on the wings and Xanu's hair (draft #4602, plus an unfinished rework) is in [[Wing and Xanu model handoff]].

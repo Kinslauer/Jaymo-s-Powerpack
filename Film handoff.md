@@ -13,9 +13,61 @@ Read `LESSONS.md` before any scene, and add every new note from Andy to it.
 
 ## Where things stand
 
-- The method below works. The Arsenal against the Skeleton Lord (first person) is the test scene: `retaking/fight-first-person-2.mp4`, 41.8 s, sent to Andy on 2026-12-31, **not approved yet**. It joins takes 28, 27 and `end1` (`retaking/cut2.sh`, `fightmix2.py`, `fin.sh`).
+- The method below works. The Arsenal against the Skeleton Lord (first person) is the test scene. The third cut is `retaking/fight-first-person-3.mp4` (about 45 s, 720p), sent to Andy on 2026-12-31, **not approved yet**. It joins five takes: `open5b`, `rain7c`, `rain8c`, `dam6`, `end6` (`retaking/cut3.sh`, its parts in `cut3.segs`). What we learned making it: "The Skeleton Lord refilm" below.
 - Working on film: rift katana, sheathed katana (iai) with the first cut from the scabbard, rift steps out and back in, sword parry, storing blows on the rift arms and giving them back, crescent sweep, both void flintlocks firing, thrown blades (Barrage), chains and drag, cannons.
-- Web Slinger village fight: `town13` is **rejected** (not trackable). The board `farwatch-film/boards/web-slinger.html` (35 s) is **approved** (Andy, 2026-12-31: "The story board looks good"), with two changes of his in it: Axe and Crossbow are webbed to the ground after the slam (needs PR #4608, `WebDown`, in the film copy's Powers and Kitchen), and his Spider-Sense counters both Axe's first swing, before the launcher, and the Captain's. In the game: the bolts flash (`WebSenseCue.CUE`), a dodge within 10 ticks slips the blow, then right click within 30 ticks (`WebCounter`) strikes back. He must be ascended and have feathers. The game picks one of nine counters at random; the board wants the heel kick (`HEEL_KICK`) for Axe and the web to the eyes, jabs and cross (`BLIND_JABS`) for the Captain. Next: find clear ground in the village, then one real still a shot for Andy. Nothing new is filmed yet.
+- Web Slinger village fight: `town13` is **rejected** (not trackable). The board `farwatch-film/boards/web-slinger.html` (35 s) is **approved** (Andy, 2026-12-31: "The story board looks good"), with two changes of his in it: Axe and Crossbow are webbed to the ground after the slam (needs PR #4608, `WebDown`, in the film copy's Powers and Kitchen), and his Spider-Sense counters both Axe's first swing, before the launcher, and the Captain's. In the game: the bolts flash (`WebSenseCue.CUE`), a dodge within 10 ticks slips the blow, then right click within 30 ticks (`WebCounter`) strikes back. He must be ascended and have feathers. The game picks one of nine counters at random; the board wants the heel kick (`HEEL_KICK`) for Axe and the web to the eyes, jabs and cross (`BLIND_JABS`) for the Captain. **First full cut, 2027-01-01:** all eight shots filmed and joined, `farwatch-film/web-slinger/village-fight-1.mp4` on the PC (29 s, 720p, no sound yet), sent to Andy, **not approved yet**. How it was made: "Web Slinger on the Steam Deck" below.
+
+### Web Slinger on the Steam Deck
+
+All eight shots were refilmed on the night of 2026-12-31 to 2027-01-01, because Andy saw that the body clipped and a Cordon patrol walked in ("i think you shoulkd reset the scene, with the few fixes"). The older T3 takes are kept in `game/film/keep-t3-2026-12-31/`.
+
+- **Where things are** (Deck, `/home/deck/farwatch-film/`): the chosen takes `game/film/keep-chosen/1.mp4` to `8.mp4`, the cut `game/film/cut2.mp4`, every take `game/film/takesS/tN.{mp4,log,jpg}`, the driver `rig/orders/BoardFilm.java`.
+- **Scripts:** `rig/all8.sh SHOTS` waits for the world, prepares it and films; `rig/take1.sh SHOTS` films only; `rig/join8.sh OUT SHOT:FILE:FROM:TO ...` trims and joins. Compile the driver with `rig/cls.sh` (it must say `ok`).
+- Start: read `LESSONS.md`, take the turn with `rig/turn.sh`, start with `rig/go.sh` (about 4 minutes), then `rig/join.sh open`. Restart the game when it slows.
+- Village set at `OX=938, OY=76, OZ=13`, golden sunset, Complementary Unbound. Same wide camera for 1 and 8.
+
+| Shot | Take used, seconds kept | What it shows |
+|---|---|---|
+| 1 | t1, 0 to 3.8 | Slinger on the left roof, the three walk in |
+| 2 | t1, 0 to 2.3 | Crossbow's eyes: the swing and the dive kick |
+| 3 | t19, 0.5 to 6.8 | Sense flash, dodge, heel kick, pull, launcher, pull in the air, punch, kick |
+| 4 | t4, 0.35 to 1.85 | Off Axe's head, the bolt passes under his feet, the web takes Crossbow up |
+| 5 | t4, 0 to 2.3 | Crossbow's eyes: reeled in, punch, kick |
+| 6 | t7, 0.3 to 3.3 | The slam, both strapped to the grass |
+| 7 | t16, 0.6 to 6.2 | Sense flash, duck, web to the eyes and jabs, webs, haul, upside-down drop kick, zip kick in the air |
+| 8 | t5, 0.5 to 4.9 | All three down, he looks, zips back to his roof |
+
+**One fault a round** (Andy: "youre not fixing anything, check the handoff for how that session, fixed something every iteration"). See one fault, find why, change one thing, film, look.
+
+| What we saw | Why | What changed | Checked |
+|---|---|---|---|
+| Axe in pieces at the waist, his arms through his head | Game bug in the vindicator's walk and bare arms | PR 4619, merged | Seen on film |
+| Air blows missed | Thirst slowed him | Watered before every take | Seen on film |
+| Storm over the set | Kingdoms' disasters move in whatever the weather says | `kingdom disaster clear` in `take-board.sh` | Seen on film |
+| House burnt | Lightning and fire spread | Mended (1,251 blocks), fire spread off | Seen on film |
+| His body see-through or missing | Game bug: a player who never made a villager look had no body drawn | PR 4624, merged | Seen on film: solid |
+| A Cordon patrol joined in | Patrols hunt anyone with powers in the wild, by design | `onlyCast` removes anybody not in the cast | No patrol since |
+| Yellow box round a chest | Kitchen's outline on things you can use | Hidden every tick, film only | Seen on film |
+| Shot 4: bolt in his foot, web missed Crossbow | Bolt aimed at his body, and he faced the wrong way | Bolt fired earlier and lower, he faces Crossbow | `takes4/t4` |
+| Shot 6: Crossbow lived and flew into the Captain | Too much health | 7 health | `takes6/t7` |
+| Shot 8: slid off the roof | The zip overshoots | Steered to the ridge once he is above 5 blocks | `takes8/t5` |
+| Shot 3 began with him limp | Left over from the last take | Limpness ended before every take | Seen on film |
+| Shot 3: last air blows missed | One pull in the air leaves Axe 3 to 4 blocks off | Pull tapped again until Axe is within 1.9 blocks | `takes3/t19` |
+| Shot 7: the picture jumped wide | Kingdoms sets its own field of view during film moves | The option is set to the rig's every tick | Seen on film |
+| Shot 7: drop kick hit air, the Captain never moved | Game bug, two causes: the web's hold stopped the web's own pull, and the sixth web shot makes a cocoon that puts him back on his spot every tick. Found by logging him tick by tick, after a first fix that was only half of it | PR 4629 | `takes7/t11`: hauled 6.5 blocks in, kick lands |
+| Shot 7: both flew out of the picture | The launch goes 9 blocks up | Camera pulls back and tilts up with them, shot 24 ticks longer | `takes7/t16` |
+| Shot 7: the zip kick never started | The film camera had turned his eyes elsewhere when C was pressed | Eyes put on the Captain first | `takes7/t16`: 16 health to 3 |
+| Shot 8: a speech bubble in the first frames | Left from the villager | Cut out | Gone in `cut2` |
+
+**Film-only help in this cut** (tell Andy if asked what is real): every blow and every web move is the game's own. Helped along: water and healing, far more health for him, no damage while he dodges, Axe and the Captain held from swinging when it isn't their turn, Crossbow's lower health, no nets, patrols, storms or fire spread, his aim and the steer to the roof, the chest outline and his fade off.
+
+**Before the next take** (Andy, 2027-01-01: the character "keeps taking damage and going down due to exposure to the elements, hunger and thirst"): in the film world run `gamerule jaymoskitchen:thirst false`, `gamerule jaymoskitchen:body_heat false` and `effect give @a minecraft:saturation infinite 0 true`. Read from the code, not run yet. Andy said "Stop for now" that night: wait for their go-ahead before filming, adding sound or merging PR 4629.
+
+**Traps:** a stopped take leaves its log in the next one. The film copy's Powers and Kingdoms jars are patched with the fixes above (originals in `mods-bak/before-clipfix/`, patched classes and patcher in `mods-bak/patched-2027-01-01/`): replace them with a normal build once the fixes are released. The air kick only follows the punch with no gap. A tap of Yank is the drop kick only on a webbed foe.
+
+**Open:** sound. A webbed foe is hardly thrown sideways by the zip kick, because the web's hold eats the throw: Andy hasn't said whether it should be. Andy said "one of them keeps netting me" and hasn't said who.
+
+[PR #4608](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4608) supplies the strapping to the ground. Still a draft, 10 of 10 checks green. It touches the same lines of `WebRisingKick` as PR 4629.
 - Not solved: see "Open problems".
 
 ## Rules you can't break
@@ -191,6 +243,54 @@ Anything timed in milliseconds instead of ticks (TaCZ's guns are) runs twice as 
 - **Join takes where a rift or a cannon flash fills the view** (`rig/purple.py TAKE` finds the rifts). Tell Andy where the joins are.
 - Sound is built separately, because the game runs muted: `retaking/fightmix2.py` places the game's own sounds at each move. `onsets.py` finds the moments in the picture (red = a hit, purple = a rift, white = a blast). Run it with `PACKROOT` set to a full checkout of the repo; the old `packfiles/gatekeeper-checkout` is no longer complete.
 - Watch it whole before sending. Send with SendUserFile, under 30 MB.
+
+## The Skeleton Lord refilm: what was done, what went wrong, what fixed it
+
+Andy asked for this record (2026-12-31). **Seen on film** means the fix was checked in a later take. **Not proven** means we only think so.
+
+### What was done
+- The fight was split into four parts, each with its own script: opening (`openf.txt`), rainstorm (`rain.txt`), sword of Damocles (`storm.txt`), ending (`endf.txt`). `rig/parts.sh N` films them one after another in one game; `rig/parts6.sh N` films whichever parts are in its list. One bad part no longer costs the whole fight.
+- One driver plays all of them: `orders/Show.java`; `java Show STEP` jumps to a part.
+- Outside cameras: `low()` (a skeleton's eye height, off to the side), `high()` (above the terrace), `over` (behind him).
+- `retaking/cut3.sh TAKE:FROM:TO ...` joins the parts at 2x and builds the sound from the same list, so picture and sound can't drift apart.
+
+### What went wrong, round by round
+| What we saw | Why | What changed | Checked |
+|---|---|---|---|
+| Fell or was knocked off the terrace; once he died and every later part was spoiled | Big blows, and rift steps past the edge | Invisible walls round the terrace (`setup.txt`), knock-back limited (`steady`), no blow over 45 counts (`guard`) | Seen on film |
+| After a death, parts filmed the "Who are you?" screen | The character had started a new life | Put the saved character file back; keep a copy before filming | Seen on film |
+| Nothing could hurt him, so no parry | The restored file said "can't be hurt" | `java Mortal` before every take | Seen on film: parry logged in `open5b` |
+| Rift up carried him over a skeleton, not high into the air | Footwork's F goes over any foe near the line he looks along | `line()` looks for a clear direction first | Better, not sure: about half the rain takes still miss. Film three or four |
+| The minion camera never came on | The rig couldn't find a creature whose name has the mod's name in front | Fixed in `Rig.java` | Seen on film |
+| Legs hidden against the black cave | No light where he hangs | Invisible light blocks up there, film world only | Seen on film |
+| On fire in the air, flames over the legs | Something in the fight lit him | Put out every tick, film only | No flames in the later takes |
+| Body see-through, head solid | Shoulder Surfing fades the player when it thinks he blocks its view, even when our camera is somewhere else | `adjust_transparency = false` in the film copy's `shouldersurfing-client.toml` | Seen on film |
+| Legs still hidden | Rain Storm turns him head-down, and the skeleton stood right under him | `low()`: 4 to 6 blocks to the side with nothing between | Seen on film (`rain8c`): whole body shows, small and in dark armour |
+| Sword of Damocles missed | It falls where you aimed and follows nobody | Hold the Lord there, then rift out | Seen on film |
+| High camera stood behind the great sword or a pillar | It only checked one line | `high()` also checks lines around it | Seen on film in `dam6` only |
+| The Lord died before the finishing blow (`end7`) | His health ran out to ordinary blows | Nothing yet: used `end6` | **Open** |
+| His body filled the picture for single frames | He stood in the camera | Cut out. Sheets at 1 or 2 pictures a second missed them | Checked at 30 pictures a second |
+| A goose honked in the cave | The game really played it | Left out in `mixlog.py` (`DROP`) | Out of the sound list |
+
+### What didn't work
+- One long take of the whole fight: something always spoiled it.
+- Trusting a contact sheet at 1 picture a second. Look at every join at 12 or more.
+- A camera in the real skeleton's eyes: it gets thrown about, killed, or stands right under him.
+- Trusting the first take in a fresh game. It sometimes pulls a gun or no blade: film a spare.
+- Dance Macabre: tried, never confirmed in the log, so it isn't in the film.
+
+### Before the next fight, check
+1. A copy of the character file is saved, and `java Mortal` is in the take script.
+2. Walls round the stage, light where the action is, Shoulder Surfing's fade off.
+3. One short take of **each** camera and each special move, looked at full size, before filming all parts.
+4. The log names the move (`MOVE`, `PARRY`, `rain begins`). Never say a move is in the film because a key was pressed.
+5. Same clothes in every part: compare the sleeves before cutting.
+6. Three or four takes of anything in the air.
+7. Every join looked at closely, and the sound list read for things that don't belong.
+8. Tell Andy every film-only help used, and which camera isn't what was asked for.
+
+### Film-only helps in this cut (never copy to the pack)
+Extra health, blows over 45 and falls ignored, limited knock-back, invisible walls and lights, fire put out, tougher Lord and skeletons in the rain, a hidden helmet on the Lord, stray blinks off, the pack's clash and heavy-swing recordings laid in where the game has no real sound.
 
 ## Things that cost me time
 
