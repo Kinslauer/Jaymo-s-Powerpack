@@ -43,6 +43,7 @@ Andy's UI overhaul picks (2026-12-30, d2, d3, l2, l3, e2, m2, n1, n2). While "Hi
   `HudZones.place(zone, id, row, w, h, value)`, or call `HudZones.poke(id)`. All show while Glance is held.
 - Glance: hold Caps Lock (`Glance.fade()`, shared as `jaymos:glance`). It also peeks Auto HUD's bars up, lets the effect
   icons, Jade's panel and Ember's Atlas's coordinate lines show, and puts the place and coordinates under the eye (top row 40).
+  Auto HUD doesn't watch effects (`Glance.quietEffects`): a running one would keep every bar up for good.
 - `client/hud/BodyBlock` (our HUD style only): health, armour, food, thirst, wind and warmth, bottom-left corner. It takes over
   vanilla's rows and the rows mods hang on them; they read `jaymos:body_block` to step aside. Kitchen shares its readings
   (`jaymos:body_readout`), Kingdoms a vampire's blood (`jaymos:body_food`).

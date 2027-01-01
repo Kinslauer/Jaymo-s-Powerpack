@@ -287,6 +287,10 @@ public final class PickerLayout {
 			Entry e = entries.get(i);
 			int x = this.listX + i % this.cols * (cw + 3), y = this.bodyTop + r * this.rowH, h = this.rowH - 2;
 			boolean isPicked = i == picked, isHover = i == hover && !e.locked();
+			// (a dark plate first, as the panels either side have: the row's own shade is see-through, and pale words vanish on a bright sky)
+			if (this.storyRow == 0) {
+				graphics.fill(x, y, x + cw, y + h, Ui.PANEL);
+			}
 			graphics.fill(x, y, x + cw, y + h, isPicked ? Ui.ROW_PICKED : isHover ? Ui.ROW_HOVER : Ui.ROW_ALT);
 			if (isPicked) {
 				rim(graphics, x, y, cw, h, accent);

@@ -70,8 +70,11 @@ final class KeyConflicts {
 	 * walk slowly comes off Caps Lock (unbound, Controls can set it again).
 	 * v24: Andy's UI overhaul picks (2026-12-30): Caps Lock holds Glance ({@code client.hud.Glance}), and "Combat mode can
 	 * stay on tab" (a tap of Tab toggles it), so combat mode's own key comes off Caps Lock (unbound, Controls can set it).
+	 * v25: Simple Voice Chat mutes the microphone on M, the journal, and switches itself off on N, Xaero's new waypoint. Until
+	 * its first-run questions are answered any of its keys opens them instead, so a new player's first M showed those and
+	 * not the journal. Both come off (unbound, Controls can set them again), being buttons in its own menu (F6).
 	 */
-	private static final String MARKER = "jaymospowers-keys-v24";
+	private static final String MARKER = "jaymospowers-keys-v25";
 
 	/** Key mapping name → where it goes (unknown = unbound), applied only while it's still on {@code from} (or one of several, split by |). */
 	private record Move(String from, String to) {
@@ -97,6 +100,8 @@ final class KeyConflicts {
 		Map.entry("key.jaymospowers.front_camera", new Move("key.keyboard.f6", "key.keyboard.f7")),
 		Map.entry("key.voice_chat_group", new Move("key.keyboard.g", "key.keyboard.unknown")),
 		Map.entry("key.hide_icons", new Move("key.keyboard.h", "key.keyboard.unknown")),
+		Map.entry("key.mute_microphone", new Move("key.keyboard.m", "key.keyboard.unknown")),
+		Map.entry("key.disable_voice_chat", new Move("key.keyboard.n", "key.keyboard.unknown")),
 		Map.entry("key.takeaseat.sit", new Move("key.keyboard.x", "key.keyboard.unknown")),
 		Map.entry("key.autohud.toggle-hud", new Move("key.keyboard.h", "key.keyboard.unknown")),
 		Map.entry("key.tacz.open_config.desc", new Move("key.keyboard.t", "key.keyboard.unknown")),
