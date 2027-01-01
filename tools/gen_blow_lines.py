@@ -48,11 +48,13 @@ OTHER = {
     "troll": ("troll_forest", "troll", None), "zombified_imp": ("imp", "imp", None), "town_golem": ("town_golem_diamond", "town_golem_diamond", None),
     "river_wretch": ("river_drowned", "river_drowned", None), "fog_wisp": ("fog_wight_wisp", "fog_wight_wisp", None),
     "notus_dragon": ("fire_dragon", "fire_dragon", "NOTUS_SCALE"), "boreas_dragon": ("fire_dragon", "fire_dragon", "BOREAS_SCALE"),
-    "zephyrus_dragon": ("zephyrus", "zephyrus", None), "aetherion_dragon": ("aetherion", "aetherion", "AETHERION_SCALE"),
+    "zephyrus_dragon": ("sylvestria", "sylvestria", "ZEPHYRUS_SCALE"), "aetherion_dragon": ("aetherion", "aetherion", "AETHERION_SCALE"),
     "stegonaut_dragon": ("stegonaut", "stegonaut", "STEGONAUT_SCALE"), "atroxiia_dragon": ("atroxiia", "atroxiia", "ATROXIIA_SCALE"),
     "varasuchus_dragon": ("varasuchus", "varasuchus", "VARASUCHUS_SCALE"), "ignivorus_dragon": ("ignivorus", "ignivorus", "IGNIVORUS_SCALE"),
     "raevyx_dragon": ("raevyx", "raevyx", "RAEVYX_SCALE"),
 }
+# (a monster whose blows are clips made for something else: the clip, the blow's own name in the code, and how fast it's played)
+MOVES = {"zephyrus_dragon": {"eat": ("bite", 2.0), "feather_flare": ("sweep", 1.5), "feather_flare_air": ("sweep_air", 1.5)}}
 # (the giants of the aether, one body: Element's keys, and AetherGiant's height over its model's)
 GIANTS = ("highfield", "magnetic", "arctic", "irradiated")
 OTHER.update({f"{key}_giant": ("aether_giant", "aether_giant", 30.6 / 2.64) for key in GIANTS})
@@ -61,10 +63,16 @@ HELD = {"pyre_keeper": ("weapon", (0.0, 2.0, -29.0))}
 GRAVEYARD = {name: ("corrupted_illager", "corrupted_illager", None) for name in ("corrupted_vindicator", "corrupted_pillager", "corrupted_evoker")}
 
 
+# (models waiting for their creature: nothing by that name is in the game yet, and the game test refuses a line for one)
+UNBORN = {"servo_guard"}
+
+
 def files(root, base):
     found = {}
     for path in glob.glob(f"{HERE}/{root}/assets/{base}/geckolib/models/**/*.geo.json", recursive=True):
-        found[os.path.basename(path)[:-9]] = path.replace("\\", "/")
+        name = os.path.basename(path)[:-9]
+        if name not in UNBORN:
+            found[name] = path.replace("\\", "/")
     return found
 
 
@@ -235,7 +243,7 @@ def size(model):
     return max((math.dist(at(placed, bone, c), (0.0, 0.0, 0.0)) for bone in model.bones for c in model.corners(bone)), default=1.0)
 
 
-def blow(model, animation, name=""):
+def blow(model, animation, name="", pace=1.0):
     """The leading limb every STEP ticks: [right, up, ahead] of its root and of its tip."""
     length = animation.get("animation_length", 0)
     limbs = model.limbs()
@@ -245,9 +253,9 @@ def blow(model, animation, name=""):
             break
     if not limbs or not length:
         return None
-    ticks = min(int(length * 20), 160)
+    ticks = min(int(length * 20 / pace), 160)
     paths, far = [], WILD * size(model)
-    poses = [model.pose(animation, tick / 20.0) for tick in range(0, ticks + 1, STEP)]
+    poses = [model.pose(animation, tick * pace / 20.0) for tick in range(0, ticks + 1, STEP)]
     for root, bone, tip in limbs:
         pivot = model.pivot(root)
         path = [(at(p, root, pivot), at(p, bone, tip)) for p in poses]
@@ -309,11 +317,16 @@ def table(root, spaces):
                 clips.update(animations(path))
             blows = {}
             model = Model(models[model_name])
+            moves = MOVES.get(name)
             for clip, animation in clips.items():
-                short = clip.split(".")[-1]
-                if not BLOW.search(short) or NOT_BLOW.search(short):
+                short, pace = clip.split(".")[-1], 1.0
+                if moves:
+                    if short not in moves:
+                        continue
+                    short, pace = moves[short]
+                elif not BLOW.search(short) or NOT_BLOW.search(short):
                     continue
-                line = blow(model, animation, short)
+                line = blow(model, animation, short, pace)
                 if line:
                     size = drawn if isinstance(drawn, float) else scale.get(drawn or model_name, 1.0)
                     if size != 1.0:

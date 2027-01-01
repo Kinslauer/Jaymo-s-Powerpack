@@ -75,6 +75,7 @@ public final class DragonsClient {
 	 * head and tail: Atroxiia's serpent tail and Varasuchus's are long).
 	 */
 	static final float STEGONAUT_SHADOW = 2.25F, STEGONAUT_SCALE = 1.0F, STEGONAUT_REACH = 4.6F;
+	static final float ZEPHYRUS_SCALE = 0.65F, ZEPHYRUS_REACH = 11.0F;
 	static final float ATROXIIA_SHADOW = 2.0F, ATROXIIA_SCALE = 0.94F, ATROXIIA_REACH = 17.5F;
 	static final float VARASUCHUS_SHADOW = 2.4F, VARASUCHUS_SCALE = 0.89F, VARASUCHUS_REACH = 13.5F;
 	/** Ignivorus, the Nether's fire dragon on Saint's model: shadow, drawn size, reach (its tail, 23 blocks back at full size). */
@@ -102,8 +103,9 @@ public final class DragonsClient {
 		// saddle, Boreas smaller
 		EntityRenderers.register(Dragons.NOTUS_DRAGON, c -> new FireDragonRenderer<>(c, "notus", NOTUS_SHADOW, NOTUS_SCALE));
 		EntityRenderers.register(Dragons.BOREAS_DRAGON, c -> new FireDragonRenderer<>(c, "boreas", BOREAS_SHADOW, BOREAS_SCALE));
-		// our own model, drawn and animated by GeckoLib (kingdoms/art/zephyrus.bbmodel)
-		EntityRenderers.register(Dragons.ZEPHYRUS_DRAGON, c -> new ZephyrusDragonRenderer(c, ZEPHYRUS_SHADOW));
+		// Saint's own Sylvestria, down to Zephyrus's length
+		EntityRenderers.register(Dragons.ZEPHYRUS_DRAGON, c -> new SaintsDragonRenderer<>(c, SaintsArt.SYLVESTRIA, ZEPHYRUS_SHADOW, ZEPHYRUS_SCALE,
+			ZEPHYRUS_REACH));
 		// (0.7.329) both eanncrod's Kintsugi wyvern: Eurus small enough to ride, Aeolus vast
 		EntityRenderers.register(Dragons.EURUS_DRAGON, c -> new WindDragonRenderer<>(c, "eurus", new KintsugiDragonModel(), EURUS_SHADOW, EURUS_SCALE,
 			KINTSUGI_REACH).wings("kintsugi", true).ownDeath());
