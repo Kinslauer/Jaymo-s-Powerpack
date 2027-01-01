@@ -22702,3 +22702,8 @@ Andy's Pangaea picks, 2026-12-31.
   click and swats on right click, at his drakes and at him. Then the black falls off it and it comes apart, as it does at once if he's beaten.
 - Its model and skin are our own (`tools/gen_pallbearer.py`). Operators: `/blackshell giant`, `/blackshell giant down`, `/blackshell giant end`.
 - Built, with game tests; not played.
+
+## 0.42.0 (2027-01-01): bare fists stay out of your own head (#4619)
+
+- **Fist poses**: bare arms held a fist stance with the forearm two to five pixels inside the fighter's own head, worst in the air and when looking down. A bent arm is now drawn swung out and down just far enough to clear it (`BodyRig.fist`, `inHead`). It's only the drawing: where a blow strikes, what a guard stops and what a blow meets are read from the arm as it was (`blowFist`, `blowElbow`), and your own first-person view is unchanged.
+- Game test: `HandsTests.bareArmsStayOutOfTheHead`.

@@ -33069,3 +33069,8 @@ them but the server.
 - Every realm and village sworn to the Akane or the Sumi keeps its clan's colours and is given one of twelve crests for good: blossom, three commas, moon, three scales, four diamonds, crane, wave, fan, maple, bamboo, mountain, four eyes. No two houses of a clan share one until all twelve are in use. Settlements that already stand get theirs too.
 - It's on their shields and banners (a castle's own banners are changed for it), on two new banners either side of the torii, and on the back and breast of everyone who lives there. The clans' own people wear the clan's mark, the sun or the disc.
 - `HouseCrests` (new), `CrestLook` (client), `Outfits.heraldry` and `layers`, `BlossomClans.tick`; art by `tools/gen_house_crests.py`. Under a cape or a bulky armour the mark on the body may not show. Not played: how it sits on people is unseen.
+
+## 0.28.35 (2027-01-01): illagers keep their body together when they swing (#4619)
+
+- **Illagers**: a vindicator's or pillager's torso now leans and turns with its swings, stances, rolls and two-handed holds. Before, only the head, arms and legs took the pose and the torso stayed upright behind them (`MobAnimations.apply`).
+- **Vindicators walking to a fight**: the upper body was drawn half a block ahead of the legs. Its hips sit over them again (`sof_vindicator_walk`, `tools/sof_clips.py`).
