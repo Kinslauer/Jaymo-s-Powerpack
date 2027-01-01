@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2027-01-01 04:42). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2027-01-01 04:43). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4625 waking up inside the black instead of dying (Powers, 2027-01-01)
 - [ ] #4623 the Unburied: a headless giant over the Black Reef, and a way to end the Reef King for good (Powers, Kingdoms, 2027-01-01)
 - [ ] #4621 takedowns the spot makes, weapons torn out of hands, and things pulled down on people (Powers, 2027-01-01)
 - [ ] #4620 the Pallbearer: a giant a hundred blocks tall walks with the Reef King on the last nights (Powers, Kingdoms, 2027-01-01)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4546 UI overhaul step 2: one message line, place names, quiet in a fight (Powers, Kitchen, 2026-12-31)
 - [ ] #4545 Fists that don't block your own view, and weapons that lie in the hands (Powers, 2026-12-31)
 - [ ] #4544 A Solmeri's boulder is in their hands (Powers, Kingdoms, 2026-12-31)
-- [ ] #4543 remove Interactive Foliage and SWAY API for now (Powers, 2026-12-31)
-- …and 1614 older ones.
+- …and 1615 older ones.
 
 ## Health
 
