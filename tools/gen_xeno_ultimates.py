@@ -185,6 +185,6 @@ if __name__ == "__main__":
         import importlib
         sys.path.insert(0, str(Path(__file__).resolve().parent / "ultimates"))
         for name in ("pyre", "blur", "prism", "wisp", "gremlin", "knell",
-                     "wyrm", "duplex", "rivet", "gorger", "slipfin", "polestar", "lurk"):  # (0.21.37)
+                     "duplex", "rivet", "gorger", "slipfin", "polestar", "lurk"):  # (0.21.37)
             importlib.import_module(name).paint()
         print("Ultimate skins written under", gx.ROOT)

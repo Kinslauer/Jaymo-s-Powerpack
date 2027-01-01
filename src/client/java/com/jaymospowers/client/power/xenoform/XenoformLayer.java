@@ -107,7 +107,7 @@ final class XenoformLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 		}
 		boolean ending = Boolean.TRUE.equals(state.getData(XenoformClient.ENDING));
 		if (ending) {
-			collector.order(1).submitModel(model, state, poseStack, RenderTypes.eyes(skin(model, state, ultimateModel)), lightCoords, OverlayTexture.NO_OVERLAY,
+			collector.order(1).submitModel(model, state, poseStack, RenderTypes.eyes(model.lit != null ? model.lit : skin(model, state, ultimateModel)), lightCoords, OverlayTexture.NO_OVERLAY,
 				glow(state.ageInTicks), null, 0);
 		}
 		if (ultimateModel) {
@@ -119,13 +119,9 @@ final class XenoformLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 			asterion.submitHeld(state, poseStack, collector, lightCoords);
 		}
 		if (model instanceof XenoFormModels.Wyrm) {
-			// Wyrm's wings: the ender dragon's, small, from the game's own dragon texture
-			WyrmWings wings = WyrmWings.get();
-			renderColoredCutoutModel(wings, WyrmWings.TEXTURE, poseStack, collector, lightCoords, state, -1, 1);
-			if (ending) {
-				collector.order(1).submitModel(wings, state, poseStack, RenderTypes.eyes(WyrmWings.TEXTURE), lightCoords, OverlayTexture.NO_OVERLAY,
-					glow(state.ageInTicks), null, 0);
-			}
+			// the ender dragon's own glowing eyes, and its wings
+			collector.order(1).submitModel(model, state, poseStack, RenderTypes.eyes(WyrmHide.EYES), lightCoords, OverlayTexture.NO_OVERLAY, -1, null, 0);
+			model.submitExtras(state, poseStack, collector, lightCoords);
 		}
 		poseStack.popPose();
 		// the body is drawn by now; let the shadow fall (EntityRenderer skips it for invisible states, after the layers)

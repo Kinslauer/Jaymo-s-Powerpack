@@ -3,8 +3,6 @@ package com.jaymospowers.power.web;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
-import com.geckolib.animation.AnimationController;
-import com.geckolib.animation.RawAnimation;
 import com.geckolib.util.GeckoLibUtil;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.fx.MagicFx;
@@ -36,7 +34,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The pale drake inside the black ({@link InsideBlack}): a drake of the Reef's with the black gone out of it, chained down. Once its chains are
  * broken whoever it waits for can climb on, and it takes them where it's told and comes down. It fights nobody, and nobody can hurt it.
- * It wears the Black Panther Mod's symbiote dragon (CC0 1.0), its skin paled by {@code tools/gen_reef_land.py}.
+ * It wears the Reef's drakes' body ({@link DrakeBody}), gone pale.
  */
 public class PaleDrake extends Mob implements GeoEntity {
 	// ---- tuning ----
@@ -45,6 +43,8 @@ public class PaleDrake extends Mob implements GeoEntity {
 	/** How near over where it's going it begins to come down (blocks), and the longest it can take (ticks). */
 	private static final double OVER = 9.0;
 	private static final int LONGEST = 900;
+	/** How often its wings are heard as it flies (ticks): with each beat. */
+	private static final int FLAP = DrakeBody.RAEVYX ? (int) DrakeBody.BEAT : 18;
 
 	public static final int CHAINED = 0, WAITS = 1, FLIES = 2;
 	private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(PaleDrake.class, EntityDataSerializers.INT);
@@ -66,7 +66,7 @@ public class PaleDrake extends Mob implements GeoEntity {
 	static void register() {
 		ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, JaymosPowers.id("pale_drake"));
 		TYPE = Registry.register(BuiltInRegistries.ENTITY_TYPE, key, EntityType.Builder.<PaleDrake>of(PaleDrake::new, MobCategory.MISC)
-			.sized(3.0F, 2.0F).eyeHeight(1.4F).passengerAttachments(1.7F).clientTrackingRange(12).updateInterval(1).noLootTable().noSummon().build(key));
+			.sized(DrakeBody.WIDTH, DrakeBody.HEIGHT).eyeHeight(DrakeBody.EYES).passengerAttachments(DrakeBody.SEAT).clientTrackingRange(12).updateInterval(1).noLootTable().noSummon().build(key));
 		FabricDefaultAttributeRegistry.register(TYPE, Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 100.0).add(Attributes.KNOCKBACK_RESISTANCE, 1.0));
 	}
 
@@ -159,7 +159,7 @@ public class PaleDrake extends Mob implements GeoEntity {
 			this.yHeadRot = this.getYRot();
 		}
 		player.fallDistance = 0.0;
-		if (this.flown % 18 == 0) {
+		if (this.flown % FLAP == 0) {
 			this.playSound(SoundEvents.ENDER_DRAGON_FLAP, 1.4F, 1.0F);
 		}
 		if (this.flown % 2 == 0) {
@@ -212,15 +212,12 @@ public class PaleDrake extends Mob implements GeoEntity {
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-		controllers.add(new AnimationController<PaleDrake>("move", 8, test -> test.setAndContinue(switch (test.animatable().state()) {
-			case CHAINED -> LIES;
-			case FLIES -> FLY;
-			default -> HOVER;
-		})));
+		DrakeBody.<PaleDrake>register(controllers, 8, DrakeBody.BEAT, drake -> switch (drake.state()) {
+			case CHAINED -> DrakeBody.LIES;
+			case FLIES -> DrakeBody.FLY;
+			default -> DrakeBody.STANDS;
+		}, drake -> 0);
 	}
-
-	private static final RawAnimation LIES = RawAnimation.begin().thenLoop("animation.grendel_dragon.landed"),
-		FLY = RawAnimation.begin().thenLoop("animation.grendel_dragon.fly"), HOVER = RawAnimation.begin().thenLoop("animation.grendel_dragon.hover");
 
 	@Override
 	public AnimatableInstanceCache getAnimatableInstanceCache() {

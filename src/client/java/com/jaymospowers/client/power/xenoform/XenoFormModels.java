@@ -28,6 +28,8 @@ public final class XenoFormModels {
 		public final Identifier texture;
 		/** (0.18.93) The Ultimate's skin (armoured, plated) and its glowing seams, drawn fullbright over it. */
 		public final Identifier ultimateTexture, ultimateGlow;
+		/** What's drawn when the whole of it is drawn as light, for one whose own skin is too dark for that; or null. */
+		protected @Nullable Identifier lit;
 		/** The model's id (its form's). */
 		public final String id;
 		/** How much bigger than the player's body it's drawn, from the feet (a small form's model built small). */
@@ -43,10 +45,16 @@ public final class XenoFormModels {
 		public boolean ownsLegs;
 
 		protected FormModel(ModelPart root, String id) {
+			this(root, id, JaymosPowers.id("textures/entity/xenoform_" + id + ".png"), JaymosPowers.id("textures/entity/xenoform_" + id + "_ultimate.png"),
+				JaymosPowers.id("textures/entity/xenoform_" + id + "_ultimate_glow.png"));
+		}
+
+		/** One whose skins aren't files of ours named after it. */
+		protected FormModel(ModelPart root, String id, Identifier texture, Identifier ultimateTexture, Identifier ultimateGlow) {
 			super(root);
-			this.texture = JaymosPowers.id("textures/entity/xenoform_" + id + ".png");
-			this.ultimateTexture = JaymosPowers.id("textures/entity/xenoform_" + id + "_ultimate.png");
-			this.ultimateGlow = JaymosPowers.id("textures/entity/xenoform_" + id + "_ultimate_glow.png");
+			this.texture = texture;
+			this.ultimateTexture = ultimateTexture;
+			this.ultimateGlow = ultimateGlow;
 			this.id = id;
 		}
 
@@ -72,6 +80,10 @@ public final class XenoFormModels {
 
 		protected UltimateModel(ModelPart root, String id) {
 			super(root, id);
+		}
+
+		protected UltimateModel(ModelPart root, String id, Identifier texture, Identifier ultimateGlow) {
+			super(root, id, texture, texture, ultimateGlow);
 		}
 
 		/** The body's pose for this state: override this and call {@code super.pose(state)} first (it is the humanoid pose). */
@@ -9010,348 +9022,29 @@ public final class XenoFormModels {
 		}
 	}
 
-	/**
-	 * Wyrm: horned, winged and long-tailed (0.19.75 a small dragon on four legs). A long low scaly body on four clawed
-	 * legs that trot in a lizard's diagonal gait (each leg two bones and a foot, solved so the planted feet never slide off
-	 * the ground), a neck that rises to a horned head with a hinged jaw (a bite throws the head forward and opens the jaw),
-	 * a spine ridge, and a tail in three joints to a spade tip that sways behind each turn. The dragon hangs off its own
-	 * torso on the root, not off the man's body, so the poses laid over a man's body after it animates (the chest turning
-	 * after the head, the crouch's lean and sway, the knee) leave it alone; the man's parts are all hidden, and his body
-	 * copies the torso's pose each frame so the insignia sits on the chest's front. The torso carries the wings
-	 * ({@link WyrmWings}, which copy it: on its shoulders, folded along its back on the ground) and cancels Wind's cruise
-	 * tilt (a dragon already lies level; see {@link #CRUISE_BRAKE_LEAN}). Flying the body is level and the legs tuck up.
-	 */
+	/** Wyrm: the ender dragon itself, small, with wings that fold, and the insignia on its chest ({@link EnderBody}). */
 	static final class Wyrm extends FormModel {
-		// ---- tuning ----
-		/** The torso's height (model y of its middle) at rest; how far it sinks when sneaking and on a landing. */
-		static final float BODY_Y = 14.0F, CROUCH_DROP = 2.0F, LAND_DIP = 1.5F;
-		/**
-		 * Where Wind's cruise tilt pivots (WindPose.rotate: half the box's height over the feet), found in model space: the
-		 * player renderer draws the model at this scale (AvatarRenderer.scale) from this far over the feet (blocks).
-		 */
-		static final float PLAYER_SCALE = 0.9375F, MODEL_ORIGIN = 1.501F;
-		/**
-		 * The renderer draws a sneaking player 2 pixels of the world lower (AvatarRenderer.getRenderOffset), this many model
-		 * pixels: sneaking, the feet are planted that much higher to stay on the ground.
-		 */
-		static final float CROUCH_SINK = 2.0F / PLAYER_SCALE;
-		/** The gait: radians of step cycle per unit of walkAnimationPos, half a stride (pixels), the lift of a swinging foot, the fraction of the cycle a foot is down. */
-		static final float GAIT = 1.8F, STRIDE = 3.5F, LIFT = 2.2F, DUTY = 0.6F;
-		/** How far the walk bobs the torso (pixels), rolls it (radians) and wriggles it side to side (radians). */
-		static final float BOB = 0.6F, ROLL = 0.04F, WRIGGLE = 0.06F;
-		/** A foot lifting off curls its toes up this much (radians). */
-		static final float TOE_LIFT = 0.35F;
-		/** walkAnimationSpeed at which the gait is at full stride. */
-		static final float WALK_FULL = 0.3F;
-		/** The legs: a hip's offset from the torso's middle (x either side, y, z fore and hind), the two bones' and the foot's lengths. */
-		static final float HIP_X = 3.7F, HIP_Y = 1.5F, FRONT_Z = -4.2F, HIND_Z = 4.0F, THIGH = 4.0F, SHIN = 4.5F, FOOT_H = 1.5F;
-		/** The legs splay out a little (radians). */
-		static final float SPLAY = 0.08F;
-		/** Where an ankle rests ahead of its hip (pixels): the forelegs a touch forward, the hind straight under. */
-		static final float FRONT_REACH = -0.5F, HIND_REACH = 0.0F;
-		/** Flying, the legs tuck up under the body: the ankle's offset from its hip (z: fore, hind; y), and the toes' angle. */
-		static final float TUCK_FRONT_Z = -0.5F, TUCK_HIND_Z = 2.5F, TUCK_Y = 3.6F, TUCK_TOE = 0.5F;
-		/** Falling, the legs reach down and out: how far they reach (0-1), the ankle's offset (front z, hind z, y). */
-		static final float REACH = 0.7F, REACH_FRONT_Z = -2.0F, REACH_HIND_Z = 1.5F, REACH_Y = 7.6F;
-		/** The tail's resting pitch at each joint (+ is up): arching a little from the back, then drooping. */
-		static final float[] TAIL_REST = {0.22F, -0.16F, -0.10F, 0.0F};
-		/** How far the tail's lift (tailLift) may drop it and raise it (radians), and how much of it each joint takes. */
-		static final float TAIL_DROOP = 0.35F, TAIL_RISE = 0.5F;
-		private static final float[] TAIL_SHARE = {0.3F, 0.3F, 0.2F, 0.1F};
-		/** The neck's resting pitch at its two joints and the head (+ is down): up from the chest, then level. */
-		static final float NECK1 = -0.7F, NECK2 = 0.45F, HEAD = 0.3F;
-		/** A bite: how far the neck straightens (joint 1, joint 2), how far the head thrusts forward (pixels), how wide the jaw opens (radians). */
-		static final float BITE_NECK1 = 0.6F, BITE_NECK2 = -0.2F, BITE_THRUST = 0.9F, JAW_OPEN = 1.0F, JAW_REST = 0.06F;
-		/** Flying, the neck stretches out ahead. */
-		static final float FLY_NECK1 = 0.35F, FLY_NECK2 = -0.1F;
-		/** How far the head follows where the player looks (degrees clamp: yaw, pitch). */
-		static final float LOOK_YAW = 80.0F, LOOK_PITCH = 60.0F;
-		/** Cruising (Wind's pose), the body dives and climbs after the look by this much of it (degrees clamp, share). */
-		static final float DIVE_MAX = 60.0F, DIVE_FOLLOW = 0.7F;
-		/** WindPose's air brake leans the body back this much (degrees); copied from it so it can be cancelled. */
-		static final float CRUISE_BRAKE_LEAN = 25.0F;
-		/** The spine's ridge tilts back this much (radians). */
-		static final float SPIKE_TILT = -0.35F;
-		/** Its flying wing beat bobs the body (pixels). */
-		static final float BEAT_BOB = 0.6F;
-
-		private static final float TWO_PI = (float)Math.PI * 2.0F;
-		/** Spikes on the back: where each sits (parent: 0 torso, 1 first neck joint, 2 second, 3 first tail joint, 4 second; z along it). */
-		private static final float[][] SPIKES = {
-			{0, -3.5F}, {0, -1.0F}, {0, 1.5F}, {0, 4.0F}, {1, -2.0F}, {2, -1.0F}, {3, 2.5F}, {3, 5.0F}, {4, 2.5F}};
-
-		private final ModelPart torso, chest, neck1, neck2, skull, jaw, tail1, tail2, tail3, spade;
-		/** Fore right, fore left, hind right, hind left. */
-		private final ModelPart[] thighs = new ModelPart[4], shins = new ModelPart[4], feet = new ModelPart[4];
-		private final ModelPart[] spikes = new ModelPart[SPIKES.length];
-		/** Every part that is animated, to put back to its resting pose each frame. */
-		private final ModelPart[] moving;
+		private final EnderBody dragon;
 
 		Wyrm() {
-			super(bake(mesh()), "wyrm");
-			// on the chest's front, under the neck (the man's body copies the torso's pose, so this is in the torso's space)
-			this.insigniaY = 1.0F;
-			this.insigniaZ = -8.0F;
-			this.insigniaSize = 0.8F;
-			this.torso = this.root().getChild("torso");
-			this.chest = this.torso.getChild("chest");
-			this.neck1 = this.torso.getChild("neck1");
-			this.neck2 = this.neck1.getChild("neck2");
-			this.skull = this.neck2.getChild("skull");
-			this.jaw = this.skull.getChild("jaw");
-			this.tail1 = this.torso.getChild("tail1");
-			this.tail2 = this.tail1.getChild("tail2");
-			this.tail3 = this.tail2.getChild("tail3");
-			this.spade = this.tail3.getChild("spade");
-			java.util.List<ModelPart> all = new java.util.ArrayList<>(java.util.List.of(this.torso, this.chest, this.neck1, this.neck2, this.skull,
-				this.jaw, this.tail1, this.tail2, this.tail3, this.spade));
-			for (int i = 0; i < 4; i++) {
-				this.thighs[i] = this.torso.getChild("thigh" + i);
-				this.shins[i] = this.thighs[i].getChild("shin");
-				this.feet[i] = this.shins[i].getChild("foot");
-				all.add(this.thighs[i]);
-				all.add(this.shins[i]);
-				all.add(this.feet[i]);
-			}
-			for (int i = 0; i < SPIKES.length; i++) {
-				this.spikes[i] = this.spikeParent(i).getChild("spike" + i);
-				all.add(this.spikes[i]);
-			}
-			this.moving = all.toArray(new ModelPart[0]);
-		}
-
-		/** The dragon's torso as it is posed this frame: every other part of it hangs off this, and the wings copy it ({@link WyrmWings}). */
-		ModelPart torso() {
-			return this.torso;
-		}
-
-		private ModelPart spikeParent(int i) {
-			return switch ((int)SPIKES[i][0]) {
-				case 0 -> this.torso;
-				case 1 -> this.neck1;
-				case 2 -> this.neck2;
-				case 3 -> this.tail1;
-				default -> this.tail2;
-			};
-		}
-
-		private static MeshDefinition mesh() {
-			MeshDefinition mesh = HumanoidModel.createMesh(new CubeDeformation(0.5F), 0.0F);
-			PartDefinition root = mesh.getRoot();
-			// the man's head, body and legs are never drawn (the arms are only for the first-person hand); his body is the
-			// insignia's anchor, posed as the torso
-			root.addOrReplaceChild("head", CubeListBuilder.create(), PartPose.offset(0.0F, BODY_Y, -6.0F)).addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
-			root.addOrReplaceChild("body", CubeListBuilder.create(), PartPose.offset(0.0F, BODY_Y, 0.0F));
-			root.addOrReplaceChild("right_leg", CubeListBuilder.create(), PartPose.offset(-HIP_X, BODY_Y + HIP_Y, HIND_Z));
-			root.addOrReplaceChild("left_leg", CubeListBuilder.create(), PartPose.offset(HIP_X, BODY_Y + HIP_Y, HIND_Z));
-			PartDefinition torso = root.addOrReplaceChild("torso", CubeListBuilder.create().texOffs(0, 64).addBox(-3.5F, -3.0F, -5.5F, 7.0F, 6.0F, 11.0F),
-				PartPose.offset(0.0F, BODY_Y, 0.0F));
-			torso.addOrReplaceChild("chest", CubeListBuilder.create().texOffs(36, 64).addBox(-3.5F, -3.5F, -2.0F, 7.0F, 7.0F, 4.0F), PartPose.offset(0.0F, 1.0F, -6.0F));
-			// the neck: two joints rising from the chest, then the head with its snout, jaw and horns
-			PartDefinition neck1 = torso.addOrReplaceChild("neck1", CubeListBuilder.create().texOffs(0, 92).addBox(-1.5F, -1.5F, -5.0F, 3.0F, 3.0F, 6.0F),
-				PartPose.offsetAndRotation(0.0F, -2.0F, -6.0F, NECK1, 0.0F, 0.0F));
-			PartDefinition neck2 = neck1.addOrReplaceChild("neck2", CubeListBuilder.create().texOffs(38, 92).addBox(-1.5F, -1.5F, -4.0F, 3.0F, 3.0F, 5.0F),
-				PartPose.offsetAndRotation(0.0F, 0.0F, -4.5F, NECK2, 0.0F, 0.0F));
-			PartDefinition skull = neck2.addOrReplaceChild("skull", CubeListBuilder.create().texOffs(18, 92).addBox(-2.5F, -2.0F, -4.0F, 5.0F, 4.0F, 5.0F),
-				PartPose.offsetAndRotation(0.0F, 0.0F, -3.5F, HEAD, 0.0F, 0.0F));
-			skull.addOrReplaceChild("snout", CubeListBuilder.create().texOffs(8, 109).addBox(-1.5F, -0.7F, -4.0F, 3.0F, 2.0F, 4.0F), PartPose.offset(0.0F, 0.0F, -4.0F));
-			skull.addOrReplaceChild("jaw", CubeListBuilder.create().texOffs(28, 101).addBox(-1.5F, 0.0F, -6.0F, 3.0F, 1.0F, 6.0F), PartPose.offset(0.0F, 1.4F, -0.5F));
-			// the horns sweep back and out, up a little
-			skull.addOrReplaceChild("right_horn", CubeListBuilder.create().texOffs(46, 101).addBox(-1.0F, -1.0F, 0.0F, 2.0F, 2.0F, 5.0F),
-				PartPose.offsetAndRotation(-1.8F, -1.3F, 0.2F, 0.5F, -0.3F, 0.0F));
-			skull.addOrReplaceChild("left_horn", CubeListBuilder.create().texOffs(46, 101).addBox(-1.0F, -1.0F, 0.0F, 2.0F, 2.0F, 5.0F),
-				PartPose.offsetAndRotation(1.8F, -1.3F, 0.2F, 0.5F, 0.3F, 0.0F));
-			// the tail: three joints and a spade
-			PartDefinition tail1 = torso.addOrReplaceChild("tail1", CubeListBuilder.create().texOffs(0, 81).addBox(-2.0F, -2.0F, -1.0F, 4.0F, 4.0F, 7.0F),
-				PartPose.offsetAndRotation(0.0F, -0.5F, 5.2F, TAIL_REST[0], 0.0F, 0.0F));
-			PartDefinition tail2 = tail1.addOrReplaceChild("tail2", CubeListBuilder.create().texOffs(22, 81).addBox(-1.5F, -1.5F, -1.0F, 3.0F, 3.0F, 7.0F),
-				PartPose.offsetAndRotation(0.0F, 0.0F, 5.5F, TAIL_REST[1], 0.0F, 0.0F));
-			PartDefinition tail3 = tail2.addOrReplaceChild("tail3", CubeListBuilder.create().texOffs(0, 101).addBox(-1.0F, -1.0F, -1.0F, 2.0F, 2.0F, 6.0F),
-				PartPose.offsetAndRotation(0.0F, 0.0F, 5.5F, TAIL_REST[2], 0.0F, 0.0F));
-			tail3.addOrReplaceChild("spade", CubeListBuilder.create().texOffs(42, 81).addBox(-0.5F, -2.5F, -1.0F, 1.0F, 5.0F, 5.0F)
-				.texOffs(36, 109).addBox(-2.5F, -0.5F, -0.5F, 5.0F, 1.0F, 4.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 4.5F, TAIL_REST[3], 0.0F, 0.0F));
-			// the spine ridge
-			for (int i = 0; i < SPIKES.length; i++) {
-				PartDefinition parent = switch ((int)SPIKES[i][0]) {
-					case 0 -> torso;
-					case 1 -> neck1;
-					case 2 -> neck2;
-					case 3 -> tail1;
-					default -> tail2;
-				};
-				float y = switch ((int)SPIKES[i][0]) {
-					case 0 -> -3.0F;
-					case 1, 2 -> -1.5F;
-					case 3 -> -2.0F;
-					default -> -1.5F;
-				};
-				parent.addOrReplaceChild("spike" + i, CubeListBuilder.create().texOffs(54, 109).addBox(-0.5F, -2.0F, -1.0F, 1.0F, 2.0F, 2.0F),
-					PartPose.offsetAndRotation(0.0F, y, SPIKES[i][1], SPIKE_TILT, 0.0F, 0.0F));
-			}
-			// the legs: thigh, shin, foot; fore right, fore left, hind right, hind left
-			for (int i = 0; i < 4; i++) {
-				boolean front = i < 2, left = (i & 1) == 1;
-				PartDefinition thigh = torso.addOrReplaceChild("thigh" + i, CubeListBuilder.create().texOffs(16, 101).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 5.0F, 3.0F),
-					PartPose.offset(left ? HIP_X : -HIP_X, HIP_Y, front ? FRONT_Z : HIND_Z));
-				PartDefinition shin = thigh.addOrReplaceChild("shin", CubeListBuilder.create().texOffs(0, 109).addBox(-1.0F, -0.5F, -1.0F, 2.0F, 5.0F, 2.0F),
-					PartPose.offset(0.0F, THIGH, 0.0F));
-				shin.addOrReplaceChild("foot", CubeListBuilder.create().texOffs(22, 109).addBox(-1.5F, -0.5F, -3.5F, 3.0F, 2.0F, 4.0F), PartPose.offset(0.0F, SHIN, 0.0F));
-			}
-			return mesh;
-		}
-
-		/** Where a foot is along its stride (-1 forward .. +1 back, relative to the body) a fraction u of the way through its cycle. */
-		private static float stride(float u) {
-			if (u < DUTY) {
-				// planted: the ground slides back under it
-				return -1.0F + 2.0F * u / DUTY;
-			}
-			// swinging: forward again, easing at both ends
-			float s = (u - DUTY) / (1.0F - DUTY);
-			return 1.0F - 2.0F * (0.5F - 0.5F * Mth.cos(s * (float)Math.PI));
-		}
-
-		/** How high a foot is lifted (0-1) a fraction u of the way through its cycle. */
-		private static float lifted(float u) {
-			return u < DUTY ? 0.0F : Mth.sin((u - DUTY) / (1.0F - DUTY) * (float)Math.PI);
-		}
-
-		/**
-		 * Two bones from the hip to an ankle {@code (tz, ty)} away (z back, y down, from the hip), the middle joint
-		 * forward (hind legs) or back (forelegs); the foot is kept at {@code toe} to the ground.
-		 */
-		private static void solve(ModelPart thigh, ModelPart shin, ModelPart foot, float tz, float ty, boolean kneeForward, float toe) {
-			float reach = Mth.clamp((float)Math.sqrt(tz * tz + ty * ty), Math.abs(THIGH - SHIN) + 0.3F, THIGH + SHIN - 0.05F);
-			float dir = (float)Math.atan2(tz, ty);
-			float bend = (float)Math.acos(Mth.clamp((THIGH * THIGH + reach * reach - SHIN * SHIN) / (2.0F * THIGH * reach), -1.0F, 1.0F));
-			float a = kneeForward ? dir - bend : dir + bend;
-			float ankleZ = reach * Mth.sin(dir), ankleY = reach * Mth.cos(dir);
-			float b = (float)Math.atan2(ankleZ - THIGH * Mth.sin(a), ankleY - THIGH * Mth.cos(a)) - a;
-			thigh.xRot = a;
-			shin.xRot = b;
-			foot.xRot = -(a + b) + toe;
+			super(EnderBody.mesh(false), "wyrm", WyrmHide.get(), WyrmHide.get(), WyrmHide.EYES);
+			// the mark on the chest's front (the man's body copies the torso's place, so this is from there)
+			this.insigniaY = 1.8F * EnderBody.K;
+			this.insigniaZ = -17.0F * EnderBody.K;
+			this.insigniaSize = 0.55F;
+			this.lit = WyrmHide.LIT;
+			this.dragon = new EnderBody(this, "wyrm", 1.15F, 1.8F, false);
 		}
 
 		@Override
 		public void setupAnim(AvatarRenderState state) {
 			super.setupAnim(state);
-			// the man is never drawn: his body is only the insignia's anchor (posed as the torso below)
-			this.head.visible = this.hat.visible = this.body.visible = false;
-			this.rightArm.visible = this.leftArm.visible = this.rightLeg.visible = this.leftLeg.visible = false;
-			this.body.resetPose();
-			for (ModelPart part : this.moving) {
-				part.resetPose();
-			}
-			float t = state.ageInTicks;
-			XenoMotion.Read m = XenoMotion.read(state);
-			XenoformFlightPose.Flight flight = state.getData(XenoformFlightPose.KEY);
-			float fly = flight == null ? 0.0F : XenoformFlightPose.smooth(flight.wings());
-			float fold = flight == null ? 0.0F : XenoformFlightPose.smooth(flight.fold());
-			Float cruiseData = state.getData(com.jaymospowers.client.power.wind.WindPose.KEY);
-			float cruise = cruiseData == null || state.deathTime > 0.0F ? 0.0F : cruiseData;
+			this.dragon.pose(state);
+		}
 
-			// ---- the walk: diagonal pairs (fore right with hind left) in step, the torso bobbing twice a cycle ----
-			float walk = Mth.clamp(state.walkAnimationSpeed / WALK_FULL, 0.0F, 1.0F) * (1.0F - fly);
-			float cycle = state.walkAnimationPos * GAIT / TWO_PI;
-			cycle -= (float)Math.floor(cycle);
-			float rise = 0.5F + 0.5F * Mth.cos(2.0F * TWO_PI * (cycle - 0.3F));
-			float by = BODY_Y - BOB * rise * walk + m.land() * LAND_DIP;
-			// the ground, in model y: higher when sneaking, as the whole model is drawn lower
-			float ground = 24.0F;
-			if (state.isCrouching) {
-				by += CROUCH_DROP - CROUCH_SINK;
-				ground -= CROUCH_SINK;
-			}
-			// flying, the wings' beat lifts it
-			by += Mth.sin(t * WyrmWings.FLAP_RATE) * BEAT_BOB * fly * (1.0F - fold);
-			float roll = Mth.sin(cycle * TWO_PI) * ROLL * walk;
-			float wriggle = Mth.sin(cycle * TWO_PI + 0.4F) * WRIGGLE * walk;
-
-			// ---- the torso. Wind's cruise tilt (WindPose.rotate) lays an upright body flat about the middle of the box, and rolls
-			// it about its length; a dragon already lies level, so it tips back by the same angle about the same point, and
-			// follows the look's pitch instead ----
-			float tilt = 0.0F;
-			if (cruise > 0.0F) {
-				Float brakeData = state.getData(com.jaymospowers.client.power.wind.WindPose.BRAKE_KEY);
-				float brake = brakeData == null ? 0.0F : brakeData;
-				float laid = cruise * (1.0F - 0.75F * brake) * (-90.0F - state.xRot) + brake * CRUISE_BRAKE_LEAN;
-				float dive = Mth.clamp(state.xRot, -DIVE_MAX, DIVE_MAX) * cruise * DIVE_FOLLOW;
-				tilt = (laid + dive) * Mth.DEG_TO_RAD;
-			}
-			// the pivot, in model pixels: half the box's height over the feet (WindPose's), through the renderer's scale
-			float middle = (MODEL_ORIGIN - state.boundingBoxHeight / Math.max(state.scale, 0.01F) * 0.5F / PLAYER_SCALE) * 16.0F;
-			float toMiddle = by - middle;
-			this.torso.y = middle + toMiddle * Mth.cos(tilt);
-			this.torso.z = toMiddle * Mth.sin(tilt);
-			this.torso.xRot = tilt;
-			this.torso.yRot = wriggle;
-			this.torso.zRot = roll;
-			this.chest.yScale = 1.0F + m.breath() * 0.03F;
-			// the man's body is the insignia's anchor: on the torso
-			this.body.x = this.torso.x;
-			this.body.y = this.torso.y;
-			this.body.z = this.torso.z;
-			this.body.xRot = this.torso.xRot;
-			this.body.yRot = this.torso.yRot;
-			this.body.zRot = this.torso.zRot;
-
-			// ---- the legs ----
-			float air = m.air() * (1.0F - fly) * REACH;
-			for (int i = 0; i < 4; i++) {
-				boolean front = i < 2, left = (i & 1) == 1;
-				float u = cycle + (front == left ? 0.5F : 0.0F);
-				u -= (float)Math.floor(u);
-				float swing = lifted(u) * walk;
-				float tz = (front ? FRONT_REACH : HIND_REACH) + STRIDE * walk * stride(u);
-				// the ankle's height over the ground, in the torso's frame: the planted foot stays on the ground as the torso bobs
-				float ty = ground - FOOT_H - by - HIP_Y - LIFT * swing;
-				float toe = -TOE_LIFT * swing;
-				// falling: reaching down; flying: tucked up under the body
-				tz = Mth.lerp(air, tz, front ? REACH_FRONT_Z : REACH_HIND_Z);
-				ty = Mth.lerp(air, ty, REACH_Y);
-				tz = Mth.lerp(fly, tz, front ? TUCK_FRONT_Z : TUCK_HIND_Z);
-				ty = Mth.lerp(fly, ty, TUCK_Y);
-				toe = Mth.lerp(fly, toe, TUCK_TOE);
-				solve(this.thighs[i], this.shins[i], this.feet[i], tz, ty, !front, toe);
-				this.thighs[i].zRot = left ? -SPLAY : SPLAY;
-				this.shins[i].zRot = left ? SPLAY * 0.8F : -SPLAY * 0.8F;
-			}
-
-			// ---- the neck and head: they follow where the player looks, and a bite throws the head forward ----
-			float bite = Mth.sin(Mth.clamp(state.swingAnimation, 0.0F, 1.0F) * (float)Math.PI);
-			float yaw = Mth.clamp(state.yRot, -LOOK_YAW, LOOK_YAW) * Mth.DEG_TO_RAD * (1.0F - cruise);
-			float pitch = Mth.clamp(state.xRot, -LOOK_PITCH, LOOK_PITCH) * Mth.DEG_TO_RAD * (1.0F - DIVE_FOLLOW * cruise);
-			// the head rides level against the torso's bob, and sways a little as it breathes
-			float nod = Mth.cos(2.0F * TWO_PI * (cycle - 0.3F)) * 0.06F * walk + m.breath() * 0.03F;
-			float sway = Mth.sin(t * 0.05F) * 0.05F;
-			this.neck1.xRot = NECK1 + pitch * 0.3F + BITE_NECK1 * bite + FLY_NECK1 * fly;
-			this.neck2.xRot = NECK2 + pitch * 0.3F + BITE_NECK2 * bite + FLY_NECK2 * fly + nod;
-			this.skull.xRot = HEAD + pitch * 0.4F - nod;
-			this.neck1.yRot = yaw * 0.3F - wriggle * 1.5F + sway;
-			this.neck2.yRot = yaw * 0.3F - sway * 0.5F;
-			this.skull.yRot = yaw * 0.4F;
-			this.skull.zRot = Mth.sin(t * 0.07F + 0.5F) * 0.03F;
-			this.neck2.z -= BITE_THRUST * bite;
-			this.skull.z -= BITE_THRUST * bite;
-			this.jaw.xRot = JAW_REST + (1.0F + Mth.sin(t * 0.09F)) * 0.04F + JAW_OPEN * bite;
-
-			// ---- the tail swings behind each turn, each joint a beat after the last; it lifts as it drops, whips down on landing and droops when crouched ----
-			float lag = m.trail() - m.turn();
-			float tailUp = Mth.clamp(tailLift(m), -TAIL_DROOP, TAIL_RISE);
-			float wag = Mth.cos(cycle * TWO_PI) * 0.25F * walk + Mth.sin(t * 0.08F) * 0.08F;
-			this.tail1.yRot = wag - m.trail() * 0.5F - wriggle * 1.2F;
-			this.tail2.yRot = Mth.sin(t * 0.08F - 0.8F) * 0.1F + wag * 0.6F - lag * 0.6F - m.trail() * 0.2F;
-			this.tail3.yRot = Mth.sin(t * 0.08F - 1.6F) * 0.14F + wag * 0.5F - lag * 0.8F;
-			this.spade.yRot = Mth.sin(t * 0.08F - 2.4F) * 0.2F + wag * 0.4F - lag * 0.8F;
-			this.tail1.xRot = TAIL_REST[0] + walk * 0.05F + tailUp * TAIL_SHARE[0] + fly * 0.1F;
-			this.tail2.xRot = TAIL_REST[1] + tailUp * TAIL_SHARE[1] - fly * 0.05F;
-			this.tail3.xRot = TAIL_REST[2] + tailUp * TAIL_SHARE[2];
-			this.spade.xRot = TAIL_REST[3] + tailUp * TAIL_SHARE[3];
-
-			// ---- the ridge ripples ----
-			for (int i = 0; i < this.spikes.length; i++) {
-				this.spikes[i].xRot = SPIKE_TILT + Mth.sin(t * 0.1F - i * 0.7F) * 0.04F + m.breath() * 0.02F;
-			}
+		@Override
+		public void submitExtras(AvatarRenderState state, com.mojang.blaze3d.vertex.PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector collector, int light) {
+			this.dragon.submit(state, poseStack, collector, light);
 		}
 	}
 }
