@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2027-01-01 00:47). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2027-01-01 01:07). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -51,7 +51,6 @@ kanban-plugin: board
 
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · blocked
-- [ ] [[Agents/claude-dragon-wings|claude-dragon-wings]] · 💻 Odysseus · #4634 · stalled
 - [ ] [[Agents/codex-cr6-strings|codex-cr6-strings]] · 💻 Odysseus · stalled
 
 
