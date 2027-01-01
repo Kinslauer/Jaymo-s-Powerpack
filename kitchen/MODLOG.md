@@ -5723,3 +5723,35 @@ Andy's pick: big schools show as dark patches moving under the water.
 - Rice and sticky rice couldn't be planted on mud, and the rice in every blossom village's paddy washed out as soon as the paddy was built: Minecraft 26.3 took mud and grass out of the tag rice checks. Both now grow on dirt, mud, grass and farmland under one block of water.
 - Paddies already standing empty in a world stay empty until somebody plants them.
 - Class: `RiceBlock`.
+
+## 0.10.57 (2027-01-01): the server no longer stops for land that isn't made yet (#4644)
+
+- A chimney at the edge of the made land, the soot where someone stands, the cold and heat, and lying down no longer wait for land
+  that is still being made; they are looked at again once it is.
+- `Soot`, `Climate`, `LieDown`, `Loaded.under`. Type-checked only: not built with Gradle, not played.
+
+## 0.10.58 (2027-01-01): ] wheel: a ring's name and the way back on one line (#4644)
+
+- A ring's name and "Right-click: back" stand side by side on a dark strip over the ring; the second line lay on the ring's edge.
+  `pw.client.ActionWheelScreen`, as in Jaymo's Powers.
+- Type-checked; not played.
+
+## 0.10.59 (2027-01-01): faults seen in the night's films: the wok, the cooking plate, maggots (#4644)
+
+- Food in a wok or a frying pan lies just under its rim instead of floating above it, and a toss of the wok throws it up, over and
+  back in (`StationFood`).
+- The cooking plate under the crosshair grows to fit its longest line, and "Burnt" and "Charred" are written in the HUD's red, not
+  near black (`HandsHud`, `Readouts`). The tooltips keep their colours.
+- A maggot nibbles: the body it eats no longer jerks, slides or throws chunks as it does for a beast. It still eats as much
+  (`Scavengers`, `CorpseEntity`).
+- Bad water's thirst is told to Powers' body block, which had nothing to show it with (`ClimateHud`).
+- The HUD's pieces keep their places on a slow game (`HudZones`).
+- Without Powers, the key clash window waits while you ride or are off the ground (`KeyClashes`).
+- Type-checked only: not built with Gradle, not played.
+
+## 0.10.60 (2027-01-01): Bosses' loot, and the recipe book (#4644)
+
+- A boss with a death of its own (the Void Blossom, the Night Lich, the Rime Giant and others) drops its loot. It was kept for a body they never leave (`LivingEntityMixin`).
+- The recipe book's long lines wrap inside its box, and it names Small Balloon Mushrooms, Giant's Marrow, Legend's Fillet and Wind-Dragon Meat (`RecipeBook`).
+- What a film or a talk hides of the screen stays hidden on a slow game too (`HudZones`).
+- Type-checked only: not built with Gradle, not played.
