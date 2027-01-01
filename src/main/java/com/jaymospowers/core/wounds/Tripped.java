@@ -196,6 +196,38 @@ public final class Tripped {
 			&& (target instanceof Player || Wounds.plan(target) == BodyPlan.HUMANOID);
 	}
 
+	/** How much longer on the ground each time {@link #keep} finds a trip running out (ticks). */
+	private static final int KEEP_TICKS = 40;
+
+	/**
+	 * {@code entity} can't get up yet (webbed to the ground: {@code WebDown}); asked every tick it's held. False if it isn't
+	 * down from a trip, or is already getting up.
+	 */
+	public static boolean keep(LivingEntity entity) {
+		Trip trip = entity.getAttached(TRIP);
+		long age = trip == null ? 0L : entity.level().getGameTime() - trip.start();
+		if (trip == null || age >= trip.ticks()) {
+			return false;
+		}
+		if (trip.ticks() - age <= 2) {
+			entity.setAttached(TRIP, new Trip(trip.start(), trip.ticks() + KEEP_TICKS, trip.back()));
+		}
+		return true;
+	}
+
+	/**
+	 * Nothing holds {@code entity} down any longer: a trip drawn out by {@link #keep} ends and it starts to get up, though no
+	 * sooner than it would have from {@code was}, that trip as it was before (null: it wasn't down from one).
+	 */
+	public static void release(LivingEntity entity, @Nullable Trip was) {
+		Trip trip = entity.getAttached(TRIP);
+		if (trip != null) {
+			int age = (int) (entity.level().getGameTime() - trip.start());
+			int least = was != null && was.start() == trip.start() ? was.ticks() : MIN_TICKS;
+			entity.setAttached(TRIP, new Trip(trip.start(), Math.min(trip.ticks(), Math.max(age + 2, least)), trip.back()));
+		}
+	}
+
 	private static void down(LivingEntity target, ServerLevel level, int ticks, boolean back) {
 		int length = Mth.clamp(ticks, MIN_TICKS, MAX_TICKS);
 		Trip trip = new Trip(level.getGameTime(), length, back);

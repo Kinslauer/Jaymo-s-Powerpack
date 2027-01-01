@@ -124,7 +124,7 @@ public final class WebHaulTests {
 		final Zombie target = zombie(helper, new Vec3(4.5, 1.0, 8.5));
 		final float[] health = new float[1];
 		helper.runAfterDelay(5, () -> {
-			WebStrength.cocoon(helper.getLevel(), target, 200, false);
+			WebStrength.cocoon(helper.getLevel(), target, 200, null, false);
 			check(helper, Webbed.held(target), "it can be cocooned");
 		});
 		helper.runAfterDelay(8, () -> {

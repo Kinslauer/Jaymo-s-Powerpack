@@ -80,6 +80,7 @@
 			"com.jaymospowers.boxing.BoxingStyleTests",
 			"com.jaymospowers.fight.AirFightTests",
 			"com.jaymospowers.power.web.WebHaulTests",
+			"com.jaymospowers.power.web.WebDownTests",
 			"com.jaymospowers.fight.DodgeTests",
 			"com.jaymospowers.fight.GuardTests",
 			"com.jaymospowers.fight.DrillTests",

@@ -41,7 +41,7 @@ abstract class WebbedLivingEntityMixin {
 	@Inject(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;travel(Lnet/minecraft/world/phys/Vec3;)V"))
 	private void jaymospowers$webbedAdrift(CallbackInfo ci) {
 		LivingEntity self = (LivingEntity) (Object) this;
-		if (!Webbed.held(self) || !self.level().isClientSide() && WebHaul.hauled(self)) {
+		if (!Webbed.held(self) || Webbed.loose(self) || !self.level().isClientSide() && WebHaul.hauled(self)) {
 			return;
 		}
 		Vec3 v = self.getDeltaMovement();

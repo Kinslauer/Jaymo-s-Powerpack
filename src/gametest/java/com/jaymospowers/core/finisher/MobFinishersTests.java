@@ -62,7 +62,7 @@ public final class MobFinishersTests {
 		});
 		helper.succeedWhen(() -> {
 			check(helper, !had[0], "never with three hearts");
-			check(helper, had[1], "with one, it has you");
+			check(helper, had[1], "with one, it has you (its health %s, hurt by %s, yours %s)", mob.getHealth(), mob.getLastDamageSource(), player.getHealth());
 			// (or left for dead: a mob's killing is rolled on as any death of yours is)
 			check(helper, player.isDeadOrDying() || com.jaymospowers.core.wounds.Mortality.waking(player), "and that's the end of you");
 			check(helper, Finishers.of(mob) == null && Stage.of(mob) == null && !MobExecutions.busy(mob), "it plays out and lets go");

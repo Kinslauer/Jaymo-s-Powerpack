@@ -116,6 +116,8 @@ public final class Webbed {
 	/** Who has worn every layer at once (until it is free), and who may not be webbed again before the game tick given. */
 	private static final java.util.Set<UUID> WAS_FULL = new java.util.HashSet<>();
 	private static final Map<UUID, Long> RESISTS = new HashMap<>();
+	/** Torn loose a moment ago ({@link #loosen}): its shred of web doesn't stop it being hauled or thrown, until the game tick given. */
+	private static final Map<UUID, Long> LOOSE = new HashMap<>();
 	private static long clock;
 	private static boolean registered;
 
@@ -138,6 +140,7 @@ public final class Webbed {
 			CUT_READY.clear();
 			WAS_FULL.clear();
 			RESISTS.clear();
+			LOOSE.clear();
 		});
 		// a blade's hit cuts a layer
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
@@ -215,6 +218,7 @@ public final class Webbed {
 		if (resisting(target)) {
 			return false;
 		}
+		LOOSE.remove(target.getUUID());
 		int have = layers(target);
 		int n = Math.min(MOST, have + Math.max(1, add));
 		MobEffectInstance now = target.getEffect(EFFECT);
@@ -274,6 +278,24 @@ public final class Webbed {
 		}
 		peelFx(level, body, n - 1 <= 0);
 		return true;
+	}
+
+	/** Whether {@code body} is only trailing a shred of the web it was torn out of (server side). */
+	public static boolean loose(LivingEntity body) {
+		Long until = LOOSE.get(body.getUUID());
+		return until != null && clock < until;
+	}
+
+	/** {@code body} tears out of all but a shred of its web, which holds {@code ticks} at most (no stuck fast, no shrugging off the next). */
+	static void loosen(ServerLevel level, LivingEntity body, int ticks) {
+		MobEffectInstance now = EFFECT == null ? null : body.getEffect(EFFECT);
+		if (now == null) {
+			return;
+		}
+		WAS_FULL.remove(body.getUUID());
+		LOOSE.put(body.getUUID(), clock + ticks);
+		set(body, 1, Math.min(ticks, now.getDuration()));
+		peelFx(level, body, true);
 	}
 
 	/** Fire (or an Emberborn's heat) takes every layer off at once. */
@@ -350,6 +372,9 @@ public final class Webbed {
 
 	private static void tick(MinecraftServer server) {
 		clock++;
+		if (!LOOSE.isEmpty()) {
+			LOOSE.values().removeIf(until -> clock >= until);
+		}
 		if (!RESISTS.isEmpty()) {
 			RESISTS.values().removeIf(until -> clock >= until);
 		}

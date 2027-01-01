@@ -234,6 +234,7 @@ public final class WebLead {
 	 * motion, Kitchen would take it for a blow's knockback and cut the lift to almost nothing.
 	 */
 	static void launch(LivingEntity target, Vec3 velocity) {
+		WebDown.tear(target);
 		if (target instanceof Mob mob && KitchenCompat.limpMob(mob) && KitchenCompat.throwLimp(mob, velocity.x, velocity.y, velocity.z)) {
 			target.needsSync = true;
 			target.syncVelocity = true;

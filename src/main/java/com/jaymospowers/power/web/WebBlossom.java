@@ -195,7 +195,7 @@ public final class WebBlossom {
 			Vec3 p = wrist.lerp(end, i / 6.0);
 			level.sendParticles(bloom.dark ? WebSymbiote.dust(1.0F) : ParticleTypes.ITEM_COBWEB, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0.0);
 		}
-		WebStrength.cocoon(level, target, COCOON_TICKS, bloom.dark);
+		WebStrength.cocoon(level, target, COCOON_TICKS, player, bloom.dark);
 		level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.FISHING_BOBBER_THROW, SoundSource.PLAYERS, 0.5F, 1.6F + 0.1F * hand);
 	}
 
