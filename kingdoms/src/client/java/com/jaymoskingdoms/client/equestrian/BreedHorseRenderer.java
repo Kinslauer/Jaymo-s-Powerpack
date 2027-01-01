@@ -60,8 +60,6 @@ public final class BreedHorseRenderer extends AbstractHorseRenderer<AbstractHors
 		String armorFinish = "";
 		/** The model's own saddle (for a vanilla saddle), and its headstall and reins (any saddle, unless it wears a bridle). */
 		boolean vanillaSaddle, headstall;
-		/** (0.5.56) A bat horse: its wings, off the ground, climbing. */
-		boolean wings, airborne, flapping;
 		/** (0.7.305) Ridden by you in first person: how solid it's drawn (you look down through it), and how far its head dips out of view. */
 		float fade = 1.0F, headDip;
 		/** (0.7.445) Its own offset in ticks, so a grazing herd doesn't shuffle its feet all at once. */
@@ -118,9 +116,6 @@ public final class BreedHorseRenderer extends AbstractHorseRenderer<AbstractHors
 		state.vanillaSaddle = saddled && (look == null || look.saddle() == 0);
 		state.headstall = saddled && (look == null || !look.bridle());
 		Equine e = Equestrian.peek(horse);
-		state.wings = e != null && e.breed() == Breed.BAT_HORSE;
-		state.airborne = !horse.onGround() && !horse.isInWater();
-		state.flapping = state.airborne && horse.getDeltaMovement().y > 0.0;
 		// (0.7.305) from its own saddle in first person, its head dips out of the way and it fades as you look down
 		Minecraft minecraft = Minecraft.getInstance();
 		boolean mine = minecraft.player != null && horse.hasPassenger(minecraft.player) && minecraft.options.getCameraType().isFirstPerson();

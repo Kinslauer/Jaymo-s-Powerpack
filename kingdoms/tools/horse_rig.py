@@ -2,8 +2,9 @@
 assets/jaymoskingdoms/horse/builds.json for BreedHorseModel and paints the coats on them) and its preview renderer.
 
 Every build keeps the bones of the horse we had (the Mo' Creatures port, 0.5.44) with the same names and the same
-pivots, so the tack (tools/gen_tack.py), the bat horse's wings and the animation in BreedHorseModel carry over as they
-are; what differs is the boxes on them and the extra pieces hung from them (chest, withers, croup, belly, jowls, a
+pivots, so the tack (tools/gen_tack.py) and the animation in BreedHorseModel carry over as they are (the bat
+horse's wings are hung on it in the game: WonderLayer); what differs is the boxes on them and the extra pieces hung
+from them (chest, withers, croup, belly, jowls, a
 forelock, a mane that falls over the neck, feathering, a longer tail). Model space is Minecraft's: x to the horse's
 left, y down, the horse facing -z; sizes in model pixels."""
 import math
@@ -35,7 +36,7 @@ class Part:
 # (0.7.322) SIMPLE: every build is the classic horse's shape (vanilla's before 1.14, which these bones and Realistic Horse
 # Genetics' coats are made for), only its sizes a little different by breed, and its barding a plain armour over it,
 # until better models are found (tools/bbmodel.py takes one in). Without it, the taller horse after SWEM's look (our
-# own): the legs LIFT longer (the body, saddle, tail and wings that much higher) and the neck NECK longer (the head set
+# own): the legs LIFT longer (the body, saddle and tail that much higher) and the neck NECK longer (the head set
 # out along it, so the neck's base stays where it was), extra pieces for its form, and the knight's barding.
 SIMPLE = True
 LIFT, NECK = (0.0, 0.0) if SIMPLE else (3.0, 3.0)
@@ -230,14 +231,6 @@ def rig(build):
     add("rein_left", None, (0, *head_pivot(30.0), 0, 0, 0), Cube((2.6, -6, -6), (0, 3, 16), kind="rein"))
     add("rein_right", None, (0, *head_pivot(30.0), 0, 0, 0), Cube((-2.6, -6, -6), (0, 3, 16), kind="rein"))
 
-    # ---- the bat horse's wings (the old horse's pegasus wings) ----
-    if b == "bat_horse":
-        add("mid_wing", None, (5, 3 - LIFT, -6, 0, 5.0, 0), Cube((1, 0.1, 1), (12, 2, 11), kind="wing"))
-        add("inner_wing", None, (5, 3 - LIFT, -6, 0, -20.0, 0), Cube((0, 0, 0), (7, 2, 11), kind="wing"))
-        add("outer_wing", None, (17, 3 - LIFT, -6, 0, -18.5, 0), Cube((0, 0, 0), (22, 2, 11), kind="wing", region="tip"))
-        add("inner_wing_r", None, (-5, 3 - LIFT, -6, 0, 20.0, 0), Cube((-7, 0, 0), (7, 2, 11), kind="wing"))
-        add("mid_wing_r", None, (-5, 3 - LIFT, -6, 0, -5.0, 0), Cube((-13, 0.1, 1), (12, 2, 11), kind="wing"))
-        add("outer_wing_r", None, (-17, 3 - LIFT, -6, 0, 18.5, 0), Cube((-22, 0, 0), (22, 2, 11), kind="wing", region="tip"))
     pack(parts)
     return parts
 
