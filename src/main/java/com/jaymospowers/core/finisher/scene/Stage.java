@@ -1,0 +1,231 @@
+package com.jaymospowers.core.finisher.scene;
+
+import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.finisher.Finishers;
+import io.netty.buffer.ByteBuf;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Where a {@link Scene} is being played: the executioner's mark on the floor and the way it faces, and what was measured
+ * round it. Both bodies are drawn from this, so neither has to stand anywhere exact for it ({@code client/finisher/ScenePose}),
+ * and everyone sees the same thing. On the executioner while it plays; synced to everyone, not saved.
+ *
+ * @param air how high over the floor it begins (0 on the ground)
+ * @param back the way from the mark back to the wall the scene uses (0: it uses none)
+ * @param far the clear way on past where the foe would come down, as far as the scene goes ({@link #FAR})
+ * @param wall whether there's a wall at the end of that way
+ * @param lift how high over the floor a line overhead is stuck (0: no line goes up)
+ * @param spare they're to be left out cold, not dead
+ */
+public record Stage(double x, double y, double z, float yaw, float air, float back, float far, boolean wall, float lift, boolean spare) {
+	public static final StreamCodec<ByteBuf, Stage> CODEC = StreamCodec.of((buf, s) -> {
+		buf.writeDouble(s.x).writeDouble(s.y).writeDouble(s.z).writeFloat(s.yaw).writeFloat(s.air).writeFloat(s.back).writeFloat(s.far)
+			.writeBoolean(s.wall).writeFloat(s.lift).writeBoolean(s.spare);
+	}, buf -> new Stage(buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
+		buf.readBoolean(), buf.readFloat(), buf.readBoolean()));
+
+	public static final AttachmentType<Stage> ON = AttachmentRegistry.create(JaymosPowers.id("execution_stage"),
+		builder -> builder.syncWith(CODEC, AttachmentSyncPredicate.all()));
+
+	/** How far from the foe the mark is laid: the gap every scene begins with. */
+	public static final double GAP = 1.3;
+	/** The furthest past where they'd come down a body is ever sent (blocks). */
+	static final float FAR = 2.5F;
+	/** Half a lying body, head or heels (blocks): kept clear of a wall. */
+	static final float HALF = 0.95F;
+	/** The walls a scene that runs up one can use: nearest and furthest from the mark, and how tall. */
+	static final double WALL_NEAR = 0.7, WALL_FAR = 3.0, WALL_TALL = 2.6;
+	/** How high over the floor something overhead must be for a line to it. */
+	static final double LIFT_LOW = 3.3, LIFT_HIGH = 9.0;
+	/** A floor this much higher or lower than the foe's own is still the stage's floor (blocks). */
+	static final double STEP = 0.55;
+	/** How far down the ground is looked for under two in the air. */
+	static final double DROP = 10.0;
+	/** In the air: both at least this far off the ground. */
+	public static final double HIGH = 1.1;
+	/** The turns tried about the foe for a mark with room (degrees from the side they came from). */
+	private static final int[] TURNS = {0, 30, -30, 60, -60, 90, -90};
+	private static final int[] WALL_TURNS = {0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180};
+	/** The body's room through a scene: a box about its middle, half as wide and half as tall (blocks). */
+	private static final double ROOM = 0.27, ROOM_TALL = 0.3;
+
+	public static void init() {
+		// (a class load: the attachment)
+	}
+
+	/** The stage {@code executioner} is playing on, or null. */
+	public static @Nullable Stage of(Entity executioner) {
+		return executioner.getAttached(ON);
+	}
+
+	/** The scene {@code kind} plays, or null (it plays on the spot). */
+	public static @Nullable Scene scene(Finishers.Kind kind) {
+		return kind.scene() ? WebScenes.of(kind.name()) : null;
+	}
+
+	/** A spot of the scene in the world, from a sampled key. */
+	public Vec3 spot(float[] key) {
+		float[] at = Scene.place(key, this.air, this.back, this.far);
+		return at(at[0], at[1], at[2]);
+	}
+
+	/** A point {@code ahead} of the mark, {@code up} off the floor and {@code side} to the right. */
+	public Vec3 at(double ahead, double up, double side) {
+		double r = Math.toRadians(this.yaw), sin = Math.sin(r), cos = Math.cos(r);
+		// (the game's yaw: 0 is +Z, and right of it -X)
+		return new Vec3(this.x - sin * ahead - cos * side, this.y + up, this.z + cos * ahead - sin * side);
+	}
+
+	/** Where on the stage a point of the world is: {ahead, up, side}. */
+	public double[] on(double px, double py, double pz) {
+		double r = Math.toRadians(this.yaw), sin = Math.sin(r), cos = Math.cos(r);
+		double dx = px - this.x, dz = pz - this.z;
+		return new double[] {-sin * dx + cos * dz, py - this.y, -cos * dx - sin * dz};
+	}
+
+	// ---- laying it ---------------------------------------------------------------------------------------------------------
+
+	/**
+	 * The stage for {@code scene} between these two, with room for all of it: the mark laid {@link #GAP} from the foe on the
+	 * side the executioner came from, or the nearest way round that has room. Null if there's none, or the scene needs
+	 * something that isn't there (a wall, something overhead, both in the air).
+	 */
+	public static @Nullable Stage lay(LivingEntity executioner, LivingEntity foe, Scene scene, boolean spare) {
+		Level level = executioner.level();
+		boolean wantsWall = uses(scene, Scene.BACK), wantsLift = scene.lines.stream().anyMatch(Scene.Line::up), wantsAir = uses(scene, Scene.AIR);
+		double floor = floor(level, foe, foe.position(), wantsAir ? DROP : 1.0);
+		if (Double.isNaN(floor)) {
+			return null;
+		}
+		double high = Math.min(executioner.getY(), foe.getY()) - floor;
+		if (wantsAir != (high >= HIGH && !foe.onGround())) {
+			return null;
+		}
+		double dx = foe.getX() - executioner.getX(), dz = foe.getZ() - executioner.getZ();
+		float base = dx * dx + dz * dz < 1.0E-4 ? executioner.getYRot() : (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0F;
+		for (int turn : wantsWall ? WALL_TURNS : TURNS) {
+			float yaw = Mth.wrapDegrees(base + turn);
+			Vec3 way = Vec3.directionFromRotation(0.0F, yaw);
+			Vec3 mark = new Vec3(foe.getX() - way.x * GAP, floor, foe.getZ() - way.z * GAP);
+			if (!wantsAir) {
+				double under = floor(level, executioner, mark.add(0.0, 0.3, 0.0), 1.2);
+				if (Double.isNaN(under) || Math.abs(under - floor) > STEP) {
+					continue;
+				}
+			}
+			float back = 0.0F;
+			if (wantsWall) {
+				back = wall(level, executioner, mark, way.reverse());
+				if (back <= 0.0F) {
+					continue;
+				}
+			}
+			float lift = 0.0F;
+			if (wantsLift) {
+				lift = overhead(level, executioner, mark);
+				if (lift <= 0.0F) {
+					continue;
+				}
+			}
+			float[] last = scene.foe.sample(scene.kill, new float[Scene.CHANNELS]);
+			float far = 0.0F;
+			boolean wall = false;
+			if (last[Scene.FAR] > 0.0F) {
+				float down = Scene.place(last, 0.0F, 0.0F, 0.0F)[0];
+				float clear = clear(level, executioner, mark.add(way.scale(down - 0.6)), way, FAR + HALF + 0.6F) - 0.6F;
+				wall = clear < FAR + HALF - 0.01F;
+				far = Mth.clamp(clear - HALF, 0.0F, FAR);
+			}
+			Stage stage = new Stage(mark.x, mark.y, mark.z, yaw, wantsAir ? (float) high : 0.0F, back, far, wall, lift, spare);
+			if (stage.room(level, executioner, foe, scene)) {
+				return stage;
+			}
+		}
+		return null;
+	}
+
+	private static boolean uses(Scene scene, int channel) {
+		for (int i = 0; i < scene.me.size(); i++) {
+			if (scene.me.value(i, channel) != 0.0F) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Whether both bodies can go all the way through {@code scene} here without going into a block, and come down on something. */
+	private boolean room(Level level, LivingEntity executioner, LivingEntity foe, Scene scene) {
+		float[] key = new float[Scene.CHANNELS];
+		for (float t = 4.0F; t <= scene.length; t += 2.0F) {
+			if (!fits(level, executioner, scene.me.sample(t, key)) || t <= scene.kill && !fits(level, foe, scene.foe.sample(t, key))) {
+				return false;
+			}
+		}
+		Vec3 down = spot(scene.foe.sample(scene.kill, key));
+		Vec3 end = spot(scene.me.sample(scene.length, key));
+		double a = floor(level, foe, new Vec3(down.x, this.y + 0.4, down.z), 1.4), b = floor(level, executioner, new Vec3(end.x, this.y + 0.4, end.z), 1.4);
+		return !Double.isNaN(a) && Math.abs(a - this.y) <= STEP && !Double.isNaN(b) && Math.abs(b - this.y) <= STEP;
+	}
+
+	private boolean fits(Level level, LivingEntity body, float[] key) {
+		// (its middle, kept a hair off the floor it may be lying on)
+		Vec3 middle = spot(key).add(0.0, Scene.MIDDLE, 0.0);
+		double y = Math.max(middle.y, this.y + ROOM_TALL + 0.05);
+		return level.noBlockCollision(body, new AABB(middle.x - ROOM, y - ROOM_TALL, middle.z - ROOM, middle.x + ROOM, y + ROOM_TALL, middle.z + ROOM));
+	}
+
+	/** The height of the floor under {@code at}, looked for this far down; NaN for none (or water). */
+	private static double floor(Level level, LivingEntity body, Vec3 at, double down) {
+		BlockHitResult hit = level.clip(new ClipContext(at.add(0.0, 0.3, 0.0), at.add(0.0, -down, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, body));
+		return hit.getType() == HitResult.Type.MISS || !level.getFluidState(hit.getBlockPos()).isEmpty() ? Double.NaN : hit.getLocation().y;
+	}
+
+	/** How far it's clear along {@code way} from {@code from} (flat), low and at the chest, up to {@code most}. */
+	private static float clear(Level level, LivingEntity body, Vec3 from, Vec3 way, float most) {
+		float clear = most;
+		for (double up : new double[] {0.35, 1.0}) {
+			Vec3 a = from.add(0.0, up, 0.0);
+			HitResult hit = level.clip(new ClipContext(a, a.add(way.scale(most)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, body));
+			if (hit.getType() != HitResult.Type.MISS) {
+				clear = Math.min(clear, (float) hit.getLocation().distanceTo(a));
+			}
+		}
+		return clear;
+	}
+
+	/** A wall to run up, along {@code way} from {@code mark}: how far off it is, or 0 (none, too near, too far, too low, or not flat). */
+	private static float wall(Level level, LivingEntity body, Vec3 mark, Vec3 way) {
+		double first = 0.0;
+		for (double up = 0.5; up <= WALL_TALL; up += 1.0) {
+			Vec3 a = mark.add(0.0, up, 0.0);
+			HitResult hit = level.clip(new ClipContext(a, a.add(way.scale(WALL_FAR)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, body));
+			double off = hit.getLocation().distanceTo(a);
+			if (hit.getType() == HitResult.Type.MISS || off < WALL_NEAR || first > 0.0 && Math.abs(off - first) > 0.2) {
+				return 0.0F;
+			}
+			first = off;
+		}
+		return (float) first;
+	}
+
+	/** How high over the floor there's a block to stick a line to, over the mark, or 0. */
+	private static float overhead(Level level, LivingEntity body, Vec3 mark) {
+		Vec3 a = mark.add(0.0, 2.2, 0.0);
+		HitResult hit = level.clip(new ClipContext(a, mark.add(0.0, LIFT_HIGH, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, body));
+		double up = hit.getLocation().y - mark.y;
+		return hit.getType() == HitResult.Type.MISS || up < LIFT_LOW ? 0.0F : (float) up;
+	}
+}

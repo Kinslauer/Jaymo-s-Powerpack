@@ -104,10 +104,12 @@ public final class WithinExecutions {
 		int random = 0;
 		for (int i = 0; i < ExecutionPicks.WHATS.size(); i++) {
 			String what = ExecutionPicks.WHATS.get(i);
-			List<Finishers.Kind> usual = ExecutionPicks.usual(player, what, weapon), picked = ExecutionPicks.picked(player, what, weapon);
+			List<Finishers.Kind> usual = ExecutionPicks.usual(player, what, weapon), picked = what.equals(ExecutionPicks.WEB)
+				? ExecutionPicks.web(player) : ExecutionPicks.picked(player, what, weapon);
 			random |= ExecutionPicks.random(player, what, weapon) ? 1 << i : 0;
 			for (ExecutionPicks.Option option : ExecutionPicks.options(player, what, weapon)) {
-				rows.add(new Row(i, option.kind().ordinal(), option.lock(), usual.contains(option.kind()), picked.contains(option.kind())));
+				rows.add(new Row(i, option.kind().ordinal(), option.lock(), usual.contains(option.kind()),
+					picked.contains(option.kind()) && (option.open() || !what.equals(ExecutionPicks.WEB))));
 			}
 		}
 		return new Page(style.ordinal(), weapon.copy(), random, rows);

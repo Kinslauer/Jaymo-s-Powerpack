@@ -1,0 +1,12 @@
+# web slingers have fourteen finishers of their own
+- **Fourteen bare-handed finishers for web slingers** (Andy's picks from the Spider-Man 2 videos, 2027-01-01), each with both bodies acting it out together: both feet, up and over, knee and elbow, caught kick, sweep and cartwheel, backflip kick, shoulder throw-down, off the wall, whirl and let go, swing through, up and away, out of the air, off the shoulders, heel drop. With the symbiote's suit on, its own executions play as before.
+- **Hold Shift and left click to kill, Shift and right click to leave them webbed up and out cold**: the same move either way. It works on anyone down or with their guard broken, and, for 8 of your hit streak, on any foe on their feet who isn't a boss. At 16, the whirl and the sweep take a second foe with the first.
+- **The spot picks the move**: both of you in the air, a wall behind you to run up, something overhead to swing from, other foes close by, or you behind them. Otherwise it's any of yours, never the same twice running. With no room for any, what you did before plays instead (cocooned, kneed, or wrapped and slammed).
+- **Four from the start, the rest as your web powers grow**, the last two with Mastery's first ranks.
+- The whirl throws down whoever it goes through, and the sweep takes the legs of anyone in line behind.
+- They take about a second mid-fight, and the full move with the execution camera on a fight's last foe. That camera now takes these from the side in one long shot, going round a little.
+- They're never named on screen. The rack's Executions page (bare hands) has a **Web** tab that shows each on a husk and switches it on or off.
+- The body really ends up where you put it and lies the way it landed.
+- `core/finisher/scene` (`Scene`, `WebScenes`, `Stage`), `WebFinishers`, `Finishers.Kind#scene`, `ScenePose` and its three mixins; `tools/scene_preview.py` draws any of them as a strip; `WebFinishersTests`, `SceneShots`.
+- Filmed in a test window on a husk and (spared) a vindicator. Not tried: MCA villagers, GeckoLib foes, another player as the foe, and a real fight. Not played.
+- Cost: a body drawn looks at one list, empty unless a scene is playing. Laying a stage casts up to a few hundred rays and boxes, once, on the press.
