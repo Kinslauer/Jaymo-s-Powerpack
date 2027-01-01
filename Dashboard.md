@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2027-01-01 17:16). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2027-01-01 12:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4649 Alchemy recipe pages - quicker to fill on joining a world (Powers, 2027-01-01)
 - [ ] #4646 Sky-watchers 3 - the Patrol can be written to, and others can work the great gun (Powers, Kingdoms, 2027-01-01)
 - [ ] #4638 The great houses' swords, and the family blade wakes on Mohknee (Kingdoms, 2027-01-01)
 - [ ] #4637 heavy blows that had lost their warning show the red star again (Kingdoms, 2027-01-01)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4558 the last day under a falling world: quakes, slides and gales (Kingdoms, 2026-12-31)
 - [ ] #4557 a falling world hangs back, then fills the sky (Powers, 2026-12-31)
 - [ ] #4556 UI overhaul step 4b: the Character page on one page (Powers, Kingdoms, 2026-12-31)
-- [ ] #4555 The Reef King's sky tells Kingdoms when it breaks, and where he is (Powers, Kingdoms, 2026-12-31)
-- …and 1626 older ones.
+- …and 1627 older ones.
 
 ## Health
 
