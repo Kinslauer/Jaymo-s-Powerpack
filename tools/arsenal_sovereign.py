@@ -207,6 +207,15 @@ def portal(name, frame):
                 c = p[6 if y % 12 >= 8 else 5 if center or y % 12 >= 4 else 3]
             atlas.paste(c, (50 + x, y, 51 + x, y + 1))
 
+    # (64..88, 0..8): Convergence's armour plate, lit at the rim and darker towards the spine down its middle.
+    if name == "convergence":
+        for y in range(8):
+            for x in range(24):
+                rim = x in (0, 23) or y in (0, 7)
+                lit = (x + y - 2 * frame) % 8 == 0
+                c = p[6 if rim and lit else 5 if rim else 4 if y in (1, 6) else 3 if y in (2, 5) else 2]
+                atlas.paste(c, (64 + x, y, 65 + x, y + 1))
+
     # (0..64, 38..64): dark armor, jaw and Convergence's animated void-flaming crown.
     for y in range(38, 64):
         for x in range(64):

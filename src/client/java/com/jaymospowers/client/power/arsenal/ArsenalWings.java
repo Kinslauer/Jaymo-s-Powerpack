@@ -3,6 +3,8 @@ package com.jaymospowers.client.power.arsenal;
 import com.jaymospowers.client.wings.WingRig;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -30,8 +32,16 @@ final class ArsenalWings {
 	/** What a folded bone lies on. */
 	private enum On { BODY, ARM, LEG }
 
-	/** One folded finger: the points it's laid through from the wrist, in the space of what it lies on, and half its width. */
-	private record Lie(On on, double width, Vec3... by) {}
+	/** One folded finger: half its width, the piece of armour it broadens into if any, and the points it's laid through from the wrist, in the space of what it lies on. */
+	private record Lie(On on, double width, @Nullable SpinePlate plate, Vec3... by) {
+		private Lie(On on, double width, Vec3... by) {
+			this(on, width, null, by);
+		}
+
+		private Lie(On on, SpinePlate plate) {
+			this(on, RIB, plate, plate.spine());
+		}
+	}
 
 	/**
 	 * Where the bones rest: the arm's two joints, then each finger. Width is half an arm plate's.
@@ -99,36 +109,44 @@ final class ArsenalWings {
 	static final Spec INFERNAL = new Spec(SOVEREIGN,
 		Fold.hung(new Vec3(6.0, -3.0, -0.6), new Vec3(5.5, 0.8, 3.6), 4, 4.6, 12.2, 5.0, 1.32, 1.14, 3.6, 1.7, 0.72));
 
+	/** Convergence's body as its armour is bent over it. An arm's or a leg's is as slim as {@link RiftstriderLayer} draws it. */
+	private static final SpinePlate.Form TORSO = new SpinePlate.Form(0.0, 4.0, 2.0, 0.0, 0.0),
+		SHOULDER = new SpinePlate.Form(0.95, 1.44, 1.56, -1.6, 2.8), ARM = new SpinePlate.Form(0.72, 1.44, 1.56, 0.0, 0.0), LEG = new SpinePlate.Form(0.0, 1.44, 1.56, 0.0, 0.0);
+
 	/**
-	 * Convergence's three layered pairs; the top one is the largest. Folded they are its armour, over a body of open void. The top pair
-	 * makes the pauldrons (three lames each) and a vambrace, the middle one the breastplate's ribs, the lowest the belt, a cuisse and a greave.
+	 * Convergence's three layered pairs; the top one is the largest. Folded they are its armour, over a body of open void, each spine
+	 * broadened into a plate. The top pair makes the pauldrons (three lames each) and the vambraces, the middle one the cuirass,
+	 * the lowest the belt, the cuisses and the greaves.
 	 */
 	static final Spec[] CONVERGENCE = {
 		new Spec(shape(new Vec3(0.0, 1.4, 2.0), new Vec3(2.1, 1.4, 3.2), new Vec3(1.9, 6.2, 2.4), 15.2, 18.6,
 				new double[] {30.4, 32.8, 31.8, 25.4}, new double[] {-8.0, -30.0, -54.0, -82.0}, new double[] {8.0, 12.0, 14.0, 11.0},
 				new double[] {38.0, 14.0, 26.0, 8.0}, 0.48, 0.0),
 			new Fold(new Vec3(3.4, -1.2, 2.9), new Vec3(4.6, 0.4, 3.0), new Lie[] {
-				new Lie(On.ARM, 1.35, new Vec3(0.9, -3.3, 2.1), new Vec3(1.9, -3.9, 0.9), new Vec3(2.0, -3.9, -0.9), new Vec3(0.9, -3.2, -2.3), new Vec3(-0.8, -1.9, -2.9)),
-				new Lie(On.ARM, 1.3, new Vec3(1.6, -1.5, 2.5), new Vec3(3.2, -2.0, 1.1), new Vec3(3.3, -2.0, -1.0), new Vec3(1.9, -1.2, -2.5), new Vec3(0.2, 0.1, -2.8)),
-				new Lie(On.ARM, 1.2, new Vec3(1.5, 0.6, 2.3), new Vec3(2.9, 0.3, 1.0), new Vec3(3.0, 0.4, -0.9), new Vec3(1.7, 1.2, -2.2), new Vec3(0.2, 2.5, -2.4)),
-				new Lie(On.ARM, 1.1, new Vec3(2.2, 2.0, 1.9), new Vec3(2.7, 4.9, 0.9), new Vec3(2.5, 6.3, -1.1), new Vec3(0.9, 7.2, -2.2), new Vec3(-0.8, 8.3, -1.7), new Vec3(-1.0, 9.4, 0.4))
-			}, 1.1, new double[] {0.6, 3.2, 5.8, 8.4}, 2.0)),
+				new Lie(On.ARM, SpinePlate.of(SHOULDER, 4, new SpinePlate.End(2.6, -4.3, 1.1, 2.6, -1.6, 1.9), new SpinePlate.End(-0.6, -4.3, 1.1, -0.6, -1.2, 1.9), 0.5, 0.0, 0.1)),
+				new Lie(On.ARM, SpinePlate.of(SHOULDER, 3, new SpinePlate.End(2.4, -2.1, 0.9, 2.4, 0.4, 1.6), new SpinePlate.End(-0.4, -1.8, 0.9, -0.4, 0.8, 1.6), 0.5, 0.0, 0.1)),
+				new Lie(On.ARM, SpinePlate.of(SHOULDER, 3, new SpinePlate.End(2.2, -0.2, 0.6, 2.2, 2.2, 1.2), new SpinePlate.End(-0.2, 0.1, 0.6, -0.2, 2.7, 1.2), 0.5, 0.0, 0.1)),
+				new Lie(On.ARM, SpinePlate.of(ARM, 10, new SpinePlate.End(-1.0, 6.0, 1.0, 3.0, 4.6, 1.15), new SpinePlate.End(-1.0, 9.8, 0.75, 3.0, 9.8, 0.75), 0.0, 0.3, 0.5,
+					ARM.at(1.9, 1.5, 0.5), ARM.at(1.35, 3.8, 1.0)))
+			}, 0.9, new double[] {0.6, 3.2, 5.8, 8.4}, 2.0)),
 		new Spec(shape(new Vec3(0.0, 3.2, 2.0), new Vec3(2.1, 3.2, 3.5), new Vec3(1.9, 8.4, 2.5), 12.0, 14.4,
 				new double[] {22.6, 23.8, 20.4}, new double[] {-18.0, -44.0, -74.0}, new double[] {12.0, 15.0, 13.0},
 				new double[] {12.0, 18.0, 4.0, 12.0}, 0.4, -0.55),
 			new Fold(new Vec3(2.9, 4.2, 3.2), new Vec3(3.9, 3.6, 2.6), new Lie[] {
-				new Lie(On.BODY, 1.25, new Vec3(4.3, 1.6, 1.2), new Vec3(4.3, 0.9, -1.4), new Vec3(3.3, 1.1, -2.6), new Vec3(1.8, 2.2, -2.9), new Vec3(0.55, 3.9, -3.1)),
-				new Lie(On.BODY, 1.2, new Vec3(4.4, 4.4, 1.2), new Vec3(4.3, 4.0, -1.4), new Vec3(3.2, 4.3, -2.6), new Vec3(1.7, 5.3, -2.85), new Vec3(0.55, 6.8, -3.0)),
-				new Lie(On.BODY, 1.05, new Vec3(4.3, 7.0, 1.2), new Vec3(4.2, 6.9, -1.4), new Vec3(3.1, 7.3, -2.5), new Vec3(1.7, 8.1, -2.7), new Vec3(0.6, 9.3, -2.8))
-			}, 1.0, new double[0], 2.0)),
+				new Lie(On.BODY, SpinePlate.of(TORSO, 3, new SpinePlate.End(2.0, 0.2, 0.3, 2.0, 3.6, 0.6), new SpinePlate.End(0.0, 2.2, 0.6, 0.0, 5.4, 1.25), 0.0, 0.0, 0.0)),
+				new Lie(On.BODY, SpinePlate.of(TORSO, 3, new SpinePlate.End(2.0, 3.3, 0.25, 2.0, 5.4, 0.55), new SpinePlate.End(0.0, 4.9, 0.5, 0.0, 7.5, 1.05), 0.0, 0.0, 0.0)),
+				new Lie(On.BODY, SpinePlate.of(TORSO, 3, new SpinePlate.End(2.0, 6.5, 0.2, 2.0, 7.9, 0.5), new SpinePlate.End(0.0, 8.4, 0.4, 0.0, 9.9, 0.85), 0.0, 0.0, 0.0))
+			}, 0.9, new double[0], 2.0)),
 		new Spec(shape(new Vec3(0.0, 5.0, 2.0), new Vec3(2.0, 5.0, 3.8), new Vec3(1.8, 10.6, 2.6), 9.2, 11.0,
 				new double[] {17.2, 18.0, 15.2}, new double[] {-34.0, -60.0, -88.0}, new double[] {15.0, 17.0, 14.0},
 				new double[] {-14.0, 22.0, -20.0, 16.0}, 0.34, -1.10),
 			new Fold(new Vec3(2.6, 7.6, 3.1), new Vec3(3.6, 9.8, 2.6), new Lie[] {
-				new Lie(On.BODY, 1.1, new Vec3(4.4, 10.2, 1.4), new Vec3(4.4, 10.3, -1.3), new Vec3(3.3, 10.6, -2.6), new Vec3(1.8, 11.3, -2.9), new Vec3(0.6, 12.6, -3.0)),
-				new Lie(On.LEG, 1.35, new Vec3(1.9, 0.6, 1.9), new Vec3(2.2, 1.6, 0.2), new Vec3(1.8, 2.4, -1.8), new Vec3(0.3, 3.4, -2.3), new Vec3(-0.9, 4.8, -2.0)),
-				new Lie(On.LEG, 1.3, new Vec3(1.9, 2.6, 1.9), new Vec3(2.2, 5.4, 1.1), new Vec3(2.1, 6.6, -0.9), new Vec3(0.9, 7.3, -2.2), new Vec3(-0.5, 8.4, -2.2), new Vec3(-1.3, 9.9, -1.1))
-			}, 0.9, new double[0], 2.0))
+				new Lie(On.BODY, SpinePlate.of(TORSO, 3, new SpinePlate.End(2.0, 9.6, 0.45, 2.0, 11.3, 0.7), new SpinePlate.End(0.0, 11.2, 0.6, 0.0, 13.4, 1.0), 0.0, 0.0, 0.0)),
+				new Lie(On.LEG, SpinePlate.of(LEG, 6, new SpinePlate.End(-0.2, 1.4, 0.6, 1.8, 0.2, 0.7), new SpinePlate.End(-0.35, 5.2, 0.85, 1.6, 4.6, 0.85), 0.6, 0.0, 0.25,
+					LEG.at(1.8, 0.2, 0.7))),
+				new Lie(On.LEG, SpinePlate.of(LEG, 6, new SpinePlate.End(-0.5, 5.9, 1.05, 1.5, 6.6, 1.05), new SpinePlate.End(-0.5, 11.0, 0.65, 1.5, 11.0, 0.65), 0.0, 0.25, 0.5,
+					LEG.at(1.9, 1.6, 0.9), LEG.at(1.6, 4.0, 1.0), LEG.at(1.0, 5.6, 1.3)))
+			}, 0.8, new double[0], 2.0))
 	};
 
 	private static final double PORTAL_OFFSET = 0.11;
@@ -136,8 +154,10 @@ final class ArsenalWings {
 	/** Where the gate stands, clear of the wings' roots, and how wide it is. */
 	private static final Vec3 GATE = new Vec3(0.0, 2.4, 4.8);
 	private static final double GATE_RADIUS = 2.9;
-	/** Half the thickness of a folded bone plate. */
-	private static final double PLATE = 0.55;
+	/** Half the thickness of a folded bone, and half the width of one that stands as the rib of a plate. */
+	private static final double PLATE = 0.55, RIB = 0.6;
+	/** Where the plates are painted in Convergence's atlas (texels). */
+	private static final float PLATE_U = 64.0F, PLATE_V = 0.0F, PLATE_W = 24.0F, PLATE_H = 8.0F;
 	/** How much of a push is the spines being drawn into the gate. The wing comes out of it after. */
 	private static final double SWALLOW = 0.3;
 
@@ -176,7 +196,7 @@ final class ArsenalWings {
 		}
 	}
 
-	private record Wing(WingRig.Joints bones, WingRig.@Nullable Sheet skin, double thick, double flat, double claw) {}
+	private record Wing(WingRig.Joints bones, WingRig.@Nullable Sheet skin, List<SpinePlate> plates, double thick, double flat, double claw) {}
 
 	static void submitPair(PoseStack pose, SubmitNodeCollector collector, Identifier texture, Atlas atlas,
 			Spec spec, Moment now, @Nullable Limbs limbs, boolean endSky, int light) {
@@ -184,6 +204,7 @@ final class ArsenalWings {
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(texture), (stack, buf) -> {
 			for (Wing wing : pair) {
 				drawBones(buf, stack, atlas, spec.fold(), wing, light);
+				for (SpinePlate plate : wing.plates) drawPlate(buf, stack, atlas, plate, wing.bones.shoulder().x > 0.0, light);
 				if (wing.skin != null) drawSkin(buf, stack, atlas, wing.skin, light);
 			}
 			drawRidge(buf, stack, atlas, spec, pair[0].flat, light);
@@ -201,24 +222,28 @@ final class ArsenalWings {
 		if (now.push && open < 1.0F) {
 			if (open < SWALLOW) {
 				double left = 1.0 - smooth(open / SWALLOW);
-				return new Wing(rest(spec, limbs, side, now.cast).map(p -> GATE.lerp(p, left)), null, shape.thick() * left, left, 0.4 * left);
+				WingRig.Joints home = rest(spec, limbs, side, now.cast), bones = home.map(p -> GATE.lerp(p, left));
+				return new Wing(bones, null, plates(spec, limbs, side, home, bones, left), shape.thick() * left, left, 0.4 * left);
 			}
 			double out = 1.0 - Mth.square((1.0 - open) / (1.0 - SWALLOW));
 			double power = now.low ? 0.0 : out;
 			WingRig.Joints bones = WingRig.fly(shape, side, power, phase, now.cast).map(p -> WingRig.through(p, GATE, out));
-			return new Wing(bones, WingRig.stretch(shape, bones, power, phase, out, !now.low), shape.thick() * (0.25 + 0.75 * out), 0.0, out);
+			return new Wing(bones, WingRig.stretch(shape, bones, power, phase, out, !now.low), List.of(), shape.thick() * (0.25 + 0.75 * out), 0.0, out);
 		}
 		// The bones lead the way out and the skin follows. Coming home the skin is gone before they settle.
 		double ease = smooth(open / 0.9), reach = reach(open);
 		double power = now.low ? 0.0 : ease;
-		WingRig.Joints bones = open <= 0.0 ? rest(spec, limbs, side, now.cast) : WingRig.fly(shape, side, power, phase, now.cast);
-		if (open > 0.0 && ease < 1.0) bones = rest(spec, limbs, side, now.cast).towards(bones, ease);
+		WingRig.Joints home = ease < 1.0 ? rest(spec, limbs, side, now.cast) : null;
+		WingRig.Joints bones = open <= 0.0 && home != null ? home : WingRig.fly(shape, side, power, phase, now.cast);
+		if (open > 0.0 && home != null) bones = home.towards(bones, ease);
+		// The plates run back into their spines as those lift away.
+		double broad = 1.0 - smooth(ease / 0.35);
 		WingRig.Sheet skin = null;
 		if (reach > 0.01) {
 			double hand = Math.max(0.0, (reach - 0.3) / 0.7);
 			skin = WingRig.stretch(shape, bones.drained(GATE, hand, smooth(reach / 0.3)), power, phase, hand, !now.low);
 		}
-		return new Wing(bones, skin, shape.thick(), 1.0 - ease, 0.4 + 0.6 * ease);
+		return new Wing(bones, skin, home == null ? List.of() : plates(spec, limbs, side, home, bones, broad), shape.thick(), 1.0 - ease, 0.4 + 0.6 * ease);
 	}
 
 	/** The bones folded on the body. A swing makes them bristle a little. */
@@ -236,6 +261,34 @@ final class ArsenalWings {
 			fingers[i] = WingRig.laid(wrist, by);
 		}
 		return new WingRig.Joints(shape.spine(), mirror(shape.shoulder(), side), mirror(shape.hip(), side), lifted(mirror(fold.elbow(), side), lift), wrist, fingers);
+	}
+
+	/** The armour the spines have broadened into ({@code broad}, 0-1), carried along with them from where they rest to where they are. */
+	private static List<SpinePlate> plates(Spec spec, @Nullable Limbs limbs, double side, WingRig.Joints home, WingRig.Joints bones, double broad) {
+		List<SpinePlate> plates = new ArrayList<>();
+		if (broad <= 0.0) return plates;
+		Lie[] fingers = spec.fold().fingers();
+		for (int i = 0; i < fingers.length; i++) {
+			SpinePlate plate = fingers[i].plate;
+			if (plate == null) continue;
+			Matrix4f on = limbs == null ? null : limbs.under(fingers[i].on, side > 0.0);
+			int rows = plate.over().length;
+			Vec3[][] over = new Vec3[rows][], under = new Vec3[rows][];
+			for (int row = 0; row < rows; row++) {
+				double along = Mth.lerp(row / (rows - 1.0), plate.from(), 1.0);
+				Vec3 was = WingRig.along(home.fingers()[i], along), is = WingRig.along(bones.fingers()[i], along);
+				over[row] = carried(plate.over()[row], side, on, was, is, broad);
+				under[row] = carried(plate.under()[row], side, on, was, is, broad);
+			}
+			plates.add(new SpinePlate(plate.from(), bones.fingers()[i], over, under));
+		}
+		return plates;
+	}
+
+	private static Vec3[] carried(Vec3[] row, double side, @Nullable Matrix4f on, Vec3 was, Vec3 is, double broad) {
+		Vec3[] moved = new Vec3[row.length];
+		for (int k = 0; k < row.length; k++) moved[k] = is.add(seen(mirror(row[k], side), on).subtract(was).scale(broad));
+		return moved;
 	}
 
 	private static Vec3 seen(Vec3 p, @Nullable Matrix4f under) {
@@ -325,10 +378,44 @@ final class ArsenalWings {
 				wa = width * plate(joint);
 				wb = width * plate(joint + 1);
 			}
-			int band = kind == WingRig.Bone.ARM ? 0 : flat > 0.6 && joint >= 5 ? 2 : 1;
+			int band = kind == WingRig.Bone.ARM ? 0 : flat > 0.6 && joint >= (finger >= 0 && fold.fingers()[finger].plate != null ? 6 : 5) ? 2 : 1;
 			strut(buf, pose, atlas, from, to, Mth.lerp(flat, a, wa), Mth.lerp(flat, b, wb), Mth.lerp(flat, a, PLATE), Mth.lerp(flat, b, PLATE),
 				new Vec3(0.0, 1.0, 0.0).lerp(outward(from.add(to).scale(0.5)), flat), band, light);
 		});
+	}
+
+	/** A plate's face, and the rim all round it. Its back lies against the body. */
+	private static void drawPlate(VertexConsumer buf, PoseStack.Pose pose, Atlas atlas, SpinePlate plate, boolean left, int light) {
+		Vec3[][] over = plate.over(), under = plate.under();
+		int rows = over.length - 1, across = over[0].length - 1;
+		for (int i = 0; i < rows; i++) {
+			float u0 = i / (float) rows, u1 = (i + 1) / (float) rows;
+			for (int k = 0; k < across; k++) {
+				float v0 = plate.painted(k), v1 = plate.painted(k + 1);
+				plateQuad(buf, pose, atlas, left, over[i][k], over[i + 1][k], over[i + 1][k + 1], over[i][k + 1], u0, v0, u1, v1, light);
+			}
+			plateQuad(buf, pose, atlas, left, under[i][0], under[i + 1][0], over[i + 1][0], over[i][0], u0, 0.0F, u1, 0.0F, light);
+			plateQuad(buf, pose, atlas, left, over[i][across], over[i + 1][across], under[i + 1][across], under[i][across], u0, 1.0F, u1, 1.0F, light);
+		}
+		for (int k = 0; k < across; k++) {
+			float v0 = plate.painted(k), v1 = plate.painted(k + 1);
+			plateQuad(buf, pose, atlas, left, under[0][k], over[0][k], over[0][k + 1], under[0][k + 1], 0.0F, v0, 0.0F, v1, light);
+			plateQuad(buf, pose, atlas, left, over[rows][k], under[rows][k], under[rows][k + 1], over[rows][k + 1], 1.0F, v0, 1.0F, v1, light);
+		}
+	}
+
+	/** From a to b along the plate and on to c and d across it, turned over on the right side so it still faces out. */
+	private static void plateQuad(VertexConsumer buf, PoseStack.Pose pose, Atlas atlas, boolean left, Vec3 a, Vec3 b, Vec3 c, Vec3 d,
+			float u0, float v0, float u1, float v1, int light) {
+		Vec3 n = c.subtract(a).cross(d.subtract(b));
+		if (n.lengthSqr() < 1.0E-9) return;
+		n = left ? n.normalize() : n.normalize().reverse();
+		float ua = (PLATE_U + 0.5F + u0 * (PLATE_W - 1.0F)) / atlas.w(), ub = (PLATE_U + 0.5F + u1 * (PLATE_W - 1.0F)) / atlas.w();
+		float va = (PLATE_V + 0.5F + v0 * (PLATE_H - 1.0F)) / atlas.h(), vb = (PLATE_V + 0.5F + v1 * (PLATE_H - 1.0F)) / atlas.h();
+		vert(buf, pose, a, ua, va, n, 255, light);
+		vert(buf, pose, left ? b : d, left ? ub : ua, left ? va : vb, n, 255, light);
+		vert(buf, pose, c, ub, vb, n, 255, light);
+		vert(buf, pose, left ? d : b, left ? ua : ub, left ? vb : va, n, 255, light);
 	}
 
 	/** How wide a folded finger is at its joints, of its widest. */

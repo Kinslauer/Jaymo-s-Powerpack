@@ -262,7 +262,7 @@ public final class WingRig {
 	}
 
 	/** The point {@code s} (0-1) of the way down a finger. */
-	private static Vec3 along(Vec3[] finger, double s) {
+	public static Vec3 along(Vec3[] finger, double s) {
 		double at = s * ALONG;
 		int k = Math.min(ALONG - 1, (int)at);
 		return finger[k].lerp(finger[k + 1], at - k);
