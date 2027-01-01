@@ -223,6 +223,19 @@ Anything timed in milliseconds instead of ticks (TaCZ's guns are) runs twice as 
 - **Check a compile before a take.** Four takes ran on old code because the error was hidden; `roll.sh` stops now.
 - **`cls.sh` compiles every file in `orders/`**, so one broken file stops everybody. Check that yours says ok.
 
+## Testing a pose or a move in the film game
+
+Used for the guns, prone and two-weapon work (branch `claude/twin-aim`), on a stone platform in the sky: y 199, x -1336 to -1328, z 1266 to 1284.
+
+- **Build and start**: `ONLY=1 bash twintest.sh NAME build` with `RIG_NEED=4300 RIG_HEAP=4096M` (enough for tests; films want the defaults). Run it in the background; it's ready at "TEST DONE".
+- **Scenes as text**: `relgen3.py` writes the orders, `reltest3.sh LETTERS` plays them and makes one picture sheet a scene. Look from above and from both sides: a gun through a leg can't be seen from the side.
+- **`wait 5` after a `shot`** (pictures are saved late), and 70 to 90 ticks for a pose to settle.
+- `java Dbg CLASS FIELD...` prints a class's live values; `java Lie belly|back|up`, `java Prone up|belly|back twin|one|none|long|as`, `java Empty GUN one|twin`, `java PressR` (TaCZ reads R from the raw key, so `key` can't press it), `java Strokes TICKS`, `java ClickEarly MS` (a click between ticks, as a real mouse's comes).
+- **Mobs and hunger spoil tests**: `cmd gamerule minecraft:spawn_mobs false`, and `java Rise` between scenes (it feeds, waters and heals). A player who keeps falling over is thirsty.
+- **Cameras outside the player**: `view third` then `cam`. For a fight seen by a foe or from the air, `java CamAt`. `java Watch TICKS` logs what each husk lost and each hand's kick.
+- **Sword of Damocles** falls on the spot you aimed at, about 80 ticks after you let go, 6 blocks wide. It doesn't follow anybody, so hold the foe there or it misses.
+- **Sound**: the Lord's plain staff swing has none in the game, and a parry or block plays only a stone footstep (`fight/Contact.java`). `java Ears` logs what would be heard, `mixlog.py` lays it in.
+
 ## Open problems
 
 1. **Solved: both pistols and your hands show in first person** (PR https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4581, draft; the film copy already runs it). The hands were a real fault in the pack, not in the film copy: Kingdoms dropped the arm of any character with a villager look when First-person Model handed the view back. It needs `jaymos-kingdoms-0.28.2.jar` in `game/mods`, not 0.28.0. The purple and black wedge at each shot was our lead ball asking for a texture the game doesn't have; fixed in the same PR.
