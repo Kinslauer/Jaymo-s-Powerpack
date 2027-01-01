@@ -103,6 +103,21 @@ class Canvas:
         return cls(w, h, out)
 
 
+def void_skin():
+    """Convergence under its spines: open void with the End's stars in it, as Nadir is, and only eyes on it."""
+    im = Canvas.open(OUT / "riftstrider.png")
+    rng = Random(90)
+    for x, y, w, h in [(0, 0, 32, 16), (0, 16, 56, 16), (16, 48, 32, 16)]:
+        for a in range(x, x + w):
+            for b in range(y, y + h):
+                star = rng.random()
+                color = "#a9f5e6" if star < 0.012 else END[4] if star < 0.045 else END[3] if star < 0.09 else "#050b12" if star < 0.5 else "#02060b"
+                if b == 12 and a in (9, 10, 13, 14):
+                    color = END[6 if a in (9, 14) else 5]
+                im.paste(color, (a, b, a + 1, b + 1))
+    im.save(OUT / "sovereign_convergence.png")
+
+
 def skin(name):
     im = Canvas.open(OUT / "riftstrider.png")
     for x, y, w, h in [(0, 0, 32, 16), (0, 16, 56, 16), (16, 48, 32, 16)]:
@@ -111,11 +126,11 @@ def skin(name):
                 front = 20 <= a < 28 and 20 <= b < 32
                 face = 8 <= a < 16 and 8 <= b < 16
                 hot = name == "infernal"
-                p = END if name == "convergence" else FIRE if hot else VOID
+                p = FIRE if hot else VOID
                 color = p[1 if (a * 31 + b * 11) % 7 < 2 else 0]
                 if face:
                     if b == 12 and a not in (11, 12):
-                        color = (END if name == "convergence" else VOID)[6 if a in (9, 14) else 5]
+                        color = VOID[6 if a in (9, 14) else 5]
                     elif b == 11 or (b == 9 and a in (8, 15)):
                         color = p[2]
                 elif front:
@@ -179,7 +194,11 @@ def portal(name, frame):
         for x in range(10):
             edge = x in (0, 9)
             center = x in (4, 5)
-            if band == 0:
+            if name == "convergence" and band < 2:
+                # its spines are also its armour: plain against the dark they lie over
+                shimmer = band == 1 and (y - frame * 2) % 6 == 0
+                c = p[1 if edge else 6 if center and shimmer else 5 if center and band == 1 else 4 if x in (1, 8) else 3]
+            elif band == 0:
                 c = p[3 if edge else 2 if (x + y) % 4 == 0 else 1]
             elif band == 1:
                 shimmer = ((y - frame * 2) % 6) == 0
@@ -211,36 +230,15 @@ def portal(name, frame):
                     shade = 6 if x in (4, 5) else 5
                 for u in (40 + x, 59 - x):
                     atlas.paste(p[shade], (u, 61 - y, u + 1, 62 - y))
-        for u, v, w, h, d in [
-            (62, 0, 9, 8, 7),
-            (64, 16, 10, 3, 8),
-            (64, 28, 8, 3, 6),
-            (64, 38, 7, 2, 5),
-            (94, 0, 9, 4, 8),
-            (100, 13, 7, 3, 7),
-            (100, 24, 5, 5, 6),
-            (100, 36, 7, 1, 6),
-            (64, 46, 5, 5, 5),
-            (84, 46, 5, 2, 6),
-            (106, 46, 5, 3, 6),
-        ]:
-            for y in range(d + h):
-                for x in range(2 * (w + d)):
-                    edge = x % (w + d) in (0, d)
-                    shade = 3 if y < d else 2 if x % (w + d) >= d else 1
-                    if y == d:
-                        shade = 5 if edge else 4
-                    elif y == d + h - 1:
-                        shade = 0
-                    elif edge:
-                        shade = 3
-                    atlas.paste(p[shade], (u + x, v + y, u + x + 1, v + y + 1))
     atlas.save(OUT / f"sovereign_{name}_{frame}.png")
 
 
 if __name__ == "__main__":
     for look in ("void", "infernal", "convergence"):
-        skin(look)
+        if look == "convergence":
+            void_skin()
+        else:
+            skin(look)
         for tick in range(4):
             portal(look, tick)
     print("sovereign skins and portal wing atlases written")

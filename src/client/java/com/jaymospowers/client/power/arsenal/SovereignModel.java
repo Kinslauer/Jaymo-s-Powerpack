@@ -1,7 +1,6 @@
 package com.jaymospowers.client.power.arsenal;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.client.LowEndMode;
 import com.jaymospowers.power.arsenal.ArsenalCannons;
 import com.jaymospowers.power.arsenal.Riftstrider;
 import com.jaymospowers.power.arsenal.SovereignVolley;
@@ -25,7 +24,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.PlayerSkin;
 
-/** Infernal and Void carry one jointed pair of portal wings. Convergence unfolds three layered pairs. */
+/** Infernal and Void carry one pair of portal wings. Convergence is a body of open void, armoured in the spines of its three pairs. */
 public final class SovereignModel {
 	private static final RenderStateDataKey<Integer> FORM = RenderStateDataKey.create(() -> "jaymospowers:sovereign");
 	private static final RenderStateDataKey<Float> CAST = RenderStateDataKey.create(() -> "jaymospowers:sovereign_cast");
@@ -45,22 +44,6 @@ public final class SovereignModel {
 		.texOffs(40, 54).addBox(-5, -14, 5, 10, 8, 0)
 		.texOffs(40, 44).addBox(-5, -14, -5, 0, 8, 10)
 		.texOffs(40, 44).addBox(5, -14, -5, 0, 8, 10));
-	private static final ModelPart CHESTPLATE = bake(CubeListBuilder.create()
-		.texOffs(62, 0).addBox(-4.5F, 0, -3.5F, 9, 8, 7)
-		.texOffs(64, 16).addBox(-5, 0.5F, -4, 10, 3, 8)
-		.texOffs(64, 28).addBox(-4, 7.5F, -3, 8, 3, 6)
-		.texOffs(64, 38).addBox(-3.5F, 10, -2.5F, 7, 2, 5)
-		.texOffs(64, 46).addBox(-2.5F, 0.25F, 3, 5, 5, 3));
-	private static final ModelPart PAULDRON = bake(CubeListBuilder.create()
-		.texOffs(94, 0).addBox(-3.5F, -3, -4, 9, 4, 8)
-		.texOffs(100, 13).addBox(-2.5F, 0.75F, -3.5F, 7, 3, 7)
-		.texOffs(100, 24).addBox(-2, 4, -3, 5, 5, 6)
-		.texOffs(100, 36).addBox(-2.5F, -4, -3, 7, 1, 6));
-	private static final ModelPart LEGGING = bake(CubeListBuilder.create()
-		.texOffs(64, 46).addBox(-2.5F, 0, -2.5F, 5, 5, 5)
-		.texOffs(84, 46).addBox(-2.5F, 5, -3.5F, 5, 2, 6)
-		.texOffs(106, 46).addBox(-2.5F, 7, -3, 5, 3, 6)
-		.texOffs(64, 16).addBox(-2.5F, 10, -4, 5, 2, 7));
 
 	private SovereignModel() {}
 
@@ -113,18 +96,18 @@ public final class SovereignModel {
 		return SKINS[form - 1];
 	}
 
-	static boolean submit(PlayerModel parent, PoseStack pose, SubmitNodeCollector collector, AvatarRenderState state, float open) {
+	static boolean submit(PlayerModel parent, PoseStack pose, SubmitNodeCollector collector, AvatarRenderState state,
+			float open, boolean push, boolean low) {
 		Integer form = state.getData(FORM);
 		if (form == null || form == Riftstrider.NONE) return false;
 		float cast = state.getData(CAST);
-		boolean low = LowEndMode.on();
 		boolean joined = form == Riftstrider.CONVERGENCE;
 		boolean endSky = !low && form != Riftstrider.INFERNAL;
 		int frame = low ? 0 : ((int) (state.ageInTicks / 3) & 3);
 		pose.pushPose();
 		parent.root().translateAndRotate(pose);
 		Identifier texture = FRAMES[form - 1][frame];
-		if (joined) SovereignWindows.limbs(parent, pose, collector, texture, endSky);
+		if (joined && endSky) SovereignWindows.body(parent, pose, collector);
 		pose.pushPose();
 		parent.head.translateAndRotate(pose);
 		if (joined && parent.head.visible && !parent.head.skipDraw) draw(CROWN, pose, collector, texture);
@@ -133,9 +116,9 @@ public final class SovereignModel {
 		draw(JAW, pose, collector, texture);
 		pose.popPose();
 		parent.body.translateAndRotate(pose);
-		if (joined) draw(CHESTPLATE, pose, collector, texture);
-		if (endSky) SovereignWindows.chest(pose, collector, joined);
+		var now = new ArsenalWings.Moment(open, push, state.ageInTicks, cast, low);
 		if (!joined) {
+			if (endSky) SovereignWindows.chest(pose, collector);
 			boolean hot = form == Riftstrider.INFERNAL;
 			for (int side = -1; side <= 1; side += 2) {
 				pose.pushPose();
@@ -144,23 +127,18 @@ public final class SovereignModel {
 				draw(hot ? FURNACE : OBSIDIAN, pose, collector, texture);
 				pose.popPose();
 			}
-			ArsenalWings.submitPair(pose, collector, texture, ArsenalWings.SOVEREIGN_ATLAS,
-				ArsenalWings.SOVEREIGN_SINGLE, open, state.ageInTicks, cast, endSky, low, RiftPortals.FULL_BRIGHT);
+			ArsenalWings.submitPair(pose, collector, texture, ArsenalWings.SOVEREIGN_ATLAS, hot ? ArsenalWings.INFERNAL : ArsenalWings.VOID,
+				now, null, endSky, RiftPortals.FULL_BRIGHT);
 		} else {
+			var limbs = open < 1 ? ArsenalWings.Limbs.of(parent) : null;
 			for (int i = 0; i < ArsenalWings.CONVERGENCE.length; i++) {
-				float pairOpen = Mth.clamp(open * 1.2F - i * 0.1F, 0.0F, 1.0F);
-				ArsenalWings.submitPair(pose, collector, texture, ArsenalWings.SOVEREIGN_ATLAS,
-					ArsenalWings.CONVERGENCE[i], pairOpen, state.ageInTicks, cast, endSky, low, RiftPortals.FULL_BRIGHT);
+				ArsenalWings.submitPair(pose, collector, texture, ArsenalWings.SOVEREIGN_ATLAS, ArsenalWings.CONVERGENCE[i],
+					now.late(i * 0.1F), limbs, endSky, RiftPortals.FULL_BRIGHT);
 			}
 		}
-		ArsenalWings.submitGate(pose, collector, texture, ArsenalWings.SOVEREIGN_ATLAS, ArsenalWings.GATE_RADIUS,
-			joined ? ArsenalWings.HIGH_GATE : ArsenalWings.GATE, open, state.ageInTicks, endSky, low, RiftPortals.FULL_BRIGHT);
+		ArsenalWings.submitGate(pose, collector, texture, ArsenalWings.SOVEREIGN_ATLAS, now, endSky, RiftPortals.FULL_BRIGHT);
 		pose.popPose();
 		return true;
-	}
-
-	static void plate(boolean arm, PoseStack pose, SubmitNodeCollector collector, Identifier texture) {
-		draw(arm ? PAULDRON : LEGGING, pose, collector, texture);
 	}
 
 	private static void draw(ModelPart part, PoseStack pose, SubmitNodeCollector collector, Identifier texture) {

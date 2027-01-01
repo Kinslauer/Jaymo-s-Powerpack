@@ -92,6 +92,11 @@ public final class Riftstrider {
 		player.sendOverlayMessage(Component.translatable("message.jaymospowers.arsenal." + key, args));
 	}
 
+	/** Holds the wings out for a cast, for this many ticks. */
+	static void spread(ServerPlayer player, int ticks) {
+		player.setAttached(ArsenalCannons.WINGS_CAST, player.level().getGameTime() + ticks);
+	}
+
 	private static int riftColor(ServerPlayer player) {
 		if (sovereign(player) == CONVERGENCE) return END_SKY;
 		return ArsenalVoid.isVoid(player) ? ArsenalLeaning.VOID_COLOR : ArsenalLeaning.PORTAL_COLOR;
@@ -202,6 +207,7 @@ public final class Riftstrider {
 			Flourish.add(player, -100);
 		}
 		run.luceTicks = 40;
+		spread(player, 46);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0F, 0.6F);
 		Shakes.send(player, 1.1F, player.position());
 		return true;
@@ -224,6 +230,7 @@ public final class Riftstrider {
 		}
 		run.demoTargetId = target.getId();
 		run.demoTicks = 16;
+		spread(player, 26);
 		int color = riftColor(player);
 		MagicFx.ring(level, target.getBoundingBox().getCenter(), null, 1.8F, color, 14);
 		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PORTAL_TRIGGER, SoundSource.PLAYERS, 0.8F, 0.5F);

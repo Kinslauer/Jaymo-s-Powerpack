@@ -1,4 +1,3 @@
-# Xanu wind-swept hair and jointed continuous wings for Xanu and Arsenal
-- **Xanu (Reef King)**: rebuilt his front locks, back mane and mantle ribbons as two-segment chains animated with a traveling rooftop wind wave (`tools/xanu_model.py`, `xanu.bbmodel`), and replaced his rigid wing sheets with a jointed 3D skeleton (spine mount, humerus, forearm, five two-segment cambered finger bones and spurs) with a continuous double-sided crimson membrane sealed flush to his back across the full unfold and flap cycle (`Xanu`).
-- **Arsenal portal wings**: added shared jointed wing kinematics, 3D armored bone struts, continuous double-sided opaque membranes and live `endGateway()` starfield panels (`ArsenalWings`, `SovereignModel`, `SovereignWindows`, `RiftstriderLayer`, `tools/arsenal_sovereign.py`, `tools/arsenal_rift.py`). Preserves the 15-block 3-pair Convergence span, 9-block single-pair Void/Infernal spans, shimmering rims and tight folded poses while adding elbow flexion, finger camber and staggered flapping.
-- Built and verified with offline multi-angle and flap-cycle renders; live in-game shader motion and animations not yet tested in client.
+# Xanu's wind-swept hair
+- **Xanu (Reef King)**: his front locks, back mane and mantle ribbons are two-segment chains that move in a travelling rooftop wind (`tools/xanu_model.py`, `xanu.bbmodel`).
+- Seen in offline renders only, not in the game.

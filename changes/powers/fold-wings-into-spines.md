@@ -1,5 +1,8 @@
-# Arsenal's portal wings fold into spine armour
-- **Arsenal wings at rest**: when you stop gliding, the skin of the Riftstrider, Void, Infernal and Convergence wings drains off the bones and pours into a small portal ring between the shoulders, which stays open. The bones lie round the body as armour: the arm over the shoulder, one claw hooked onto the collarbone and the rest round the ribs to the chest, with a short ridge down the back. Convergence's three pairs stack at the shoulders, ribs and hips.
-- **Opening**: the bones lift off first and swing out, and the skin floods back out of the ring along them. Open wings keep the same shape and spans. A cast makes folded spines bristle a little. The mounts on the back are shorter, so the ring sits close.
-- **Xanu**: his wings are his symbiote, so when they close (as when he's forced to his knees) they shrink and sink into his back until nothing shows. Before, they vanished in one frame.
-- Checked with offline pictures of the real drawing code over the player model: folded, opening, open and mid-stride. Not seen in the game.
+# The Arsenal's portal wings fold into their spines
+- **At rest** the skin of the Riftstrider, Void, Infernal and Convergence wings pours back into a small portal ring between the shoulders, which stays open, and only the bones are left, lying on the body. Riftstrider and Void wear them as armour, wrapped round the ribs to the chest with a claw over each shoulder. Infernal wears them as a cape.
+- **Dimensional Convergence** is now a body of open void, like Nadir, and its armour is its six wings' spines: pauldrons, vambraces, breastplate, belt, cuisses and greaves, which move with its arms and legs. When the wings open, the armour leaves the body to become them.
+- **Opening**: to glide, the spines lift off and swing out and the skin floods back along them. When you use a form's ability (the wing volley, Luce or Demolition), the spines are pulled into the ring and the whole wing comes out through it, then goes back in when the ability is over.
+- **New wings** for all four forms and Xanu: each finger bends along its whole length and follows the beat a little late, and the skin bellies and ripples. The spans are the same as before.
+- **Xanu**'s wings grow out of his symbiote and sink into his back again until nothing shows.
+- Code: `WingRig` (one rig for every wing), `ArsenalWings` (each form's lay), `Xanu`, `SovereignWindows` (Convergence's void body), `ArsenalCannons.WINGS_CAST` (tells everyone near that a cast holds the wings out), `tools/arsenal_sovereign.py`. The low-end setting draws them without the beat or the star sheets and with half the skin strips.
+- Seen in offline renders of the real drawing code, not in the game.
