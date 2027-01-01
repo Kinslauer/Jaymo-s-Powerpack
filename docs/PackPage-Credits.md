@@ -110,6 +110,7 @@ picked its own art with credit (2026-12-29). The licence and the list of picture
 ## Tanner Staheli (Feudal Chronicles)
 
 > **The family blade's look is the Blade of the Kensei from Feudal Chronicles by Tanner Staheli**, used with permission.
+> **The studded clubs are Feudal Chronicles' kanabo by Tanner Staheli**: its model and art, used with permission.
 
 Why: the mod is All Rights Reserved. Andy said on 2026-12-31 "we have permission to ship everything"
 (`licenses/feudal-chronicles/PERMISSION.md`). Who gave it still has to be written there.

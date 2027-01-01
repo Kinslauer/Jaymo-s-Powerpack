@@ -664,7 +664,7 @@ public final class Guard {
 		if (GuardArt.opened(this.owner)) {
 			return true;
 		}
-		if (FightModules.UNBLOCKABLE && !parry && attacker.entityTags().contains(Unparryable.VIOLET)) {
+		if (FightModules.UNBLOCKABLE && !parry && Unparryable.violet(attacker)) {
 			this.asideUntil = this.owner.tickCount + ASIDE_TICKS;
 			lower();
 			return true;
@@ -924,6 +924,12 @@ public final class Guard {
 		if (source.is(DamageTypeTags.IS_EXPLOSION)) {
 			return true;
 		}
+		if (FightModules.UNBLOCKABLE && !guarded && source.getDirectEntity() instanceof LivingEntity clubber && source.getEntity() == clubber
+			&& clubber.getMainHandItem().is(Unparryable.THROUGH_GUARD)) {
+			// (a studded club beats a raised shield aside, as it beats down a held guard: the blow lands)
+			knockShieldAside(entity);
+			return false;
+		}
 		Swing swing = BladeSweep.striking && source.getEntity() instanceof LivingEntity attacker ? Swing.of(attacker) : null;
 		if (swing != null && swing.move != null) {
 			if (guarded) {
@@ -936,6 +942,19 @@ public final class Guard {
 		}
 		Way way = Way.of(entity, source);
 		return way == null || !guarded && !way.behind(entity) && way.meets(face) != null;
+	}
+
+	/** How long (seconds) a raised shield stays down after a studded club beats it aside. */
+	static final float SHIELD_ASIDE_SECONDS = 1.5F;
+
+	/** {@code entity}'s raised shield is beaten aside: lowered, and no use for {@link #SHIELD_ASIDE_SECONDS}. */
+	private static void knockShieldAside(LivingEntity entity) {
+		net.minecraft.world.item.ItemStack shield = entity.getUseItem();
+		net.minecraft.world.item.component.BlocksAttacks blocks = shield.get(net.minecraft.core.component.DataComponents.BLOCKS_ATTACKS);
+		if (blocks != null && entity.level() instanceof net.minecraft.server.level.ServerLevel level) {
+			blocks.disable(level, entity, SHIELD_ASIDE_SECONDS, shield);
+		}
+		entity.stopUsingItem();
 	}
 
 	// ---------------------------------------------------------------- telling the clients

@@ -1,0 +1,11 @@
+# Studded clubs that go through a guard, and the two-headed ogre's club
+- **Studded clubs** (Feudal Chronicles' kanabo, with its model and art, by permission): long clubs of hard wood bound in iron, in stone, iron, gold, steel, diamond and netherite. An iron one hits for 7 (an iron sword 6) and swings slowly (-3 speed over its material, as Feudal's).
+  - They fight as two-handed maces: blunt, bone-breaking, and they slow what they hit, as every mace does.
+  - **Every blow goes through a guard.** A held guard or a raised shield is beaten aside and the blow lands. A guard raised in time still parries it, and a well-timed dodge still slips it. This is the yellow blow the pack already knows.
+  - Made: stone at the bench (stone, a log and a stick); iron, gold and steel on Powers' smithing anvil (3 ingots); netherite from steel at a smithing table. Diamond, like all diamond gear, is never made or found.
+  - Enchantable as weapons (Smite, Bane, Knockback, Fire Aspect, Unbreaking, Mending), not with Sharpness or Sweeping Edge.
+- **Ogres:** a two-headed ogre's club is a studded club now. Blows from its club arm go through a guard; its fist's don't. One time in three it drops its iron studded club, well used.
+- Left out: Feudal's wooden kanabo (an eku, an oar), the blocking poses, and the Kanabo of Otakemaru (it belongs to the named weapons, fg-legends).
+- Classes: `StuddedClubs` (new), `monsters/Ogre`, `fight/tactics/Blows` (the clubs count as heavy and two-handed). Art and data: `tools/feudal_clubs.py`.
+- Tests: `StuddedClubsTests` (3).
+- Not tested: not seen in the game. Not tried against a Kingdoms guard with a shield in a real fight.

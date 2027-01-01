@@ -73,6 +73,7 @@
     {
       "id": "weaponmod:warhammer.netherite",
       "required": false
-    }
+    },
+    "#jaymoskingdoms:studded_clubs"
   ]
 }
