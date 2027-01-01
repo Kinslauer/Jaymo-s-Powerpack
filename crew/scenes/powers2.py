@@ -407,3 +407,325 @@ def kindling(c):
     skip(c, 640)
     c.check("after half a minute it is a torch", not had and c.until(torch, 6), c.state().get("bag"))
     c.film("a torch lies by the campfire (or is in the player's bar)", 2)
+
+
+# ---- what anybody can put on
+def bar_key(c, move):
+    """The number key this skill sits on in combat mode's bar, or None."""
+    def place():
+        bar = re.findall(r"[\w.-]+:[\w./-]+", peek("com.jaymoskingdoms.client.forms.SkillBar", "bar"))
+        return [str(i + 1) for i, s in enumerate(bar[:9]) if s.endswith(move)]
+    key = c.until(place, 15)
+    c.check(f"{move} is on the skill bar", key, peek("com.jaymoskingdoms.client.forms.SkillBar", "bar")[:300])
+    return key[0] if key else None
+
+
+def armour(c):
+    m = re.search(r"is ([\d.]+)", c.op("attribute @s minecraft:armor get"))
+    return float(m[1]) if m else 0.0
+
+
+@scene("wreath-suit-mask-and-bolt", prs=[4496, 4359, 4498], needs="A sigil wreath put on: its suit and mask come by themselves, sneaking takes the mask off, and its light bolts strike a foe")
+def wreath_suit(c):
+    c.stage(); clean(c)
+    c.op("crewforget jaymospowers:wreath_bare jaymospowers:baubles")
+    bare, x = armour(c), c.centre[0]
+    try:
+        give(c, "jaymospowers:verdant_resolve")
+        c.hud(False); c.look(0, 0); c.view("front")
+        c.film("seen from the front: he puts a green wreath on, and over two seconds dark green armour plates with glowing trim close over his body, then arms, then legs, and last a mask over his face. "
+               "Broken: no suit, blocks of plain light, plates hanging off the body, purple and black squares, or a bare face", 6, lambda c: (time.sleep(.6), c.use()), every=60)
+        c.check("the wreath is worn", "verdant_resolve" in attached(c, "jaymospowers:baubles"), attached(c, "jaymospowers:baubles")[:200])
+        c.check("the suit closed by itself and protects him", c.until(lambda: armour(c) >= bare + 4, 6), (bare, armour(c)))
+        c.view("behind")
+        c.film("the same suit from behind as he walks: it bends with his arms and legs", 3, lambda c: c.key("key.forward", 1200))
+        c.view("first")
+        combat(c)
+        suit = bar_key(c, "move_wreath_suit")
+        if suit:
+            c.view("front")
+
+            def face(c):
+                time.sleep(.5)
+                c.hold(SNEAK); time.sleep(.8); c.key(suit); time.sleep(1); c.let_go(SNEAK); time.sleep(1)
+            c.film("crouching he uses Wreath Suit: the mask comes off his face and the rest of the suit stays on. Broken: the whole suit goes, or the mask stays", 4, face)
+            c.check("his face is bare and the suit still on", "1b" in attached(c, "jaymospowers:wreath_bare") and armour(c) >= bare + 4, (attached(c, "jaymospowers:wreath_bare"), armour(c)))
+            c.view("first")
+        bolt = bar_key(c, "move_wreath_bolt")
+        him = foe(c, 0, 12)
+        if bolt and him:
+            c.hud(False); c.look_at(him); time.sleep(.5)
+            c.film("two thin green beams go from his chest to the husk twelve blocks off and burst on it", 3, lambda c: (time.sleep(.6), c.key(bolt)), every=60)
+            now = again(c, him)
+            c.check("the light bolts hurt the husk", now and now["hp"] < him["hp"], now)
+    finally:
+        c.op("crewforget jaymospowers:wreath_bare jaymospowers:baubles jaymospowers:bonds")
+        c.hud(True)
+
+
+@scene("wreath-flight-and-landing", prs=[4387, 4496], needs="In survival: bonded by a night's sleep, a wreath flies on a double jump, shifts gears, and lands like a hero")
+@in_survival
+def wreath_flight(c):
+    c.stage(time_of_day="midnight"); clean(c); c.hearts()
+    x, y, z = c.centre
+    gear = lambda: int(peek("com.jaymospowers.client.wreaths.WreathFlightClient", "gear") or -1)
+    c.op("crewforget jaymospowers:baubles jaymospowers:bonds")
+    try:
+        c.op("gamemode survival @s")
+        give(c, "jaymospowers:azure_hope")
+        c.look(0, -40); c.use()
+        c.check("the wreath is worn", c.until(lambda: "azure_hope" in attached(c, "jaymospowers:baubles"), 5), attached(c, "jaymospowers:baubles")[:200])
+        c.op(f"setblock {x} {y + 1} {z + 3} minecraft:red_bed[facing=south,part=head]")
+        c.op(f"setblock {x} {y + 1} {z + 2} minecraft:red_bed[facing=south,part=foot]")
+        c.look_at((x + .5, y + 1.4, z + 2.5)); time.sleep(.4)
+        c.use()
+        c.until(lambda: c.state().get("pose") == "SLEEPING", 5, .2)
+        c.until(lambda: c.state().get("pose") != "SLEEPING", 25)
+        c.calm()
+        if not c.check("a night's sleep bonds him to it", c.until(lambda: "azure_hope" in attached(c, "jaymospowers:bonds"), 10), attached(c, "jaymospowers:bonds")[:200] or c.state().get("words")):
+            return
+        c.op(f"fill {x} {y + 1} {z + 2} {x} {y + 1} {z + 3} minecraft:air")
+        c.op("time set noon")
+        c.op("effect give @s minecraft:resistance 300 4 true")
+        c.op(f"tp @s {x + .5} {y + 1} {z - 15.5} 0 0")
+
+        def up(c):
+            for _ in range(4):
+                c.key(JUMP, 100); time.sleep(.25)                    # off the ground
+                c.key(JUMP, 60); time.sleep(.12); c.key(JUMP, 60)      # and twice in the air
+                if c.until(lambda: gear() >= 0, 1.5, .1):
+                    break
+                time.sleep(.8)
+            c.hold(JUMP); time.sleep(1.2); c.let_go(JUMP)
+        c.hud(False); c.view("behind")
+        c.film("from behind, in survival: he jumps twice in the air and stays up, hovering on the wreath, then rises. Broken: he only falls back to the floor", 7, up)
+        high = c.state()["pos"][1]
+        if not c.check("he hovers well over the floor", gear() == 0 and high > y + 3, (gear(), high)):
+            return
+        c.look(0, 0)
+
+        def gears(c):
+            c.hold("key.sprint"); time.sleep(.3)
+            c.scroll(1); time.sleep(.4)
+            fast.append(gear())
+            time.sleep(.6)
+            c.look(0, 75); time.sleep(.5)
+            c.let_go("key.sprint")
+        fast = []
+        him = foe(c, 0, 16, hp=100)
+        c.op("effect give @s minecraft:night_vision 60 0 true")
+        start = c.state()["pos"]
+        c.film("he leans flat with one arm out and speeds off over the floor, then dives at it and lands hard on the floor in a low crouch with a ring of blue light. "
+               "Broken: he flies upright, or stops dead", 5, gears, every=60)
+        now = c.state()
+        c.check("Sprint and the wheel put him in gear", fast and fast[0] >= 1, fast)
+        c.check("he flew on some way", math.dist(start, now["pos"]) > 6, (start, now["pos"]))
+        c.check("the landing ended the flight and cost him nothing", c.until(lambda: gear() < 0, 6) and health(c) > 15, (gear(), c.state().get("health")))
+        c.note(f"a husk by the place he came down: {him} -> {again(c, him)}")
+    finally:
+        for name in (JUMP, "key.sprint"):
+            c.let_go(name)
+        c.op("gamemode creative @s")
+        c.op("crewforget jaymospowers:baubles jaymospowers:bonds")
+        c.hud(True)
+
+
+@scene("costume-table-coat-hat-and-shooters", prs=[4495, 4497], needs="At the Costume Table: a long coat and wide-brimmed hat sewn and worn, and web shooters given another shape and dye")
+def costume_table(c):
+    c.stage(); clean(c)
+    x, y, z = c.centre
+    c.op("crewforget jaymospowers:worn_costume jaymospowers:costume_unmasked")
+    c.op(f"setblock {x} {y + 1} {z + 2} jaymospowers:costume_table")
+    give(c, "jaymospowers:web_shooter[jaymospowers:web_shooter_load={main:64,off:64}]")
+    c.look(0, -30); time.sleep(.3); c.use(250)
+    c.until(lambda: "main" in attached(c, "jaymospowers:web_shooters"), 6)
+    words = lambda: [str(p.get("text") or "") for p in c.screen().get("parts", [])]
+
+    def table():
+        c.look_at((x + .5, y + 1.5, z + 2.5)); time.sleep(.4); c.use()
+        return c.until(lambda: "CostumeScreen" in c.screen()["screen"], 8)
+    try:
+        if not c.check("the table opens", table(), c.screen().get("screen")):
+            return
+        for label, want in (("Cut: ", "Cut: Long Coat"), ("Mask: ", "Mask: Wide-Brimmed Hat")):
+            for _ in range(40):
+                if any(want in w for w in words()):
+                    break
+                c.press(label); time.sleep(.15)
+            c.check(f"the table offers {want}", any(want in w for w in words()), [w for w in words() if label in w])
+        c.shot("the Costume Table with the long coat and the wide-brimmed hat on the figure at the left; every button's words fit inside it")
+        c.press("Sew")
+        c.check("he wears them", c.until(lambda: "long_coat" in attached(c, "jaymospowers:worn_costume") and "wide_brim" in attached(c, "jaymospowers:worn_costume"), 6),
+                attached(c, "jaymospowers:worn_costume")[:300])
+        before = attached(c, "jaymospowers:web_shooters")
+        c.press("Web shooters")
+        if c.check("the web shooters' page opens", c.until(lambda: "WebShooterLookScreen" in c.screen()["screen"], 5), c.screen().get("screen")):
+            c.press("Twin Barrels"); time.sleep(.5)
+            # (two rows of eight dyes sit between the shapes and Bare steel, as wide as the buttons: the red one)
+            part = {p["text"]: p for p in c.screen()["parts"] if p.get("text")}
+            dials, steel = part.get("Forearm Dials"), part.get("Bare steel")
+            if dials and steel:
+                left = steel["at"][0] - steel["size"][0] / 2
+                crew.call("mouse", button="left", x=left + steel["size"][0] / 8 * 6.5, y=steel["at"][1] - steel["size"][1] / 2 - 3 - 4)
+                time.sleep(.5)
+            c.shot("the web shooters' page: his arm with twin barrels on the wrist in the picked dye, the five shapes as buttons, two rows of dyes. Broken: the arm is missing, or words run over the buttons")
+            c.press("Fit")
+            c.check("the pair on his wrists took the look", c.until(lambda: "look" in attached(c, "jaymospowers:web_shooters") and attached(c, "jaymospowers:web_shooters") != before, 5),
+                    (before, attached(c, "jaymospowers:web_shooters")))
+        c.close(); c.until(lambda: c.screen()["screen"] == "none", 3); c.close()
+        c.op(f"setblock {x} {y + 1} {z + 2} minecraft:air")
+        c.hud(False); c.look(0, 0); c.view("front")
+        c.film("seen from the front: an open ankle-long coat over a shirt with a tall collar, a wide-brimmed felt hat with his face showing under it, twin-barrelled cuffs on both wrists. "
+               "Broken: coat through the legs, a hat that floats, bare wrists", 4)
+        c.view("behind")
+
+        def about(c):
+            c.hold("key.sprint"); c.key("key.forward", 1500); c.let_go("key.sprint")
+            time.sleep(.5)
+            turn(c, 180); time.sleep(.6); turn(c, 0); time.sleep(.6)
+            c.hold(SNEAK); time.sleep(1.2); c.let_go(SNEAK)
+        c.film("from behind: the coat's skirts stream back as he runs, swing out as he turns, and hang to the floor as he crouches. Broken: stiff as a board, or the cloth goes through his legs", 7, about, every=60)
+    finally:
+        c.close()
+        c.op("crewforget jaymospowers:worn_costume jaymospowers:web_shooters")
+        c.hud(True)
+
+
+@scene("four-found-relics", prs=[4384], needs="Storm compass, gaze lens, rift shard and tide diadem each do what they say, once, and then rest")
+def found_relics(c):
+    c.stage(); clean(c)
+    x, y, z = c.centre
+    fresh = lambda: c.op("crewforget jaymospowers:relics_ready")
+    fresh()
+    try:
+        # the compass drinks a bolt, then lets it go
+        give(c, "jaymospowers:storm_compass")
+        c.op("summon minecraft:lightning_bolt ~-9 ~ ~9")
+        full = lambda: "jaymos_storm" in c.op("data get entity @s SelectedItem")
+        c.check("lightning near him fills the storm compass", c.until(full, 5, .3), c.op("data get entity @s SelectedItem")[:200])
+        him = foe(c, 0, 20)
+        if him:
+            c.look_at(him); time.sleep(.4)
+            c.film("the compass shines, and as he uses it a bolt leaps from his hand to the husk twenty blocks off and lightning comes down on it", 3, lambda c: (time.sleep(.6), c.use()), every=60)
+            now = again(c, him)
+            c.check("the let-go storm hurt the husk and emptied the compass", now and now["hp"] < him["hp"] - 4 and not full(), now)
+        # the lens burns whoever is looked at for three seconds
+        give(c, "jaymospowers:guardians_gaze_lens")
+        him = again(c, him) or foe(c, 0, 12)
+
+        def gaze(c):
+            crew.call("mouse", button="right", action="down")
+            end = time.time() + 4.2
+            while time.time() < end:
+                now = again(c, him)
+                if now:
+                    c.look_at(now)
+                time.sleep(.2)
+            crew.call("mouse", button="right", action="up")
+        if him:
+            c.look_at(him)
+            c.film("he holds the lens up: a thin blue-grey beam to the husk grows thick and gold over three seconds, then burns it. Broken: no beam", 5, gaze, every=60)
+            now = again(c, him)
+            c.check("the lens burnt the husk", not now or now["hp"] < him["hp"] - 6, (him, now))
+        # the shard steps him over the floor
+        c.op("kill @e[type=minecraft:husk,distance=..60]")
+        give(c, "jaymospowers:void_rift_shard")
+        c.op(f"tp @s {x + .5} {y + 1} {z - 8.5} 0 8"); time.sleep(.5)
+        was = c.state()["pos"]
+        c.film("one use and he stands some ten blocks on, a dark rift closing behind him", 3, lambda c: (time.sleep(.6), c.use()), every=60)
+        now = c.state()["pos"]
+        c.check("the shard stepped him on along his look, onto the floor", 2 <= now[2] - was[2] <= 16.5 and abs(now[1] - was[1]) < 1, (was, now))
+        c.use(); time.sleep(1)
+        c.check("and not again at once", math.dist(c.state()["pos"], now) < 1.5, (now, c.state()["pos"]))
+        # the diadem mends a hurt friend
+        c.op("summon minecraft:wolf ~2 ~ ~2 {Tags:[\"crew_wolf\"],PersistenceRequired:1b}")
+        wolf = "@e[type=minecraft:wolf,tag=crew_wolf,limit=1]"
+        c.op(f"data modify entity {wolf} Owner set from entity @s UUID")
+        c.op(f"attribute {wolf} minecraft:max_health base set 40"); c.op(f"data modify entity {wolf} Health set value 12f")
+        life = lambda: float((re.search(r"data: (-?[\d.]+)", c.op(f"data get entity {wolf} Health")) or [0, "0"])[1])
+        hurt = life()
+        give(c, "jaymospowers:tide_callers_diadem")
+        c.look(0, -30)
+        c.view("front")
+        c.film("the diadem goes on his brow, a ring of sea-green light runs out over the floor and the hurt wolf beside him is mended", 5, lambda c: (time.sleep(.6), c.use()), every=60)
+        c.check("the diadem mended his wolf", 0 < hurt < life(), (hurt, life()))
+    finally:
+        crew.call("mouse", button="right", action="up")
+        fresh()
+        c.op("crewforget jaymospowers:baubles")
+
+
+@scene("web-bomb-caught-and-swing-bends", prs=[4492, 4527, 4486], needs="Yank catches lit TNT and throws it back, dry web shooters load themselves, and a swing web bends round an edge and clears the floor")
+def web_tricks(c):
+    c.stage(size=40); clean(c); c.hearts()
+    x, y, z = c.centre
+    c.op("power set @s web"); c.op("power level @s 4"); time.sleep(1)
+    wrists = lambda: attached(c, "jaymospowers:web_shooters")
+    try:
+        # the shooters, dry, load themselves
+        give(c, "jaymospowers:web_shooter[jaymospowers:web_shooter_load={main:0,off:0}]")
+        c.look(0, -30); c.use(250)
+        c.until(lambda: "main" in wrists(), 6)
+        c.op("gamemode survival @s")
+        c.op("give @s jaymospowers:web_cartridge 3")
+        left = lambda: sum(int(n or 1) for n in re.findall(r"web_cartridge(?: x(\d+))?", str(c.state().get("bag"))))
+        c.until(lambda: left() == 3, 5)
+        c.look(0, 0); c.key(V, 120)
+        c.check("a dry shooter takes a cartridge from the pack as he fires", c.until(lambda: re.search(r"main: ?[1-9]", wrists()), 5), (wrists(), left()))
+        c.op("gamemode creative @s")
+        # a bomb comes at him
+        c.op("effect give @s minecraft:resistance 120 4 true")
+        tnt = lambda: (c.near("minecraft:tnt", 90) or [None])[0]
+        path = []
+
+        def caught(c):
+            c.op("summon minecraft:tnt ~ ~3 ~11 {fuse:140,Motion:[0.0d,0.25d,-0.1d]}")
+            c.until(tnt, 3, .05)
+            for _ in range(4):
+                if tnt():
+                    c.look_at(tnt()); c.key(B, 60)
+                if c.until(lambda: tnt() and tnt()["dist"] < 4, .8, .05):
+                    break
+            c.look(0, -5)
+            end = time.time() + 2.5
+            while time.time() < end:
+                if tnt():
+                    path.append((round(tnt()["dist"], 1), round(tnt()["pos"][2] - z, 1)))
+                time.sleep(.05)
+        c.view("first")
+        c.film("lit TNT flies at him; a web catches it, swings it once round him on the end of the line, and throws it back the way he looks, where it goes off. Broken: the web passes it by, or it bursts on him",
+               6, caught, every=60)
+        near = [i for i, p in enumerate(path) if p[0] < 4]
+        c.check("the web had it beside him, then flung it far off", near and max(p[1] for p in path[near[0]:]) > 14, path[::4])
+        c.op("kill @e[type=minecraft:tnt]")
+        # a swing under a roof, past a beam the line has to bend round
+        c.op(f"fill {x - 3} {y} {z - 16} {x + 3} {y} {z + 26} minecraft:smooth_stone")
+        fill(c, x - 4, y + 18, z + 2, x + 4, y + 18, z + 7, "minecraft:stone_bricks")
+        fill(c, x - 4, y + 10, z + 8, x + 4, y + 10, z + 9, "minecraft:dark_oak_planks")
+        c.op(f"fill {x - 1} {y + 8} {z - 9} {x + 1} {y + 8} {z - 9} minecraft:stone_bricks")
+        c.op(f"tp @s {x + .5} {y + 9} {z - 8.5} 0 -38"); time.sleep(1)
+        way = []
+
+        def swing(c):
+            c.look_at((x + .5, y + 18, z + 5.5)); time.sleep(.3)
+            c.hold("key.forward"); c.key(JUMP, 80); time.sleep(.2)
+            c.hold(R)
+            end = time.time() + 4
+            while time.time() < end:
+                s = c.state()
+                way.append((round(s["pos"][2] - z, 1), round(s["pos"][1] - y - 1, 1), s["ground"]))
+                time.sleep(.05)
+            c.let_go(R); c.let_go("key.forward")
+        c.hud(False); c.view("behind")
+        c.film("from behind: he swings on a web from the roof, just clear of the floor, and as he comes out past the dark wooden beam the web bends over the beam's edge and whips him up round it. "
+               "Broken: the web goes straight through the beam, or his feet drag on the floor", 7, swing, every=50)
+        air = [p for p in way if not p[2]]
+        c.check("he swung out under the roof and past the beam", air and max(p[0] for p in air) > 9.5, way[::5])
+        low = [p for p in way if -6 < p[0] < 8]
+        c.check("his feet never touched the floor on the way through", low and not any(p[2] for p in low) and min(p[1] for p in low) > 0, low[::4])
+    finally:
+        for name in (R, B, V, "key.forward"):
+            c.let_go(name)
+        c.op("gamemode creative @s")
+        c.op("crewforget jaymospowers:web_shooters")
+        c.hud(True)
