@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.client.FirstPersonTrim;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -54,6 +55,42 @@ public final class SymbioteBbModel {
 	private static final float KNEE_BEND = 0.6F;
 	/** How much of an arm's reach forward its elbow bends by, and the most it bends (radians). */
 	private static final float ELBOW_BEND = 0.5F, ELBOW_MOST = 0.35F;
+	/** In your own view a body is drawn up to this height (pixels up from its feet), level with {@link FirstPersonTrim}'s cut. */
+	private static final float OWN_VIEW_TOP = BODY_TOP - FirstPersonTrim.BODY_CUT;
+	/** ...but a forearm is drawn whole, up to this far past its elbow. */
+	private static final float ELBOW_TOP = 1.0F;
+	private static final float UNCUT = Float.POSITIVE_INFINITY;
+
+	/**
+	 * What is left out of a body as it's drawn: its head; its {@code chest}, shoulders and back tendrils, which would be all
+	 * round your eyes in first person; its {@code arms}, when your hands are drawn another way.
+	 */
+	public record Without(boolean head, boolean chest, boolean arms) {
+		static final Without NOTHING = new Without(false, false, false);
+		static final Without HEAD = new Without(true, false, false);
+
+		private static Without head(boolean head) {
+			return head ? HEAD : NOTHING;
+		}
+
+		private float top() {
+			return this.chest ? OWN_VIEW_TOP : UNCUT;
+		}
+
+		/** Whether this bone, and all that hangs on it, isn't drawn. */
+		private boolean leavesOut(Bone bone) {
+			return this.head && isHeadBone(bone.name) || this.chest && key(bone.name).startsWith("tendril")
+				|| this.arms && isArmBone(bone.name);
+		}
+
+		/** How high what hangs on this bone is drawn, {@code top} being how high it is for the bone it hangs on. */
+		private float top(Bone bone, float top) {
+			if (top == UNCUT) {
+				return top;
+			}
+			return isHeadBone(bone.name) ? UNCUT : isForearmBone(bone.name) ? bone.origin[1] + ELBOW_TOP : top;
+		}
+	}
 
 	final float texWidth;
 	final float texHeight;
@@ -139,12 +176,18 @@ public final class SymbioteBbModel {
 	 */
 	public void submitAnimated(PoseStack poseStack, OrderedSubmitNodeCollector collector, RenderType renderType, int light,
 		@Nullable Animation anim, double animSeconds, float headYawDeg, float headPitchDeg, float scale, boolean skipHead) {
+		submitAnimated(poseStack, collector, renderType, light, anim, animSeconds, headYawDeg, headPitchDeg, scale, Without.head(skipHead));
+	}
+
+	/** The same, with more than the head left out. */
+	public void submitAnimated(PoseStack poseStack, OrderedSubmitNodeCollector collector, RenderType renderType, int light,
+		@Nullable Animation anim, double animSeconds, float headYawDeg, float headPitchDeg, float scale, Without without) {
 		collector.submitCustomGeometry(poseStack, renderType, (pose, buffer) -> {
 			PoseStack local = fromPose(pose);
 			local.translate(0.0D, 1.5D, 0.0D);
 			local.scale(scale / 16.0F, -scale / 16.0F, scale / 16.0F);
 			for (Node node : this.roots) {
-				renderAnimatedNode(node, local, buffer, light, anim, animSeconds, headYawDeg, headPitchDeg, skipHead, null);
+				renderAnimatedNode(node, local, buffer, light, anim, animSeconds, headYawDeg, headPitchDeg, without, without.top(), null);
 			}
 		});
 	}
@@ -156,6 +199,12 @@ public final class SymbioteBbModel {
 	 */
 	public void submitJointed(PoseStack poseStack, OrderedSubmitNodeCollector collector, RenderType renderType, int light,
 		PlayerModel wearer, float headYawDeg, float headPitchDeg, float scale, boolean skipHead) {
+		submitJointed(poseStack, collector, renderType, light, wearer, headYawDeg, headPitchDeg, scale, Without.head(skipHead));
+	}
+
+	/** The same, with more than the head left out. */
+	public void submitJointed(PoseStack poseStack, OrderedSubmitNodeCollector collector, RenderType renderType, int light,
+		PlayerModel wearer, float headYawDeg, float headPitchDeg, float scale, Without without) {
 		Limbs limbs = new Limbs(turn(wearer.rightArm), turn(wearer.leftArm), turn(wearer.rightLeg), turn(wearer.leftLeg),
 			this.fourLegged ? FOUR_LEG_SWING : LEG_SWING);
 		collector.submitCustomGeometry(poseStack, renderType, (pose, buffer) -> {
@@ -163,7 +212,7 @@ public final class SymbioteBbModel {
 			local.translate(0.0D, 1.5D + jointedDrop(scale), 0.0D);
 			local.scale(scale / 16.0F, -scale / 16.0F, scale / 16.0F);
 			for (Node node : this.roots) {
-				renderAnimatedNode(node, local, buffer, light, null, 0.0D, headYawDeg, headPitchDeg, skipHead, limbs);
+				renderAnimatedNode(node, local, buffer, light, null, 0.0D, headYawDeg, headPitchDeg, without, without.top(), limbs);
 			}
 		});
 	}
@@ -183,10 +232,16 @@ public final class SymbioteBbModel {
 	 */
 	public void submitAttached(PoseStack poseStack, OrderedSubmitNodeCollector collector, RenderType renderType, int light,
 		PlayerModel parent, float scale, boolean skipHead) {
+		submitAttached(poseStack, collector, renderType, light, parent, scale, Without.head(skipHead));
+	}
+
+	/** The same, with more than the head left out. */
+	public void submitAttached(PoseStack poseStack, OrderedSubmitNodeCollector collector, RenderType renderType, int light,
+		PlayerModel parent, float scale, Without without) {
 		collector.submitCustomGeometry(poseStack, renderType, (pose, buffer) -> {
 			PoseStack local = fromPose(pose);
 			for (Node node : this.roots) {
-				renderAttachedNode(node, local, buffer, light, parent, scale, skipHead);
+				renderAttachedNode(node, local, buffer, light, parent, scale, without);
 			}
 		});
 	}
@@ -379,12 +434,12 @@ public final class SymbioteBbModel {
 	}
 
 	private void renderAnimatedNode(Node node, PoseStack stack, VertexConsumer buffer, int light,
-		@Nullable Animation anim, double time, float headYawDeg, float headPitchDeg, boolean skipHead,
-		@Nullable Limbs limbs) {
+		@Nullable Animation anim, double time, float headYawDeg, float headPitchDeg, Without without,
+		float top, @Nullable Limbs limbs) {
 		if (node instanceof ElementNode en) {
 			ElementCube cube = this.elements.get(en.uuid);
 			if (cube != null && cube.visible) {
-				renderElement(cube, stack, buffer, light);
+				renderElement(cube, stack, buffer, light, top);
 			}
 			return;
 		}
@@ -395,7 +450,7 @@ public final class SymbioteBbModel {
 		if (bone == null || !bone.visible) {
 			return;
 		}
-		if (skipHead && isHeadBone(bone.name)) {
+		if (without.leavesOut(bone)) {
 			return;
 		}
 		Transform tr = anim != null ? anim.sample(bone.uuid, bone.name, time) : Transform.IDENTITY;
@@ -432,14 +487,15 @@ public final class SymbioteBbModel {
 			stack.scale(tr.scale[0], tr.scale[1], tr.scale[2]);
 		}
 		stack.translate(-bone.origin[0], -bone.origin[1], -bone.origin[2]);
+		float below = without.top(bone, top);
 		for (Node child : bn.children) {
-			renderAnimatedNode(child, stack, buffer, light, anim, time, headYawDeg, headPitchDeg, skipHead, limbs);
+			renderAnimatedNode(child, stack, buffer, light, anim, time, headYawDeg, headPitchDeg, without, below, limbs);
 		}
 		stack.popPose();
 	}
 
 	private void renderAttachedNode(Node node, PoseStack stack, VertexConsumer buffer, int light,
-		PlayerModel parent, float scale, boolean skipHead) {
+		PlayerModel parent, float scale, Without without) {
 		if (!(node instanceof BoneNode bn)) {
 			return;
 		}
@@ -447,7 +503,7 @@ public final class SymbioteBbModel {
 		if (bone == null || !bone.visible) {
 			return;
 		}
-		if (skipHead && isHeadBone(bone.name)) {
+		if (without.leavesOut(bone)) {
 			return;
 		}
 		ModelPart part = matchPlayerPart(parent, bone.name);
@@ -466,14 +522,15 @@ public final class SymbioteBbModel {
 			// (some bodies turn about a point a pixel lower, which hung them a pixel high: a bare line at the waist)
 			float anchorY = part == parent.body ? BODY_TOP : leg ? bone.origin[1] - LEG_LIFT : bone.origin[1];
 			stack.translate(-anchorX, -anchorY, -bone.origin[2]);
+			float top = without.top(bone, without.top());
 			for (Node child : bn.children) {
-				renderSubtree(child, stack, buffer, light);
+				renderSubtree(child, stack, buffer, light, without, top);
 			}
 			stack.popPose();
 			return;
 		}
 		for (Node child : bn.children) {
-			renderAttachedNode(child, stack, buffer, light, parent, scale, skipHead);
+			renderAttachedNode(child, stack, buffer, light, parent, scale, without);
 		}
 	}
 
@@ -513,10 +570,14 @@ public final class SymbioteBbModel {
 	}
 
 	private void renderSubtree(Node node, PoseStack stack, VertexConsumer buffer, int light) {
+		renderSubtree(node, stack, buffer, light, Without.NOTHING, UNCUT);
+	}
+
+	private void renderSubtree(Node node, PoseStack stack, VertexConsumer buffer, int light, Without without, float top) {
 		if (node instanceof ElementNode en) {
 			ElementCube cube = this.elements.get(en.uuid);
 			if (cube != null && cube.visible) {
-				renderElement(cube, stack, buffer, light);
+				renderElement(cube, stack, buffer, light, top);
 			}
 			return;
 		}
@@ -524,7 +585,7 @@ public final class SymbioteBbModel {
 			return;
 		}
 		Bone bone = this.bones.get(bn.uuid);
-		if (bone == null || !bone.visible) {
+		if (bone == null || !bone.visible || without.leavesOut(bone)) {
 			return;
 		}
 		stack.pushPose();
@@ -539,13 +600,15 @@ public final class SymbioteBbModel {
 			stack.rotateDegrees(Axis.XP, bone.rotation[0]);
 		}
 		stack.translate(-bone.origin[0], -bone.origin[1], -bone.origin[2]);
+		float below = without.top(bone, top);
 		for (Node child : bn.children) {
-			renderSubtree(child, stack, buffer, light);
+			renderSubtree(child, stack, buffer, light, without, below);
 		}
 		stack.popPose();
 	}
 
-	private void renderElement(ElementCube cube, PoseStack stack, VertexConsumer buffer, int light) {
+	/** One box, with what's above {@code top} taken off (its sides' texture cropped with it, its top face closing the cut). */
+	private void renderElement(ElementCube cube, PoseStack stack, VertexConsumer buffer, int light, float top) {
 		float inf = cube.inflate;
 		float x0 = Math.min(cube.from[0], cube.to[0]) - inf;
 		float x1 = Math.max(cube.from[0], cube.to[0]) + inf;
@@ -554,6 +617,15 @@ public final class SymbioteBbModel {
 		float z0 = Math.min(cube.from[2], cube.to[2]) - inf;
 		float z1 = Math.max(cube.from[2], cube.to[2]) + inf;
 		boolean rotated = cube.rotation[0] != 0.0F || cube.rotation[1] != 0.0F || cube.rotation[2] != 0.0F;
+		float cut = 0.0F;
+		if (y1 > top) {
+			if (rotated || y0 >= top) {
+				// (a turned box can't be cut level)
+				return;
+			}
+			cut = (y1 - top) / (y1 - y0);
+			y1 = top;
+		}
 		if (rotated) {
 			stack.pushPose();
 			stack.translate(cube.origin[0], cube.origin[1], cube.origin[2]);
@@ -570,24 +642,24 @@ public final class SymbioteBbModel {
 		}
 		PoseStack.Pose pose = stack.last();
 		emitFace(cube, "north", buffer, pose, light,
-			new float[][] {{x0, y0, z0}, {x1, y0, z0}, {x1, y1, z0}, {x0, y1, z0}}, 0.0F, 0.0F, -1.0F);
+			new float[][] {{x0, y0, z0}, {x1, y0, z0}, {x1, y1, z0}, {x0, y1, z0}}, 0.0F, 0.0F, -1.0F, cut);
 		emitFace(cube, "south", buffer, pose, light,
-			new float[][] {{x1, y0, z1}, {x0, y0, z1}, {x0, y1, z1}, {x1, y1, z1}}, 0.0F, 0.0F, 1.0F);
+			new float[][] {{x1, y0, z1}, {x0, y0, z1}, {x0, y1, z1}, {x1, y1, z1}}, 0.0F, 0.0F, 1.0F, cut);
 		emitFace(cube, "east", buffer, pose, light,
-			new float[][] {{x1, y0, z0}, {x1, y0, z1}, {x1, y1, z1}, {x1, y1, z0}}, 1.0F, 0.0F, 0.0F);
+			new float[][] {{x1, y0, z0}, {x1, y0, z1}, {x1, y1, z1}, {x1, y1, z0}}, 1.0F, 0.0F, 0.0F, cut);
 		emitFace(cube, "west", buffer, pose, light,
-			new float[][] {{x0, y0, z1}, {x0, y0, z0}, {x0, y1, z0}, {x0, y1, z1}}, -1.0F, 0.0F, 0.0F);
+			new float[][] {{x0, y0, z1}, {x0, y0, z0}, {x0, y1, z0}, {x0, y1, z1}}, -1.0F, 0.0F, 0.0F, cut);
 		emitFace(cube, "up", buffer, pose, light,
-			new float[][] {{x0, y1, z0}, {x1, y1, z0}, {x1, y1, z1}, {x0, y1, z1}}, 0.0F, 1.0F, 0.0F);
+			new float[][] {{x0, y1, z0}, {x1, y1, z0}, {x1, y1, z1}, {x0, y1, z1}}, 0.0F, 1.0F, 0.0F, 0.0F);
 		emitFace(cube, "down", buffer, pose, light,
-			new float[][] {{x0, y0, z1}, {x1, y0, z1}, {x1, y0, z0}, {x0, y0, z0}}, 0.0F, -1.0F, 0.0F);
+			new float[][] {{x0, y0, z1}, {x1, y0, z1}, {x1, y0, z0}, {x0, y0, z0}}, 0.0F, -1.0F, 0.0F, 0.0F);
 		if (rotated) {
 			stack.popPose();
 		}
 	}
 
 	private void emitFace(ElementCube cube, String faceName, VertexConsumer buffer, PoseStack.Pose pose, int light,
-		float[][] verts, float nx, float ny, float nz) {
+		float[][] verts, float nx, float ny, float nz, float cut) {
 		Face face = cube.faces.get(faceName);
 		if (face == null || face.uv == null) {
 			return;
@@ -614,6 +686,12 @@ public final class SymbioteBbModel {
 				uv[i][0] = (u0 + u1) - uv[i][0];
 			}
 		}
+		if (cut > 0.0F) {
+			// a side cut short: its upper corners (the last two) slide down their edges, on the texture too
+			for (int i = 2; i < 4; i++) {
+				uv[i] = new float[] {Mth.lerp(cut, uv[i][0], uv[3 - i][0]), Mth.lerp(cut, uv[i][1], uv[3 - i][1])};
+			}
+		}
 		for (int i = 0; i < 4; i++) {
 			buffer.addVertex(pose, verts[i][0], verts[i][1], verts[i][2])
 				.setColor(255, 255, 255, 255)
@@ -626,6 +704,20 @@ public final class SymbioteBbModel {
 
 	private static boolean isHeadBone(String name) {
 		return "head".equalsIgnoreCase(name);
+	}
+
+	/** An arm from the shoulder down (some bodies have a second pair, numbered). */
+	private static boolean isArmBone(String name) {
+		return switch (key(name).replaceAll("\\d+$", "")) {
+			case "rightarm", "armr", "rarm", "leftarm", "arml", "larm" -> true;
+			default -> false;
+		};
+	}
+
+	/** An arm from the elbow down ("Elbow_r", "LowerRightArm", "right_forearm"). */
+	private static boolean isForearmBone(String name) {
+		String key = key(name);
+		return key.startsWith("elbow") || key.endsWith("forearm") || key.startsWith("lower") && key.endsWith("arm");
 	}
 
 	/** A bone's name as it's matched: small letters, no spaces or underscores. */
