@@ -116,33 +116,6 @@ final class Figure {
 		}
 	}
 
-	/** How far (blocks) the furthest corner of trunk, head and arms is from the model's middle, along a level way in the world. */
-	double furthest(double wx, double wz, double pixel) {
-		double bx = wx * cos + wz * sin, bz = -wx * sin + wz * cos, most = 0.0;
-		for (int k = 0; k < 4; k++) {
-			double x = (k & 1) == 0 ? -4.0 : 4.0, z = (k & 2) == 0 ? -2.0 : 2.0;
-			most = Math.max(most, reach(x, 0.0, z, trunk, 0, hx, hz, bx, bz));
-			most = Math.max(most, reach(x, 0.0, z * 2.0, head, 0, neck[0], neck[2], bx, bz));
-			most = Math.max(most, reach(x, 8.0, z * 2.0, head, 0, neck[0], neck[2], bx, bz));
-			for (int i = 0; i < 2; i++) {
-				double s = i == 0 ? -1.0 : 1.0, ax = s + x * 0.5;
-				most = Math.max(most, reach(ax, 2.0, z, arm, i * 4, shoulder[i * 3], shoulder[i * 3 + 2], bx, bz));
-				most = Math.max(most, reach(ax, -ELBOW, z, arm, i * 4, shoulder[i * 3], shoulder[i * 3 + 2], bx, bz));
-				double c = Quat.cos(elbow[i]), e = Quat.sin(elbow[i]);
-				most = Math.max(most, reach(ax, -ELBOW - HAND * c - z * e, -HAND * e + z * c, arm, i * 4, shoulder[i * 3], shoulder[i * 3 + 2], bx, bz));
-			}
-		}
-		return most * pixel;
-	}
-
-	private double reach(double px, double py, double pz, double[] turn, int o, double ox, double oz, double bx, double bz) {
-		v[0] = px;
-		v[1] = py;
-		v[2] = pz;
-		Quat.rotate(turn, o, v, 0);
-		return (v[0] + ox) * bx + (v[2] + oz) * bz;
-	}
-
 	private void at(double px, double py, double pz, double[] turn, double[] out, int o) {
 		out[o] = px;
 		out[o + 1] = py;
@@ -243,7 +216,7 @@ final class Figure {
 
 	/** The most a hip may give way: no gap shows at that. */
 	static final double GIVES = 0.9;
-	private final double[] mid = new double[18], axis = new double[54], low = new double[4];
+	private final double[] mid = new double[21], axis = new double[63], low = new double[4];
 
 	/** How far the two legs as they're drawn are through each other, pixels. */
 	double crossing() {
@@ -270,6 +243,11 @@ final class Figure {
 
 	/** How far forearm {@code i} is into either thigh or the shin below it, pixels, after {@link #crossing}. */
 	double brushing(int i) {
+		forearm(i);
+		return Math.max(through(4, i * 2), Math.max(through(4, i * 2 + 1), through(4, 2 - i * 2)));
+	}
+
+	private void forearm(int i) {
 		double s = i == 0 ? -1.0 : 1.0;
 		Quat.turn(elbow[i], 0, 0, q, 0);
 		Quat.mul(arm, i * 4, q, 0, low, 0);
@@ -283,7 +261,6 @@ final class Figure {
 		for (int k = 0; k < 3; k++) {
 			mid[12 + k] = shoulder[i * 3 + k] + v[k] - axis[39 + k] * 3.0;
 		}
-		return Math.max(through(4, i * 2), Math.max(through(4, i * 2 + 1), through(4, 2 - i * 2)));
 	}
 
 	private void axis(double[] turn, int o, int k, int to) {
@@ -293,7 +270,60 @@ final class Figure {
 		Quat.rotate(turn, o, axis, to);
 	}
 
-	/** How far two of the legs' four boxes (thigh and shin, right then left) are through each other, pixels. */
+	/** How far forearm {@code i} is into the head or the trunk, pixels. */
+	double masking(int i) {
+		forearm(i);
+		for (int k = 0; k < 3; k++) {
+			axis(head, 0, k, 45 + k * 3);
+			axis(trunk, 0, k, 54 + k * 3);
+		}
+		for (int k = 0; k < 3; k++) {
+			mid[15 + k] = neck[k] + axis[48 + k] * 4.0;
+			mid[18 + k] = neck[k] - axis[57 + k] * 6.0;
+		}
+		return Math.max(through(4, 5), through(4, 6));
+	}
+
+	/** The corner {@code k} (0-47: trunk, head, upper arms, forearms, eight each) as drawn, in the world, into {@code out}. */
+	void corner(int k, double pixel, double[] out) {
+		int box = k >> 3, i = box & 1;
+		double a = (k & 1) == 0 ? -1.0 : 1.0, c = (k & 2) == 0 ? -1.0 : 1.0;
+		boolean top = (k & 4) != 0;
+		if (box == 0) {
+			at(a * 4.0, top ? 0.0 : -12.0, c * 2.0, trunk, v, 0);
+		} else if (box == 1) {
+			at(a * 4.0, top ? 8.0 : 0.0, c * 4.0, head, v, 0);
+		}
+		double ox = neck[0], oy = neck[1], oz = neck[2];
+		if (box >= 2) {
+			double ax = (i == 0 ? -1.0 : 1.0) + a * 2.0;
+			if (box < 4) {
+				v[0] = ax;
+				v[1] = top ? 2.0 : -ELBOW;
+				v[2] = c * 2.0;
+			} else {
+				Quat.turn(elbow[i], 0, 0, q, 0);
+				v[0] = ax;
+				v[1] = top ? 0.0 : -HAND;
+				v[2] = c * 2.0;
+				Quat.rotate(q, 0, v, 0);
+				v[1] -= ELBOW;
+			}
+			Quat.rotate(arm, i * 4, v, 0);
+			ox = shoulder[i * 3];
+			oy = shoulder[i * 3 + 1];
+			oz = shoulder[i * 3 + 2];
+		}
+		double bx = v[0] + ox, bz = v[2] + oz;
+		out[0] = x + (bx * cos - bz * sin) * pixel;
+		out[1] = y + (v[1] + oy) * pixel;
+		out[2] = z + (bx * sin + bz * cos) * pixel;
+	}
+
+	/** Half the size of the boxes told apart below: thigh and shin, right then left, a forearm, the head, the trunk. */
+	private static final double[] HALVES = {2, 3, 2, 2, 3, 2, 2, 3, 2, 2, 3, 2, 2, 3, 2, 4, 4, 4, 4, 6, 2};
+
+	/** How far two of those boxes are through each other, pixels. */
 	private double through(int a, int b) {
 		double dx = mid[b * 3] - mid[a * 3], dy = mid[b * 3 + 1] - mid[a * 3 + 1], dz = mid[b * 3 + 2] - mid[a * 3 + 2], least = 9.0;
 		for (int i = 0; i < 15; i++) {
@@ -319,7 +349,7 @@ final class Figure {
 			double reach = 0.0;
 			for (int k = 0; k < 6; k++) {
 				int o = (k < 3 ? a : b) * 9 + k % 3 * 3;
-				reach += (k % 3 == 1 ? 3.0 : 2.0) * Math.abs(axis[o] * x + axis[o + 1] * y + axis[o + 2] * z);
+				reach += HALVES[(k < 3 ? a : b) * 3 + k % 3] * Math.abs(axis[o] * x + axis[o + 1] * y + axis[o + 2] * z);
 			}
 			double gap = reach - Math.abs(dx * x + dy * y + dz * z);
 			if (gap <= 0.0) {

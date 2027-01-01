@@ -334,7 +334,8 @@ public final class BalanceBody {
 		double nvx = dx / TICK, nvz = dz / TICK;
 		double was = Math.sqrt(rvx * rvx + rvz * rvz), is = Math.sqrt(nvx * nvx + nvz * nvz);
 		double ax = nvx - rvx, az = nvz - rvz, change = Math.sqrt(ax * ax + az * az);
-		if (jolted > 4 && change > 2.2 * size && is > was) {
+		// (a small body sets off walking as fast as a big one, so that much is a walk at any size)
+		if (jolted > 4 && change > 2.2 * Math.max(1.0, size) && is > was) {
 			// driven off all at once: a shove nobody told it of
 			jolt(ax, az, 0.6);
 			jolted = 0;
@@ -1096,7 +1097,8 @@ public final class BalanceBody {
 		if (mayFall && state != State.FALLING && !aloft) {
 			double past = airborne ? off - 0.1 * size : off;
 			boolean clings = meant > 0 && Math.sqrt(vx * vx + vz * vz) < CLINGS * size;
-			lost = past > LOST * (clings ? 2.0 : 1.0) * size ? lost + STEP : Math.max(0.0, lost - STEP * 0.5);
+			// (one the game walks at an even pace is on its feet, whatever its steps are doing)
+			lost = past > LOST * (clings ? 2.0 : 1.0) * size && (free || evenly <= 4) ? lost + STEP : Math.max(0.0, lost - STEP * 0.5);
 			v[0] = 0.0;
 			v[1] = 1.0;
 			v[2] = 0.0;
@@ -1125,6 +1127,8 @@ public final class BalanceBody {
 	private boolean aloft;
 	/** Ticks since it left the ground, how fast it last came down, blocks a second, and how far to the ground it is now. */
 	private int airs;
+	/** For how many ticks it has neither risen nor fallen. */
+	private int upheld;
 	/** Ticks it's still coming down on its knees after a landing, as fast as they'll fold. */
 	private int lands;
 	private double falling, hit, above, flown, soak;
@@ -1142,10 +1146,15 @@ public final class BalanceBody {
 	private void flight() {
 		lands = Math.max(0, lands - 1);
 		if (lands == 6) {
-			soak = clamp(hit * 0.34 / size, 0.4, 4.2);
+			soak = clamp(hit * 0.24 / size, 0.4, 3.0);
 			hipVy = -Math.min(hit * 1.0, 13.0 * size);
 		}
 		double floor = floorOf(toX, toY, toZ), down = (goY - toY) / TICK;
+		// (held up this long it stands on something, be it the last hair of an edge)
+		upheld = Math.abs(toY - goY) < 1.0E-4 ? upheld + 1 : 0;
+		if (upheld > 5) {
+			floor = toY;
+		}
 		above = floor == Footholds.NONE ? 9.0 : toY - floor;
 		falling = Math.max(down, falling * 0.75);
 		if (above > OFF * size) {
@@ -1364,8 +1373,8 @@ public final class BalanceBody {
 			return;
 		}
 		double wait = braced > 0 ? 0.0 : REACT;
-		boolean bracing = braced > 0 && off <= 0.0;
-		if (off > bearable() && unsteady >= wait) {
+		boolean bracing = setting();
+		if (!bracing && off > bearable() && unsteady >= wait) {
 			if (Math.sqrt(vx * vx + vz * vz) < 0.6 * size) {
 				fussed++;
 			}
@@ -1379,7 +1388,7 @@ public final class BalanceBody {
 		}
 		if (bracing) {
 			// the leading foot toward the blow, the other back from it
-			if (braceSteps < 5 && jolted > 6) {
+			if (braceSteps < 4 && jolted > 6) {
 				int first = lead();
 				for (int n = 0; n < 2; n++) {
 					int i = n == 0 ? 1 - first : first;
@@ -1401,7 +1410,14 @@ public final class BalanceBody {
 		}
 	}
 
+	/** Setting itself for a blow that hasn't come: with one foot up it's off the other by a little, which is no stumble. */
+	private boolean setting() {
+		return braced > 0 && (off <= 0.0 || jolted > 6 && reel <= 0 && off < 0.24 * size);
+	}
+
 	private int braceSteps;
+	/** For how many ticks it has gone on stepping though the game keeps it still. */
+	private int astray;
 	/** Ticks the last of a fade has been held for a knee. */
 	private int lingers;
 
@@ -1459,7 +1475,7 @@ public final class BalanceBody {
 		by[i] = sy[i] = fy[i];
 		double hurry = clamp(off / (0.3 * size) + (free ? 0.0 : Math.sqrt(rvx * rvx + rvz * rvz) * 0.08), 0, 1);
 		if (braced > 0) {
-			hurry = Math.max(hurry, 0.4);
+			hurry = Math.max(hurry, 0.85);
 		}
 		lasts[i] = (SLOW + (QUICK - SLOW) * hurry) * (1.0 + 0.45 * hurt[i]) * (1.0 - 0.25 * hurt[1 - i]) * Math.sqrt(size);
 		tyaw[i] = yaw;
@@ -1494,7 +1510,7 @@ public final class BalanceBody {
 			wx = dx / d;
 			wz = dz / d;
 		}
-		boolean bracing = braced > 0 && off <= 0.0;
+		boolean bracing = setting();
 		if (!bracing && off > 0.0) {
 			d += PAST * size;
 		}
@@ -1677,12 +1693,12 @@ public final class BalanceBody {
 		}
 		double sink = calm ? 0.05 : 0.05 + 1.15 * effort * effort;
 		if (braced > 0) {
-			sink += 1.4 * braceBy;
+			sink += 0.55 * braceBy;
 		}
 		if (reel > 0) {
 			sink += 0.5 * reelHard;
 		}
-		soak *= 1.0 - STEP / 0.22;
+		soak *= 1.0 - STEP / 0.12;
 		sink += soak;
 		if (aloft) {
 			// (nothing bears on the knees)
@@ -1927,7 +1943,7 @@ public final class BalanceBody {
 		boolean wants = off > 0.02 * size || sp > 1.5 * size || reel > 0;
 		double c = Quat.cos(Math.toRadians(yaw)), s = Quat.sin(Math.toRadians(yaw));
 		double arm = (Figure.ELBOW + Figure.HAND) * px;
-		if (wants && !hold[0] && !hold[1]) {
+		if (wants && !calm && !hold[0] && !hold[1]) {
 			// the square way nearest to the one it's going
 			if (Math.abs(wx) > Math.abs(wz)) {
 				wx = Math.signum(wx);
@@ -2013,7 +2029,8 @@ public final class BalanceBody {
 			boolean moving = swings[0] || swings[1];
 			if (!moving) {
 				int go = -1;
-				double far = 1.0E-7;
+				// (once it's easing upright a foot a hair off its place is no reason to step again)
+				double far = ease > 0 ? 0.03 * size : 1.0E-7;
 				for (int i = 0; i < 2; i++) {
 					double hx = homeOf(i, homeX, homeZ, true), hz = homeOf(i, homeX, homeZ, false);
 					double d = Math.sqrt((hx - fx[i]) * (hx - fx[i]) + (hz - fz[i]) * (hz - fz[i])) + Math.abs(fy[i] - homeY) + Math.abs(Figure.wrap(yaw - fyaw[i])) * 0.002;
@@ -2032,9 +2049,9 @@ public final class BalanceBody {
 					ty[go] = homeY;
 					tz[go] = homeOf(go, homeX, homeZ, false);
 					tyaw[go] = yaw;
-					lasts[go] = (0.20 + 0.14 * Math.min(1.0, far / (0.4 * size))) * (1.0 + 0.4 * hurt[go]) * Math.sqrt(size);
-					arc[go] = (0.03 + 0.10 * Math.min(1.0, far / (0.5 * size))) * size;
-				} else if (++still > 3) {
+					lasts[go] = (0.15 + 0.13 * Math.min(1.0, far / (0.4 * size))) * (1.0 + 0.4 * hurt[go]) * Math.sqrt(size);
+					arc[go] = (0.025 + 0.07 * Math.min(1.0, far / (0.5 * size))) * size;
+				} else if (++still > 2) {
 					if (++ease >= EASE + 1) {
 						rested();
 					}
@@ -2042,8 +2059,27 @@ public final class BalanceBody {
 			}
 			return;
 		}
-		quiet = !busy && !swaying && off <= bearable() + 0.005 * size && !swings[0] && !swings[1] && speed < (free ? 0.35 : 0.1) * size ? quiet + 1 : 0;
-		if (quiet >= 3) {
+		astray = !free && !busy && !swaying && !limping && speed < 0.1 * size ? astray + 1 : 0;
+		if (astray > 16) {
+			// its feet have been at it for long enough, and the game stands it still: both straight down under it
+			astray = 0;
+			quiet = 2;
+			for (int i = 0; i < 2; i++) {
+				swings[i] = homing[i] = true;
+				skims[i] = false;
+				late[i] = 0;
+				through[i] = 0.0;
+				lasts[i] = i == 0 ? 0.2 : 0.3;
+				sy[i] = by[i] = fy[i];
+				tx[i] = homeOf(i, rx, rz, true);
+				ty[i] = ry;
+				tz[i] = homeOf(i, rx, rz, false);
+				tyaw[i] = yaw;
+				arc[i] = 0.02 * size;
+			}
+		}
+		quiet = astray == 0 && quiet == 2 && homing[0] && homing[1] ? 2 : !busy && !swaying && off <= bearable() + 0.005 * size && !swings[0] && !swings[1] && speed < (free ? 0.35 : 0.1) * size ? quiet + 1 : 0;
+		if (quiet >= 2) {
 			calm = true;
 			still = ease = 0;
 			homeX = free ? cx : rx;
@@ -2127,8 +2163,8 @@ public final class BalanceBody {
 			now.footYaw[i] = fyaw[i];
 			now.planted[i] = !swings[i];
 		}
-		fromWalls();
 		if (ease <= 0) {
+			fromWalls();
 			if (fade > 0) {
 				fadeOut(1.0 / (FADE + 1 - fade));
 			} else {
@@ -2148,6 +2184,9 @@ public final class BalanceBody {
 			double t = Math.min(1.0, (double) ease / (EASE + 1)), left = 1.0 - t, was = left + 1.0 / (EASE + 1);
 			double k = 1.0 - left / was, sunk = 1.0 - left * left / (was * was);
 			easeIn(k, sunk);
+			// (what it stood off a wall is in last tick's picture already)
+			offX = offZ = 0.0;
+			fromWalls();
 			steadyLegs();
 		}
 	}
@@ -2158,30 +2197,57 @@ public final class BalanceBody {
 	private void fromWalls() {
 		offX *= 0.75;
 		offZ *= 0.75;
-		if (nearWall && state != State.FALLING) {
-			now.hipX += offX;
-			now.hipZ += offZ;
-			now.hips(px);
-			now.upper();
-			double low = level + 0.6 * size, high = level + 1.15 * size, r = Math.toRadians(now.yaw), c = Math.abs(Quat.cos(r)), s = Math.abs(Quat.sin(r));
-			for (int i = 0; i < 4; i++) {
-				double wx = i == 0 ? 1 : i == 1 ? -1 : 0, wz = i == 2 ? 1 : i == 3 ? -1 : 0, at = feet.wall(now.x, now.z, wx, wz, low, high, size);
-				if (at >= size) {
+		now.hipX += offX;
+		now.hipZ += offZ;
+		if (state == State.FALLING) {
+			return;
+		}
+		double r = Math.toRadians(now.yaw), c = Math.abs(Quat.cos(r)), s = Math.abs(Quat.sin(r)), wide = 1.1 * size, low = now.hipY - 0.1 * size;
+		// (the game stands a body so near that its arms are in the wall even at rest: no further in than that)
+		double ownX = (8.0 * c + 2.0 * s) * px, ownZ = (8.0 * s + 2.0 * c) * px;
+		for (int round = 0; round < 2; round++) {
+			boolean placed = false;
+			double left = 0.0, right = 0.0, back = 0.0, front = 0.0;
+			for (int n = 0; n < feet.count(); n++) {
+				double x0 = feet.get(n, 0), y0 = feet.get(n, 1), z0 = feet.get(n, 2), x1 = feet.get(n, 3), y1 = feet.get(n, 4), z1 = feet.get(n, 5);
+				if (y1 < low || y0 > low + 2.0 * size || x0 > now.x + wide || x1 < now.x - wide || z0 > now.z + wide || z1 < now.z - wide) {
 					continue;
 				}
-				// (the game stands a body so near that its arms are in the wall even at rest: no further in than that)
-				double own = Math.max(wx != 0.0 ? 8.0 * c + 2.0 * s : 8.0 * s + 2.0 * c, 4.0 * (c + s)) * px, in = now.furthest(wx, wz, px) - Math.max(own, at);
-				if (in > 0.0) {
-					in = Math.min(in, 2.0 * px);
-					offX -= wx * in;
-					offZ -= wz * in;
-					now.hipX -= wx * in;
-					now.hipZ -= wz * in;
+				if (!placed) {
+					placed = true;
+					now.hips(px);
+					now.upper();
+				}
+				for (int k = 0; k < 48; k++) {
+					now.corner(k, px, v);
+					if (v[0] <= x0 || v[0] >= x1 || v[1] <= y0 || v[1] >= y1 - 0.01 || v[2] <= z0 || v[2] >= z1) {
+						continue;
+					}
+					// out by the nearest side the body is on
+					double e = now.x <= x0 ? v[0] - x0 : 9.0, w = now.x >= x1 ? x1 - v[0] : 9.0, f = now.z <= z0 ? v[2] - z0 : 9.0, b = now.z >= z1 ? z1 - v[2] : 9.0;
+					double least = Math.min(Math.min(e, w), Math.min(f, b));
+					if (least > 8.0) {
+						continue;
+					}
+					if (least == e) {
+						right = Math.max(right, e - Math.max(0.0, ownX - (x0 - now.x)));
+					} else if (least == w) {
+						left = Math.max(left, w - Math.max(0.0, ownX - (now.x - x1)));
+					} else if (least == f) {
+						front = Math.max(front, f - Math.max(0.0, ownZ - (z0 - now.z)));
+					} else {
+						back = Math.max(back, b - Math.max(0.0, ownZ - (now.z - z1)));
+					}
 				}
 			}
-		} else {
-			now.hipX += offX;
-			now.hipZ += offZ;
+			double most = 2.0 * px, dx = clamp(left - right, -most, most), dz = clamp(back - front, -most, most);
+			if (dx == 0.0 && dz == 0.0) {
+				break;
+			}
+			offX += dx;
+			offZ += dz;
+			now.hipX += dx;
+			now.hipZ += dz;
 		}
 	}
 
@@ -2193,8 +2259,12 @@ public final class BalanceBody {
 	private static final double FOLDED = Math.toRadians(126.0);
 	/** The most the hips come down, and up, in a tick, pixels, but for a fall or a leap. */
 	private static final double SINKS = 1.3, RISES = 1.7;
-	/** How high over the ground a foot on its way is drawn, pixels. */
-	private static final double CLEARS = 1.0;
+	/** How high over the ground a foot on its way is drawn, pixels; less while the other isn't down either, or it would seem to float. */
+	private static final double CLEARS = 2.4, NEAR = 1.9;
+	/** Where knee and hip can't lift it in time the whole body rises, so that its sole is this high, pixels; and how fast that lift is let go again, pixels a tick. */
+	private static final double LIFTS = 0.7, EASES = 0.25;
+	/** How high each foot was lifted so last tick, and is in this one, blocks. */
+	private final double[] held = new double[2], holds = new double[2];
 	/** Legs drawn through each other by less than this (pixels) only brush: as they stand, they share two tenths. */
 	private static final double BRUSH = 0.35;
 
@@ -2242,12 +2312,12 @@ public final class BalanceBody {
 				double dx = aimX[i] - was.footX[i], dz = aimZ[i] - was.footZ[i], far = Math.sqrt(dx * dx + dz * dz) / px;
 				double floor = feet.under(aimX[i], aimZ[i], now.hipY - 0.5 * leg);
 				if (floor != Footholds.NONE) {
-					aimY[i] = Math.max(aimY[i], floor + CLEARS * clamp(far * 0.8 - 0.3, 0, 1) * px);
+					aimY[i] = Math.max(aimY[i], floor + (now.planted[1 - i] ? CLEARS : NEAR) * clamp(far * 0.8 - 0.3, 0, 1) * px);
 				}
 			}
 		}
 		now.apart = was.apart;
-		double give = Math.max(0.0, was.apart - 0.25), lacks = 0.0;
+		double give = Math.max(0.0, was.apart - 0.25), lacks = 0.0, lifted = 0.0;
 		for (int round = 0; round < 7; round++) {
 			now.hipY += lacks;
 			now.hips(px);
@@ -2296,17 +2366,34 @@ public final class BalanceBody {
 				}
 			}
 			lacks = 0.0;
+			double needs = 0.0;
 			for (int i = 0; i < 2; i++) {
 				double floor = bears[i] ? aimY[i] : feet.under(now.footX[i], now.footZ[i], now.hipY - 0.5 * leg);
+				// (one the leg can't keep on its spot is no longer borne on either)
+				double torn = (now.footX[i] - aimX[i]) * (now.footX[i] - aimX[i]) + (now.footZ[i] - aimZ[i]) * (now.footZ[i] - aimZ[i]), over = 0.0;
+				if (((skims[i] || torn > px * px) && jolted < 8 && lands <= 0 || held[i] > 0.0 && !bears[i]) && state != State.FALLING && ease <= 0 && fade <= 0) {
+					double dx = now.footX[i] - was.footX[i], dz = now.footZ[i] - was.footZ[i];
+					// (and let down again bit by bit)
+					over = Math.max((skims[i] || torn > px * px) && jolted < 8 && lands <= 0 ? LIFTS * clamp(Math.sqrt(dx * dx + dz * dz) / px * 1.5 - 0.5, 0, 1) * px : 0.0, held[i] - EASES * px);
+					holds[i] = Math.max(0.0, over);
+				} else {
+					holds[i] = 0.0;
+				}
 				if (floor != Footholds.NONE) {
-					lacks = Math.max(lacks, floor - (now.footY[i] - now.lift[i] * px));
+					double lack = floor - (now.footY[i] - now.lift[i] * px);
+					needs = Math.max(needs, lack);
+					lacks = Math.max(lacks, lack + over);
 				}
 			}
+			lifted += lacks - needs;
 			if (lacks < 0.03 * px) {
 				break;
 			}
 		}
-		hipY += now.hipY - wanted;
+		// (what it's lifted by to clear its feet is in the picture alone: it doesn't push itself up off the ground by it)
+		hipY += now.hipY - wanted - lifted;
+		held[0] = holds[0];
+		held[1] = holds[1];
 		for (int i = 0; i < 2; i++) {
 			double dx = now.footX[i] - aimX[i], dz = now.footZ[i] - aimZ[i], dy = now.footY[i] - now.lift[i] * px - aimY[i], out = Math.sqrt(dx * dx + dy * dy + dz * dz);
 			if (!bears[i]) {
@@ -2332,6 +2419,20 @@ public final class BalanceBody {
 			}
 		}
 		now.solve(px);
+		// an arm up before the face keeps clear of it: down and out
+		for (int i = 0; i < 2; i++) {
+			for (int k = 0; k < 4; k++) {
+				double deep = now.masking(i);
+				if (deep < 0.25) {
+					break;
+				}
+				now.elbow[i] = Math.min(0.0, now.elbow[i] + (deep - 0.1) / 6.0);
+				Quat.turn((deep - 0.1) / 16.0, 0, (i == 0 ? -1.0 : 1.0) * (deep - 0.1) / 10.0, a, 0);
+				Quat.mul(a, 0, now.turns, 8 + i * 4, b, 0);
+				Quat.copy(b, 0, now.turns, 8 + i * 4);
+				now.upper();
+			}
+		}
 		// a hand hanging by a thigh that comes up goes out round it
 		for (int i = 0; i < 2; i++) {
 			for (int k = 0; k < 2; k++) {
@@ -2478,6 +2579,8 @@ public final class BalanceBody {
 			state = State.STEADY;
 		} else if (leaning > 0) {
 			state = State.LEANING;
+		} else if (setting() && effort < 0.3) {
+			state = State.BRACING;
 		} else if (off > 0.0 && evenly <= 4 || reel > 0 || effort > 0.3 || (swings[0] || swings[1]) && !calm && walking < 3 && evenly <= 4) {
 			state = State.CATCHING;
 		} else {

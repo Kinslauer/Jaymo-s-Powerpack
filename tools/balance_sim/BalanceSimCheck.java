@@ -239,12 +239,16 @@ public final class BalanceSimCheck {
 		double kneeTurn, hipJump;
 		/** Ticks a shin's corner stayed on the ground, those in which it moved over it by more than half a pixel, and the furthest. */
 		int onGround, dragged;
+		/** Ticks in which the trunk, on the ground, turned back from going up to going down or the other way, by over 0.3 px each. */
+		int bobs;
+		String bobAt = "";
 		/** Ticks the game had the body standing and its lower foot was drawn over 2 pixels off the ground, and the furthest. */
 		int hangs, stands;
 		double hang;
 		String hangAt = "";
 		double drag, dragSum;
 		String dragAt = "";
+		final Map<String, Double> dragWhen = new TreeMap<>();
 		String hipAt = "";
 		double slide, jump, legTurn, sunk, kneeMin = 9, kneeMax, clip, hip, lean, wall;
 		String legAt = "", jumpAt = "", sunkAt = "", clipAt = "", slideAt = "", kneeAt = "", wallAt = "";
@@ -271,7 +275,7 @@ public final class BalanceSimCheck {
 		final double[][] planted = new double[2][];
 		int sunkFor, clipFor;
 		double[] bendLast;
-		double hipLast, rootLast;
+		double hipLast, rootLast, stepLast;
 		final double[][][] tips = new double[2][][];
 
 		double half = 0.3;
@@ -449,8 +453,14 @@ public final class BalanceSimCheck {
 					}
 				}
 				if (least >= 0 && !free && body.share(1.0F) >= 1.0F) {
+					if (TRACE != Long.MIN_VALUE && label.endsWith("s" + TRACE) && least > 0.3) {
+						System.out.printf(Locale.ROOT, "   foot %d drags %.2f px%n", i, least);
+					}
 					t.onGround++;
 					t.dragged += least > 0.5 ? 1 : 0;
+					if (WHY && least > 0.5) {
+						t.dragWhen.merge(String.format("t%02d %s %s", Math.min(tick, 30), body.state(), foot[i] ? "planted" : "swinging"), least, Double::sum);
+					}
 					t.dragSum += least;
 					if (least > t.drag) {
 						t.drag = least;
@@ -465,6 +475,12 @@ public final class BalanceSimCheck {
 			double hipIs = now.mid[0][1], rootIs = body.state() == BalanceBody.State.FALLING ? hipIs : free ? 0 : p.rootY;
 			if (last != null) {
 				double up = Math.abs(hipIs - hipLast - (rootIs - rootLast)) / pixel;
+				double step = (hipIs - hipLast - (rootIs - rootLast)) / pixel;
+				if (step * stepLast < 0 && Math.min(Math.abs(step), Math.abs(stepLast)) > 0.3) {
+					t.bobs++;
+					t.bobAt = when;
+				}
+				stepLast = step;
 				if (up > t.hipJump) {
 					t.hipJump = up;
 					t.hipAt = when;
@@ -620,6 +636,7 @@ public final class BalanceSimCheck {
 
 	static long ticks, nanos;
 	/** {@code -Dtrace=<the seed a fault was reported with, after its s>} prints that run tick by tick. */
+	static final boolean WHY = Boolean.getBoolean("drags");
 	static final long TRACE = Long.getLong("trace", Long.MIN_VALUE);
 
 	static double deg(double radians) {
@@ -814,11 +831,11 @@ public final class BalanceSimCheck {
 		System.out.printf(Locale.ROOT, "%-34s %5d  stand %5.1f%%  rest in %3.0f  slide %.3f  turn %3.0f  leg %.0f (%d over 40 of %d)  snaps %d  sunk %.2f (%.2f%%)  wall %.2f  knee %.0f-%.0f  overlap %.2f (%.2f%%)  hips %.1f  lean %.0f  unsettled %d%n",
 			name, t.runs, 100.0 * t.stood / t.runs, t.stood == 0 ? 0.0 : (double) t.ticksToRest / t.stood, t.slide, t.jump, t.legTurn, t.legFast, t.legTicks, t.snaps, t.sunk,
 			100.0 * t.sunkFrames / Math.max(1, t.frames), t.wall, t.kneeMin, t.kneeMax, t.clip, 100.0 * t.clipFrames / Math.max(1, t.frames), t.hip, t.lean, t.unsettled);
-		System.out.printf(Locale.ROOT, "      knee a tick %.0f (%d over 40, %d over 30)  overlaps of two frames %d, over 2 px %d frames  knee over 130 %.2f%%  wall %.2f%% of frames  trunk up or down in a tick %.1f px  foot dragged %.2f px at worst, %.3f on average, %.2f%% of its ticks on the ground  hanging %d of %d ticks, %.1f px%n", t.kneeTurn, t.kneeTicks40, t.kneeTicks30, t.clipTwice, t.clipDeep,
-			100.0 * t.overFolded / Math.max(1, t.frames), 100.0 * t.wallFrames / Math.max(1, t.frames), t.hipJump, t.drag, t.dragSum / Math.max(1, t.onGround), 100.0 * t.dragged / Math.max(1, t.onGround), t.hangs, t.stands, t.hang);
+		System.out.printf(Locale.ROOT, "      knee a tick %.0f (%d over 40, %d over 30)  overlaps of two frames %d, over 2 px %d frames  knee over 130 %.2f%%  wall %.2f%% of frames  trunk up or down in a tick %.1f px  foot dragged %.2f px at worst, %.3f on average, %.2f%% of its ticks on the ground  hanging %d of %d ticks, %.1f px  bobs %d in %d frames%n", t.kneeTurn, t.kneeTicks40, t.kneeTicks30, t.clipTwice, t.clipDeep,
+			100.0 * t.overFolded / Math.max(1, t.frames), 100.0 * t.wallFrames / Math.max(1, t.frames), t.hipJump, t.drag, t.dragSum / Math.max(1, t.onGround), 100.0 * t.dragged / Math.max(1, t.onGround), t.hangs, t.stands, t.hang, t.bobs, t.frames);
 		if (System.getProperty("why") != null) {
-			System.out.println("    slide " + t.slideAt + " | leg " + t.legAt + " | turn " + t.jumpAt + " | sunk " + t.sunkAt + " | wall " + t.wallAt + " | knee " + t.kneeAt + " | overlap " + t.clipAt + " | hips " + t.hipAt + " | drag " + t.dragAt + " | hang " + t.hangAt);
-			System.out.println("    " + t.pairs + " snaps " + t.snapAt + " in blocks " + t.inside);
+			System.out.println("    slide " + t.slideAt + " | leg " + t.legAt + " | turn " + t.jumpAt + " | sunk " + t.sunkAt + " | wall " + t.wallAt + " | knee " + t.kneeAt + " | overlap " + t.clipAt + " | hips " + t.hipAt + " | drag " + t.dragAt + " | hang " + t.hangAt + " | bob " + t.bobAt);
+			System.out.println("    " + t.pairs + " snaps " + t.snapAt + " in blocks " + t.inside + (WHY ? "\n    DRAGS " + t.dragWhen : ""));
 			for (int i = 0; i < Math.min(6, t.falls.size()); i++) {
 				System.out.println("    " + t.falls.get(i));
 			}
