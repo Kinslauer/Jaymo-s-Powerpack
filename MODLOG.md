@@ -22759,3 +22759,12 @@ Andy's Pangaea picks, 2026-12-31.
 - The plates move with the arms and legs, and when the wings open each one shrinks into its spine as the spine lifts away.
 - Code: `SpineArmour` (loads the plates, in place of `SpinePlate`), `ArsenalWings`, `tools/arsenal_armour.py` (cuts and paints them).
 - Seen in offline renders of the real drawing code, not in the game.
+
+## 0.42.6 (2027-01-01): finish someone together, yank down fliers, ride down wolves, climb the big ones, and have it done to you (#4633)
+
+- Two players beside one foe who's down or has their guard broken, both holding Shift + left click: the one who held first lifts them, the other puts them down, then a fist bump. Each does it their own way: a hand, web lines, the symbiote's tendrils or the Octo Core's arms to lift; a fist, a web slinger's heel or the weapon in hand to strike. Both holding Shift + right click leaves them out cold instead. You can still join in the first half second after a friend has started on their own.
+- Web slingers, bare hands, on their feet: a phantom, bat or vex up to 12 blocks off is yanked out of the air and smashed on the ground. A wolf is leapt on, pinned and its jaws webbed shut; spared, it lies out cold, and can't bite for 30 seconds. Both are there for the taking at half health or less (a bat always), as well as when they're broken or for a hit streak of 8. Nobody's pet.
+- A ravager, a giant or a boss with its guard broken (or for the streak, if it's no boss): up on to its back, beaten from there, and off it as it falls. A boss takes the heavy blow any finisher is to it and reels; the last of those brings it down. Bosses can't be spared.
+- Done to you: somebody a symbiote has taken uses the tendrils' finishers, and somebody gifted with the Web the web slinger's. Only when you're downed, or on your feet with one heart or less left and they're already on you. Mash Sneak to get out of it; a hit on them, a taunt or a friend stops it too. People who'd spare or arrest you still do.
+- They come with the web power's abilities: fliers at one, wolves at two, the big ones at three. Nothing is named on screen.
+- `core/finisher/Wilds` and `Together`, `scene/WildScenes` and `TogetherScenes`, `core/wounds/MobScenes`, `power/web/WebMuzzle`; `WildFinishersTests`, `TogetherFinishersTests`, `MobFinishersTests`.
