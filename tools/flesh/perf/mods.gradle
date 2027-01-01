@@ -1,0 +1,22 @@
+// Added to the end of a filmed version's own build.gradle by prepare_ref.py: its jar and the mods its game tests run with,
+// in flesh-mods/ beside it.
+tasks.register("fleshMods", Copy) {
+	from tasks.named("jar")
+	if (configurations.findByName("gametestMods") != null) {
+		from configurations.gametestMods
+	}
+	if (project.name == "jaymos-powers") {
+		from tinkeringJar
+	}
+	if (project.name == "jaymos-kingdoms") {
+		// (what it needs, or draws with, that its own game tests get another way)
+		def more = configurations.detachedConfiguration(
+			dependencies.create("maven.modrinth:geckolib:kSxHvs99"),
+			dependencies.create("maven.modrinth:villagerstradingplus:uut3GStm"),
+			dependencies.create("maven.modrinth:armor-model-api:1smYVF1k"))
+		more.transitive = false
+		from more
+	}
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+	into layout.projectDirectory.dir("flesh-mods")
+}

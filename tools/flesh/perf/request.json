@@ -1,0 +1,8 @@
+{
+  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
+  "base": "f2e8ef50f495504d26bb046eeb131681cf1e9371",
+  "new": "0105a9e10e552934eab8eb4882f722c64ee6f28d",
+  "server_machines": 1, "server_runs": 2,
+  "client_machines": 1, "client_runs": 1,
+  "bouts": 2
+}

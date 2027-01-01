@@ -1,0 +1,13 @@
+{
+	"schemaVersion": 1,
+	"id": "flesh-perf",
+	"version": "1.0.0",
+	"name": "Flesh proofs (test only)",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["com.jaymospowers.test.perf.PerfInit"],
+		"fabric-gametest": ["com.jaymospowers.test.perf.PerfServer"],
+		"fabric-client-gametest": ["com.jaymospowers.test.perf.PerfClient"]
+	},
+	"depends": {"jaymoskitchen": "*"}
+}

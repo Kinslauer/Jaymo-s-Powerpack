@@ -1,0 +1,49 @@
+// The proofs' rig (tools/flesh/perf, test only): a bare test server, or a real client, with one version's mods as built jars.
+// FLESH_MODS is the folder of jars it runs with, FLESH_ALL the folder it compiles against, FLESH_JOB what to do (grid, bench, client), FLESH_OUT where
+// it's written. Run on GitHub by .github/workflows/flesh-perf.yml, never shipped.
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+repositories {
+	mavenCentral()
+}
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	// (the running game gets them from FLESH_MODS)
+	compileOnly fileTree(dir: System.getenv("FLESH_ALL") ?: "mods", include: ["jaymos-powers-*.jar", "jaymos-kitchen-*.jar"])
+}
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+loom {
+	mods {
+		"flesh-perf" { sourceSet sourceSets.main }
+	}
+	runs {
+		// (the same fixed heap on every version, so the collector's share is alike)
+		proof {
+			server()
+			name "Proof"
+			source sourceSets.main
+			runDir "run"
+			vmArgs "-Xms2560M", "-Xmx2560M"
+			vmArgs((System.getenv("FLESH_JFR") ?: "").split(" ").findAll { it })
+			property "fabric-api.gametest"
+			property "fabric.addMods", System.getenv("FLESH_MODS") ?: ""
+		}
+		proofClient {
+			client()
+			name "Proof Client"
+			source sourceSets.main
+			runDir "run-client"
+			vmArgs "-Xms4G", "-Xmx4G"
+			vmArgs((System.getenv("FLESH_JFR") ?: "").split(" ").findAll { it })
+			programArgs "--username", "FleshPerf"
+			property "fabric.client.gametest"
+			property "fabric.addMods", System.getenv("FLESH_MODS") ?: ""
+		}
+	}
+}

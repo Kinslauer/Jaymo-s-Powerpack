@@ -1,0 +1,258 @@
+# Test only, never merged: proves that the bodies' new movement changes nothing a guard stops or a blow lands on, and times it
+# against the old (tools/flesh/perf/README.md). Each push to this branch plays what tools/flesh/perf/request.json asks for.
+name: Flesh proofs
+on:
+  push:
+    branches: [claude/flesh-perf-probe]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: flesh-perf
+  cancel-in-progress: true
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      builds: ${{ steps.plan.outputs.builds }}
+      servers: ${{ steps.plan.outputs.servers }}
+      clients: ${{ steps.plan.outputs.clients }}
+      ask: ${{ steps.plan.outputs.ask }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          ask = json.load(open("tools/flesh/perf/request.json"))
+          print("builds=" + json.dumps({"include": [{"side": s, "sha": ask[s]} for s in ("old", "base", "new")]}))
+          print("servers=" + json.dumps({"include": [{"set": s, "machine": m} for s in ("powers", "kitchen") for m in range(ask["server_machines"])]}))
+          print("clients=" + json.dumps({"include": [{"set": "powers", "machine": m} for m in range(ask["client_machines"])]}))
+          print("ask=" + json.dumps(ask))
+          PY
+
+  # Each version's jars, as they'd ship, with the mods its own game tests run with; built once and kept for later runs.
+  build:
+    name: Build ${{ matrix.side }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.builds) }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: have
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          name="perf-mods-${{ matrix.sha }}"
+          kept="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$name" --jq '[.artifacts[] | select(.expired | not)][0].workflow_run.id // empty')"
+          echo "run=$kept" >> "$GITHUB_OUTPUT"
+      - if: steps.have.outputs.run != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: perf-mods-${{ matrix.sha }}
+          run-id: ${{ steps.have.outputs.run }}
+          github-token: ${{ github.token }}
+          path: mods
+      - if: steps.have.outputs.run == ''
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+          path: ref
+      - if: steps.have.outputs.run == ''
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - if: steps.have.outputs.run == ''
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - if: steps.have.outputs.run == ''
+        name: Build the jars
+        run: |
+          for project in . kitchen; do cat tools/flesh/perf/mods.gradle >> "ref/$project/build.gradle"; done
+          export GITHUB_WORKSPACE="$PWD/ref"
+          for try in 1 2 3 4 5; do (cd ref && sh ./gradlew --version --no-daemon) && break; sleep $((try * 20)); done
+          (cd ref/kitchen && bash ../tools/ci_gradle.sh fleshMods --no-daemon --stacktrace)
+          (cd ref && bash tools/ci_gradle.sh fleshMods --no-daemon --stacktrace)
+          mkdir -p mods && cp ref/flesh-mods/*.jar ref/kitchen/flesh-mods/*.jar mods/
+          ls -la mods
+      - uses: actions/upload-artifact@v4
+        with:
+          name: now-${{ matrix.side }}
+          path: mods
+          retention-days: 1
+          compression-level: 0
+      - if: steps.have.outputs.run == ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: perf-mods-${{ matrix.sha }}
+          path: mods
+          retention-days: 5
+          compression-level: 0
+
+  # Which code differs at all, method by method.
+  code:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: now-*
+          path: all
+      - run: |
+          mkdir -p out
+          for mod in powers kitchen; do for pair in "old base" "base new" "old new"; do
+            set -- $pair
+            echo "== $mod: $1 against $2"
+            java tools/flesh/perf/JarDiff.java all/now-$1/jaymos-$mod-*.jar all/now-$2/jaymos-$mod-*.jar | tee out/code-$mod-$1-$2.txt
+          done; done
+          for side in old base new; do (cd all/now-$side && ls) > out/mods-$side.txt; done
+          diff out/mods-old.txt out/mods-new.txt || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: code
+          path: out
+
+  # What every pose, guard and blow comes to, number for number.
+  grid:
+    name: Grid ${{ matrix.set }}
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        set: [powers, kitchen]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/flesh-perf
+      - name: Play the grid on each version, twice on the new, and once with a hair's breadth put in
+        env:
+          FLESH_JOB: grid
+          FLESH_BOUTS: ${{ fromJSON(needs.plan.outputs.ask).bouts }}
+        run: |
+          for side in old base new again; do
+            bash tools/flesh/perf/play.sh ${{ matrix.set }} "${side/again/new}" "$PWD/out/$side" proof
+          done
+          if [ ${{ matrix.set }} = powers ]; then FLESH_MUTATE=1 bash tools/flesh/perf/play.sh powers new "$PWD/out/mutated" proof; fi
+      - name: Compare
+        if: always()
+        run: |
+          {
+            for pair in "new again" "old base" "base new" "old new"; do set -- $pair; echo "== ${{ matrix.set }}: $1 against $2"; python3 tools/flesh/perf/compare.py out/$1 out/$2; done
+            if [ ${{ matrix.set }} = powers ]; then echo "== one number moved by 0.000000000001: the comparison has to see it"; python3 tools/flesh/perf/compare.py out/new out/mutated --expect-different; fi
+          } 2>&1 | tee out/compared.txt
+          python3 tools/flesh/perf/compare.py out/new out/again --expect-same > /dev/null
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grid-${{ matrix.set }}
+          path: out
+          retention-days: 10
+
+  server:
+    name: Server ${{ matrix.set }} ${{ matrix.machine }}
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.servers) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/flesh-perf
+      - name: Play the fight, the versions in turn
+        env:
+          FLESH_JOB: bench
+        run: |
+          lscpu | grep -i "model name" || true
+          n=10
+          for side in $(python3 tools/flesh/perf/order.py ${{ fromJSON(needs.plan.outputs.ask).server_runs }} ${{ matrix.machine }}); do
+            bash tools/flesh/perf/play.sh ${{ matrix.set }} $side "$PWD/out/${{ matrix.set }}-s${{ matrix.machine }}.$n.$side" proof
+            n=$((n + 1))
+          done
+          # (once more with a recorder on, for where the time goes; no part of the times)
+          if [ ${{ matrix.machine }} = 0 ]; then
+            for side in base new; do
+              mkdir -p hot
+              FLESH_JFR="-XX:StartFlightRecording=filename=$PWD/hot/$side.jfr,settings=profile,dumponexit=true,jdk.CPUTimeSample#enabled=true" bash tools/flesh/perf/play.sh ${{ matrix.set }} $side "$PWD/hot/$side" proof
+              java tools/flesh/perf/Hot.java hot/$side.jfr "Server thread" 60 | tee out/hot-server-$side.txt
+            done
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench-server-${{ matrix.set }}-${{ matrix.machine }}
+          path: out
+          retention-days: 10
+
+  client:
+    name: Client ${{ matrix.machine }}
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.clients) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/flesh-perf
+      - name: Software Vulkan
+        run: |
+          for try in 1 2 3; do
+            sudo timeout -k 10 240 sh -c 'apt-get update -qq && apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers' && break
+            sudo dpkg --configure -a || true
+          done
+          command -v xvfb-run
+      - name: Watch the fight, the versions in turn
+        env:
+          FLESH_JOB: client
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          lscpu | grep -i "model name" || true
+          n=10
+          for side in $(python3 tools/flesh/perf/order.py ${{ fromJSON(needs.plan.outputs.ask).client_runs }} ${{ matrix.machine }}); do
+            bash tools/flesh/perf/play.sh client $side "$PWD/out/client-c${{ matrix.machine }}.$n.$side" proofClient
+            n=$((n + 1))
+          done
+          if [ ${{ matrix.machine }} = 0 ]; then
+            for side in base new; do
+              mkdir -p hot
+              FLESH_JFR="-XX:StartFlightRecording=filename=$PWD/hot/$side.jfr,settings=profile,dumponexit=true,jdk.CPUTimeSample#enabled=true" bash tools/flesh/perf/play.sh client $side "$PWD/hot/$side" proofClient
+              java tools/flesh/perf/Hot.java hot/$side.jfr "Render thread" 90 | tee out/hot-client-$side.txt
+            done
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench-client-${{ matrix.machine }}
+          path: out
+          retention-days: 10
+
+  report:
+    needs: [server, client]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bench-*
+          path: runs
+      - run: python3 tools/flesh/perf/analyse.py runs | tee report.md | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report
+          path: report.md
