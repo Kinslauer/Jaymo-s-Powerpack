@@ -33154,3 +33154,15 @@ them but the server.
 - Now the far bank is looked for first (up to 72 blocks over), and they rise that much further on. The shade at the back too.
 - At a narrow ford nothing changes.
 - `SecondDefence.farBank`; game test `SecondDefenceTests`.
+
+## 0.28.45 (2027-01-01): the Ogre King's blows are seen coming (#4631)
+
+- **His fist winds up**: a growl, then the arm goes up and comes down, a little over half a second in
+  all. It used to hurt the moment he was in reach. It strikes only who is still before him when it lands, so it can be
+  blocked, parried or stepped away from.
+- **His boulder is a boulder**: he roars under a red star, tears a whole block out of the ground, lifts it over his head and hurls it, a
+  second from roar to throw. It is a real block that tumbles and lies where it lands (it was a snowball-sized item thrown with
+  no warning). Same damage as before, and it spares other ogres.
+- Kept from finishing (stunned, or stopped for his turn), he loses the move and the boulder drops.
+- Only the king: other ogres fight as before.
+- `Ogre` (kingStep, tearBoulder), `ThrownBlock.lifted` and `hurl`, `OgreHolds`; game tests `OgreKingTests`.
