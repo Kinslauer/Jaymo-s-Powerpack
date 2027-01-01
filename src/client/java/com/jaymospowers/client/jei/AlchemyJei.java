@@ -101,13 +101,7 @@ public final class AlchemyJei implements IModPlugin {
 		List<SimpleCategory.Recipe> pot = new ArrayList<>();
 		for (Crucibles.Recipe recipe : Crucibles.recipes()) {
 			ItemStack made = recipe.make();
-			List<ItemStack> catalysts = new ArrayList<>();
-			for (Item item : BuiltInRegistries.ITEM) {
-				ItemStack stack = new ItemStack(item);
-				if (item != Items.AIR && recipe.matches(stack)) {
-					catalysts.add(stack);
-				}
-			}
+			List<ItemStack> catalysts = matching(recipe.catalyst(), 1);
 			// a catalyst from a mod that isn't loaded, or a result that doesn't exist: nothing to show
 			if (made == null || catalysts.isEmpty()) {
 				continue;
@@ -124,11 +118,8 @@ public final class AlchemyJei implements IModPlugin {
 	/** Every item {@code spec} (an id or {@code #tag}) names, {@code count} of each. */
 	private static List<ItemStack> matching(String spec, int count) {
 		List<ItemStack> stacks = new ArrayList<>();
-		for (Item item : BuiltInRegistries.ITEM) {
-			ItemStack stack = new ItemStack(item, count);
-			if (item != Items.AIR && Infusion.itemMatches(spec, stack)) {
-				stacks.add(stack);
-			}
+		for (Item item : SpecItems.of(spec)) {
+			stacks.add(new ItemStack(item, count));
 		}
 		return stacks;
 	}
