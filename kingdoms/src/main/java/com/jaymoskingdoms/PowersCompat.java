@@ -2731,35 +2731,27 @@ public final class PowersCompat {
 		}
 	}
 
-	/** (PvP indicator) Powers' {@code IncomingBlows.aimed(LivingEntity, LivingEntity, int, boolean)}. */
-	private static java.lang.invoke.@Nullable MethodHandle incoming;
-	private static boolean lookedForIncoming;
+	/** How far in front of a great creature's foe its red star stands, at most and at least (blocks). */
+	private static final double GREAT_TELL_OUT = 2.0, GREAT_TELL_LEAST = 0.6;
 
 	/**
-	 * (PvP indicator) Andy: "is it possible to add an indicator for pvp? as of right now it is hard to parry or defend at
-	 * all". A fighter's swing or a gunner's aim at a player shows Powers' incoming-blow cue round that player's crosshair:
-	 * from the side it comes, closing as it lands in {@code ticks}, red when {@code heavy}. Nothing without Powers.
+	 * The red star of a heavy blow from a creature so big, or so far under its foe, that a star at its own eyes would be lost
+	 * in its body (a sand worm, a thing under a wreck, a leaping snow giant): it stands before {@code target}'s eyes instead,
+	 * on the side the blow comes from, for {@code ticks}. False without Powers.
 	 */
-	public static void tellIncoming(LivingEntity attacker, LivingEntity target, int ticks, boolean heavy) {
-		if (!lookedForIncoming) {
-			lookedForIncoming = true;
-			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
-				try {
-					incoming = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.combat.IncomingBlows"), "aimed",
-						java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, LivingEntity.class, int.class, boolean.class));
-				} catch (ReflectiveOperationException | LinkageError e) {
-					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' incoming-blow cue", e);
-				}
-			}
+	public static boolean tellGreat(net.minecraft.server.level.ServerLevel level, LivingEntity attacker, LivingEntity target, int ticks) {
+		return tellGlint(level, greatTellAt(attacker, target), true, ticks, attacker);
+	}
+
+	/** Where {@link #tellGreat}'s star stands: short of the creature's body, and straight ahead of a foe it is over or under. */
+	static net.minecraft.world.phys.Vec3 greatTellAt(LivingEntity attacker, LivingEntity target) {
+		net.minecraft.world.phys.Vec3 eye = target.getEyePosition(), to = attacker.getBoundingBox().getCenter().subtract(eye);
+		double away = to.horizontalDistance();
+		if (away < Math.abs(to.y)) {
+			return eye.add(net.minecraft.world.phys.Vec3.directionFromRotation(0.0F, target.getYRot()).scale(GREAT_TELL_OUT));
 		}
-		if (incoming == null) {
-			return;
-		}
-		try {
-			incoming.invoke(attacker, target, ticks, heavy);
-		} catch (Throwable ignored) {
-			// the cue is only a nicety
-		}
+		double out = Math.clamp(away - attacker.getBbWidth() * 0.75, GREAT_TELL_LEAST, GREAT_TELL_OUT);
+		return eye.add(to.multiply(1.0, 0.0, 1.0).normalize().scale(out));
 	}
 
 	private static java.lang.invoke.@Nullable MethodHandle lineFor, tellLine, untell;

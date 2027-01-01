@@ -206,15 +206,13 @@ public final class HunterCuts {
 		if (!HunterLink.yellowTell(level, at, CHARGE_MOST)) {
 			level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 6, 0.15, 0.15, 0.15, 0.05);
 		}
-		// whoever is in front sees it coming: a player is cued, a dodger may roll
+		// whoever is in front sees it coming: a player by the star, a dodger may roll
 		Vec3 look = player.getLookAngle();
 		for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(REACH_MOST + 1.0), e -> e != player && e.isAlive())) {
 			Vec3 to = other.getBoundingBox().getCenter().subtract(player.getEyePosition());
 			double d = to.length();
 			if (d > 1.0E-3 && d <= REACH_MOST + 1.0 && to.scale(1.0 / d).dot(look) > OVERHEAD_FACING) {
-				if (other instanceof Player) {
-					PowersCompat.tellIncoming(player, other, CHARGE_MOST, false);
-				} else if (other instanceof Mob) {
+				if (other instanceof Mob) {
 					NpcDodge.incoming(other, player, CHARGE_MOST);
 				}
 			}

@@ -92,7 +92,7 @@ public final class FoeLore {
 	/** A parry counts as this many blows toward what a band knows of you (a parrier is read sooner). */
 	static final int PARRY_WEIGHT = 2;
 	/** A band that reads your parries feints this often (ticks, each member) with a tell this long (ticks). */
-	static final int FEINT_EVERY = 80, FEINT_TELL = 12;
+	static final int FEINT_EVERY = 80;
 
 	private static final Identifier FOOTING = JaymosKingdoms.id("foe_footing"), RUSH = JaymosKingdoms.id("foe_rush");
 
@@ -360,7 +360,6 @@ public final class FoeLore {
 				} else if (Comrades.target(m) instanceof ServerPlayer p && (m.getId() + server.getTickCount()) % FEINT_EVERY == 0
 					&& m.distanceToSqr(p) < 16.0) {
 					// a blow shown and never thrown, to draw the guard up early
-					PowersCompat.tellIncoming(m, p, FEINT_TELL, false);
 					m.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 				}
 			}

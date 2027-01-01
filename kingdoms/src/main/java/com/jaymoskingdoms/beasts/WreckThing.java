@@ -263,7 +263,6 @@ public class WreckThing extends ActingMonster {
 		} else if (this.lashIn <= 0) {
 			this.lashIn = LASH_EVERY + this.random.nextInt(20);
 			this.act("lash", LASH_TICKS);
-			PowersCompat.tellIncoming(this, target, LASH_TELL, false);
 			level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ELDER_GUARDIAN_AMBIENT, SoundSource.HOSTILE, 2.0F, 0.5F);
 		}
 	}
@@ -323,7 +322,7 @@ public class WreckThing extends ActingMonster {
 			level.playSound(null, ship.getX(), ship.getY(), ship.getZ(), SoundEvents.WOOD_BREAK, SoundSource.HOSTILE, 2.5F, 0.4F);
 		}
 		this.act("grab", GRAB_TICKS);
-		PowersCompat.tellIncoming(this, target, GRAB_TELL, true);
+		PowersCompat.tellGreat(level, this, target, GRAB_TELL);
 		level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.HOSTILE, 1.5F, 0.6F);
 	}
 

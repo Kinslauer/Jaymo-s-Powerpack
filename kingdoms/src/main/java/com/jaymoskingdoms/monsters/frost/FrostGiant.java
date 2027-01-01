@@ -402,7 +402,6 @@ public class FrostGiant extends Monster implements GeoEntity {
 			FrostGiant.this.getNavigation().stop();
 			FrostGiant.this.stage(this.move);
 			if (FrostGiant.this.level() instanceof ServerLevel level) {
-				LivingEntity foe = FrostGiant.this.getTarget();
 				// yellow for what can be blocked, red for what cannot
 				boolean heavy = this.move == SLAM || this.move == CHARGE_UP || this.move == LEAP_UP;
 				int tell = switch (this.move) {
@@ -413,9 +412,6 @@ public class FrostGiant extends Monster implements GeoEntity {
 					default -> LEAP_WIND;
 				};
 				PowersCompat.tellGlint(level, FrostGiant.this.getEyePosition(), heavy, tell, FrostGiant.this);
-				if (foe != null) {
-					PowersCompat.tellIncoming(FrostGiant.this, foe, tell, heavy);
-				}
 				FrostGiant.this.playSound(SoundEvents.CHAIN_PLACE, 2.0F, 0.5F);
 			}
 		}

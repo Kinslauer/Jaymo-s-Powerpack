@@ -336,7 +336,7 @@ public class SandWorm extends ActingMonster {
 			this.biteAt = target.position();
 			this.upLeft -= BITE_TICKS;
 			this.begin("bite", BITE_TICKS);
-			PowersCompat.tellIncoming(this, target, BITE_TELL, true);
+			PowersCompat.tellGreat(level, this, target, BITE_TELL);
 			level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.RAVAGER_ATTACK, SoundSource.HOSTILE, 2.0F, 0.5F);
 		}
 	}
