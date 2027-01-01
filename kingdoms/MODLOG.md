@@ -33030,3 +33030,7 @@ them but the server.
 - **Tinkerers** holding T on someone using an ability they can copy take notes three times as fast, with a bar showing how far along they are.
 - `fieldguide.Studying`, client `StudyClient`, `MimicStudy#noting`/`#note`. `TrailReading#follow`. Game tests `BodyRotTests` (Kitchen's rot, end to end) and `StudyingTests` (who can track, and how far each studies).
 - Not played.
+
+## 0.28.30 (2027-01-01): game tests for ash (#4610)
+
+- Nothing to see in play: two game tests for Kitchen's ash (`AshTests`). A burned pig goes flesh, burning bones, then ash, and the wind takes ash in the open but not under a roof.
