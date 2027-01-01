@@ -31,7 +31,9 @@ public final class Scene {
 	public static final int RLX = 18, RLO = 19, RK = 20, LLX = 21, LLO = 22, LK = 23;
 	/** The head (degrees): down is positive. */
 	public static final int HEAD = 24;
-	public static final int CHANNELS = 25;
+	/** The share of how far down it goes past the stage's own floor (off a ledge, down a shaft) taken off UP. */
+	public static final int DROP = 25;
+	public static final int CHANNELS = 26;
 
 	/** The middle of a standing body (blocks): flips and rolls turn about it. */
 	public static final float MIDDLE = 0.9F;
@@ -51,6 +53,8 @@ public final class Scene {
 	/** How far the body ends lying: face up, and which way its head points (degrees right of straight ahead). */
 	public boolean faceUp = true;
 	public float headWay;
+	/** The body ends up off the ground (stuck to a wall, hung from a ceiling), held there as the last key has it. */
+	public boolean held;
 
 	Scene(String name, int length, int kill) {
 		this.name = name;
@@ -74,6 +78,12 @@ public final class Scene {
 	Scene ends(boolean faceUp, float headWay) {
 		this.faceUp = faceUp;
 		this.headWay = headWay;
+		return this;
+	}
+
+	/** It ends off the ground, held just as it is then. */
+	Scene holds() {
+		this.held = true;
 		return this;
 	}
 
@@ -128,6 +138,10 @@ public final class Scene {
 
 		Actor far(float share) {
 			return this.set(FAR, share);
+		}
+
+		Actor drop(float share) {
+			return this.set(DROP, share);
 		}
 
 		Actor turn(float degrees) {
@@ -280,13 +294,14 @@ public final class Scene {
 
 	/**
 	 * Where a body is on the stage for a sampled key: {ahead, up, side, degrees swung round}, with the stage's own measures
-	 * taken in ({@code air} the height it began at, {@code back} the way to the wall behind, {@code far} the clear way on).
+	 * taken in ({@code air} the height it began at, {@code back} the way to the wall behind, {@code far} the clear way on,
+	 * {@code drop} how far down past its floor it goes).
 	 */
-	public static float[] place(float[] key, float air, float back, float far) {
+	public static float[] place(float[] key, float air, float back, float far, float drop) {
 		float ahead = key[AHEAD] - key[BACK] * back + key[FAR] * far;
 		float side = key[SIDE];
 		double r = Math.toRadians(key[ORBIT]);
 		float cos = (float) Math.cos(r), sin = (float) Math.sin(r);
-		return new float[] {ahead * cos - side * sin, key[UP] + key[AIR] * air, side * cos + ahead * sin, key[ORBIT]};
+		return new float[] {ahead * cos - side * sin, key[UP] + key[AIR] * air - key[DROP] * drop, side * cos + ahead * sin, key[ORBIT]};
 	}
 }

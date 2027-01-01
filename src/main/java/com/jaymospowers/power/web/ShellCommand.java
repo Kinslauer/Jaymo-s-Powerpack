@@ -98,6 +98,23 @@ final class ShellCommand {
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				return ShellNights.descends(player.level(), player.position()) ? say(c.getSource(), "He's down.") : fail(c.getSource(), "He found nowhere to stand.");
 			}))
+			.then(Commands.literal("giant").executes(c -> {
+				// (beside you, King or no King)
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				ServerLevel level = player.level();
+				if (Pallbearer.on(level) != null) {
+					return fail(c.getSource(), "It's up already. /blackshell giant down breaks its knees, /blackshell giant end takes it apart.");
+				}
+				net.minecraft.world.phys.Vec3 ahead = net.minecraft.world.phys.Vec3.directionFromRotation(0.0F, player.getYRot()).scale(60.0).add(player.position());
+				return Pallbearer.raise(level, new net.minecraft.world.phys.Vec3(ahead.x, Pallbearer.earth(level, ahead.x, ahead.z, player.getY()), ahead.z), player.position()) != null
+					? say(c.getSource(), "It's getting up, 60 blocks the way you're looking. By itself it comes with him once the sky is all shut (/blackshell shut 100, /blackshell king).") : fail(c.getSource(), "It couldn't come.");
+			}).then(Commands.literal("down").executes(c -> {
+				Pallbearer giant = Pallbearer.on(c.getSource().getPlayerOrException().level());
+				return giant != null && giant.brought() ? say(c.getSource(), "Both its knees are broken. Put an empty hand on its chest, as a Tinkerer or with nanites in you.") : fail(c.getSource(), "There isn't one on its feet.");
+			})).then(Commands.literal("end").executes(c -> {
+				Pallbearer.over(c.getSource().getPlayerOrException().level());
+				return say(c.getSource(), "It's done.");
+			})))
 			.then(Commands.literal("dimmet").executes(c -> Dimmet.visit(c.getSource().getPlayerOrException()) ? say(c.getSource(), "This is Dimmet. /blackshell dimmet seen brings the drakes.")
 				: fail(c.getSource(), "There's no Dimmet in this world.")).then(Commands.literal("seen").executes(c -> {
 					ServerPlayer player = c.getSource().getPlayerOrException();

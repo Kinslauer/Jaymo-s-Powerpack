@@ -84,7 +84,8 @@ public final class WebFinishersTests {
 	public void everySceneKeepsItsMovesTime(GameTestHelper helper) {
 		int scenes = 0;
 		for (Kind kind : Kind.values()) {
-			if (!kind.scene()) {
+			// (the takedowns a spot makes have a test of their own: AmbushesTests)
+			if (!kind.scene() || kind.ambush() || kind == Kind.D_POUNCE) {
 				continue;
 			}
 			scenes++;

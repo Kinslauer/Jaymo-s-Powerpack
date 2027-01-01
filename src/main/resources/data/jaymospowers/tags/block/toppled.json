@@ -1,0 +1,90 @@
+{
+  "values": [
+    "#minecraft:logs",
+    "#minecraft:sand",
+    "#minecraft:concrete_powders",
+    "minecraft:gravel",
+    "minecraft:barrel",
+    "minecraft:hay_block",
+    {
+      "id": "#c:barrels",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:supply_crate",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:iron_spoils_barrel",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:gold_spoils_barrel",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:diamond_spoils_barrel",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:beetroot_crate",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:cabbage_crate",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:carrot_crate",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:chorus_crate",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:onion_crate",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:potato_crate",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:tomato_crate",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:cask",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:bone_barrel",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:fish_barrel",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:rain_barrel",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:water_barrel",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:rice_bale",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:straw_bale",
+      "required": false
+    },
+    "jaymospowers:balloon_mushroom_barrel",
+    "jaymospowers:brain_tree_barrel",
+    "jaymospowers:pulse_tree_barrel",
+    "jaymospowers:sunroot_barrel"
+  ]
+}
