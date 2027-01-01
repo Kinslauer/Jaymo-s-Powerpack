@@ -43,7 +43,8 @@ jobs:
       - id: b
         env:
           SCENES: ${{ inputs.scenes }}
-        run: python3 crew/scene.py --batches 6 $SCENES >> "$GITHUB_OUTPUT"
+        # (on a push: the scenes named in crew/play-now.txt, all of them when it is empty)
+        run: python3 crew/scene.py --batches 6 ${SCENES:-$(cat crew/play-now.txt)} >> "$GITHUB_OUTPUT"
 
   # The mods this branch changes, built, so its changes are played before they merge.
   jars:

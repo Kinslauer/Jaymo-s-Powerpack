@@ -64,7 +64,7 @@ def attached(c, name):
 
 
 def count(c, selector):
-    m = re.search(r"count: (\d+)", c.op(f"execute if entity {selector}"))
+    m = re.search(r"[Cc]ount: (\d+)", c.op(f"execute if entity {selector}"))
     return int(m[1]) if m else 0
 
 
@@ -279,10 +279,10 @@ def threatening_stance(c):
 @scene("cogtail-parts", prs=[3426, 4118], needs="Becoming a Cogtail fits the steel tail, the brass eyepiece and the reactor", fixed=True)
 def cogtail_parts(c):
     fresh(c)
-    if attached(c, "jaymoskingdoms:cogtail_started"):
-        c.note("this player was made a Cogtail before, and the parts are fitted once ever: needs a new player")
-        return
     c.op("kingdom heritage set @s frostborn")
+    # (a look is picked once, and its parts are given once: as for a new player)
+    c.op("crewforget jaymoskingdoms:heritage_variant jaymoskingdoms:cogtail_started")
+    c.op("crewforget jaymoskingdoms:cogtail_fitted")
     answer = c.op("kingdom blood cogtail")
     kind = attached(c, "jaymoskingdoms:heritage_variant")
     if not c.check("the player is a Cogtail", "cogtail" in kind, kind or answer):

@@ -19,6 +19,14 @@ public class Peek implements ModInitializer {
 				try { java.lang.reflect.Field f = Class.forName(w[0]).getDeclaredField(w[1]); f.setAccessible(true); f.setBoolean(null, Boolean.parseBoolean(w[2])); }
 				catch (ReflectiveOperationException x) { c.getSource().sendFailure(Component.literal(x.toString())); return 0; }
 				c.getSource().sendSuccess(() -> Component.literal("set"), false); return 1; }))));
+		// /crewforget <id> ...: takes something saved off the player it runs as (a look picked for good, a gift given once), so it can happen again
+		CommandRegistrationCallback.EVENT.register((d, a, e) -> d.register(Commands.literal("crewforget").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+			.then(Commands.argument("what", StringArgumentType.greedyString()).executes(c -> {
+				for (String id : StringArgumentType.getString(c, "what").split(" ")) {
+					var type = net.fabricmc.fabric.impl.attachment.AttachmentRegistryImpl.get(net.minecraft.resources.Identifier.parse(id));
+					if (type == null) { c.getSource().sendFailure(Component.literal("nothing is saved as " + id)); return 0; }
+					((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) c.getSource().getPlayerOrException()).removeAttached(type); }
+				c.getSource().sendSuccess(() -> Component.literal("forgotten"), false); return 1; }))));
 	}
 	/** A static field, and through "." the fields of what it holds: capital.waiting */
 	static String read(String cls, String field) {

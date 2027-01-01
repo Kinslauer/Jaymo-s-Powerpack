@@ -13,7 +13,7 @@ def yes(c, test):
 
 
 def many(c, who):
-    m = re.search(r"count: (\d+)", c.op(f"execute if entity @e[distance=..64,{who}]"))
+    m = re.search(r"[Cc]ount: (\d+)", c.op(f"execute if entity @e[distance=..64,{who}]"))
     return int(m[1]) if m else 0
 
 
