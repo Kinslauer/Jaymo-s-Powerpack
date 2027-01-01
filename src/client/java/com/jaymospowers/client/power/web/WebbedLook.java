@@ -77,6 +77,7 @@ public final class WebbedLook {
 
 	/** From every living renderer's extractRenderState (and GeckoLib's). */
 	public static void extract(LivingEntity entity, EntityRenderState state) {
+		MuzzleLook.extract(entity, state);
 		int layers = Mth.clamp(Webbed.shown(entity), 0, Webbed.MOST);
 		if (layers <= 0) {
 			state.setData(KEY, null);

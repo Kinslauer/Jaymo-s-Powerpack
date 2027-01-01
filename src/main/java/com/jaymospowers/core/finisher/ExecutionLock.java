@@ -322,7 +322,7 @@ public final class ExecutionLock {
 	}
 
 	/** A player being executed heaved against the lock (Sneak). */
-	private static void struggled(ServerPlayer held) {
+	static void struggled(ServerPlayer held) {
 		Lock lock = LOCKS.get(held.getUUID());
 		if (lock == null) {
 			return;

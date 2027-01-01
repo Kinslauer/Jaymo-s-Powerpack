@@ -221,7 +221,7 @@ public final class WebInhabit {
 	}
 
 	private static void tick(Mob host) {
-		if (com.jaymospowers.core.finisher.Finishers.targeted(host)) {
+		if (com.jaymospowers.core.finisher.Finishers.targeted(host) || com.jaymospowers.core.wounds.MobExecutions.busy(host)) {
 			// (somebody has hold of them, to tear it off or to end them: neither wasting nor fighting till that's over)
 			return;
 		}
@@ -368,7 +368,7 @@ public final class WebInhabit {
 	 * folk with the Web (com.jaymospowers.core.gifted.Gifted) are made for it: it never wastes them, and at the end it
 	 * lets them go alive.
 	 */
-	static boolean webUser(Mob host) {
+	public static boolean webUser(Mob host) {
 		return "web".equals(com.jaymospowers.core.gifted.Gifted.power(host));
 	}
 

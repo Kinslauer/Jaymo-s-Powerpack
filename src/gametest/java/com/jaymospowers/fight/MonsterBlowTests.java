@@ -247,9 +247,13 @@ public final class MonsterBlowTests {
 
 	/** A player who can be hurt (Fabric's stand-in can't be, the helper's own is always in creative). */
 	public static ServerPlayer real(GameTestHelper helper) {
-		var server = helper.getLevel().getServer();
+		return real(helper.getLevel().getServer(), helper.getLevel());
+	}
+
+	/** As {@link #real(GameTestHelper)}, with no test about it (a photo shoot's). */
+	public static ServerPlayer real(net.minecraft.server.MinecraftServer server, net.minecraft.server.level.ServerLevel level) {
 		var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "leapt_at"), false);
-		ServerPlayer player = new ServerPlayer(server, helper.getLevel(), cookie.gameProfile(), cookie.clientInformation());
+		ServerPlayer player = new ServerPlayer(server, level, cookie.gameProfile(), cookie.clientInformation());
 		var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
 		new io.netty.channel.embedded.EmbeddedChannel(connection);
 		server.getPlayerList().placeNewPlayer(connection, player, cookie);
