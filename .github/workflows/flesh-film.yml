@@ -142,6 +142,7 @@ jobs:
       - name: Keep the log
         if: always()
         run: |
+          rm -f out/*.with.png out/*.without.png
           tail -c 400000 tools/flesh/rig/run/logs/latest.log > out/game-log.txt || true
           cp tools/flesh/rig/run/crash-reports/*.txt out/ 2>/dev/null || true
           ls -la out

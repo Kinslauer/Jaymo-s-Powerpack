@@ -48,7 +48,7 @@ import net.minecraft.world.phys.Vec3;
  */
 @SuppressWarnings("UnstableApiUsage")
 public class FleshShots implements FabricClientGameTest {
-	private static final int WIDTH = 854, HEIGHT = 480;
+	private static final int WIDTH = 1280, HEIGHT = 720;
 	/** The cameras: degrees round from the body's front, up, and how much nearer (1) or farther they stand. */
 	private static final Map<String, double[]> VIEWS = new LinkedHashMap<>();
 
@@ -64,6 +64,8 @@ public class FleshShots implements FabricClientGameTest {
 	private TestServerContext server;
 	private Path out;
 	private int floor;
+	/** Pictures asked for that aren't written yet. */
+	private int stills;
 
 	@Override
 	public void runTest(final ClientGameTestContext context) {
@@ -185,6 +187,7 @@ public class FleshShots implements FabricClientGameTest {
 				final double angle = Math.toRadians(number(shover, "from", 0)), gap = number(shover, "gap", 1.5);
 				final double x = stand.x - Math.sin(angle) * gap, z = stand.z + Math.cos(angle) * gap;
 				place(me[0], new Vec3(x, Stages.top(me[0].level(), x, z, at.getY() + 12), z), (float) number(shover, "from", 0) + 180.0F);
+				me[0].lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, stand.add(0, 1.2, 0));
 			});
 		}
 		final int other = shover != null ? this.context.computeOnClient(client -> client.player.getId()) : -1;
@@ -193,8 +196,10 @@ public class FleshShots implements FabricClientGameTest {
 				this.fightMode();
 			}
 		}
-		final JsonObject elevations = one.has("elevations") ? one.getAsJsonObject("elevations") : new JsonObject();
-		final double distance = number(one, "distance", 5.0), middle = number(one, "middle", 1.0);
+		// the cameras stand round where the body starts, or a place off it ("aim": x, y, z), and don't follow it
+		final JsonArray off = one.getAsJsonArray("aim");
+		final Vec3 look = off == null ? stand.add(0, 1, 0) : stand.add(off.get(0).getAsDouble(), off.get(1).getAsDouble(), off.get(2).getAsDouble());
+		final double distance = number(one, "distance", 5.0);
 		final String[] views = text(one, "views", String.join(",", VIEWS.keySet())).split(",");
 		this.context.runOnClient(client -> {
 			Recorder.WATCHED.clear();
@@ -203,7 +208,8 @@ public class FleshShots implements FabricClientGameTest {
 				Recorder.WATCHED.add(other);
 			}
 			Recorder.SKIPPED.clear();
-			aim(views[0], stand, middle, distance, elevations);
+			client.player.setYBodyRot(client.player.getYRot());
+			aim(views[0], look, distance, one);
 		});
 		this.context.waitTicks(20);
 		// every camera looks a few times first, so the land each sees is ready
@@ -212,7 +218,7 @@ public class FleshShots implements FabricClientGameTest {
 			this.context.runOnClient(client -> {
 				tidy(client);
 				for (String view : views) {
-					aim(view, stand, middle, distance, elevations);
+					aim(view, look, distance, one);
 					Film.draw(client);
 				}
 			});
@@ -227,16 +233,6 @@ public class FleshShots implements FabricClientGameTest {
 		if (one.has("stills")) {
 			one.getAsJsonArray("stills").forEach(e -> stills.add(e.getAsInt()));
 		}
-		// the empty set, for checking the boxes against the picture
-		this.context.runOnClient(client -> {
-			Recorder.HIDDEN.addAll(Recorder.WATCHED);
-			for (String view : views) {
-				aim(view, stand, middle, distance, elevations);
-				Film.draw(client);
-				this.still(client, id + "." + view + ".empty.png");
-			}
-			Recorder.HIDDEN.clear();
-		});
 		final String ground = this.server.computeOnServer(s -> Stages.boxes(me[0].level(), at));
 		final String armour = this.server.computeOnServer(s -> {
 			final LivingEntity living = (LivingEntity) me[0].level().getEntity(watched);
@@ -270,7 +266,7 @@ public class FleshShots implements FabricClientGameTest {
 				this.context.runOnClient(client -> {
 					tidy(client);
 					for (int v = 0; v < views.length; v++) {
-						aim(views[v], stand, middle, distance, elevations);
+						aim(views[v], look, distance, one);
 						// one who'd stand between this camera and the body is left out of its picture
 						final boolean blocked = other >= 0 && number(shover, "from", 0) == VIEWS.get(views[v])[0];
 						if (blocked) {
@@ -287,7 +283,6 @@ public class FleshShots implements FabricClientGameTest {
 								frame(otherLine, f, otherState, client.level.getEntity(other), other);
 							}
 						}
-						Recorder.HIDDEN.clear();
 						looks.append("{\"f\":").append(f).append(",\"view\":\"").append(views[v]).append("\",\"without_shover\":").append(blocked).append(",\"camera\":[")
 							.append(Recorder.camera.x).append(',').append(Recorder.camera.y).append(',').append(Recorder.camera.z).append("],\"vp\":[");
 						for (int r = 0; r < 4; r++) {
@@ -297,6 +292,18 @@ public class FleshShots implements FabricClientGameTest {
 						}
 						looks.append("]}\n");
 						films.get(v).take(client, stills.contains(f) ? this.out.resolve(id + "." + views[v] + "." + String.format(java.util.Locale.ROOT, "%03d", f) + ".png") : null);
+						if (stills.contains(f)) {
+							// the same moment without shadows, with the bodies and then without: what differs is the bodies alone
+							client.options.entityShadows().set(false);
+							final String name = id + "." + views[v] + "." + String.format(java.util.Locale.ROOT, "%03d", f);
+							Film.draw(client);
+							this.still(client, name + ".with.png");
+							Recorder.HIDDEN.addAll(Recorder.WATCHED);
+							Film.draw(client);
+							this.still(client, name + ".without.png");
+							client.options.entityShadows().set(true);
+						}
+						Recorder.HIDDEN.clear();
 					}
 				});
 				dump.write(line.toString());
@@ -309,7 +316,7 @@ public class FleshShots implements FabricClientGameTest {
 			for (KeyMapping key : List.copyOf(held)) {
 				this.context.getInput().releaseKey(key);
 			}
-			for (int i = 0; i < 200 && !this.context.computeOnClient(client -> films.stream().allMatch(Film::done)); i++) {
+			for (int i = 0; i < 200 && !this.context.computeOnClient(client -> this.stills == 0 && films.stream().allMatch(Film::done)); i++) {
 				this.context.waitTick();
 			}
 			for (Film film : films) {
@@ -323,12 +330,14 @@ public class FleshShots implements FabricClientGameTest {
 	}
 
 	private void still(final Minecraft client, final String name) {
+		this.stills++;
 		net.minecraft.client.Screenshot.takeScreenshot(client.gameRenderer.mainRenderTarget(), image -> {
 			try (image) {
 				image.writeToFile(this.out.resolve(name));
 			} catch (IOException e) {
 				throw new IllegalStateException(e);
 			}
+			this.stills--;
 		});
 	}
 
@@ -390,6 +399,7 @@ public class FleshShots implements FabricClientGameTest {
 			case "jump" -> client.options.keyJump;
 			case "attack" -> client.options.keyAttack;
 			case "use" -> client.options.keyUse;
+			case "guard" -> (KeyMapping) Mods.call(Mods.POWERS ? "com.jaymospowers.client.fight.GuardKeyClient" : "com.jaymoskitchen.pw.client.combat.GuardKeyClient", "key");
 			default -> throw new IllegalStateException("No such key: " + name);
 		});
 	}
@@ -415,9 +425,10 @@ public class FleshShots implements FabricClientGameTest {
 		}
 	}
 
-	private static void aim(final String view, final Vec3 stand, final double middle, final double distance, final JsonObject elevations) {
+	private static void aim(final String view, final Vec3 look, final double distance, final JsonObject one) {
 		final double[] v = VIEWS.get(view);
-		FleshCamera.round(stand.x, stand.y + middle, stand.z, 0.0F, v[0], number(elevations, view, v[1]), distance * v[2]);
+		final JsonObject around = one.has("around") ? one.getAsJsonObject("around") : new JsonObject(), up = one.has("elevations") ? one.getAsJsonObject("elevations") : new JsonObject();
+		FleshCamera.round(look.x, look.y, look.z, 0.0F, number(around, view, v[0]), number(up, view, v[1]), distance * v[2]);
 	}
 
 	private static void place(final ServerPlayer player, final Vec3 at, final float yaw) {

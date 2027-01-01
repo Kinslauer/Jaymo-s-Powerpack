@@ -12,7 +12,7 @@ import net.minecraft.world.phys.AABB;
 
 /** Test-only: the ground a case is played on, a checkered floor so a sliding foot shows, and its solid boxes. */
 final class Stages {
-	private static final int OUT = 9;
+	private static final int OUT = 13;
 
 	private Stages() {
 	}

@@ -294,7 +294,10 @@ public final class Recorder {
 			return;
 		}
 		for (int i = 0; i < pieces.size(); i++) {
-			add("free", layer(), i, pieces.get(i).bounds(), new Matrix4f(pose.pose()).mul(pieces.get(i).axes()));
+			// (a plane with no thickness is paint over something, such as blood on a blade, mostly see-through)
+			final float[] b = pieces.get(i).bounds();
+			final boolean flat = b[3] - b[0] < 1.0E-4F || b[4] - b[1] < 1.0E-4F || b[5] - b[2] < 1.0E-4F;
+			add("free", flat ? "other" : layer(), i, b, new Matrix4f(pose.pose()).mul(pieces.get(i).axes()));
 		}
 	}
 

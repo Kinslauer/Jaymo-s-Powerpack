@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Checks the dump against the pictures: every box of a still frame is projected through the very matrices that frame was drawn
-with and filled in; the pixels that differ from the empty set are the bodies drawn. Says how much of what was drawn the boxes
-cover (and the other way round), writes the two over each other as <still>.proof.png, and fails if a view is under the bar.
+"""Checks the dump against the pictures. For each still the rig drew the same moment twice more, shadows off: with the bodies
+and without. What differs is exactly the bodies. Every box of that frame is projected through the very matrices the frame was
+drawn with and filled in, less what the ground hides. Prints how much of what was drawn the boxes cover, and how much of the
+boxes was drawn; writes both over the picture as <still>.proof.png (green both, yellow drawn with no box, red box with nothing
+drawn), and fails if a view is under the bar.
 
     python prove_dump.py <folder of a film job>
 
-A body's shadow, blood, sparks and rings are drawn but aren't boxes, so "drawn, covered" can't reach 100 %. "Boxes, drawn"
-is nearly free of that: a box where nothing was drawn is a wrong box (or a see-through texel)."""
+"Boxes, drawn" can't reach 100 %: a skin's outer layer (hat, jacket, robe) is a box whose texels are partly see-through."""
 import gzip
 import json
 import pathlib
@@ -16,7 +17,7 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw
 
-LEAST_COVERED, LEAST_DRAWN = 0.85, 0.85
+LEAST_COVERED, LEAST_DRAWN = 0.97, 0.80
 
 
 def rows(path):
@@ -49,13 +50,39 @@ def project(cube, look, w, h):
     return [((x + 1) / 2 * w, (1 - y) / 2 * h) for x, y in (clip[:2] / clip[3]).T]
 
 
+def hidden(boxes, cubes, ground, look, w, h):
+    """Which of the filled pixels the ground covers: a ray through each, whichever of ground and boxes it meets first."""
+    ys, xs = np.nonzero(boxes)
+    ndc = np.stack([(xs + 0.5) / w * 2 - 1, 1 - (ys + 0.5) / h * 2, np.ones(len(xs))])
+    way = np.linalg.inv(np.array(look["vp"]).reshape(4, 4)[[0, 1, 3], :3]) @ ndc
+    way /= np.linalg.norm(way, axis=0)
+    eye = np.array(look["camera"])
+
+    def meet(lo, hi, start, ray):
+        with np.errstate(divide="ignore", invalid="ignore"):
+            a, b = (lo[:, None] - start[:, None]) / ray, (hi[:, None] - start[:, None]) / ray
+        enter, leave = np.nanmax(np.minimum(a, b), axis=0), np.nanmin(np.maximum(a, b), axis=0)
+        return np.where((leave >= enter) & (leave > 0), np.maximum(enter, 0), np.inf)
+    land, body = np.full(len(xs), np.inf), np.full(len(xs), np.inf)
+    for g in ground:
+        land = np.minimum(land, meet(np.array(g[:3]), np.array(g[3:]), eye, way))
+    for c in cubes:
+        m = np.array(c["m"]).reshape(3, 4)
+        inv = np.linalg.pinv(m[:, :3])
+        body = np.minimum(body, meet(np.array(c["b"][:3]) - 1e-3, np.array(c["b"][3:]) + 1e-3, inv @ (eye - m[:, 3]), inv @ way))
+    out = np.zeros_like(boxes)
+    out[ys, xs] = land < body - 0.02
+    return out
+
+
 def main(folder):
     folder = pathlib.Path(folder)
     bad, checked = [], 0
     for views in sorted(folder.glob("*.views.jsonl.gz")):
         case = views.name[:-len(".views.jsonl.gz")]
         looks = {(v["f"], v["view"]): v for v in rows(views)}
-        body = {r["f"]: r for r in rows(folder / f"{case}.jsonl.gz")[1:]}
+        head, *frames = rows(folder / f"{case}.jsonl.gz")
+        body = {r["f"]: r for r in frames}
         second = folder / f"{case}.shover.jsonl.gz"
         other = {r["f"]: r for r in rows(second)[1:]} if second.exists() else {}
         print(f"{case}: {len(body)} frames, {min(len(r['cubes']) for r in body.values())}-{max(len(r['cubes']) for r in body.values())} boxes a frame, states "
@@ -67,18 +94,20 @@ def main(folder):
             checked += 1
             view, f = found[1], int(found[2])
             look = looks[(f, view)]
-            shown = np.asarray(Image.open(still).convert("RGB")).astype(int)
-            empty = np.asarray(Image.open(folder / f"{case}.{view}.empty.png").convert("RGB")).astype(int)
+            shown = np.asarray(Image.open(still.with_suffix(".with.png")).convert("RGB")).astype(int)
+            empty = np.asarray(Image.open(still.with_suffix(".without.png")).convert("RGB")).astype(int)
             h, w = shown.shape[:2]
-            drawn = np.abs(shown - empty).max(axis=2) > 12
+            drawn = np.abs(shown - empty).max(axis=2) > 2
             mask = Image.new("1", (w, h))
             pen = ImageDraw.Draw(mask)
             cubes = body[f]["cubes"] + ([] if look["without_shover"] or f not in other else other[f]["cubes"])
+            cubes = [c for c in cubes if not (c["l"] == "other" and min(c["b"][i + 3] - c["b"][i] for i in range(3)) < 1e-4)]
             for cube in cubes:
                 points = hull(project(cube, look, w, h))
                 if len(points) > 2:
                     pen.polygon(points, fill=1)
-            boxes = np.asarray(mask)
+            boxes = np.array(mask)
+            boxes &= ~hidden(boxes, cubes, head["ground"], look, w, h)
             both = (boxes & drawn).sum()
             covered, real = both / max(1, drawn.sum()), both / max(1, boxes.sum())
             ok = covered >= LEAST_COVERED and real >= LEAST_DRAWN
