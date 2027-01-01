@@ -117,7 +117,7 @@ public final class WebHeldGrabPose {
 			// its middle in the model's root space: the renderer turns the body to face its way, flips the model and lifts it 1.501
 			Vec3 d = target.getPosition(partialTicks).add(0.0, target.getBbHeight() * 0.5, 0.0).subtract(entity.getPosition(partialTicks));
 			float yaw = Mth.rotLerp(partialTicks, entity.yBodyRotO, entity.yBodyRot);
-			float scale = Math.max(state.scale, 0.01F);
+			float scale = Math.max(state.scale, 0.01F) * WebHulk.fit(state);
 			Vector3f q = Axis.YP.rotationDegrees(-(180.0F - yaw)).transform(new Vector3f((float)d.x / scale, (float)d.y / scale, (float)d.z / scale));
 			at = new Vec3(-q.x, 1.501F - q.y, q.z).scale(16.0);
 		}
@@ -176,9 +176,13 @@ public final class WebHeldGrabPose {
 			// ((0.16.8) an execution under way poses the whole body: the hold waits)
 			return;
 		}
+		// (the big body kept in its frame: WebSuitGrowth.frame)
+		WebSuitGrowth.frame(h, avatar);
 		float[] was = WebFeral.snapshot(h);
 		pose(h, avatar, grab);
+		WebSuitGrowth.frame(h, avatar);
 		WebFeral.blend(h, was, grab.in());
+		WebSuitGrowth.framed(h, avatar);
 	}
 
 	/** The hold and the attack outright: set from the render state alone, so applying it twice changes nothing. */

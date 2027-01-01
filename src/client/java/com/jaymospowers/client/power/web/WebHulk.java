@@ -20,10 +20,11 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The big body, a towering brute of symbiote goo congealed over the wearer like muscle ({@link WebHulkMesh},
- * {@code tools/gen_web_hulk.py}; Andy: "the size should come more from the goo congealing around the user like muscles"):
- * every muscle a rounded, glossy mass flowing into its neighbours, a deep chest under heavy pecs, flaring lats, great
- * round shoulders, thick arms ending in big fists with bone spurs breaking out of the forearms, legs like tree trunks,
- * and the head up on the traps with big angular eyes, a heavy muzzle and a hinged jaw lined with fangs. It's put on the
+ * {@code tools/gen_web_hulk.py}; the look Andy picked, "The Wound" reworked: "use the existing big suit head on the wound,
+ * and instead of the bone white spines incorporate the tendrils and no open chest"): about five blocks of black muscle,
+ * a closed chest of broad pecs, boulder shoulders, forearms heavier than the thighs, hands and feet that bend
+ * ({@link WebHulkLimbs}), small tendrils of its own off the arms, lit veins that beat with its heart ({@link #GLOW}),
+ * and the head up over the shoulders with big angular eyes, a heavy muzzle and a hinged jaw lined with fangs. It's put on the
  * way the film's symbiote takes its host ({@link Model#build}): the goo bursts over the chest and arms, streams over the
  * shoulders and down the legs and swallows the head last, hugging the body, then every mass swells out into the brute
  * while the wearer grows inside it. The jaw hangs open
@@ -35,8 +36,15 @@ import net.minecraft.world.phys.Vec3;
  * arms sit wider, the legs further apart and the head higher and further forward ({@link #shift}), over every model
  * drawn for that body (the wearer's own, the suits, armour), so they all line up.
  */
-final class WebHulk {
+public final class WebHulk {
 	static final Identifier TEXTURE = JaymosPowers.id("textures/entity/web_symbiote_hulk.png");
+	/** Its lit veins (Andy: "Build it with veins"), drawn over it at full brightness: violet on the black strain, pale gold on the white. */
+	static final Identifier GLOW = JaymosPowers.id("textures/entity/web_symbiote_hulk_glow.png");
+	/**
+	 * They beat like a heart: two thumps every {@code BEAT_TICKS}, sinking to {@code BEAT_LOW} of their light between, faster
+	 * ({@code BEAT_FAST} times) while it roars or eats. They light up over the last of the growth, once the body is full.
+	 */
+	static final float BEAT_TICKS = 34.0F, BEAT_LOW = 0.45F, BEAT_FAST = 2.0F, GLOW_FROM = 0.8F;
 	/**
 	 * How far the arms sit out, the legs apart, and the head sinks (negative: rises) and juts forward on the big body
 	 * (pixels). The head's offset is in the torso's own frame (it rides the hunch, the breathing and the lean, Andy: "the
@@ -44,7 +52,7 @@ final class WebHulk {
 	 * (the hips {@code WebHulkMesh.LEG_LIFT} up, the neck {@code WebHulkMesh.BODY_LIFT} up along the torso, Andy: "he
 	 * looks short and stocky like a gremlin rather than a behemoth") is the mesh's.
 	 */
-	static final float ARM_OUT = 5.5F, LEG_OUT = 2.2F, HEAD_DOWN = -1.2F, HEAD_FORWARD = 4.4F;
+	static final float ARM_OUT = WebHulkMesh.ARM_OUT, LEG_OUT = WebHulkMesh.LEG_OUT, HEAD_DOWN = -3.4F, HEAD_FORWARD = 6.6F;
 	/**
 	 * The head on its neck: turned at most {@code HEAD_YAW_MAX} either way and rolled {@code HEAD_ROLL_MAX} (radians);
 	 * tipped back from the torso at most {@code HEAD_BACK_MAX} (further, the back of the skull sinks into the traps; in
@@ -63,7 +71,7 @@ final class WebHulk {
 	 * {@code TENDRIL_WIDE} times as far out and {@code TENDRIL_DEEP} pixels further back, each tendril {@code TENDRIL_THICK}
 	 * times as thick and {@code TENDRIL_LONG} times as long.
 	 */
-	static final float TENDRIL_WIDE = 1.7F, TENDRIL_DEEP = 2.0F, TENDRIL_THICK = 1.4F, TENDRIL_LONG = 1.25F;
+	static final float TENDRIL_WIDE = 2.0F, TENDRIL_DEEP = 6.4F, TENDRIL_THICK = 1.57F, TENDRIL_LONG = 1.4F;
 	static final float[][] TENDRIL_REST = WebSlender.grown(WebSlender.TENDRIL_REST, TENDRIL_WIDE, TENDRIL_DEEP, TENDRIL_THICK, TENDRIL_LONG);
 	static final float[][] STRANDS = WebSlender.grown(WebSlender.STRANDS, TENDRIL_WIDE, TENDRIL_DEEP, TENDRIL_THICK, TENDRIL_LONG);
 	/**
@@ -74,7 +82,7 @@ final class WebHulk {
 	 * knees, the elbows crooked {@code CROUCH_ELBOWS} more (WebSlender#hunch).
 	 */
 	static final float CROUCH = 0.35F, CROUCH_WORKING = 0.5F, CROUCH_MOVING = 0.6F, CROUCH_HEAD_UP = 0.9F, CROUCH_ARMS = 0.1F, CROUCH_THIGHS = 0.5F,
-		CROUCH_APART = 0.18F, CROUCH_DROP = 2.0F, CROUCH_ELBOWS = 0.3F;
+		CROUCH_APART = 0.18F, CROUCH_DROP = 1.5F, CROUCH_ELBOWS = 0.3F;
 	static final WebSlender.Stance STANCE = new WebSlender.Stance(CROUCH, CROUCH_WORKING, CROUCH_MOVING, CROUCH_HEAD_UP, CROUCH_ARMS, CROUCH_THIGHS,
 		CROUCH_DROP, CROUCH_ELBOWS, CROUCH_APART);
 	/** The jaw: how far it hangs open at rest (radians), how much it breathes, and a snarl's gape. */
@@ -116,8 +124,9 @@ final class WebHulk {
 	 * The elbows: bent {@code ELBOW_REST} hanging, up to {@code ELBOW_SWING} more as the arm comes forward in a full stride
 	 * (the forearm trailing the swing by {@code ELBOW_LAG} of the cycle), breathing {@code ELBOW_IDLE} standing; an arm
 	 * holding something or striking keeps {@code ELBOW_HOLDING} of it (so the hand stays where the item is drawn).
+	 * The big body's long arms take {@code LONG_ARMS} of the swing's share, so its hands don't come up in front of its face.
 	 */
-	static final float ELBOW_REST = 0.25F, ELBOW_SWING = 0.75F, ELBOW_LAG = 0.6F, ELBOW_IDLE = 0.08F, ELBOW_HOLDING = 0.25F;
+	static final float ELBOW_REST = 0.25F, ELBOW_SWING = 0.75F, ELBOW_LAG = 0.6F, ELBOW_IDLE = 0.08F, ELBOW_HOLDING = 0.25F, LONG_ARMS = 0.45F;
 	/**
 	 * The knees: bent {@code KNEE_WALK} walking, folding up to {@code KNEE_SWING} as each leg swings through (peaking
 	 * {@code KNEE_LEAD} of the cycle early, just after the foot leaves the ground). A thigh raised forward (a crouch, the
@@ -140,12 +149,12 @@ final class WebHulk {
 	 * without overshoot and all in step, or its rows of fangs drift apart and show doubled for a moment.
 	 */
 	static final float FLOW_FROM = 0.06F, FLOW_TO = 0.62F, FLOW_EACH = 0.18F;
-	static final float THIN = 0.7F, HEAD_THIN = 0.92F, SWELL_FROM = 0.4F, SWELL_STAGGER = 0.22F, SWELL_OVER = 0.05F, HEAVE = 0.05F, HEAVE_RATE = 0.9F;
+	static final float THIN = 0.45F, HEAD_THIN = 0.68F, SWELL_FROM = 0.4F, SWELL_STAGGER = 0.22F, SWELL_OVER = 0.05F, HEAVE = 0.05F, HEAVE_RATE = 0.9F;
 	/**
 	 * Until it has grown to its frame, the big body is drawn squashed to the wearer's: the torso and legs to the player
 	 * model's 12 pixels, the arms to {@code ARM_HUG} of their length (so the fists hang where the wearer's hands are).
 	 */
-	static final float ARM_HUG = 0.6F;
+	static final float ARM_HUG = 0.36F;
 	/**
 	 * Fighting a takeover's hold, the goo draws back off you in the reverse of its order (the head first, then the legs,
 	 * the shoulders...): at a full struggle bar it covers only what it had flowed over {@code PEEL_KEEP} of the way through.
@@ -165,6 +174,9 @@ final class WebHulk {
 		/** The lower fangs, in the jaw (slid up out of the chin as the teeth bare). */
 		final ModelPart[] jawFangs;
 		final ModelPart elbowRight, elbowLeft, kneeRight, kneeLeft;
+		/** The arms' and legs' joints all the way down (WebHulkLimbs). */
+		final WebHulkLimbs.Arm armRight, armLeft;
+		final WebHulkLimbs.Leg legRight, legLeft;
 
 		Model() {
 			super(WebHulkMesh.create().bakeRoot(), false);
@@ -194,6 +206,10 @@ final class WebHulk {
 			this.elbowLeft = this.leftArm.getChild("elbow");
 			this.kneeRight = this.rightLeg.getChild("knee");
 			this.kneeLeft = this.leftLeg.getChild("knee");
+			this.armRight = new WebHulkLimbs.Arm(this.rightArm, -1.0F);
+			this.armLeft = new WebHulkLimbs.Arm(this.leftArm, 1.0F);
+			this.legRight = new WebHulkLimbs.Leg(this.rightLeg);
+			this.legLeft = new WebHulkLimbs.Leg(this.leftLeg);
 		}
 
 		/**
@@ -245,6 +261,11 @@ final class WebHulk {
 		void limbs(AvatarRenderState s) {
 			WebHulk.limbs(s, this, this.elbowRight, this.elbowLeft, this.kneeRight, this.kneeLeft);
 		}
+
+		/** The same once every other pose is done (WebSuitGrowth.settle): the arms keep the rock they have. */
+		void limbsAgain(AvatarRenderState s) {
+			WebHulk.limbs(s, this, this.elbowRight, this.elbowLeft, this.kneeRight, this.kneeLeft, false);
+		}
 	}
 
 	/**
@@ -252,6 +273,12 @@ final class WebHulk {
 	 * body's too, {@link WebSlender}): set outright from the render state after {@code m}'s limbs are posed.
 	 */
 	static void limbs(AvatarRenderState s, HumanoidModel<?> m, ModelPart elbowRight, ModelPart elbowLeft, ModelPart kneeRight, ModelPart kneeLeft) {
+		limbs(s, m, elbowRight, elbowLeft, kneeRight, kneeLeft, true);
+	}
+
+	/** {@code rock}: the arms rock standing (added to how they're posed, so only once a pose). */
+	private static void limbs(AvatarRenderState s, HumanoidModel<?> m, ModelPart elbowRight, ModelPart elbowLeft, ModelPart kneeRight, ModelPart kneeLeft,
+		boolean rock) {
 		float pos = s.walkAnimationPos;
 		float speed = Mth.clamp(s.walkAnimationSpeed, 0.0F, 1.0F);
 		float age = s.ageInTicks;
@@ -267,6 +294,16 @@ final class WebHulk {
 		float run = beast > 0.0F && tendrils != null && tendrils.armor() ? beast * tendrils.run() * Mth.clamp(0.4F + speed, 0.0F, 1.0F) : 0.0F;
 		float walk = pos * 0.6662F, gallop = pos * 0.45F;
 		WebBrutePose.Pose art = s.getData(WebBrutePose.KEY);
+		// (a player's big body has a stride of its own: WebBrutePose)
+		WebBrutePose.Stride own = WebBrutePose.stride(s);
+		if (own != null) {
+			walk = own.phase();
+			speed = own.air() ? 0.0F : own.speed();
+			idle = 1.0F - speed;
+			beast = 0.0F;
+			run = 0.0F;
+			legSwing = own.swing();
+		}
 		boolean bruteArt = art != null && WebPose.brute(art.kind());
 		for (int side = 0; side < 2; side++) {
 			boolean right = side == 0;
@@ -275,7 +312,7 @@ final class WebHulk {
 			float armPhase = walk + (right ? 0.0F : Mth.PI);
 			float stride = Mth.lerp(beast, 0.5F - 0.5F * Mth.cos(armPhase + Mth.PI - ELBOW_LAG), 0.5F - 0.5F * Mth.cos(armPhase - ELBOW_LAG));
 			float galloping = 0.5F - 0.5F * Mth.cos(gallop - Mth.HALF_PI - ELBOW_LAG);
-			float bend = ELBOW_REST + ELBOW_SWING * speed * Mth.lerp(run, stride, galloping)
+			float bend = ELBOW_REST + ELBOW_SWING * (m instanceof Model ? LONG_ARMS : 1.0F) * speed * Mth.lerp(run, stride, galloping)
 				+ ELBOW_IDLE * idle * (0.5F + 0.5F * Mth.sin(age * IDLE_RATE * 1.3F + side * 1.7F));
 			if (bruteArt) {
 				bend = switch (art.kind()) {
@@ -287,7 +324,7 @@ final class WebHulk {
 				};
 			} else if (busy(s, right)) {
 				bend *= ELBOW_HOLDING;
-			} else {
+			} else if (rock) {
 				arm.xRot += IDLE_SWAY * idle * Mth.sin(age * IDLE_RATE + side * 2.1F);
 			}
 			// forward (and up): the forearm's bottom swings ahead
@@ -518,14 +555,144 @@ final class WebHulk {
 		org.joml.Vector3f along = torso.transform(new org.joml.Vector3f(0.0F, -(WebHulkMesh.BODY_LIFT - WebHulkMesh.LEG_LIFT), 0.0F));
 		float nx = along.x * k, ny = (along.y - WebHulkMesh.LEG_LIFT) * k, nz = along.z * k;
 		org.joml.Vector3f out = torso.transform(new org.joml.Vector3f(ARM_OUT, 0.0F, 0.0F));
+		org.joml.Vector3f down = torso.transform(new org.joml.Vector3f(0.0F, WebHulkMesh.ARM_DOWN, 0.0F));
+		float sink = sink(h) * k;
+		ny += sink;
 		org.joml.Vector3f head = torso.transform(new org.joml.Vector3f(0.0F, HEAD_DOWN, -HEAD_FORWARD));
 		move(h.body, nx, ny, nz);
-		move(h.rightArm, nx - out.x * k, ny - out.y * k, nz - out.z * k);
-		move(h.leftArm, nx + out.x * k, ny + out.y * k, nz + out.z * k);
-		move(h.rightLeg, -LEG_OUT * k, -WebHulkMesh.LEG_LIFT * k, 0.0F);
-		move(h.leftLeg, LEG_OUT * k, -WebHulkMesh.LEG_LIFT * k, 0.0F);
+		move(h.rightArm, nx + (down.x - out.x) * k, ny + (down.y - out.y) * k, nz + (down.z - out.z) * k);
+		move(h.leftArm, nx + (down.x + out.x) * k, ny + (down.y + out.y) * k, nz + (down.z + out.z) * k);
+		move(h.rightLeg, -LEG_OUT * k, sink - WebHulkMesh.LEG_LIFT * k, 0.0F);
+		move(h.leftLeg, LEG_OUT * k, sink - WebHulkMesh.LEG_LIFT * k, 0.0F);
 		move(h.head, nx + head.x * k, ny + head.y * k, nz + head.z * k);
 		neck(h.head, h.body, k);
+	}
+
+	/**
+	 * How much further than it's been sunk its longer legs drop it (pixels), so that the lower foot is on the ground: the poses
+	 * sink the body for a player's legs. A leg back behind reaches down on its toes ({@code TOES}). Not seated (both thighs
+	 * raised past {@code SEATED}, with nothing under the feet), and never more than {@code SINK_MAX}.
+	 */
+	private static final float TOES = 4.5F, SEATED = 1.1F, SINK_MAX = 14.0F;
+
+	private static float sink(HumanoidModel<?> h) {
+		float legs = WebHulkMesh.KNEE_Y + WebHulkMesh.ANKLE_Y;
+		float down = Math.max(reach(h.rightLeg.xRot, legs), reach(h.leftLeg.xRot, legs));
+		float seated = Mth.clamp((Math.min(-h.rightLeg.xRot, -h.leftLeg.xRot) - SEATED) / 0.2F, 0.0F, 1.0F);
+		return Mth.clamp(legs - down - Math.max(0.0F, h.root().y), 0.0F, SINK_MAX) * (1.0F - seated);
+	}
+
+	/** How far down a leg (this long from the hip to the ankle) reaches, swung this far. */
+	private static float reach(float swing, float legs) {
+		return Mth.cos(swing) * legs + Math.max(0.0F, Mth.sin(swing)) * TOES;
+	}
+
+	/** How brightly its veins burn now, as a grey (ARGB) to draw them in, or 0 while they're out (see {@link #BEAT_TICKS}). */
+	static int veins(AvatarRenderState state) {
+		float lit = Mth.clamp((WebSuitGrowth.hulkBuilt(state) - GLOW_FROM) / (1.0F - GLOW_FROM), 0.0F, 1.0F) * WebSuitGrowth.peeledHulk(state);
+		if (lit <= 0.02F) {
+			return 0;
+		}
+		boolean fast = state.getData(WebSymbioteClient.ROAR) != null || state.getData(WebSymbioteClient.EATING) != null;
+		float beat = (state.ageInTicks * (fast ? BEAT_FAST : 1.0F) + (state.id & 0xFF) * 7.0F) % BEAT_TICKS;
+		// lub, dub: two quick swells, the second softer, each dying away
+		float thump = Math.max(thump(beat, 3.0F), 0.7F * thump(beat - 8.0F, 3.0F));
+		int grey = Mth.clamp((int)(255.0F * lit * Mth.lerp(thump, BEAT_LOW, 1.0F)), 0, 255);
+		return 0xFF000000 | grey << 16 | grey << 8 | grey;
+	}
+
+	/** 0, up to 1 at {@code peak} ticks, then dying away. */
+	private static float thump(float t, float peak) {
+		return t <= 0.0F ? 0.0F : t < peak ? ease(t / peak) : ease(1.0F - (t - peak) / 14.0F);
+	}
+
+	// ----- its size, where there's no room for it -----
+
+	/** How much of its full size the big body is drawn at (absent: all of it): less under a low ceiling, and round your own camera. */
+	public static final net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<Float> FIT =
+		net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey.create(() -> "jaymospowers:web_hulk_fit");
+	/**
+	 * Standing in its crouch it's this tall (pixels, the tendrils left out), and it's never drawn smaller than
+	 * {@code FIT_MIN} of that (no shorter than the room it needs to be there at all). It takes {@code FIT_TICKS} to draw
+	 * in or fill out all the way. Drawn round your own camera (First-person Model) it's {@code FIT_OWN} of its size, so
+	 * your eyes are at its neck and not inside its chest.
+	 */
+	static final float TALL = 55.0F, FIT_MIN = 0.55F, FIT_OWN = 0.55F, FIT_TICKS = 12.0F;
+	private static final WebEase FITTING = new WebEase();
+
+	/** From LivingEntityRenderer.extractRenderState (after WebHostBody's): how much room there is over it. */
+	public static void extractFit(net.minecraft.world.entity.LivingEntity entity, net.minecraft.client.renderer.entity.state.LivingEntityRenderState state) {
+		boolean host = !(entity instanceof net.minecraft.world.entity.player.Player);
+		AvatarRenderState body = host ? state.getData(WebHostBody.BODY) : null;
+		boolean big = host ? body != null && body.getData(WebHostBody.INTERMEDIARY) == null && !Xanu.is(entity)
+			: com.jaymospowers.power.web.WebSymbiote.bulked((net.minecraft.world.entity.player.Player)entity);
+		if (!big || com.jaymospowers.power.web.WebSymbioteStrains.of(entity) == com.jaymospowers.power.web.WebSymbioteStrain.RED) {
+			state.setData(FIT, null);
+			if (body != null) {
+				body.setData(FIT, null);
+			}
+			return;
+		}
+		float fit;
+		if (WebFeral.ownView(entity.getId())) {
+			fit = FIT_OWN;
+		} else {
+			float tall = TALL * 0.9375F / 16.0F * Math.max(state.scale, 0.01F);
+			fit = Mth.clamp(headroom(entity, tall) / tall, FIT_MIN, 1.0F);
+			fit = Mth.lerp(WebEase.smooth(FITTING.to(entity.getId(), (fit - FIT_MIN) / (1.0F - FIT_MIN), FIT_TICKS)), FIT_MIN, 1.0F);
+		}
+		state.setData(FIT, fit < 0.995F ? fit : null);
+		if (body != null) {
+			body.setData(FIT, state.getData(FIT));
+		}
+	}
+
+	/** How high above its feet the first thing overhead is (blocks), up to {@code tall}. */
+	private static float headroom(net.minecraft.world.entity.Entity entity, float tall) {
+		double feet = entity.getY();
+		net.minecraft.world.level.Level level = entity.level();
+		net.minecraft.core.BlockPos.MutableBlockPos at = new net.minecraft.core.BlockPos.MutableBlockPos();
+		// (from the top of its own room: nothing solid is lower than that)
+		int from = Mth.floor(feet + entity.getBbHeight() - 0.01), to = Mth.floor(feet + tall);
+		for (int y = from; y <= to; y++) {
+			at.set(entity.getBlockX(), y, entity.getBlockZ());
+			net.minecraft.world.phys.shapes.VoxelShape shape = level.getBlockState(at).getCollisionShape(level, at);
+			if (!shape.isEmpty()) {
+				return (float)(y + shape.min(net.minecraft.core.Direction.Axis.Y) - feet);
+			}
+		}
+		return tall;
+	}
+
+	/** The same for something drawn in the world off this player's big body (WebFeral.bodyPoint). */
+	static float fit(net.minecraft.world.entity.player.Player player) {
+		return WebFeral.ownView(player.getId()) ? FIT_OWN : Mth.lerp(WebEase.smooth(FITTING.of(player.getId(), 1.0F)), FIT_MIN, 1.0F);
+	}
+
+	/** How much of its full size it's drawn at (see {@link #FIT}). */
+	static float fit(net.minecraft.client.renderer.entity.state.EntityRenderState state) {
+		Float fit = state.getData(FIT);
+		return fit == null ? 1.0F : fit;
+	}
+
+	/** After the body faces its way: drawn smaller about its feet, everything on it with it. */
+	public static void rotate(net.minecraft.client.renderer.entity.state.LivingEntityRenderState state, PoseStack poseStack) {
+		float fit = fit(state);
+		if (fit < 1.0F) {
+			poseStack.scale(fit, fit, fit);
+		}
+	}
+
+	/** The maw, the bloom on its skull and the like, made for the old big body's smaller head, are drawn this much bigger on it. */
+	static final float HEAD_SCALE = 1.36F;
+
+	/** Something made for a player's body, drawn {@code by} times the size on the big body (easing up to it as it's built). */
+	static void enlarge(PoseStack poseStack, AvatarRenderState state, float by) {
+		float k = WebSuitGrowth.slender(state) ? 0.0F : WebSuitGrowth.hulkness(state);
+		if (k > 0.0F) {
+			float scale = Mth.lerp(k, 1.0F, by);
+			poseStack.scale(scale, scale, scale);
+		}
 	}
 
 	/** What the heads were last turned to (so turning one twice in a frame turns it once). */
@@ -579,6 +746,15 @@ final class WebHulk {
 	static boolean moved(ModelPart part) {
 		float[] was = MOVED.get(part);
 		return was != null && was[0] == part.x && was[1] == part.y && was[2] == part.z;
+	}
+
+	/** The parts are in the frame where they are now ({@code legs}: the legs too), and the head's turn is held in already. */
+	static void mark(HumanoidModel<?> h, boolean legs) {
+		for (ModelPart part : legs ? new ModelPart[] {h.body, h.head, h.rightArm, h.leftArm, h.rightLeg, h.leftLeg}
+			: new ModelPart[] {h.body, h.head, h.rightArm, h.leftArm}) {
+			MOVED.put(part, new float[] {part.x, part.y, part.z});
+		}
+		NECKED.put(h.head, new float[] {h.head.xRot, h.head.yRot, h.head.zRot});
 	}
 
 	static void move(ModelPart part, float dx, float dy, float dz) {

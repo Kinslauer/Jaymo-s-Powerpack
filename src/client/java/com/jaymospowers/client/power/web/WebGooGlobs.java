@@ -59,8 +59,13 @@ final class WebGooGlobs {
 	private static final float GLOB_MIN = 2.2F, GLOB_MAX = 3.6F, GLOB_FLAT = 0.42F, GLOB_LONG = 1.3F, SINK = 0.5F;
 	/** On the arms and legs a glob is this much smaller; on the big body every one this much bigger. */
 	private static final float LIMB_SIZE = 0.8F, BULK_SIZE = 1.35F;
-	/** The big body's muscles stand this far out of the player model's boxes (pixels): its globs bulge their surface. */
-	private static final float BULK_OUT_TORSO = 3.0F, BULK_OUT_LIMB = 2.5F, BULK_OUT_HEAD = 1.0F;
+	/**
+	 * The big body is a player's stretched this far across, down and through (by region: the torso, the arm above the elbow,
+	 * the thigh, the head, the shoulder), and its muscles stand {@code BULK_OUT} pixels out of that: its globs bulge their
+	 * surface.
+	 */
+	private static final float[][] BULK_STRETCH = {{2.5F, 1.67F, 3.2F}, {2.4F, 1.35F, 2.6F}, {2.2F, 1.2F, 2.3F}, {1.36F, 1.36F, 1.36F}, {2.6F, 2.8F, 2.8F}};
+	private static final float BULK_OUT = 0.5F;
 	/** How fast they creep over the body (radians of their wander a tick; a full wander takes ~2 pi / this). */
 	private static final float CREEP = 0.018F;
 	/** Swelling and shrinking: how much (of its size) and how fast. */
@@ -78,7 +83,7 @@ final class WebGooGlobs {
 	 * the big body's hide on the big body (its back); each in 0-1 texture space (u0, v0, u1, v1).
 	 */
 	static final float[] SUIT_PATCH = {33.0F / 64.0F, 21.0F / 64.0F, 39.0F / 64.0F, 31.0F / 64.0F};
-	private static final float[] HULK_PATCH = {136.0F / 256.0F, 74.0F / 128.0F, 146.0F / 256.0F, 79.0F / 128.0F};
+	private static final float[] HULK_PATCH = {61.0F / 512.0F, 30.0F / 128.0F, 71.0F / 512.0F, 38.0F / 128.0F};
 	/** They're out (full size) by this share of the tendrils' growth. */
 	private static final float GROWN_AT = 0.6F;
 	/** A glob flows over to its tendril's old root in this many ticks when a job needs it, and creeps back off in this many. */
@@ -165,7 +170,13 @@ final class WebGooGlobs {
 			float y = p[2] + p[3] * wander(time, p[7], p[8]);
 			place(region, s, u, y, slim, at);
 			float size = p[4] * (region == TORSO || region == HEAD ? 1.0F : LIMB_SIZE) * (bulk ? BULK_SIZE : 1.0F);
-			float out = !bulk ? 0.0F : region == TORSO ? BULK_OUT_TORSO : region == HEAD ? BULK_OUT_HEAD : BULK_OUT_LIMB;
+			float out = bulk ? BULK_OUT : 0.0F;
+			if (bulk) {
+				float[] stretch = BULK_STRETCH[region];
+				at[0] *= stretch[0];
+				at[1] *= stretch[1];
+				at[2] *= stretch[2];
+			}
 			float thick = size * GLOB_FLAT;
 			ModelPart part = part(model, region, s);
 			Matrix4f m = part == model.body ? body : matrix(part);
