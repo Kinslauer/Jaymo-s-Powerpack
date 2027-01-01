@@ -592,14 +592,36 @@ class Truth(unittest.TestCase):
         self.assertEqual(kinds(r), {"undrawn"})
         self.assertIn("frames 11 to 13", " ".join(r["notes"]))
 
+    def test_folded_arms_swapped_for_loose_ones(self):
+        """As an illager does when it fights."""
+        folded = {"arms": ((0, 21, -1), (-8, -4, -2, 8, 0, 2))}
+        loose = lambda f: 10 < f < 20
+        r = measure(Film(extra=folded, drop=lambda f, b: loose(f) if b == "arms" else not loose(f) if "_arm" in b else False), rest=False)
+        self.assertNotIn("undrawn", kinds(r))
+
     def test_hang_by_the_games_word(self):
         up = lambda f: {b: {"t": (0, 6, 0)} for b in PLAYER}
         rising = Film(pose=up, root=lambda f: (0, 3, 0))
         self.assertEqual(kinds(measure(rising)), set())  # a little off the floor: taken for a leap
         rising.on_ground = lambda f: True
         self.assertEqual(kinds(measure(rising)), {"hang"})
+        # The server has it landed from frame 10, the drawn body comes down with the drawn entity until frame 14.
+        fall = lambda f: (0, 30 - 30 * min(max(f - 4, 0), 10) / 10, 0)
+        self.assertNotIn("hang", kinds(measure(Film(root=fall, on_ground=lambda f: f >= 10))))
+        late = Film(pose=lambda f: {b: {"t": (0, 9 * (1 - smooth(f, 18, 8)), 0)} for b in PLAYER}, root=fall, on_ground=lambda f: f >= 10)
+        r = [x for x in measure(late)["faults"] if x["kind"] == "hang"]
+        self.assertEqual([x["first"] for x in r], [14])
         low = Film(pose=up, on_ground=lambda f: False)
         self.assertNotIn("hang", kinds(measure(low)))
+
+    def test_standing_on_a_stairs_edge(self):
+        """One foot on the step, the other and the middle of the body past its edge."""
+        step = FLOOR + [[-2, 0, -2, -.1, .5, 2]]
+        for flag in (None, lambda f: True):
+            still = Film(ground=step, root=lambda f: (0, 8, 0), on_ground=flag)
+            self.assertNotIn("hang", kinds(measure(still)))
+            up = Film(ground=step, root=lambda f: (0, 8, 0), on_ground=flag, pose=lambda f: {b: {"t": (0, 6, 0)} for b in PLAYER})
+            self.assertIn("hang", kinds(measure(up)))
 
     def test_what_hovers_at_rest_may_hover(self):
         up = lambda f: {b: {"t": (0, 9, 0)} for b in PLAYER}

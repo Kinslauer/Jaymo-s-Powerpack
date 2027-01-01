@@ -1178,9 +1178,19 @@ def grounding(case, rules, faults, rest_faults, notes):
     up = np.array([s in UPRIGHT for s in case.state])
     rs = surface(case.ground, case.root)
     base = np.abs(case.root[:, 1] - rs) * PX <= 1.0  # the body itself is on the floor, not in a leap
-    base = np.where(np.isfinite(case.on_ground), case.on_ground > 0, base)
+    under = _standing_on(case)
+    landed = np.abs(case.root[:, 1] - under) * PX <= 1.0
+    said = np.isfinite(case.on_ground)
+    if said.any():
+        # The server says "landed" a few frames before the client has drawn the entity down to the floor. So its word counts
+        # once the drawn position is at the floor too, or no longer moves down.
+        dy = np.diff(case.root[:, 1]) * PX
+        calm = np.abs(np.concatenate([dy[:1] * 0, dy])) < 0.25
+        calm &= np.abs(np.concatenate([dy, dy[-1:] * 0])) < 0.25
+        word = (case.on_ground > 0) & (landed | calm)
+        landed, base = np.where(said, word, landed), np.where(said, word, base)
     view = next(v for v in rules.views if (np.isfinite(v[0][:, 0, 0]) & (case.layer == "body")).any()) if (case.layer == "body").any() else None
-    hung = _hang(case, view, up, base, faults) if view else np.zeros(n, bool)
+    hung = _hang(case, view, up, landed, under, faults) if view else np.zeros(n, bool)
     feet = feet_of(case, view) if view else {}
     if not feet:
         notes.append("no feet found: slide and float not measured")
@@ -1206,7 +1216,12 @@ def grounding(case, rules, faults, rest_faults, notes):
     _float(case, view, feet, heights, rest_h, up & base & ~hung, faults, rest_faults)
 
 
-def _hang(case, view, up, base, faults):
+def _standing_on(case, half=0.3):
+    """The highest floor under the entity. It stands on a stair's edge with its middle already past it: a person is 0.6 wide."""
+    return np.max([surface(case.ground, case.root + [x, 0, z]) for x in (-half, 0, half) for z in (-half, 0, half)], 0)
+
+
+def _hang(case, view, up, base, floor, faults):
     """The entity is on the ground and its body is drawn in the air. Returns the frames where it is."""
     M, B, _name, src = view
     n = len(case.M)
@@ -1214,7 +1229,6 @@ def _hang(case, view, up, base, faults):
     limb = np.array([any(FOOT.search(x) or ARM.search(x) for x in case.keys[q][1].split("/")) for q in body])
     now = corners(case.M, case.B)[..., 1]
     drawn = np.flatnonzero((case.layer == "body") & ~case.skin)
-    floor = surface(case.ground, case.root)
     low = (np.where(np.isfinite(now[:, drawn]), now[:, drawn], np.inf).min((1, 2)) - floor) * PX
     rest = corners(M, B)[..., 1]
     under = surface(src.ground, src.root[:1] if src is not case else case.root[case.still:case.still + 1])[0] if len(src.ground) else np.nan
@@ -1260,9 +1274,15 @@ def undrawn(case, faults, notes):
     there = np.isfinite(case.M[..., 0, 0])
     body = np.flatnonzero((case.layer == "body") & ~case.skin & there[case.still])
     some = there[:, body].any(1)
+    # An illager swaps its folded arms for two loose ones: the limb is on screen under another name.
+    arm = lambda q: re.search("arm|shoulder", case.keys[q][1], re.I)
+    other = [q for q in np.flatnonzero((case.layer == "body") & ~there[case.still]) if q not in case.limb and arm(q)]
+    swapped = there[:, other].any(1)
     for name in dict.fromkeys(case.keys[q][1] for q in body):
         own = [q for q in body if case.keys[q][1] == name]
         gone = some & ~there[:, own].any(1)
+        if arm(own[0]):
+            gone &= ~swapped
         for f, e in _runs(gone):
             notes.append(f"{name} is not in the dump in frames {case.f[f]} to {case.f[e - 1]}: look whether it is on screen")
             for x in range(f, e):
