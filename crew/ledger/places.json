@@ -22,8 +22,7 @@
   "pr": "4481",
   "mod": "powers",
   "title": "Ten peoples, and a town for each",
-  "is": "later",
-  "why": "not looked at yet"
+  "is": "ten-peoples-town"
  },
  {
   "pr": "4503",
@@ -112,15 +111,13 @@
   "pr": "4439",
   "mod": "kingdoms",
   "title": "the Spared, part 1: the land and what stands on it",
-  "is": "later",
-  "why": "not looked at yet"
+  "is": "spared-gate-machines"
  },
  {
   "pr": "4444",
   "mod": "kingdoms",
   "title": "The Fall Line: the gate, the road, the robber and the hunters",
-  "is": "later",
-  "why": "not looked at yet"
+  "is": "spared-gate-machines"
  },
  {
   "pr": "4449",
@@ -160,8 +157,7 @@
   "pr": "4340",
   "mod": "kingdoms",
   "title": "The people of Lastlight, on the Far Shore",
-  "is": "later",
-  "why": "not looked at yet"
+  "is": "lastlight-people"
  },
  {
   "pr": "4283",
@@ -1306,15 +1302,13 @@
   "pr": "2691",
   "mod": "powers",
   "title": "tinkerer road visits - the Mad Tinkerer turns up on the road",
-  "is": "later",
-  "why": "not looked at yet"
+  "is": "tinkerer-camp-wares"
  },
  {
   "pr": "2697",
   "mod": "powers",
   "title": "tinkerer's tower - his workshop, a copy of him by day, and a chart to it",
-  "is": "later",
-  "why": "not looked at yet"
+  "is": "tinkerers-tower"
  },
  {
   "pr": "2721",
@@ -1327,8 +1321,7 @@
   "pr": "2727",
   "mod": "powers",
   "title": "tinkerer road scenes - a mech field test, a grounded pod, Rig flight and an Octo Core dig",
-  "is": "later",
-  "why": "not looked at yet"
+  "is": "tinkerer-tests-a-mech"
  },
  {
   "pr": "2639",
@@ -1404,8 +1397,7 @@
   "pr": "2691",
   "mod": "kingdoms",
   "title": "tinkerer road wares - his bench wares on the road",
-  "is": "later",
-  "why": "not looked at yet"
+  "is": "tinkerer-camp-wares"
  },
  {
   "pr": "2695",
@@ -1418,8 +1410,7 @@
   "pr": "2697",
   "mod": "kingdoms",
   "title": "tinkerer's tower - one per world, Moog's cartographer tower fitted out as his",
-  "is": "later",
-  "why": "not looked at yet"
+  "is": "tinkerers-tower"
  },
  {
   "pr": "2706",
@@ -1439,8 +1430,7 @@
   "pr": "2703",
   "mod": "kingdoms",
   "title": "tinkerer's lab - a hall cut under the Toxic Caves",
-  "is": "later",
-  "why": "not looked at yet"
+  "is": "tinkerers-lab"
  },
  {
   "pr": "2709",
