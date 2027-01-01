@@ -90,7 +90,7 @@ public final class NightPlayTests {
 		helper.succeed();
 	}
 
-	@GameTest(maxTicks = 700)
+	@GameTest(environment = "jaymoskingdoms-test:night_watch_strike", maxTicks = 700)
 	public void whoStandsInTheirLightIsStruck(final GameTestHelper helper) {
 		final ServerPlayer you = keeping(helper);
 		helper.runAfterDelay(200, () -> stepBetween(helper, you));
