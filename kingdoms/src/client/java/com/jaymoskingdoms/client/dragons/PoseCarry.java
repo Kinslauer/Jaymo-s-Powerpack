@@ -60,14 +60,28 @@ final class PoseCarry {
 	private final Quaternionf turn = new Quaternionf();
 	private final Vector3f angles = new Vector3f();
 	private @Nullable Animation going;
-	private double time = Double.NaN, began;
+	private double time = Double.NaN, began, asked = Double.NaN;
 	private boolean easing;
 
 	/** From {@code addRenderData}: nothing for one too far off to see it. */
 	static void extract(WindDragon dragon, LivingEntityRenderState state) {
 		if (state.distanceToCameraSq <= DragonFeet.FAR * DragonFeet.FAR && !state.isInvisible) {
-			state.addGeckolibData(CARRY, KEPT.computeIfAbsent(dragon, d -> new PoseCarry()));
+			PoseCarry mine = KEPT.computeIfAbsent(dragon, d -> new PoseCarry());
+			state.addGeckolibData(CARRY, mine);
+			double age = state.getAnimatableAge();
+			mine.asked = onward(age, mine.asked);
+			if (mine.asked != age) {
+				state.addGeckolibData(DataTickets.TICK, mine.asked);
+			}
 		}
+	}
+
+	/**
+	 * The time {@code now}, or {@code last} if that was a part of a tick later: something else had asked how it looks at the tick's end
+	 * (a screen, a camera). Gone back by a hair, all that eases would start afresh, and GeckoLib stops a clip it has just begun.
+	 */
+	static double onward(double now, double last) {
+		return now < last && now > last - 1.0 ? last : now;
 	}
 
 	/** First of all from {@code adjustModelBonesForRender}, over what the animations have set. */

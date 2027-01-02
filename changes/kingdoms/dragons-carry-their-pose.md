@@ -18,6 +18,8 @@
 - **Landing**: wings, tail and head stay over the ground as a dragon comes down to it, and its feet come down to where they'll stand.
   Raevyx, Ignivorus and Zephyrus no longer hop back into the air as they touch down: their "landed" animations begin in the
   air, and are played from where the body is down (`TouchDown`). The animation files are as Saint made them.
+- **Never back in time**: asked how it looks a hair earlier than it was last drawn, a dragon is drawn as it last was. Before, every clip
+  it had just begun stopped, and it stood in its built pose while it walked (`PoseCarry.onward`).
 - **Cheaper**: laying a dragon on the ground takes about a quarter less time and hardly any memory (under 1.2 KB a frame, from 25 to 39).
 - Walking animations are worked out once a frame, on the walk's own clock; carrying the pose over allocates nothing.
 - Drawing only: hitboxes, when and where a blow lands, flight and speed are as they were. Further than 96 blocks off a dragon is drawn as before.

@@ -64,7 +64,7 @@ final class PartDragonFeet {
 			return;
 		}
 		Kept mine = this.kept.computeIfAbsent(dragon, d -> new Kept());
-		double now = dragon.tickCount + partialTick, dt = now - mine.time;
+		double now = PoseCarry.onward(dragon.tickCount + partialTick, mine.time), dt = now - mine.time;
 		boolean fresh = !(dt >= 0.0 && dt < Gait.LOST);
 		mine.time = now;
 		mine.ridden = fresh ? state.ridden ? 1.0F : 0.0F : Mth.approach(mine.ridden, state.ridden ? 1.0F : 0.0F, (float) dt / TAKEN);

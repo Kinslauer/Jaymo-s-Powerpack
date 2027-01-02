@@ -112,7 +112,7 @@ final class DragonFeet<T extends WindDragon & GeoEntity> {
 			mine.gait = new Gait(body.homes.length);
 			mine.gait.lift = body.lift();
 		}
-		double now = dragon.tickCount + partialTick, dt = now - mine.time;
+		double now = PoseCarry.onward(dragon.tickCount + partialTick, mine.time), dt = now - mine.time;
 		boolean fresh = !(dt >= 0.0 && dt < Gait.LOST);
 		mine.time = now;
 		Animation plays = null;
