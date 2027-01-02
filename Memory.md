@@ -2211,3 +2211,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2027-01-01 gemini-five-mods-build: ShoreThings basket, fishing net, and boiling pot were added to the fishery.
 - 2027-01-01 gemini-five-mods-build: Six tests passed locally while the Kingdoms game night play test failed but is being rerun.
 - 2027-01-01 gemini-five-mods-build: Lore entries for "A house in one wood" and "What the shore keeps" were added.
+- 2027-01-01 black-reef-rerecord: The film source is located on Andy's PC at the specified path.
+- 2027-01-01 black-reef-rerecord: Xanu appears at the rooftop, the ember glows, and the wings open at specific timestamps.
+- 2027-01-01 black-reef-rerecord: Drawn fight shots are referenced for further review.
