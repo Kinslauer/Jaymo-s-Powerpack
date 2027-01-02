@@ -256,7 +256,7 @@ public final class CombatModeClient {
 		}
 		boolean fit = !player.isSpectator() && !CombatMode.cantFight(player);
 		// (Vanilla+, Andy's pick, 2026-12-11) only your own switch puts it on: no hit, hostile in sight or lock does
-		on = fit && playerOn;
+		on = fit && playerOn && !DarkScytheFight.fights(player);
 		if (on != stanceSent && ClientPlayNetworking.canSend(CombatStance.Mode.TYPE)) {
 			stanceSent = on;
 			ClientPlayNetworking.send(new CombatStance.Mode(on));

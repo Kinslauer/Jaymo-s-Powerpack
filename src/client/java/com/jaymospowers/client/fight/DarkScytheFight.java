@@ -1,0 +1,36 @@
+package com.jaymospowers.client.fight;
+
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * The Dark Scythe (ports/dark-scythe) has blows of its own, and so do bare hands in the Suit of Death: while either is
+ * out, combat mode stands aside, as both would answer the same click. Told by item name, so nothing is needed of it.
+ */
+public final class DarkScytheFight {
+	private static final String MOD = "darkscythe";
+	private static final EquipmentSlot[] WORN = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+
+	private DarkScytheFight() {
+	}
+
+	/** Whether the next blow of {@code player} is the scythe's own, or the suit's. */
+	public static boolean fights(Player player) {
+		ItemStack main = player.getMainHandItem();
+		if (!main.isEmpty()) {
+			return ours(main);
+		}
+		for (EquipmentSlot slot : WORN) {
+			if (ours(player.getItemBySlot(slot))) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static boolean ours(ItemStack stack) {
+		return !stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals(MOD);
+	}
+}
