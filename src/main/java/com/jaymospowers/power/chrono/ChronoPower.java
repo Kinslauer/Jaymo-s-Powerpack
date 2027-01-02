@@ -61,6 +61,7 @@ import net.minecraft.world.phys.Vec3;
  * <li>B, Time Bloom: 5 s of fast-forward for crops, saplings, furnaces, smokers and ovens within 5 blocks, and for
  * your own wounds and those of every creature within {@code BLOOM_HEAL_RADIUS} (they mend {@code BLOOM_HEAL} every
  * {@code BLOOM_HEAL_EVERY} ticks meanwhile).</li>
+ * <li>Sneak+R pointing at somebody: they go back three seconds instead ({@link ChronoTakeBack}).</li>
  * <li>Sneak+R, Put it back as it was (all four abilities unlocked): mark a space, then turn it back ({@link ChronoMend}).</li>
  * <li>Sneak+B, Fast Forward (0.10.111): 3 s of rewind and spilling motes, then you and everything inside them leap to the ruined future and back
  * ({@link com.jaymospowers.power.chrono.future.Future}).</li>
@@ -186,6 +187,7 @@ public final class ChronoPower implements Power {
 		ChronoRoad.init();
 		// Sneak + R: mark a space and later put it back as it was
 		ChronoMend.init();
+		ChronoTakeBack.init();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> ChronoDebugCommand.register(dispatcher));
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
 			if (player instanceof ServerPlayer serverPlayer && Powers.has(serverPlayer, INSTANCE)) {
@@ -411,6 +413,9 @@ public final class ChronoPower implements Power {
 			state.record(player.position(), player.getYRot(), player.getXRot(), player.getHealth(), level.dimension());
 		}
 		state.downed = downed;
+		if (!com.jaymospowers.core.Mastery.starterOnly(player)) {
+			ChronoTakeBack.watch(player, level);
+		}
 		remember(player, memory, level);
 		sleep(player, state, memory, level);
 
@@ -531,6 +536,20 @@ public final class ChronoPower implements Power {
 			com.jaymospowers.power.chrono.future.Future.leap(player);
 			return;
 		}
+		if (ability == REWIND && sneaking && !com.jaymospowers.core.Mastery.starterOnly(player)) {
+			// sneak+R pointing at somebody: they go back three seconds, on Rewind's own recharge
+			net.minecraft.world.entity.LivingEntity other = ChronoTakeBack.aimed(player);
+			if (other != null) {
+				if (state.cooldownLeft(REWIND, now) <= 0 && ChronoTakeBack.take(player, other)) {
+					int cooldown = cooldown(player, REWIND);
+					state.readyAt[REWIND] = now + cooldown;
+					state.cooldownTotal[REWIND] = cooldown;
+					state.synced = false;
+					sync(player, state, now);
+				}
+				return;
+			}
+		}
 		if (ability == REWIND && sneaking && ChronoMend.able(player)) {
 			// sneak+R, Put it back as it was: mark a space, then turn it back (its own recharge)
 			ChronoMend.key(player);
@@ -632,7 +651,7 @@ public final class ChronoPower implements Power {
 		return true;
 	}
 
-	private static net.minecraft.world.entity.@org.jspecify.annotations.Nullable LivingEntity lookedAt(ServerPlayer player, double range) {
+	static net.minecraft.world.entity.@org.jspecify.annotations.Nullable LivingEntity lookedAt(ServerPlayer player, double range) {
 		Vec3 eye = player.getEyePosition();
 		Vec3 look = player.getViewVector(1.0F);
 		Vec3 end = eye.add(look.scale(range));
@@ -808,7 +827,7 @@ public final class ChronoPower implements Power {
 		return true;
 	}
 
-	private static boolean fail(ServerPlayer player, String key) {
+	static boolean fail(ServerPlayer player, String key) {
 		player.sendOverlayMessage(Component.translatable(key).withStyle(ChatFormatting.GOLD));
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.COMPARATOR_CLICK, SoundSource.PLAYERS, 0.6F, 0.6F);
 		return false;

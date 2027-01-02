@@ -146,10 +146,10 @@ public final class ChronoSkipBehind {
 	}
 
 	/** Sends {@code owner}'s golden afterimages to everyone who sees them. */
-	static void ghosts(ServerPlayer owner, List<Vec3> spots, List<Float> yaws, int life) {
+	static void ghosts(LivingEntity owner, List<Vec3> spots, List<Float> yaws, int life) {
 		Ghost payload = new Ghost(owner.getId(), spots, yaws, life);
-		if (ServerPlayNetworking.canSend(owner, Ghost.TYPE)) {
-			ServerPlayNetworking.send(owner, payload);
+		if (owner instanceof ServerPlayer self && ServerPlayNetworking.canSend(self, Ghost.TYPE)) {
+			ServerPlayNetworking.send(self, payload);
 		}
 		for (ServerPlayer other : PlayerLookup.tracking(owner)) {
 			if (other != owner && ServerPlayNetworking.canSend(other, Ghost.TYPE)) {

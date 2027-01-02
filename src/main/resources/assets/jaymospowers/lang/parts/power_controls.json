@@ -18,7 +18,7 @@
  "power.jaymospowers.arsenal.key.ultimate.hud": "%6$s|Hundred Blades\n%12$s + hold %6$s|Rift Seal (last rank)\n%11$s + hold %6$s|Heaven's Armoury (Divine-born)",
  "power.jaymospowers.chrono.hud.catch": "{key.jaymospowers.speed_catch}|Catch a foe",
  "power.jaymospowers.chrono.hud.speedster": "Hold {key.jaymospowers.speed_slow}|Slow time\n%11$s + {key.jaymospowers.speed_mark}|Set the mark\n{key.jaymospowers.speed_mark}|Run to the mark\n{key.jaymospowers.speed_skip}|Time skip",
- "power.jaymospowers.chrono.key.ability_1.hud": "%1$s|Rewind 3 s\n%1$s when downed|Back on your feet",
+ "power.jaymospowers.chrono.key.ability_1.hud": "%1$s|Rewind 3 s\nSneak + %1$s at somebody|Rewind them\n%1$s when downed|Back on your feet",
  "power.jaymospowers.chrono.key.ability_2.hud": "%2$s|Stasis Field",
  "power.jaymospowers.chrono.key.ability_3.hud": "%3$s|Overclock\nHold %3$s at wall|Phase through\nScroll|Top gear 1-5\n%12$s + %11$s at wall|Tunnel (gear 5)\n%10$s empty hand|Static bolt\nHold %9$s|Punch flurry",
  "power.jaymospowers.chrono.key.ability_4.hud": "%4$s|Time Bloom\n%11$s + %4$s|Fast Forward",

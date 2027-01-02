@@ -4,7 +4,7 @@
 	"message.jaymospowers.chrono.window": "%s to steer through the window",
 	"power.jaymospowers.chrono": "Chronokinesis",
 	"power.jaymospowers.chrono.desc": "Bend the flow of time. Rewind your last moments, freeze foes, and fast-forward yourself or the world.",
-	"power.jaymospowers.chrono.key.ability_1": "Rewind 3 seconds. Downed, press it within 3 seconds of falling to be back on your feet with the health you had then",
+	"power.jaymospowers.chrono.key.ability_1": "Rewind 3 seconds. Downed, press it within 3 seconds of falling to be back on your feet with the health you had then. Sneak and point at somebody else and they go back instead: a friend gets their health back too",
 	"power.jaymospowers.chrono.key.ability_1.name": "Rewind",
 	"power.jaymospowers.chrono.key.ability_2": "Stasis Field: stop time around you for 3s (players too) and reset all your other cooldowns. Light road: Still Moment, only those set on you stop, along with what they've thrown or shot; dark road: Withering Hour, everyone near stops, bystanders too, and the stopped wither while it lasts",
 	"power.jaymospowers.chrono.key.ability_2.name": "Stasis Field",
