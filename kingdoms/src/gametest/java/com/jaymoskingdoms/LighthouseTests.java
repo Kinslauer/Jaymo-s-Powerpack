@@ -116,7 +116,7 @@ public final class LighthouseTests {
 		check(helper, !level.getBlockState(rock.below(7)).is(Blocks.WATER) && level.getBlockState(rock.relative(Direction.WEST, 12).above()).is(Blocks.SPRUCE_PLANKS), "rock to the sea bed, and a jetty");
 		check(helper, h.keeper().isPresent(), "a keeper");
 		int spilt = 0;
-		for (BlockPos p : BlockPos.betweenClosed(rock.offset(-32, 1, -32), rock.offset(32, 40, 32))) {
+		for (BlockPos p : BlockPos.betweenClosed(rock.offset(-32, 1, -32), rock.offset(32, 0, 32).atY(level.getMaxY()))) {
 			if (!level.getFluidState(p).isEmpty()) {
 				spilt++;
 			}
