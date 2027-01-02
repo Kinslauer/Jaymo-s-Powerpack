@@ -73,6 +73,8 @@ loom {
 			}
 			// (the name decides the skin: the same on every film)
 			programArgs "--username", "FleshFilm"
+			// (a developer's run starts the mods in a new order each time, unlike the game, and Powers asks Immersive Armors before that has started)
+			property "fabric.debug.disableModShuffle"
 			property "fabric.client.gametest"
 			property "fabric.addMods", System.getenv("FLESH_MODS") ?: ""
 		}

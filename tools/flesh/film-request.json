@@ -3,14 +3,10 @@
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
  "new": "3e99bfbc7f55dbb731e65fed92131376c00fffe7",
  "cases": [
-  "f_horse_stairs",
-  "f_horse_side",
-  "f_cow_side",
-  "f_wolf_side",
-  "f_wolf_stairs",
-  "f_cow_stairs",
-  "b_corpse",
-  "a_kick_stairs"
+  "g_sneak_fantasy",
+  "w_sneak_epic",
+  "w_greatsword_epic",
+  "w_sneak_immersive"
  ],
  "cases_per_job": 4
 }
