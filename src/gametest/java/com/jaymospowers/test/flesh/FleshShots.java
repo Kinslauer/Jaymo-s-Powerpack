@@ -362,6 +362,12 @@ public class FleshShots implements FabricClientGameTest {
 						this.letGo(text(move, "key", ""), held);
 					}
 				}
+				if (this.turns > 0) {
+					this.turns--;
+					this.context.runOnClient(client -> {
+						client.player.setYRot(client.player.getYRot() + this.turnBy);
+					});
+				}
 				this.nextStroke(me[0]);
 				this.context.waitTicks(1);
 				final int f = tick;
@@ -568,6 +574,11 @@ public class FleshShots implements FabricClientGameTest {
 				client.player.setYHeadRot((float) number(move, "yaw", 0));
 				client.player.setXRot((float) number(move, "pitch", 0));
 			});
+			// turning on the spot, so many degrees a tick for so long
+			case "turn" -> {
+				this.turnBy = (float) number(move, "by", 9);
+				this.turns = (int) number(move, "ticks", 10);
+			}
 			case "kick" -> this.server.runOnServer(s -> Mods.must("com.jaymoskitchen.pw.combat.Bash", "kick", me));
 			case "key" -> {
 				final KeyMapping key = this.key(text(move, "key", ""));
@@ -668,6 +679,7 @@ public class FleshShots implements FabricClientGameTest {
 			case "jump" -> client.options.keyJump;
 			case "attack" -> client.options.keyAttack;
 			case "use" -> client.options.keyUse;
+			case "combat" -> (KeyMapping) Mods.field("com.jaymoskitchen.pw.client.combat.CombatModeClient", "key");
 			case "shove" -> (KeyMapping) Mods.field("com.jaymoskitchen.pw.client.combat.ShoveClient", "shoveKey");
 			case "guard" -> (KeyMapping) Mods.call(Mods.POWERS ? "com.jaymospowers.client.fight.GuardKeyClient" : "com.jaymoskitchen.pw.client.combat.GuardKeyClient", "key");
 			default -> throw new IllegalStateException("No such key: " + name);
@@ -676,6 +688,9 @@ public class FleshShots implements FabricClientGameTest {
 
 	/** Strokes of a string still to click, and the clip last said in the log. */
 	private int strokes, strokeWait;
+	/** Ticks still to turn on the spot, and the degrees of each. */
+	private int turns;
+	private float turnBy;
 	private String clip = "";
 
 	private void nextStroke(final ServerPlayer me) {
