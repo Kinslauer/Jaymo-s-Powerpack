@@ -66,6 +66,8 @@ public final class MobRagdolls {
 	private static final float MAX_SIZE = 4.0F;
 	/** Differences smaller than this (blocks a tick) are the game's own noise, not a shove. */
 	private static final double SHOVE_EPSILON = 1.0E-4;
+	/** A speed below this along one axis the game itself sets to nothing. */
+	private static final double DROPPED = 0.003;
 	/** Moved further than this by something else at once (blocks: a teleport, a power's yank): it's let up there. */
 	private static final double LET_GO_DISTANCE = 4.0;
 	/** Lying still, the points are sent again this often (ticks), for anyone who has just come into range. */
@@ -792,7 +794,8 @@ public final class MobRagdolls {
 		if (!limp.gripped && moved.lengthSqr() > LET_GO_DISTANCE * LET_GO_DISTANCE) {
 			return false;
 		}
-		Vec3 pushed = mob.getDeltaMovement().subtract(limp.wroteVel);
+		Vec3 now = mob.getDeltaMovement(), wrote = limp.wroteVel;
+		Vec3 pushed = new Vec3(shoved(now.x, wrote.x), shoved(now.y, wrote.y), shoved(now.z, wrote.z));
 		if (pushed.lengthSqr() > SHOVE_EPSILON * SHOVE_EPSILON) {
 			// a blow while it's down (its knockback), a blast, a power's push
 			takeIn(body, pushed);
@@ -851,6 +854,14 @@ public final class MobRagdolls {
 		mob.fallDistance = 0.0;
 		limp.wrotePos = mob.position();
 		limp.wroteVel = mob.getDeltaMovement();
+	}
+
+	/**
+	 * How much something outside changed one part of the speed: nothing, if the game only dropped one too small to keep (LivingEntity.aiStep,
+	 * every tick). Taken for a shove, that kept a body awake and creeping.
+	 */
+	static double shoved(double now, double wrote) {
+		return now == 0.0 && Math.abs(wrote) < DROPPED ? 0.0 : now - wrote;
 	}
 
 	/**
