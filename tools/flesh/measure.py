@@ -1212,6 +1212,8 @@ def apart(case, rules, faults):
     for (child, other), (a, _p, b, _q, v, near) in rules.joints.items():
         if child[1] == "armour" or other[1] == "armour":
             continue  # worn pieces are held against their own limb below
+        if a in rules.forearm.values() or b in rules.forearm.values():
+            continue  # a forearm hangs on its own upper arm, whatever it rests against at first
         M, B = rules.views[v][:2]
         check(f"{child[1]} joint", _label(case, a), _label(case, b), _bone_gap(case.M, case.B, near),
               _bone_gap(M[None], B[None], near)[0], case.M[:, a, :, 3])
