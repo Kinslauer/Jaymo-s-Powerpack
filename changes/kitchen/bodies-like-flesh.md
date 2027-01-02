@@ -18,6 +18,7 @@
 - **Cheaper to draw**: a body catching its balance asks for no new memory, a limp or rising one for about half or less.
 - **Limp bodies and corpses no longer turn round on the spot**: two parts of one body lying in each other pushed each other at two places, which turned the whole body from nothing. Every limp body may come to lie a little differently.
 - **A limp body strapped down or lying still** comes to rest: the small speeds the game drops each tick were taken for shoves, and it crept along the floor. (`MobRagdolls`)
+- **Two limp bodies** falling together no longer sink arms and trunks into each other so often or so deep, and far fewer bodies of any kind stay restless where they lie.
 - **A shoved horse** keeps its feet down and catches itself instead of rearing. Animals' knees bend evenly as they step, where they used to snap.
 - **An animal that's caught its balance** goes over to its walk one leg at a time, each on a step, instead of gliding.
 - **Limp horses**, donkeys and mules that come down on their rump tip over to the side instead of sitting there upright.

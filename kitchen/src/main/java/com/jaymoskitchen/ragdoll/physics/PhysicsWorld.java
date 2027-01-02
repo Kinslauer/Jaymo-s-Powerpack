@@ -33,6 +33,16 @@ public final class PhysicsWorld {
 	private static final double TOP_EDGE = 0.12;
 	/** A new contact within this distance of one from the last step is the same contact, and inherits its impulses. */
 	private static final double SAME_CONTACT = 0.04;
+	/** ...and only if it still pushes the same way (the cosine between the two): a push turned round is not carried over. */
+	private static final double SAME_WAY = 0.9;
+	/**
+	 * A limb meets the part it hangs from only with its outer part, from this share of the way from its joint to its far
+	 * end: about the joint itself the two are always inside each other, and pushed apart there they pull at their own
+	 * joint without end, so the body never comes to rest.
+	 */
+	private static final double OUTER_FROM = 0.35;
+	/** The outer part may stay as deep in the part it hangs from as it was standing, but no deeper than this (blocks). */
+	private static final double OUTER_INSIDE = 0.12;
 	/** A limit further away than this many radians cannot be reached within a substep, so it is left alone. */
 	private static final double LIMIT_RANGE = 0.6;
 
@@ -85,6 +95,8 @@ public final class PhysicsWorld {
 	private final V3 t = new V3();
 	/** Stands in for the fixed world as the second body of a contact: it has no inverse mass and never moves. */
 	private final Body ground = new Body().fixed();
+	/** The outer part of a limb, as a box of its own ({@link #outerContact}). */
+	private final Body outer = new Body();
 
 	// Soft-constraint coefficients for the current substep length.
 	private double contactBias, contactMass, contactImpulse;
@@ -652,10 +664,13 @@ public final class PhysicsWorld {
 		Body[] bodies = is.bodies;
 		for (int i = 0; i < bodies.length; i++) {
 			Body a = bodies[i];
-			next:
 			for (int j = i + 1; j < bodies.length; j++) {
 				Body b = bodies[j];
 				if (a.gone || b.gone) {
+					continue;
+				}
+				if (linked(a, j)) {
+					outerContact(is, a, b);
 					continue;
 				}
 				boolean near = a.overlaps(b);
@@ -684,13 +699,65 @@ public final class PhysicsWorld {
 				if ((a.im == 0.0 && b.im == 0.0) || !near) {
 					continue;
 				}
-				for (int linked : a.linked) {
-					if (linked == j) {
-						continue next;
-					}
-				}
 				bodyContact(a, b);
 			}
+		}
+	}
+
+	private static boolean linked(Body a, int j) {
+		for (int l : a.linked) {
+			if (l == j) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Two parts joined to each other: the limb's outer part ({@link #OUTER_FROM}) is kept out of the part it hangs from,
+	 * past as much as it was inside it at the start. The halves of a limb (a hinge) are held by the hinge's own stops.
+	 */
+	private void outerContact(Island is, Body a, Body b) {
+		Joint j = null;
+		for (Joint q : is.joints) {
+			if (q.a == a && q.b == b || q.a == b && q.b == a) {
+				j = q;
+				break;
+			}
+		}
+		if (j == null || j.broken || j.type == Joint.Type.HINGE) {
+			return;
+		}
+		Body l = j.b;
+		// along the limb (the way its joint lies furthest from its middle), from past the joint to the far end
+		double ax = Math.abs(j.bx), ay = Math.abs(j.by), az = Math.abs(j.bz);
+		int axis = ay >= ax && ay >= az ? 1 : az >= ax ? 2 : 0;
+		double at = axis == 1 ? j.by : axis == 2 ? j.bz : j.bx;
+		double end = axis == 1 ? l.hy : axis == 2 ? l.hz : l.hx;
+		double far = at > 0.0 ? -end : end, near = at + (far - at) * OUTER_FROM;
+		double middle = (near + far) * 0.5, half = Math.abs(far - near) * 0.5;
+		double ox = axis == 0 ? middle : 0.0, oy = axis == 1 ? middle : 0.0, oz = axis == 2 ? middle : 0.0;
+		outer.hx = axis == 0 ? half : l.hx;
+		outer.hy = axis == 1 ? half : l.hy;
+		outer.hz = axis == 2 ? half : l.hz;
+		outer.rotation(l.qx, l.qy, l.qz, l.qw);
+		outer.x = l.x + l.r00 * ox + l.r01 * oy + l.r02 * oz;
+		outer.y = l.y + l.r10 * ox + l.r11 * oy + l.r12 * oz;
+		outer.z = l.z + l.r20 * ox + l.r21 * oy + l.r22 * oz;
+		outer.refresh();
+		col.setA(a == l ? outer : a);
+		col.setB(b == l ? outer : b);
+		boolean touch = col.collide(CONTACT_MARGIN);
+		if (j.inside < 0.0) {
+			j.inside = touch ? Math.min(OUTER_INSIDE, Math.max(0.0, Island.deepest(col))) : 0.0;
+		}
+		if (!touch) {
+			return;
+		}
+		int first = contactCount;
+		addContacts(a, b, Math.sqrt(a.friction * b.friction), 0.0);
+		for (int k = first; k < contactCount; k++) {
+			contacts[k].allowance = j.inside;
 		}
 	}
 
@@ -769,19 +836,26 @@ public final class PhysicsWorld {
 			// from nothing instead means re-solving its weight from scratch every step, always corner by corner in the
 			// same order, and that small repeated lopsidedness makes a resting body creep.
 			double[] held = a.held;
+			double[] way = a.heldWay;
 			double nearest = SAME_CONTACT * SAME_CONTACT;
+			int took = -1;
 			for (int m = 0, at = 0; m < a.heldCount; m++, at += 6) {
-				if (a.heldWith[m] != b) {
+				if (a.heldWith[m] != b || way[m * 3] * nx + way[m * 3 + 1] * ny + way[m * 3 + 2] * nz < SAME_WAY) {
 					continue;
 				}
 				double ex = held[at] - t.x, ey = held[at + 1] - t.y, ez = held[at + 2] - t.z;
 				double d2 = ex * ex + ey * ey + ez * ez;
 				if (d2 < nearest) {
 					nearest = d2;
+					took = m;
 					c.n.acc = held[at + 3];
 					c.t1.acc = held[at + 4];
 					c.t2.acc = held[at + 5];
 				}
+			}
+			if (took >= 0) {
+				// (taken over once: two new contacts by one old one would start with twice its push)
+				a.heldWith[took] = null;
 			}
 			t.set(col.pb[k * 3] - b.x, col.pb[k * 3 + 1] - b.y, col.pb[k * 3 + 2] - b.z).rotate(-b.qx, -b.qy, -b.qz, b.qw);
 			c.rbx = t.x;
@@ -927,8 +1001,9 @@ public final class PhysicsWorld {
 		if (a.heldCount == a.heldWith.length) {
 			a.heldWith = java.util.Arrays.copyOf(a.heldWith, a.heldCount * 2);
 			a.held = java.util.Arrays.copyOf(a.held, a.heldCount * 12);
+			a.heldWay = java.util.Arrays.copyOf(a.heldWay, a.heldCount * 6);
 		}
-		int at = a.heldCount * 6;
+		int at = a.heldCount * 6, way = a.heldCount * 3;
 		a.heldWith[a.heldCount++] = c.b;
 		a.held[at] = c.rax;
 		a.held[at + 1] = c.ray;
@@ -936,6 +1011,9 @@ public final class PhysicsWorld {
 		a.held[at + 3] = c.n.acc;
 		a.held[at + 4] = c.t1.acc;
 		a.held[at + 5] = c.t2.acc;
+		a.heldWay[way] = c.n.dx;
+		a.heldWay[way + 1] = c.n.dy;
+		a.heldWay[way + 2] = c.n.dz;
 	}
 
 	// ---- Joints ----

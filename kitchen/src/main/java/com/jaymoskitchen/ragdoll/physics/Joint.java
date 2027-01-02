@@ -56,6 +56,8 @@ public final class Joint {
 	double wax, way, waz, wbx, wby, wbz;
 	/** How far apart the two anchors were as the offsets were taken: those meet halfway between them. */
 	double gapX, gapY, gapZ;
+	/** How far the outer part of limb {@link #b} was inside {@link #a} when first looked at (blocks): as far as it may be. Below 0: not yet. */
+	double inside = -1.0;
 	double m00, m01, m02, m11, m12, m22;
 	double px, py, pz;
 	final AngleRow axis1 = new AngleRow(), axis2 = new AngleRow(), limit1 = new AngleRow(), limit2 = new AngleRow();

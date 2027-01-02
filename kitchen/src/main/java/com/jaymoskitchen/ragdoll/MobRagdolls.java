@@ -230,7 +230,7 @@ public final class MobRagdolls {
 		}
 		RagdollBody copy = limp.body.copy();
 		// the killing blow's knockback, not yet taken in
-		Vec3 pushed = mob.getDeltaMovement().subtract(limp.wroteVel);
+		Vec3 pushed = pushed(mob, limp);
 		if (pushed.lengthSqr() > SHOVE_EPSILON * SHOVE_EPSILON) {
 			takeIn(copy, pushed);
 		}
@@ -794,8 +794,7 @@ public final class MobRagdolls {
 		if (!limp.gripped && moved.lengthSqr() > LET_GO_DISTANCE * LET_GO_DISTANCE) {
 			return false;
 		}
-		Vec3 now = mob.getDeltaMovement(), wrote = limp.wroteVel;
-		Vec3 pushed = new Vec3(shoved(now.x, wrote.x), shoved(now.y, wrote.y), shoved(now.z, wrote.z));
+		Vec3 pushed = pushed(mob, limp);
 		if (pushed.lengthSqr() > SHOVE_EPSILON * SHOVE_EPSILON) {
 			// a blow while it's down (its knockback), a blast, a power's push
 			takeIn(body, pushed);
@@ -854,6 +853,12 @@ public final class MobRagdolls {
 		mob.fallDistance = 0.0;
 		limp.wrotePos = mob.position();
 		limp.wroteVel = mob.getDeltaMovement();
+	}
+
+	/** What something outside did to {@code mob}'s speed since it was last written. */
+	private static Vec3 pushed(Entity mob, Limp limp) {
+		Vec3 now = mob.getDeltaMovement(), wrote = limp.wroteVel;
+		return new Vec3(shoved(now.x, wrote.x), shoved(now.y, wrote.y), shoved(now.z, wrote.z));
 	}
 
 	/**

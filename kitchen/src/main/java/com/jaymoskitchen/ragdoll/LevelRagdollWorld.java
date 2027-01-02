@@ -354,6 +354,9 @@ public final class LevelRagdollWorld implements RagdollWorld {
 			return counted == 0 ? xyz[1] : sum / counted;
 		}
 
+		/** How many boxes go between the two points of each edge ({@link RagdollRig#edgeA}). */
+		private static final int BETWEEN = 2;
+
 		/** Each point as a solid box, {@code share} of its size. */
 		void addPoints(double share, Boxes out) {
 			for (int i = 0; i < rig.count; i++) {
@@ -362,6 +365,20 @@ public final class LevelRagdollWorld implements RagdollWorld {
 					continue;
 				}
 				out.addBody(x - r, y - r, z - r, x + r, y + r, z + r);
+			}
+			// and between them along its limbs and the rim of its trunk, or another's arm sinks in between shoulder and hand
+			for (int e = 0; e < rig.edgeA.length; e++) {
+				int a = rig.edgeA[e] * 3, b = rig.edgeB[e] * 3;
+				double r = Math.min(rig.radius[rig.edgeA[e]], rig.radius[rig.edgeB[e]]) * share;
+				if (r <= 0.0 || Double.isNaN(xyz[a + 1]) || Double.isNaN(xyz[b + 1])) {
+					continue;
+				}
+				for (int k = 1; k <= BETWEEN; k++) {
+					double u = k / (BETWEEN + 1.0);
+					double x = xyz[a] + (xyz[b] - xyz[a]) * u, y = xyz[a + 1] + (xyz[b + 1] - xyz[a + 1]) * u;
+					double z = xyz[a + 2] + (xyz[b + 2] - xyz[a + 2]) * u;
+					out.addBody(x - r, y - r, z - r, x + r, y + r, z + r);
+				}
 			}
 		}
 

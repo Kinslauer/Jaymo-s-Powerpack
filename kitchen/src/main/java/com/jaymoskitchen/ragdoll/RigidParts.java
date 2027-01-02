@@ -859,6 +859,13 @@ final class RigidParts {
 				edge = Math.max(edge, (b.x - t.x) * dx + (b.z - t.z) * dz);
 			}
 		}
+		if (rig.shape != RagdollRig.Shape.HUMANOID && Math.atan2(t.y - low, edge) - Math.acos(Math.min(1.0, m[4]))
+			+ Math.acos(TOPPLE_UPRIGHT) < Math.PI * 0.5) {
+			// a beast too flat to go over from here (on its belly, its legs out) lies already: tipped as far as this goes,
+			// its weight is still short of the edge, and it would only drop back, over and over
+			toppling = false;
+			return;
+		}
 		double ox = t.x + dx * edge, oz = t.z + dz * edge;
 		double twx = t.wx, twy = t.wy, twz = t.wz;
 		for (int i = 0; i < parts.length; i++) {
