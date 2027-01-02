@@ -160,6 +160,32 @@ public class FleshShots implements FabricClientGameTest {
 	}
 
 	/**
+	 * A townsman or -woman as the game makes one. Summoned with tags of their own they skip that, and have no sex, skin or clothes: a
+	 * head and arms in the air. Their looks are the same each time, so that old and new can be told apart by how they move.
+	 */
+	private void born(final ServerPlayer[] me, final Vec3 stand, final String who, final String kind, final String nbt) {
+		this.server.runOnServer(s -> {
+			final ServerLevel level = me[0].level();
+			if (near(me[0], stand) instanceof Mob mob) {
+				mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), net.minecraft.world.entity.EntitySpawnReason.COMMAND, null);
+				if (Mods.has("com.jaymoskingdoms.HeritageVariants")) {
+					Mods.attach(mob, "com.jaymoskingdoms.Heritage", "HERITAGE", "earthling");
+					Mods.attach(mob, "com.jaymoskingdoms.HeritageVariants", "VARIANT", "base");
+				}
+				for (net.minecraft.world.entity.EquipmentSlot slot : net.minecraft.world.entity.EquipmentSlot.values()) {
+					mob.setItemSlot(slot, net.minecraft.world.item.ItemStack.EMPTY);
+				}
+			}
+		});
+		final boolean child = nbt.contains("Age:-"), woman = kind.contains("female");
+		this.server.runCommand("data merge entity " + who + " {Skin:\"\",Clothes:\"mca:skins/clothing/normal/" + (woman ? "female" : "male") + (child ? "/child" : "/farmer")
+			+ "/0.png\"" + (child ? "" : ",Age:0") + "}");
+		if (!nbt.equals("{}")) {
+			this.server.runCommand("data merge entity " + who + " " + nbt);
+		}
+	}
+
+	/**
 	 * The keys as the game itself works them. The test harness gives every key its first binding again but leaves the game's table of
 	 * which key does what as it was, and a mod may have moved some of them at the start (sprint, off the Wheel pick's Left Control):
 	 * the sprint key pressed by its name then never reached the sprint. What the table says is what's played with.
@@ -258,6 +284,9 @@ public class FleshShots implements FabricClientGameTest {
 				.forEach(mob -> mob.ambientSoundTime = -1_000_000));
 		}
 		final String who = isPlayer ? "@p" : "@e[tag=flesh,limit=1,sort=nearest,x=" + stand.x + ",y=" + stand.y + ",z=" + stand.z + "]";
+		if (kind.startsWith("mca:")) {
+			this.born(me, stand, who, kind, text(one, "nbt", "{}"));
+		}
 		if (one.has("items")) {
 			for (Map.Entry<String, JsonElement> item : one.getAsJsonObject("items").entrySet()) {
 				this.server.runCommand("item replace entity " + who + " " + item.getKey() + " with " + item.getValue().getAsString());
