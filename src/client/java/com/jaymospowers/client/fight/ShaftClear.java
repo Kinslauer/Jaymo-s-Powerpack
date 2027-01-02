@@ -15,7 +15,7 @@ final class ShaftClear {
 	/** This deep (pixels) touches and no more. */
 	private static final float GRAZE = 0.3F;
 	/** The furthest it's turned and how finely that's looked for (degrees), to how many sides; the furthest it's moved (not at all in a blow), and how finely (pixels). */
-	private static final int ASIDE = 36, LOOK = 4, WAYS = 12;
+	private static final int ASIDE = 36, LOOK = 6, WAYS = 12;
 	private static final float MOVE = 4.5F, STEP = 1.5F;
 	/** What a pixel in something is worth in degrees of turning, a pixel of moving, and either to somewhere else than it was. */
 	private static final float DEEP = 40.0F, AWAY = 1.5F, OTHER = 0.4F;
@@ -34,23 +34,34 @@ final class ShaftClear {
 	/** Not seen for this long (ticks), a weapon starts afresh. */
 	private static final float LOST = 3.0F;
 
-	private static final int SEEN = 25;
+	/** All round it's looked for so long after the last time (ticks), and so long if what's near the last place doesn't clear it. */
+	private static final float WHOLE = 6.0F, SOON = 1.8F;
+	/** To how many sides of the last place it's looked for otherwise. */
+	private static final int SIDES = 6;
+	/** As far as a shaft's own edge is from its middle line (pixels). */
+	private static final float ROUNDED = (float) Math.sqrt(THICK * THICK + BROAD * BROAD);
+
+	private static final int SEEN = 25, MOST_PARTS = 6;
 
 	/** One weapon: how far it's turned and moved, and where that's going. */
 	static final class Track {
-		private float seen = Float.NaN, looked = Float.NaN, rolledAt = Float.NaN, sought = Float.NaN, roll, rollTo;
+		private float seen = Float.NaN, looked = Float.NaN, wholeAt = Float.NaN, rolledAt = Float.NaN, sought = Float.NaN, roll, rollTo;
 		private final Quaternionf turned = new Quaternionf(), to = new Quaternionf();
 		private final Vector3f moved = new Vector3f(), by = new Vector3f();
+		/** It's still in something, and was only looked for near its last place: all round is still to come, whether anything goes on moving or not. */
+		private boolean owed;
 		/** Where the weapon's ends and the body's middles were when it was last looked for. */
 		private final float[] stood = new float[SEEN];
 
 		void set(Track from) {
 			this.seen = from.seen;
 			this.looked = from.looked;
+			this.wholeAt = from.wholeAt;
 			this.rolledAt = from.rolledAt;
 			this.sought = from.sought;
 			this.roll = from.roll;
 			this.rollTo = from.rollTo;
+			this.owed = from.owed;
 			this.turned.set(from.turned);
 			this.to.set(from.to);
 			this.moved.set(from.moved);
@@ -125,8 +136,35 @@ final class ShaftClear {
 	private final float[] box = new float[6], is = new float[SEEN];
 	private @Nullable Arms arms;
 	private float easy, most;
-	private final Vector3f at = new Vector3f(), end = new Vector3f();
-	private final Quaternionf turn = new Quaternionf(), turned = new Quaternionf();
+	// (used over and over: one search after the other)
+	private final Vector3f at = new Vector3f(), end = new Vector3f(), line = new Vector3f(), way = new Vector3f(), move = new Vector3f(), step = new Vector3f();
+	private final Vector3f hadBy = new Vector3f(), bestBy = new Vector3f();
+	private final Quaternionf turn = new Quaternionf(), turned = new Quaternionf(), had = new Quaternionf(), best = new Quaternionf(), middle = new Quaternionf();
+	private final Vector3f[] about = vectors(), across = vectors();
+	private final float[] toward = new float[WAYS], seen = new float[3 * MOST_PARTS];
+	/** What the best way to have it costs, and how deep it's in something then (pixels). */
+	private float least, bestIn;
+
+	private static Vector3f[] vectors() {
+		Vector3f[] all = new Vector3f[WAYS];
+		for (int i = 0; i < WAYS; i++) {
+			all[i] = new Vector3f();
+		}
+		return all;
+	}
+
+	/** The sides it's turned to (the weapon's frame), and the half angles it's turned by. */
+	private static final Vector3f[] ROUND = vectors();
+	private static final float[] COS = new float[ASIDE / LOOK + 1], SIN = new float[ASIDE / LOOK + 1];
+	static {
+		for (int i = 0; i < WAYS; i++) {
+			ROUND[i].set(Math.cos(i * Math.TAU / WAYS), Math.sin(i * Math.TAU / WAYS), 0.0);
+		}
+		for (int i = 0; i < COS.length; i++) {
+			COS[i] = (float) Math.cos(Math.toRadians(i * LOOK) * 0.5);
+			SIN[i] = (float) Math.sin(Math.toRadians(i * LOOK) * 0.5);
+		}
+	}
 
 	/**
 	 * Brings the weapon at {@code grip} along {@code blade} out of {@code body} and up off {@code floor} (which way is down, and how far that way it
@@ -139,8 +177,8 @@ final class ShaftClear {
 			this.arms = arms;
 			this.easy = blow ? BLOW : EASY;
 			this.most = blow ? 0.0F : MOVE;
-			if ((anew || !(Math.abs(now - track.looked) < OFTEN)) && (stirred(track.stood, grip, blade, reach, body, floor) || anew)) {
-				look(track, anew, grip, blade, reach, body, floor);
+			if ((anew || !(Math.abs(now - track.looked) < OFTEN)) && (stirred(track.stood, grip, blade, reach, body, floor) || anew || track.owed)) {
+				look(track, now, anew, grip, blade, reach, body, floor);
 				track.looked = now;
 			}
 			float share = anew ? 1.0F : 1.0F - (float) Math.exp(-passed / FOLLOW);
@@ -178,104 +216,183 @@ final class ShaftClear {
 		return false;
 	}
 
-	private void look(Track track, boolean anew, Vector3f grip, Quaternionf blade, Reach reach, TurnedBox[] body, @Nullable Vector4f floor) {
-		Quaternionf had = anew ? null : new Quaternionf(track.to);
-		Vector3f hadBy = new Vector3f(track.by);
-		track.to.identity();
-		track.by.zero();
-		float least = deep(grip, blade, reach, body, floor, Float.MAX_VALUE) * DEEP;
-		if (least <= 0.0F) {
+	private void look(Track track, float now, boolean anew, Vector3f grip, Quaternionf blade, Reach reach, TurnedBox[] body, @Nullable Vector4f floor) {
+		track.owed = false;
+		blade.transform(this.line.set(0.0F, 0.0F, -1.0F));
+		from(grip, body);
+		float in = deep(grip, blade, this.line, reach, body, floor, Float.MAX_VALUE);
+		if (in <= 0.0F) {
+			track.to.identity();
+			track.by.zero();
 			return;
 		}
-		Vector3f[] ways = this.arms == null ? new Vector3f[0] : new Vector3f[] {this.arms.chest().transform(new Vector3f(this.arms.side(), 0, 0)),
-			this.arms.chest().transform(new Vector3f(0, -1, 0)), this.arms.chest().transform(new Vector3f(0, 0, -1))};
-		Vector3f[] about = new Vector3f[WAYS];
+		this.least = in * DEEP;
+		this.best.identity();
+		this.bestBy.zero();
+		this.had.set(track.to);
+		this.hadBy.set(track.by);
+		if (!anew) {
+			near(grip, blade, reach, body, floor);
+			// (all round only now and then, and sooner when what's near the last place is no good)
+			if (now >= track.wholeAt && now - track.wholeAt < (this.bestIn > GRAZE ? SOON : WHOLE)) {
+				track.to.set(this.best);
+				track.by.set(this.bestBy);
+				track.owed = this.bestIn > GRAZE;
+				return;
+			}
+		}
+		track.wholeAt = now;
+		whole(anew, grip, blade, reach, body, floor);
+		track.to.set(this.best);
+		track.by.set(this.bestBy);
+	}
+
+	/** One way to have it: turned by {@code turn} and moved by {@code by} ({@code cost} so far); kept if it's the best yet. */
+	private boolean attempt(float cost, Quaternionf turn, Vector3f by, Vector3f grip, Quaternionf blade, Reach reach, TurnedBox[] body, @Nullable Vector4f floor) {
+		if (cost >= this.least) {
+			return false;
+		}
+		this.at.set(grip).add(by);
+		turn.mul(blade, this.turned).transform(this.way.set(0.0F, 0.0F, -1.0F));
+		from(this.at, body);
+		float in = deep(this.at, this.turned, this.way, reach, body, floor, (this.least - cost) / DEEP);
+		if (cost + in * DEEP >= this.least) {
+			return false;
+		}
+		this.least = cost + in * DEEP;
+		this.bestIn = in;
+		this.best.set(turn);
+		this.bestBy.set(by);
+		return true;
+	}
+
+	/** Where it was, and a little to every side of that: that's mostly still the place, or near it. */
+	private void near(Vector3f grip, Quaternionf blade, Reach reach, TurnedBox[] body, @Nullable Vector4f floor) {
+		float far = this.hadBy.length();
+		if (far > this.most) {
+			this.hadBy.mul(this.most / far);
+			far = this.most;
+		}
+		this.bestIn = this.least / DEEP;
+		attempt(turning(degrees(this.had)) + far * AWAY, this.had, this.hadBy, grip, blade, reach, body, floor);
+		this.step.set(this.hadBy);
+		for (int round = 0; round < 2; round++) {
+			this.middle.set(this.best);
+			float fine = round == 0 ? LOOK : LOOK * 0.35F;
+			for (int i = 0; i < SIDES; i++) {
+				float side = (i + round * 0.5F) * Mth.TWO_PI / SIDES;
+				blade.transform(this.end.set(Mth.cos(side), Mth.sin(side), 0.0F));
+				this.turn.rotationAxis(fine * Mth.DEG_TO_RAD, this.end).mul(this.middle);
+				attempt(turning(degrees(this.turn)) + this.step.length() * AWAY + fine * OTHER, this.turn, this.step, grip, blade, reach, body, floor);
+			}
+			for (int i = 0; i < 2 && far > 0.0F; i++) {
+				this.turn.set(this.best);
+				this.step.set(this.hadBy).mul(Math.min(this.most, Math.max(0.0F, far + (i == 0 ? -0.5F : 0.5F) * STEP / (round + 1))) / far);
+				attempt(turning(degrees(this.turn)) + this.step.length() * AWAY, this.turn, this.step, grip, blade, reach, body, floor);
+			}
+			this.step.set(this.bestBy);
+		}
+	}
+
+	/** All round, to all sides, the least first. */
+	private void whole(boolean anew, Vector3f grip, Quaternionf blade, Reach reach, TurnedBox[] body, @Nullable Vector4f floor) {
+		int ways = this.arms == null ? 0 : 3;
 		for (int way = 0; way < WAYS; way++) {
-			float round = way * Mth.TWO_PI / WAYS;
-			about[way] = blade.transform(new Vector3f(Mth.cos(round), Mth.sin(round), 0.0F));
+			blade.transform(this.about[way].set(ROUND[way])).cross(this.line, this.across[way]);
+			this.toward[way] = this.had.x * this.about[way].x + this.had.y * this.about[way].y + this.had.z * this.about[way].z;
 		}
-		int best = -1, round = 0;
-		Vector3f by = new Vector3f(), move = new Vector3f();
-		if (had != null && hadBy.length() <= this.most + 0.01F) {
-			// (where it was first: that's mostly still the place, or near it, and nothing dearer need be tried)
-			float deg = 2.0F * (float) Math.acos(Math.min(1.0F, Math.abs(had.w))) * Mth.RAD_TO_DEG, cost = turning(deg) + hadBy.length() * AWAY;
-			if (cost < least) {
-				cost += deep(this.at.set(grip).add(hadBy), had.mul(blade, this.turned), reach, body, floor, (least - cost) / DEEP) * DEEP;
+		int found = -1, round = 0;
+		for (int m = 0; m <= ways * Math.round(this.most / STEP); m++) {
+			float far = m == 0 ? 0.0F : ((m - 1) / ways + 1) * STEP;
+			if (far * AWAY >= this.least) {
+				break;
 			}
-			if (cost < least) {
-				least = cost;
-				track.to.set(had);
-				track.by.set(hadBy);
-			}
-		}
-		for (int m = 0; m <= ways.length * Math.round(this.most / STEP); m++) {
-			float far = m == 0 ? 0.0F : ((m - 1) / ways.length + 1) * STEP;
-			move.zero();
+			this.move.zero();
 			if (m > 0) {
-				move.fma(far, ways[(m - 1) % ways.length]);
+				int way = (m - 1) % ways;
+				this.arms.chest().transform(way == 0 ? this.move.set(this.arms.side() * far, 0.0F, 0.0F) : way == 1 ? this.move.set(0.0F, -far, 0.0F) : this.move.set(0.0F, 0.0F, -far));
 			}
-			this.at.set(grip).add(move);
-			for (int deg = 0; deg <= ASIDE && turning(deg) + far * AWAY < least; deg += LOOK) {
-				for (int way = 0; way < (deg == 0 ? 1 : WAYS); way++) {
-					this.turn.rotationAxis(deg * Mth.DEG_TO_RAD, about[way]);
-					float cost = turning(deg) + far * AWAY + (had == null ? 0.0F : apart(had, this.turn) * OTHER + hadBy.distance(move) * OTHER * AWAY);
-					if (cost < least) {
-						cost += deep(this.at, this.turn.mul(blade, this.turned), reach, body, floor, (least - cost) / DEEP) * DEEP;
+			this.at.set(grip).add(this.move);
+			from(this.at, body);
+			float moved = this.hadBy.distance(this.move) * OTHER * AWAY;
+			for (int i = 0; i * LOOK <= ASIDE && turning(i * LOOK) + far * AWAY < this.least; i++) {
+				for (int way = 0; way < (i == 0 ? 1 : WAYS); way++) {
+					float cost = turning(i * LOOK) + far * AWAY;
+					if (!anew) {
+						cost += moved + angle(Math.abs(this.had.w * COS[i] + this.toward[way] * SIN[i])) * OTHER;
 					}
-					if (cost < least) {
-						least = cost;
-						best = way;
-						round = deg;
-						by.set(move);
+					if (cost >= this.least) {
+						continue;
+					}
+					// (turned by twice the half angle the quaternion has)
+					float cos = 2.0F * COS[i] * COS[i] - 1.0F, sin = 2.0F * SIN[i] * COS[i];
+					this.way.set(this.line).mul(cos).fma(sin, this.across[way]);
+					Vector3f about = this.about[way];
+					this.turn.set(about.x * SIN[i], about.y * SIN[i], about.z * SIN[i], COS[i]).mul(blade, this.turned);
+					float in = deep(this.at, this.turned, this.way, reach, body, floor, (this.least - cost) / DEEP);
+					if (cost + in * DEEP < this.least) {
+						this.least = cost + in * DEEP;
+						this.bestIn = in;
+						found = way;
+						round = i * LOOK;
+						this.best.set(this.turn);
+						this.bestBy.set(this.move);
 					}
 				}
 			}
 		}
-		if (best < 0) {
+		if (found < 0 || round == 0 || this.bestIn > 0.0F) {
 			return;
 		}
 		// (no further than it has to)
-		this.at.set(grip).add(by);
-		float to = round;
-		if (round > 0 && deep(this.at, this.turned.rotationAxis(to * Mth.DEG_TO_RAD, about[best]).mul(blade), reach, body, floor, Float.MAX_VALUE) <= 0.0F) {
-			float from = round - LOOK;
-			for (int i = 0; i < 4; i++) {
-				float half = (from + to) * 0.5F;
-				if (deep(this.at, this.turned.rotationAxis(half * Mth.DEG_TO_RAD, about[best]).mul(blade), reach, body, floor, Float.MAX_VALUE) > 0.0F) {
-					from = half;
-				} else {
-					to = half;
-				}
+		this.at.set(grip).add(this.bestBy);
+		from(this.at, body);
+		float from = round - LOOK, to = round;
+		for (int i = 0; i < 4; i++) {
+			float half = (from + to) * 0.5F;
+			this.turned.rotationAxis(half * Mth.DEG_TO_RAD, this.about[found]).mul(blade).transform(this.way.set(0.0F, 0.0F, -1.0F));
+			if (deep(this.at, this.turned, this.way, reach, body, floor, Float.MAX_VALUE) > 0.0F) {
+				from = half;
+			} else {
+				to = half;
 			}
 		}
-		track.to.rotationAxis(to * Mth.DEG_TO_RAD, about[best]);
-		track.by.set(by);
+		this.best.rotationAxis(to * Mth.DEG_TO_RAD, this.about[found]);
+	}
+
+	/** Where {@code at} is, seen from each of {@code body}: its weapon is asked there first whether it comes near at all. */
+	private void from(Vector3f at, TurnedBox[] body) {
+		for (int i = 0; i < body.length; i++) {
+			body[i].seen(at, this.seen, 3 * i);
+		}
 	}
 
 	/** How deep it is in everything together (pixels), past what only touches; once that's over {@code most}, it's enough to know. */
-	private float deep(Vector3f grip, Quaternionf blade, Reach reach, TurnedBox[] body, @Nullable Vector4f floor, float most) {
+	private float deep(Vector3f grip, Quaternionf blade, Vector3f line, Reach reach, TurnedBox[] body, @Nullable Vector4f floor, float most) {
 		float sum = 0.0F;
 		if (floor != null) {
-			for (int i = 0; i < 2; i++) {
-				blade.transform(this.end.set(0.0F, 0.0F, i == 0 ? -reach.ahead() : reach.behind())).add(grip);
-				sum += Math.max(0.0F, this.end.x * floor.x + this.end.y * floor.y + this.end.z * floor.z - floor.w + THICK - GRAZE);
-			}
+			float on = grip.x * floor.x + grip.y * floor.y + grip.z * floor.z - floor.w + THICK - GRAZE, down = line.x * floor.x + line.y * floor.y + line.z * floor.z;
+			sum += Math.max(0.0F, on + down * reach.ahead()) + Math.max(0.0F, on - down * reach.behind());
 		}
 		if (this.arms != null) {
 			float room = Math.max(0.0F, this.arms.otherAt() - this.arms.mainAt() - TwoHands.APART);
-			sum += far(grip, blade, this.arms.main(), this.arms.mainAt(), this.arms.mainAt() + room) + far(grip, blade, this.arms.other(), this.arms.otherAt() - room, this.arms.otherAt());
+			sum += far(grip, line, this.arms.main(), this.arms.mainAt(), this.arms.mainAt() + room) + far(grip, line, this.arms.other(), this.arms.otherAt() - room, this.arms.otherAt());
 		}
-		if (sum >= most) {
-			return sum;
-		}
-		this.box[0] = -BROAD;
-		this.box[1] = -THICK;
-		this.box[3] = BROAD;
-		this.box[4] = THICK;
-		this.box[2] = -reach.ahead();
-		this.box[5] = reach.behind();
-		this.held.set(this.box, grip.x, grip.y, grip.z, blade);
+		boolean set = false;
 		for (int i = 0; i < body.length && sum < most; i++) {
+			if (!body[i].near(line, this.seen, 3 * i, -reach.behind(), reach.ahead(), ROUNDED)) {
+				continue;
+			}
+			if (!set) {
+				this.box[0] = -BROAD;
+				this.box[1] = -THICK;
+				this.box[3] = BROAD;
+				this.box[4] = THICK;
+				this.box[2] = -reach.ahead();
+				this.box[5] = reach.behind();
+				this.held.set(this.box, grip.x, grip.y, grip.z, blade);
+				set = true;
+			}
 			sum += Math.max(0.0F, TurnedBox.into(body[i], this.held) - GRAZE);
 		}
 		return sum;
@@ -286,17 +403,27 @@ final class ShaftClear {
 	}
 
 	/** How much too far a shoulder is from a hand's place on the weapon, which may slide from {@code from} to {@code to} along it (pixels). */
-	private float far(Vector3f grip, Quaternionf blade, Vector3f shoulder, float from, float to) {
-		blade.transform(this.end.set(0.0F, 0.0F, -1.0F));
-		float along = (shoulder.x - grip.x) * this.end.x + (shoulder.y - grip.y) * this.end.y + (shoulder.z - grip.z) * this.end.z;
-		this.end.mul(Mth.clamp(along, from, to)).add(grip);
-		float off = this.end.distance(shoulder);
+	private static float far(Vector3f grip, Vector3f line, Vector3f shoulder, float from, float to) {
+		float x = shoulder.x - grip.x, y = shoulder.y - grip.y, z = shoulder.z - grip.z, along = Mth.clamp(x * line.x + y * line.y + z * line.z, from, to);
+		x -= along * line.x;
+		y -= along * line.y;
+		z -= along * line.z;
+		float off = (float) Math.sqrt(x * x + y * y + z * z);
 		return Math.max(0.0F, off - REACH) + Math.max(0.0F, NEAR - off) * 0.5F;
 	}
 
 	/** How far one turn is from the other (degrees). */
 	private static float apart(Quaternionf one, Quaternionf two) {
-		float dot = Math.abs(one.x * two.x + one.y * two.y + one.z * two.z + one.w * two.w);
-		return dot >= 1.0F ? 0.0F : 2.0F * (float) Math.acos(dot) * Mth.RAD_TO_DEG;
+		return angle(Math.abs(one.x * two.x + one.y * two.y + one.z * two.z + one.w * two.w));
+	}
+
+	/** How far something is turned (degrees). */
+	private static float degrees(Quaternionf turn) {
+		return angle(Math.abs(turn.w));
+	}
+
+	/** Twice the angle whose cosine this is (degrees), to a hundredth of one: a quick sum for what's asked some hundred times. */
+	private static float angle(float cos) {
+		return cos >= 1.0F ? 0.0F : 2.0F * Mth.RAD_TO_DEG * (float) Math.sqrt(1.0F - cos) * (1.5707288F + cos * (-0.2121144F + cos * (0.0742610F - cos * 0.0187293F)));
 	}
 }

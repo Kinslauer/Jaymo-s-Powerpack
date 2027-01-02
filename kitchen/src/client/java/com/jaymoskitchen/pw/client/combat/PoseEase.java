@@ -86,6 +86,8 @@ public final class PoseEase {
 		return owner;
 	}
 
+	private static final String[] BODY_PARTS = {"head", "body", "right_arm", "left_arm", "right_leg", "left_leg"};
+
 	/** The head, body, right and left arm, right and left leg of a person or an illager, or null for any other model. */
 	static ModelPart @Nullable [] parts(Model<?> model) {
 		if (model instanceof HumanoidModel<?> person) {
@@ -93,6 +95,12 @@ public final class PoseEase {
 		}
 		if (model instanceof IllagerModel<?> illager) {
 			ModelPart root = illager.root();
+			// (what it wears may be a model without some of them)
+			for (String part : BODY_PARTS) {
+				if (!root.hasChild(part)) {
+					return null;
+				}
+			}
 			return new ModelPart[] {root.getChild("head"), root.getChild("body"), root.getChild("right_arm"), root.getChild("left_arm"),
 				root.getChild("right_leg"), root.getChild("left_leg")};
 		}
@@ -101,6 +109,9 @@ public final class PoseEase {
 
 	/** The two arms an illager has besides its crossed ones (which are one piece), put where those are. */
 	private static void unfold(IllagerModel<?> illager, ModelPart[] parts) {
+		if (!illager.root().hasChild("arms")) {
+			return;
+		}
 		ModelPart crossed = illager.root().getChild("arms");
 		for (int i = 2; i <= 3; i++) {
 			parts[i].x = crossed.x + (i == 2 ? -5.0F : 5.0F);
@@ -114,7 +125,9 @@ public final class PoseEase {
 
 	/** Those two drawn in the place of the crossed ones, while they come out of the fold or go back to it. */
 	private static void shown(IllagerModel<?> illager, ModelPart[] parts) {
-		illager.root().getChild("arms").visible = false;
+		if (illager.root().hasChild("arms")) {
+			illager.root().getChild("arms").visible = false;
+		}
 		parts[2].visible = parts[3].visible = true;
 	}
 

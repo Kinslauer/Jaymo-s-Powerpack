@@ -78,9 +78,9 @@ public final class CrawlPose {
 	static final float MOVING_PER_SPEED = 6.0F;
 	/**
 	 * (0.19.30) The hand's path, in model pixels from the shoulder (out to the side, back toward the feet): reached ahead
-	 * beside the head, pulled straight back beside the chest (the elbow out and back), folded under the face at rest.
+	 * beside the head, pulled straight back beside the chest (the elbow out and back), folded beside the face at rest.
 	 */
-	static final float[] HAND_REACH = {1.0F, -9.4F}, HAND_PULL = {1.0F, -2.8F}, HAND_REST = {-3.0F, -6.0F};
+	static final float[] HAND_REACH = {1.0F, -9.4F}, HAND_PULL = {1.0F, -2.8F}, HAND_REST = {0.5F, -6.5F};
 	/** (0.19.30) The share of each hand's stroke it's planted and pulling (the rest it's lifted, coming forward). */
 	static final float PLANTED = 0.5F;
 	/** (0.19.30) Swinging forward, the hand arcs out this far (pixels) and lifts off the ground this much (radians). */
@@ -1239,7 +1239,7 @@ public final class CrawlPose {
 	/**
 	 * (0.19.30) The arm {@code u} through its stroke: planted, the hand dragged straight back along the ground from the reach
 	 * to beside the chest (at the pace the body moves past it); then lifted and swung out and forward to the reach again.
-	 * Lying still it rests folded under the face. Without an elbow the straight arm points where the hand would be.
+	 * Lying still it rests folded beside the face. Without an elbow the straight arm points where the hand would be.
 	 */
 	static Arm arm(float u, float moving, boolean elbow) {
 		return arm(u, moving, elbow, 1.0F);

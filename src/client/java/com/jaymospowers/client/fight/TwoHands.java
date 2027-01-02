@@ -40,6 +40,10 @@ final class TwoHands {
 	/** Where elbows go, off the line from shoulder to hand: out to the side and a little down. */
 	private static final float OUT = 1.0F, DOWN = 0.6F;
 
+	/** A stiff sleeve's shoulder guard (the right one, from the arm's own joint), how far a helmet stands off the head, and how far a shoulder is set off for the two (pixels), and which way: aside, and more down, where the hand is. */
+	private static final float[] GUARD = {-5.6F, -3.6F, -3.1F, 0.6F, 1.6F, 3.1F};
+	private static final float HELMET = 0.9F, SPREAD = 2.4F, ASIDE_BY = 0.45F, DOWN_BY = 0.9F;
+
 	/** How fast a hand slides, a weapon goes ahead and comes back (pixels a tick), an elbow goes round and bends (radians a tick); and how far off its place a hand may be for an elbow to bend no faster (pixels). */
 	private static final float SLIDES = 2.0F, GOES = 3.0F, COMES = 1.5F, TURNS = 0.6F, BENDS = 0.33F, GIVE = 1.2F;
 	/** Not laid for this long (ticks), a pair of arms starts afresh. */
@@ -53,11 +57,16 @@ final class TwoHands {
 		private float seen = Float.NaN, slid, back, ahead;
 		/** Where each elbow was, off its arm's line (the chest's frame). */
 		private final float[] bent = new float[2];
+		/** How far off each shoulder is set for its guard. */
+		private final float[] out = new float[2];
 		/** How far the main hand is held to one side of the weapon's middle, and the other hand to the other (the weapon's frame, pixels); where that's going, and when it was last looked for. */
 		private final Vector3f beside = new Vector3f(), to = new Vector3f();
 		private float looked = Float.NaN;
 		/** Where the hands and shoulders were then. */
 		private final Vector3f[] stood = {new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f()};
+		/** How far ahead the weapon was to go when that was last looked for, when that was, and where hands and shoulders were. */
+		private float need, neededAt = Float.NaN;
+		private final Vector3f[] needed = {new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f()};
 		private final Vector3f[] elbow = {new Vector3f(), new Vector3f()};
 		/** At the start of a change of pose: how far the other hand was from its place (the weapon's frame). */
 		private final Vector3f off = new Vector3f();
@@ -69,12 +78,16 @@ final class TwoHands {
 			this.ahead = from.ahead;
 			for (int i = 0; i < 2; i++) {
 				this.bent[i] = from.bent[i];
+				this.out[i] = from.out[i];
 				this.elbow[i].set(from.elbow[i]);
 			}
 			this.off.set(from.off);
 			this.looked = from.looked;
+			this.need = from.need;
+			this.neededAt = from.neededAt;
 			for (int i = 0; i < 4; i++) {
 				this.stood[i].set(from.stood[i]);
+				this.needed[i].set(from.needed[i]);
 			}
 			this.beside.set(from.beside);
 			this.to.set(from.to);
@@ -125,7 +138,7 @@ final class TwoHands {
 	private final Quaternionf swung = new Quaternionf(), back = new Quaternionf();
 	private final Vector3f last = new Vector3f();
 	private Quaternionf chest = new Quaternionf();
-	private final TurnedBox held = new TurnedBox();
+	private final TurnedBox held = new TurnedBox(), helmet = new TurnedBox();
 	private final float[] box = new float[6];
 	private float turns, bends;
 	/** The arms can't fold: a hand nearer than an arm is long has its shoulder go back, or slides away. */
@@ -169,8 +182,12 @@ final class TwoHands {
 			room -= slid;
 			float back = freed(clear, this.other.hand, this.point.set(line).negate(), Math.min(SLIDE, room));
 			this.other.hand.fma(-back, line);
+			// (from where its shoulder will be)
+			Vector3f aside = chest.transform(this.last.set(two.side * ASIDE_BY, DOWN_BY, 0.0F).mul(this.plated && !anew ? track.out[1] : 0.0F));
+			this.other.shoulder.add(aside);
 			back -= nearer(this.other, line, room - back);
 			back -= this.straight ? further(this.other, line, room - back) : 0.0F;
+			this.other.shoulder.sub(aside);
 			this.other.hand.set(grip).fma(on, line);
 			track.back = back = anew ? back : Math.min(room, toward(track.back, back, SLIDES * passed));
 			this.other.hand.fma(-back, line);
@@ -192,44 +209,125 @@ final class TwoHands {
 			this.main.aside(chest, this.point);
 			this.other.aside(chest, this.point);
 		}
-		float to = 0.0F;
-		if (deep(clear, way, 0.0F) > ArmClear.GRAZE) {
-			to = ArmClear.STEP;
-			while (to < AHEAD && deep(clear, way, to) > ArmClear.GRAZE) {
-				to += ArmClear.STEP;
-			}
-			float less = to - ArmClear.STEP;
-			for (int i = 0; i < 4 && to < AHEAD; i++) {
-				float half = (less + to) * 0.5F;
-				if (deep(clear, way, half) > ArmClear.GRAZE) {
-					less = half;
-				} else {
-					to = half;
-				}
-			}
+		if (anew || !(Math.abs(now - track.neededAt) < OFTEN)) {
+			track.need = ahead(clear, way, anew ? 0.0F : track.need);
+			track.neededAt = now;
+			stand(track.needed);
 		}
-		to = Math.min(to, AHEAD);
+		float to = track.need;
 		track.ahead = to = anew ? to : Mth.clamp(to, track.ahead - COMES * passed, track.ahead + GOES * passed);
 		if (anew || !(Math.abs(now - track.looked) < OFTEN)) {
-			Vector3f[] is = {this.main.hand, this.other.hand, this.main.shoulder, this.other.shoulder};
-			boolean stirred = anew;
-			for (int i = 0; i < 4 && !stirred; i++) {
-				stirred = !(is[i].distanceSquared(track.stood[i]) < STILL * STILL);
-			}
-			if (stirred) {
-				for (int i = 0; i < 4; i++) {
-					track.stood[i].set(is[i]);
-				}
+			if (anew || stirred(track.stood)) {
+				stand(track.stood);
 				apart(track, clear, way, to, grip, blade, reach);
 			}
 			track.looked = now;
 		}
 		reach(this.main, way, to);
 		reach(this.other, way, to);
+		if (this.plated) {
+			clear.head(this.helmet, HELMET);
+			spread(this.main, track, 0, way, to, anew ? SPREAD : SLIDES * passed);
+			spread(this.other, track, 1, way, to, anew ? SPREAD : SLIDES * passed);
+		}
 		keep(this.main);
 		keep(this.other);
 		track.bent[0] = this.main.limb.bend;
 		track.bent[1] = this.other.limb.bend;
+		return to;
+	}
+
+	/** Sets a stiff sleeve's shoulder aside and down, as far as that keeps its guard off the helmet; {@code most}: how far it goes this frame. */
+	private void spread(Arm arm, Track track, int i, Vector3f way, float by, float most) {
+		float out = 0.0F;
+		for (int n = 0; n < 4 && out < SPREAD; n++) {
+			float in = guard(arm);
+			if (in <= ArmClear.GRAZE) {
+				break;
+			}
+			float on = Math.min(SPREAD - out, in + 0.1F);
+			out += on;
+			set(arm, on, way, by);
+		}
+		float to = toward(track.out[i], out, most);
+		if (to != out) {
+			set(arm, to - out, way, by);
+		}
+		track.out[i] = to;
+	}
+
+	private void set(Arm arm, float out, Vector3f way, float by) {
+		arm.shoulder.add(this.chest.transform(this.point.set(arm.limb.side * out * ASIDE_BY, out * DOWN_BY, 0.0F)));
+		arm.stretch(this.straight ? LONG : NEAR);
+		arm.aside(this.chest, this.point);
+		reach(arm, way, by);
+	}
+
+	/** How deep an arm's shoulder guard is in the helmet. */
+	private float guard(Arm arm) {
+		ArmClear.Limb limb = arm.limb;
+		for (int i = 0; i < 6; i++) {
+			this.box[i] = GUARD[i];
+		}
+		// (as on the right arm: the other's is its mirror)
+		if (limb.side > 0) {
+			this.box[0] = -GUARD[3];
+			this.box[3] = -GUARD[0];
+		}
+		return TurnedBox.into(this.helmet, this.held.set(this.box, limb.x, limb.y, limb.z, limb.turn));
+	}
+
+	private Vector3f standing(int i) {
+		return i == 0 ? this.main.hand : i == 1 ? this.other.hand : i == 2 ? this.main.shoulder : this.other.shoulder;
+	}
+
+	/** Whether a hand or a shoulder has gone anywhere from where they {@code stood}. */
+	private boolean stirred(Vector3f[] stood) {
+		for (int i = 0; i < 4; i++) {
+			if (!(standing(i).distanceSquared(stood[i]) < STILL * STILL)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private void stand(Vector3f[] stood) {
+		for (int i = 0; i < 4; i++) {
+			stood[i].set(standing(i));
+		}
+	}
+
+	/** How far ahead brings both arms out of the body, at most {@link #AHEAD}: looked for from {@code was} on, where it was last, to either side. */
+	private float ahead(ArmClear clear, Vector3f way, float was) {
+		float to = was, less;
+		if (in(clear, way, was)) {
+			do {
+				less = to;
+				if (to >= AHEAD) {
+					return AHEAD;
+				}
+				to = Math.min(AHEAD, to + ArmClear.STEP);
+			} while (in(clear, way, to));
+		} else {
+			do {
+				if (to <= 0.0F) {
+					return 0.0F;
+				}
+				less = Math.max(0.0F, to - ArmClear.STEP);
+				if (in(clear, way, less)) {
+					break;
+				}
+				to = less;
+			} while (true);
+		}
+		for (int i = 0; i < 3; i++) {
+			float half = (less + to) * 0.5F;
+			if (in(clear, way, half)) {
+				less = half;
+			} else {
+				to = half;
+			}
+		}
 		return to;
 	}
 
@@ -305,10 +403,14 @@ final class TwoHands {
 		arm.bare.set(this.box, this.point.x, this.point.y, this.point.z, this.swung);
 	}
 
-	private float deep(ArmClear clear, Vector3f way, float by) {
+	/** Whether either arm is in the body, brought ahead by {@code by}. */
+	private boolean in(ArmClear clear, Vector3f way, float by) {
 		reach(this.main, way, by);
+		if (clear.depth(this.main.limb) > ArmClear.GRAZE) {
+			return true;
+		}
 		reach(this.other, way, by);
-		return Math.max(clear.depth(this.main.limb), clear.depth(this.other.limb));
+		return clear.depth(this.other.limb) > ArmClear.GRAZE;
 	}
 
 	private static float toward(float was, float to, float most) {
@@ -382,7 +484,7 @@ final class TwoHands {
 		}
 		limb.turn.transform(this.point.set(0.0F, UPPER + FORE * Mth.cos(bend), -FORE * Mth.sin(bend)));
 		// (an elbow still on its way: the shoulder gives some of what the hand is off)
-		float gap = far - this.point.length(), give = this.straight ? 0.0F : Mth.clamp(gap, -GIVE, GIVE);
+		float gap = far - this.point.length(), give = Mth.clamp(gap, -GIVE, GIVE);
 		arm.miss = Math.abs(gap - give);
 		this.ahead.fma(give, this.along);
 		limb.turn.premul(this.swung.rotationTo(this.point, this.along)).normalize();

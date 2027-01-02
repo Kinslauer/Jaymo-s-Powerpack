@@ -273,7 +273,8 @@ public final class SwingAnim {
 		// (a linked stroke leaves from the last one's follow-through, further off than its end)
 		// (a stroke stopping to wait, or going on from there, is the same one: it only eases over what the wire was late by)
 		boolean on = striking && anim.waits && !phase.held() && anim.motion == clip;
-		int blend = phase.held() ? 2 : on ? 1 : fists ? 1 : striking && phase.timed() ? Math.min(5, next.peak() / 2) : striking ? Math.min(next.index() == 0 ? 5 : 4, next.peak() / 3) : 2;
+		int blend = phase.held() ? 2 : on ? 1 : fists ? 1 : striking && phase.timed() ? Math.min(5, next.peak() / 2) : striking ? Math.min(next.index() == 0 ? 5 : 4, next.peak() / 3)
+			: clip == Motion.PLUNGE_RECOVERY ? 3 : 2; // (from over the head to the ground: in two ticks that's a jump)
 		anim.transition(clip, tick, phase.elapsed(), phase.elapsed() > 0 && !guarding && !on && !phase.held() ? 0 : blend);
 		anim.ahead = phase.ahead();
 		anim.waits = phase.held();
@@ -641,6 +642,8 @@ public final class SwingAnim {
 
 	/** How long before its time a weapon's stroke, as others see it, starts to go where the clip goes, and how long after it comes to rest (ticks). */
 	private static final float GATHER = 0.8F;
+	/** (the render thread's own) */
+	private static final float[] NEAR = new float[CHANNELS];
 
 	/**
 	 * {@code clip} at {@code time}, each part of it setting off a little sooner and coming to rest a little later: a thrust that
@@ -653,7 +656,7 @@ public final class SwingAnim {
 		if (round <= 0.0F) {
 			return;
 		}
-		float[] near = new float[CHANNELS];
+		float[] near = NEAR;
 		for (int i = 1; i < CHANNELS; i++) {
 			pose[i] *= 0.5F;
 		}

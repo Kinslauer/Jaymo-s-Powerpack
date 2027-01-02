@@ -36,6 +36,17 @@ final class HeldArms {
 		private final Vector3f grip = new Vector3f();
 		private final Quaternionf line = new Quaternionf();
 		private boolean laid;
+		/** How far its feet on the ground had each leg off the pose, as it was drawn last: its turn, its hip and its knee. */
+		private final Quaternionf[] stood = {new Quaternionf(), new Quaternionf()};
+		private final Vector3f[] hip = {new Vector3f(), new Vector3f()};
+		private final float[] knee = new float[2];
+	}
+
+	/** As a leg is drawn: {@code from} is how the pose had it. */
+	static void stood(Track track, int i, Vector3f fromAt, Quaternionf from, Vector3f at, Quaternionf turn, float knee) {
+		track.stood[i].set(from).conjugate().premul(turn);
+		at.sub(fromAt, track.hip[i]);
+		track.knee[i] = knee;
 	}
 
 	private static final ShaftClear SHAFT = new ShaftClear();
@@ -56,12 +67,14 @@ final class HeldArms {
 		blow = striking;
 	}
 
-	private static TurnedBox[] in(PoseEase.Parts now, BodyRig rig, float[] chest, float[] head) {
+	private static TurnedBox[] in(Track track, PoseEase.Parts now, BodyRig rig, float[] chest, float[] head) {
 		BODY[0].set(chest, now.at[1].x, now.at[1].y, now.at[1].z, now.turn[1]);
 		BODY[1].set(head, now.at[0].x, now.at[0].y, now.at[0].z, now.turn[0]);
 		for (int i = 0; i < 2; i++) {
-			Vector3f at = now.at[LEFT + 1 + i];
-			Quaternionf turn = now.turn[LEFT + 1 + i], below = new Quaternionf(turn).rotateX(i == 0 ? rig.rightLeg.bend : rig.leftLeg.bend);
+			// (the feet are set down after the arms: a leg is where they had it a frame ago)
+			Vector3f at = track.hip[i].add(now.at[LEFT + 1 + i], new Vector3f());
+			Quaternionf turn = track.stood[i].mul(now.turn[LEFT + 1 + i], new Quaternionf());
+			Quaternionf below = new Quaternionf(turn).rotateX((i == 0 ? rig.rightLeg.bend : rig.leftLeg.bend) + track.knee[i]);
 			Vector3f knee = turn.transform(new Vector3f(0.0F, BodyRig.KNEE, 0.0F)).sub(below.transform(new Vector3f(0.0F, BodyRig.KNEE, 0.0F))).add(at);
 			BODY[2 + 2 * i].set(THIGH, at.x, at.y, at.z, turn);
 			BODY[3 + 2 * i].set(SHIN, knee.x, knee.y, knee.z, below);
@@ -76,10 +89,10 @@ final class HeldArms {
 		}
 		BodyRig rig = held.rig;
 		if (reach != null) {
-			SHAFT.clear(track.shaft, age, rig.grip, rig.blade, reach, in(now, rig, chest, head), floor, null, blow);
+			SHAFT.clear(track.shaft, age, rig.grip, rig.blade, reach, in(track, now, rig, chest, head), floor, null, blow);
 		}
 		if (secondReach != null && rig.second != null) {
-			SHAFT.clear(track.secondShaft, age, rig.offGrip, rig.offBlade, secondReach, in(now, rig, chest, head), floor, null, blow);
+			SHAFT.clear(track.secondShaft, age, rig.offGrip, rig.offBlade, secondReach, in(track, now, rig, chest, head), floor, null, blow);
 		}
 	}
 
@@ -126,9 +139,10 @@ final class HeldArms {
 	 * The arms of a pose as they're to be drawn once it has the body: {@code now} is laid so that neither is in the chest or the head,
 	 * and both hands of a long weapon are on it ({@link TwoHands}). {@code held}: the fight's pose if its weapon is drawn off the rig,
 	 * which then goes along with the fist; {@code fight}: that pose either way; {@code folds}: whether the elbows may fold for it.
+	 * {@code goesOn}: a change of pose is going on and will be this frame: {@link #carry} lays both arms on the weapon then, and that's enough.
 	 */
-	static void solve(Track track, PoseEase.Parts now, SwingPose.@Nullable Posed held, SwingPose.@Nullable Posed fight, boolean folds, float age, float[] chest, float[] head,
-		float[] right, float[] left) {
+	static void solve(Track track, PoseEase.Parts now, SwingPose.@Nullable Posed held, SwingPose.@Nullable Posed fight, boolean folds, boolean goesOn, float age, float[] chest,
+		float[] head, float[] right, float[] left) {
 		body(now, chest, head);
 		limbs(now, fight, track, right, left);
 		track.before.set(track.hands);
@@ -136,7 +150,10 @@ final class HeldArms {
 		// (arms that can't fold are laid on it too, as near as they come)
 		track.laid = held != null && both(held);
 		HANDS.straight = !folds;
-		if (track.laid) {
+		if (track.laid && goesOn && track.blade.eased) {
+			track.grip.set(held.rig.grip);
+			track.line.set(held.rig.blade);
+		} else if (track.laid) {
 			onto(track, now, held, age, chest, head, 0.0F, null);
 		} else {
 			clear(now, held, fight);
@@ -154,7 +171,7 @@ final class HeldArms {
 		track.line.set(held.rig.blade);
 		if (reach != null) {
 			BodyRig.Grip hold = held.hold;
-			SHAFT.clear(track.shaft, age, held.rig.grip, held.rig.blade, reach, in(now, held.rig, chest, head), floor,
+			SHAFT.clear(track.shaft, age, held.rig.grip, held.rig.blade, reach, in(track, now, held.rig, chest, head), floor,
 				new ShaftClear.Arms(mine.side, now.turn[1], shoulder(mine), hold.main() - hold.drawn(), shoulder(others), hold.off() - hold.drawn()), blow);
 		}
 		Vector3f way = ahead(now);

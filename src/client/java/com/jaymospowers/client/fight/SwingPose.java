@@ -345,7 +345,12 @@ public final class SwingPose {
 			apply(state, posed, h.head, h.body, h.rightArm, h.leftArm, h.rightLeg, h.leftLeg);
 		} else if (model instanceof net.minecraft.client.model.monster.illager.IllagerModel<?> illager) {
 			ModelPart root = illager.root();
-			root.getChild("arms").visible = false;
+			if (!PoseGuard.whole(root)) {
+				return;
+			}
+			if (root.hasChild("arms")) {
+				root.getChild("arms").visible = false;
+			}
 			root.getChild("right_arm").visible = root.getChild("left_arm").visible = true;
 			apply(state, posed, root.getChild("head"), root.getChild("body"), root.getChild("right_arm"),
 				root.getChild("left_arm"), root.getChild("right_leg"), root.getChild("left_leg"));

@@ -279,7 +279,8 @@ public final class CrouchPose {
 			return;
 		}
 		// Keep the hip and leg blends together even after vanilla has already switched back to standing.
-		float low = drop * c.bend() + LOW * c.ready() + LOW_DROP * c.low();
+		// (leggings in one stiff piece don't fold: the feet would go into the ground by all of it)
+		float low = (com.jaymospowers.client.fight.PoseGuard.stiffLegs(state) ? 0.0F : drop * c.bend()) + LOW * c.ready() + LOW_DROP * c.low();
 		float sink = Mth.lerp(c.kneel(), low, drop + SINK);
 		poseStack.translate(0.0F, (state.isCrouching ? drop : 0.0F) - sink, 0.0F);
 		if (c.kneel() > 0.0F) {

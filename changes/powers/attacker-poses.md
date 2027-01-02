@@ -24,20 +24,25 @@
 - **Crawling with something in hand, or in stiff armour**: the straight arms go out to the side, clear of the head, and stay up off a flat floor. A
   weapon points on along the arm, flat; it stood in the ground.
 - **Going down to crawl and getting up**: arms, chest, head and weapon go over to the lying pose on the way, not when it's over; the arms and the
-  blade went through the ground first. The knees give as the body sinks. A second hand lets go of a long weapon plainly and lies flat.
+  blade went through the ground first. The knees give as the body sinks, a little at first. At rest the forearms
+  lie beside the face, not in it. A second hand lets go of a long weapon plainly and lies flat.
 - **Feet stay put**: a player or armed mob that stands keeps each foot where it is on the ground and takes a short step when its pose wants it
   elsewhere. Sneaking no longer pushes the feet along or into the ground: the knees bend for it. Where the body is, and what can hit it, is unchanged.
+  Setting off lets a foot go into the walk without a jump, and a body that turns on the spot steps before its feet cross.
+- **Sneaking in Fantasy Armor, Immersive Armors or Knight Armor**: their leggings don't fold, so the body is drawn bent but no lower; the boots
+  were 2 pixels in the ground and slid.
+- **An illager in armour** whose model lacks one of a body's parts no longer stops the game here; that armour is left as it is.
 - **Blows** start and stop over a moment, not in one frame. They land at the same tick as before.
 - **Two-handed blows**: the forearms go less deep into each other, elbows bend no faster than an arm does, and a wide guard stays out of the head.
 - **Fantasy Armor**: its boots go along with a bent knee, and its cape stays on the chest plate in any pose.
-- **Cost**: a long weapon's way out of the body is looked for about once a tick, not every frame, and not at all more than 48 blocks away.
+- **Cost**: a long weapon's way out of the body is looked for about once a tick near where it was, all round only now and then, and not at all more than 48 blocks away.
 - **Gauntlets, web shooters, the web shield and the xenoform band** go along with a bent elbow.
 - **Mobs with a shield** now hold it up in their guard, in the same stance as a player.
 - **Legs stay out of a stair or block** beside the body: a wide stance's foot is drawn in under its hip.
 - Only the drawing changed: `Shields`, `Guard` and `BodyRig` are as they were.
 - `PoseGuard`, `PoseEase`, `ArmClear`, `HeldArms`, `TwoHands`, `ShaftClear`, `StepClear`, `FootHold`, `Extent`, `TurnedBox`, `SwingAnim`, `MobSwingPose`, `ShieldDraw`, `SwingPose`, `SwingItemInHandLayerMixin`, `ItemLayerAccessor`,
   `HitReactionsClient`, `HitPoseModelFeatureRendererMixin`, `PoseLayersLivingEntityRendererMixin`, `ModelPoses`, `GeoArmorPoseMixin`, `NanoLook`, `LimbBends`, `CrawlPose`, `ProneTransition`,
-  `PoseBlend`, `PoseTakeover`, `FantasyCapeMixin`, `ItemStateLayersAccessor`.
+  `PoseBlend`, `PoseTakeover`, `CrouchPose`, `FantasyCapeMixin`, `ItemStateLayersAccessor`.
 - The blade and the handle are measured against the game's own shield shape only; other shields just get the smooth turn.
 - Compiled and checked by numbers on the clips and filmed poses; not built as a mod, and not played. Worn models (Fantasy Armor, nanites,
   wrist gear) were only read and compiled. Immersive Armors' capes and elytra still hang straight behind a turned body.

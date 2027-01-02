@@ -262,8 +262,10 @@ public final class ProneTransition {
 		float c = crouch(down, slide), u = tip(down, slide), pitch = u * Mth.HALF_PI;
 		float hip = 2.0F * HALF_LEG * Mth.cos(pitch) + (-CROUCH_SINK * c * (1.0F - u) + FLAT_RAISE * u * u) * 16.0F / PIXEL;
 		float above = thigh + pitch, room = hip - HALF_LEG * Mth.cos(above), from = Math.max(0.0F, above), to = Mth.HALF_PI;
+		// (a straight leg folds far for the first bit it sinks: that comes in over the crouch)
+		float share = Mth.sqrt(c);
 		if (from >= to || under(from) <= room) {
-			return under(above) <= room ? 0.0F : from - above;
+			return under(above) <= room ? 0.0F : (from - above) * share;
 		}
 		for (int i = 0; i < 8; i++) {
 			float half = (from + to) * 0.5F;
@@ -273,7 +275,7 @@ public final class ProneTransition {
 				to = half;
 			}
 		}
-		return to - above;
+		return (to - above) * share;
 	}
 
 	/** How far below its knee a shin reaches that leans back by {@code angle}. */

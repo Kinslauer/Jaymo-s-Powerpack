@@ -102,6 +102,12 @@ final class PoseEase {
 		return left;
 	}
 
+	/** Whether the change that is going on still will be at {@code now}, with no new one: {@link #step} then eases every part. */
+	static boolean goesOn(Track track, long owner, float now) {
+		float passed = now - track.seen;
+		return track.easing && !track.pinned && owner == track.owner && Math.abs(passed) <= LOST && left(now - track.since) > 0.0F;
+	}
+
 	/** How much of a change {@code since} ticks ago is still to go. */
 	static float left(float since) {
 		float e = Mth.clamp(since / TICKS, 0.0F, 1.0F);

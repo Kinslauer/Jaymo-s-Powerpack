@@ -63,6 +63,11 @@ final class ArmClear {
 		this.in[which].set(box, x, y, z, turn);
 	}
 
+	/** The head, {@code by} bigger every way: what's worn on it. */
+	TurnedBox head(TurnedBox into, float by) {
+		return into.set(this.in[1], by);
+	}
+
 	/** How far a point is outside both (pixels), or, less than nothing, how deep it's in. */
 	float from(Vector3f point) {
 		return Math.min(this.in[0].from(point.x, point.y, point.z), this.in[1].from(point.x, point.y, point.z));

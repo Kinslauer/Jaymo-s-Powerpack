@@ -2,6 +2,7 @@ package com.jaymospowers.client.fight;
 
 import org.joml.Matrix4f;
 import org.joml.Quaternionfc;
+import org.joml.Vector3f;
 
 /** A box turned any way, and how deep two of them are in each other: how far they'd have to be moved to part them. */
 final class TurnedBox {
@@ -14,6 +15,18 @@ final class TurnedBox {
 	TurnedBox set(float[] box, float px, float py, float pz, Quaternionfc turn) {
 		turn(turn);
 		return place(box, px, py, pz);
+	}
+
+	/** {@code other}, {@code by} bigger every way. */
+	TurnedBox set(TurnedBox other, float by) {
+		System.arraycopy(other.axes, 0, this.axes, 0, 9);
+		this.x = other.x;
+		this.y = other.y;
+		this.z = other.z;
+		this.wide = other.wide + by;
+		this.high = other.high + by;
+		this.deep = other.deep + by;
+		return this;
 	}
 
 	/** A box in something that hangs at {@code at} (blocks there, pixels here). */
@@ -64,6 +77,36 @@ final class TurnedBox {
 			w = Math.abs(dx * a[6] + dy * a[7] + dz * a[8]) - this.deep;
 		float ou = Math.max(u, 0.0F), ov = Math.max(v, 0.0F), ow = Math.max(w, 0.0F);
 		return (float) Math.sqrt(ou * ou + ov * ov + ow * ow) + Math.min(0.0F, Math.max(u, Math.max(v, w)));
+	}
+
+	/** Where {@code point} is, seen along this box's own axes from its middle, from {@code of} on in {@code into}. */
+	void seen(Vector3f point, float[] into, int of) {
+		float dx = point.x - this.x, dy = point.y - this.y, dz = point.z - this.z;
+		float[] a = this.axes;
+		into[of] = dx * a[0] + dy * a[1] + dz * a[2];
+		into[of + 1] = dx * a[3] + dy * a[4] + dz * a[5];
+		into[of + 2] = dx * a[6] + dy * a[7] + dz * a[8];
+	}
+
+	/** Whether a line along {@code way} through a point ({@link #seen} so), between {@code from} and {@code to} along it, comes nearer than {@code by} to this box: false only if it doesn't. */
+	boolean near(Vector3f way, float[] point, int of, float from, float to, float by) {
+		float[] a = this.axes;
+		for (int i = 0; i < 3; i++) {
+			float on = way.x * a[3 * i] + way.y * a[3 * i + 1] + way.z * a[3 * i + 2], at = point[of + i], half = (i == 0 ? this.wide : i == 1 ? this.high : this.deep) + by;
+			if (Math.abs(on) < 1.0E-5F) {
+				if (Math.abs(at) > half) {
+					return false;
+				}
+				continue;
+			}
+			float one = (-half - at) / on, two = (half - at) / on;
+			from = Math.max(from, Math.min(one, two));
+			to = Math.min(to, Math.max(one, two));
+			if (from > to) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/** How deep the two are in each other (pixels), 0 when they don't meet: the least overlap seen along any side or pair of edges. */

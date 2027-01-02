@@ -126,6 +126,9 @@ public final class PoseGuard {
 	private static final PoseEase.Parts POSED = new PoseEase.Parts(), SOLVED = new PoseEase.Parts(), NOW = new PoseEase.Parts();
 
 	private static final float[] BENT = new float[2], KNEES = new float[2];
+	/** The legs as they were before anything set their feet on the ground. */
+	private static final Vector3f[] HIPS = {new Vector3f(), new Vector3f()};
+	private static final Quaternionf[] LEGS = {new Quaternionf(), new Quaternionf()};
 	private static final FootHold FEET = new FootHold();
 	/** Slower than this (the walk's own speed) a body stands. */
 	private static final float STANDS = 0.05F;
@@ -142,12 +145,25 @@ public final class PoseGuard {
 	private PoseGuard() {
 	}
 
+	/** Whether an illager's model has all of a body's parts: armour's, a cape's or a hat's may not. */
+	static boolean whole(ModelPart root) {
+		for (String part : BODY_PARTS) {
+			if (!root.hasChild(part)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
 	private static ModelPart @Nullable [] parts(Object model) {
 		if (model instanceof HumanoidModel<?> h) {
 			return PosedCopy.of(h) ? null : new ModelPart[] {h.head, h.body, h.rightArm, h.leftArm, h.rightLeg, h.leftLeg};
 		}
 		if (model instanceof IllagerModel<?> illager) {
 			ModelPart root = illager.root();
+			if (!whole(root)) {
+				return null;
+			}
 			return new ModelPart[] {root.getChild("head"), root.getChild("body"), root.getChild("right_arm"), root.getChild("left_arm"),
 				root.getChild("right_leg"), root.getChild("left_leg")};
 		}
@@ -159,6 +175,7 @@ public final class PoseGuard {
 		com.jaymospowers.client.finisher.FinisherPose.KEY, com.jaymospowers.client.finisher.ScenePose.KEY, com.jaymospowers.client.power.web.WebHeldGrabPose.KEY,
 		com.jaymospowers.client.power.web.WebExecutionPose.KEY, com.jaymospowers.client.power.web.WebRagdoll.KEY};
 	/** Chest armour that is drawn in one piece down the arm (by the mod it's from): an elbow folded inside would come out of it. */
+	private static final String[] BODY_PARTS = {"head", "body", "right_arm", "left_arm", "right_leg", "left_leg"};
 	private static final java.util.Set<String> STIFF = java.util.Set.of("fantasy_armor", "knightarmorweapons", "immersive_armors");
 
 	private static boolean on(HumanoidRenderState state, RenderStateDataKey<?> key) {
@@ -197,6 +214,11 @@ public final class PoseGuard {
 	/** Whether the chest armour is of the kind whose arms can't fold. */
 	public static boolean stiff(HumanoidRenderState state) {
 		return !state.chestEquipment.isEmpty() && STIFF.contains(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(state.chestEquipment.getItem()).getNamespace());
+	}
+
+	/** Whether the leggings are one stiff piece each leg: its knee doesn't fold. */
+	public static boolean stiffLegs(HumanoidRenderState state) {
+		return !state.legsEquipment.isEmpty() && STIFF.contains(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(state.legsEquipment.getItem()).getNamespace());
 	}
 
 	/**
@@ -315,12 +337,13 @@ public final class PoseGuard {
 		HeldArms.about(armed ? SwingPose.reach(state, posed, false) : null, armed && posed.rig.second != null ? SwingPose.reach(state, posed, true) : null,
 			armed && !state.isPassenger ? StepClear.floor(track.steps, state, poseStack, camera, false) : null, armed && posed.blow);
 		boolean folds = clear && folds(model, state);
+		long owner = owner(state, posed, pinned);
 		if (clear) {
 			HeldArms.HANDS.plated = stiff(state);
-			HeldArms.solve(track.arms, NOW, held ? posed : null, posed, folds, state.ageInTicks, chest, head, right, leftArm);
+			HeldArms.solve(track.arms, NOW, held ? posed : null, posed, folds, PoseEase.goesOn(track.ease, owner, state.ageInTicks), state.ageInTicks, chest, head, right, leftArm);
 		}
 		SOLVED.set(NOW);
-		float left = PoseEase.step(track.ease, NOW, owner(state, posed, pinned), pinned, pinned && !PoseTakeover.held(state) && !any(state, HEAD_TOO), state.ageInTicks);
+		float left = PoseEase.step(track.ease, NOW, owner, pinned, pinned && !PoseTakeover.held(state) && !any(state, HEAD_TOO), state.ageInTicks);
 		boolean carried = left > 0.0F && HeldArms.carry(track.arms, NOW, held ? posed : null, posed, left, track.ease.changed, state.ageInTicks, chest, head, right, leftArm);
 		boolean fists = posed != null && posed.hold == com.jaymospowers.fight.anim.BodyRig.Grip.FISTS;
 		for (int i = 0; i < 2; i++) {
@@ -340,10 +363,15 @@ public final class PoseGuard {
 		float passed = state.ageInTicks - track.steps.seen;
 		track.steps.seen = state.ageInTicks;
 		for (int i = 0; i < 2; i++) {
+			HIPS[i].set(NOW.at[RIGHT + 2 + i]);
+			LEGS[i].set(NOW.turn[RIGHT + 2 + i]);
 			float bend = posed == null ? 0.0F : i == 0 ? posed.rig.rightLeg.bend : posed.rig.leftLeg.bend;
 			StepClear.leg(track.steps, i, steps, NOW.at[RIGHT + 2 + i], NOW.turn[RIGHT + 2 + i], bend, passed);
 		}
 		feet(track, model, state, poseStack, camera, near && clear && !state.isPassenger && steps == null && !PoseTakeover.offBalance(state), left);
+		for (int i = 0; i < 2; i++) {
+			HeldArms.stood(track.arms, i, HIPS[i], LEGS[i], NOW.at[RIGHT + 2 + i], NOW.turn[RIGHT + 2 + i], KNEES[i]);
+		}
 		if (StepClear.lifts(track.steps, near && CrawlPose.straightArm(state, true), near && CrawlPose.straightArm(state, false), passed)) {
 			org.joml.Vector4f floor = StepClear.floor(track.steps, state, poseStack, camera, true);
 			for (int i = 0; i < 2 && floor != null; i++) {
@@ -392,7 +420,7 @@ public final class PoseGuard {
 		float floor = ground == null || ground.y < UPRIGHT ? NO_GROUND : ground.w / ground.y;
 		float[] bends = LimbBends.legs(h, state);
 		// (leggings in one stiff piece don't fold)
-		boolean folds = state.legsEquipment.isEmpty() || !STIFF.contains(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(state.legsEquipment.getItem()).getNamespace());
+		boolean folds = !stiffLegs(state);
 		if (camera.pos == null || bends[2] != 0.0F || bends[5] != 0.0F) {
 			track.feet.leave();
 			return;
@@ -437,7 +465,9 @@ public final class PoseGuard {
 
 	private static void lay(Laid laid, Model<?> model, ModelPart[] parts) {
 		if (laid.unfolding && model instanceof IllagerModel<?> illager) {
-			illager.root().getChild("arms").visible = false;
+			if (illager.root().hasChild("arms")) {
+				illager.root().getChild("arms").visible = false;
+			}
 			parts[RIGHT].visible = parts[LEFT].visible = true;
 		}
 		for (int i = 0; i < PoseEase.PARTS; i++) {
@@ -458,7 +488,7 @@ public final class PoseGuard {
 
 	/** The two arms an illager has besides its crossed ones (which are one piece), put where those are. */
 	private static void fold(Model<?> model, ModelPart[] parts) {
-		if (!(model instanceof IllagerModel<?> illager)) {
+		if (!(model instanceof IllagerModel<?> illager) || !illager.root().hasChild("arms")) {
 			return;
 		}
 		ModelPart crossed = illager.root().getChild("arms");

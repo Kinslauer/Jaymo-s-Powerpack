@@ -14,14 +14,16 @@ import org.joml.Vector3f;
 final class FootHold {
 	/** So far from where it's put down a foot may be wanted before it steps; so far that it doesn't wait for the other one (pixels). */
 	private static final float STRIDE = 2.0F, FAR = 5.0F;
-	/** How long a step takes (ticks), how high it goes (pixels), and how fast a foot that isn't held any longer goes back to its pose (pixels a tick). */
-	private static final float STEP = 5.0F, RISE = 1.6F, GOES = 2.5F;
+	/** How long a step takes (ticks), how high it goes (pixels), and how long a leg whose foot isn't held any longer takes to go back to its pose (ticks). */
+	private static final float STEP = 5.0F, RISE = 1.6F, LETS = 5.0F;
+	/** A foot this far over toward the other leg steps whatever that one does (pixels); so far ahead of a body that turns or goes on it's put down at the most (pixels), for so long (ticks). */
+	private static final float CROSSES = 0.4F, LEAD = 1.8F, LEADS = 2.0F;
 	/** The share of a step at either end in which the foot only goes up, or down. */
 	private static final float EARLY = 0.2F;
 	/** This far through a step the foot comes down where it was wanted then. */
-	private static final float AIMED = 0.5F;
+	private static final float AIMED = 0.9F;
 	/** How fast a knee folds for it, on top of its pose (radians a tick). */
-	private static final float FOLDS = 0.7F;
+	private static final float FOLDS = 0.6F;
 	/** A pose that has a foot this far off the ground lifts it (pixels). */
 	private static final float LIFTED = 0.8F;
 	/** Half a leg, half its thickness, and how far a sole's edge, or the sole, may be under before the knee gives (pixels). */
@@ -36,6 +38,11 @@ final class FootHold {
 		private float seen = Float.NaN;
 		private boolean anew;
 		private final float[] more = new float[2];
+		/** How each leg was last turned out of its pose, and how much of that is left since its foot was let go (1 to 0). */
+		private final Quaternionf[] round = {new Quaternionf(), new Quaternionf()};
+		private final float[] left = new float[2];
+		/** Where each foot was wanted last. */
+		private final double[] wantX = new double[2], wantZ = new double[2];
 		private final boolean[] held = new boolean[2];
 
 		/** Whether a foot is away from where its pose has it. */
@@ -47,6 +54,7 @@ final class FootHold {
 		void leave() {
 			this.seen = Float.NaN;
 			this.held[0] = this.held[1] = false;
+			this.left[0] = this.left[1] = this.more[0] = this.more[1] = 0.0F;
 		}
 	}
 
@@ -55,6 +63,7 @@ final class FootHold {
 
 	private final Matrix4f back = new Matrix4f();
 	private final Vector3f foot = new Vector3f(), to = new Vector3f(), is = new Vector3f(), up = new Vector3f();
+	private final Quaternionf shin = new Quaternionf();
 
 	/** Before the legs of a frame at {@code now} (ticks); the ticks since the last one. */
 	static float start(Track track, float now) {
@@ -65,7 +74,7 @@ final class FootHold {
 	}
 
 	/**
-	 * Leg {@code i} (0 the right) hanging at {@code at}, turned by {@code turn} (changed to where it's drawn) and folded by {@code bend}.
+	 * Leg {@code i} (0 the right) hanging at {@code at}, turned by {@code turn} (both changed to where it's drawn) and folded by {@code bend}.
 	 * {@code floor}: how far down the model the ground is (pixels); {@code place}: the model in the world, seen from {@code eyeX}, {@code eyeZ};
 	 * {@code stands}: it isn't walking; {@code folds}: whether its knee can fold. Whether anything was changed; {@link #fold} has the knee.
 	 */
@@ -82,14 +91,30 @@ final class FootHold {
 			off = 0.0F;
 			track.step[i] = -1.0F;
 		}
-		if (!stands || high - SOLE * leans(new Quaternionf(turn).rotateX(bend)) > LIFTED) {
+		if (!stands || high - SOLE * leans(this.shin.set(turn).rotateX(bend)) > LIFTED) {
+			// (the leg goes over into its pose as it's turned and folded: the foot itself may be swinging fast by now)
 			track.step[i] = -1.0F;
-			float keep = off <= 0.0F ? 0.0F : Math.max(0.0F, 1.0F - GOES * passed / off);
-			offX *= keep;
-			offZ *= keep;
-			rise = Math.min(1.0F, off * keep);
+			float left = track.anew ? 0.0F : Math.max(0.0F, track.left[i] - passed / LETS), share = track.left[i] <= 0.0F ? 0.0F : left / track.left[i];
+			track.left[i] = left;
+			track.more[i] *= share;
+			this.fold[i] = bend;
+			if (left <= 0.0F) {
+				track.round[i].identity();
+				track.x[i] = x;
+				track.z[i] = z;
+				return track.held[i] = false;
+			}
+			this.fold[i] += track.more[i];
+			this.shin.identity().slerp(track.round[i], share, track.round[i]);
+			turn.premul(track.round[i]).normalize();
+			sole(turn, this.fold[i], this.foot).add(at);
+			place.transformPosition(this.to.set(this.foot).div(16.0F));
+			track.x[i] = eyeX + this.to.x;
+			track.z[i] = eyeZ + this.to.z;
+			return track.held[i] = true;
 		} else {
-			if (track.step[i] < 0.0F && off > STRIDE && (track.step[1 - i] < 0.0F || off > FAR)) {
+			float across = across(place, (float) offX, (float) offZ) * (i == 0 ? 1.0F : -1.0F);
+			if (track.step[i] < 0.0F && (off > STRIDE && (track.step[1 - i] < 0.0F || off > FAR) || across > CROSSES)) {
 				track.step[i] = 0.0F;
 				track.fromX[i] = x + offX;
 				track.fromZ[i] = z + offZ;
@@ -99,8 +124,11 @@ final class FootHold {
 				// (it's off the ground before it goes anywhere, and there before it's down)
 				float s = Math.min(1.0F, track.step[i]), part = Mth.clamp((s - EARLY) / (1.0F - 2.0F * EARLY), 0.0F, 1.0F), gone = part * part * (3.0F - 2.0F * part);
 				if (part < AIMED) {
-					track.toX[i] = x;
-					track.toZ[i] = z;
+					// (where it'll be wanted once it's down, if the body goes on as it does)
+					double ahead = track.anew || passed <= 0.0F ? 0.0 : (1.0F - s) * STEP / passed + LEADS / passed, goX = (x - track.wantX[i]) * ahead, goZ = (z - track.wantZ[i]) * ahead;
+					double most = LEAD * pixel / Math.max(1.0E-6, Math.sqrt(goX * goX + goZ * goZ));
+					track.toX[i] = x + goX * Math.min(1.0, most);
+					track.toZ[i] = z + goZ * Math.min(1.0, most);
 				}
 				offX = track.toX[i] + (track.fromX[i] - track.toX[i]) * (1.0F - gone) - x;
 				offZ = track.toZ[i] + (track.fromZ[i] - track.toZ[i]) * (1.0F - gone) - z;
@@ -110,17 +138,26 @@ final class FootHold {
 				}
 			}
 		}
+		track.wantX[i] = x;
+		track.wantZ[i] = z;
 		track.x[i] = x + offX;
 		track.z[i] = z + offZ;
 		this.fold[i] = bend;
 		float was = track.more[i];
 		track.more[i] = 0.0F;
 		track.held[i] = offX * offX + offZ * offZ >= 1.0E-8;
-		if (!track.held[i] && high >= -UNDER && rise <= 0.0F) {
+		if (!track.held[i] && high >= -UNDER && rise <= 0.0F && was == 0.0F) {
+			track.left[i] = 0.0F;
+			track.round[i].identity();
 			return false;
 		}
+		this.shin.set(turn).conjugate();
 		this.to.add((float) offX, 0.0F, (float) offZ);
 		this.back.set(place).invert().transformPosition(this.to).mul(16.0F);
+		if (!folds) {
+			// (a straight leg is lifted at the hip)
+			at.y -= rise;
+		}
 		float y = Math.min(this.foot.y, floor + UNDER) - rise;
 		this.to.y = y;
 		for (int n = 0; n < 3; n++) {
@@ -140,11 +177,18 @@ final class FootHold {
 			if (n == 2 || !folds) {
 				track.more[i] = knee - bend;
 				turn.premul(round).normalize();
+				track.round[i].set(turn).mul(this.shin);
+				track.left[i] = 1.0F;
 				break;
 			}
 			this.to.y = Math.min(y, floor - Math.max(0.0F, SOLE * leans(round.mul(turn).rotateX(knee)) - EDGE) - rise);
 		}
 		return true;
+	}
+
+	/** How far something that goes that way in the world goes to the model's own left (pixels). */
+	private static float across(Matrix4f place, float x, float z) {
+		return (x * place.m00() + z * place.m02()) * 16.0F / (place.m00() * place.m00() + place.m01() * place.m01() + place.m02() * place.m02());
 	}
 
 	/** How far a shin turned by {@code shin} leans (the sine of it). */
