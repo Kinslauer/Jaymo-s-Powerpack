@@ -125,7 +125,7 @@ public final class DarktideGuard {
 			return;
 		}
 		long now = player.level().getGameTime();
-		if (live.guarding || !player.isAlive() || player.isSpectator() || now < live.guardLockedUntil || !DarktideWeapons.canGuard(player)
+		if (live.guarding || DarktideUnder.away(player) || !player.isAlive() || player.isSpectator() || now < live.guardLockedUntil || !DarktideWeapons.canGuard(player)
 			|| DarktideStatus.stunned(player) || live.gedan != null) {
 			return;
 		}
@@ -518,6 +518,11 @@ public final class DarktideGuard {
 				DarktideStatus.legHit(player, entity);
 			}
 			DarktideTide.enemy(player, entity);
+		}
+		DarktideBells.stopped(entity, source, blocked);
+		DarktideUnseen.struck(entity, source, taken);
+		if (entity instanceof ServerPlayer player && taken > 0.0F) {
+			DarktideCrescent.hurt(player, source, taken);
 		}
 		if (entity instanceof ServerPlayer player && DarktidePower.has(player) && source.getEntity() instanceof LivingEntity attacker && attacker != player) {
 			DarktideTide.enemy(player, attacker);

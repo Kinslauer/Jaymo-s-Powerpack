@@ -608,6 +608,22 @@ public final class HindsMen {
 		}
 	}
 
+	/**
+	 * Called by Powers (by name): {@code man} was given his life back, or taken, by a stroke inside the Maelstrom's water, and is gone from the
+	 * world. If he was one of theirs, that stroke was his.
+	 */
+	public static void taken(ServerLevel level, Entity man) {
+		Crew c = BY_MAN.get(man.getUUID());
+		if (c == null || !c.gone.add(man.getUUID())) {
+			return;
+		}
+		c.strokes = Math.max(0, c.strokes - 1);
+		c.laid++;
+		if (c.gone.size() >= c.men.size()) {
+			rested(level, c);
+		}
+	}
+
 	/** {@code man} lies down for good: he goes into the ground where he stands. */
 	private static void lay(ServerLevel level, Crew c, Mob man, long now) {
 		c.gone.add(man.getUUID());
