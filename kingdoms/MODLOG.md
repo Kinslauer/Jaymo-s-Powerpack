@@ -33577,3 +33577,40 @@ it always was. With a full stomach nothing changes; with an empty one they start
 
 - Navy captains, pirate captains and ships' masters wear a cocked hat you can knock off and wear yourself. It was only painted on their clothes before.
 - A storm's gusts and tornadoes take hats off heads (with Jaymo's Powers).
+
+## 0.28.79 (2027-01-02): Everything that hides you counts (#4664)
+
+- Fixed: how far off you're noticed now takes in everything that has a say (the light, sneaking, standing still, your hood, and Jaymo's Powers' armour, hiding spots and veils), where the first one asked could stop the others being heard.
+
+## 0.28.80 (2027-01-02): The drowned can be woken (#4664)
+
+- **The drowned can be given their lives back.** One cured by a bell in a Darktide user's Maelstrom wakes on the grass as an ordinary person, in the clothes of the trade he drowned at, with a word to say about it. A stroke that frees or takes one of the Hind's men counts as his.
+
+## 0.28.81 (2027-01-02): Lighthouses stand out at sea (#4666)
+
+- Towns and villages by the sea have a lighthouse, striped red and white, on a rock of its own off the shore, with a jetty and a rowing boat. Its keeper climbs up at dusk to light the lamp and puts it out at dawn, and the beam sweeps round all night, seen from far off.
+- If the keeper is killed the lamp stays dark until somebody lights it with flint and steel or a fire charge.
+- Harbour towns lose the small lighthouse that stood among their houses: theirs stands out at sea too.
+
+## 0.28.82 (2027-01-02): The ringer's bell (#4666)
+
+- **The ringer's bell:** a big bell in a roofed timber frame, rung by pulling its rope. It swings when it's rung, and it's heard 160 blocks off, five times as far as a small bell. Towns have one beside their graves, and one beside their temple, chapel or graveyard.
+- A town's builders will put one up for you: it's on the list with the houses.
+
+## 0.28.83 (2027-01-02): Lean on a wall (#4666)
+
+- **Leaning on walls:** stand still for 4 seconds with your back close to a wall, a post or a fence and you lean on it. Moving, fighting or using anything ends it at once. It's on the ] wheel's gestures too, and takes you to the nearest wall.
+- Townsfolk with nothing to do lean on walls as well.
+- There are five ways to lean: one foot up on the wall, arms folded, a shoulder against it, elbows back on a rail, and sitting on a ledge. Each person has one way they stand at a wall and one for something low.
+
+## 0.28.84 (2027-01-02): Paper walls, sliding doors and tansu in every wood (#4663)
+
+- **In eleven woods** (Feudal Chronicles' shoji and tansu, with their models and art, by permission): oak, birch, mangrove, bamboo and cherry, and Feudal's own black pine, keyaki, kiso cypress, red maple, dark cedar and weeping willow. Each wood has:
+  - a **paper wall** in three patterns (plain, checkered and striped): a pane, framed in that wood. 6 from planks and paper; a stick turns a plain one checkered, two sticks striped.
+  - a **sliding door**: 3 from 4 paper over 2 planks.
+  - a **tansu**, a chest of drawers that holds what a barrel does and stands level facing you: 3 from a chest ringed in planks.
+- **Six new woods' planks, stairs and slabs**: 8 of any planks round a dye (black, orange, brown, red, gray, cyan) give 8 planks of the wood. They count as planks, wooden stairs and wooden slabs everywhere.
+- The walls and doors of vanilla's woods are edged in vanilla's own planks, so a wall matches what it's built with.
+- The first shoji, sliding door and tansu stay as they were. Every tansu opens under the name Tansu.
+- **Fix:** the red and black lacquered planks can be made again. Powers' rule that no planks are made in the grid took them too (see Powers' note).
+- Left out: Feudal's torn and aged paper, open and covered frames, trapdoors, double and triple doors, checkered and striped doors, and its trees.

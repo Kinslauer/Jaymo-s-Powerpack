@@ -80,6 +80,14 @@ final class DarktideLive {
 	boolean rollEvaded;
 	boolean rollHit;
 
+	// V held (DarktideUnder): since when it's down and not yet told from a tap (-1: not), under the water, in someone's bucket
+	long undertowDown = -1L;
+	DarktideUnder.@Nullable Under under;
+	DarktideUnder.@Nullable Bucket bucket;
+
+	// G with a katana: the blade drawn back (DarktideCrescent)
+	DarktideCrescent.@Nullable Windup crescent;
+
 	// R/G/V/B in progress
 	@Nullable Undertow undertow;
 	@Nullable Pounce pounce;

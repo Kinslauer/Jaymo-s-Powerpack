@@ -1,0 +1,9 @@
+{
+  "parent": "jaymoskingdoms:block/woods/shoji_door_bottom_slide",
+  "textures": {
+    "2": "jaymoskingdoms:block/woods/red_maple_planks",
+    "3": "jaymoskingdoms:block/woods/opendoor_bottom",
+    "particle": "jaymoskingdoms:block/woods/red_maple_door_bottom",
+    "bottom": "jaymoskingdoms:block/woods/red_maple_door_bottom"
+  }
+}

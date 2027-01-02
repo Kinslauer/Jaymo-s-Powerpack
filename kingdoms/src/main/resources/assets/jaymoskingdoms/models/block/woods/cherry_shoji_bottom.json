@@ -1,0 +1,8 @@
+{
+  "parent": "jaymoskingdoms:block/woods/shoji_door_bottom",
+  "textures": {
+    "top": "minecraft:block/cherry_planks",
+    "particle": "jaymoskingdoms:block/woods/cherry_door_bottom",
+    "bottom": "jaymoskingdoms:block/woods/cherry_door_bottom"
+  }
+}

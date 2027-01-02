@@ -549,8 +549,9 @@ public final class HindsMen {
 			return;
 		}
 		long now = level.getGameTime();
+		double hear = level.getBlockState(bell).is(RingersBell.BELL) ? RingersBell.CARRY : HEAR;
 		for (Crew c : CREWS.values()) {
-			if (c.ground.distSqr(bell) > HEAR * HEAR || level != Factions.level(level.getServer())) {
+			if (c.ground.distSqr(bell) > hear * hear || level != Factions.level(level.getServer())) {
 				continue;
 			}
 			c.bell = bell.immutable();
@@ -604,6 +605,22 @@ public final class HindsMen {
 		level.playSound(null, next.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.NEUTRAL, 0.8F, 0.8F);
 		lay(level, c, next, now);
 		if (c.gone.size() >= c.men.size() && c.laid > 0) {
+			rested(level, c);
+		}
+	}
+
+	/**
+	 * Called by Powers (by name): {@code man} was given his life back, or taken, by a stroke inside the Maelstrom's water, and is gone from the
+	 * world. If he was one of theirs, that stroke was his.
+	 */
+	public static void taken(ServerLevel level, Entity man) {
+		Crew c = BY_MAN.get(man.getUUID());
+		if (c == null || !c.gone.add(man.getUUID())) {
+			return;
+		}
+		c.strokes = Math.max(0, c.strokes - 1);
+		c.laid++;
+		if (c.gone.size() >= c.men.size()) {
 			rested(level, c);
 		}
 	}

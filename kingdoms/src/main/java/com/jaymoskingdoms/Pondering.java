@@ -113,8 +113,11 @@ public final class Pondering {
 		return upSweep((now - s.from) / (float) Math.max(1L, s.until - s.from)) > 0.5F;
 	}
 
-	/** Whether {@code mob} is stood thinking just now. */
+	/** Whether {@code mob} is stood thinking just now, or leaning on a wall ({@link WallLean}). */
 	public static boolean pondering(Mob mob) {
+		if (WallLean.busy(mob)) {
+			return true;
+		}
 		State s = STATES.get(mob);
 		return s != null && mob.level().getGameTime() < s.until;
 	}
@@ -127,6 +130,11 @@ public final class Pondering {
 	/** Every tick of a mob's AI ({@code NpcStaminaMixin}). */
 	public static void aiStep(Mob mob) {
 		if (!(mob.level() instanceof ServerLevel level) || !NpcPace.humanoid(mob) || mob.isBaby()) {
+			return;
+		}
+		if (WallLean.step(level, mob)) {
+			// (Andy's pick w1) against a wall, or on its way to one
+			ease(mob, false);
 			return;
 		}
 		// (never with a monster or an enemy's soldier in sight: a village stood thinking through a war, Andy 2026-12-11)
@@ -150,13 +158,17 @@ public final class Pondering {
 		if (moving && !s.moving) {
 			s.movingSince = now;
 		}
-		boolean busy = mob instanceof Villager v && (Routines.busy(v) || Meals.eating(v) || Outings.busy(v));
+		boolean busy = about(mob);
 		boolean arrived = !moving && s.moving && now - s.movingSince >= MIN_WALK;
 		boolean done = !busy && s.busy;
 		s.moving = moving;
 		s.busy = busy;
 		ease(mob, moving && nearEnd(mob));
 		if ((arrived || done) && now >= s.next && !busy && calm(mob) && !Frights.dangerNear(mob, Frights.THREAT)) {
+			if (!onDuty(mob, level) && WallLean.seek(level, mob)) {
+				s.next = now + AGAIN_MIN + mob.getRandom().nextInt(AGAIN_MORE);
+				return;
+			}
 			start(level, mob, s, now);
 			return;
 		}
@@ -215,9 +227,7 @@ public final class Pondering {
 	/** Each tick of the beat: kept where it stands, and the kick's dirt or the hum's notes at their moment. */
 	private static void hold(ServerLevel level, Mob mob, State s, long now) {
 		mob.getNavigation().stop();
-		if (mob.getBrain().checkMemory(MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED)) {
-			mob.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
-		}
+		forgetWalk(mob);
 		if (mob.getBrain().checkMemory(MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED)) {
 			mob.getBrain().eraseMemory(MemoryModuleType.LOOK_TARGET);
 		}
@@ -227,6 +237,13 @@ public final class Pondering {
 		} else if (s.emote == Chats.Emote.HUM && into % 15 == 5 && into < Chats.Emote.HUM.ticks) {
 			Vec3 at = mob.getEyePosition().add(Vec3.directionFromRotation(0.0F, mob.getYHeadRot()).scale(0.35));
 			level.sendParticles(ParticleTypes.NOTE, at.x, at.y + 0.35, at.z, 1, 0.0, 0.0, 0.0, mob.getRandom().nextFloat());
+		}
+	}
+
+	/** Where its day wanted it to walk, let go of. */
+	static void forgetWalk(Mob mob) {
+		if (mob.getBrain().checkMemory(MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED)) {
+			mob.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
 		}
 	}
 
@@ -328,6 +345,11 @@ public final class Pondering {
 		} else if (speed.hasModifier(EASE_ID)) {
 			speed.removeModifier(EASE_ID);
 		}
+	}
+
+	/** About something of its day: a routine, a meal, an outing. */
+	static boolean about(Mob mob) {
+		return mob instanceof Villager v && (Routines.busy(v) || Meals.eating(v) || Outings.busy(v));
 	}
 
 	/** Free to stand and think: nothing after it, nothing it's in the middle of, nothing wrong. */

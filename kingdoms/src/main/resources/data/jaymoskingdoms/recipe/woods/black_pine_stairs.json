@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "P  ",
+    "PP ",
+    "PPP"
+  ],
+  "key": {
+    "P": "jaymoskingdoms:black_pine_planks"
+  },
+  "result": {
+    "count": 4,
+    "id": "jaymoskingdoms:black_pine_stairs"
+  }
+}

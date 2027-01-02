@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP",
+    "PDP",
+    "PPP"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "D": "minecraft:black_dye"
+  },
+  "result": {
+    "count": 8,
+    "id": "jaymoskingdoms:black_pine_planks"
+  }
+}

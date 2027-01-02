@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP"
+  ],
+  "key": {
+    "P": "jaymoskingdoms:weeping_willow_planks"
+  },
+  "result": {
+    "count": 6,
+    "id": "jaymoskingdoms:weeping_willow_slab"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "jaymoskingdoms:block/woods/shoji_frame/bamboo_shoji_frame"
+  }
+}

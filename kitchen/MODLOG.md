@@ -5764,3 +5764,7 @@ Andy's pick: big schools show as dark patches moving under the water.
   (`ArmourStands.where`), and a lock on an arm or leg of somebody without limb hitboxes aims at the right side
   (`LockOnRegions.sideOf`). All four had left and right swapped.
 - Game test `LimbSidesTests.kitchensBladesTakeTheLimbLookedAt`; not played.
+
+## 0.10.62 (2027-01-02): Everything that hides you counts (#4664)
+
+- Fixed: quiet hides, hiding spots and a feeding animal's dulled eyes now all count towards how far off you're noticed, where one could cut out the others.

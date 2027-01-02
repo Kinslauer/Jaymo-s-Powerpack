@@ -497,39 +497,6 @@ public final class StyleBuildings {
 		return s.done();
 	}
 
-	/** A whitewashed lighthouse (5 x 5): a tapering tower, a lantern room with a beacon-lit lamp, a rail. */
-	static Blueprint lighthouse(Look l) {
-		Buildings.Sketch s = new Buildings.Sketch("lighthouse", 7, 7, 20);
-		for (int y = 0; y <= 13; y++) {
-			int in = y >= 8 ? 2 : y >= 4 ? 1 : 0;
-			for (int x = in; x < 7 - in; x++) {
-				for (int z = in; z < 7 - in; z++) {
-					boolean edge = x == in || x == 6 - in || z == in || z == 6 - in;
-					if (y == 0 || edge) {
-						s.set(x, y, z, y % 4 == 3 && edge ? named("blue_concrete", Blocks.LAPIS_BLOCK) : l.wall());
-					}
-				}
-			}
-		}
-		s.door(3, 1, 0, Direction.NORTH, l.door());
-		for (int y = 1; y <= 12; y++) {
-			s.set(3, y, 2, Buildings.Sketch.facing(Blocks.LADDER, Direction.SOUTH));
-		}
-		for (int x = 1; x <= 5; x++) {
-			for (int z = 1; z <= 5; z++) {
-				boolean edge = x == 1 || x == 5 || z == 1 || z == 5;
-				s.set(x, 14, z, edge ? l.fence() : l.floor());
-				if (edge) {
-					s.set(x, 15, z, Blocks.GLASS.defaultBlockState());
-					s.set(x, 16, z, Blocks.GLASS.defaultBlockState());
-				}
-			}
-		}
-		s.set(3, 15, 3, Blocks.LANTERN.defaultBlockState());
-		s.hip(0, 6, 0, 6, 17, l.roofStairs(), l.roofSlab());
-		return s.done();
-	}
-
 	/** A pile of timber (5 x 3): cut logs stacked, a sawhorse, a splitting block (the timber trade's yard). */
 	static Blueprint timberYard(Look l) {
 		Buildings.Sketch s = new Buildings.Sketch("timber_yard", 7, 5, 5);
