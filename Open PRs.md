@@ -1,19 +1,19 @@
 ---
-updated: 2027-01-01 20:27
+updated: 2027-01-01 20:54
 ---
 # Open PRs
 
-5 open, as of 2027-01-01 20:27. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+4 open, as of 2027-01-01 20:54. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4642](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4642) The old fight features are back: lunge, circling, stepping back, punishing, flinching, losing heart (draft)
-- **Branch:** `claude/closing-lunge` · **Updated:** 2027-01-01 (today)
-- **Checks:** ✅ 10 passed
+- **Branch:** `claude/closing-lunge` · **Updated:** 2027-01-02 (today)
+- **Checks:** ❌ failing: Kingdoms game tests
 - **Agent:** no agent note
 
 ## [#4643](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4643) A shoved person catches their balance, and a broken posture staggers instead of flooring (draft)
 - **Branch:** `claude/bodies-like-flesh` · **Updated:** 2027-01-02 (today)
-- **Checks:** ❌ failing: Kingdoms game tests
+- **Checks:** ⏳ 4 of 11 running
 - **Agent:** no agent note
 
 ## [#4660](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4660) What the AI players found on their second run (draft)
@@ -21,14 +21,9 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ❌ failing: Kingdoms game tests
 - **Agent:** no agent note
 
-## [#4665](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4665) The Reaper takes moves from what you kill, and Death's Raiment (draft)
-- **Branch:** `claude/reaper-scythe-moves` · **Updated:** 2027-01-02 (today)
+## [#4670](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4670) Baskets, fishing nets and a boiling pot for the shore (fg-nets) (draft)
+- **Branch:** `claude/shore-things` · **Updated:** 2027-01-02 (today)
 - **Checks:** ⏳ 1 of 11 running
-- **Agent:** no agent note
-
-## [#4668](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4668) The long-range charged cut ends instead of freezing the pose
-- **Branch:** `claude/project-thread-urvjvf` · **Updated:** 2027-01-02 (today)
-- **Checks:** ⏳ 2 of 9 running
 - **Agent:** no agent note
 
 ## Work with no PR
