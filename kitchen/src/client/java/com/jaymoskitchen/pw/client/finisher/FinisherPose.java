@@ -918,7 +918,7 @@ public final class FinisherPose {
 		// (after the body's turn, forward is -Z)
 		poseStack.translate(0.0F, -KneelLegs.sunk(pose.legs().hip(pose.t())), -pose.step());
 		poseStack.translate(0.0F, HIP, 0.0F);
-		poseStack.rotateDegrees(Axis.YP, key.twist() * w);
+		poseStack.rotateDegrees(Axis.YP, (pose.rightHanded() ? key.twist() : -key.twist()) * w);
 		poseStack.rotateDegrees(Axis.XP, -key.pitch() * w);
 		poseStack.translate(0.0F, -HIP, 0.0F);
 	}
@@ -953,8 +953,8 @@ public final class FinisherPose {
 		}
 		float w = Mth.clamp(track.memoTime, 0.0F, 1.0F);
 		// (the main hand's leg is the keys' right one)
-		float knee = pose.legs().leg(pose.rightHanded() ? h.rightLeg : h.leftLeg, 0, pose.t(), w, key.pitch(), key.twist(), 0.08F * m, PIVOT, 1.0F);
-		float other = pose.legs().leg(pose.rightHanded() ? h.leftLeg : h.rightLeg, 1, pose.t(), w, key.pitch(), key.twist(), -0.08F * m, PIVOT, 1.0F);
+		float knee = pose.legs().leg(pose.rightHanded() ? h.rightLeg : h.leftLeg, 0, pose.t(), w, key.pitch(), key.twist() * m, 0.08F * m, PIVOT, 1.0F);
+		float other = pose.legs().leg(pose.rightHanded() ? h.leftLeg : h.rightLeg, 1, pose.t(), w, key.pitch(), key.twist() * m, -0.08F * m, PIVOT, 1.0F);
 		if (!(track.memo instanceof float[])) {
 			track.memo = new float[2];
 		}

@@ -110,7 +110,7 @@ final class ShaftClear {
 			this.box[5] = -reach.from();
 			float least = Float.MAX_VALUE, had = track.rollTo;
 			for (int i = 0; i <= 2 * ROLL / ROLLS; i++) {
-				float roll = ((i & 1) == 0 ? -1 : 1) * ((i + 1) / 2) * ROLLS, cost = Math.abs(roll) * (blow ? STRUCK : WORTH) + (anew ? 0.0F : Math.abs(roll - had) * WORTH);
+				float roll = ((i & 1) == 0 ? -this.hand : this.hand) * ((i + 1) / 2) * ROLLS, cost = Math.abs(roll) * (blow ? STRUCK : WORTH) + (anew ? 0.0F : Math.abs(roll - had) * WORTH);
 				if (cost >= least) {
 					continue;
 				}
@@ -161,6 +161,8 @@ final class ShaftClear {
 	private final TurnedBox held = new TurnedBox();
 	private final float[] box = new float[6], is = new float[SEEN];
 	private @Nullable Arms arms;
+	/** Which hand the weapon is in (1 the right, -1 the left): the ways it can go are tried in the mirrored order for the left, so that it ends up as a right-hander's does. */
+	int hand = 1;
 	private float easy, most;
 	// (used over and over: one search after the other)
 	private final Vector3f at = new Vector3f(), end = new Vector3f(), line = new Vector3f(), way = new Vector3f(), move = new Vector3f(), step = new Vector3f();
@@ -361,7 +363,7 @@ final class ShaftClear {
 			float fine = round == 0 ? LOOK : LOOK * 0.35F;
 			for (int i = 0; i < SIDES; i++) {
 				float side = (i + round * 0.5F) * Mth.TWO_PI / SIDES;
-				blade.transform(this.end.set(Mth.cos(side), Mth.sin(side), 0.0F));
+				blade.transform(this.end.set(Mth.cos(side), this.hand * Mth.sin(side), 0.0F));
 				this.turn.rotationAxis(fine * Mth.DEG_TO_RAD, this.end).mul(this.middle);
 				attempt(turning(degrees(this.turn)) + this.step.length() * AWAY + fine * OTHER, this.turn, this.step, grip, blade, reach, body, floor);
 			}
@@ -378,7 +380,7 @@ final class ShaftClear {
 	private void whole(boolean anew, Vector3f grip, Quaternionf blade, Reach reach, TurnedBox[] body, @Nullable Vector4f floor) {
 		int ways = this.arms == null ? 0 : 3;
 		for (int way = 0; way < WAYS; way++) {
-			blade.transform(this.about[way].set(ROUND[way])).cross(this.line, this.across[way]);
+			blade.transform(this.about[way].set(ROUND[way].x, this.hand * ROUND[way].y, 0.0F)).cross(this.line, this.across[way]);
 			this.toward[way] = this.had.x * this.about[way].x + this.had.y * this.about[way].y + this.had.z * this.about[way].z;
 		}
 		int found = -1, round = 0;

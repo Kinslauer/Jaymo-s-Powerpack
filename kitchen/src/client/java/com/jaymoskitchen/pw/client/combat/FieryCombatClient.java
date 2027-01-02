@@ -150,6 +150,9 @@ public final class FieryCombatClient {
 		}
 		// (2026-12-15) a long or hanging guard held after the guard came down keeps its pose (GuardForms.HELD)
 		boolean guard = guarding(entity) || raised || com.jaymoskitchen.pw.combat.GuardForms.held(entity);
+		if (entity instanceof Player && com.jaymoskitchen.pw.client.PoseTakeover.leavesClip(entity.getId(), guard)) {
+			return null;
+		}
 		boolean moving = entity.getDeltaMovement().horizontalDistanceSqr() > 0.0004 && !BashPose.striking(entity);
 		boolean left = entity.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT;
 		String stance = stance(entity, weapon);

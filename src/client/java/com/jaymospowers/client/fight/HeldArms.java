@@ -93,6 +93,7 @@ final class HeldArms {
 			return;
 		}
 		BodyRig rig = held.rig;
+		SHAFT.hand = held.hand;
 		if (reach != null) {
 			SHAFT.clear(track.shaft, age, rig.grip, rig.blade, reach, in(track, now, rig, chest, head), floor, null, blow);
 		}
@@ -180,6 +181,7 @@ final class HeldArms {
 		ArmClear.Limb mine = main(held) == RIGHT ? ONE : OTHER, others = main(held) == RIGHT ? OTHER : ONE;
 		track.grip.set(held.rig.grip);
 		track.line.set(held.rig.blade);
+		SHAFT.hand = HANDS.hand = held.hand;
 		if (reach != null) {
 			BodyRig.Grip hold = held.hold;
 			shoulder(mine, ON.main);

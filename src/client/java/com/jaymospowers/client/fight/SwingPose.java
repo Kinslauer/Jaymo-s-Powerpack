@@ -100,6 +100,8 @@ public final class SwingPose {
 		int clip;
 		/** A stroke is being struck (not drawn back from, nor held in guard). */
 		boolean blow;
+		/** Only standing ready: neither striking nor guarding. */
+		boolean rest;
 
 		Posed(float[] pose, int hand, boolean slim, float headYaw, float headPitch, Grip hold, boolean offFree, boolean sprite) {
 			this.hold = hold;
@@ -153,6 +155,10 @@ public final class SwingPose {
 		}
 		if (!own && anim.state == 0 && anim.guard == null && com.jaymospowers.client.ProneTransition.rising(player, partialTicks)) {
 			return; // (still on the ground, getting up: the weapon comes up with the body, unless it strikes)
+		}
+		boolean rest = anim.state == 0 && anim.guard == null;
+		if (!own && rest && com.jaymospowers.client.power.gravity.GravityArmPose.reaches(player)) {
+			return; // (the arm is held out to what it lifts)
 		}
 		anim.ownView = own;
 		boolean shielding = anim.shieldGuard && anim.guard != null && com.jaymospowers.fight.Shields.hand(player) != null;
@@ -208,6 +214,7 @@ public final class SwingPose {
 		posed.armless = armless;
 		posed.clip = anim.style.ordinal();
 		posed.blow = anim.striking();
+		posed.rest = rest;
 		posed.sink = evading == null || own ? 0.0F : evading.evade().sink * evading.lean();
 		posed.stance = evading == null || own ? 0.0F : evading.lean();
 		posed.ownView = own;
@@ -236,6 +243,31 @@ public final class SwingPose {
 			Minecraft.getInstance().getItemModelResolver().updateForLiving(posed.blade, stack, ItemDisplayContext.NONE, player);
 		}
 		state.setData(KEY, posed);
+	}
+
+	/**
+	 * Once every pose is on {@code state}, before any of it is drawn: a stance at rest leaves the arms and the weapon to a
+	 * move that has them, and a blow or a guard leaves them to whatever has the whole body. Your own view keeps its hands.
+	 */
+	public static void giveWay(net.minecraft.client.renderer.entity.state.LivingEntityRenderState state) {
+		Posed posed = state.getData(KEY);
+		if (posed == null || posed.ownView) {
+			return;
+		}
+		if (posed.legs != null) {
+			// (hands on somebody, or a charged punch: that stays, and comes out of whatever else is on)
+			if (posed.under != null && gives(state, posed.under)) {
+				posed.under = null;
+			}
+			return;
+		}
+		if (gives(state, posed)) {
+			state.setData(KEY, null);
+		}
+	}
+
+	private static boolean gives(net.minecraft.client.renderer.entity.state.LivingEntityRenderState state, Posed posed) {
+		return posed.rest ? com.jaymospowers.client.PoseTakeover.restYields(state) : com.jaymospowers.client.PoseTakeover.taken(state);
 	}
 
 	/** An Arsenal's off hand turned to void in {@code renderState}: how far (0 to 1), below 0 for the right arm. */
@@ -473,6 +505,7 @@ public final class SwingPose {
 	}
 
 	private static final PoseStack LINE = new PoseStack();
+	private static final Quaternionf EDGE = new Quaternionf();
 
 	/** Where {@link #submitItem} draws a weapon, in the model's space (blocks): the same matrix every time. */
 	static org.joml.Matrix4f line(ItemStackRenderState item, org.joml.Vector3f grip, Quaternionf blade) {
@@ -514,7 +547,12 @@ public final class SwingPose {
 		boolean other = arm != state.mainArm;
 		org.joml.Vector3f grip = other ? rig.offGrip : rig.grip;
 		poses.translate(grip.x / 16.0F, grip.y / 16.0F, grip.z / 16.0F);
-		poses.rotate(other ? rig.offBlade : rig.blade);
+		Quaternionf blade = EDGE.set(other ? rig.offBlade : rig.blade);
+		if (arm == HumanoidArm.LEFT && (posed.sprite || HeldLine.turned(item, state.leftHandItemStack))) {
+			// (half round about its own line, for the edge to lead there too)
+			blade.rotateZ(Mth.PI);
+		}
+		poses.rotate(blade);
 		if (posed.sprite) {
 			poses.translate(0.0F, 0.0F, -GRIP_TO_CENTER / 16.0F);
 			poses.rotate(ALIGN_TEXTURE);
@@ -527,7 +565,7 @@ public final class SwingPose {
 				poses.scale(VIEW_CLAYMORE_WIDE, VIEW_CLAYMORE_LONG, VIEW_CLAYMORE_WIDE);
 			}
 			HeldLine.lay(item, poses);
-			org.joml.Matrix4f turn = posed.ownView ? null : PoseGuard.hold(state, arm == HumanoidArm.RIGHT ? state.rightHandItemStack : state.leftHandItemStack, arm, line(item, grip, other ? rig.offBlade : rig.blade));
+			org.joml.Matrix4f turn = posed.ownView ? null : PoseGuard.hold(state, arm == HumanoidArm.RIGHT ? state.rightHandItemStack : state.leftHandItemStack, arm, line(item, grip, blade));
 			if (turn != null) {
 				poses.mulPose(turn);
 			}

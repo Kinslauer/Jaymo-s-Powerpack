@@ -38,11 +38,15 @@
 - **Stamped Out** walks right up to the head, lifts the knee high and stamps down on top of them, three times. The foot came down beside the other one, on the ground.
 - **A knee folded for a step** unfolds from there if the body stops in the middle of it, and a foot that stood apart is lifted to its place as a finisher starts.
 - **A finisher in combat mode** isn't overlaid by the weapon's stance or a guard any more.
+- **A weapon's stance gives way** to whatever else has the arms (carrying, hanging from a ledge, climbing...): the held item was still turned as the stance has it.
+  Sitting down to meditate, shadow arts and emotes are no longer covered by it either.
+- **The first step out of a stance** lifts its foot clear of the ground: it was dragged forward 3 to 4 pixels. (`FootHold`)
+- **Left-handers** kick with the back leg (it was the one they stand on), and a finisher turns their body the right way round.
 - **A sprinter's heel** no longer swings up into the trunk.
 - **Cost**: a fighter's pose is worked out on kept memory, and feet and legs beyond 48 blocks are left alone.
 - Only with Kitchen's own fighting (without Jaymo's Powers). Only the drawing changed: reach, timing and damage are as before.
-- `FinisherPose`, `KneelWalk`, `KneelLegs`, `PoseTakeover`, `BashPose`, `TrunkLean`, `PoseEase`, `ArmClear`, `StepClear`, `StepStance`, `FootHold`, `RunPose`, `WornView`, `HungCoat`, `DrawnPoses`, `DecorationLayerBodyMixin`, `ImmersiveCapeMixin`, `ModelPartViewsMixin`, `GeoArmorPoseMixin`, `FantasyCapeMixin`, `WornFolds`, `KneeBend`, `ModelPartCubesAccessor`, `TurnedBox`, `CombatPoses`, `HitStopClient`, `HitPoseModelFeatureRendererMixin`,
+- `FinisherPose`, `KneelWalk`, `KneelLegs`, `PoseTakeover`, `BashPose`, `TrunkLean`, `PoseEase`, `ArmClear`, `StepClear`, `StepStance`, `FootHold`, `RunPose`, `WornView`, `HungCoat`, `DrawnPoses`, `ArmedPose`, `DecorationLayerBodyMixin`, `ImmersiveCapeMixin`, `ModelPartViewsMixin`, `GeoArmorPoseMixin`, `FantasyCapeMixin`, `WornFolds`, `KneeBend`, `ModelPartCubesAccessor`, `TurnedBox`, `CombatPoses`, `HitStopClient`, `HitPoseModelFeatureRendererMixin`,
   `PoseLayersLivingEntityRendererMixin`, `WornFoldsHumanoidArmorLayerMixin`, `WornFoldsSubmitNodeCollectionMixin`, `FieryAnimations`,
   `FieryCombatClient`.
 - Compiled and checked by numbers on filmed poses; not built as a mod, and not played. The charge and its step
-  were replayed outside the game; the worn models were only compiled; left-handers and mobs were not checked at all.
+  were replayed outside the game; the worn models were only compiled; mobs were not checked at all, left-handers only by reading and by numbers.

@@ -117,3 +117,14 @@
   and then neither drew it. (`ScytheBend`, `KneeBend`)
 - **Someone being finished on their feet** rocks on the edge of their feet instead of through the ground, their legs no longer swing as if they ran,
   and each blow comes on over two ticks, not in one frame. (`VictimPose`)
+- **A stance at rest gives way to whatever else the body is doing**: with a greatsword always, and in combat mode with anything, it was laid over tending,
+  washing, carrying, throwing a rock, hanging from a ledge or a bar, balancing, swimming, sitting, emotes, flying and most powers, so the arms stood in the stance while the body did the rest. A blow or
+  a raised guard still shows over those, but not over a body that is carried, held, downed or falling limp, or whose hands are full. Armed mobs the same.
+  The arms ease out of the stance. (`PoseTakeover`, `SwingPose`, `MobSwingPose`, `PoseGuard`, `GravityArmPose`, `MaskPose`)
+- **The first step out of a stance** lifts its foot clear of the ground: it was dragged forward 3 to 4 pixels. (`FootHold`)
+- **Left-handers**: long weapons find the same way out of the body as a right-hander's, in a mirror (elbows were up to 67 degrees off), a finisher turns the body the right
+  way round (the fists were up to 19 pixels from where the move has them), and an axe or a blade leads with its edge, not its back.
+  Left-handed mobs too. (`ShaftClear`, `TwoHands`, `HeldArms`, `FinisherPose`, `HeldLine`, `SwingPose`)
+- **In GeckoLib boots** the elbows ease as well when a guard goes up or down; they snapped up to 110 degrees in one frame, as the boots, which have no arms, were asked how the arms
+  are bent. (`PoseGuard`, `PoseEase`, `KneeBend`)
+- These last three were checked by numbers outside the game only. The symbiote's held grab and the Darktide moves still use the right arm whichever hand is the main one.

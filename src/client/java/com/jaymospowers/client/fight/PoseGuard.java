@@ -61,9 +61,9 @@ public final class PoseGuard {
 		/** Which parts are changed, a bit for each; and of each how it's moved and how it's turned (x, y, z and x, y, z, w). Null if none is. */
 		int changed;
 		float @Nullable [] change;
-		/** What each limb is folded more: the angle, the joint and 1 if sideways. Null if nothing is; {@code told}: that's known. */
+		/** What each limb is folded more: the angle, the joint and 1 if sideways. Null if nothing is; {@code told}: of which that's known, a bit for each. */
 		float @Nullable [] bends;
-		boolean told;
+		int told;
 		/** How far the elbows are folded to hold a long weapon in both hands, the right and the left (radians); and whether that's all, also during a change. */
 		float foldRight, foldLeft;
 		/** How much further the knees are folded for the feet to stay on the ground, the right and the left (radians). */
@@ -86,6 +86,8 @@ public final class PoseGuard {
 		final PoseEase.Track ease = new PoseEase.Track();
 		final HeldArms.Track arms = new HeldArms.Track();
 		final StepClear.Track steps = new StepClear.Track();
+		/** When a fighter's pose was last on (its age in ticks). */
+		float fought = Float.NEGATIVE_INFINITY;
 		final FootHold.Track feet = new FootHold.Track();
 		final HeadClear.Track chin = new HeadClear.Track();
 		final Grasp[] grasps = {new Grasp(), new Grasp()};
@@ -391,6 +393,12 @@ public final class PoseGuard {
 			armed && !state.isPassenger ? StepClear.floor(track.steps, state, poseStack, camera, false) : null, armed && posed.blow);
 		boolean folds = clear && folds(model, state);
 		boolean moves = pinned && any(state, ARMS_FREE);
+		// (out of a stance the arms have some way to go to where another pose has them: they ease there, wherever that is)
+		float since = state.ageInTicks - track.fought;
+		boolean off = pinned && posed == null && since >= 0.0F && since <= PoseEase.TICKS;
+		if (posed != null) {
+			track.fought = state.ageInTicks;
+		}
 		// (nothing else it does in such a move begins it anew)
 		long owner = moves ? MOVES : owner(state, posed, pinned);
 		if (clear) {
@@ -401,7 +409,7 @@ public final class PoseGuard {
 			HeldArms.apart(NOW, chest, head, right, leftArm);
 		}
 		SOLVED.set(NOW);
-		float left = PoseEase.step(track.ease, NOW, owner, pinned, pinned && !PoseTakeover.held(state) && !any(state, HEAD_TOO), moves, state.ageInTicks);
+		float left = PoseEase.step(track.ease, NOW, owner, pinned, pinned && !PoseTakeover.held(state) && !any(state, HEAD_TOO), moves || off, state.ageInTicks);
 		boolean carried = left > 0.0F && HeldArms.carry(track.arms, NOW, held ? posed : null, posed, left, track.ease.changed, state.ageInTicks, chest, head, right, leftArm);
 		boolean fists = posed != null && posed.hold == com.jaymospowers.fight.anim.BodyRig.Grip.FISTS;
 		for (int i = 0; i < 2; i++) {
@@ -704,7 +712,7 @@ public final class PoseGuard {
 		if (laid == null || !(model instanceof HumanoidModel<?> h)) {
 			return;
 		}
-		if (laid.told && laid.bends == null) {
+		if (laid.told == ALL && laid.bends == null) {
 			return;
 		}
 		ModelPart[] limbs = LIMBS;
@@ -712,8 +720,8 @@ public final class PoseGuard {
 		limbs[1] = h.leftArm;
 		limbs[2] = h.rightLeg;
 		limbs[3] = h.leftLeg;
-		if (!laid.told) {
-			// (every model with this state is folded alike: the first one tells)
+		if (laid.told != ALL) {
+			// (every model with this state is folded alike: the first one that has the limb tells)
 			tell(laid, limbs);
 		}
 		float[] bends = laid.bends;
@@ -722,15 +730,24 @@ public final class PoseGuard {
 		}
 	}
 
+	private static final int ALL = (1 << PoseEase.LIMBS) - 1;
+
 	private static void tell(Laid laid, ModelPart[] limbs) {
-		laid.told = true;
 		float[][] bends = BENDS;
+		int told = 0;
 		for (int i = 0; i < limbs.length; i++) {
 			bends[i][0] = bends[i][1] = bends[i][2] = 0.0F;
-			KneeBend.read(limbs[i], bends[i], 0);
+			if ((laid.told & 1 << i) == 0 && KneeBend.has(limbs[i])) {
+				told |= 1 << i;
+				KneeBend.read(limbs[i], bends[i], 0);
+			}
 		}
+		if (told == 0) {
+			return;
+		}
+		laid.told |= told;
 		float underRight = fit(bends[0], laid.foldRight), underLeft = fit(bends[1], laid.foldLeft);
-		PoseEase.bend(laid.track.ease, bends, laid.left, laid.laid);
+		PoseEase.bend(laid.track.ease, told, bends, laid.left, laid.laid);
 		bends[0][0] -= laid.foldRight + underRight;
 		bends[1][0] -= laid.foldLeft + underLeft;
 		for (int i = 0; i < 2; i++) {
@@ -742,9 +759,13 @@ public final class PoseGuard {
 			}
 		}
 		if (bends[0][0] != 0.0F || bends[1][0] != 0.0F || bends[2][0] != 0.0F || bends[3][0] != 0.0F) {
-			laid.bends = new float[3 * limbs.length];
+			if (laid.bends == null) {
+				laid.bends = new float[3 * limbs.length];
+			}
 			for (int i = 0; i < limbs.length; i++) {
-				System.arraycopy(bends[i], 0, laid.bends, 3 * i, 3);
+				if ((told & 1 << i) != 0) {
+					System.arraycopy(bends[i], 0, laid.bends, 3 * i, 3);
+				}
 			}
 		}
 	}

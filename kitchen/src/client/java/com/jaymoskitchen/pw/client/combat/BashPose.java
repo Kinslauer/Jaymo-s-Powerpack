@@ -286,13 +286,14 @@ public final class BashPose {
 		// (the foot on the weapon's side stands back, so the other one leads)
 		if (rightLeg != null) {
 			posed.trunk().leg(rightLeg, !posed.right());
-			if (posed.kind() == Bash.KICK) {
-				rightLeg.xRot = Mth.lerp(e, rightLeg.xRot, KICK_LEG);
-				rightLeg.zRot = Mth.lerp(e, rightLeg.zRot, 0.0F);
-			}
 		}
 		if (leftLeg != null) {
 			posed.trunk().leg(leftLeg, posed.right());
+		}
+		ModelPart kicks = posed.right() ? rightLeg : leftLeg;
+		if (posed.kind() == Bash.KICK && kicks != null) {
+			kicks.xRot = Mth.lerp(e, kicks.xRot, KICK_LEG);
+			kicks.zRot = Mth.lerp(e, kicks.zRot, 0.0F);
 		}
 		if (head != null) {
 			posed.trunk().head(head, LOOK);

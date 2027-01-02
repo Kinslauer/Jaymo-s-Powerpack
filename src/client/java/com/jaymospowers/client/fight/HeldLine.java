@@ -5,9 +5,12 @@ import com.jaymospowers.client.mixin.ItemStateLayersAccessor;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Map;
 import java.util.WeakHashMap;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.resources.model.cuboid.ItemTransform;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -51,6 +54,43 @@ final class HeldLine {
 			poses.translate(line.x, 0.0F, line.z);
 			poses.rotate(line.turn);
 		}
+	}
+
+	/** Whether a left hand's hold has the weapon's edge on the same side as the right hand's: each worked out once. */
+	private static final Map<ItemTransform, Boolean> TURNED = new WeakHashMap<>();
+	/** Two holds nearer each other than this are the same (the trace of the turn between them: 60 degrees). */
+	private static final float SAME = 2.0F;
+
+	/**
+	 * Whether {@code item} is to be turned half round in the left hand for its edge to lead. The game holds most things the same way round in
+	 * both hands, but a left hand's strokes are the right one's in a mirror, and would be struck with the back of an axe.
+	 */
+	static boolean turned(ItemStackRenderState item, ItemStack stack) {
+		ItemStateLayersAccessor state = (ItemStateLayersAccessor) item;
+		if (!state.jaymospowers$context().leftHand()) {
+			return false;
+		}
+		ItemTransform hold = ((ItemLayerAccessor) state.jaymospowers$layers()[0]).jaymospowers$transform();
+		Boolean turned = TURNED.get(hold);
+		if (turned == null) {
+			ItemStackRenderState other = new ItemStackRenderState();
+			Minecraft minecraft = Minecraft.getInstance();
+			minecraft.getItemModelResolver().updateForTopItem(other, stack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, minecraft.level, null, 0);
+			turned = !other.isEmpty() && same(hold, ((ItemLayerAccessor) ((ItemStateLayersAccessor) (Object) other).jaymospowers$layers()[0]).jaymospowers$transform());
+			TURNED.put(hold, turned);
+		}
+		return turned;
+	}
+
+	/** Whether {@code left} in the left hand has a weapon just as {@code right} has it in the right one. */
+	static boolean same(ItemTransform left, ItemTransform right) {
+		PoseStack one = new PoseStack(), two = new PoseStack();
+		left.apply(true, one.last());
+		right.apply(false, two.last());
+		Quaternionf turn = one.last().pose().getUnnormalizedRotation(new Quaternionf()).conjugate().mul(two.last().pose().getUnnormalizedRotation(new Quaternionf()));
+		// (held flat side ahead, an edge is to one side in either hand)
+		Vector3f flat = two.last().pose().transformDirection(new Vector3f(0.0F, 0.0F, 1.0F)).normalize();
+		return 4.0F * turn.w * turn.w - 1.0F > SAME && Math.abs(flat.x) > 0.5F;
 	}
 
 	private static Line line(ItemTransform hold, boolean left) {

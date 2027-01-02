@@ -14,6 +14,11 @@ import org.jspecify.annotations.Nullable;
  * as it comes off (or settles on), and come down with it.
  */
 public final class MaskPose {
+	/** Whether the hands are at the face in {@code state}. */
+	public static boolean on(net.minecraft.client.renderer.entity.state.LivingEntityRenderState state) {
+		return state.getData(KEY) != null;
+	}
+
 	static final RenderStateDataKey<Float> KEY = RenderStateDataKey.create(() -> "jaymospowers:mask_motion");
 	/** The arms at the face: raised this far (radians, from hanging), turned in this far. */
 	static final float RAISE = 2.55F, IN = 0.55F;

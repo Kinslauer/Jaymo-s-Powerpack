@@ -98,7 +98,53 @@ public final class PoseTakeover {
 		return false;
 	}
 
+	/** How much of a fall's or a balance's own pose has to show before a resting stance leaves it the arms. */
+	private static final float SHOWS = 0.5F;
+
+	/**
+	 * Whether a fighter only standing ready leaves the arms to another pose: everything that moves them by itself. A blow or
+	 * a raised guard shows over those, unless the body isn't its own ({@link #taken}).
+	 */
+	public static boolean restYields(LivingEntityRenderState s) {
+		if (taken(s) || s.getData(com.jaymospowers.client.armory.RockThrowPose.KEY) != null || s.getData(com.jaymospowers.client.power.darktide.DarktidePose.KEY) != null
+			|| s.getData(com.jaymospowers.client.power.gravity.GravityKneelPose.KEY) != null || s.getData(ChronoReelPose.KEY) != null
+			|| s.getData(com.jaymospowers.client.SlingPose.HEAVE_KEY) != null) {
+			return true;
+		}
+		FreefallPose.Fall fall = s.getData(FreefallPose.KEY);
+		if (fall != null && fall.strength() >= SHOWS) {
+			return true;
+		}
+		if (!(s instanceof AvatarRenderState avatar)) {
+			return fall == null && mobPosedOtherwise(s);
+		}
+		CrouchPose.Crouch crouch = s.getData(CrouchPose.KEY);
+		com.jaymospowers.client.freerun.BalancePose.Balance balance = s.getData(com.jaymospowers.client.freerun.BalancePose.KEY);
+		return crouch != null && crouch.kneel() > 0.0F || balance != null && balance.in() >= SHOWS
+			|| s.getData(com.jaymospowers.client.wet.WashPose.KEY) != null || com.jaymospowers.client.costume.MaskPose.on(s)
+			|| s.getData(com.jaymospowers.client.power.web.WebCounterPose.KEY) != null || s.getData(com.jaymospowers.client.power.nanite.look.SuitCallPose.KEY) != null
+			|| s.getData(com.jaymospowers.client.freerun.WeaponStabPose.KEY) != null || s.getData(com.jaymospowers.client.power.arsenal.ArsenalMovesPose.KEY) != null
+			|| s.getData(com.jaymospowers.client.power.arsenal.ArsenalStanceShow.KEY) != null
+			|| s.getData(com.jaymospowers.client.water.DivePose.KEY) != null || s.getData(com.jaymospowers.client.water.DivePose.AIR) != null
+			|| moves(avatar);
+	}
+
+	/** Whether somebody or something else has the whole body, or both hands are full with a body of their own: no blow or guard shows over that. */
+	public static boolean taken(LivingEntityRenderState s) {
+		com.jaymospowers.client.power.gravity.GravityKneelPose.Kneel kneel = s.getData(com.jaymospowers.client.power.gravity.GravityKneelPose.KEY);
+		return s.getData(CarryPose.CARRIER_KEY) != null || s.getData(CarryPose.HELD_KEY) != null || s.getData(CarryPose.THROWN_KEY) != null
+			|| s.getData(com.jaymospowers.client.finisher.FinisherPose.KEY) != null || com.jaymospowers.client.finisher.ScenePose.on(s)
+			|| s.getData(com.jaymospowers.client.wounds.VictimPose.KEY) != null || com.jaymospowers.client.wounds.DownedPose.down(s)
+			|| com.jaymospowers.client.wounds.TrippedPose.tripped(s) || s.getData(SlingPose.LYING_KEY) != null
+			|| s.getData(WebRagdoll.KEY) != null || s.getData(com.jaymospowers.client.power.web.WebHeldGrabPose.KEY) != null
+			|| s.getData(com.jaymospowers.client.power.web.WebExecutionPose.KEY) != null || s.getData(MountClimbPose.KEY) != null
+			|| kneel != null && kneel.down() >= SHOWS || s.getData(com.jaymospowers.client.power.gravity.GravityGraspPose.KEY) != null
+			|| holding(s, true) || cuddled(s);
+	}
+
 	public static void beginDraw(LivingEntityRenderState state, net.minecraft.client.model.Model<?> model) {
+		// (only now is every pose on the state: they're put there in no order)
+		com.jaymospowers.client.fight.SwingPose.giveWay(state);
 		drawing = state;
 		drawingForeignRig = false;
 		Integer mob = state.getData(MOB_ID);
@@ -227,6 +273,33 @@ public final class PoseTakeover {
 		}
 		for (net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<?> key : kitchenKeys) {
 			Object value = s.getData(key);
+			if (value != null && !Boolean.FALSE.equals(value)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Kitchen's keys of somebody dragging or carrying a corpse in both arms, then the one held in a hand. */
+	private static final String[][] KITCHEN_HOLDS = {{"com.jaymoskitchen.client.corpse.DragPose", "KEY"}, {"com.jaymoskitchen.client.corpse.CarryPose", "KEY"},
+		{"com.jaymoskitchen.client.corpse.CarryPose", "ONE_HAND"}};
+	private static net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<?> @Nullable [] holdKeys;
+
+	/** Whether {@code s} has one of Kitchen's corpses in hand ({@code both}: in both arms). */
+	private static boolean holding(LivingEntityRenderState s, boolean both) {
+		if (holdKeys == null) {
+			net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<?>[] keys = new net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<?>[KITCHEN_HOLDS.length];
+			for (int i = 0; i < keys.length; i++) {
+				try {
+					keys[i] = (net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<?>) Class.forName(KITCHEN_HOLDS[i][0]).getField(KITCHEN_HOLDS[i][1]).get(null);
+				} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+					// (not in this Kitchen)
+				}
+			}
+			holdKeys = keys;
+		}
+		for (int i = 0; i < (both ? 2 : 3); i++) {
+			Object value = holdKeys[i] == null ? null : s.getData(holdKeys[i]);
 			if (value != null && !Boolean.FALSE.equals(value)) {
 				return true;
 			}
@@ -414,9 +487,25 @@ public final class PoseTakeover {
 	}
 
 	public static boolean posedOtherwise(AvatarRenderState s, boolean allowRun) {
+		return aiming(s) || s.getData(CrouchPose.KEY) != null || s.getData(FreefallPose.KEY) != null || s.getData(com.jaymospowers.client.freerun.BalancePose.KEY) != null
+			|| s.getData(GravityWalkPose.KEY) != null
+			// the symbiote's suit and Living Armor are models of their own over the body, posed the vanilla way (and Living
+			// Armor hunches like a beast, WebFeral): Fresh Animations would move the body out from under them
+			|| s.getData(WebSymbioteClient.SUIT) != null
+			|| com.jaymospowers.client.power.web.WebSuitGrowth.bigBody(s)
+			|| com.jaymospowers.client.power.nanite.NanoLook.posed(s)
+			|| ragdolled(s) || kitchenPosed(s)
+			|| moves(s);
+	}
+
+	/**
+	 * Of {@link #posedOtherwise}, the moves and holds that say where the arms go, whatever's in them: not a sneak, a body
+	 * turned to another down, a body of another make, or a limp one (Kitchen lays that last, and fades it into the stance).
+	 */
+	private static boolean moves(AvatarRenderState s) {
 		// (Kingdoms' shared beds lay a sleeping player beside another: CuddlePose)
-		return aiming(s) || ragdolled(s) || kitchenPosed(s) || cuddled(s) || carryingBlock(s) || s.getData(CrawlPose.KEY) != null || s.getData(LedgePose.KEY) != null
-			|| s.getData(com.jaymospowers.client.freerun.RunPose.SLIDE) != null || s.getData(com.jaymospowers.client.freerun.BalancePose.KEY) != null || s.getData(com.jaymospowers.client.water.SwimStrokePose.KEY) != null || s.getData(com.jaymospowers.client.freerun.UpRunPose.KEY) != null || s.getData(com.jaymospowers.client.freerun.BarHangPose.KEY) != null || s.getData(MeditatePose.KEY) != null || EmotePose.on(s) || s.getData(com.jaymospowers.client.wounds.TendPose.KEY) != null || s.getData(CrouchPose.KEY) != null || s.getData(FreefallPose.KEY) != null
+		return holding(s, false) || cuddled(s) || carryingBlock(s) || s.getData(CrawlPose.KEY) != null || s.getData(LedgePose.KEY) != null
+			|| s.getData(com.jaymospowers.client.freerun.RunPose.SLIDE) != null || s.getData(com.jaymospowers.client.water.SwimStrokePose.KEY) != null || s.getData(com.jaymospowers.client.freerun.UpRunPose.KEY) != null || s.getData(com.jaymospowers.client.freerun.BarHangPose.KEY) != null || s.getData(MeditatePose.KEY) != null || EmotePose.on(s) || s.getData(com.jaymospowers.client.wounds.TendPose.KEY) != null
 			|| com.jaymospowers.client.fight.EvadePose.takesOver(s)
 			|| s.getData(com.jaymospowers.client.freerun.moves.RunMovesPose.KEY) != null
 			|| s.getData(com.jaymospowers.client.finisher.FinisherPose.KEY) != null || com.jaymospowers.client.finisher.ScenePose.on(s)
@@ -425,7 +514,7 @@ public final class PoseTakeover {
 			|| com.jaymospowers.client.wounds.TrippedPose.tripped(s) || com.jaymospowers.client.hats.HatPickupPose.on(s)
 			|| s.getData(CarryPose.CARRIER_KEY) != null || s.getData(CarryPose.HELD_KEY) != null || s.getData(CarryPose.THROWN_KEY) != null
 			|| WindPose.posed(s)
-			|| s.getData(GravityWalkPose.KEY) != null || s.getData(GravityBoardPose.KEY) != null || s.getData(GravityKneelPose.KEY) != null
+			|| s.getData(GravityBoardPose.KEY) != null || s.getData(GravityKneelPose.KEY) != null
 			|| s.getData(DarktidePose.KEY) != null || s.getData(DarktidePose.CRAWL) != null
 			|| s.getData(WebWallRunPose.KEY) != null || s.getData(WebParkourPose.KEY) != null
 			|| s.getData(WebBodyPose.KEY) != null || s.getData(WebArms.KEY) != null
@@ -436,10 +525,6 @@ public final class PoseTakeover {
 			|| s.getData(WebRagdoll.KEY) != null || s.getData(WebSymbioteClient.SLAM) != null || s.getData(WebSymbioteClient.CHARGE) != null
 			|| s.getData(com.jaymospowers.client.power.web.WebBrutePose.KEY) != null
 			|| s.getData(WebSymbioteClient.ROAR) != null || s.getData(WebSymbioteClient.EATING) != null
-			// the symbiote's suit and Living Armor are models of their own over the body, posed the vanilla way (and Living
-			// Armor hunches like a beast, WebFeral): Fresh Animations would move the body out from under them
-			|| s.getData(WebSymbioteClient.SUIT) != null
-			|| com.jaymospowers.client.power.web.WebSuitGrowth.bigBody(s)
 			|| s.getData(com.jaymospowers.client.power.web.WebSuitGrowth.KEY) != null
 			|| s.getData(ChronoFlowPose.KEY) != null || s.getData(ChronoReelPose.KEY) != null
 			|| false || false
@@ -450,7 +535,6 @@ public final class PoseTakeover {
 			|| s.getData(com.jaymospowers.client.power.smoke.SmokeMovePose.KEY) != null
 			|| s.getData(com.jaymospowers.client.power.cryo.CryoPose.KEY) != null
 			|| s.getData(com.jaymospowers.client.rig.RigPose.KEY) != null || s.getData(com.jaymospowers.client.wreaths.WreathPose.KEY) != null
-			|| com.jaymospowers.client.power.nanite.NanoLook.posed(s)
 			|| Boolean.TRUE.equals(s.getData(ZFighterGuardPose.KEY))
 			|| Boolean.TRUE.equals(s.getData(com.jaymospowers.client.power.zfighter.ZFighterFiringPose.KEY))
 			|| s.getData(com.jaymospowers.client.power.zfighter.RaceHoldClient.STRETCH) != null

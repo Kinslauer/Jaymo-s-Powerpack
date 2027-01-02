@@ -146,6 +146,8 @@ final class TwoHands {
 	private float turns, bends;
 	/** The arms can't fold: a hand nearer than an arm is long has its shoulder go back, or slides away. */
 	boolean straight;
+	/** Which hand leads (1 the right, -1 the left), as {@link ShaftClear#hand}. */
+	int hand = 1;
 	/** They're in stiff sleeves with shoulder guards, which are to stay off the head. */
 	boolean plated;
 
@@ -360,7 +362,7 @@ final class TwoHands {
 		Vector3f best = this.best.zero(), to = this.to, step = this.step;
 		for (int i = -1; i < 2 * WAYS && (i < WAYS || least > CROSSED); i++) {
 			float round = i * Mth.TWO_PI / WAYS;
-			to.set(Mth.cos(round), Mth.sin(round), 0.0F).mul(i < 0 ? 0.0F : i < WAYS ? BESIDE : WIDE);
+			to.set(this.hand * Mth.cos(round), Mth.sin(round), 0.0F).mul(i < 0 ? 0.0F : i < WAYS ? BESIDE : WIDE);
 			blade.transform(step.set(to).sub(track.beside));
 			float cost = to.distance(track.to) * STAY, off = to.length();
 			if (cost >= least) {

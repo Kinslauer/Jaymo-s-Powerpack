@@ -45,7 +45,7 @@ final class FootHold {
 	/** Further than this from where such a pose has it a foot that's let go is lifted there (pixels). */
 	private static final float PUTS = 1.0F;
 	/** How far the knee of a foot that was left behind folds as it comes after (radians), and how far its hip gives (pixels). */
-	private static final float COMES = 0.6F, COMES_UP = 1.0F;
+	private static final float COMES = 0.6F, COMES_UP = 1.6F;
 	/** A walk under this pace (the limbs' own, as the game has it) stands; one that's stopping, its pace down by more than such a share a tick, does as soon as its body goes no faster than this (blocks a tick). */
 	private static final float STANDS = 0.05F, STOPS = 0.05F, SLOWS = 0.15F;
 

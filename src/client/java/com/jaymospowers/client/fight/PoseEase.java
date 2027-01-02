@@ -55,8 +55,8 @@ final class PoseEase {
 		private final float[][] bent = new float[LIMBS][3], bendOff = new float[LIMBS][3];
 		/** So many of its parts ease, and of its limbs: the hands or feet of a pose that has come may be at one spot. */
 		private int parts, limbs;
-		/** The pose has changed, and how far its elbows and knees are off isn't known yet. */
-		private boolean bends;
+		/** The pose has changed, and how far these of its elbows and knees are off isn't known yet: a bit for each. */
+		private int bends;
 		/** The pose has changed this frame. */
 		boolean changed;
 
@@ -82,7 +82,8 @@ final class PoseEase {
 		float passed = now - track.seen;
 		track.changed = false;
 		if (!(Math.abs(passed) <= LOST)) {
-			track.easing = track.bends = false;
+			track.easing = false;
+			track.bends = 0;
 			track.owner = owner;
 			for (int i = 0; i < LIMBS; i++) {
 				track.bent[i][0] = track.bendOff[i][0] = 0.0F;
@@ -96,7 +97,7 @@ final class PoseEase {
 			track.parts = arms ? UPPER : !pinned ? PARTS : head ? 1 : 0;
 			track.limbs = arms ? 2 : pinned ? 0 : LIMBS;
 			track.easing = track.parts > 0;
-			track.bends = track.limbs > 0;
+			track.bends = (1 << track.limbs) - 1;
 			track.since = now;
 			for (int i = track.limbs; i < LIMBS; i++) {
 				track.bendOff[i][0] = 0.0F;
@@ -153,14 +154,17 @@ final class PoseEase {
 
 	/** How far limb {@code i} is folded at this point of a change, before it's drawn: {@code now} is how far its pose folds it, {@code left} what's to go. */
 	static float bent(Track track, int i, float now, float left) {
-		return left <= 0.0F || i >= track.limbs ? now : now + left * (track.bends ? track.bent[i][0] - now : track.bendOff[i][0]);
+		return left <= 0.0F || i >= track.limbs ? now : now + left * ((track.bends & 1 << i) != 0 ? track.bent[i][0] - now : track.bendOff[i][0]);
 	}
 
-	/** {@code bends}: how each elbow and knee is folded (the angle, the joint and 1 if sideways); how much further it's to be is written there. {@code laid}: the elbows are as they're to be. */
-	static void bend(Track track, float[][] bends, float left, boolean laid) {
+	/** {@code told}: the limbs this is for, a bit for each. {@code bends}: how each elbow and knee is folded (the angle, the joint and 1 if sideways); how much further it's to be is written there. {@code laid}: the elbows are as they're to be. */
+	static void bend(Track track, int told, float[][] bends, float left, boolean laid) {
 		for (int i = 0; i < LIMBS; i++) {
+			if ((told & 1 << i) == 0) {
+				continue;
+			}
 			float[] now = bends[i], was = track.bent[i], off = track.bendOff[i];
-			if (track.bends && i < track.limbs) {
+			if ((track.bends & 1 << i) != 0) {
 				// (a joint can't ease from one way of folding into another)
 				boolean alike = now[0] == 0.0F || was[0] == 0.0F || now[2] == was[2];
 				float[] like = now[0] == 0.0F ? was : now;
@@ -178,6 +182,6 @@ final class PoseEase {
 			was[2] = now[2] = straight ? off[2] : now[2];
 			now[0] = more;
 		}
-		track.bends = false;
+		track.bends &= ~told;
 	}
 }

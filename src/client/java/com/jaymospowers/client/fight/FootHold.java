@@ -42,7 +42,7 @@ final class FootHold {
 	/** So long after a body has set off (ticks) a foot may still be where it stood, until it's so far behind its hip (pixels), or its pose swings it on: so much faster than the body goes (its share, and blocks a tick). */
 	private static final float SETS_OFF = 6.0F, BEHIND = 7.0F, SWINGS = 0.25F, SWINGS_BY = 0.02F;
 	/** How far the knee of a foot that was left behind folds as it comes after (radians), and how far its hip gives (pixels). */
-	private static final float COMES = 0.6F, COMES_UP = 1.0F;
+	private static final float COMES = 0.6F, COMES_UP = 1.6F;
 	/** Further than this from where such a pose has it a foot that's let go is lifted there (pixels). */
 	private static final float PUTS = 1.0F;
 	/** A walk under this pace (the limbs' own, as the game has it) stands; one that's stopping, its pace down by more than such a share a tick, does as soon as its body goes no faster than this (blocks a tick). */

@@ -153,7 +153,31 @@ public final class KneeBend {
 
 	private static @Nullable Bent bent(ModelPart part) {
 		Folded folded = folded(part);
-		return folded == null || folded.part == null ? null : (Bent) folded.bent.getFirst();
+		if (folded != null && folded.part != null) {
+			return (Bent) folded.bent.getFirst();
+		}
+		if (((ModelPartCubesAccessor) (Object) part).jaymospowers$cubes().isEmpty()) {
+			// (a limb that is only what hangs on it folds all the same)
+			List<ModelPart> parts = all(part);
+			for (int i = 1; i < parts.size(); i++) {
+				folded = folded(parts.get(i));
+				if (folded != null && folded.part != null) {
+					return (Bent) folded.bent.getFirst();
+				}
+			}
+		}
+		return null;
+	}
+
+	/** Whether {@code limb} has anything to fold: of a boot's model the arms haven't. */
+	public static boolean has(ModelPart limb) {
+		List<ModelPart> parts = all(limb);
+		for (int i = 0; i < parts.size(); i++) {
+			if (!((ModelPartCubesAccessor) (Object) parts.get(i)).jaymospowers$cubes().isEmpty()) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** How {@code part} is bent now: the angle, the joint and 1 if sideways, or null if it's straight. */
