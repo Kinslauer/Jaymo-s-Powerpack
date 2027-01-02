@@ -1,20 +1,19 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "a4878fa355a01d3e6d6de37af9a9f4ec19de5415",
+ "new": "64f2f2a47e3e09d55b32aa68579970fb4fc18e87",
  "cases": [
-  "h_ignivorus_walk",
-  "h_ignivorus_spin",
-  "h_zephyrus_walk",
-  "h_zephyrus_rise",
-  "h_raevyx_land",
-  "h_raevyx_glide",
-  "h_aether_spin",
-  "h_notus_young"
+  "g_charge_axe",
+  "g_bash_angry",
+  "g_bash_husk",
+  "g_push_pillager",
+  "a_push_side",
+  "a_bash_stairs",
+  "b_shove_limp",
+  "g_bash_pillager_armour",
+  "f_cow_side",
+  "f_horse_side",
+  "f_cow_limp"
  ],
- "cases_per_job": 4,
- "time": {
-  "rounds": 1,
-  "machines": 1
- }
+ "cases_per_job": 3
 }

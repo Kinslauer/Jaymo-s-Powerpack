@@ -62,6 +62,10 @@ final class FleshProof {
 		});
 		rig.context.waitTicks(10);
 		try {
+			// (the game draws nobody whose ground it hasn't built yet, which takes a slow machine a while)
+			for (int i = 0; i < 100 && !rig.context.computeOnClient(client -> shows(client, id)); i++) {
+				rig.context.waitTicks(4);
+			}
 			final TreeMap<Double, Double> keys = keys();
 			// how the neck stands with no clip on it
 			final Matrix3f rest = rig.context.computeOnClient(client -> {
@@ -186,6 +190,15 @@ final class FleshProof {
 	@SuppressWarnings("unchecked")
 	static Map<String, AnimationController<?>> controllers(final Minecraft client, final int id) {
 		return (Map<String, AnimationController<?>>) Mods.get(((GeoAnimatable) client.level.getEntity(id)).getAnimatableInstanceCache().getManagerForId(id), "animationControllers");
+	}
+
+	private static boolean shows(final Minecraft client, final int id) {
+		try {
+			neck(client, id, 1.0F);
+			return true;
+		} catch (IllegalStateException e) {
+			return false;
+		}
 	}
 
 	/** The neck's turn against the body, from the boxes of a picture drawn now. */
