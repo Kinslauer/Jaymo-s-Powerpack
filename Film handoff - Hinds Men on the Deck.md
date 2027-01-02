@@ -7,7 +7,7 @@ updated: 2027-01-01
 
 A Darktide cutscene. The drawn version is finished and Andy has it ("Looks great thanks", 2027-01-01). This is the same scene, ready to film in the real game.
 
-**Where the films are (2027-01-01):** the newest real cut, `Hinds Men - real v3.mp4`, is in `Videos\Clips\Modpack Cinema\The Hinds Men`. The drawn film (`Hinds Men - drawn.mp4`, 2:21.8) and v2 are in the same folder, v1 is in its `Old takes`; none are in the vault. Each film in `Modpack Cinema` has its own folder since 2027-01-01 (every old and new path: `Assets/film-hinds-men/modpack-cinema-moves-2027-01-01.txt`). New takes go in `The Hinds Men/New shots`. Drawn and real play side by side, shot by shot, at https://claude.ai/artifact/6wKqAmRKkAiZUC7WAa12Xq (private to Andy), where Andy marks what to fix in the game and what to refilm.
+**Where the films are (2027-01-01):** the newest real cut, `Hinds Men - real v4.mp4`, is in `Videos\Clips\Modpack Cinema\The Hinds Men`. The drawn film (`Hinds Men - drawn.mp4`, 2:21.8) and the older cuts v2 and v3 are in the same folder, v1 is in its `Old takes`; none are in the vault. Each film in `Modpack Cinema` has its own folder since 2027-01-01 (every old and new path: `Assets/film-hinds-men/modpack-cinema-moves-2027-01-01.txt`). New takes go in `The Hinds Men/New shots`. Drawn and real play side by side, shot by shot, at https://claude.ai/artifact/6wKqAmRKkAiZUC7WAa12Xq (private to Andy), where Andy marks what to fix in the game and what to refilm.
 
 **Andy's ask (2027-01-01, 7:31 AM):** "put the rest on the vault so the session that can see the deck can grab it".
 
@@ -180,7 +180,7 @@ Crescent and the dome changed a lot (#4664): Crescent winds up for half a second
 
 ### Refilming (2027-01-01 evening, done)
 
-**The new cut is `Hinds Men - real v3.mp4`** (1:35, with sound), on Andy's PC in `Videos/Clips/Modpack Cinema/The Hinds Men`; the new takes are in its `New shots` folder at film speed, without sound. On the Deck it is `game/film/hinds-men-v3.mp4`. v2 stays as it was. The side-by-side page still shows v2.
+**The newest cut is `Hinds Men - real v4.mp4`** (1:35, with sound): v3 with shot 5 filmed again, every other picture and time the same. **v3 is `Hinds Men - real v3.mp4`**, on Andy's PC in `Videos/Clips/Modpack Cinema/The Hinds Men`; the new takes are in its `New shots` folder at film speed, without sound. On the Deck they are `game/film/hinds-men-v3.mp4` and `hinds-men-v4.mp4`; build v4 with `build-cut-v4.py` and `sound-v4/`. v2 stays as it was. The side-by-side page has copies of both that step picture by picture (`hinds-men-v3-seek.mp4`, `hinds-men-v4-seek.mp4`).
 
 Build in the film game: Powers 0.42.46, Kingdoms 0.28.87, Kitchen 0.10.62. The mods and world from before are in `keep-hind-0.42.40/` on the Deck. In `keep-hind-0.42.39/`, `film1` is the clean world without the lighthouse. Seen fixed in the game: the shade's white outline is gone with the shader on and off, the lighthouse beam is soft and fades, and he comes out of the charged cut's pose by himself.
 
@@ -190,7 +190,7 @@ Page numbers and film files. All takes are `game/film/hind-NAME-tN.mp4`, filmed 
 |---|---|---|
 | 2 | `N02B-t1` | In v3. The lighthouse lit, its beam turning behind the men (Andy: "Yes, with the beam lit"). `N02L-t2` is the dark one, kept |
 | 4 | `N04-t2` | In v3. A body fills the lens from about 15 s |
-| 5 | `N05-t10` | In v3. Yellow pick-up box at 7.3 to 7.6 s, left out of the cut |
+| 5 | `N05-t14` | In v4. The captain is knocked down, not killed, and stays down, so he can be the last stroke's man in 15 (Andy chose "Yes, refilm shot 5", 2027-01-01, 10:14 PM). `N05-t10` is in v3: he dies there |
 | 7 (L06) | `N07-t2` | In v3 |
 | 9 | `N09-t13` | In v3. The harpoon kills him, the shade rises by itself |
 | 13 (L09) | `N13-t6` | In v3, under stars. Stop at 13.2 s, the dome blinks after that |
@@ -202,6 +202,9 @@ Page numbers and film files. All takes are `game/film/hind-NAME-tN.mp4`, filmed 
 - **L08 (page 11) is left out of v3:** it has him alive again after he died in 9. Andy was told and hasn't said either way.
 
 What made takes fail, and the cure (all in the N files and orders):
+- **The captain died in 5.** `FightHind parry 5 set 1.95 14,26,0`: a last number of 0 leaves his health alone, and as the charged cut lands the game's own knock-down (`Tripped.lay`, 200 ticks) puts him on his back.
+- **No parry in 5** (t11): the map-making (Chunky) was still running after the restart, 1 to 4 pictures a second. Wait for its "Task finished" line.
+- **The captain walked up but never swung** (t12): he had killed the keeper in t11, and after coming back from a death no mob attacks a player until they press a movement key (`SpawnCalm`). Tap forward and back once.
 - **He survived the harpoon in 9** (t8, t10, t11). Powers' last hold (`LastHold`): the first killing blow leaves him on one health, then no attack lands for 60 ticks, and it comes back after 600 ticks without damage. `HindThrow` marks it as spent before the throw.
 - **A hunter stood in the lens in 17** (t11). `HindCast` keeps strangers out of the yard, but it goes off at every restart. Every N file now turns it on.
 - **Spectator mode makes him invisible**, and `join.sh` leaves him in it: `gamemode survival` first. `HindFx` prints `FXCHECK` with his invisibility and effects just before each take.

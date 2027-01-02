@@ -1,4 +1,4 @@
-# Page shot 5: the captain is parried, then the R slash (the Sheath Cut) ends him.
+# Page shot 5: the captain is parried, then the Sheath Cut knocks the captain flat, alive (Andy, 2027-01-02).
 java Stop
 java HindBeam off
 cmd gamemode survival @p
@@ -46,8 +46,8 @@ cmd tick rate 10
 wait 2
 java HindLog 130 3
 rec @TAKE@
-path 125 {-4.9,1.6,-4.1;0.2,1.05,-4.5} {-4.5,1.45,-4.5;0.1,0.9,-4.9}
-java FightHind parry 5 set 1.95 14,26,5
+path 125 {-4.9,1.6,-4.1;0.2,1.05,-4.5} {-6.3,1.6,-5.8;0.1,0.85,-5.7}
+java FightHind parry 5 set 1.95 14,26,0
 wait 6
 cmd data merge entity @e[tag=cap,limit=1] {NoAI:0b}
 wait 68

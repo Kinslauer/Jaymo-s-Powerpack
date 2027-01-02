@@ -1,0 +1,44 @@
+piece,mark,shot,at,gain_db,time_comes_from,lands_on
+bed-sea-night,0.5,L01,0,-5.9,start of a shot,start of the cut
+fx-dawn-drips,0.5,N02B,4.7,-12,seen in the picture,the captain comes up out of the water
+music-1-quiet,0.5,N02B,0.30,-1.9,"timed from the other end, so it ends as N05 begins",runs to the end of L03
+fx-gate-steps,0.5,N04,0,-3.9,start of a shot,their feet
+fx-blade-drawn,0.5,L03,0.90,0.8,seen in the picture,the blade appears in his hand
+music-2-fight,0.5,N05,0,-0.6,start of a shot,the beat
+fx-captain-steps,0.5,N05,0.3,-7.3,seen in the picture,the captain walks in
+fx-parry,0.5,N05,0.88,5.5,seen in the picture,the blades meet
+sting-parry,0.5,N05,0.93,-10.8,seen in the picture,same moment
+fx-crescent,0.5,N05,2.03,-5,seen in the picture,his quick cut
+fx-crescent,0.5,N05,2.95,2.5,seen in the picture,the charged cut lands
+fx-bodies-fall,0.5,N05,3.62,0.1,seen in the picture,the captain hits the ground
+fx-undertow-under,0.5,N07,1.20,2.2,seen in the picture,he goes under
+fx-undertow-up,0.5,N07,3.05,2.1,seen in the picture,he comes up
+sting-undertow,0.5,N07,3.07,-14.1,seen in the picture,same moment
+bed-sea-shade,0.5,N09,0,-4.1,start of a shot,start of the shot
+fx-captain-steps,0.5,N09,0,-9,seen in the picture,his feet on the path
+fx-shadow-rises,0.5,N09,1.63,4.4,seen in the picture,the harpoon strikes and the ink bursts
+music-3-shadow,0.5,N09,2.31,-5.1,seen in the picture,his shade starts to rise
+music-4-storm,1.5,N13,0.80,1.0,seen in the picture,the dome starts to rise
+fx-maelstrom,0.5,N13,0.80,6.7,seen in the picture,same moment
+bed-underwater,0.5,N15a,0,-3.9,start of a shot,runs under all three
+stroke-1,0.5,N15a,0.65,4.8,seen in the picture,bell stroke 1
+stroke-2,0.5,N15a,3.02,3.6,seen in the picture,bell stroke 2
+stroke-3,0.5,N15a,4.75,3.4,seen in the picture,bell stroke 3
+stroke-4,0.5,N15a,6.15,4.2,the swing and the ring at his brow,bell stroke 4
+stroke-5,0.5,N15b,0.43,4.5,seen in the picture,bell stroke 5
+stroke-6,0.5,N15b,1.43,3.4,seen in the picture,bell stroke 6
+stroke-7,0.5,N15b,2.57,3.0,seen in the picture,bell stroke 7
+stroke-8,0.5,N15b,3.97,3.4,seen in the picture,bell stroke 8
+music-5-dawn,0.5,N17,0,-4.4,start of a shot,start of the shot
+fx-dawn-drips,0.5,N17,0,-13.6,start of a shot,start of the shot
+fx-crescent,0.5,L05,0.90,5.5,seen in the picture,the cut
+sting-crescent,0.5,L05,0.92,-11.9,seen in the picture,same moment
+fx-bodies-fall,0.5,L05,1.17,0.1,seen in the picture,the first of them hits the ground
+fx-men-rush,0.5,L07,0,-3.8,start of a shot,their feet
+fx-black-tide,0.5,L07,1.13,4.8,seen in the picture,the wave leaves him
+stroke-9,0.5,L10c,1.18,5.9,seen in the picture,"bell stroke 9, the last: the captain"
+fx-water-falls,1.2,L11,1.18,5.5,seen in the picture,the dome comes down
+bed-sea-dawn,0.5,L11,2.2,-6.2,start of a shot,after the water
+hit-shadows-in,1.3,L13,1.33,1.7,seen in the picture,the ring: he is flesh again
+music-6-morning,0.5,L14,0,-5.1,start of a shot,start of the shot
+bell-tenth,0.5,L14,3.25,7.2,seen in the picture,the tenth stroke
