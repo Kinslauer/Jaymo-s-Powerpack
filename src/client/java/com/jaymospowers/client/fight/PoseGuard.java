@@ -88,6 +88,11 @@ public final class PoseGuard {
 		final StepClear.Track steps = new StepClear.Track();
 		final FootHold.Track feet = new FootHold.Track();
 		final Grasp[] grasps = {new Grasp(), new Grasp()};
+		/** Of each part that was changed last: how it was turned before (x, y and z), and what came of it. */
+		final float[] turns = new float[6 * PoseEase.PARTS];
+		/** Whose change that was, and of which parts, a bit for each. */
+		@Nullable Laid turned;
+		int known;
 	}
 
 	private static final class Grasp {
@@ -241,10 +246,10 @@ public final class PoseGuard {
 
 	/**
 	 * Whether a pose that isn't the fight's has this body's arms. The fight's pose is laid after most others: where the arms ({@code now}) are still
-	 * as its rig has them, those of {@link #FREE} under it don't count (a sneak, a fall fading after the landing).
+	 * as its rig has them, those of {@link #FREE} under it don't count (a sneak, a fall fading after the landing). {@code free}: there are any.
 	 */
-	private static boolean otherwise(HumanoidRenderState state, SwingPose.@Nullable Posed posed, PoseEase.Parts now) {
-		if (posed != null && posed.ready && same(posed.rig.rightArm, now, RIGHT) && same(posed.rig.leftArm, now, LEFT)) {
+	private static boolean otherwise(HumanoidRenderState state, SwingPose.@Nullable Posed posed, PoseEase.Parts now, boolean free) {
+		if (free && posed != null && posed.ready && same(posed.rig.rightArm, now, RIGHT) && same(posed.rig.leftArm, now, LEFT)) {
 			for (int i = 0; i < FREE.length; i++) {
 				UNDER[i] = swap(state, FREE[i], null);
 			}
@@ -285,12 +290,25 @@ public final class PoseGuard {
 		return was;
 	}
 
+	/** Which of {@link #FREE} this body has on, a bit for each: for the body that's being seen to. */
+	private static long freeOn;
+
+	/** Finds {@link #freeOn}; whether there's anything of them on the state at all. */
+	private static boolean free(HumanoidRenderState state) {
+		boolean any = false;
+		long on = 0L;
+		for (RenderStateDataKey<?> key : FREE) {
+			Object value = state.getData(key);
+			any |= value != null;
+			on = on << 1 | (value != null && !Boolean.FALSE.equals(value) ? 1L : 0L);
+		}
+		freeOn = on;
+		return any;
+	}
+
 	/** Which poses have this body now, as one number. */
 	private static long owner(HumanoidRenderState state, SwingPose.@Nullable Posed posed, boolean pinned) {
-		long owner = pinned ? 1L : 0L;
-		for (RenderStateDataKey<?> key : FREE) {
-			owner = owner << 1 | (on(state, key) ? 1L : 0L);
-		}
+		long owner = (pinned ? 1L : 0L) << FREE.length | freeOn;
 		owner = owner * 31L + (state.isPassenger ? 1L : 0L);
 		if (posed != null) {
 			// (the rig leans a sneaking body less, from one frame to the next)
@@ -350,8 +368,9 @@ public final class PoseGuard {
 		org.joml.Matrix4f at = poseStack.last().pose();
 		float far = FAR * (float) Math.cbrt(Math.abs(at.determinant3x3()));
 		boolean near = at.m30() * at.m30() + at.m31() * at.m31() + at.m32() * at.m32() < far * far;
+		boolean free = free(state);
 		boolean clear = near && !pinned && !folded && !state.isBaby
-			&& !otherwise(state, posed, NOW);
+			&& !otherwise(state, posed, NOW, free);
 		boolean slim = person != null && person.skin != null && person.skin.model() == PlayerModelType.SLIM;
 		float[] chest = box(parts[1], ArmClear.CHEST, BOXES[0]), head = box(parts[0], ArmClear.HEAD, BOXES[1]), right = box(parts[RIGHT], ArmClear.arm(-1, slim), BOXES[2]),
 			leftArm = box(parts[LEFT], ArmClear.arm(1, slim), BOXES[3]);
@@ -549,11 +568,32 @@ public final class PoseGuard {
 			part.x += change[of];
 			part.y += change[of + 1];
 			part.z += change[of + 2];
+			// (the body and all it wears are posed alike, one after the other)
+			Track track = laid.track;
+			if (track.turned != laid) {
+				track.turned = laid;
+				track.known = 0;
+			}
+			float[] turns = track.turns;
+			int at = 6 * i;
+			if ((track.known & 1 << i) != 0 && turns[at] == part.xRot && turns[at + 1] == part.yRot && turns[at + 2] == part.zRot) {
+				part.xRot = turns[at + 3];
+				part.yRot = turns[at + 4];
+				part.zRot = turns[at + 5];
+				continue;
+			}
+			track.known |= 1 << i;
+			turns[at] = part.xRot;
+			turns[at + 1] = part.yRot;
+			turns[at + 2] = part.zRot;
 			Vector3f angles = TURN.rotationZYX(part.zRot, part.yRot, part.xRot).premul(change[of + 3], change[of + 4], change[of + 5], change[of + 6]).normalize()
 				.getEulerAnglesZYX(POINT);
 			part.xRot = angles.x;
 			part.yRot = angles.y;
 			part.zRot = angles.z;
+			turns[at + 3] = angles.x;
+			turns[at + 4] = angles.y;
+			turns[at + 5] = angles.z;
 		}
 	}
 

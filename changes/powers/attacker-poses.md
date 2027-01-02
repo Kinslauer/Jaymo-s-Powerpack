@@ -42,13 +42,17 @@
 - **Cost**: a long weapon's way out of the body is looked for about once a tick near where it was, all round only now and then, and not at all more than 48 blocks away.
   Nobody's arms, feet or legs are looked after beyond that. What a fighter's pose is worked out with is kept and used again each frame,
   and what kind of weapon or shield is in a hand is asked once a tick.
+- **Cheaper pictures**: a pose or look that isn't on a body is no longer written down for it in every picture (there are hundreds), which every
+  question about its pose had to search through. Whether another pose has a mob is worked out again only when something on it changed, bent
+  limbs are kept on the model part itself, the blocks beside a moving body are looked up once a tick, and armour takes the turns worked out for the body.
 - **Gauntlets, web shooters, the web shield and the xenoform band** go along with a bent elbow.
 - **Mobs with a shield** now hold it up in their guard, in the same stance as a player.
 - **Legs stay out of a stair or block** beside the body: a wide stance's foot is drawn in under its hip.
 - Only the drawing changed: `Shields`, `Guard` and `BodyRig` are as they were.
 - `PoseGuard`, `PoseEase`, `ArmClear`, `HeldArms`, `TwoHands`, `ShaftClear`, `StepClear`, `FootHold`, `WornFolds`, `WornFoldsHumanoidArmorLayerMixin`, `WornFoldsSubmitNodeCollectionMixin`, `Extent`, `HeldKinds`, `HeldLine`, `KneeBend`, `TurnedBox`, `SwingAnim`, `MobSwingPose`, `ShieldDraw`, `SwingPose`, `SwingItemInHandLayerMixin`, `ItemLayerAccessor`,
   `HitReactionsClient`, `HitPoseModelFeatureRendererMixin`, `PoseLayersLivingEntityRendererMixin`, `ModelPoses`, `BodyAnim`, `NpcHolsterClient`, `ModelPartCubesAccessor`, `GeoArmorPoseMixin`, `NanoLook`, `LimbBends`, `CrawlPose`, `ProneTransition`,
-  `PoseBlend`, `PoseTakeover`, `CrouchPose`, `FantasyCapeMixin`, `ItemStateLayersAccessor`.
+  `PoseBlend`, `PoseTakeover`, `CrouchPose`, `FantasyCapeMixin`, `ItemStateLayersAccessor`,
+  `StateDataMixin`, `StateChanges`, `ModelPartFoldedMixin`, `ComponentPatchAccessor`.
 - The blade and the handle are measured against the game's own shield shape only; other shields just get the smooth turn.
 - Compiled and checked by numbers on the clips and filmed poses; not built as a mod, and not played. Worn models (Fantasy Armor, nanites,
   wrist gear) were only read and compiled. Immersive Armors' capes and elytra still hang straight behind a turned body.

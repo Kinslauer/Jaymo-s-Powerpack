@@ -48,7 +48,7 @@ final class StepClear {
 		float seen = Float.NaN;
 		private int tick = Integer.MIN_VALUE;
 		private double x, y, z;
-		private List<AABB> steps = List.of();
+		private final List<AABB> steps = new ArrayList<>();
 		private int floorTick = Integer.MIN_VALUE;
 		private double floorX, floorY, floorZ;
 		private double floor = Double.NaN;
@@ -73,6 +73,11 @@ final class StepClear {
 
 	/** A body that hasn't moved is asked about again after so many ticks (the blocks about it may have changed). */
 	private static final int STILL = 5;
+	/**
+	 * One that moves is asked about once a tick, for this much further round than its legs reach, and up and down (blocks): gone further than that, it's asked
+	 * again at once. (Less down than {@link #FLOOR}, or every block of the ground would be looked at.)
+	 */
+	private static final double ROAM = 0.3, RISE = 0.06;
 
 	private StepClear() {
 	}
@@ -91,21 +96,22 @@ final class StepClear {
 			return null; // (lying, swimming, or drawn on a screen)
 		}
 		int tick = (int) state.ageInTicks;
-		if (Math.abs((long) tick - track.tick) >= STILL || moved(state, track.x, track.y, track.z)) {
+		long since = Math.abs((long) tick - track.tick);
+		double wide = WIDE * state.scale, high = HIGH * state.scale;
+		if (since >= STILL || since > 0 && moved(state, track.x, track.y, track.z) || Math.abs(state.x - track.x) > ROAM || Math.abs(state.y - track.y) > RISE
+			|| Math.abs(state.z - track.z) > ROAM) {
 			track.tick = tick;
 			track.x = state.x;
 			track.y = state.y;
 			track.z = state.z;
-			double wide = WIDE * state.scale;
-			List<AABB> steps = new ArrayList<>();
-			for (VoxelShape shape : level.getBlockCollisionsFromContext(CollisionContext.empty(), new AABB(state.x - wide, state.y + FLOOR, state.z - wide,
-				state.x + wide, state.y + HIGH * state.scale, state.z + wide))) {
-				steps.addAll(shape.toAabbs());
+			double about = wide + ROAM;
+			track.steps.clear();
+			for (VoxelShape shape : level.getBlockCollisionsFromContext(CollisionContext.empty(), new AABB(state.x - about, state.y + FLOOR - RISE, state.z - about,
+				state.x + about, state.y + high + RISE, state.z + about))) {
+				track.steps.addAll(shape.toAabbs());
 			}
-			steps.removeIf(box -> box.maxY <= track.y + FLOOR || box.minY >= track.y + HIGH * state.scale);
-			track.steps = steps;
 		}
-		return track.steps.isEmpty() ? null : near(track.steps, at, eye);
+		return track.steps.isEmpty() ? null : near(track.steps, at, eye, state.x, state.y, state.z, wide, high);
 	}
 
 	/**
@@ -193,31 +199,48 @@ final class StepClear {
 		return LEVEL.set(down, (at.m31() - y) / pixel);
 	}
 
-	/** {@code steps} (the world) seen from a model at {@code at}, itself seen from {@code eye}; good until they're asked for again. */
-	static Near near(List<AABB> steps, Matrix4f at, Vec3 eye) {
+	/**
+	 * Those of {@code steps} (the world) no further than {@code wide} and {@code high} from feet at {@code x}, {@code y}, {@code z}, seen from a model at {@code at}, itself
+	 * seen from {@code eye}; good until they're asked for again. Null if none are.
+	 */
+	static @Nullable Near near(List<AABB> steps, Matrix4f at, Vec3 eye, double x, double y, double z, double wide, double high) {
+		Near near = NEAR;
+		near.count = 0;
+		for (int i = 0; i < steps.size(); i++) {
+			if (by(steps.get(i), x, y, z, wide, high)) {
+				near.count++;
+			}
+		}
+		if (near.count == 0) {
+			return null;
+		}
 		Matrix4f back = BACK.set(at).invert();
 		Quaternionf turn = back.getNormalizedRotation(ROUND);
 		float pixel = (float) Math.cbrt(Math.abs(at.determinant3x3())) / 16.0F;
-		Near near = NEAR;
-		near.count = steps.size();
-		for (int i = 0; i < near.count; i++) {
+		for (int i = 0, n = 0; i < steps.size(); i++) {
 			AABB box = steps.get(i);
+			if (!by(box, x, y, z, wide, high)) {
+				continue;
+			}
 			Vector3f middle = back.transformPosition(POINT.set((float) ((box.minX + box.maxX) * 0.5 - eye.x), (float) ((box.minY + box.maxY) * 0.5 - eye.y),
 				(float) ((box.minZ + box.maxZ) * 0.5 - eye.z))).mul(16.0F);
-			float wide = (float) box.getXsize() * 0.5F / pixel, high = (float) box.getYsize() * 0.5F / pixel, deep = (float) box.getZsize() * 0.5F / pixel;
-			BOX[0] = -wide;
-			BOX[1] = -high;
-			BOX[2] = -deep;
-			BOX[3] = wide;
-			BOX[4] = high;
-			BOX[5] = deep;
-			if (near.steps.size() <= i) {
+			BOX[3] = (float) box.getXsize() * 0.5F / pixel;
+			BOX[4] = (float) box.getYsize() * 0.5F / pixel;
+			BOX[5] = (float) box.getZsize() * 0.5F / pixel;
+			BOX[0] = -BOX[3];
+			BOX[1] = -BOX[4];
+			BOX[2] = -BOX[5];
+			if (near.steps.size() <= n) {
 				near.steps.add(new TurnedBox());
 			}
-			near.steps.get(i).set(BOX, middle.x, middle.y, middle.z, turn);
+			near.steps.get(n++).set(BOX, middle.x, middle.y, middle.z, turn);
 		}
 		turn.transform(near.down.set(0.0F, -1.0F, 0.0F));
 		return near;
+	}
+
+	private static boolean by(AABB box, double x, double y, double z, double wide, double high) {
+		return box.maxY > y + FLOOR && box.minY < y + high && box.maxX > x - wide && box.minX < x + wide && box.maxZ > z - wide && box.minZ < z + wide;
 	}
 
 	/**

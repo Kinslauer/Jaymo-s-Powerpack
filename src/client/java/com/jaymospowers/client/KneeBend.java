@@ -6,8 +6,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Map;
-import java.util.WeakHashMap;
 import java.util.function.BiConsumer;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.core.Direction;
@@ -38,8 +36,17 @@ public final class KneeBend {
 
 	/** Parts drawn bent just now. */
 	private static final List<Folded> SWAPPED = new ArrayList<>();
-	/** Each part's bent boxes, made once. */
-	private static final Map<ModelPart, Folded> FOLDED = new WeakHashMap<>();
+	/** Each part's bent boxes, made once and kept on it. */
+	public interface Kept {
+		@Nullable Object jaymospowers$folded();
+
+		void jaymospowers$folded(Object folded);
+	}
+
+	private static @Nullable Folded folded(ModelPart part) {
+		return (Folded) ((Kept) (Object) part).jaymospowers$folded();
+	}
+
 	// (the render thread's own, used over and over: nothing is made anew for a body that's drawn)
 	private static final List<ModelPart> PARTS = new ArrayList<>();
 	private static final BiConsumer<String, ModelPart> ADD = (name, part) -> PARTS.add(part);
@@ -100,9 +107,9 @@ public final class KneeBend {
 			if (cubes.isEmpty()) {
 				continue;
 			}
-			Folded folded = FOLDED.get(part);
+			Folded folded = folded(part);
 			if (folded == null) {
-				FOLDED.put(part, folded = new Folded());
+				((Kept) (Object) part).jaymospowers$folded(folded = new Folded());
 			} else if (folded.part != null) {
 				continue;
 			}
@@ -137,7 +144,7 @@ public final class KneeBend {
 	}
 
 	private static @Nullable Bent bent(ModelPart part) {
-		Folded folded = FOLDED.get(part);
+		Folded folded = folded(part);
 		return folded == null || folded.part == null ? null : (Bent) folded.bent.getFirst();
 	}
 
@@ -170,7 +177,7 @@ public final class KneeBend {
 		}
 		List<ModelPart> parts = all(limb);
 		for (int p = 0; p < parts.size(); p++) {
-			Folded folded = FOLDED.get(parts.get(p));
+			Folded folded = folded(parts.get(p));
 			for (int i = 0; folded != null && folded.part != null && i < folded.bent.size(); i++) {
 				Bent bent = (Bent) folded.bent.get(i);
 				if (bent.sideways == sideways) {

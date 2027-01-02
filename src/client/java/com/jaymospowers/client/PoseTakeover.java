@@ -61,6 +61,18 @@ public final class PoseTakeover {
 	 * climbing, staggering, bashing, mid-draw/holster, casting ki, or a Kitchen or Kingdoms pose. Fighting stances yield to it.
 	 */
 	public static boolean mobPosedOtherwise(LivingEntityRenderState s) {
+		// (only what's put on the state says so: asked over again many times for every body in every picture)
+		StateChanges known = StateChanges.of(s);
+		int at = known.jaymospowers$changes();
+		if (at != 0 && known.jaymospowers$posedAt() == at) {
+			return known.jaymospowers$posed();
+		}
+		boolean posed = mobPosedNow(s);
+		known.jaymospowers$posed(at, posed);
+		return posed;
+	}
+
+	private static boolean mobPosedNow(LivingEntityRenderState s) {
 		return com.jaymospowers.client.finisher.ScenePose.on(s) || com.jaymospowers.client.wounds.DownedPose.down(s) || s.getData(FreefallPose.KEY) != null || com.jaymospowers.client.wounds.TrippedPose.tripped(s)
 			|| s.getData(CarryPose.HELD_KEY) != null || s.getData(CarryPose.THROWN_KEY) != null
 			|| s.getData(WebRagdoll.KEY) != null || s.getData(com.jaymospowers.client.power.web.WebHeldGrabPose.KEY) != null
