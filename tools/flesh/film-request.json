@@ -1,7 +1,7 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "b5c248d4b1c4c4ed2b6feee72d66ddfd99767907",
+ "new": "93620984a1c9cde3c0841db383d6bebae5121a2f",
  "cases": [
   "r_finisher",
   "r_finisher_sword",
@@ -9,12 +9,11 @@
   "r_finisher_hammer",
   "r_finisher_bow",
   "r_finisher_drop",
-  "f_wolf_side",
-  "f_horse_side",
-  "f_sheep_stairs",
-  "g_folk_limp",
-  "g_folk_shove",
-  "g_guard_shove"
+  "r_grab",
+  "e_grab_head",
+  "g_walk_stop",
+  "g_sprint_bare",
+  "g_sprint_sword"
  ],
  "cases_per_job": 3
 }
