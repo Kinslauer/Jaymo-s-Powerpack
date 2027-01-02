@@ -1246,7 +1246,11 @@ def apart(case, rules, faults):
         M, B = rules.views[rules._view_for(q, c)][:2]
         rest = np.linalg.solve(M[c, :, :3], boxes(M[q], B[q])[0] - M[c, :, 3])
         where = boxes(case.M[:, q], case.B[:, q])[0]
-        now = np.linalg.norm(np.einsum("fij,j->fi", case.M[:, c, :, :3], rest) + case.M[:, c, :, 3] - where, axis=1) * PX
+        due = np.einsum("fij,j->fi", case.M[:, c, :, :3], rest) + case.M[:, c, :, 3]
+        now = np.linalg.norm(due - where, axis=1) * PX
+        # Folded, a piece is only its upper half, whose middle is elsewhere: then the same spot of it is held against its limb.
+        spot = np.einsum("fij,j->fi", case.M[:, q, :, :3], B[q].mean(0)) + case.M[:, q, :, 3]
+        now = np.fmin(now, np.linalg.norm(due - spot, axis=1) * PX)
         check("armour", _label(case, q), _label(case, c), now, 0, where)
     for item, (arm, _end) in rules.holders.items():
         pairs = [(arm, h) for h in np.flatnonzero(case.layer == "held") if case.keys[h][2] == item]
@@ -1336,7 +1340,7 @@ def feet_of(case, view):
         if feet:
             for c, whole in case.limb.items():  # bent, the foot is on the lower half
                 name = case.keys[whole][1]
-                if name in feet and c not in feet[name]:
+                if name in feet and c not in feet[name] and any(case.layer[q] == case.layer[c] for q in feet[name]):  # (not the armour's shin)
                     feet[name].append(c)
             return {k: v for k, v in feet.items() if not any(k == o + BENT for o in feet)}
     return {}
