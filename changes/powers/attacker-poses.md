@@ -48,11 +48,13 @@
 - **Gauntlets, web shooters, the web shield and the xenoform band** go along with a bent elbow.
 - **Mobs with a shield** now hold it up in their guard, in the same stance as a player.
 - **Legs stay out of a stair or block** beside the body: a wide stance's foot is drawn in under its hip.
+- **Armour that poses itself** (Epic Knights, Knight Armor Weapons) now stands, fights, crouches and lies as the body in it does, and bends at the elbow and the knee
+  where its plates allow. Surcoats and plumes stay on their own wearer.
 - Only the drawing changed: `Shields`, `Guard` and `BodyRig` are as they were.
 - `PoseGuard`, `PoseEase`, `ArmClear`, `HeldArms`, `TwoHands`, `ShaftClear`, `StepClear`, `FootHold`, `WornFolds`, `WornFoldsHumanoidArmorLayerMixin`, `WornFoldsSubmitNodeCollectionMixin`, `Extent`, `HeldKinds`, `HeldLine`, `KneeBend`, `TurnedBox`, `SwingAnim`, `MobSwingPose`, `ShieldDraw`, `SwingPose`, `SwingItemInHandLayerMixin`, `ItemLayerAccessor`,
   `HitReactionsClient`, `HitPoseModelFeatureRendererMixin`, `PoseLayersLivingEntityRendererMixin`, `ModelPoses`, `BodyAnim`, `NpcHolsterClient`, `ModelPartCubesAccessor`, `GeoArmorPoseMixin`, `NanoLook`, `LimbBends`, `CrawlPose`, `ProneTransition`,
   `PoseBlend`, `PoseTakeover`, `CrouchPose`, `FantasyCapeMixin`, `ItemStateLayersAccessor`,
-  `StateDataMixin`, `StateChanges`, `ModelPartFoldedMixin`, `ComponentPatchAccessor`.
+  `StateDataMixin`, `StateChanges`, `ModelPartFoldedMixin`, `ComponentPatchAccessor`, `WornView`, `DecorationLayerBodyMixin`.
 - The blade and the handle are measured against the game's own shield shape only; other shields just get the smooth turn.
 - Compiled and checked by numbers on the clips and filmed poses; not built as a mod, and not played. Worn models (Fantasy Armor, nanites,
   wrist gear) were only read and compiled. Immersive Armors' capes and elytra still hang straight behind a turned body.
