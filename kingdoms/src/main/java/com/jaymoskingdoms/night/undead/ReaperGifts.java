@@ -235,7 +235,7 @@ public final class ReaperGifts {
 	}
 
 	/** For the command: every move, none, or one more. False when there is no such move. */
-	static boolean set(ServerPlayer player, String which) {
+	public static boolean set(ServerPlayer player, String which) {
 		if (which.equals("none")) {
 			player.removeAttached(TAKEN);
 		} else if (which.equals("all")) {
@@ -375,7 +375,7 @@ public final class ReaperGifts {
 	}
 
 	/** A killing blow on {@code player} ({@link Reaper}'s, after the one it refuses each day): {@link #SOUL_COST} souls go in their place. True if they did. */
-	static boolean spared(ServerPlayer player, DamageSource source) {
+	public static boolean spared(ServerPlayer player, DamageSource source) {
 		if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || !has(player, SOUL) || SoulArts.souls(player) < SOUL_COST) {
 			return false;
 		}
