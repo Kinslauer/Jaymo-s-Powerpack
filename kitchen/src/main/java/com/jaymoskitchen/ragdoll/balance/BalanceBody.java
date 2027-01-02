@@ -451,6 +451,13 @@ public final class BalanceBody {
 		return was.planted[foot] && now.planted[foot];
 	}
 
+	/** Where the middle of the right (0) or left (1) foot's sole is in the world by the latest tick (its x and z into {@code into}), and whether it's down. */
+	public boolean foot(int foot, double[] into) {
+		into[0] = now.footX[foot];
+		into[1] = now.footZ[foot];
+		return now.planted[foot];
+	}
+
 	/** Whether a figure is the plain standing one. */
 	private static boolean still(Figure f) {
 		return f.turns[3] == 1.0 && f.turns[7] == 1.0 && f.turns[11] == 1.0 && f.turns[15] == 1.0 && f.elbow[0] == 0.0 && f.elbow[1] == 0.0;

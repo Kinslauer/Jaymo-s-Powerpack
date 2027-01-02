@@ -117,6 +117,7 @@ public final class ClientRagdolls {
 
 		/** How a balancing body's arms were turned against its trunk as it's taken over from, null if it's none; and how far the ragdoll's first were from that. */
 		private org.joml.Quaternionf[] armsWere, armsOff;
+		private org.joml.@Nullable Vector3f headWas;
 		private double rolledAt;
 		/** How long (ticks) that takes to go out of them. */
 		private static final float ROLLS = 8.0F;
@@ -126,8 +127,14 @@ public final class ClientRagdolls {
 		 * settle their own way: it goes from the one to the other little by little. {@code right} and {@code left}: as they were drawn.
 		 */
 		void armsWere(org.joml.Quaternionf right, org.joml.Quaternionf left) {
-			armsWere = new org.joml.Quaternionf[] {right, left};
-			armsOff = new org.joml.Quaternionf[2];
+			limbsWere(new org.joml.Quaternionf[] {null, right, left, null, null}, null);
+		}
+
+		/** The same of its head, arms and legs ({@code were}, null for one that's as its points say), and how far its head was off its neck. */
+		void limbsWere(org.joml.Quaternionf[] were, org.joml.@Nullable Vector3f head) {
+			armsWere = were;
+			armsOff = new org.joml.Quaternionf[5];
+			headWas = head;
 			rolledAt = clock;
 		}
 
@@ -361,9 +368,11 @@ public final class ClientRagdolls {
 			if (rolls > 0.0F) {
 				pose.armsWere = armsWere;
 				pose.armsOff = armsOff;
+				pose.headWas = headWas;
 				pose.rolls = rolls;
 			} else {
 				armsWere = armsOff = null;
+				headWas = null;
 			}
 			pose.tucked = tucked * (1.0F - BalanceDraw.smooth((float) (pose.time - tuckedAt) / UNTUCKS));
 		}
@@ -765,6 +774,7 @@ public final class ClientRagdolls {
 			track.tuckedAt = was.tuckedAt;
 			track.armsWere = was.armsWere;
 			track.armsOff = was.armsOff;
+			track.headWas = was.headWas;
 			track.rolledAt = was.rolledAt;
 			track.lay = was.lay;
 			track.begun = was.begun;
@@ -810,6 +820,12 @@ public final class ClientRagdolls {
 		BalanceClient.Track balance = track.rig.shape == RagdollRig.Shape.HUMANOID ? BalanceClient.leaving(id) : null;
 		if (balance == null && track.rig.shape == RagdollRig.Shape.HUMANOID && track.who != null && corpse(id)) {
 			balance = BalanceClient.died(track.who);
+		}
+		if (balance == null && track.rig.shape == RagdollRig.Shape.HUMANOID) {
+			LastLook look = LastLook.of(id, track.who != null && corpse(id) ? track.who : null);
+			if (look != null) {
+				track.limbsWere(look.turns(), look.head());
+			}
 		}
 		Minecraft minecraft = Minecraft.getInstance();
 		if (balance == null || minecraft.getCameraEntity() != null && minecraft.getCameraEntity().getId() == balance.id

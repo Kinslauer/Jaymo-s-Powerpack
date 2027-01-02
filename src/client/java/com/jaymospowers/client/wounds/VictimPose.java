@@ -47,8 +47,6 @@ public final class VictimPose {
 
 	/** A blade or a shot folds them forward, a blunt blow rolls them aside (degrees). */
 	static final float FOLD = 12.0F, STAGGER_FOLD = 6.0F, STAGGER_ROLL = 12.0F;
-	/** How long a blow takes to drive them over (ticks): at once, they'd jump there in one frame. */
-	static final float LAND_TICKS = 2.0F;
 	/** How far out from the middle the feet stand, of the body's width, and how far ahead and behind they reach (blocks, full-sized). */
 	static final float FEET_OUT = 0.42F, FEET_LONG = 0.125F;
 	/** In a hold: pulled back into it, and the twist of fighting it (degrees). */
@@ -189,9 +187,9 @@ public final class VictimPose {
 		}
 	}
 
-	/** The shock of the blow that landed (0-1): coming on over {@link #LAND_TICKS}, then dying away. */
+	/** The shock of the blow that landed (0-1): coming on, then dying away. */
 	private static float jolt(ExecutionReact.React r) {
-		return ExecutionReact.jolt(r) * PoseBlend.smooth(Mth.clamp(r.since() / LAND_TICKS, 0.0F, 1.0F));
+		return ExecutionReact.jolt(r);
 	}
 
 	/** How far a body tipped this far (degrees) is lifted (blocks) so that it rocks on the edge of its feet, not through the ground. */

@@ -773,7 +773,9 @@ public final class RagdollPose {
 	float tucked;
 	private float tucks;
 
-	/** The arms as the balance it fell out of had them, how far the first ones here were from that, and how much of it is left: see {@link ClientRagdolls.Track#armsWere}. */
+	/** How far the head was off the neck in the pose it fell out of (pixels), null for not at all. */
+	org.joml.@org.jspecify.annotations.Nullable Vector3f headWas;
+	/** The limbs (by their place in {@link #limbs}, null for none) as the pose it fell out of had them, how far the first ones here were from that, and how much of it is left: see {@link ClientRagdolls.Track#armsWere}. */
 	Quaternionf[] armsWere, armsOff;
 	float rolls;
 
@@ -1136,12 +1138,17 @@ public final class RagdollPose {
 			part.xRot = angles[l * 3];
 			part.yRot = angles[l * 3 + 1];
 			part.zRot = angles[l * 3 + 2];
-			if (armsWere != null && shape == RagdollRig.Shape.HUMANOID && (l == 1 || l == 2)) {
+			if (armsWere != null && shape == RagdollRig.Shape.HUMANOID && armsWere[l] != null) {
 				Quaternionf turn = BalanceDraw.turn(part);
-				if (armsOff[l - 1] == null) {
-					armsOff[l - 1] = new Quaternionf(turn).conjugate().mul(armsWere[l - 1]);
+				if (armsOff[l] == null) {
+					armsOff[l] = new Quaternionf(turn).conjugate().mul(armsWere[l]);
 				}
-				BalanceDraw.turn(part, turn.mul(Scratch.turn().slerp(armsOff[l - 1], rolls)));
+				BalanceDraw.turn(part, turn.mul(Scratch.turn().slerp(armsOff[l], rolls)));
+				if (l == 0 && headWas != null) {
+					part.x += headWas.x * rolls;
+					part.y += headWas.y * rolls;
+					part.z += headWas.z * rolls;
+				}
 			}
 			if (shape == RagdollRig.Shape.HUMANOID && l > 0) {
 				out(root, l, part);

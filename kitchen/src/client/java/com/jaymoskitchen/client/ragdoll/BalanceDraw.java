@@ -307,6 +307,8 @@ public final class BalanceDraw {
 		}
 		// (nearly every body there is keeps its balance without us, every frame: that ends here)
 		BeastDraw.extract(entity, state, partialTicks);
+		WalkDraw.extract(entity, state, partialTicks);
+		LastLook.extract(entity, state);
 		BalanceClient.Track track = BalanceClient.get(entity);
 		// (your own body in first person keeps still: the view doesn't sway with it)
 		boolean eyes = entity == Minecraft.getInstance().getCameraEntity() && Minecraft.getInstance().options.getCameraType().isFirstPerson();
@@ -338,6 +340,8 @@ public final class BalanceDraw {
 
 	/** After a renderer has turned the body to face its way (the stack at its feet, facing -z, y up): the trunk's lean. */
 	public static void rotate(Model<?> model, LivingEntityRenderState state, PoseStack poseStack) {
+		Frame balance = state.getData(KEY);
+		WalkDraw.rotate(state, poseStack, balance == null ? 0.0F : shown(balance.track, balance.partial));
 		if (!on(state)) {
 			return;
 		}
@@ -426,6 +430,9 @@ public final class BalanceDraw {
 			return;
 		}
 		BeastDraw.walks(model, state);
+		if (state instanceof LivingEntityRenderState living) {
+			WalkDraw.apply(model, living);
+		}
 		if (!on(state)) {
 			return;
 		}
@@ -535,15 +542,19 @@ public final class BalanceDraw {
 	/** Right before the model is drawn, ahead of every other pose's bends (the first to fold a limb has it): the knees and elbows. */
 	public static void fold(Model<?> model, Object renderState) {
 		BeastDraw.fold(model, renderState);
+		LastLook.take(model, renderState);
 		Frame frame = frame(renderState);
+		if (frame == null || frame.share <= 0.0F) {
+			WalkDraw.fold(model, renderState);
+		}
 		if (frame == null) {
 			return;
 		}
 		ModelPart root = model.root();
 		float[] bend = frame.pose.bend;
 		if (frame.share > 0.0F && root.hasChild("right_leg") && root.hasChild("left_leg")) {
-			LimbFolds.knee(root.getChild("right_leg"), bend[BalancePose.R_KNEE] * frame.share);
-			LimbFolds.knee(root.getChild("left_leg"), bend[BalancePose.L_KNEE] * frame.share);
+			LimbFolds.knee(root.getChild("right_leg"), bend[BalancePose.R_KNEE] * frame.share + WalkDraw.knee(renderState, 0, frame.share));
+			LimbFolds.knee(root.getChild("left_leg"), bend[BalancePose.L_KNEE] * frame.share + WalkDraw.knee(renderState, 1, frame.share));
 		}
 		if (folds(frame, true) && root.hasChild("right_arm")) {
 			LimbFolds.elbow(root.getChild("right_arm"), elbow(frame, true));

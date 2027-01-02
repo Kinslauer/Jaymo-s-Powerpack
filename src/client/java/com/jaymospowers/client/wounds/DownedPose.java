@@ -399,7 +399,7 @@ public final class DownedPose {
 		float height = state.boundingBoxHeight / Math.max(entityScale, 0.01F);
 		float width = state.boundingBoxWidth / Math.max(entityScale, 0.01F);
 		if (pose.react() != null) {
-			// a finisher's blow drives the whole body into the ground and it bounces back off it (any model, however it's built)
+			// a finisher's blow throws the whole body up off the ground and it bounces (any model, however it's built)
 			float press = ExecutionReact.press(pose.react()) * Math.min(1.5F, height / ExecutionReact.FULL_HEIGHT) * flat;
 			if (press != 0.0F) {
 				poseStack.translate(0.0F, press, 0.0F);
@@ -488,6 +488,9 @@ public final class DownedPose {
 				PoseBlend.Frame f = new PoseBlend.Frame(parts);
 				pose(f, living, pose);
 				f.put(parts, 1.0F);
+				if (onBack(pose) && !com.jaymospowers.client.EmfCompat.foreignRig(model)) {
+					headUp(parts[0], pose.amount());
+				}
 				if (pose.style() == Style.WALL) {
 					parts[0].z -= WallSit.HEAD_FORWARD * Mth.clamp(pose.amount(), 0.0F, 1.0F);
 				}
@@ -517,6 +520,9 @@ public final class DownedPose {
 			// sat against a wall: the head hung forward off the neck, clear of it
 			m.head.z -= WallSit.HEAD_FORWARD * Mth.clamp(pose.amount(), 0.0F, 1.0F);
 		}
+		if (onBack(pose) && !com.jaymospowers.client.PosedCopy.of(m)) {
+			headUp(m.head, pose.amount());
+		}
 		if (aim != null && (pose.style() == Style.BACK || pose.style() == Style.SHUFFLE) && !com.jaymospowers.client.PosedCopy.of(m)) {
 			// sat up a little at the hips to see over its feet down the shaft or barrel
 			PoseBlend.bend(m, AIM_SIT * raised(aim) * Math.min(1.0F, pose.amount()), 0.0F, 0.0F, 0.0F, 0.0F);
@@ -525,6 +531,29 @@ public final class DownedPose {
 			// now and then it tries to sit up (the upper body lifting at the hips) and sinks back
 			PoseBlend.bend(m, RISE_PITCH * rise(living, pose) * Math.min(1.0F, pose.amount()), 0.0F, 0.0F, 0.0F, 0.0F);
 		}
+	}
+
+	private static boolean onBack(Down pose) {
+		return pose.style() == Style.BACK || pose.style() == Style.SHUFFLE;
+	}
+
+	/** Half how thick a head is and how tall (model pixels), how far behind the neck the ground is for one lying on its back, and how far its head can go back there (radians). */
+	private static final float HEAD_HALF = 4.0F, HEAD_TALL = 8.0F, GROUND_BEHIND = 2.4F, HEAD_BACK = -0.05F;
+
+	/**
+	 * A head is thicker than the chest it's on, so on its back the back of it would be in the ground, the more so turned
+	 * aside: it's brought forward off the neck by as much as it would be ({@code amount} of the fall, as it's only lying then).
+	 */
+	private static void headUp(ModelPart head, float amount) {
+		float lies = Mth.clamp(amount, 0.0F, 1.0F);
+		lies *= lies;
+		if (head.xRot < HEAD_BACK) {
+			head.xRot = Mth.lerp(lies, head.xRot, HEAD_BACK);
+		}
+		// (each corner of it, turned as the game turns a part: about x, then y, then z)
+		float sx = Mth.sin(head.xRot), cx = Mth.cos(head.xRot), sy = Math.abs(Mth.sin(head.yRot)), cy = Mth.cos(head.yRot);
+		float deep = HEAD_HALF * sy + cy * (HEAD_HALF * cx + HEAD_TALL * Math.max(0.0F, -sx));
+		head.z -= Math.max(0.0F, head.z + deep - GROUND_BEHIND) * lies;
 	}
 
 	/** The bones of a GeckoLib body built like a person, in {@link PoseBlend}'s order of parts (each by any of its names). */

@@ -170,7 +170,7 @@ public final class BalanceClient {
 			if (this.weight <= 0.0F && this.weightO <= 0.0F && this.body.resting()) {
 				// from the first frame on, and from where the game has its legs: half one pose and half another, the feet would be in the floor
 				float stride = stride(entity);
-				this.body.met(stride, -stride);
+				this.body.met(WalkDraw.turned(entity, 0, stride), WalkDraw.turned(entity, 1, -stride));
 				this.weight = this.weightO = 1.0F;
 				// (its arms have to come from there too: see #busy)
 				this.fresh = true;
