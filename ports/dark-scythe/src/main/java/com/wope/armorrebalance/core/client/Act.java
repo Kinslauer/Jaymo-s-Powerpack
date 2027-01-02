@@ -46,6 +46,12 @@ public final class Act {
       return this;
    }
 
+   /** Both hands in one's own view all the way through, for an act of bare hands. */
+   Act hands() {
+      this.keys.forEach(k -> k.eye.seen());
+      return this;
+   }
+
    public Act same() {
       this.keys.get(this.keys.size() - 1).eye.set(this.keys.get(this.keys.size() - 2).eye);
       return this;

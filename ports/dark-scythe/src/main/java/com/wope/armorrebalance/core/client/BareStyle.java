@@ -46,17 +46,18 @@ final class BareStyle extends Style {
       this.viewCharge.set(this.viewReady);
       Act jab = this.act(6.0, this.ready)
          .key(0.7, p -> p.trunk(0.12, -0.28, 0.0).free(-3.6, 21.6, -7.4))
-         .eye(p -> p.free(-6.2, -8.8, -13.0))
+         .eye(p -> p.set(this.viewReady).free(-6.2, -8.8, -13.0))
          .key(2.0, p -> p.trunk(0.24, -0.88, 0.03).free(-0.4, 22.6, -14.6).elbow2(-0.6, -0.7, 0.2).feet(0.9, 0.0, -3.4, 0.9, 0.0, 4.8).lift(-1.8))
-         .eye(p -> p.free(-1.0, -4.6, -23.0).hand(7.4, -9.4, -12.0))
+         .eye(p -> p.set(this.viewReady).free(-1.0, -4.6, -23.0).hand(7.4, -9.4, -12.0))
          .key(3.0, p -> p.add(15, 0.02))
+         .same()
          .key(6.0, p -> p.set(this.ready))
          .eye(p -> p.set(this.viewReady))
          .hits(2.0, 1.0, -1.0, 0.6)
          .free(5.0);
       Act cross = this.act(7.0, this.ready)
          .key(0.9, p -> p.trunk(0.1, -0.66, 0.05).hand(4.8, 21.4, -4.2))
-         .eye(p -> p.hand(8.4, -8.6, -10.4))
+         .eye(p -> p.set(this.viewReady).hand(8.4, -8.6, -10.4))
          .key(
             2.3,
             p -> p.trunk(0.32, 0.64, -0.05)
@@ -67,8 +68,9 @@ final class BareStyle extends Style {
                .feet(0.8, 0.0, -1.6, 0.9, 0.0, 3.8)
                .lift(-2.2)
          )
-         .eye(p -> p.hand(1.2, -4.4, -23.5).free(-7.0, -9.8, -12.0))
+         .eye(p -> p.set(this.viewReady).hand(1.2, -4.4, -23.5).free(-7.0, -9.4, -12.4))
          .key(3.4, p -> p.add(15, 0.03))
+         .same()
          .key(7.0, p -> p.set(this.ready))
          .eye(p -> p.set(this.viewReady))
          .hits(2.3, 1.0, -1.0, 0.9)
@@ -77,9 +79,9 @@ final class BareStyle extends Style {
          .key(1.1, p -> p.trunk(0.14, 0.42, 0.07).hand(3.8, 21.8, -6.0).free(-9.0, 19.8, -4.4).elbow2(-0.9, -0.1, 0.3).hips(0.1))
          .eye(p -> p.hand(7.0, -9.2, -12.4).free(-13.0, -7.2, -12.0))
          .key(2.6, p -> p.trunk(0.24, -0.84, -0.06).free(2.0, 22.0, -10.8).elbow2(-0.95, 0.05, 0.1).hips(0.52).feet(0.9, 0.0, -3.0, 0.9, 0.0, 3.6).lift(-2.0))
-         .eye(p -> p.free(2.6, -4.8, -18.0))
+         .eye(p -> p.set(this.viewReady).free(2.6, -4.8, -18.0))
          .key(3.8, p -> p.trunk(0.26, -1.02, -0.06).free(4.2, 21.2, -8.4))
-         .eye(p -> p.free(7.0, -5.8, -14.8))
+         .eye(p -> p.set(this.viewReady).free(7.0, -5.8, -14.8))
          .key(8.0, p -> p.set(this.ready))
          .eye(p -> p.set(this.viewReady))
          .hits(2.6, 1.0, -1.0, 1.1)
@@ -101,7 +103,9 @@ final class BareStyle extends Style {
          )
          .eye(p -> p.hand(11.6, -8.6, -12.8).free(-12.0, -7.4, -12.6).seen())
          .key(5.2, p -> p.add(15, 0.05))
+         .same()
          .key(8.2, p -> p.trunk(0.1, 0.1, 0.0).hand(5.0, 19.8, -6.0).free(-4.8, 19.8, -7.0).feet(0.5, 0.0, -0.8, 0.3, 3.0, 4.6).hips(0.05).lift(-1.4).nod(0.0))
+         .eye(p -> p.set(this.viewReady))
          .key(12.0, p -> p.set(this.ready))
          .eye(p -> p.set(this.viewReady))
          .kicks()
@@ -123,6 +127,7 @@ final class BareStyle extends Style {
          .key(4.4, p -> p.trunk(-0.6, -0.4, 0.04).hand(8.8, 19.0, 1.0).free(-9.0, 20.4, 1.6).feet(0.2, 5.4, -4.2, -1.0, 9.6, 13.0).lift(2.4).nod(0.2))
          .eye(p -> p.hand(12.2, -7.4, -12.6).free(-12.6, -6.4, -12.6).seen())
          .key(7.0, p -> p.add(15, 0.05).add(25, -0.8))
+         .same()
          .key(10.0, p -> p.set(this.ready).trunk(0.38, -0.2, 0.0).lift(-3.4))
          .eye(p -> p.set(this.viewReady).hand(8.0, -10.6, -13.0))
          .key(14.0, p -> p.set(this.ready))
@@ -156,6 +161,10 @@ final class BareStyle extends Style {
          .key(10.0, p -> p.trunk(0.36, -0.2, 0.0).hand(4.0, 18.0, -7.0).free(-4.0, 18.6, -8.6))
          .eye(p -> p.set(this.viewReady))
          .hits(2.9, 1.0, -1.0, 1.6);
+      for (Act a : new Act[]{jab, cross, hook, kick, this.rush, this.plunge}) {
+         a.hands();
+      }
+
       this.dig = this.act(6.0, this.stand)
          .key(1.4, p -> p.trunk(0.02, -0.24, 0.0).hand(5.6, 22.0, -5.2).elbow(0.8, -0.3, 0.4))
          .eye(p -> p.hand(8.6, -6.4, -12.4))
