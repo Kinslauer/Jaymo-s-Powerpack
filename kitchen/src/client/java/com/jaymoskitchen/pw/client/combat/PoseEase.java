@@ -3,9 +3,8 @@ package com.jaymoskitchen.pw.client.combat;
 import com.jaymoskitchen.pw.client.PoseTakeover;
 import com.jaymoskitchen.pw.client.PosedCopy;
 import com.jaymoskitchen.pw.client.power.wind.CombatAnimCompat;
-import java.util.HashMap;
-import java.util.Map;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
@@ -55,13 +54,19 @@ public final class PoseEase {
 	static final class Track {
 		long owner;
 		float seen, since, legsSince, low, ticks = TICKS;
-		final float[][] at = new float[PARTS][3];
-		final Quaternionf[] turn = new Quaternionf[PARTS];
+		boolean drawn;
+		/** Where each part was and its angles (x, y, z). */
+		final float[][] at = new float[PARTS][6];
 		float @Nullable [][] moved;
 		Quaternionf @Nullable [] turned;
 	}
 
-	private static final Map<Integer, Track> TRACKS = new HashMap<>();
+	private static final Int2ObjectOpenHashMap<Track> TRACKS = new Int2ObjectOpenHashMap<>();
+	// (worked on by the render thread, for every body it draws)
+	private static final ModelPart[] FOUND = new ModelPart[PARTS];
+	private static final float[] WEIGHT = new float[2];
+	private static final Quaternionf SHARE = new Quaternionf(), OWN = new Quaternionf(), ONTO = new Quaternionf();
+	private static final Vector3f ALONG = new Vector3f(), POSED = new Vector3f(), TO = new Vector3f();
 
 	private PoseEase() {
 	}
@@ -94,10 +99,10 @@ public final class PoseEase {
 
 	private static final String[] BODY_PARTS = {"head", "body", "right_arm", "left_arm", "right_leg", "left_leg"};
 
-	/** The head, body, right and left arm, right and left leg of a person or an illager, or null for any other model. */
+	/** The head, body, right and left arm, right and left leg of a person or an illager, or null for any other model. The same array every time. */
 	static ModelPart @Nullable [] parts(Model<?> model) {
 		if (model instanceof HumanoidModel<?> person) {
-			return PosedCopy.of(person) ? null : new ModelPart[] {person.head, person.body, person.rightArm, person.leftArm, person.rightLeg, person.leftLeg};
+			return PosedCopy.of(person) ? null : found(person.head, person.body, person.rightArm, person.leftArm, person.rightLeg, person.leftLeg);
 		}
 		if (model instanceof IllagerModel<?> illager) {
 			ModelPart root = illager.root();
@@ -107,10 +112,20 @@ public final class PoseEase {
 					return null;
 				}
 			}
-			return new ModelPart[] {root.getChild("head"), root.getChild("body"), root.getChild("right_arm"), root.getChild("left_arm"),
-				root.getChild("right_leg"), root.getChild("left_leg")};
+			return found(root.getChild("head"), root.getChild("body"), root.getChild("right_arm"), root.getChild("left_arm"),
+				root.getChild("right_leg"), root.getChild("left_leg"));
 		}
 		return null;
+	}
+
+	private static ModelPart[] found(ModelPart head, ModelPart body, ModelPart rightArm, ModelPart leftArm, ModelPart rightLeg, ModelPart leftLeg) {
+		FOUND[0] = head;
+		FOUND[1] = body;
+		FOUND[2] = rightArm;
+		FOUND[3] = leftArm;
+		FOUND[4] = rightLeg;
+		FOUND[5] = leftLeg;
+		return FOUND;
 	}
 
 	/** The two arms an illager has besides its crossed ones (which are one piece), put where those are. */
@@ -164,7 +179,10 @@ public final class PoseEase {
 		if (TRACKS.size() > MOST) {
 			TRACKS.clear();
 		}
-		Track track = TRACKS.computeIfAbsent(id, i -> new Track());
+		Track track = TRACKS.get(id.intValue());
+		if (track == null) {
+			TRACKS.put(id.intValue(), track = new Track());
+		}
 		if (folded) {
 			unfold((IllagerModel<?>) model, parts);
 		}
@@ -181,13 +199,13 @@ public final class PoseEase {
 
 	/**
 	 * One frame of a body at {@code now} (ticks), {@code parts} the head, body, right and left arm, right and left leg as posed;
-	 * the shares laid on (all but the legs, the legs), or null for none. {@code stand}: the legs keep what they have left of
+	 * the shares laid on (all but the legs, the legs), or null for none (the same array every time). {@code stand}: the legs keep what they have left of
 	 * the last stance (a blow is thrown from it, on feet that don't shuffle out of it and back).
 	 * {@code low}: how much lower than its parts say the body is drawn.
 	 */
 	static float @Nullable [] step(Track track, ModelPart[] parts, long owner, float now, boolean stand, float low) {
 		float passed = now - track.seen;
-		if (track.turn[0] == null || passed > LOST || passed < -LOST) {
+		if (!track.drawn || passed > LOST || passed < -LOST) {
 			track.moved = null;
 			track.owner = owner;
 		}
@@ -200,7 +218,7 @@ public final class PoseEase {
 			for (int i = 0; i < PARTS; i++) {
 				ModelPart part = parts[i];
 				moved[i] = new float[] {track.at[i][0] - part.x, track.at[i][1] + track.low - part.y - low, track.at[i][2] - part.z};
-				turned[i] = new Quaternionf(track.turn[i]).mul(TrunkLean.turn(part).conjugate());
+				turned[i] = new Quaternionf().rotationZYX(track.at[i][5], track.at[i][4], track.at[i][3]).mul(TrunkLean.turn(part).conjugate());
 			}
 			track.moved = moved;
 			track.turned = turned;
@@ -215,7 +233,9 @@ public final class PoseEase {
 				track.moved = null;
 				track.turned = null;
 			} else {
-				weight = new float[] {left, legs};
+				weight = WEIGHT;
+				weight[0] = left;
+				weight[1] = legs;
 				lay(parts, track.moved, track.turned, left, legs);
 			}
 		}
@@ -223,8 +243,11 @@ public final class PoseEase {
 			track.at[i][0] = parts[i].x;
 			track.at[i][1] = parts[i].y;
 			track.at[i][2] = parts[i].z;
-			track.turn[i] = TrunkLean.turn(parts[i]);
+			track.at[i][3] = parts[i].xRot;
+			track.at[i][4] = parts[i].yRot;
+			track.at[i][5] = parts[i].zRot;
 		}
+		track.drawn = true;
 		track.low = low;
 		track.seen = now;
 		return weight;
@@ -244,22 +267,22 @@ public final class PoseEase {
 			part.x += moved[i][0] * w;
 			part.y += moved[i][1] * w;
 			part.z += moved[i][2] * w;
-			TrunkLean.turn(part, new Quaternionf().slerp(turned[i], w).mul(TrunkLean.turn(part)));
+			TrunkLean.turn(part, SHARE.identity().slerp(turned[i], w).mul(TrunkLean.read(part, OWN)));
 		}
 	}
 
 	/** A leg that keeps its foot where it stood ({@code legs}) under a hip that goes along with the body ({@code weight}). */
 	private static void plant(ModelPart leg, float[] moved, Quaternionf turned, float weight, float legs) {
-		Quaternionf posed = TrunkLean.turn(leg), stood = new Quaternionf().slerp(turned, legs).mul(posed);
-		Vector3f along = stood.transform(new Vector3f(0.0F, LEG, 0.0F)), own = posed.transform(new Vector3f(0.0F, LEG, 0.0F));
+		Quaternionf posed = TrunkLean.read(leg, OWN), stood = SHARE.identity().slerp(turned, legs).mul(posed);
+		Vector3f along = stood.transform(ALONG.set(0.0F, LEG, 0.0F)), own = posed.transform(POSED.set(0.0F, LEG, 0.0F));
 		float most = Math.max(OUT, Math.max((float) Math.hypot(along.x, along.z), (float) Math.hypot(own.x, own.z)));
 		float off = legs - weight, x = along.x + moved[0] * off, z = along.z + moved[2] * off, out = (float) Math.hypot(x, z);
 		if (along.y > 0.0F) {
 			float share = out > most ? most / out : 1.0F;
 			x *= share;
 			z *= share;
-			Vector3f to = new Vector3f(x, (float) Math.sqrt(Math.max(0.0F, LEG * LEG - x * x - z * z)), z);
-			stood.premul(new Quaternionf().rotationTo(along, to));
+			Vector3f to = TO.set(x, (float) Math.sqrt(Math.max(0.0F, LEG * LEG - x * x - z * z)), z);
+			stood.premul(ONTO.rotationTo(along, to));
 		}
 		leg.x += moved[0] * weight;
 		leg.y += moved[1] * weight;

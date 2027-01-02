@@ -63,7 +63,7 @@ final class FootHold {
 
 	private final Matrix4f back = new Matrix4f();
 	private final Vector3f foot = new Vector3f(), to = new Vector3f(), is = new Vector3f(), up = new Vector3f();
-	private final Quaternionf shin = new Quaternionf();
+	private final Quaternionf shin = new Quaternionf(), round = new Quaternionf();
 
 	/** Before the legs of a frame at {@code now} (ticks); the ticks since the last one. */
 	static float start(Track track, float now) {
@@ -173,7 +173,7 @@ final class FootHold {
 			this.fold[i] = knee;
 			// (the sole's edge is lower than its middle on a shin that leans)
 			sole(turn, knee, this.foot);
-			Quaternionf round = new Quaternionf().rotationTo(this.foot, this.is);
+			Quaternionf round = this.round.rotationTo(this.foot, this.is);
 			if (n == 2 || !folds) {
 				track.more[i] = knee - bend;
 				turn.premul(round).normalize();

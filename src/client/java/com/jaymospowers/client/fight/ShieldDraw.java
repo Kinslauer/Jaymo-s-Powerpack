@@ -92,6 +92,23 @@ final class ShieldDraw {
 	}
 
 	private static final Map<Integer, Body> BODIES = new HashMap<>();
+	// (worked on by the render thread, for every body it draws)
+	private static final Matrix4f HOLD = new Matrix4f(), HELD = new Matrix4f(), HAND = new Matrix4f(), SHIELD = new Matrix4f(), TRUNK = new Matrix4f(), TRIED = new Matrix4f(), BACK = new Matrix4f();
+	private static final Matrix4f[] AT = {null, null, new Matrix4f(), new Matrix4f(), new Matrix4f()};
+	private static final float[][] THINGS = {PLATE.clone(), HANDLE, HEAD, CHEST, new float[6]};
+	private static final TurnedBox[] IN = {new TurnedBox(), new TurnedBox(), new TurnedBox(), new TurnedBox(), new TurnedBox()};
+	private static final TurnedBox ONE = new TurnedBox(), OTHER_ONE = new TurnedBox();
+	private static final float[] EDGE = {-WIDE, -THICK, 0.0F, WIDE, THICK, -FIST};
+	private static final Quaternionf OWN = new Quaternionf(), SHARE = new Quaternionf(), BEST = new Quaternionf(), ROUND = new Quaternionf(), TRY = new Quaternionf();
+	private static final Vector3f ANGLES = new Vector3f(), AHEAD = new Vector3f(), CARRIED = new Vector3f(), AWAY = new Vector3f(), SOME = new Vector3f(), GRIP = new Vector3f();
+	private static final Vector3f[] ABOUT = new Vector3f[WAYS];
+	private static final PoseStack HOLDING = new PoseStack();
+
+	static {
+		for (int way = 0; way < WAYS; way++) {
+			ABOUT[way] = new Vector3f();
+		}
+	}
 
 	private ShieldDraw() {
 	}
@@ -116,13 +133,13 @@ final class ShieldDraw {
 
 	/** After {@code rig} has laid the whole body: the shield's arm and the weapon. */
 	static void lay(HumanoidRenderState state, SwingPose.Posed posed) {
-		Body body = body(state);
-		if (body == null || posed.ownView || posed.rig.second != null) {
+		if (posed.ownView || posed.rig.second != null) {
 			return;
 		}
 		boolean offhand = state.mainArm == HumanoidArm.RIGHT;
-		boolean inRight = Shields.isShield(state.rightHandItemStack), inLeft = Shields.isShield(state.leftHandItemStack);
-		if (!inRight && !inLeft) {
+		boolean inRight = HeldKinds.shield(state.rightHandItemStack), inLeft = HeldKinds.shield(state.leftHandItemStack);
+		Body body = inRight || inLeft ? body(state) : null;
+		if (body == null) {
 			return;
 		}
 		// (the off hand's first, as in Shields.hand)
@@ -139,7 +156,7 @@ final class ShieldDraw {
 		if (hold == null) {
 			return;
 		}
-		Matrix4f held = new Matrix4f(hold);
+		Matrix4f held = HELD.set(hold);
 		Hold track = right ? body.rightHold : body.leftHold;
 		turned(track, transform(item), held, state.ageInTicks);
 		track.out.zero();
@@ -152,22 +169,24 @@ final class ShieldDraw {
 			if (pose != 0) {
 				ahead(posed.rig, -side, posed.slim);
 			}
-			besideShield(body.blade, posed.rig, posed.sprite ? SPRITE : reach(state.getMainHandItemState()), inHand(arm, side, posed.slim).mul(held),
+			// (looked for once a frame, however many models the body is drawn in)
+			float reach = body.blade.seen == state.ageInTicks ? 0.0F : posed.sprite ? SPRITE : reach(state.getMainHandItemState());
+			besideShield(body.blade, posed.rig, reach, inHand(arm, side, posed.slim, HAND).mul(held),
 				side, posed.slim, state.ageInTicks);
 		}
 	}
 
 	/** Before a hand's item is drawn, its hand's place on the stack: a shield between two holds turned to where it is by now. */
 	static void turn(ArmedEntityRenderState state, ItemStackRenderState item, ItemStack stack, HumanoidArm arm, PoseStack poses) {
-		Body body = Shields.isShield(stack) ? body(state) : null;
+		Body body = HeldKinds.shield(stack) ? body(state) : null;
 		Matrix4f hold = body == null ? null : hold(item);
 		if (hold == null) {
 			return;
 		}
-		Matrix4f held = new Matrix4f(hold);
+		Matrix4f held = HELD.set(hold);
 		Hold track = arm == HumanoidArm.RIGHT ? body.rightHold : body.leftHold;
 		// (a fight's pose that has let go of the arm asks no more: what it was carried out by fades)
-		Vector3f out = new Vector3f(track.out).mul(Math.abs(state.ageInTicks - track.outAt) <= LOST + TICKS ? left(state.ageInTicks - track.outAt) : 0.0F);
+		Vector3f out = CARRIED.set(track.out).mul(Math.abs(state.ageInTicks - track.outAt) <= LOST + TICKS ? left(state.ageInTicks - track.outAt) : 0.0F);
 		if (turned(track, transform(item), held, state.ageInTicks) || out.lengthSquared() > 0.0F) {
 			poses.mulPose(held.translateLocal(out).mul(hold.invert()));
 		}
@@ -178,9 +197,9 @@ final class ShieldDraw {
 
 	/** A raised shield's arm reaches across in front of its own chest: swung clear of it. */
 	static void clear(BodyRig rig, BodyRig.Part arm, int side, boolean slim) {
-		CLEAR.part(0, CHEST, rig.body.x, rig.body.y, rig.body.z, turn(rig.body));
-		CLEAR.part(1, HEAD, rig.head.x, rig.head.y, rig.head.z, turn(rig.head));
-		LIMB.set(ArmClear.arm(side, slim), side, arm.x, arm.y, arm.z, turn(arm), 0.0F);
+		CLEAR.part(0, CHEST, rig.body.x, rig.body.y, rig.body.z, read(rig.body, OWN));
+		CLEAR.part(1, HEAD, rig.head.x, rig.head.y, rig.head.z, read(rig.head, OWN));
+		LIMB.set(ArmClear.arm(side, slim), side, arm.x, arm.y, arm.z, read(arm, OWN), 0.0F);
 		if (CLEAR.swing(LIMB)) {
 			turn(arm, LIMB.turn);
 		}
@@ -189,10 +208,10 @@ final class ShieldDraw {
 	/** The weapon's arm behind a raised shield, clear of the chest with what it holds, before the blade looks for its way past the shield. */
 	static void ahead(BodyRig rig, int side, boolean slim) {
 		BodyRig.Part arm = side < 0 ? rig.rightArm : rig.leftArm;
-		CLEAR.part(0, CHEST, rig.body.x, rig.body.y, rig.body.z, turn(rig.body));
-		CLEAR.part(1, HEAD, rig.head.x, rig.head.y, rig.head.z, turn(rig.head));
-		LIMB.set(ArmClear.arm(side, slim), side, arm.x, arm.y, arm.z, turn(arm), 0.0F);
-		Vector3f way = turn(rig.body).transform(new Vector3f(0.0F, 0.0F, -1.0F));
+		CLEAR.part(0, CHEST, rig.body.x, rig.body.y, rig.body.z, read(rig.body, OWN));
+		CLEAR.part(1, HEAD, rig.head.x, rig.head.y, rig.head.z, read(rig.head, OWN));
+		LIMB.set(ArmClear.arm(side, slim), side, arm.x, arm.y, arm.z, read(arm, OWN), 0.0F);
+		Vector3f way = read(rig.body, OWN).transform(AHEAD.set(0.0F, 0.0F, -1.0F));
 		float by = CLEAR.ahead(LIMB, null, way, ArmClear.SHOULDER);
 		if (by > 0.0F) {
 			rig.grip.fma(by, way);
@@ -206,7 +225,7 @@ final class ShieldDraw {
 	// ---- the arm --------------------------------------------------------------------------------------------------------
 
 	static void arm(Arm track, BodyRig.Part arm, int pose, float now) {
-		Quaternionf turn = turn(arm);
+		Quaternionf turn = read(arm, OWN);
 		float passed = now - track.seen;
 		if (!(Math.abs(passed) <= LOST)) {
 			track.pose = pose;
@@ -221,14 +240,14 @@ final class ShieldDraw {
 		}
 		float left = track.easing ? left(now - track.since) : 0.0F;
 		if (left > 0.0F) {
-			turn(arm, new Quaternionf().slerp(track.turned, left).mul(turn));
+			turn(arm, SHARE.identity().slerp(track.turned, left).mul(turn));
 			arm.x += track.moved.x * left;
 			arm.y += track.moved.y * left;
 			arm.z += track.moved.z * left;
 		} else {
 			track.easing = false;
 		}
-		track.turn.set(turn(arm));
+		read(arm, track.turn);
 		track.at.set(arm.x, arm.y, arm.z);
 		track.seen = now;
 	}
@@ -248,15 +267,19 @@ final class ShieldDraw {
 		return (Object) layer(item).jaymospowers$special() instanceof net.minecraft.client.renderer.special.ShieldSpecialRenderer;
 	}
 
-	/** An item's own hold: from its model to the hand that has it. */
+	/** An item's own hold: from its model to the hand that has it. The same matrix every time. */
 	private static @Nullable Matrix4f hold(ItemStackRenderState item) {
 		if (item.isEmpty()) {
 			return null;
 		}
-		PoseStack stack = new PoseStack();
+		PoseStack stack = HOLDING;
+		stack.setIdentity();
 		transform(item).apply(((ItemStateLayersAccessor) item).jaymospowers$context().leftHand(), stack.last());
-		return new Matrix4f(stack.last().pose()).mul(layer(item).jaymospowers$local());
+		return HOLD.set(stack.last().pose()).mul(layer(item).jaymospowers$local());
 	}
+
+	private static final Matrix4f EASING = new Matrix4f();
+	private static final Quaternionf EASED = new Quaternionf();
 
 	/** Turns {@code hold} back toward the one before while it's new; whether it did. {@code of}: what tells one hold from the other. */
 	static boolean turned(Hold track, Object of, Matrix4f hold, float now) {
@@ -276,7 +299,7 @@ final class ShieldDraw {
 		if (left > 0.0F) {
 			float x = hold.m30() + track.moved.x * left, y = hold.m31() + track.moved.y * left, z = hold.m32() + track.moved.z * left;
 			hold.setTranslation(0.0F, 0.0F, 0.0F);
-			new Matrix4f().rotation(new Quaternionf().slerp(track.turned, left)).mul(hold, hold);
+			EASING.rotation(EASED.identity().slerp(track.turned, left)).mul(hold, hold);
 			hold.setTranslation(x, y, z);
 		} else {
 			track.easing = false;
@@ -287,38 +310,38 @@ final class ShieldDraw {
 	}
 
 	/** Where a hand holds things, in the model's space (blocks), as the game's own layer puts it there. */
-	static Matrix4f inHand(BodyRig.Part arm, int side, boolean slim) {
-		return inHand(arm.x, arm.y, arm.z, turn(arm), side, slim);
+	static Matrix4f inHand(BodyRig.Part arm, int side, boolean slim, Matrix4f into) {
+		return inHand(arm.x, arm.y, arm.z, read(arm, OWN), side, slim, into);
 	}
 
-	static Matrix4f inHand(float x, float y, float z, Quaternionf turn, int side, boolean slim) {
-		return new Matrix4f().translation((x - (slim ? side * 0.5F : 0.0F)) / 16.0F, y / 16.0F, z / 16.0F).rotate(turn).rotateX(-Mth.HALF_PI).rotateY(Mth.PI).translate(-side / 16.0F, 0.125F, -0.625F);
+	static Matrix4f inHand(float x, float y, float z, Quaternionf turn, int side, boolean slim, Matrix4f into) {
+		return into.translation((x - (slim ? side * 0.5F : 0.0F)) / 16.0F, y / 16.0F, z / 16.0F).rotate(turn).rotateX(-Mth.HALF_PI).rotateY(Mth.PI).translate(-side / 16.0F, 0.125F, -0.625F);
 	}
 
 	// ---- clear of the body ---------------------------------------------------------------------------------------------------
 
 	/** Moves {@code held} straight out from the chest, in the hand, till it's clear; by how much into {@code out} (the hand's frame, blocks). */
 	static void offBody(BodyRig.Part arm, BodyRig.Part chest, Matrix4f held, int side, boolean slim, Vector3f out) {
-		Matrix4f body = at(chest);
+		Matrix4f body = at(chest, TRUNK);
 		if (deep(arm, body, held, side, slim) <= GRAZE) {
 			return;
 		}
-		Vector3f away = inHand(arm, side, slim).invert().transformDirection(body.transformDirection(new Vector3f(side, 0.0F, 0.0F))).normalize();
+		Vector3f away = inHand(arm, side, slim, BACK).invert().transformDirection(body.transformDirection(AWAY.set(side, 0.0F, 0.0F))).normalize();
 		float by = 0.0F;
 		do {
 			by += STEP;
-		} while (by < OUT && deep(arm, body, new Matrix4f(held).translateLocal(new Vector3f(away).mul(by / 16.0F)), side, slim) > GRAZE);
+		} while (by < OUT && deep(arm, body, TRIED.set(held).translateLocal(SOME.set(away).mul(by / 16.0F)), side, slim) > GRAZE);
 		held.translateLocal(away.mul(by / 16.0F, out));
 	}
 
 	private static float deep(BodyRig.Part arm, Matrix4f body, Matrix4f held, int side, boolean slim) {
-		Matrix4f shield = inHand(arm, side, slim).mul(held);
+		Matrix4f shield = inHand(arm, side, slim, SHIELD).mul(held);
 		return Math.max(deep(shield, PLATE, body, CHEST), deep(shield, HANDLE, body, CHEST));
 	}
 
 	/** How far two boxes would have to be moved apart to part (pixels), 0 when they don't meet. */
 	static float deep(Matrix4f a, float[] ofA, Matrix4f b, float[] ofB) {
-		return TurnedBox.into(new TurnedBox().set(ofA, a), new TurnedBox().set(ofB, b));
+		return TurnedBox.into(ONE.set(ofA, a), OTHER_ONE.set(ofB, b));
 	}
 
 	// ---- the blade beside the shield ------------------------------------------------------------------------------------------
@@ -340,13 +363,22 @@ final class ShieldDraw {
 			boolean anew = !(Math.abs(passed) <= LOST);
 			BodyRig.Part arm = side < 0 ? rig.rightArm : rig.leftArm;
 			float hand = slim ? 2.0F : 3.0F;
-			float[] limb = {side < 0 ? -hand : -1.0F, -2.0F, -2.0F, side < 0 ? 1.0F : hand, 10.0F, 2.0F};
+			float[] limb = THINGS[4];
+			limb[0] = side < 0 ? -hand : -1.0F;
+			limb[1] = limb[2] = -2.0F;
+			limb[3] = side < 0 ? 1.0F : hand;
+			limb[4] = 10.0F;
+			limb[5] = 2.0F;
 			// (the plate taken for a thick one, away from the hand: the blade stays on the hand's side of it, and never changes sides in a bash)
-			boolean behind = new Matrix4f(shield).invert().transformPosition(new Vector3f(rig.grip).div(16.0F)).z * 16.0F >= (PLATE[2] + PLATE[5]) * 0.5F;
-			float[] plate = PLATE.clone();
-			plate[behind ? 2 : 5] += behind ? -THROUGH : THROUGH;
-			Matrix4f[] at = {shield, shield, at(rig.head), at(rig.body), at(arm)};
-			track.to.set(aside(anew ? null : track.to, rig.grip, rig.blade, reach, at, new float[][] {plate, HANDLE, HEAD, CHEST, limb}));
+			boolean behind = BACK.set(shield).invert().transformPosition(GRIP.set(rig.grip).div(16.0F)).z * 16.0F >= (PLATE[2] + PLATE[5]) * 0.5F;
+			float[] plate = THINGS[0];
+			plate[2] = PLATE[2] - (behind ? THROUGH : 0.0F);
+			plate[5] = PLATE[5] + (behind ? 0.0F : THROUGH);
+			AT[0] = AT[1] = shield;
+			at(rig.head, AT[2]);
+			at(rig.body, AT[3]);
+			at(arm, AT[4]);
+			track.to.set(aside(anew ? null : track.to, rig.grip, rig.blade, reach, AT, THINGS));
 			track.turned.slerp(track.to, anew ? 1.0F : 1.0F - (float) Math.exp(-Math.abs(passed) / FOLLOW));
 			track.seen = now;
 		}
@@ -358,23 +390,24 @@ final class ShieldDraw {
 	 * first, to every side, so one that's clear ends the search: nothing further round could cost less.
 	 */
 	private static Quaternionf aside(@Nullable Quaternionf had, Vector3f grip, Quaternionf blade, float reach, Matrix4f[] at, float[][] boxes) {
-		Quaternionf best = new Quaternionf();
-		TurnedBox[] in = new TurnedBox[boxes.length];
+		Quaternionf best = BEST.identity();
+		TurnedBox[] in = IN;
 		for (int i = 0; i < in.length; i++) {
-			in[i] = new TurnedBox().set(boxes[i], at[i]);
+			in[i].set(boxes[i], at[i]);
 		}
-		TurnedBox held = new TurnedBox();
-		float[] box = {-WIDE, -THICK, -reach, WIDE, THICK, -FIST};
+		TurnedBox held = ONE;
+		float[] box = EDGE;
+		box[2] = -reach;
 		float least = into(held.set(box, grip.x, grip.y, grip.z, blade), in, Float.MAX_VALUE) * DEEP;
 		if (least <= 0.0F) {
 			return best;
 		}
-		Vector3f[] about = new Vector3f[WAYS];
+		Vector3f[] about = ABOUT;
 		for (int way = 0; way < WAYS; way++) {
 			float round = way * Mth.TWO_PI / WAYS;
-			about[way] = blade.transform(new Vector3f(Mth.cos(round), Mth.sin(round), 0.0F));
+			blade.transform(about[way].set(Mth.cos(round), Mth.sin(round), 0.0F));
 		}
-		Quaternionf turn = new Quaternionf(), turned = new Quaternionf();
+		Quaternionf turn = ROUND, turned = TRY;
 		for (int by = LOOK; by <= ASIDE && by < least; by += LOOK) {
 			for (int way = 0; way < WAYS; way++) {
 				turn.rotationAxis(by * Mth.DEG_TO_RAD, about[way]);
@@ -411,16 +444,16 @@ final class ShieldDraw {
 		return sum;
 	}
 
-	private static Matrix4f at(BodyRig.Part part) {
-		return new Matrix4f().translation(part.x / 16.0F, part.y / 16.0F, part.z / 16.0F).rotateZYX(part.zRot, part.yRot, part.xRot);
+	private static Matrix4f at(BodyRig.Part part, Matrix4f into) {
+		return into.translation(part.x / 16.0F, part.y / 16.0F, part.z / 16.0F).rotateZYX(part.zRot, part.yRot, part.xRot);
 	}
 
-	private static Quaternionf turn(BodyRig.Part part) {
-		return new Quaternionf().rotationZYX(part.zRot, part.yRot, part.xRot);
+	private static Quaternionf read(BodyRig.Part part, Quaternionf into) {
+		return into.rotationZYX(part.zRot, part.yRot, part.xRot);
 	}
 
 	private static void turn(BodyRig.Part part, Quaternionf to) {
-		Vector3f angles = to.normalize().getEulerAnglesZYX(new Vector3f());
+		Vector3f angles = to.normalize().getEulerAnglesZYX(ANGLES);
 		part.xRot = angles.x;
 		part.yRot = angles.y;
 		part.zRot = angles.z;

@@ -6,9 +6,8 @@ import com.jaymoskitchen.pw.client.PosedCopy;
 import com.jaymoskitchen.pw.client.WornFolds;
 import com.jaymoskitchen.pw.client.power.wind.CombatAnimCompat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.HashMap;
-import java.util.Map;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
@@ -28,8 +27,16 @@ import org.jspecify.annotations.Nullable;
  * way each time it's drawn. And a fighter who stands keeps each foot where it was put down, the knees giving for it ({@link FootHold}).
  */
 public final class StepStance {
-	/** What was done to the right leg and the left: moved, turned, and how far its knee is folded in all; null for a leg left alone. */
-	record Laid(@Nullable Vector3f[] moved, @Nullable Quaternionf[] turned, float[] folded) {
+	/**
+	 * What was done to the right leg and the left: for each how far it's moved, how it's turned (a quaternion), and how far its knee is folded in all.
+	 * {@code legs}: a bit for each that was. (One of these a body a frame: what it's told with is kept on the state, which others may keep.)
+	 */
+	record Laid(int legs, float[] of) {
+		static final int EACH = 8, TURN = 3, FOLD = 7;
+
+		boolean has(int leg) {
+			return (this.legs & 1 << leg) != 0;
+		}
 	}
 
 	/** One body: its legs out of the steps about it, and its feet. */
@@ -44,7 +51,12 @@ public final class StepStance {
 	private static final float STANDS = 0.05F, FAR = 48.0F;
 	/** Leaning further than this (the cosine) it isn't standing on its feet; and no ground anywhere near (pixels). */
 	private static final float UPRIGHT = 0.8F, NO_GROUND = 1000.0F;
-	private static final Map<Integer, Track> TRACKS = new HashMap<>();
+	private static final Int2ObjectOpenHashMap<Track> TRACKS = new Int2ObjectOpenHashMap<>();
+	// (worked on by the render thread, for every body it draws)
+	private static final Quaternionf UPRIGHTED = new Quaternionf(), TILTED = new Quaternionf(), WAS = new Quaternionf(), TURN = new Quaternionf(), LAY = new Quaternionf();
+	private static final Matrix4f PLACE = new Matrix4f();
+	private static final Vector3f AT = new Vector3f();
+	private static final float[] DONE = new float[2 * Laid.EACH];
 	private static final FootHold FEET = new FootHold();
 	/** How far each knee is folded in the pose, and how far its foot is lifted for a step of the pose's own (pixels). */
 	static final float[] BENDS = new float[2], UP = new float[2];
@@ -63,13 +75,18 @@ public final class StepStance {
 		if (TRACKS.size() > MOST) {
 			TRACKS.clear();
 		}
-		Track both = TRACKS.computeIfAbsent(id, i -> new Track());
+		Track both = TRACKS.get(id.intValue());
+		if (both == null) {
+			TRACKS.put(id.intValue(), both = new Track());
+		}
 		StepClear.Track track = both.steps;
-		StepClear.Near near = StepClear.near(track, state, poseStack, camera);
+		boolean within = within(poseStack);
+		StepClear.Near near = within ? StepClear.near(track, state, poseStack, camera) : null;
 		float passed = state.ageInTicks - track.seen;
 		track.seen = state.ageInTicks;
-		boolean fights = model instanceof HumanoidModel<?> && state instanceof HumanoidRenderState && fights(state), stands = fights && near == null
-			&& state.walkAnimationSpeed < STANDS && within(poseStack);
+		// (the cheap questions first: what has the body is looked for through every pose there is)
+		boolean stands = within && near == null && state.walkAnimationSpeed < STANDS && model instanceof HumanoidModel<?> && state instanceof HumanoidRenderState
+			&& fights(state);
 		Vector4f ground = stands ? StepClear.floor(track, state, poseStack, camera) : null;
 		stands &= ground != null && ground.y > UPRIGHT;
 		// (feet that were held are let go over a few ticks)
@@ -77,6 +94,10 @@ public final class StepStance {
 		boolean folds = holds && !WornFolds.stiffLegs((HumanoidRenderState) state);
 		if (!holds) {
 			both.feet.leave();
+			if (near == null) {
+				track.in[0] = track.in[1] = 0.0F;
+				return;
+			}
 		}
 		for (int i = 0; i < 2; i++) {
 			BENDS[i] = BashPose.knee(state, i == 0);
@@ -96,16 +117,16 @@ public final class StepStance {
 	static @Nullable Laid legs(Track both, StepClear.@Nullable Near near, ModelPart[] parts, @Nullable Vector4f ground, Matrix4f pose, double eyeX, double eyeZ, boolean holds,
 		boolean stands, boolean folds, float now, float passed) {
 		// (the trunk of a blow leans and the whole model with it: the feet are seen to in a model that doesn't)
-		Quaternionf upright = holds && ground != null ? new Quaternionf().rotationTo(ground.x, ground.y, ground.z, 0.0F, 1.0F, 0.0F) : new Quaternionf();
-		Quaternionf tilted = new Quaternionf(upright).conjugate();
-		Matrix4f place = holds ? new Matrix4f(pose).rotate(tilted) : null;
+		Quaternionf upright = holds && ground != null ? UPRIGHTED.rotationTo(ground.x, ground.y, ground.z, 0.0F, 1.0F, 0.0F) : UPRIGHTED.identity();
+		Quaternionf tilted = TILTED.set(upright).conjugate();
+		Matrix4f place = holds ? PLACE.set(pose).rotate(tilted) : null;
 		float since = holds ? FootHold.start(both.feet, now) : 0.0F;
-		Laid laid = null;
+		int done = 0;
 		for (int i = 0; i < 2; i++) {
 			ModelPart leg = parts[LEGS + i];
-			Vector3f at = new Vector3f(leg.x, leg.y, leg.z);
+			Vector3f at = AT.set(leg.x, leg.y, leg.z);
 			float bend = BENDS[i], fold = bend;
-			Quaternionf was = TrunkLean.turn(leg), turn = new Quaternionf(was);
+			Quaternionf was = TrunkLean.read(leg, WAS), turn = TURN.set(was);
 			boolean changed = StepClear.leg(both.steps, i, near, at, turn, bend, passed);
 			if (holds) {
 				upright.transform(at);
@@ -119,15 +140,21 @@ public final class StepStance {
 				turn.premul(tilted);
 			}
 			if (changed) {
-				if (laid == null) {
-					laid = new Laid(new Vector3f[2], new Quaternionf[2], new float[2]);
-				}
-				laid.moved[i] = at.sub(leg.x, leg.y, leg.z);
-				laid.turned[i] = turn.mul(was.conjugate());
-				laid.folded[i] = fold;
+				done |= 1 << i;
+				at.sub(leg.x, leg.y, leg.z);
+				turn.mul(was.conjugate());
+				int of = i * Laid.EACH;
+				DONE[of] = at.x;
+				DONE[of + 1] = at.y;
+				DONE[of + 2] = at.z;
+				DONE[of + Laid.TURN] = turn.x;
+				DONE[of + Laid.TURN + 1] = turn.y;
+				DONE[of + Laid.TURN + 2] = turn.z;
+				DONE[of + Laid.TURN + 3] = turn.w;
+				DONE[of + Laid.FOLD] = fold;
 			}
 		}
-		return laid;
+		return done == 0 ? null : new Laid(done, DONE.clone());
 	}
 
 	/** Whether the poses of a fight have this body, and no other pose its legs. */
@@ -150,8 +177,8 @@ public final class StepStance {
 		Laid laid = renderState instanceof LivingEntityRenderState state ? state.getData(KEY) : null;
 		if (laid != null && model instanceof HumanoidModel<?> person && !PosedCopy.of(person)) {
 			for (int i = 0; i < 2; i++) {
-				if (laid.moved[i] != null) {
-					KneeBend.bend(i == 0 ? person.rightLeg : person.leftLeg, laid.folded[i]);
+				if (laid.has(i)) {
+					KneeBend.bend(i == 0 ? person.rightLeg : person.leftLeg, laid.of[i * Laid.EACH + Laid.FOLD]);
 				}
 			}
 		}
@@ -167,15 +194,16 @@ public final class StepStance {
 
 	private static void lay(Laid laid, ModelPart[] parts) {
 		for (int i = 0; i < 2; i++) {
-			Vector3f moved = laid.moved[i];
-			if (moved == null) {
+			if (!laid.has(i)) {
 				continue;
 			}
 			ModelPart leg = parts[LEGS + i];
-			leg.x += moved.x;
-			leg.y += moved.y;
-			leg.z += moved.z;
-			TrunkLean.turn(leg, new Quaternionf(laid.turned[i]).mul(TrunkLean.turn(leg)));
+			float[] by = laid.of;
+			int of = i * Laid.EACH, turn = of + Laid.TURN;
+			leg.x += by[of];
+			leg.y += by[of + 1];
+			leg.z += by[of + 2];
+			TrunkLean.turn(leg, LAY.set(by[turn], by[turn + 1], by[turn + 2], by[turn + 3]).mul(TrunkLean.read(leg, WAS)));
 		}
 	}
 }

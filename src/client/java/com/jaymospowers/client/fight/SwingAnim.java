@@ -113,6 +113,7 @@ public final class SwingAnim {
 	}
 
 	static void init() {
+		HeldKinds.init();
 		ClientTickEvents.END_CLIENT_TICK.register(SwingAnim::tick);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> PLAYERS.clear());
 	}
@@ -151,7 +152,7 @@ public final class SwingAnim {
 
 	/** Whether {@code entity} is raising {@code stack} as a shield on the new core (drives the {@code using_item} model). */
 	public static boolean shielding(net.minecraft.world.entity.LivingEntity entity, ItemStack stack) {
-		if (!com.jaymospowers.fight.FightModules.shieldsOn() || !com.jaymospowers.fight.Shields.isShield(stack)) {
+		if (!com.jaymospowers.fight.FightModules.shieldsOn() || !HeldKinds.shield(stack)) {
 			return false;
 		}
 		if (entity instanceof Player player) {

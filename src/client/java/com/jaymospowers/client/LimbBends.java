@@ -68,7 +68,12 @@ public final class LimbBends {
 
 	/** How {@code state} folds each leg of {@code model}, as {@link #arms}: the right, then the left. */
 	public static float[] legs(HumanoidModel<?> model, Object state) {
-		float[] out = new float[6];
+		return legs(model, state, new float[6]);
+	}
+
+	/** The same into {@code out} (6 long), for what asks every frame. */
+	public static float[] legs(HumanoidModel<?> model, Object state, float[] out) {
+		java.util.Arrays.fill(out, 0.0F);
 		try {
 			lay(model, state);
 			read(model.rightLeg, out, 0);
@@ -94,9 +99,6 @@ public final class LimbBends {
 	}
 
 	private static void read(ModelPart arm, float[] out, int at) {
-		float[] bend = KneeBend.of(arm);
-		if (bend != null) {
-			System.arraycopy(bend, 0, out, at, 3);
-		}
+		KneeBend.read(arm, out, at);
 	}
 }

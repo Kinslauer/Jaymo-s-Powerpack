@@ -136,7 +136,7 @@ final class TwoHands {
 	private final Vector3f line = new Vector3f(), along = new Vector3f(), side = new Vector3f(), ahead = new Vector3f(), point = new Vector3f();
 	private final Matrix3f axes = new Matrix3f();
 	private final Quaternionf swung = new Quaternionf(), back = new Quaternionf();
-	private final Vector3f last = new Vector3f();
+	private final Vector3f last = new Vector3f(), best = new Vector3f(), to = new Vector3f(), step = new Vector3f();
 	private Quaternionf chest = new Quaternionf();
 	private final TurnedBox held = new TurnedBox(), helmet = new TurnedBox();
 	private final float[] box = new float[6];
@@ -352,7 +352,7 @@ final class TwoHands {
 			this.box[5] = reach.behind();
 			this.held.set(this.box, grip.x + way.x * by, grip.y + way.y * by, grip.z + way.z * by, blade);
 		}
-		Vector3f best = new Vector3f(), to = new Vector3f(), step = new Vector3f();
+		Vector3f best = this.best.zero(), to = this.to, step = this.step;
 		for (int i = -1; i < WAYS; i++) {
 			float round = i * Mth.TWO_PI / WAYS;
 			to.set(Mth.cos(round), Mth.sin(round), 0.0F).mul(i < 0 ? 0.0F : BESIDE);

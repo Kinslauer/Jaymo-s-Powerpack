@@ -3,6 +3,7 @@ package com.jaymospowers.client.armory;
 import com.jaymospowers.armory.BodyWeapons;
 import com.jaymospowers.armory.BodyWeapons.Home;
 import com.jaymospowers.armory.NpcHolster;
+import com.jaymospowers.client.fight.HeldKinds;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -73,7 +74,7 @@ public final class NpcHolsterClient {
 			SEEN.put(entity.getId(), seen);
 		}
 		ItemStack main = entity.getMainHandItem(), off = entity.getOffhandItem();
-		boolean mainHolsters = NpcHolster.holsters(entity, main), offHolsters = NpcHolster.holsters(entity, off);
+		boolean mainHolsters = HeldKinds.holsters(entity, main), offHolsters = HeldKinds.holsters(entity, off);
 		if (!mainHolsters && !offHolsters) {
 			return;
 		}

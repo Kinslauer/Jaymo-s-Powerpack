@@ -161,10 +161,12 @@ public final class BodyAnim {
 	}
 
 	private static @Nullable Anim anim(LivingEntityRenderState state) {
-		if (!(state instanceof AvatarRenderState avatar) || state.deathTime > 0.0F || PoseTakeover.posed(avatar)) {
+		if (!(state instanceof AvatarRenderState avatar) || state.deathTime > 0.0F) {
 			return null;
 		}
-		return state.getData(KEY);
+		// (asked last: it looks through every pose there is)
+		Anim anim = state.getData(KEY);
+		return anim == null || PoseTakeover.posed(avatar) ? null : anim;
 	}
 
 	/** After the body faces its way: the lean into a turn, the tip back of a blocked blow, the rider's sway and bob. */
@@ -228,8 +230,8 @@ public final class BodyAnim {
 		if (!(state instanceof LivingEntityRenderState living) || !(model instanceof HumanoidModel<?> h)) {
 			return;
 		}
-		Anim a = anim(living);
-		if (a == null || a.climb() < 0.01F) {
+		Anim a = living.getData(KEY);
+		if (a == null || a.climb() < 0.01F || anim(living) == null) {
 			return;
 		}
 		float p = a.climbPhase();

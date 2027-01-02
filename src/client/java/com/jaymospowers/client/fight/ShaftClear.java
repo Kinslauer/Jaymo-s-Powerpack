@@ -126,7 +126,19 @@ final class ShaftClear {
 	}
 
 	/** The arms both on it: on which side the main one is (-1 the right, 1 the left), their shoulders, and where along it their hands go, ahead of the grip (pixels). */
-	record Arms(int side, Quaternionf chest, Vector3f main, float mainAt, Vector3f other, float otherAt) {
+	static final class Arms {
+		private int side;
+		private final Quaternionf chest = new Quaternionf();
+		final Vector3f main = new Vector3f(), other = new Vector3f();
+		private float mainAt, otherAt;
+
+		Arms set(int side, Quaternionf chest, float mainAt, float otherAt) {
+			this.side = side;
+			this.chest.set(chest);
+			this.mainAt = mainAt;
+			this.otherAt = otherAt;
+			return this;
+		}
 	}
 
 	/** An arm's reach with what its shoulder gives easily (pixels). */
@@ -310,7 +322,7 @@ final class ShaftClear {
 			this.move.zero();
 			if (m > 0) {
 				int way = (m - 1) % ways;
-				this.arms.chest().transform(way == 0 ? this.move.set(this.arms.side() * far, 0.0F, 0.0F) : way == 1 ? this.move.set(0.0F, -far, 0.0F) : this.move.set(0.0F, 0.0F, -far));
+				this.arms.chest.transform(way == 0 ? this.move.set(this.arms.side * far, 0.0F, 0.0F) : way == 1 ? this.move.set(0.0F, -far, 0.0F) : this.move.set(0.0F, 0.0F, -far));
 			}
 			this.at.set(grip).add(this.move);
 			from(this.at, body);
@@ -375,8 +387,8 @@ final class ShaftClear {
 			sum += Math.max(0.0F, on + down * reach.ahead()) + Math.max(0.0F, on - down * reach.behind());
 		}
 		if (this.arms != null) {
-			float room = Math.max(0.0F, this.arms.otherAt() - this.arms.mainAt() - TwoHands.APART);
-			sum += far(grip, line, this.arms.main(), this.arms.mainAt(), this.arms.mainAt() + room) + far(grip, line, this.arms.other(), this.arms.otherAt() - room, this.arms.otherAt());
+			float room = Math.max(0.0F, this.arms.otherAt - this.arms.mainAt - TwoHands.APART);
+			sum += far(grip, line, this.arms.main, this.arms.mainAt, this.arms.mainAt + room) + far(grip, line, this.arms.other, this.arms.otherAt - room, this.arms.otherAt);
 		}
 		boolean set = false;
 		for (int i = 0; i < body.length && sum < most; i++) {

@@ -41,7 +41,12 @@ final class HeldLine {
 			return;
 		}
 		boolean left = state.jaymospowers$context().leftHand();
-		Line line = (left ? LEFT : RIGHT).computeIfAbsent(layer.jaymospowers$transform(), hold -> line(hold, left));
+		ItemTransform hold = layer.jaymospowers$transform();
+		Map<ItemTransform, Line> lines = left ? LEFT : RIGHT;
+		Line line = lines.get(hold);
+		if (line == null) {
+			lines.put(hold, line = line(hold, left));
+		}
 		if (line != AS_IS) {
 			poses.translate(line.x, 0.0F, line.z);
 			poses.rotate(line.turn);

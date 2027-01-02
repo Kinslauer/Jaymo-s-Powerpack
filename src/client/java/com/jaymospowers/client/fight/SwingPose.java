@@ -210,7 +210,7 @@ public final class SwingPose {
 		posed.rig.ownGuard = own && fists && !shielding ? anim.guarding(tick) : 0.0F;
 		posed.rig.second = second;
 		posed.rig.viewTurn = own && fists ? anim.viewTurn(tick, hand) * Mth.DEG_TO_RAD : 0.0F;
-		posed.mainWeapon = com.jaymospowers.fight.Swing.fights(stack);
+		posed.mainWeapon = HeldKinds.fights(stack);
 		if (shielding) {
 			net.minecraft.world.InteractionHand sh = com.jaymospowers.fight.Shields.hand(player);
 			if (sh != null) {
@@ -458,7 +458,7 @@ public final class SwingPose {
 	/** Just before {@code item} is drawn in a hand, {@code poses} at that hand ({@link ShieldDraw#turn}, {@link PoseGuard#hold}). */
 	public static void turnItem(ArmedEntityRenderState state, ItemStackRenderState item, ItemStack stack, HumanoidArm arm, PoseStack poses) {
 		ShieldDraw.turn(state, item, stack, arm, poses);
-		if (!com.jaymospowers.fight.Shields.isShield(stack)) {
+		if (!HeldKinds.shield(stack)) {
 			org.joml.Matrix4f turn = PoseGuard.hold(state, stack, arm, null);
 			if (turn != null) {
 				poses.mulPose(turn);
@@ -466,9 +466,12 @@ public final class SwingPose {
 		}
 	}
 
-	/** Where {@link #submitItem} draws a weapon, in the model's space (blocks). */
+	private static final PoseStack LINE = new PoseStack();
+
+	/** Where {@link #submitItem} draws a weapon, in the model's space (blocks): the same matrix every time. */
 	static org.joml.Matrix4f line(ItemStackRenderState item, org.joml.Vector3f grip, Quaternionf blade) {
-		PoseStack at = new PoseStack();
+		PoseStack at = LINE;
+		at.setIdentity();
 		at.translate(grip.x / 16.0F, grip.y / 16.0F, grip.z / 16.0F);
 		at.rotate(blade);
 		at.rotate(ALIGN_HELD);
@@ -476,10 +479,12 @@ public final class SwingPose {
 		return at.last().pose();
 	}
 
+	private static final ShaftClear.Reach SPRITE = new ShaftClear.Reach(GRIP_TO_CENTER + SPRITE_HALF, SPRITE_HALF - GRIP_TO_CENTER);
+
 	/** How far the weapon in the main hand ({@code other}: the other one) reaches from its grip, where {@link #submitItem} draws it; null if there's none or it can't be told. */
 	static ShaftClear.@Nullable Reach reach(HumanoidRenderState state, Posed posed, boolean other) {
 		if (posed.sprite && !other) {
-			return posed.blade.isEmpty() ? null : new ShaftClear.Reach(GRIP_TO_CENTER + SPRITE_HALF, SPRITE_HALF - GRIP_TO_CENTER);
+			return posed.blade.isEmpty() ? null : SPRITE;
 		}
 		ItemStackRenderState item = state.mainArm == HumanoidArm.RIGHT == other ? state.leftHandItemState : state.rightHandItemState;
 		if (item.isEmpty()) {

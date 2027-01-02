@@ -50,7 +50,7 @@ final class ArmClear {
 	private final TurnedBox[] in = {new TurnedBox(), new TurnedBox()};
 	private final TurnedBox piece = new TurnedBox();
 	private final Quaternionf swung = new Quaternionf(), fore = new Quaternionf();
-	private final Vector3f at = new Vector3f(), hand = new Vector3f();
+	private final Vector3f at = new Vector3f(), hand = new Vector3f(), out = new Vector3f(), ahead = new Vector3f(), way = new Vector3f();
 	private final float[] box = new float[6];
 
 	/** The game's own arm on {@code side}. */
@@ -85,12 +85,12 @@ final class ArmClear {
 		if (depth(limb) <= GRAZE) {
 			return false;
 		}
-		Vector3f along = limb.turn.transform(new Vector3f(0, 1, 0));
-		Vector3f out = toward(along, limb.side, 0, 0), ahead = toward(along, 0, 0.5F, -1);
+		Vector3f along = limb.turn.transform(this.hand.set(0, 1, 0));
+		Vector3f out = toward(along, limb.side, 0, 0, this.out), ahead = toward(along, 0, 0.5F, -1, this.ahead);
 		float byOut = least(limb, out), byAhead = least(limb, ahead);
 		// nearer one way, mostly that way, so the arm never flips from one way out to the other
 		float o = byAhead * byAhead * byAhead, a = byOut * byOut * byOut;
-		Vector3f way = new Vector3f(out).mul(o).fma(a, ahead).normalize();
+		Vector3f way = this.way.set(out).mul(o).fma(a, ahead).normalize();
 		float by = least(limb, way);
 		if (by >= MOST) {
 			way = byOut <= byAhead ? out : ahead;
@@ -99,13 +99,13 @@ final class ArmClear {
 		if (by >= MOST) {
 			return false;
 		}
-		limb.turn.premul(new Quaternionf().rotationAxis(by, way)).normalize();
+		limb.turn.premul(this.swung.rotationAxis(by, way)).normalize();
 		return true;
 	}
 
 	/** What to turn about to bring an arm that points {@code along} toward a direction. */
-	private static Vector3f toward(Vector3f along, float x, float y, float z) {
-		Vector3f about = new Vector3f(along).cross(x, y, z);
+	private static Vector3f toward(Vector3f along, float x, float y, float z, Vector3f into) {
+		Vector3f about = into.set(along).cross(x, y, z);
 		return about.lengthSquared() < 1.0E-4F ? about.set(1, 0, 0) : about.normalize();
 	}
 
@@ -160,7 +160,8 @@ final class ArmClear {
 				}
 			}
 		}
-		for (Limb limb : new Limb[] {one, other}) {
+		for (int i = 0; i < 2; i++) {
+			Limb limb = i == 0 ? one : other;
 			if (limb != null) {
 				limb.turn.set(aimed(limb, way, to));
 				float by = Math.min(to, SHOULDER);

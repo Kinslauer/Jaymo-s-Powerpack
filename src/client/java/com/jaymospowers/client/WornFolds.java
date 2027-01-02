@@ -26,7 +26,10 @@ public final class WornFolds {
 	private static final float GUARD = 4.6F;
 	private static final int STIFF = 1, GUARDED = 2, SURE = 4;
 
-	/** What each piece of armour turned out to be. */
+	/** So often alike, it stays what it was seen as: looking on costs every frame. */
+	private static final int OFTEN = 20, LOOK = 8;
+
+	/** What each piece of armour turned out to be, and how often in a row it was seen as that. */
 	private static final Map<Item, Integer> SEEN = new IdentityHashMap<>();
 	private static @Nullable Item drawing;
 	private static EquipmentSlot slot = EquipmentSlot.CHEST;
@@ -54,17 +57,16 @@ public final class WornFolds {
 		return !stack.isEmpty() && (SEEN.getOrDefault(stack.getItem(), 0) & what) != 0;
 	}
 
-	/** Before a piece of armour is drawn, by whichever mod; whether it's still to be watched: once it was a model, that's what it is. */
-	public static boolean start(ItemStack stack, EquipmentSlot on, HumanoidRenderState state) {
+	/** Before a piece of armour is drawn, by whichever mod. Once it was a model, that's what it is. */
+	public static void start(ItemStack stack, EquipmentSlot on, HumanoidRenderState state) {
 		// (a suit in nanites is drawn in cubes, whatever it is)
 		if (stack.isEmpty() || on == EquipmentSlot.HEAD || state.isBaby || (SEEN.getOrDefault(stack.getItem(), 0) & SURE) != 0
 			|| Boolean.TRUE.equals(state.getData(com.jaymospowers.client.power.nanite.cloud.CloudRegistry.CUBES))) {
-			return false;
+			return;
 		}
 		drawing = stack.getItem();
 		slot = on;
 		any = raw = folds = rigid = guard = false;
-		return true;
 	}
 
 	/** After it. What drew nothing (armour that's hidden) is asked again. */
@@ -76,7 +78,9 @@ public final class WornFolds {
 		}
 		// (boots of raw geometry go along with the shin: GeoArmorPoseMixin)
 		boolean own = raw && !folds && slot != EquipmentSlot.FEET;
-		SEEN.put(item, (rigid || own ? STIFF : 0) | (guard || own ? GUARDED : 0) | (folds || rigid ? SURE : 0));
+		int is = (rigid || own ? STIFF : 0) | (guard || own ? GUARDED : 0) | (folds || rigid ? SURE : 0), was = SEEN.getOrDefault(item, 0);
+		int looks = (was & LOOK - 1) == is ? was / LOOK + 1 : 0;
+		SEEN.put(item, looks >= OFTEN ? is | SURE : is | looks * LOOK);
 	}
 
 	/** While it's drawn: a model of it. */

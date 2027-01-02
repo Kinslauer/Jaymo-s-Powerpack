@@ -44,14 +44,33 @@ final class StepClear {
 		private double x, y, z;
 		private List<AABB> steps = List.of();
 		private int floorTick = Integer.MIN_VALUE;
+		private double floorX, floorY, floorZ;
 		private double floor;
 	}
+
+	// (worked on by the render thread, for every body it draws)
+	private static final Quaternionf ROUND = new Quaternionf(), STRAIGHT = new Quaternionf(), TURNED = new Quaternionf(), SHARE = new Quaternionf(), SHANK = new Quaternionf();
+	private static final Vector3f ALONG = new Vector3f(), PLACE = new Vector3f(), HANGS = new Vector3f(), KNEES = new Vector3f(), BEND = new Vector3f();
+	private static final Matrix4f BACK = new Matrix4f();
+	private static final Vector4f GROUND = new Vector4f();
+	private static final List<TurnedBox> BOXES = new ArrayList<>(), SEEN = new ArrayList<>();
+	private static final Vector3f MIDDLE = new Vector3f(), DOWN = new Vector3f();
+	private static final float[] HALVES = new float[6];
+	private static final Near NEAR = new Near(SEEN, DOWN);
+	private static final TurnedBox UPPER = new TurnedBox(), LOWER = new TurnedBox();
 
 	/** The steps about a body seen from its model (pixels there), and which way is down. */
 	record Near(List<TurnedBox> steps, Vector3f down) {
 	}
 
+	/** A body that hasn't moved is asked about again after so many ticks (the blocks about it may have changed). */
+	private static final int STILL = 5;
+
 	private StepClear() {
+	}
+
+	private static boolean moved(LivingEntityRenderState state, double x, double y, double z) {
+		return Math.abs(state.x - x) + Math.abs(state.y - y) + Math.abs(state.z - z) > 0.01;
 	}
 
 	/** What's about the feet of {@code state}, whose model hangs on {@code poseStack}; none if nothing is, or it isn't drawn where it stands. */
@@ -64,7 +83,7 @@ final class StepClear {
 			return null; // (lying, swimming, or drawn on a screen)
 		}
 		int tick = (int) state.ageInTicks;
-		if (tick != track.tick || Math.abs(state.x - track.x) + Math.abs(state.y - track.y) + Math.abs(state.z - track.z) > 0.01) {
+		if (Math.abs((long) tick - track.tick) >= STILL || moved(state, track.x, track.y, track.z)) {
 			track.tick = tick;
 			track.x = state.x;
 			track.y = state.y;
@@ -83,7 +102,8 @@ final class StepClear {
 
 	/**
 	 * The floor under {@code state} seen from its model: which way is down, and how far that way from the model's own middle it lies
-	 * (pixels); null if there's none near, or it isn't drawn where it stands. Taken for flat: what's beside it isn't asked.
+	 * (pixels); null if there's none near, or it isn't drawn where it stands. Taken for flat: what's beside it isn't asked. The same
+	 * vector every time.
 	 */
 	static @Nullable Vector4f floor(Track track, LivingEntityRenderState state, PoseStack poseStack, CameraRenderState camera) {
 		ClientLevel level = Minecraft.getInstance().level;
@@ -94,8 +114,12 @@ final class StepClear {
 			return null; // (lying, swimming, or drawn on a screen)
 		}
 		int tick = (int) state.ageInTicks;
-		if (tick != track.floorTick) {
+		long since = Math.abs((long) tick - track.floorTick);
+		if (since >= STILL || since > 0 && moved(state, track.floorX, track.floorY, track.floorZ)) {
 			track.floorTick = tick;
+			track.floorX = state.x;
+			track.floorY = state.y;
+			track.floorZ = state.z;
 			track.floor = Double.NaN;
 			for (VoxelShape shape : level.getBlockCollisionsFromContext(CollisionContext.empty(), new AABB(state.x - UNDER, state.y - BELOW * state.scale, state.z - UNDER,
 				state.x + UNDER, state.y + FLOOR, state.z + UNDER))) {
@@ -110,23 +134,34 @@ final class StepClear {
 			return null;
 		}
 		float pixel = (float) Math.cbrt(Math.abs(at.determinant3x3())) / 16.0F;
-		Vector3f down = new Matrix4f(at).invert().getNormalizedRotation(new Quaternionf()).transform(new Vector3f(0.0F, -1.0F, 0.0F));
-		return new Vector4f(down, (at.m31() - (float) (track.floor - eye.y)) / pixel);
+		Vector3f down = BACK.set(at).invert().getNormalizedRotation(ROUND).transform(ALONG.set(0.0F, -1.0F, 0.0F));
+		return GROUND.set(down, (at.m31() - (float) (track.floor - eye.y)) / pixel);
 	}
 
-	/** {@code steps} (the world) seen from a model at {@code at}, itself seen from {@code eye}. */
+	/** {@code steps} (the world) seen from a model at {@code at}, itself seen from {@code eye}. The same every time. */
 	static Near near(List<AABB> steps, Matrix4f at, Vec3 eye) {
-		Matrix4f back = new Matrix4f(at).invert();
-		Quaternionf turn = back.getNormalizedRotation(new Quaternionf());
+		Matrix4f back = BACK.set(at).invert();
+		Quaternionf turn = back.getNormalizedRotation(ROUND);
 		float pixel = (float) Math.cbrt(Math.abs(at.determinant3x3())) / 16.0F;
-		List<TurnedBox> seen = new ArrayList<>(steps.size());
-		for (AABB box : steps) {
-			Vector3f middle = back.transformPosition(new Vector3f((float) ((box.minX + box.maxX) * 0.5 - eye.x), (float) ((box.minY + box.maxY) * 0.5 - eye.y),
+		SEEN.clear();
+		for (int i = 0; i < steps.size(); i++) {
+			AABB box = steps.get(i);
+			Vector3f middle = back.transformPosition(MIDDLE.set((float) ((box.minX + box.maxX) * 0.5 - eye.x), (float) ((box.minY + box.maxY) * 0.5 - eye.y),
 				(float) ((box.minZ + box.maxZ) * 0.5 - eye.z))).mul(16.0F);
 			float wide = (float) box.getXsize() * 0.5F / pixel, high = (float) box.getYsize() * 0.5F / pixel, deep = (float) box.getZsize() * 0.5F / pixel;
-			seen.add(new TurnedBox().set(new float[] {-wide, -high, -deep, wide, high, deep}, middle.x, middle.y, middle.z, turn));
+			HALVES[0] = -wide;
+			HALVES[1] = -high;
+			HALVES[2] = -deep;
+			HALVES[3] = wide;
+			HALVES[4] = high;
+			HALVES[5] = deep;
+			if (BOXES.size() == i) {
+				BOXES.add(new TurnedBox());
+			}
+			SEEN.add(BOXES.get(i).set(HALVES, middle.x, middle.y, middle.z, turn));
 		}
-		return new Near(seen, turn.transform(new Vector3f(0.0F, -1.0F, 0.0F)));
+		turn.transform(DOWN.set(0.0F, -1.0F, 0.0F));
+		return NEAR;
 	}
 
 	/**
@@ -134,11 +169,10 @@ final class StepClear {
 	 * {@code turn} are changed to where it's drawn. Whether they were.
 	 */
 	static boolean leg(Track track, int which, @Nullable Near near, Vector3f at, Quaternionf turn, float bend, float passed) {
-		Vector3f along = turn.transform(new Vector3f(0.0F, 1.0F, 0.0F));
 		float to = 0.0F;
 		Quaternionf straight = null;
 		if (near != null) {
-			straight = new Quaternionf().rotationTo(along, near.down());
+			straight = STRAIGHT.rotationTo(turn.transform(ALONG.set(0.0F, 1.0F, 0.0F)), near.down());
 			to = least(near, at, turn, straight, bend);
 		}
 		float in = track.in[which];
@@ -177,27 +211,29 @@ final class StepClear {
 	}
 
 	private static float moved(Near near, Vector3f at, Quaternionf turn, Quaternionf straight, float bend, float in) {
-		Vector3f place = new Vector3f(at);
-		Quaternionf turned = new Quaternionf(turn);
+		Vector3f place = PLACE.set(at);
+		Quaternionf turned = TURNED.set(turn);
 		place(near, place, turned, straight, in);
 		return into(near, place, turned, bend);
 	}
 
 	private static void place(Near near, Vector3f at, Quaternionf turn, Quaternionf straight, float in) {
-		float was = turn.transform(new Vector3f(0.0F, LEG, 0.0F)).dot(near.down());
-		turn.premul(new Quaternionf().slerp(straight, in)).normalize();
-		float is = turn.transform(new Vector3f(0.0F, LEG, 0.0F)).dot(near.down());
+		float was = turn.transform(HANGS.set(0.0F, LEG, 0.0F)).dot(near.down());
+		turn.premul(SHARE.identity().slerp(straight, in)).normalize();
+		float is = turn.transform(HANGS.set(0.0F, LEG, 0.0F)).dot(near.down());
 		at.fma(was - is, near.down());
 	}
 
 	private static float into(Near near, Vector3f at, Quaternionf turn, float bend) {
-		TurnedBox thigh = new TurnedBox().set(THIGH, at.x, at.y, at.z, turn);
-		Quaternionf below = new Quaternionf(turn).rotateX(bend);
+		TurnedBox thigh = UPPER.set(THIGH, at.x, at.y, at.z, turn);
+		Quaternionf below = SHANK.set(turn).rotateX(bend);
 		// (the knee stays where the thigh has it)
-		Vector3f knee = turn.transform(new Vector3f(0.0F, KNEE, 0.0F)).sub(below.transform(new Vector3f(0.0F, KNEE, 0.0F))).add(at);
-		TurnedBox shin = new TurnedBox().set(SHIN, knee.x, knee.y, knee.z, below);
+		Vector3f knee = turn.transform(KNEES.set(0.0F, KNEE, 0.0F)).sub(below.transform(BEND.set(0.0F, KNEE, 0.0F))).add(at);
+		TurnedBox shin = LOWER.set(SHIN, knee.x, knee.y, knee.z, below);
 		float deep = 0.0F;
-		for (TurnedBox step : near.steps()) {
+		List<TurnedBox> steps = near.steps();
+		for (int i = 0; i < steps.size(); i++) {
+			TurnedBox step = steps.get(i);
 			deep = Math.max(deep, Math.max(TurnedBox.into(step, thigh), TurnedBox.into(step, shin)));
 		}
 		return deep;

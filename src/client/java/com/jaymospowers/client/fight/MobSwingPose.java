@@ -88,7 +88,7 @@ public final class MobSwingPose {
 				pose(entity, state, Style.FIST, idle, null, 1);
 				return;
 			}
-			Style held = stance == null ? null : fists ? Style.FIST : Style.of(entity.getMainHandItem());
+			Style held = stance == null ? null : fists ? Style.FIST : HeldKinds.style(entity.getMainHandItem());
 			boolean shield = stance != null && shieldSide(entity, state) != 0;
 			if (held == null && shield) {
 				held = Style.FIST; // (nothing to fight with in the main hand, as a player behind a shield)
@@ -161,7 +161,7 @@ public final class MobSwingPose {
 		posed.rig.second = second;
 		posed.clip = clip * 16 + style.ordinal();
 		posed.blow = STROKES.get(entity) != null && STROKES.get(entity).phase.state() == 1;
-		posed.mainWeapon = com.jaymospowers.fight.Swing.fights(entity.getMainHandItem());
+		posed.mainWeapon = HeldKinds.fights(entity.getMainHandItem());
 		GuardStance raised = GUARDS.get(entity);
 		if (raised != null && STROKES.get(entity) == null) {
 			posed.shieldSide = shieldSide(entity, state);

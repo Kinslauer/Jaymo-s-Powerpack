@@ -32,6 +32,12 @@ public final class ArmClear {
 	private static final float[] CHEST = {-4, 0, -2, 4, 12, 2}, HEAD = {-4, -8, -4, 4, 0, 4}, RIGHT = {-3, -2, -2, 1, 10, 2}, LEFT = {-1, -2, -2, 3, 10, 2},
 		SLIM_RIGHT = {-2, -2, -2, 1, 10, 2}, SLIM_LEFT = {-1, -2, -2, 2, 10, 2};
 
+	// (worked on by the render thread, for every body it draws)
+	private static final Probe PROBE = new Probe();
+	private static final Quaternionf SWING = new Quaternionf(), OWN = new Quaternionf();
+	private static final Vector3f ALONG = new Vector3f(), OUT = new Vector3f(), AHEAD = new Vector3f(), SHARE = new Vector3f(), WAY = new Vector3f();
+	private static final float[] BOX = new float[6];
+
 	private ArmClear() {
 	}
 
@@ -55,49 +61,50 @@ public final class ArmClear {
 
 	/** {@code side}: 1 the right arm, -1 the left. */
 	static void clear(ModelPart head, ModelPart body, ModelPart arm, int side, boolean slim) {
-		Probe probe = new Probe(head, body, arm, side, slim);
+		Probe probe = PROBE.set(head, body, arm, side, slim);
 		if (probe.depth(null, 0.0F) <= GRAZE) {
 			return;
 		}
-		Vector3f along = probe.arm.transform(new Vector3f(0, 1, 0));
-		Vector3f out = toward(along, -side, 0, 0), ahead = toward(along, 0, 0.5F, -1);
+		Vector3f along = probe.arm.transform(ALONG.set(0, 1, 0));
+		Vector3f out = toward(along, -side, 0, 0, OUT), ahead = toward(along, 0, 0.5F, -1, AHEAD);
 		float byOut = probe.least(out), byAhead = probe.least(ahead);
 		// nearer one way, mostly that way, so the arm never flips from one way out to the other
 		float o = byAhead * byAhead * byAhead, a = byOut * byOut * byOut;
-		Vector3f way = new Vector3f(out).mul(o).add(ahead.mul(a, new Vector3f())).normalize();
+		Vector3f way = WAY.set(out).mul(o).add(ahead.mul(a, SHARE)).normalize();
 		float by = probe.least(way);
 		if (by >= MOST) {
 			way = byOut <= byAhead ? out : ahead;
 			by = Math.min(byOut, byAhead);
 		}
 		if (by < MOST) {
-			TrunkLean.turn(arm, new Quaternionf().rotationAxis(by, way).mul(TrunkLean.turn(arm)));
+			TrunkLean.turn(arm, SWING.rotationAxis(by, way).mul(TrunkLean.read(arm, OWN)));
 		}
 	}
 
 	/** What to turn about to bring an arm that points {@code along} toward a direction. */
-	private static Vector3f toward(Vector3f along, float x, float y, float z) {
-		Vector3f about = new Vector3f(along).cross(x, y, z);
+	private static Vector3f toward(Vector3f along, float x, float y, float z, Vector3f into) {
+		Vector3f about = into.set(along).cross(x, y, z);
 		return about.lengthSquared() < 1.0E-4F ? about.set(1, 0, 0) : about.normalize();
 	}
 
 	/** An arm among the chest and the head it might be in. */
 	private static final class Probe {
-		final Quaternionf arm;
-		private final float x, y, z;
-		private final float[] box;
+		final Quaternionf arm = new Quaternionf();
+		private float x, y, z;
+		private final float[] box = new float[6];
 		private final TurnedBox[] in = {new TurnedBox(), new TurnedBox()};
 		private final TurnedBox limb = new TurnedBox();
 		private final Quaternionf swung = new Quaternionf();
 
-		Probe(ModelPart head, ModelPart body, ModelPart arm, int side, boolean slim) {
-			this.arm = TrunkLean.turn(arm);
+		Probe set(ModelPart head, ModelPart body, ModelPart arm, int side, boolean slim) {
+			TrunkLean.read(arm, this.arm);
 			this.x = arm.x;
 			this.y = arm.y;
 			this.z = arm.z;
-			this.box = box(arm, side > 0 ? slim ? SLIM_RIGHT : RIGHT : slim ? SLIM_LEFT : LEFT).clone();
-			this.in[0].set(box(body, CHEST), body.x, body.y, body.z, TrunkLean.turn(body));
-			this.in[1].set(box(head, HEAD), head.x, head.y, head.z, TrunkLean.turn(head));
+			System.arraycopy(box(arm, side > 0 ? slim ? SLIM_RIGHT : RIGHT : slim ? SLIM_LEFT : LEFT), 0, this.box, 0, 6);
+			this.in[0].set(box(body, CHEST), body.x, body.y, body.z, TrunkLean.read(body, OWN));
+			this.in[1].set(box(head, HEAD), head.x, head.y, head.z, TrunkLean.read(head, OWN));
+			return this;
 		}
 
 		/** The least turn about {@code way} that brings the arm out, or {@link #MOST}. */
@@ -137,13 +144,19 @@ public final class ArmClear {
 		}
 	}
 
-	/** A part's own (first) box, or the game's. */
+	/** A part's own (first) box, or the game's: good until the next is asked for. */
 	private static float[] box(ModelPart part, float[] usual) {
 		List<ModelPart.Cube> cubes = ((ModelPartCubesAccessor) (Object) part).jaymoskitchen$cubes();
 		if (cubes.isEmpty()) {
 			return usual;
 		}
 		ModelPart.Cube cube = cubes.getFirst();
-		return new float[] {cube.minX, cube.minY, cube.minZ, cube.maxX, cube.maxY, cube.maxZ};
+		BOX[0] = cube.minX;
+		BOX[1] = cube.minY;
+		BOX[2] = cube.minZ;
+		BOX[3] = cube.maxX;
+		BOX[4] = cube.maxY;
+		BOX[5] = cube.maxZ;
+		return BOX;
 	}
 }

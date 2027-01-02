@@ -138,11 +138,18 @@ final class TrunkLean {
 	}
 
 	static Quaternionf turn(ModelPart part) {
-		return new Quaternionf().rotationZYX(part.zRot, part.yRot, part.xRot);
+		return read(part, new Quaternionf());
 	}
 
+	static Quaternionf read(ModelPart part, Quaternionf into) {
+		return into.rotationZYX(part.zRot, part.yRot, part.xRot);
+	}
+
+	/** Worked on by the render thread, for every body it draws. */
+	private static final Vector3f ANGLES = new Vector3f();
+
 	static void turn(ModelPart part, Quaternionf to) {
-		Vector3f angles = to.normalize().getEulerAnglesZYX(new Vector3f());
+		Vector3f angles = to.normalize().getEulerAnglesZYX(ANGLES);
 		part.xRot = angles.x;
 		part.yRot = angles.y;
 		part.zRot = angles.z;

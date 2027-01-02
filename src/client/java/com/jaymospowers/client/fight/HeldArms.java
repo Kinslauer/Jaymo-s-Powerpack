@@ -19,6 +19,10 @@ final class HeldArms {
 	private static final ArmClear CLEAR = new ArmClear();
 	private static final ArmClear.Limb ONE = new ArmClear.Limb(), OTHER = new ArmClear.Limb();
 	static final TwoHands HANDS = new TwoHands();
+	private static final Vector3f HIP = new Vector3f(), KNEE = new Vector3f(), POINT = new Vector3f(), AHEAD = new Vector3f(), FROM = new Vector3f(), INWARD = new Vector3f();
+	private static final Quaternionf THIGHS = new Quaternionf(), SHINS = new Quaternionf(), ROUND = new Quaternionf(), EASED = new Quaternionf();
+	private static final Hand SOLVED = new Hand(), DRAWN = new Hand(), PLACE = new Hand(), OTHERS = new Hand();
+	private static final ShaftClear.Arms ON = new ShaftClear.Arms();
 
 	/** One body: its two-handed hold, and how far each elbow is folded for it (the right and the left, radians). */
 	static final class Track {
@@ -72,10 +76,10 @@ final class HeldArms {
 		BODY[1].set(head, now.at[0].x, now.at[0].y, now.at[0].z, now.turn[0]);
 		for (int i = 0; i < 2; i++) {
 			// (the feet are set down after the arms: a leg is where they had it a frame ago)
-			Vector3f at = track.hip[i].add(now.at[LEFT + 1 + i], new Vector3f());
-			Quaternionf turn = track.stood[i].mul(now.turn[LEFT + 1 + i], new Quaternionf());
-			Quaternionf below = new Quaternionf(turn).rotateX((i == 0 ? rig.rightLeg.bend : rig.leftLeg.bend) + track.knee[i]);
-			Vector3f knee = turn.transform(new Vector3f(0.0F, BodyRig.KNEE, 0.0F)).sub(below.transform(new Vector3f(0.0F, BodyRig.KNEE, 0.0F))).add(at);
+			Vector3f at = track.hip[i].add(now.at[LEFT + 1 + i], HIP);
+			Quaternionf turn = track.stood[i].mul(now.turn[LEFT + 1 + i], THIGHS);
+			Quaternionf below = SHINS.set(turn).rotateX((i == 0 ? rig.rightLeg.bend : rig.leftLeg.bend) + track.knee[i]);
+			Vector3f knee = turn.transform(KNEE.set(0.0F, BodyRig.KNEE, 0.0F)).sub(below.transform(POINT.set(0.0F, BodyRig.KNEE, 0.0F))).add(at);
 			BODY[2 + 2 * i].set(THIGH, at.x, at.y, at.z, turn);
 			BODY[3 + 2 * i].set(SHIN, knee.x, knee.y, knee.z, below);
 		}
@@ -117,7 +121,7 @@ final class HeldArms {
 		}
 
 		void ease(Quaternionf blade, float left) {
-			blade.premul(new Quaternionf().slerp(this.turnOff, left)).normalize();
+			blade.premul(EASED.identity().slerp(this.turnOff, left)).normalize();
 		}
 	}
 
@@ -160,8 +164,8 @@ final class HeldArms {
 		}
 	}
 
-	private static Vector3f shoulder(ArmClear.Limb limb) {
-		return limb.turn.transform(new Vector3f((limb.box[0] + limb.box[3]) * 0.5F, 0.0F, 0.0F)).add(limb.x, limb.y, limb.z);
+	private static Vector3f shoulder(ArmClear.Limb limb, Vector3f into) {
+		return limb.turn.transform(into.set((limb.box[0] + limb.box[3]) * 0.5F, 0.0F, 0.0F)).add(limb.x, limb.y, limb.z);
 	}
 
 	/** Both arms on the weapon where the rig has it by now. */
@@ -171,8 +175,10 @@ final class HeldArms {
 		track.line.set(held.rig.blade);
 		if (reach != null) {
 			BodyRig.Grip hold = held.hold;
+			shoulder(mine, ON.main);
+			shoulder(others, ON.other);
 			SHAFT.clear(track.shaft, age, held.rig.grip, held.rig.blade, reach, in(track, now, held.rig, chest, head), floor,
-				new ShaftClear.Arms(mine.side, now.turn[1], shoulder(mine), hold.main() - hold.drawn(), shoulder(others), hold.off() - hold.drawn()), blow);
+				ON.set(mine.side, now.turn[1], hold.main() - hold.drawn(), hold.off() - hold.drawn()), blow);
 		}
 		Vector3f way = ahead(now);
 		held.rig.grip.fma(HANDS.lay(track.hands, age, CLEAR, mine, others, held.rig.grip, held.rig.blade, way, now.turn[1], held.hold,
@@ -231,7 +237,7 @@ final class HeldArms {
 		if (held.rig.second != null) {
 			track.second.drawn(held.rig.offGrip, held.rig.offBlade, age);
 		}
-		track.other.set(new Hand(now, other, other == RIGHT ? right : left, bends[other - RIGHT]).at).sub(held.rig.grip).rotate(new Quaternionf(held.rig.blade).conjugate());
+		track.other.set(OTHERS.set(now, other, other == RIGHT ? right : left, bends[other - RIGHT]).at).sub(held.rig.grip).rotate(ROUND.set(held.rig.blade).conjugate());
 	}
 
 	/**
@@ -246,19 +252,19 @@ final class HeldArms {
 		if (held != null) {
 			int main = main(held), other = RIGHT + LEFT - main;
 			boolean fists = fight.hold == BodyRig.Grip.FISTS;
-			Hand was = new Hand(solved, main, main == RIGHT ? right : leftArm, fists ? 0.0F : track.fold[main - RIGHT]),
-				is = new Hand(now, main, main == RIGHT ? right : leftArm, bends[main - RIGHT]);
+			Hand was = SOLVED.set(solved, main, main == RIGHT ? right : leftArm, fists ? 0.0F : track.fold[main - RIGHT]),
+				is = DRAWN.set(now, main, main == RIGHT ? right : leftArm, bends[main - RIGHT]);
 			if (both) {
-				Hand place = new Hand(solved, other, other == RIGHT ? right : leftArm, track.fold[other - RIGHT]);
-				Hand hand = new Hand(now, other, other == RIGHT ? right : leftArm, bends[other - RIGHT]);
+				Hand place = PLACE.set(solved, other, other == RIGHT ? right : leftArm, track.fold[other - RIGHT]);
+				Hand hand = OTHERS.set(now, other, other == RIGHT ? right : leftArm, bends[other - RIGHT]);
 				was.taken(is, place.at);
-				Vector3f from = new Vector3f(hand.at).sub(now.at[other]), to = place.at.sub(now.at[other]);
+				Vector3f from = FROM.set(hand.at).sub(now.at[other]), to = place.at.sub(now.at[other]);
 				if (to.lengthSquared() > 1.0F && from.lengthSquared() > 1.0F) {
-					now.turn[other].premul(new Quaternionf().slerp(new Quaternionf().rotationTo(from, to), 1.0F - left)).normalize();
+					now.turn[other].premul(EASED.identity().slerp(ROUND.rotationTo(from, to), 1.0F - left)).normalize();
 				}
 				// (and the shoulder after it, for what the arm is short or long, but not into the chest)
-				Vector3f miss = place.at.add(now.at[other]).sub(new Hand(now, other, other == RIGHT ? right : leftArm, bends[other - RIGHT]).at).mul(1.0F - left);
-				Vector3f inward = now.turn[1].transform(new Vector3f(other == RIGHT ? 1.0F : -1.0F, 0.0F, 0.0F));
+				Vector3f miss = place.at.add(now.at[other]).sub(OTHERS.set(now, other, other == RIGHT ? right : leftArm, bends[other - RIGHT]).at).mul(1.0F - left);
+				Vector3f inward = now.turn[1].transform(INWARD.set(other == RIGHT ? 1.0F : -1.0F, 0.0F, 0.0F));
 				miss.fma(-Math.max(0.0F, miss.dot(inward)), inward);
 				float far = miss.length();
 				now.at[other].fma(far > ArmClear.SHOULDER ? ArmClear.SHOULDER / far : 1.0F, miss);
@@ -270,7 +276,7 @@ final class HeldArms {
 				held.rig.blade.premul(was.round(is));
 			}
 			if (held.rig.second != null) {
-				Hand off = new Hand(solved, other, other == RIGHT ? right : leftArm, 0.0F), on = new Hand(now, other, other == RIGHT ? right : leftArm, bends[other - RIGHT]);
+				Hand off = PLACE.set(solved, other, other == RIGHT ? right : leftArm, 0.0F), on = OTHERS.set(now, other, other == RIGHT ? right : leftArm, bends[other - RIGHT]);
 				off.taken(on, held.rig.offGrip);
 				if (track.second.eased) {
 					track.second.ease(held.rig.offBlade, left);
@@ -320,7 +326,7 @@ final class HeldArms {
 	}
 
 	private static Vector3f ahead(PoseEase.Parts now) {
-		return now.turn[1].transform(new Vector3f(0, 0, -1));
+		return now.turn[1].transform(AHEAD.set(0, 0, -1));
 	}
 
 	private static void body(PoseEase.Parts now, float[] chest, float[] head) {
@@ -346,15 +352,24 @@ final class HeldArms {
 		final Vector3f at = new Vector3f();
 		final Quaternionf turn = new Quaternionf();
 
-		Hand(PoseEase.Parts parts, int arm, float[] box, float bend) {
-			this.turn.set(parts.turn[arm]).rotateX(-bend);
-			parts.turn[arm].transform(this.at.set((box[0] + box[3]) * 0.5F, BodyRig.ELBOW, 0.0F)).add(parts.at[arm]);
-			this.at.add(this.turn.transform(new Vector3f(0.0F, BodyRig.FIST - BodyRig.ELBOW, 0.0F)));
+		private final Vector3f fore = new Vector3f();
+		private final Quaternionf round = new Quaternionf();
+
+		Hand set(PoseEase.Parts parts, int arm, float[] box, float bend) {
+			return set(parts.at[arm], parts.turn[arm], (box[0] + box[3]) * 0.5F, bend);
 		}
 
-		/** What turns this hand into {@code to}. */
+		/** At the end of an arm at {@code shoulder}, turned by {@code arm}, whose middle is {@code middle} off it (pixels) and whose elbow is folded by {@code bend}. */
+		Hand set(Vector3f shoulder, Quaternionf arm, float middle, float bend) {
+			this.turn.set(arm).rotateX(-bend);
+			arm.transform(this.at.set(middle, BodyRig.ELBOW, 0.0F)).add(shoulder);
+			this.at.add(this.turn.transform(this.fore.set(0.0F, BodyRig.FIST - BodyRig.ELBOW, 0.0F)));
+			return this;
+		}
+
+		/** What turns this hand into {@code to} (good until it's asked again). */
 		Quaternionf round(Hand to) {
-			return new Quaternionf(this.turn).conjugate().premul(to.turn);
+			return this.round.set(this.turn).conjugate().premul(to.turn);
 		}
 
 		/** {@code point} taken along from this hand to where it has gone. */

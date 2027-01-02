@@ -55,6 +55,8 @@ final class PoseEase {
 		boolean changed;
 	}
 
+	private static final Quaternionf EASED = new Quaternionf();
+
 	private PoseEase() {
 	}
 
@@ -96,7 +98,7 @@ final class PoseEase {
 			track.easing = left > 0.0F;
 			for (int i = 0; i < (track.pinned ? 1 : PARTS) && left > 0.0F; i++) {
 				parts.at[i].fma(left, track.off.at[i]);
-				parts.turn[i].premul(new Quaternionf().slerp(track.off.turn[i], left));
+				parts.turn[i].premul(EASED.identity().slerp(track.off.turn[i], left));
 			}
 		}
 		return left;
