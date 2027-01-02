@@ -68,7 +68,9 @@ final class GatekeeperScreen extends Screen {
 		for (int i = 0; i < choices.size(); i++) {
 			Choice c = choices.get(i);
 			this.addRenderableWidget(FlatButton.builder(say(c.key()), b -> c.then().run())
-				.bounds(left + i % columns * (w + GAP), y + i / columns * (Ui.BUTTON_H + GAP), w, Ui.BUTTON_H).build());
+				.bounds(left + i % columns * (w + GAP), y + i / columns * (Ui.BUTTON_H + GAP), w, Ui.BUTTON_H).build()
+				// (they stand under the panel, over whatever he stands before: a flat one's dark words were lost there)
+				.vanilla());
 		}
 	}
 

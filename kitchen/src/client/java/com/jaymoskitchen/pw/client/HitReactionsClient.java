@@ -149,7 +149,8 @@ public final class HitReactionsClient {
 		Hit hit = HITS.get(id);
 		Minecraft minecraft = Minecraft.getInstance();
 		Entity entity = minecraft.level == null ? null : minecraft.level.getEntity(id);
-		int hurt = overStance || entity instanceof Player || entity == null ? 0 : MobHurtStances.hurt((net.minecraft.world.entity.LivingEntity)entity);
+		// (a hat or helmet lying about is drawn on an unseen body under its own id, and is no living thing)
+		int hurt = overStance || entity instanceof Player || !(entity instanceof net.minecraft.world.entity.LivingEntity mob) ? 0 : MobHurtStances.hurt(mob);
 		PoseBlend.Track track = overStance ? null : STANCES.track(id, hurt != 0 && !MotionSettings.reduced());
 		boolean block = entity instanceof net.minecraft.world.entity.LivingEntity body && com.jaymoskitchen.pw.client.combat.ReflexBlockPose.on(body);
 		// (a shaky block: both arms up over the head, shaking, combat.Tempo)
