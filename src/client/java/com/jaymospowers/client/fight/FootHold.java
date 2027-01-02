@@ -43,6 +43,8 @@ final class FootHold {
 	private static final float SETS_OFF = 6.0F, BEHIND = 7.0F, SWINGS = 0.25F, SWINGS_BY = 0.02F;
 	/** How far the knee of a foot that was left behind folds as it comes after (radians), and how far its hip gives (pixels). */
 	private static final float COMES = 0.6F, COMES_UP = 1.0F;
+	/** Further than this from where such a pose has it a foot that's let go is lifted there (pixels). */
+	private static final float PUTS = 1.0F;
 	/** A walk under this pace (the limbs' own, as the game has it) stands; one that's stopping, its pace down by more than such a share a tick, does as soon as its body goes no faster than this (blocks a tick). */
 	private static final float STANDS = 0.05F, STOPS = 0.05F, SLOWS = 0.15F;
 
@@ -52,7 +54,7 @@ final class FootHold {
 		private final float[] step = {-1.0F, -1.0F};
 		private float seen = Float.NaN;
 		private boolean anew;
-		private final float[] more = new float[2];
+		private final float[] more = new float[2], lifts = new float[2];
 		/** How each leg was last turned out of its pose, and how much of that is left since its foot was let go (1 to 0). */
 		private final Quaternionf[] round = {new Quaternionf(), new Quaternionf()};
 		private final float[] left = new float[2];
@@ -64,6 +66,8 @@ final class FootHold {
 		private double bodyX, bodyZ;
 		private boolean stands;
 		private final boolean[] stays = new boolean[2], comes = new boolean[2];
+		/** The pose that lets its feet go has them on the ground as well. */
+		boolean steps;
 		private final double[] fromHipX = new double[2], fromHipZ = new double[2], hipX = new double[2], hipZ = new double[2];
 
 		/** Whether a foot is away from where its pose has it. */
@@ -86,7 +90,7 @@ final class FootHold {
 			this.seen = Float.NaN;
 			this.stays[0] = this.stays[1] = false;
 			this.held[0] = this.held[1] = false;
-			this.left[0] = this.left[1] = this.more[0] = this.more[1] = 0.0F;
+			this.left[0] = this.left[1] = this.more[0] = this.more[1] = this.lifts[0] = this.lifts[1] = 0.0F;
 		}
 	}
 
@@ -174,10 +178,14 @@ final class FootHold {
 		if (!stays && (!stands || high - SOLE * leans(this.shin.set(turn).rotateX(bend)) > LIFTED)) {
 			// (the leg goes over into its pose as it's turned and folded: the foot itself may be swinging fast by now)
 			track.step[i] = -1.0F;
+			if (track.steps && track.left[i] >= 1.0F && off > PUTS) {
+				track.comes[i] = true;
+			}
 			float left = track.anew ? 0.0F : Math.max(0.0F, track.left[i] - passed / LETS), share = track.left[i] <= 0.0F ? 0.0F : left / track.left[i];
 			track.left[i] = left;
 			track.more[i] *= share;
 			this.fold[i] = bend;
+			track.lifts[i] = 0.0F;
 			if (left <= 0.0F) {
 				track.round[i].identity();
 				track.x[i] = x;
@@ -189,6 +197,7 @@ final class FootHold {
 				// (left behind, it comes after the body off the ground)
 				float lifts = Mth.sin(Mth.PI * left);
 				this.fold[i] += folds ? COMES * lifts : 0.0F;
+				track.lifts[i] = folds ? COMES * lifts : 0.0F;
 				at.y -= COMES_UP * lifts;
 			}
 			this.shin.identity().slerp(track.round[i], share, track.round[i]);
@@ -241,7 +250,9 @@ final class FootHold {
 		track.x[i] = x + offX;
 		track.z[i] = z + offZ;
 		this.fold[i] = bend;
-		float was = track.more[i];
+		// (a foot set down again before it got there has its knee folded for that still)
+		float was = track.more[i] + track.lifts[i];
+		track.lifts[i] = 0.0F;
 		track.more[i] = 0.0F;
 		track.held[i] = offX * offX + offZ * offZ >= 1.0E-8;
 		if (!track.held[i] && high >= -UNDER && rise <= 0.0F && was == 0.0F) {

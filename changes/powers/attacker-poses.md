@@ -92,6 +92,14 @@
   snap as the move starts or ends. Two hands on one hilt, shaft or bowstring stay on it, even if an arm then touches the head. (`KneelWalk`, `FinisherPose`, `PoseGuard`)
 - **The symbiote's executions** (the thin suit) stand on their feet the same way: no shins in the ground and no sliding, and a leap leaves the ground
   with both feet. The big body keeps its old legs. (`WebExecutionPose`, `WebSuitGrowth`, `KneelWalk`)
+- **A stamp goes up and down on a nearly straight leg**, without the knee folding and opening again on the way, and a body a hair lower than standing keeps its
+  knees straight; they popped as it stood up. (`KneelWalk`, `KneelLegs`)
+- **A finisher on someone a little too far off** is walked up to in two or three steps before the first blow, and stepped back from as it ends; the body glided
+  there on both feet and jumped back in one frame. That holds if they're gone by then, too. One that's broken off is stood up from. (`FinisherPose`, `KneelWalk`)
+- **Arms go over from a two-handed stance into a finisher** and back in a fifth of a second; they snapped. A foot that stood apart is lifted to its
+  place as the move starts. (`PoseEase`, `PoseGuard`, `FootHold`)
+- **A knee folded for a step** unfolds from there if the body stops in the middle of it; it snapped straight. (`FootHold`)
+- **A sprinter's heel** no longer swings up into the trunk: the knee folds to about 105 degrees at the most, not 140. (`RunPose`)
 - **A plunge cut short by the ground** goes on into the landing at the speed the weapon had; it stopped dead and then caught up in one frame. (`SwingAnim`)
 - **Stepping in a crouch in leggings that don't fold** lifts the foot half as high, so the thigh stays out of the breastplate. (`FootHold`)
 - **Everyone kneels on a shin that lies on the ground, not in it**: tending, washing, drinking and being pressed down by Gravity too; the hips are

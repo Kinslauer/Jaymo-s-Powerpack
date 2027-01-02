@@ -73,6 +73,8 @@ public final class KneelLegs {
 	public static final int HIP = 0, RIGHT = 1, LEFT = 3, STANCE = 5;
 	/** A foot this near to the ground stands on it, and this near to under the hips is under them (model pixels). */
 	private static final float STANDS = 0.6F, UNDER = 1.2F;
+	/** So far into the ground the edge of a nearly flat sole may go (model pixels): hips a hair lower than standing would fold the knees for it at once. */
+	private static final float EDGE = 0.3F;
 	/** An old-style key with this sink, or higher, is off the ground (blocks). */
 	private static final float LEAPS = -0.2F;
 
@@ -116,7 +118,7 @@ public final class KneelLegs {
 	public static void solve(float hip, float ahead, float high, float lifted, float[] into, int at) {
 		float shin = 0.0F, thigh = 0.0F;
 		for (int i = 0; i < 10; i++) {
-			float down = hip - Math.max(high, THICK * Mth.abs(Mth.sin(shin))) - lifted;
+			float leans = Mth.abs(Mth.sin(shin)), down = hip - Math.max(high, THICK * leans - EDGE * (1.0F - leans)) - lifted;
 			float half = (float) Math.acos(Math.min(1.0F, Mth.sqrt(ahead * ahead + down * down) / (2.0F * HALF)));
 			float way = (float) Mth.atan2(-ahead, down);
 			thigh = way - half;

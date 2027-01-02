@@ -22,5 +22,6 @@ abstract class HitPoseModelFeatureRendererMixin {
 	private void jaymoskitchen$hitFolds(ModelFeatureRenderer.Submit<?> submit, CallbackInfo ci) {
 		com.jaymoskitchen.pw.client.combat.StepStance.fold(submit.model(), submit.state());
 		com.jaymoskitchen.pw.client.combat.BashPose.fold(submit.model(), submit.state());
+		com.jaymoskitchen.pw.client.finisher.FinisherPose.fold(submit.model(), submit.state());
 	}
 }

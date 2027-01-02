@@ -104,6 +104,7 @@ public final class PoseTakeover {
 			|| com.jaymoskitchen.pw.client.stamina.EvadePose.takesOver(s)
 			|| s.getData(com.jaymoskitchen.pw.client.combat.StaggerPose.KEY) != null
 			|| s.getData(com.jaymoskitchen.pw.client.combat.BashPose.KEY) != null
+			|| s.getData(com.jaymoskitchen.pw.client.finisher.FinisherPose.KEY) != null
 			|| s.getData(MountClimbPose.KEY) != null;
 	}
 }

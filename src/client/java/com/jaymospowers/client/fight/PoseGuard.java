@@ -151,6 +151,7 @@ public final class PoseGuard {
 	/** Leaning further than this from upright (the cosine), it isn't standing on its feet. */
 	private static final float UPRIGHT = 0.995F;
 	private static final float PLATE = 0.7F;
+	private static final long MOVES = -1L;
 	/** How far out the shoulders in stiff plates are in a crawl (pixels). */
 	private static final float OUT = 2.0F;
 	/** Further from the eye than this (blocks, for a body as big as a player), weapons aren't kept out of bodies and floors, nor legs out of steps. */
@@ -198,6 +199,8 @@ public final class PoseGuard {
 	private static final RenderStateDataKey<?>[] HEAD_TOO = {CarryPose.HELD_KEY, CarryPose.THROWN_KEY, com.jaymospowers.client.wounds.VictimPose.KEY,
 		com.jaymospowers.client.finisher.FinisherPose.KEY, com.jaymospowers.client.finisher.ScenePose.KEY, com.jaymospowers.client.power.web.WebHeldGrabPose.KEY,
 		com.jaymospowers.client.power.web.WebExecutionPose.KEY, com.jaymospowers.client.power.web.WebRagdoll.KEY};
+	/** And the ones where only the feet are at one spot as it begins: the arms come over from the stance before. */
+	private static final RenderStateDataKey<?>[] ARMS_FREE = {com.jaymospowers.client.finisher.FinisherPose.KEY, com.jaymospowers.client.power.web.WebExecutionPose.KEY};
 	/** What a person's or an illager's model has to have to be posed here. */
 	private static final String[] BODY_PARTS = {"head", "body", "right_arm", "left_arm", "right_leg", "left_leg"};
 
@@ -379,7 +382,9 @@ public final class PoseGuard {
 		HeldArms.about(armed ? SwingPose.reach(state, posed, false) : null, armed && posed.rig.second != null ? SwingPose.reach(state, posed, true) : null,
 			armed && !state.isPassenger ? StepClear.floor(track.steps, state, poseStack, camera, false) : null, armed && posed.blow);
 		boolean folds = clear && folds(model, state);
-		long owner = owner(state, posed, pinned);
+		boolean moves = pinned && any(state, ARMS_FREE);
+		// (nothing else it does in such a move begins it anew)
+		long owner = moves ? MOVES : owner(state, posed, pinned);
 		if (clear) {
 			HeldArms.HANDS.plated = com.jaymospowers.client.WornFolds.guarded(state);
 			HeldArms.solve(track.arms, NOW, held ? posed : null, posed, folds, PoseEase.goesOn(track.ease, owner, state.ageInTicks), state.ageInTicks, chest, head, right, leftArm);
@@ -388,7 +393,7 @@ public final class PoseGuard {
 			HeldArms.apart(NOW, chest, head, right, leftArm);
 		}
 		SOLVED.set(NOW);
-		float left = PoseEase.step(track.ease, NOW, owner, pinned, pinned && !PoseTakeover.held(state) && !any(state, HEAD_TOO), state.ageInTicks);
+		float left = PoseEase.step(track.ease, NOW, owner, pinned, pinned && !PoseTakeover.held(state) && !any(state, HEAD_TOO), moves, state.ageInTicks);
 		boolean carried = left > 0.0F && HeldArms.carry(track.arms, NOW, held ? posed : null, posed, left, track.ease.changed, state.ageInTicks, chest, head, right, leftArm);
 		boolean fists = posed != null && posed.hold == com.jaymospowers.fight.anim.BodyRig.Grip.FISTS;
 		for (int i = 0; i < 2; i++) {
@@ -501,6 +506,7 @@ public final class PoseGuard {
 	/** The feet of a body that stands stay where they are on the ground ({@link FootHold}); {@code may}: it can be standing, {@code left}: what is to go of the pose before. */
 	private static void feet(Track track, Model<?> model, HumanoidRenderState state, PoseStack poseStack, CameraRenderState camera, boolean may, float left) {
 		KNEES[0] = KNEES[1] = 0.0F;
+		track.feet.steps = !may && any(state, ARMS_FREE);
 		boolean stands = FootHold.stands(track.feet, may, state.walkAnimationSpeed, state.x, state.z, state.ageInTicks);
 		if (!stands && !track.feet.holds() || !(model instanceof HumanoidModel<?> h)) {
 			track.feet.leave();

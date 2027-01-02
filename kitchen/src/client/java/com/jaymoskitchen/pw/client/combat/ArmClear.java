@@ -2,6 +2,7 @@ package com.jaymoskitchen.pw.client.combat;
 
 import com.jaymoskitchen.pw.client.PoseTakeover;
 import com.jaymoskitchen.pw.client.mixin.ModelPartCubesAccessor;
+import com.jaymoskitchen.pw.client.finisher.FinisherPose;
 import com.jaymoskitchen.pw.client.power.wind.CombatAnimCompat;
 import java.util.List;
 import net.minecraft.client.model.Model;
@@ -50,7 +51,9 @@ public final class ArmClear {
 		if (parts == null || !parts[2].visible && model instanceof IllagerModel<?>) {
 			return; // (an illager's crossed arms are one piece, folded before it)
 		}
-		if (state.getData(BashPose.KEY) == null
+		// (a finisher's hands on one hilt, or on a string, stay there)
+		FinisherPose.Pose finisher = state.getData(FinisherPose.KEY);
+		if (state.getData(BashPose.KEY) == null && (finisher == null || finisher.shares())
 			&& (state instanceof AvatarRenderState avatar ? PoseTakeover.posedOtherwise(avatar) : PoseTakeover.mobPosedOtherwise(state))) {
 			return;
 		}

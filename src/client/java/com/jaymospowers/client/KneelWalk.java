@@ -4,6 +4,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The legs of a move that's made of keys in the old way (a sink, and how far each leg is swung: {@link KneelLegs#stance}): planted feet that stay
@@ -13,6 +14,10 @@ public final class KneelWalk {
 	private static final float STAND = 12.0F;
 	/** How high a foot is lifted over a step, for how long the step is, and the most of it; a shorter one it slides, or a kneeling body leaves out (model pixels). */
 	private static final float LIFT = 0.6F, LIFT_MOST = 2.5F, STEP = 1.0F, KNEELS = 4.0F;
+	/** A way longer than this takes three steps (model pixels). */
+	private static final float LONG = 16.0F;
+	/** The knees give a little on that way, by so much at the hips and within so long (ticks): on straight legs each foot lifted would fold its knee at once. So high a foot goes (model pixels). */
+	private static final float DIPS = 1.0F, DIPS_IN = 3.0F, STRIDE_LIFT = 1.5F;
 	/** Hips lower than this are a kneel, or as low as one. */
 	private static final float CROUCH = 9.0F;
 	/** From so many ticks between two keys the feet step one after the other; a step takes this long and a drop of the hips this long at least. */
@@ -30,6 +35,7 @@ public final class KneelWalk {
 	private static final Vector3f AT = new Vector3f();
 	/** {@link KneelLegs#stance} and how far each foot is lifted over its step, moment by moment. */
 	private final float[] all;
+	private final @Nullable Strides strides;
 
 	public KneelWalk(float[] times, float[][] stances) {
 		this(times, stances, new float[times.length]);
@@ -37,7 +43,54 @@ public final class KneelWalk {
 
 	/** {@code lunges}: how far ahead of where it stood the body is at each key (model pixels), eased as the keys are. */
 	public KneelWalk(float[] times, float[][] stances, float[] lunges) {
-		this.all = walk(times, stances, lunges);
+		this(times, stances, lunges, null);
+	}
+
+	/** {@code strides}: a walk to somewhere and back besides, or null for none. */
+	public KneelWalk(float[] times, float[][] stances, float[] lunges, @Nullable Strides strides) {
+		this.strides = strides;
+		this.all = walk(times, stances, lunges, strides);
+	}
+
+	/** {@code far} ahead (model pixels) in strides from tick {@code from} to {@code there}, and back again from {@code leaves} to {@code back}. */
+	public record Strides(float far, float from, float there, float leaves, float back) {
+		float ahead(float t) {
+			return this.far * (PoseBlend.smooth((t - this.from) / (this.there - this.from)) - PoseBlend.smooth((t - this.leaves) / (this.back - this.leaves)));
+		}
+
+		private static float dips(float t, float start, float end) {
+			float in = Math.min(DIPS_IN, (end - start) * 0.5F);
+			return PoseBlend.smooth((t - start) / in) * PoseBlend.smooth((end - t) / in);
+		}
+
+		/** Each foot's share of it: one after the other, and the first once more if it's far. */
+		private void feet(float[] all, int n) {
+			for (int way = 0; way < 2; way++) {
+				float start = way == 0 ? this.from : this.leaves, length = (way == 0 ? this.there : this.back) - start, far = way == 0 ? this.far : -this.far;
+				int steps = Mth.abs(far) > LONG ? 3 : 2;
+				for (int i = 0; i < steps; i++) {
+					int foot = i % 2;
+					float step = foot == 0 && steps == 3 ? far * 0.5F : far, off = start + length * i / steps, down = start + length * (i + 1) / steps;
+					ease(all, foot == 0 ? KneelLegs.RIGHT : KneelLegs.LEFT, off, down, step);
+					for (int k = 0; k < n; k++) {
+						float p = Mth.clamp(((float) k / FINE - off) / (down - off), 0.0F, 1.0F);
+						int lift = k * WIDE + KneelLegs.STANCE + foot;
+						all[lift] = Math.max(all[lift], Math.min(STRIDE_LIFT, LIFT * Mth.abs(step)) * Mth.square(Mth.sin(Mth.PI * p)));
+					}
+				}
+			}
+			for (int k = 0; k < n; k++) {
+				float t = (float) k / FINE, ahead = ahead(t);
+				all[k * WIDE] = Math.min(all[k * WIDE], STAND - DIPS * Math.max(dips(t, this.from, this.there), dips(t, this.leaves, this.back)));
+				all[k * WIDE + KneelLegs.RIGHT] -= ahead;
+				all[k * WIDE + KneelLegs.LEFT] -= ahead;
+			}
+		}
+	}
+
+	/** How far ahead of where it began the body has walked at tick {@code t} (model pixels). */
+	public float ahead(float t) {
+		return this.strides == null ? 0.0F : this.strides.ahead(t);
 	}
 
 	/**
@@ -45,7 +98,7 @@ public final class KneelWalk {
 	 * The keys of a blow may be a tick apart, and no legs are that quick: they set out before it, each foot in one step
 	 * at a time, and a foot stays where it is for a key that has it nearly there.
 	 */
-	private static float[] walk(float[] times, float[][] stances, float[] lunges) {
+	private static float[] walk(float[] times, float[][] stances, float[] lunges, @Nullable Strides strides) {
 		int n = (Mth.ceil(times[times.length - 1] + STEPS) + 1) * FINE + 1;
 		float[] all = new float[n * WIDE];
 		for (int i = 0; i < n; i++) {
@@ -101,6 +154,13 @@ public final class KneelWalk {
 					float p = Mth.clamp(((float) k / FINE - start) / (done - start), 0.0F, 1.0F);
 					all[k * WIDE + KneelLegs.STANCE + foot] += blow ? 0.0F : Math.min(LIFT_MOST, LIFT * Mth.abs(far)) * Mth.square(Mth.sin(Mth.PI * p));
 				}
+				if (blow && !leaps) {
+					// (swung up or stamped down with the leg nearly as straight as it ends, and not by way of a folded knee)
+					for (int k = Mth.ceil(start * FINE); k < n && k < done * FINE; k++) {
+						float out = Math.min(Mth.abs(all[k * WIDE + leg]), REACH), least = STAND - Mth.sqrt(REACH * REACH - out * out);
+						all[k * WIDE + leg + 1] = Math.min(all[k * WIDE + leg + 1], least);
+					}
+				}
 				at[leg] += far;
 				at[leg + 1] = high;
 			}
@@ -114,6 +174,9 @@ public final class KneelWalk {
 			float lunge = times.length < 2 ? 0.0F : Mth.lerp(PoseBlend.smooth((t - times[i]) / Math.max(0.001F, times[i + 1] - times[i])), lunges[i], lunges[i + 1]);
 			all[k * WIDE + KneelLegs.RIGHT] -= lunge;
 			all[k * WIDE + KneelLegs.LEFT] -= lunge;
+		}
+		if (strides != null) {
+			strides.feet(all, n);
 		}
 		// (a planted foot keeps its place: the hips come down to it, and not all at once)
 		float[] least = new float[n], hips = new float[n];

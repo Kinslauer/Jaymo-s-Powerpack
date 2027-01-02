@@ -87,6 +87,7 @@ public final class StepStance {
 		// (the cheap questions first: what has the body is looked for through every pose there is)
 		boolean may = within && near == null && model instanceof HumanoidModel<?> && state instanceof HumanoidRenderState
 			&& (both.feet.slows(state.walkAnimationSpeed) || both.feet.holds()) && fights(state);
+		both.feet.sets = !may && state.getData(com.jaymoskitchen.pw.client.finisher.FinisherPose.KEY) != null;
 		boolean stands = FootHold.stands(both.feet, may, state.walkAnimationSpeed, state.x, state.z, state.ageInTicks);
 		Vector4f ground = stands || both.feet.setsOff() ? StepClear.floor(track, state, poseStack, camera) : null;
 		stands &= ground != null && ground.y > UPRIGHT;

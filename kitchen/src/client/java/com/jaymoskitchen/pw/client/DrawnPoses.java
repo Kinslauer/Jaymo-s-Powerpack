@@ -18,6 +18,7 @@ import com.jaymoskitchen.pw.client.combat.BashPose;
 import com.jaymoskitchen.pw.client.combat.CombatPoses;
 import com.jaymoskitchen.pw.client.combat.LeadFoot;
 import com.jaymoskitchen.pw.client.combat.StepStance;
+import com.jaymoskitchen.pw.client.finisher.FinisherPose;
 import com.jaymoskitchen.pw.client.freerun.BalancePose;
 import com.jaymoskitchen.pw.client.freerun.BarHangPose;
 import com.jaymoskitchen.pw.client.freerun.RunPose;
@@ -98,6 +99,7 @@ public final class DrawnPoses {
 			MeditatePose.bendKnees(model, state);
 			StepStance.fold(model, state);
 			BashPose.fold(model, state);
+			FinisherPose.fold(model, state);
 			WebParkourPose.bendLimbs(model, state);
 			WebWallRunPose.bendLimbs(model, state);
 			UpRunPose.bendLimbs(model, state);

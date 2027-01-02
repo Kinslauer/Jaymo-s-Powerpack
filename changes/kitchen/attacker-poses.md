@@ -31,9 +31,15 @@
   over the thighs and are taken along by the leg that comes against them. Fantasy Armor and other GeckoLib armour takes its wearer's pose, its boots go
   along with a bent knee and its cape stays on the chest plate. Immersive Armors' capes hang from the body as it's turned and lowered.
 - **What's held or worn on a body** follows it through a run, a roll, a climb, a ledge, a seat and an emote too; it kept to the plain walk.
+- **Finishers stand on their feet**: knees bend, shins stay out of the ground, and feet take real steps and keep their place in between. The executioner walks in
+  before the first blow and back after the last, and no longer jumps back to where it stood as the move ends. One that's broken off gets up over a third of a second.
+  Not seen in the game yet.
+- **A knee folded for a step** unfolds from there if the body stops in the middle of it, and a foot that stood apart is lifted to its place as a finisher starts.
+- **A finisher in combat mode** isn't overlaid by the weapon's stance or a guard any more.
+- **A sprinter's heel** no longer swings up into the trunk.
 - **Cost**: a fighter's pose is worked out on kept memory, and feet and legs beyond 48 blocks are left alone.
 - Only with Kitchen's own fighting (without Jaymo's Powers). Only the drawing changed: reach, timing and damage are as before.
-- `BashPose`, `TrunkLean`, `PoseEase`, `ArmClear`, `StepClear`, `StepStance`, `FootHold`, `RunPose`, `WornView`, `HungCoat`, `DrawnPoses`, `DecorationLayerBodyMixin`, `ImmersiveCapeMixin`, `ModelPartViewsMixin`, `GeoArmorPoseMixin`, `FantasyCapeMixin`, `WornFolds`, `KneeBend`, `ModelPartCubesAccessor`, `TurnedBox`, `CombatPoses`, `HitStopClient`, `HitPoseModelFeatureRendererMixin`,
+- `FinisherPose`, `KneelWalk`, `KneelLegs`, `PoseTakeover`, `BashPose`, `TrunkLean`, `PoseEase`, `ArmClear`, `StepClear`, `StepStance`, `FootHold`, `RunPose`, `WornView`, `HungCoat`, `DrawnPoses`, `DecorationLayerBodyMixin`, `ImmersiveCapeMixin`, `ModelPartViewsMixin`, `GeoArmorPoseMixin`, `FantasyCapeMixin`, `WornFolds`, `KneeBend`, `ModelPartCubesAccessor`, `TurnedBox`, `CombatPoses`, `HitStopClient`, `HitPoseModelFeatureRendererMixin`,
   `PoseLayersLivingEntityRendererMixin`, `WornFoldsHumanoidArmorLayerMixin`, `WornFoldsSubmitNodeCollectionMixin`, `FieryAnimations`,
   `FieryCombatClient`.
 - Compiled and checked by numbers on filmed poses; not built as a mod, and not played. The charge and its step
