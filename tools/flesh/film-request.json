@@ -1,26 +1,19 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "3efe26bb030007848a548c6ebc34f44a4736f0e2",
+ "new": "aad7e272f9f8a1d7ff66c36ef3b2ea3bc24ba70b",
  "cases": [
-  "x_walk_zombie",
-  "x_walk_zombie_baby",
-  "x_walk_skeleton",
-  "x_walk_vindicator",
-  "x_walk_villager",
-  "x_walk_witch",
-  "x_walk_piglin",
-  "x_walk_guard",
-  "x_walk_folk",
-  "x_walk_woman",
-  "x_walk_goblin",
-  "x_goblin_stays_up",
-  "g_guard_stays_up",
-  "g_folk_stays_up",
-  "f_wolf_side",
-  "x_fall_golem",
-  "x_fall_frog",
-  "x_fall_piglet"
+  "e_ledge_greatsword",
+  "l_polearm",
+  "l_finisher_polearm",
+  "l_kick",
+  "w_kintsugi_guard",
+  "w_harness_sneak",
+  "w_reverent_greatsword",
+  "w_robe_run",
+  "g_walk_stop",
+  "r_finisher_greatsword",
+  "k_finisher_sword"
  ],
  "cases_per_job": 3
 }
