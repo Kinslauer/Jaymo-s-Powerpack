@@ -67,3 +67,5 @@
 - **Arms and a blade held in both hands in a finisher** keep out of the legs of a body on one knee: the hands go a little aside. They were up to 3 pixels in them for half a second; the moment
   of the blow itself still touches. (`SharedHilt`, `KneelWalk`, `FinisherPose`)
 - These four were checked by numbers outside the game, or by reading; they weren't seen in the game yet.
+- **A greatsword's guard raised over the head in a finisher** is now measured as wide as it is, so it stays further out of the head and a helmet. Elbows and head also give way more evenly. Worked out on Powers' moves by numbers; here it was only compiled. (`SharedHilt`)
+- **Knees** no longer snap as a finishing move ends or is broken off, nor as a dodge, flip or run begins out of the fighting stance.

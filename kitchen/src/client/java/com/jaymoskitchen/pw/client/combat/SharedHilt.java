@@ -41,7 +41,7 @@ public final class SharedHilt {
 	private final float settles;
 
 	/** What a greatsword has across it, its guard, and a hammer, its head, from the hand that holds it (pixels, up the weapon and its edge ahead): far wider than the rest. */
-	public static final float[] GUARD = {-0.5F, 7.5F, -7.0F, 0.5F, 11.8F, 7.0F}, HAMMER = {-1.5F, 4.3F, -3.0F, 1.5F, 10.5F, 3.0F};
+	public static final float[] GUARD = {-1.4F, 5.9F, -7.4F, 1.0F, 11.0F, 8.3F}, HAMMER = {-1.5F, 4.3F, -3.0F, 1.5F, 10.5F, 3.0F};
 
 	/** {@code blows}: at which ticks it strikes; {@code across}: what the thing in its hands has across it, or null. */
 	public SharedHilt(float end, int[] blows, float @Nullable [] across, Arms arms) {
@@ -181,6 +181,8 @@ public final class SharedHilt {
 			LITTLE = {0.5F, 0.8F, 0.1F, 0.15F, 0.15F, 0.15F, 0.03F, 0.05F, 0.06F, 0.06F}, SMOOTH = {6.0F, 6.0F, 1.0F, 2.5F, 2.5F, 2.5F, 0.6F, 0.8F, 2.5F, 2.5F};
 		/** At a blow the hilt's place is worth so much more. */
 		private static final float STRIKES = 40.0F, STRIKES_ASIDE = 10.0F;
+		/** So far a head or an elbow may turn in a tick (radians), and how much more than that is disliked. */
+		private static final float QUICK = 0.3F, SUDDEN = 200.0F;
 		private static final int ROUNDS = 60;
 		/** Where it begins with the arms right up: the head's tip, and the rest. */
 		private static final float BACK = -0.785F, HEAD_UP = 0.8F, DOWN = 1.0F, AHEAD = -3.0F, SHOULDERS_UP = 1.5F, SHOULDERS_OUT = 0.6F;
@@ -308,7 +310,13 @@ public final class SharedHilt {
 		private float dislike(int t, int j, float value) {
 			float before = t > 0 ? this.give[t - 1][j] : 0.0F, after = t < this.give.length - 1 ? this.give[t + 1][j] : value;
 			return LITTLE[j] * value * value * (!this.strikes[t] ? 1.0F : j == HILT ? STRIKES_ASIDE : j == HILT + 1 || j == HILT + 2 ? STRIKES : 1.0F)
-				+ SMOOTH[j] * ((value - before) * (value - before) + (value - after) * (value - after));
+				+ SMOOTH[j] * ((value - before) * (value - before) + (value - after) * (value - after)) + sudden(j, value - before) + sudden(j, value - after);
+		}
+
+		/** The head and the elbows go round no faster than they can be seen to: how badly this much of it in a tick does. */
+		private static float sudden(int j, float by) {
+			float more = j == TIP || j == ASIDE || j >= ELBOWS ? Math.abs(by) - QUICK : 0.0F;
+			return more <= 0.0F ? 0.0F : SUDDEN * more * more;
 		}
 
 		/** How badly things are in each other. */

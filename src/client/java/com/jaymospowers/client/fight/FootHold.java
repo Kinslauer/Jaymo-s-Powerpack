@@ -267,6 +267,8 @@ final class FootHold {
 		if (!track.held[i] && high >= -UNDER && rise <= 0.0F && was == 0.0F) {
 			track.left[i] = 0.0F;
 			track.round[i].identity();
+			// (drawn as its pose has it: it unfolds from there, not from how it was before the body last went)
+			track.knee[i] = bend;
 			return false;
 		}
 		this.shin.set(turn).conjugate();

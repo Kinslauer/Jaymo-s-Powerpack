@@ -156,3 +156,5 @@
 - **Arms and a blade held in both hands in a finisher** keep out of the legs of a body on one knee: the hands go a little aside. They were up to 3 pixels in them for half a second; the moment
   of the blow itself still touches. (`SharedHilt`, `KneelWalk`, `FinisherPose`)
 - These five were checked by numbers outside the game, or by reading; they weren't seen in the game yet.
+- **A greatsword's guard raised over the head in a finisher** is now measured as wide as it is, so it stays further out of the head and a helmet. Elbows and head also give way more evenly: forearms that snapped by up to 48 degrees in seven moves no longer do in four of them, and by 29 at most in the other three. Checked by numbers outside the game only. (`SharedHilt`)
+- **Knees** no longer snap as a runner stops, as a finishing move ends or is broken off: a leg that stands again unfolds from how it's drawn, not from an angle left over from before.

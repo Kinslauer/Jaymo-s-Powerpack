@@ -63,6 +63,8 @@ public final class StepStance {
 	private static final FootHold FEET = new FootHold();
 	/** How far each knee is folded in the pose, and how far its foot is lifted for a step of the pose's own (pixels). */
 	static final float[] BENDS = new float[2], UP = new float[2];
+	/** Each knee's fold in a pose that isn't a fight's: {@link com.jaymoskitchen.pw.client.DrawnPoses#legs}. */
+	private static final float[] OTHERS = new float[6];
 
 	private StepStance() {
 	}
@@ -112,8 +114,14 @@ public final class StepStance {
 				return;
 			}
 		}
+		// (let go for a dodge, a run or a climb: the knees are that pose's from the first, or this fold kept it from having them)
+		boolean others = !stands && model instanceof HumanoidModel<?> && state.getData(BashPose.KEY) == null
+			&& state.getData(com.jaymoskitchen.pw.client.finisher.FinisherPose.KEY) == null;
+		if (others) {
+			com.jaymoskitchen.pw.client.DrawnPoses.legs((HumanoidModel<?>) model, state, OTHERS);
+		}
 		for (int i = 0; i < 2; i++) {
-			BENDS[i] = BashPose.knee(state, i == 0);
+			BENDS[i] = !others ? BashPose.knee(state, i == 0) : OTHERS[3 * i + 2] == 0.0F ? OTHERS[3 * i] : 0.0F;
 			UP[i] = BashPose.lifted(state, i == 0);
 		}
 		Laid laid = legs(both, near, parts, ground, poseStack.last().pose(), holds ? camera.pos.x : 0.0, holds ? camera.pos.z : 0.0, holds, stands, folds, state.ageInTicks, passed);
