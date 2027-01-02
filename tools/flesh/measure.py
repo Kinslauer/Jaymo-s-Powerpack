@@ -309,6 +309,12 @@ class Case:
         for c, k in enumerate(self.keys):
             if k[0] == "body" and SKIN.search(k[1].rsplit("/", 1)[-1]):
                 for q in body.get(k[1].rpartition("/")[0], ()):
+                    M, B = self.view(self.still)
+                    if not (self.on[self.still, c] and self.on[self.still, q]):
+                        # With its limb bent, a second skin that only covers the lower half isn't there as a whole.
+                        both = np.flatnonzero(self.on[:, c] & self.on[:, q])
+                        if len(both):
+                            M, B = self.view(both[0])
                     if np.isfinite(M[c, 0, 0]) and np.isfinite(M[q, 0, 0]):
                         # Out of its limb by under a pixel on every side. The rig cuts the box to what its texture shows,
                         # so it may end short of the limb's own end.
@@ -1477,9 +1483,14 @@ def undrawn(case, faults, notes):
     arm = lambda q: re.search("arm|shoulder", case.keys[q][1], re.I)
     other = [q for q in np.flatnonzero((case.layer == "body") & ~there[case.still]) if q not in case.limb and arm(q)]
     swapped = there[:, other].any(1)
+    halves = defaultdict(list)
+    for c, whole in case.limb.items():
+        halves[whole].append(c)
     for name in dict.fromkeys(case.keys[q][1] for q in body):
         own = [q for q in body if case.keys[q][1] == name]
-        gone = some & ~there[:, own].any(1)
+        # Bent, a limb is two boxes and straight it's one: either is the limb.
+        same = own + [case.limb[q] for q in own if q in case.limb] + [c for q in own for c in halves[q]]
+        gone = some & ~there[:, same].any(1)
         if arm(own[0]):
             gone &= ~swapped
         for f, e in _runs(gone):
