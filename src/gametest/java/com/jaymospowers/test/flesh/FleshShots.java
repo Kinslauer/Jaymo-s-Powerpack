@@ -62,6 +62,13 @@ public class FleshShots implements FabricClientGameTest {
 		VIEWS.put("back", new double[] {180, 0, 1});
 	}
 
+	/** The one view of a case with "eyes": what its player sees, in first person. */
+	private static final String EYES = "eyes";
+	/** How wide the eyes see (degrees up and down, as the game's own setting starts), and every other camera. */
+	private static final int EYES_FOV = 70, FOV = 50;
+	/** The case playing is seen through the player's eyes: the view is the game's own, and it may change it as in play (a finisher is watched from behind). */
+	private static boolean eyes;
+
 	ClientGameTestContext context;
 	TestServerContext server;
 	Path out;
@@ -115,7 +122,7 @@ public class FleshShots implements FabricClientGameTest {
 				o.cloudStatus().set(CloudStatus.OFF);
 				o.bobView().set(false);
 				o.fovEffectScale().set(0.0);
-				o.fov().set(50);
+				o.fov().set(FOV);
 				o.framerateLimit().set(260);
 				o.enableVsync().set(false);
 				keysAsSet();
@@ -149,7 +156,7 @@ public class FleshShots implements FabricClientGameTest {
 					e.printStackTrace(System.out);
 				}
 			}
-			FleshCamera.on = false;
+			FleshCamera.on = eyes = false;
 		} catch (IOException e) {
 			throw new IllegalStateException(e);
 		}
@@ -236,12 +243,15 @@ public class FleshShots implements FabricClientGameTest {
 		ScytheMesh.noTrail();
 		final FleshCheck check = new FleshCheck();
 		this.strokes = this.strokeWait = this.turns = this.faces = 0;
+		eyes = one.has(EYES) && one.get(EYES).getAsBoolean();
 		this.server.runOnServer(s -> {
 			FleshBodies.undress(player(s));
 			FleshBodies.heal(player(s));
 		});
 		this.context.runOnClient(client -> {
 			KeyMapping.releaseAll();
+			client.options.setCameraType(eyes ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_BACK);
+			client.options.fov().set(eyes ? (int) number(one, "fov", EYES_FOV) : FOV);
 			client.level.setRainLevel(0.0F);
 			client.level.setThunderLevel(0.0F);
 			client.options.mainHand().set("left".equals(text(one, "hand", "right")) ? net.minecraft.world.entity.HumanoidArm.LEFT : net.minecraft.world.entity.HumanoidArm.RIGHT);
@@ -337,9 +347,21 @@ public class FleshShots implements FabricClientGameTest {
 		}
 		if (one.has("worn")) {
 			// (what isn't put on as armour is: on the hands, on the wrists, a suit)
+			final Map<String, FleshBodies.Look> looks = this.context.computeOnClient(client -> {
+				final Map<String, FleshBodies.Look> found = new java.util.HashMap<>();
+				one.getAsJsonArray("worn").forEach(each -> {
+					if (each.getAsString().startsWith("look:")) {
+						found.put(each.getAsString(), FleshBodies.look(new JsonObject(), each.getAsString().substring(5), isPlayer));
+					}
+				});
+				return found;
+			});
 			this.server.runOnServer(s -> one.getAsJsonArray("worn").forEach(each -> {
 				final String what = each.getAsString();
-				if (what.startsWith("as:")) {
+				if (looks.containsKey(what)) {
+					// (a look of the census, by its name there: "look:bb.heraldry_cloak")
+					FleshBodies.wear(isPlayer ? me[0] : near(me[0], stand), looks.get(what));
+				} else if (what.startsWith("as:")) {
 					// (a body of the census: "as:xenoform.wyrm")
 					FleshBodies.become(me[0], what.substring(3));
 				} else {
@@ -357,6 +379,11 @@ public class FleshShots implements FabricClientGameTest {
 		// the cameras stand round where the body starts, or a place off it ("aim": x, y, z), and don't follow it
 		final JsonArray off = one.getAsJsonArray("aim");
 		final Vec3 look = off == null ? stand.add(0, 1, 0) : stand.add(off.get(0).getAsDouble(), off.get(1).getAsDouble(), off.get(2).getAsDouble());
+		if (one.has("bond")) {
+			// (Powers) bonded with a symbiote, calm and fed, its parts out by WebSymbioteState's numbers (1: the suit, 2: Living Armor, 32: the tendrils)
+			this.server.runOnServer(s -> Mods.attach(me[0], "com.jaymospowers.power.web.WebSymbiote", "STATE",
+				Mods.make("com.jaymospowers.power.web.WebSymbioteState", true, 100, 0, 0, (int) number(one, "bond", 1), 0, 100, 0)));
+		}
 		if (one.has("mayfly")) {
 			// (Powers) whoever can fly may strike on in the air
 			this.server.runOnServer(s -> {
@@ -365,7 +392,7 @@ public class FleshShots implements FabricClientGameTest {
 			});
 		}
 		final double distance = number(one, "distance", 5.0);
-		final String[] views = text(one, "views", String.join(",", VIEWS.keySet())).split(",");
+		final String[] views = eyes ? new String[] {EYES} : text(one, "views", String.join(",", VIEWS.keySet())).split(",");
 		this.context.runOnClient(client -> {
 			Recorder.WATCHED.clear();
 			Recorder.WATCHED.add(watched);
@@ -401,6 +428,12 @@ public class FleshShots implements FabricClientGameTest {
 		this.context.runOnClient(client -> {
 			if (client.level.getRainLevel(1.0F) > 0.0F) {
 				check.wrong.add("it rains where it's seen");
+			}
+			if (eyes && (!client.options.getCameraType().isFirstPerson() || !isPlayer && other < 0)) {
+				check.wrong.add("it isn't seen through a player's eyes");
+			}
+			if (eyes && !Boolean.TRUE.equals(Mods.call("dev.tr7zw.firstperson.api.FirstPersonAPI", "isEnabled"))) {
+				check.wrong.add("First-person Model isn't there to draw the body");
 			}
 		});
 		check.expect(one);
@@ -550,7 +583,7 @@ public class FleshShots implements FabricClientGameTest {
 							Recorder.HIDDEN.add(client.player.getId());
 						}
 						// one who'd stand between this camera and the body is left out of its picture
-						final boolean blocked = other >= 0 && number(shover, "from", 0) == VIEWS.get(views[v])[0];
+						final boolean blocked = !eyes && other >= 0 && number(shover, "from", 0) == VIEWS.get(views[v])[0];
 						if (blocked) {
 							Recorder.HIDDEN.add(other);
 						}
@@ -569,7 +602,8 @@ public class FleshShots implements FabricClientGameTest {
 							}
 						}
 						fills[v] = Math.max(fills[v], follow ? fills(now[0]) : 0.0);
-						looks.append("{\"f\":").append(f).append(",\"view\":\"").append(views[v]).append("\",\"without_shover\":").append(blocked).append(",\"camera\":[")
+						looks.append("{\"f\":").append(f).append(",\"view\":\"").append(views[v]).append("\",\"without_shover\":").append(blocked)
+							.append(eyes ? ",\"first\":" + client.options.getCameraType().isFirstPerson() : "").append(",\"camera\":[")
 							.append(Recorder.camera.x).append(',').append(Recorder.camera.y).append(',').append(Recorder.camera.z).append("],\"vp\":[");
 						for (int r = 0; r < 4; r++) {
 							for (int c = 0; c < 4; c++) {
@@ -578,7 +612,8 @@ public class FleshShots implements FabricClientGameTest {
 						}
 						looks.append("]}\n");
 						films.get(v).take(client, stills.contains(f) ? this.out.resolve(id + "." + views[v] + "." + String.format(java.util.Locale.ROOT, "%03d", f) + ".png") : null);
-						if (stills.contains(f)) {
+						// (your own body is drawn by another way in first person, and can't be left out of the picture)
+						if (stills.contains(f) && !eyes) {
 							// the same moment without shadows, with the bodies and then without: what differs is the bodies alone
 							client.options.entityShadows().set(false);
 							final String name = id + "." + views[v] + "." + String.format(java.util.Locale.ROOT, "%03d", f);
@@ -757,8 +792,20 @@ public class FleshShots implements FabricClientGameTest {
 			// (Powers) a mob's guard, up or down, as its fighting would hold it
 			case "mob_guard" -> this.server.runOnServer(s -> Mods.must("com.jaymospowers.fight.Guard", "hold", me.level().getEntity(body), number(move, "up", 1) > 0,
 				Mods.constant("com.jaymospowers.fight.GuardStance", "MIDDLE")));
-			case "finisher" -> this.server.runOnServer(s -> Mods.must("com.jaymospowers.core.finisher.Finishers", "play", me.level(), me, me.level().getEntity(body),
-				Mods.constant("com.jaymospowers.core.finisher.Finishers$Kind", text(move, "kind", ""))));
+			// ("finisher_begun": the same, for a case that doesn't let it come to its end)
+			case "finisher", "finisher_begun" -> this.server.runOnServer(s -> {
+				final String in = Mods.POWERS ? "com.jaymospowers.core.finisher.Finishers" : "com.jaymoskitchen.pw.core.finisher.Finishers";
+				Mods.must(in, Mods.POWERS ? "play" : "begin", me.level(), me, me.level().getEntity(body), Mods.constant(in + "$Kind", text(move, "kind", "")));
+			});
+			// (Kitchen without Powers) their posture broken, down on a knee for so long, as worn down by blows
+			case "broken" -> this.server.runOnServer(s -> {
+				final LivingEntity it = (LivingEntity) me.level().getEntity(body);
+				Mods.must("com.jaymoskitchen.pw.combat.Poise", "guardBroken", it, me);
+				Mods.must("com.jaymoskitchen.pw.combat.Poise", "holdBroken", it, (int) number(move, "ticks", 60));
+			});
+			// (Powers) a symbiote's execution with empty hands: needs "bond"
+			case "execution" -> this.server.runOnServer(s -> Mods.must("com.jaymospowers.power.web.WebExecutions", "begin", me.level(), me, me.level().getEntity(body),
+				Mods.constant("com.jaymospowers.power.web.WebExecutions$Move", text(move, "kind", ""))));
 			case "look" -> this.context.runOnClient(client -> {
 				client.player.setYRot((float) number(move, "yaw", 0));
 				client.player.setYHeadRot((float) number(move, "yaw", 0));
@@ -879,6 +926,7 @@ public class FleshShots implements FabricClientGameTest {
 			case "use" -> client.options.keyUse;
 			case "combat" -> (KeyMapping) Mods.field("com.jaymoskitchen.pw.client.combat.CombatModeClient", "key");
 			case "shove" -> (KeyMapping) Mods.field("com.jaymoskitchen.pw.client.combat.ShoveClient", "shoveKey");
+			case "dodge" -> (KeyMapping) Mods.call("com.jaymospowers.client.fight.DodgeClient", "key");
 			case "guard" -> (KeyMapping) Mods.call(Mods.POWERS ? "com.jaymospowers.client.fight.GuardKeyClient" : "com.jaymoskitchen.pw.client.combat.GuardKeyClient", "key");
 			default -> throw new IllegalStateException("No such key: " + name);
 		});
@@ -943,10 +991,16 @@ public class FleshShots implements FabricClientGameTest {
 			client.gui.setScreen(null);
 		}
 		// (in first person your own body isn't drawn, and the packs change the view on their own)
-		client.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+		if (!eyes) {
+			client.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+		}
 	}
 
 	private static void aim(final String view, final Vec3 look, final double distance, final JsonObject one) {
+		if (eyes) {
+			FleshCamera.on = false;
+			return;
+		}
 		final double[] v = VIEWS.get(view);
 		final JsonObject around = one.has("around") ? one.getAsJsonObject("around") : new JsonObject(), up = one.has("elevations") ? one.getAsJsonObject("elevations") : new JsonObject();
 		FleshCamera.round(look.x, look.y, look.z, 0.0F, number(around, view, v[0]), number(up, view, v[1]), distance * v[2]);

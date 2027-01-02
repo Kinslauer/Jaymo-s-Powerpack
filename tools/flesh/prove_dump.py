@@ -95,6 +95,9 @@ def main(folder):
             if not found:
                 continue
             checked += 1
+            if found[1] == "eyes":
+                # (in first person the body can't be left out of a picture, and some of it is behind the eye: nothing to hold it against)
+                continue
             view, f = found[1], int(found[2])
             look = looks[(f, view)]
             shown = np.asarray(Image.open(still.with_suffix(".with.png")).convert("RGB")).astype(int)

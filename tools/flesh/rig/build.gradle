@@ -21,6 +21,8 @@ def extras = [
 	// (armour that draws its own model, and what it needs)
 	worn: ["maven.modrinth:fantasy_armor:4VFDvfvz", "maven.modrinth:epic-knights-shields-armor-and-weapons:Z7zQJhDS", "maven.modrinth:immersive-armors:tHoXDaqe",
 		"maven.modrinth:architectury-api:22.0.5+fabric", "maven.modrinth:cloth-config:26.3.159+fabric"],
+	// (your own body in first person, and what it needs: a set of its own, for it moves the arms of every player there is)
+	eyes: ["maven.modrinth:first-person-model:Z05WZTy2", "maven.modrinth:not-enough-animations:EhSk2OTD"],
 	// (the 3D hair Kingdoms puts on people)
 	all: ["curse.maven:immersive-hair-growth-1810536:9738266"],
 	// (animals the census counts)
