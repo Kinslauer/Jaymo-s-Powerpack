@@ -1,14 +1,20 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "e08339e87fbcf935199db1cede21005024b723f1",
+ "new": "0956f97627f31c9502d2a674779455103c5c146a",
  "cases": [
-  "x_walk_villager",
-  "x_walk_witch",
-  "x_walk_piglin",
-  "x_fall_golem",
-  "x_fall_frog",
-  "x_fall_piglet"
+  "g_limp_sword",
+  "m_epic_greatsword_limp",
+  "m_iron_axe_limp",
+  "m_fantasy_limp",
+  "w_cloak_limp",
+  "w_harness_sneak",
+  "w_primal_spear",
+  "w_kintsugi_guard",
+  "w_heavenly_fight",
+  "w_hedge_low",
+  "w_sanguine_low",
+  "w_ranger_low"
  ],
  "cases_per_job": 3
 }
