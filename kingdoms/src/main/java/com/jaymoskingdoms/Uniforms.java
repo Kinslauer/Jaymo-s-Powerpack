@@ -339,9 +339,11 @@ public final class Uniforms {
 			return true;
 		}
 		if (outfits.contains(clothes)) {
+			com.jaymoskingdoms.seas.ShipHats.fit(villager, clothes);
 			return false;
 		}
 		villager.setClothes(outfits.get(villager.getRandom().nextInt(outfits.size())));
+		com.jaymoskingdoms.seas.ShipHats.fit(villager, villager.getClothes());
 		return true;
 	}
 }

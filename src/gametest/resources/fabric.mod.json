@@ -55,6 +55,7 @@
 			"com.jaymospowers.power.gravity.GravityDyingStarTests",
 			"com.jaymospowers.power.gravity.GravityJuggleTests",
 			"com.jaymospowers.power.cryo.CryoStillwinterTests",
+			"com.jaymospowers.core.hats.HatsTests",
 			"com.jaymospowers.core.CutStormTests",
 			"com.jaymospowers.core.EarthDrillTests",
 			"com.jaymospowers.core.FeedOnDeadTests",

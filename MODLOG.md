@@ -23182,3 +23182,16 @@ What Jaymo's Kingdoms' weapon forms ask of Powers, brought onto the new fight wi
 - Classes: `fight/Unparryable` (`THROUGH_GUARD`, `violet`), `fight/Guard`, `fight/Evade`, `fight/Coaching`, `tinkering/smithing/HeraldryForging`.
 - Tests: `GuardTests.aClubPassesAHeldGuardButNotAParry`, `ShieldTests.aClubBeatsARaisedShieldAside` (in the tests a blaze rod is a club).
 - Not tested: not seen in the game.
+
+## 0.42.34 (2027-01-01): The bosun's anchor reaches as far as it looks (#4656)
+
+- Kingdoms' new Bosun's Anchor is measured for combat, so its blows land where its flukes are drawn.
+
+## 0.42.35 (2027-01-02): Hats come off (#4662)
+
+- A hat flies off when its wearer is hit in the head, knocked down or thrown, dies, is out in a storm's gusts or a tornado, or an arrow or a bullet passes just over them. Yours too. A heavy blow to the head knocks a helmet off.
+- It flips through the air, bounces, rolls on its brim and settles, and a hard wind sends it on across the ground.
+- Right-click a hat on the ground to put it on in one move: down for it, up and onto your head, and a hand on the brim. Sneak and right-click to put it in your bag.
+- People go back for their own once the trouble is over. Your own hat never disappears; anyone else's is gone in five minutes.
+- Hoods, masks, coifs and crowns stay on, and so does anything cursed.
+- Checked with game tests and drawings of the move. Not seen in game.
