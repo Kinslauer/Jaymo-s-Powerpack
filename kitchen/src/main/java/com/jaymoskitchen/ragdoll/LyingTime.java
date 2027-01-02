@@ -34,10 +34,17 @@ public final class LyingTime {
 		LIGHT_PEOPLE = {0, 12, 15, 17, 20, 38, 93, 128},
 		PEOPLE = {5, 12, 15, 18, 23, 46, 71, 119},
 		HEAVY_PEOPLE = {0, 13, 15, 18, 23, 48, 66, 116},
+		LOW_BEASTS = {20, 60, 80, 92, 104, 118, 126, 131},
 		BOXES = {10, 11, 13, 18, 21, 25, 27, 29};
 
 	/** Likewise for a person's shape guessed from its size alone: it lies flat sooner than a measured one, and was up again sooner. */
 	private static final int[] GUESSED_PEOPLE = {10, 12, 15, 17, 20, 25, 38, 60};
+
+	/**
+	 * A beast whose shape is guessed is narrow if it's this much taller than wide (it falls over at once and was soon up again, as a
+	 * measured one is), and low if it's less tall than this (it rocked on its stiff legs for long).
+	 */
+	private static final float TALL = 2.0F, LOW = 0.8F;
 
 	/** The class of each measured body ({@link RagdollRig#measure}), a baby by its own; any other goes by its shape. */
 	private static final Map<String, int[]> CLASSES = new HashMap<>();
@@ -46,10 +53,10 @@ public final class LyingTime {
 		put(HORSES, "horse", "donkey", "mule", "skeleton_horse", "zombie_horse");
 		put(TURTLE, "turtle");
 		put(AXOLOTL, "axolotl");
-		put(CAMELS, "camel", "camel_husk", "llama", "trader_llama");
+		put(CAMELS, "camel", "camel_husk");
 		put(SLOW_BEASTS, "pig", "sheep", "sheep#baby", "wolf", "wolf#baby", "cow#baby", "mooshroom#baby", "camel#baby", "hoglin#baby",
-			"zoglin#baby", "ravager");
-		put(QUICK_BEASTS, "cow", "mooshroom", "hoglin", "zoglin", "goat", "goat#baby", "armadillo", "cat", "ocelot", "panda", "polar_bear",
+			"zoglin#baby");
+		put(QUICK_BEASTS, "cow", "mooshroom", "hoglin", "zoglin", "goat", "goat#baby", "armadillo", "cat", "ocelot", "panda", "polar_bear", "llama", "trader_llama", "ravager",
 			"llama#baby", "trader_llama#baby", "horse#baby", "donkey#baby", "mule#baby", "skeleton_horse#baby", "zombie_horse#baby",
 			"zombie_villager#baby");
 		put(FOX, "fox");
@@ -84,7 +91,8 @@ public final class LyingTime {
 		if (times == null) {
 			times = switch (rig.shape) {
 				case HUMANOID -> GUESSED_PEOPLE;
-				case QUADRUPED -> BEASTS;
+				case QUADRUPED -> rig.measure != null || rig.height > TALL * rig.width ? QUICK_BEASTS
+					: rig.height < LOW * rig.width ? LOW_BEASTS : BEASTS;
 				case BOX, CHAIN -> BOXES;
 			};
 		}

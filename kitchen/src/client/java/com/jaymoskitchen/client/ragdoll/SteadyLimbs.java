@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client.ragdoll;
 
+import com.jaymoskitchen.ragdoll.MeasuredRig;
 import com.jaymoskitchen.ragdoll.RagdollRig;
 import org.jspecify.annotations.Nullable;
 import org.joml.Quaternionf;
@@ -28,11 +29,27 @@ final class SteadyLimbs {
 	private final float[] x, y, z, frame = new float[9];
 	/** Its arms' way out of the fold, and back into it. */
 	final Tuck tuck = new Tuck();
+	/** A trunk this much of its body's height from its middle to its side, and at least so much broader than deep, is a broad one. */
+	private static final float BROAD = 0.195F, FLATTER = 1.2F;
+	/** Whether it's a golem's or a warden's sort of build: up on its side it would stand on its shoulder ({@link RisePose#sits}). */
+	final boolean broad;
+	/** The middle of a measured person's trunk as it stands, and half its size (x, y, z, blocks); null for any other. */
+	final float @Nullable [] trunk;
+	/** How high a person's hips are as it stands (blocks). */
+	final float hips;
 	/** How low the physics' own points come. */
 	private double lowest;
 
 	SteadyLimbs(RagdollRig rig) {
 		this.rig = rig;
+		boolean person = rig.shape == RagdollRig.Shape.HUMANOID;
+		MeasuredRig built = person ? MeasuredRig.get(rig.measure) : null;
+		this.broad = built != null ? built.trunk.hx() > BROAD * built.height && built.trunk.hx() > FLATTER * built.trunk.hz()
+			: person && rig.restX[RagdollRig.L_SHOULDER] > BROAD * rig.height;
+		this.hips = person ? rig.restY[RagdollRig.R_HIP] : 0.0F;
+		float size = built == null ? 0.0F : rig.height / built.height;
+		this.trunk = built == null ? null : new float[] {built.trunk.cx() * size, built.trunk.cy() * size, built.trunk.cz() * size,
+			built.trunk.hx() * size, built.trunk.hy() * size, built.trunk.hz() * size};
 		this.before = new double[rig.count * 3];
 		this.now = new double[rig.count * 3];
 		this.x = new float[rig.count];

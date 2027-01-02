@@ -11,6 +11,7 @@ import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.player.Player;
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -29,16 +30,33 @@ abstract class RagdollAvatarRendererMixin {
 		if (!(entity instanceof Player)) {
 			return;
 		}
-		ClientRagdolls.Track track = LivingRagdolls.isLimp(entity) ? ClientRagdolls.get(entity.getId()) : null;
-		state.setData(RagdollPose.KEY, track == null ? null
-			: RagdollPose.of(track.rig, track.drawn(partialTicks), state.x, state.y, state.z).bend(track.drawnBends(partialTicks))
-				.sized(track.pixel(entity), track.settles(partialTicks)).steadied(track, partialTicks));
+		try {
+			ClientRagdolls.Track track = LivingRagdolls.isLimp(entity) ? ClientRagdolls.get(entity.getId()) : null;
+			state.setData(RagdollPose.KEY, track == null ? null
+				: RagdollPose.of(track.rig, track.drawn(partialTicks), state.x, state.y, state.z).bend(track.drawnBends(partialTicks))
+					.sized(track.pixel(entity), track.settles(partialTicks)).steadied(track, partialTicks));
+		} catch (RuntimeException | LinkageError e) {
+			com.jaymoskitchen.client.ragdoll.PoseGuard.failed(e, state);
+		}
 	}
 
 	@Inject(
 		method = "setupRotations(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V",
 		at = @At("HEAD"), cancellable = true)
 	private void jaymoskitchen$limpPlace(AvatarRenderState state, PoseStack poseStack, float bodyRot, float entityScale, CallbackInfo ci) {
+		com.jaymoskitchen.client.ragdoll.PoseGuard.before(poseStack);
+		try {
+			if (jaymoskitchen$placed(state, poseStack, entityScale)) {
+				ci.cancel();
+			}
+		} catch (RuntimeException | LinkageError e) {
+			com.jaymoskitchen.client.ragdoll.PoseGuard.turned(e, state, poseStack);
+		}
+	}
+
+	/** Whether the body is limp or getting up, and {@code poseStack} where that has it. */
+	@Unique
+	private boolean jaymoskitchen$placed(AvatarRenderState state, PoseStack poseStack, float entityScale) {
 		RagdollPose pose = state.getData(RagdollPose.KEY);
 		if (pose == null) {
 			// getting back up (GetUp): turned and laid out as the rise has it, without the swimming tilt left over from lying
@@ -46,9 +64,9 @@ abstract class RagdollAvatarRendererMixin {
 			if (rise != null) {
 				com.jaymoskitchen.client.ragdoll.RisePose.ground((net.minecraft.client.renderer.entity.LivingEntityRenderer<?, ?, ?>) (Object) this, state, rise, poseStack);
 				com.jaymoskitchen.client.ragdoll.RisePose.place(rise, poseStack);
-				ci.cancel();
+				return true;
 			}
-			return;
+			return false;
 		}
 		pose.settle(((net.minecraft.client.renderer.entity.LivingEntityRenderer<?, ?, ?>) (Object) this).getModel().root());
 		// the stack already carries the entity's scale: the move is in blocks, so divide it back out
@@ -58,6 +76,6 @@ abstract class RagdollAvatarRendererMixin {
 		poseStack.mulPose(place);
 		// then the turn the renderer gives a model at bodyRot 0
 		poseStack.rotateDegrees(Axis.YP, 180.0F);
-		ci.cancel();
+		return true;
 	}
 }

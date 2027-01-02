@@ -324,6 +324,9 @@ public final class WornBulk {
 		}
 		if (i < 5 && RiseFloor.inTrunk(top, RiseFloor.PARTS[i])) {
 			posed(out, top.getChild("body"));
+			if (!top.getChild("body").hasChild(RiseFloor.PARTS[i])) {
+				posed(out, RiseFloor.upper(top));
+			}
 		}
 		if (part != null) {
 			posed(out, part);

@@ -116,12 +116,16 @@ final class LastLook {
 
 	private boolean take(ModelPart root) {
 		Quaternionf un = root.hasChild("body") ? BalanceDraw.turn(root.getChild("body")).conjugate() : Scratch.turn();
+		ModelPart upper = RiseFloor.upper(root);
 		for (int i = 0; i < PARTS.length; i++) {
 			ModelPart part = RiseFloor.part(root, PARTS[i]);
 			if (part == null) {
 				return false;
 			}
 			this.turns[i].rotationZYX(part.zRot, part.yRot, part.xRot);
+			if (upper != null && upper.hasChild(PARTS[i])) {
+				this.turns[i].premul(BalanceDraw.turn(upper));
+			}
 			if (root.hasChild(PARTS[i])) {
 				this.turns[i].premul(un);
 			}

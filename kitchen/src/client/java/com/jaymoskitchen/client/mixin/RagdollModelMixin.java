@@ -16,10 +16,14 @@ abstract class RagdollModelMixin {
 	@Inject(method = "prepareModel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/Model;setupAnim(Ljava/lang/Object;)V",
 		shift = At.Shift.AFTER))
 	private void jaymoskitchen$ragdoll(ModelFeatureRenderer.Submit<?> submit, CallbackInfo ci) {
-		com.jaymoskitchen.client.ragdoll.RigMeasure.model(submit.model(), submit.state());
-		RagdollPose.apply(submit.model(), submit.state());
-		com.jaymoskitchen.client.ragdoll.BalanceDraw.apply(submit.model(), submit.state());
-		com.jaymoskitchen.client.ragdoll.RisePose.apply(submit.model(), submit.state());
+		try {
+			com.jaymoskitchen.client.ragdoll.RigMeasure.model(submit.model(), submit.state());
+			RagdollPose.apply(submit.model(), submit.state());
+			com.jaymoskitchen.client.ragdoll.BalanceDraw.apply(submit.model(), submit.state());
+			com.jaymoskitchen.client.ragdoll.RisePose.apply(submit.model(), submit.state());
+		} catch (RuntimeException | LinkageError e) {
+			com.jaymoskitchen.client.ragdoll.PoseGuard.posed(e, submit.model(), submit.state());
+		}
 		// swollen or dried out as it rots, on whatever pose it has by now
 		com.jaymoskitchen.client.corpse.Swell.apply(submit.model(), submit.state());
 	}

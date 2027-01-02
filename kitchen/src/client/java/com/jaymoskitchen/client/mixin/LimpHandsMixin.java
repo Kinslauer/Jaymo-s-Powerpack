@@ -1,6 +1,7 @@
 package com.jaymoskitchen.client.mixin;
 
 import com.jaymoskitchen.client.ragdoll.LimpHands;
+import com.jaymoskitchen.client.ragdoll.PoseGuard;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -26,12 +27,23 @@ abstract class LimpHandsMixin {
 		EntityModel<?> model = ((ItemInHandLayer<?, ?>) (Object) this).getParentModel();
 		ArmedEntityRenderState holder = (ArmedEntityRenderState) state;
 		ItemStack stack = arm == HumanoidArm.RIGHT ? holder.rightHandItemStack : holder.leftHandItemStack;
-		if (!LimpHands.take(model, state, stack)) {
+		boolean taken = false;
+		try {
+			taken = LimpHands.take(model, state, stack);
+		} catch (RuntimeException | LinkageError e) {
+			PoseGuard.failed(e, state);
+			LimpHands.give(model);
+		}
+		if (!taken) {
 			original.call(armed, state, arm, pose);
 			return;
 		}
 		try {
-			LimpHands.body(model, pose);
+			try {
+				LimpHands.body(model, pose);
+			} catch (RuntimeException | LinkageError e) {
+				PoseGuard.failed(e, state);
+			}
 			original.call(armed, state, arm, pose);
 		} finally {
 			LimpHands.give(model);
@@ -41,6 +53,11 @@ abstract class LimpHandsMixin {
 	@Inject(method = "submitArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V"))
 	private void jaymoskitchen$onTheGround(ArmedEntityRenderState state, ItemStackRenderState item, ItemStack stack, HumanoidArm arm, PoseStack pose,
 		SubmitNodeCollector collector, int light, CallbackInfo ci) {
-		LimpHands.lay(state, item, stack, arm == HumanoidArm.RIGHT, pose);
+		PoseGuard.before(pose);
+		try {
+			LimpHands.lay(state, item, stack, arm == HumanoidArm.RIGHT, pose);
+		} catch (RuntimeException | LinkageError e) {
+			PoseGuard.turned(e, state, pose);
+		}
 	}
 }

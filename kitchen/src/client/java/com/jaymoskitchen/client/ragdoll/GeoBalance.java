@@ -15,6 +15,7 @@ import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -85,36 +86,137 @@ public final class GeoBalance {
 			return;
 		}
 		info.addBoneUpdater((pass, bones) -> {
-			BoneSnapshot pair = bones.get(PAIR).orElse(null), over = bones.get(PAIR_TURN).orElse(null);
-			BoneSnapshot[] own = {bones.get(ARMS[0]).orElse(null), bones.get(ARMS[1]).orElse(null)};
-			if (pair == null || over == null || own[0] == null || own[1] == null || pair.isHidden() || pair.areChildrenHidden() || !own[0].isHidden() || !own[1].isHidden()) {
-				return;
-			}
-			pair.skipRender(true).skipChildrenRender(true);
-			GeoBone rest = over.getBone();
-			Quaternionf tucked = turn(pair).mul(new Quaternionf().rotationZYX(rest.baseRotZ() + over.getRotZ(), rest.baseRotY() + over.getRotY(), rest.baseRotX() + over.getRotX()));
-			float share = limp != null ? limp.tucked : RisePose.back(rise);
-			for (int i = 0; i < 2; i++) {
-				BoneSnapshot arm = own[i];
-				arm.skipRender(false).skipChildrenRender(false);
-				Quaternionf turn = turn(arm);
-				Vector3f moved = new Vector3f(arm.getTranslateX(), arm.getTranslateY(), arm.getTranslateZ());
-				if (rise != null && rise.lay() != null && rise.lies() > 0.0F) {
-					// (as it lay, out of which it rises)
-					Quaternionf lay = rise.lay().turn(i + 1);
-					turn.slerp(new Quaternionf(-lay.x, -lay.y, lay.z, lay.w), rise.lies());
-					moved.mul(1.0F - rise.lies());
+			try {
+				BoneSnapshot pair = bones.get(PAIR).orElse(null), over = bones.get(PAIR_TURN).orElse(null);
+				BoneSnapshot[] own = {bones.get(ARMS[0]).orElse(null), bones.get(ARMS[1]).orElse(null)};
+				if (pair == null || over == null || own[0] == null || own[1] == null || pair.isHidden() || pair.areChildrenHidden() || !own[0].isHidden() || !own[1].isHidden()) {
+					return;
 				}
-				turn.slerp(tucked, share);
-				moved.lerp(new Vector3f(pair.getTranslateX(), pair.getTranslateY() + rest.pivotY() - arm.getBone().pivotY(), pair.getTranslateZ()), share);
-				Vector3f angles = turn.getEulerAnglesZYX(new Vector3f());
-				arm.setRotation(angles.x, angles.y, angles.z).setTranslation(moved.x, moved.y, moved.z);
+				pair.skipRender(true).skipChildrenRender(true);
+				GeoBone rest = over.getBone();
+				Quaternionf tucked = turn(pair).mul(new Quaternionf().rotationZYX(rest.baseRotZ() + over.getRotZ(), rest.baseRotY() + over.getRotY(), rest.baseRotX() + over.getRotX()));
+				float share = limp != null ? limp.tucked : RisePose.back(rise);
+				for (int i = 0; i < 2; i++) {
+					BoneSnapshot arm = own[i];
+					arm.skipRender(false).skipChildrenRender(false);
+					Quaternionf turn = turn(arm);
+					Vector3f moved = new Vector3f(arm.getTranslateX(), arm.getTranslateY(), arm.getTranslateZ());
+					if (rise != null && rise.lay() != null && rise.lies() > 0.0F) {
+						// (as it lay, out of which it rises)
+						Quaternionf lay = rise.lay().turn(i + 1);
+						turn.slerp(new Quaternionf(-lay.x, -lay.y, lay.z, lay.w), rise.lies());
+						moved.mul(1.0F - rise.lies());
+					}
+					turn.slerp(tucked, share);
+					moved.lerp(new Vector3f(pair.getTranslateX(), pair.getTranslateY() + rest.pivotY() - arm.getBone().pivotY(), pair.getTranslateZ()), share);
+					Vector3f angles = turn.getEulerAnglesZYX(new Vector3f());
+					arm.setRotation(angles.x, angles.y, angles.z).setTranslation(moved.x, moved.y, moved.z);
+				}
+			} catch (RuntimeException | LinkageError e) {
+				PoseGuard.failed(e, pass.renderState());
 			}
 		});
 	}
 
+	/** A shin hangs this much of the hip's height over the ground (at least, at most). */
+	private static final float SHIN_LEAST = 0.25F, SHIN_MOST = 0.8F;
+
+	/**
+	 * A GeckoLib person getting up has its limbs where the rise has them, as the game's own people do ({@link RisePose}), and what
+	 * they hang from straight: its animation left them as it stands, while the whole of it was turned. It takes them back at the end.
+	 */
+	private static void rise(RenderPassInfo<?> info) {
+		RisePose.Frame rise = (Object) info.renderState() instanceof EntityRenderState state && state.getData(RagdollPose.KEY) == null ? state.getData(RisePose.KEY) : null;
+		if (rise == null || !rise.rise().person() || rise.rise().chosen() || rise.rise().hoisted() || RisePose.mine(rise) <= 0.0F) {
+			return;
+		}
+		info.addBoneUpdater((pass, bones) -> {
+			int used = Scratch.open();
+			try {
+				risen(rise, bones);
+			} catch (RuntimeException | LinkageError e) {
+				PoseGuard.failed(e, pass.renderState());
+			} finally {
+				Scratch.close(used);
+			}
+		});
+	}
+
+	private static void risen(RisePose.Frame rise, BoneSnapshots bones) {
+		BoneSnapshot[] limb = new BoneSnapshot[5], shin = new BoneSnapshot[2];
+		for (int l = 0; l < 5; l++) {
+			for (String name : RagdollPose.GEO_BONES[l]) {
+				limb[l] = limb[l] == null ? bones.get(name).orElse(null) : limb[l];
+			}
+		}
+		if (limb[3] == null || limb[4] == null) {
+			return;
+		}
+		boolean[] shins = new boolean[2];
+		for (int i = 0; i < 2; i++) {
+			GeoBone leg = limb[3 + i].getBone();
+			for (GeoBone child : leg.children()) {
+				if (child.pivotY() > leg.pivotY() * SHIN_LEAST && child.pivotY() < leg.pivotY() * SHIN_MOST && near(child.pivotX(), leg.pivotX())) {
+					shin[i] = bones.get(child);
+					shins[i] = true;
+				}
+			}
+		}
+		float mine = RisePose.mine(rise);
+		float[] knees = Scratch.floats(2);
+		Quaternionf[] turns = Scratch.five();
+		for (int l = 0; l < 5; l++) {
+			turns[l] = Scratch.turn();
+		}
+		RisePose.bones(rise, shins, turns, knees);
+		// (what they hang from as the animation has it: straight, and back to that at the end)
+		java.util.List<BoneSnapshot> over = new java.util.ArrayList<>();
+		for (BoneSnapshot one : limb) {
+			for (GeoBone bone = one == null ? null : one.getBone().parent(); bone != null; bone = bone.parent()) {
+				BoneSnapshot is = bones.get(bone);
+				if (!over.contains(is)) {
+					over.add(is);
+				}
+			}
+		}
+		float[] was = new float[over.size() * 6];
+		for (int i = 0; i < over.size(); i++) {
+			BoneSnapshot is = over.get(i);
+			was[i * 6] = is.getRotX();
+			was[i * 6 + 1] = is.getRotY();
+			was[i * 6 + 2] = is.getRotZ();
+			was[i * 6 + 3] = is.getTranslateX();
+			was[i * 6 + 4] = is.getTranslateY();
+			was[i * 6 + 5] = is.getTranslateZ();
+		}
+		GeoStraighten.spine(bones, limb, true);
+		for (int i = 0; i < over.size(); i++) {
+			BoneSnapshot is = over.get(i);
+			int n = i * 6;
+			is.setRotation(Mth.lerp(mine, was[n], is.getRotX()), Mth.lerp(mine, was[n + 1], is.getRotY()), Mth.lerp(mine, was[n + 2], is.getRotZ()))
+				.setTranslation(Mth.lerp(mine, was[n + 3], is.getTranslateX()), Mth.lerp(mine, was[n + 4], is.getTranslateY()), Mth.lerp(mine, was[n + 5], is.getTranslateZ()));
+		}
+		for (int l = 0; l < 5; l++) {
+			BoneSnapshot is = limb[l];
+			if (is == null || (l == 1 || l == 2) && is.isHidden()) {
+				// (arms folded on the chest as one: see #arms)
+				continue;
+			}
+			GeoBone bone = is.getBone();
+			Quaternionf turn = Scratch.turn().rotationZYX(bone.baseRotZ() + is.getRotZ(), bone.baseRotY() + is.getRotY(), bone.baseRotX() + is.getRotX());
+			Vector3f angles = turn.slerp(across(turns[l]), mine).getEulerAnglesZYX(Scratch.vec());
+			is.setRotation(angles.x - bone.baseRotX(), angles.y - bone.baseRotY(), angles.z - bone.baseRotZ())
+				.setTranslation(is.getTranslateX() * (1.0F - mine), is.getTranslateY() * (1.0F - mine), is.getTranslateZ() * (1.0F - mine));
+			if (l > 2 && shins[l - 3]) {
+				BoneSnapshot low = shin[l - 3];
+				low.setRotation(Mth.lerp(mine, low.getRotX(), -knees[l - 3]), low.getRotY() * (1.0F - mine), low.getRotZ() * (1.0F - mine));
+			}
+		}
+	}
+
 	/** Once the animation has set the bones: the legs, where the pose has them in the world. */
 	public static void legs(RenderPassInfo<?> info) {
+		rise(info);
 		arms(info);
 		BalanceDraw.Frame frame = (Object) info.renderState() instanceof EntityRenderState state ? state.getData(BalanceDraw.KEY) : null;
 		Legs legs = frame == null || frame.share <= 0.0F ? null : legs(info.model());
@@ -122,8 +224,12 @@ public final class GeoBalance {
 			return;
 		}
 		info.addBoneUpdater((pass, bones) -> {
-			for (int i = 0; i < 2; i++) {
-				leg(frame, bones, legs.leg[i], legs.shin[i], i);
+			try {
+				for (int i = 0; i < 2; i++) {
+					leg(frame, bones, legs.leg[i], legs.shin[i], i);
+				}
+			} catch (RuntimeException | LinkageError e) {
+				PoseGuard.failed(e, pass.renderState());
 			}
 		});
 	}

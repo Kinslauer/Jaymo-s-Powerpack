@@ -352,6 +352,13 @@ public final class BalanceDraw {
 		}
 	}
 
+	/** Nothing of a balance or a walk of ours on {@code state}'s body in this frame. */
+	static void leave(EntityRenderState state) {
+		clear(state, KEY);
+		clear(state, WalkDraw.KEY);
+		BeastDraw.leave(state);
+	}
+
 	/** Whether the legs of {@code state}'s body are its walk's in this frame ({@link WalkDraw}): nothing else is to hold its feet. */
 	public static boolean walks(EntityRenderState state) {
 		return WalkDraw.walks(state);

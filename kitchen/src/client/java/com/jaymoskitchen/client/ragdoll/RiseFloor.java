@@ -53,18 +53,44 @@ final class RiseFloor {
 		return leg.isEmpty() || leg.get(0).maxY - leg.get(0).minY <= leg.get(0).maxZ - leg.get(0).minZ ? root : only;
 	}
 
+	/** The part of each trunk that its arms hang from in its place, by the trunk; the trunk itself for none. */
+	private static final Map<ModelPart, ModelPart> UPPERS = new WeakHashMap<>();
+
+	/** The one part of the trunk under {@code root} that both its arms hang from (a sentry golem's "torso" in its "body"), null for none. */
+	static @Nullable ModelPart upper(ModelPart root) {
+		ModelPart body = root.hasChild("body") ? root.getChild("body") : null;
+		if (body == null || body.hasChild("right_arm") || root.hasChild("right_arm")) {
+			return null;
+		}
+		ModelPart upper = UPPERS.get(body);
+		if (upper == null) {
+			upper = body;
+			for (ModelPart child : ((ModelPartAccessor) (Object) body).jaymoskitchen$children().values()) {
+				if (child.hasChild("right_arm") && child.hasChild("left_arm")) {
+					upper = child;
+				}
+			}
+			UPPERS.put(body, upper);
+		}
+		return upper == body ? null : upper;
+	}
+
 	/** The part {@code name} on {@code root} or on its trunk, null if it has none. */
 	static @Nullable ModelPart part(ModelPart root, String name) {
 		if (root.hasChild(name)) {
 			return root.getChild(name);
 		}
 		ModelPart body = root.hasChild("body") ? root.getChild("body") : null;
-		return body != null && body.hasChild(name) ? body.getChild(name) : null;
+		if (body != null && body.hasChild(name)) {
+			return body.getChild(name);
+		}
+		ModelPart upper = body == null ? null : upper(root);
+		return upper != null && upper.hasChild(name) ? upper.getChild(name) : null;
 	}
 
 	/** Whether {@code name} hangs from the trunk, and goes wherever that does. */
 	static boolean inTrunk(ModelPart root, String name) {
-		return !root.hasChild(name) && root.hasChild("body") && root.getChild("body").hasChild(name);
+		return !root.hasChild(name) && part(root, name) != null;
 	}
 
 	/** Where each of {@link #PARTS} hangs at rest, null for none: see {@link #RESTS}. */
@@ -83,6 +109,10 @@ final class RiseFloor {
 			if (i < 5 && inTrunk(root, PARTS[i])) {
 				PartPose trunk = root.getChild("body").getInitialPose();
 				out[i] = PartPose.offset(trunk.x() + out[i].x(), trunk.y() + out[i].y(), trunk.z() + out[i].z());
+				if (!root.getChild("body").hasChild(PARTS[i])) {
+					PartPose upper = upper(root).getInitialPose();
+					out[i] = PartPose.offset(upper.x() + out[i].x(), upper.y() + out[i].y(), upper.z() + out[i].z());
+				}
 			}
 		}
 		return out;
@@ -128,10 +158,10 @@ final class RiseFloor {
 			List<float[]> found = new ArrayList<>();
 			float deep = i == 5 ? TRUNK : Float.MAX_VALUE;
 			Vector3f v = Scratch.vec();
-			boolean trunk = i == 5;
+			boolean trunk = i == 5, deeper = trunk && upper(root) != null;
 			part.visit(new PoseStack(), (pose, path, index, cube) -> {
 				// (nor the halves it's cut in to be folded, if it has been by now)
-				if (trunk && limb(path) || path.contains("/jaymoskitchen_")) {
+				if (trunk && (limb(path, 0) || deeper && limb(path, Math.max(0, path.indexOf('/', 1)))) || path.contains("/jaymoskitchen_")) {
 					return;
 				}
 				float[] box = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
@@ -158,10 +188,11 @@ final class RiseFloor {
 		return out;
 	}
 
-	/** Whether {@code path} (from the trunk) is in one of the limbs that hang from it. */
-	private static boolean limb(String path) {
+	/** Whether {@code path} (from the trunk) is, from its slash {@code at} on, in one of the limbs that hang from it. */
+	private static boolean limb(String path, int at) {
 		for (int i = 0; i < 5 && !path.isEmpty(); i++) {
-			if (path.startsWith(PARTS[i], 1) && (path.length() == PARTS[i].length() + 1 || path.charAt(PARTS[i].length() + 1) == '/')) {
+			int end = at + 1 + PARTS[i].length();
+			if (path.startsWith(PARTS[i], at + 1) && (path.length() == end || path.charAt(end) == '/')) {
 				return true;
 			}
 		}

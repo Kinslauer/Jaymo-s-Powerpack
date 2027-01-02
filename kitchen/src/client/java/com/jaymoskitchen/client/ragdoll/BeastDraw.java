@@ -246,6 +246,11 @@ final class BeastDraw {
 		return track.share(leg, partial) * (MotionPrefs.reduced() ? REDUCED : 1.0F);
 	}
 
+	static void leave(EntityRenderState state) {
+		BalanceDraw.clear(state, KEY);
+		BalanceDraw.clear(state, PACE);
+	}
+
 	static boolean on(EntityRenderState state) {
 		return state.getData(KEY) != null;
 	}

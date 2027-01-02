@@ -51,10 +51,18 @@ abstract class RagdollHeadCamMixin {
 			return;
 		}
 		Vector3d eye = new Vector3d();
-		Quaternionf view = HeadCam.view(this.entity, partialTicks, eye);
+		Quaternionf view = null;
+		Vec3 rising = null;
+		try {
+			view = HeadCam.view(this.entity, partialTicks, eye);
+			if (view == null) {
+				// getting back up (GetUp): the view rides up with the head, looking wherever the player looks
+				rising = com.jaymoskitchen.client.ragdoll.RisePose.eye(this.entity, partialTicks, this.position);
+			}
+		} catch (RuntimeException | LinkageError e) {
+			com.jaymoskitchen.client.ragdoll.PoseGuard.failed(e, null);
+		}
 		if (view == null) {
-			// getting back up (GetUp): the view rides up with the head, looking wherever the player looks
-			Vec3 rising = com.jaymoskitchen.client.ragdoll.RisePose.eye(this.entity, partialTicks, this.position);
 			if (rising != null) {
 				this.setPosition(rising);
 			}

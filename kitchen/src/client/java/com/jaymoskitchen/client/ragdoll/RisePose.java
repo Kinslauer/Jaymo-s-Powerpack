@@ -49,13 +49,13 @@ public final class RisePose {
 	 * still in it ({@code lies}, 1 to 0), and how far the right and the left arm are turned out of the ground and the body ({@link #ground}).
 	 * {@code beast}: one of a body on its own four legs, once {@link #ground} has worked it out. {@code steady}: how the body's limbs
 	 * were drawn up to now, null if nobody knows, and {@code now}: when this is (ticks). {@code folds}: whether the model it was last
-	 * drawn on folds its arms on its chest once it's up.
+	 * drawn on folds its arms on its chest once it's up, and whether it's a broad one ({@link #sits}).
 	 */
 	public record Frame(GetUp.Rise rise, float age, float size, float bodyRot, float width, float height, float ageInTicks,
 		float scale, @Nullable RagdollPose lay, float lies, Quaternionf[] raised, @Nullable BeastRise[] beast, @Nullable SteadyLimbs steady, double now, boolean[] folds) {
 		Frame(GetUp.Rise rise, float age, float size, float bodyRot, float width, float height, float ageInTicks, float scale,
 			@Nullable RagdollPose lay, float lies, Quaternionf[] raised, @Nullable BeastRise[] beast, @Nullable SteadyLimbs steady, double now) {
-			this(rise, age, size, bodyRot, width, height, ageInTicks, scale, lay, lies, raised, beast, steady, now, new boolean[1]);
+			this(rise, age, size, bodyRot, width, height, ageInTicks, scale, lay, lies, raised, beast, steady, now, new boolean[] {false, steady != null && steady.broad});
 		}
 
 		Frame(GetUp.Rise rise, float age, float size, float bodyRot, float width, float height, float ageInTicks, float scale,
@@ -127,6 +127,36 @@ public final class RisePose {
 	static final float STRAIN = 0.045F;
 	/** The roll over: rocking onto its side (share of the roll spent, and how far over), then the flop; the lift on its side (blocks). */
 	static final float ROLL_STRAIN = 0.40F, ROLL_ROCK = 0.16F, ROLL_FLOP = 0.92F, ROLL_LIFT = 0.12F;
+
+	// ===== a broad person's way up off its back =========================================================================
+	/**
+	 * One with a golem's shoulders doesn't roll over its side, where it would stand as high as it's broad: it heaves its chest
+	 * up till it sits, draws its knees in, swings round on its seat to the way its head lay and leans in over its
+	 * feet onto one knee, from where it goes on as anyone ({@link #KEYS}) at {@code SAT}. The keys are shares of the time till then.
+	 */
+	static final float SAT = 0.67F;
+	private static final float[] SIT_KEYS = {0.00F, 0.10F, 0.17F, 0.42F, 0.52F, 0.66F, 0.80F, 1.00F};
+	/** How far its chest is off the ground ahead of it (degrees: 180 on its back, 90 sat upright). */
+	private static final float[] SIT_TORSO = {180, 168, 176, 104, 92, 84, 78, 73};
+	/** Its thighs (degrees against the trunk; - forward), its knees, its arms (+ behind it, propping it up) and its head. */
+	private static final float[] SIT_LEG = {0, 0, 0, -84, -128, -138, -130, -115}, SIT_KNEE = {0, 8, 6, 24, 92, 110, 110, 100},
+		SIT_ARM = {6, 20, 14, 42, 30, 10, -15, -35}, SIT_HEAD = {0, 28, 10, 25, 10, 8, 10, 10};
+	/** When it swings round, and from when its legs go under it to where they are on one knee. */
+	private static final float SWING_FROM = 0.46F, SWING_TO = 0.92F, UNDER_FROM = 0.66F;
+
+	/** Whether {@code frame}'s body gets up by sitting up: a broad one off its back, and any GeckoLib one (rolling, the arm under it would go deep into the ground). */
+	static boolean sits(Frame frame) {
+		return frame.folds()[1] && frame.rise().rollTicks() > 0;
+	}
+
+	/** How far it is from lying to one knee, so (0-1; 1 from there on, and for anyone else). */
+	private static float sat(Frame frame) {
+		if (!sits(frame)) {
+			return 1.0F;
+		}
+		int roll = frame.rise().rollTicks();
+		return Mth.clamp(frame.age() / (roll + SAT * (frame.rise().ticks() - roll)), 0.0F, 1.0F);
+	}
 
 	// ===== anything else's scramble up ==================================================================================
 	static final float[] OTHER_KEYS = {0.00F, 0.25F, 0.38F, 0.48F, 0.72F, 0.86F, 1.00F};
@@ -205,6 +235,9 @@ public final class RisePose {
 	/** How long (ticks) the way it lay takes to go out of a rise, at the most, and the share of the rise that is at the most. */
 	private static final float LAY_TICKS = 9.0F, LAY_SHARE = 0.3F;
 
+	/** How high a player's hips are in these poses (blocks). */
+	private static final float HIPS_AT = 0.75F;
+
 	/** How far into {@code rise} {@code entity} is (ticks). */
 	private static float age(GetUp.Rise rise, Entity entity, float partialTicks) {
 		return Math.max(0.0F, entity.level().getGameTime() - rise.start() + partialTicks);
@@ -224,9 +257,16 @@ public final class RisePose {
 			// (its tail and the like as they hung, not swinging on)
 			lay.loosen(LooseParts.motion(living), -1.0F, false, scale);
 		}
-		return new Frame(rise, age, Mth.clamp(height / 1.8F, 0.5F, 1.8F), bodyRot, width, height, living.tickCount + partialTicks,
+		SteadyLimbs steady = ClientRagdolls.steady(living.getId());
+		float size = Mth.clamp(height / 1.8F, 0.5F, 1.8F);
+		boolean geo = rise.person() && steady != null && steady.hips > 0.0F && GeoBalance.pixel(living) > 0.0;
+		if (geo) {
+			// (a GeckoLib one is turned about its own hips, as high as those are: its model is any shape)
+			size = steady.hips / HIPS_AT;
+		}
+		return new Frame(rise, age, size, bodyRot, width, height, living.tickCount + partialTicks,
 			scale, lay, lay == null ? 0.0F : lies, new Quaternionf[] {Scratch.turn(), Scratch.turn()}, new BeastRise[1],
-			ClientRagdolls.steady(living.getId()), ClientRagdolls.clock() + partialTicks);
+			steady, ClientRagdolls.clock() + partialTicks, new boolean[] {false, geo || steady != null && steady.broad});
 	}
 
 	/** The rise {@code entity} is in now: the server's, or the local player's own stand-in. */
@@ -317,6 +357,23 @@ public final class RisePose {
 		try {
 			poseStack.rotate(Axis.YP.rotationDegrees(bodyRot - yaw(frame)));
 			poseStack.mulPose(body(frame));
+		} finally {
+			Scratch.close(used);
+		}
+	}
+
+	/** How far (blocks) a GeckoLib person getting up is lifted for its trunk to be on the ground, not in it, before the rest of it is seen to ({@link GeoGround}). */
+	public static float seat(Frame frame) {
+		float[] trunk = frame.steady() == null || !frame.rise().person() || frame.rise().chosen() || frame.rise().hoisted() ? null : frame.steady().trunk;
+		if (trunk == null) {
+			return 0.0F;
+		}
+		int used = Scratch.open();
+		try {
+			Matrix4f m = body(frame);
+			float low = m.m31() + m.m01() * trunk[0] + m.m11() * trunk[1] + m.m21() * trunk[2]
+				- Math.abs(m.m01()) * trunk[3] - Math.abs(m.m11()) * trunk[4] - Math.abs(m.m21()) * trunk[5];
+			return Math.max(0.0F, -low) * (1.0F - frame.lies());
 		} finally {
 			Scratch.close(used);
 		}
@@ -427,6 +484,8 @@ public final class RisePose {
 	private static final float THROUGH = 0.5F;
 	/** How far an arm under it lifts a body that gets up (pixels). */
 	private static final float ARM_GIVES = 2.0F;
+	/** And one that props itself up as it sits, on hands set down beside it (a golem's arms reach well below its seat). */
+	private static final float HAND_GIVES = 0.3F;
 
 	/** {@link RiseFloor#lowest} with {@code plated} of what's {@code worn}, and no lower for that than {@link WornBulk#GIVES}: a wide sleeve doesn't hold a body up. */
 	static float lowest(ModelPart root, Matrix4f body, Quaternionf[] limbs, float[] bends, float pixel, WornBulk.@Nullable Body worn, float plated) {
@@ -467,7 +526,7 @@ public final class RisePose {
 			raise(root, frame, body, limbs, bends, pixel);
 		}
 		// (and one that reaches further down than the knees and the trunk do goes out along the ground, all through the rise)
-		float firm = firm(root, body, limbs, bends, pixel) - ARM_GIVES * pixel, share = Math.min(1.0F, (1.0F - frame.lies()) * RAISES);
+		float firm = firm(root, body, limbs, bends, pixel) - (sat(frame) < 1.0F ? HAND_GIVES : ARM_GIVES) * pixel, share = Math.min(1.0F, (1.0F - frame.lies()) * RAISES);
 		for (int i = 1; i < 3; i++) {
 			RiseFloor.raise(root, body, limbs, bends, pixel, BalanceDraw.ORIGIN, i, firm, REACH_MOST, share, false);
 		}
@@ -509,7 +568,7 @@ public final class RisePose {
 	}
 
 	/** How far the rise has the limbs: all of it, then less and less as the model's own animation takes them back at the end. */
-	private static float mine(Frame frame) {
+	static float mine(Frame frame) {
 		return 1.0F - smooth((frame.up() - HAND_BACK) / (1.0F - HAND_BACK));
 	}
 
@@ -635,7 +694,7 @@ public final class RisePose {
 	/** The first frame of the rise {@code frame} is of. */
 	private static Frame first(Frame frame) {
 		return new Frame(frame.rise(), 0.0F, frame.size(), frame.bodyRot(), frame.width(), frame.height(), frame.ageInTicks() - frame.age(), frame.scale(),
-			frame.lay(), frame.lies(), frame.raised(), new BeastRise[1], frame.rise().person() ? null : frame.steady(), 0.0);
+			frame.lay(), frame.lies(), frame.raised(), new BeastRise[1], frame.rise().person() ? null : frame.steady(), 0.0, new boolean[] {false, frame.folds()[1]});
 	}
 
 	/** The turns a plain rise has its limbs in in its first frame, as {@link #limbs} gives them; null for any other rise. */
@@ -648,9 +707,32 @@ public final class RisePose {
 		return turns;
 	}
 
+	/**
+	 * A plain rise's limbs for a GeckoLib body: the turn of each (head, arms, legs) in {@code out}, out of how it lay, and how far each
+	 * knee is folded in {@code knees}. A leg that has none ({@code shins}) points straight at its foot.
+	 */
+	static void bones(Frame frame, boolean[] shins, Quaternionf[] out, float[] knees) {
+		float[] turns = Scratch.floats(15), bends = Scratch.floats(4), firsts = Scratch.floats(15), none = Scratch.floats(4);
+		limbs(frame, null, turns, bends);
+		boolean lay = frame.lay() != null && frame.lay().shape == RagdollRig.Shape.HUMANOID;
+		if (lay) {
+			limbs(first(frame), null, firsts, none);
+		}
+		for (int i = 0; i < 5; i++) {
+			if (i > 2) {
+				knees[i - 3] = shins[i - 3] ? bends[i - 1] * (1.0F - frame.lies()) : 0.0F;
+				turns[i * 3] += shins[i - 3] ? 0.0F : bends[i - 1] * 0.5F;
+			}
+			out[i].set(lay ? limb(frame, i, turns, firsts, frame.lay().whole(i)) : turn(turns, i));
+		}
+	}
+
 	/** Limb {@code i} of a plain rise: its own turn ({@code turns}) with what's left of the way it lay still in it. */
 	private static Quaternionf limb(Frame frame, int i, float[] turns, float[] firsts) {
-		Quaternionf lay = frame.lay().turn(i);
+		return limb(frame, i, turns, firsts, frame.lay().turn(i));
+	}
+
+	private static Quaternionf limb(Frame frame, int i, float[] turns, float[] firsts, Quaternionf lay) {
 		if (i == 1 || i == 2) {
 			return arm(i == 1 ? 1.0F : -1.0F, turns[i * 3], turns[i * 3 + 2], firsts[i * 3], firsts[i * 3 + 2], frame.rise().faceUp(), lay, frame.lies());
 		}
@@ -733,6 +815,14 @@ public final class RisePose {
 			float roll = rolled(frame.roll());
 			flip = 180.0F * (1.0F - roll);
 			hipY += ROLL_LIFT * Mth.sin(Mth.PI * Mth.clamp(roll, 0.0F, 1.0F));
+		}
+		float sat = sat(frame);
+		if (sat < 1.0F) {
+			m.translate(0.0F, curve(KEYS, HIP_HEIGHT, SAT * sat * sat) * k, curve(KEYS, HIP_BACK, SAT) * k);
+			m.rotateY(Mth.PI * (1.0F - smooth((sat - SWING_FROM) / (SWING_TO - SWING_FROM))));
+			m.rotateX(-(90.0F - curve(SIT_KEYS, SIT_TORSO, sat)) * Mth.DEG_TO_RAD);
+			m.translate(0.0F, -0.75F * k, 0.0F);
+			return m;
 		}
 		m.translate(0.0F, hipY * k, hipZ * k);
 		float sway = sway(t);
@@ -903,16 +993,34 @@ public final class RisePose {
 	}
 
 	/** A plain rise's limbs this frame: {@code turns}, each of {@link #LIMBS}'s x, y and z (radians), and {@code bends}, the arms' and legs' folds. */
-	private static void limbs(Frame frame, ModelPart root, float[] turns, float[] bends) {
-		float t = frame.up();
+	private static void limbs(Frame frame, @Nullable ModelPart root, float[] turns, float[] bends) {
+		float sat = sat(frame);
+		limbs(frame, root, turns, bends, sat < 1.0F ? SAT : frame.up(), sat < 1.0F ? 1.0F : frame.roll());
+		if (sat >= 1.0F) {
+			return;
+		}
+		// (sat up, and from there onto one knee)
+		float under = smooth((sat - UNDER_FROM) / (1.0F - UNDER_FROM)), arm = deg(curve(SIT_KEYS, SIT_ARM, sat)), leg = deg(curve(SIT_KEYS, SIT_LEG, sat)),
+			knee = deg(curve(SIT_KEYS, SIT_KNEE, sat));
+		turns[0] = Mth.lerp(under, deg(curve(SIT_KEYS, SIT_HEAD, sat)), turns[0]);
+		turns[1] *= under;
+		for (int i = 0; i < 2; i++) {
+			float side = i == 0 ? 1.0F : -1.0F;
+			turns[3 + i * 3] = Mth.lerp(under, arm, turns[3 + i * 3]);
+			turns[5 + i * 3] = Mth.lerp(under, side * 0.25F, turns[5 + i * 3]);
+			turns[9 + i * 3] = Mth.lerp(under, leg, turns[9 + i * 3]);
+			bends[2 + i] = Mth.lerp(under, knee, bends[2 + i]);
+		}
+	}
+
+	private static void limbs(Frame frame, @Nullable ModelPart root, float[] turns, float[] bends, float t, float r) {
 		float age = frame.ageInTicks();
 		float strain = t < 0.55F || t > 0.72F && t < 0.86F ? STRAIN * Mth.sin(age * 2.3F) : 0.0F;
 		float sway = sway(t);
-		float r = frame.roll();
 		float rArm = deg(curve(KEYS, RIGHT_ARM, t)), lArm = deg(curve(KEYS, LEFT_ARM, t)), out = deg(curve(KEYS, ARM_OUT, t));
 		float rLeg = deg(curve(KEYS, LEG, t)), lLeg = rLeg, head = deg(curve(KEYS, HEAD, t));
 		float rLegZ = 0.05F, lLegZ = -0.05F, cheek = 0.0F;
-		ModelPart face = RiseFloor.part(root, "head");
+		ModelPart face = root == null ? null : RiseFloor.part(root, "head");
 		if (face != null && face.hasChild("nose")) {
 			cheek = smooth(r) * (1.0F - smooth((t - CHEEK_TO) / (CHEEK_OFF - CHEEK_TO)));
 			head *= 1.0F - cheek;
@@ -985,7 +1093,13 @@ public final class RisePose {
 	}
 
 	static void set(ModelPart root, String name, float x, float y, float z, float mine) {
-		ModelPart part = RiseFloor.part(root, name);
+		set(RiseFloor.part(root, name), x, y, z, mine);
+		if (name.equals("body")) {
+			set(RiseFloor.upper(root), 0.0F, 0.0F, 0.0F, mine);
+		}
+	}
+
+	private static void set(@Nullable ModelPart part, float x, float y, float z, float mine) {
 		if (part == null) {
 			return;
 		}

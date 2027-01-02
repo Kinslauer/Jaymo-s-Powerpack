@@ -118,7 +118,7 @@ public final class LooseParts {
 			return;
 		}
 		ModelPart root = model.root();
-		if (root.hasChild("right_arm") || root.hasChild("body") && root.getChild("body").hasChild("right_arm")) {
+		if (RiseFloor.part(root, "right_arm") != null) {
 			return;
 		}
 		Set<String> skip = Set.of();

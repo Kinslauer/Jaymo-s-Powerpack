@@ -324,7 +324,8 @@ final class Apart {
 	/** What is worn over the trunk and stands out from it, if that is part of the model (an illager's coat; not a skin's second layer); else null. */
 	private @Nullable Box coat() {
 		for (int i = 1; i < boxes[5].length; i++) {
-			if (boxes[5][i][0] <= boxes[5][0][0] - COAT) {
+			// (on both sides: a guard on one shoulder is no coat)
+			if (boxes[5][i][0] <= boxes[5][0][0] - COAT && boxes[5][i][3] >= boxes[5][0][3] + COAT) {
 				return box(5, i, 1);
 			}
 		}

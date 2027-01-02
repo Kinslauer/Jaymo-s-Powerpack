@@ -1,6 +1,7 @@
 package com.jaymoskitchen.client.mixin;
 
 import com.jaymoskitchen.client.ragdoll.BalanceDraw;
+import com.jaymoskitchen.client.ragdoll.PoseGuard;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
@@ -19,6 +20,11 @@ abstract class BalanceHandMixin {
 	@Inject(method = "submitArmWithItem", at = @At(value = "INVOKE", shift = At.Shift.AFTER, target = "Lnet/minecraft/client/model/ArmedModel;translateToHand(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lnet/minecraft/world/entity/HumanoidArm;Lcom/mojang/blaze3d/vertex/PoseStack;)V"))
 	private void jaymoskitchen$bentElbow(ArmedEntityRenderState state, ItemStackRenderState item, ItemStack stack, HumanoidArm arm, PoseStack pose,
 		SubmitNodeCollector collector, int light, CallbackInfo ci) {
-		BalanceDraw.hand(state, arm == HumanoidArm.RIGHT, pose);
+		PoseGuard.before(pose);
+		try {
+			BalanceDraw.hand(state, arm == HumanoidArm.RIGHT, pose);
+		} catch (RuntimeException | LinkageError e) {
+			PoseGuard.turned(e, state, pose);
+		}
 	}
 }

@@ -1,6 +1,7 @@
 package com.jaymoskitchen.client.mixin;
 
 import com.jaymoskitchen.client.ragdoll.BalanceDraw;
+import com.jaymoskitchen.client.ragdoll.PoseGuard;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -28,6 +29,10 @@ abstract class BalanceLayersMixin {
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/EntityModel;setupAnim(Ljava/lang/Object;)V", shift = At.Shift.AFTER))
 	private void jaymoskitchen$balanceForLayers(LivingEntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector,
 		CameraRenderState camera, CallbackInfo ci) {
-		BalanceDraw.apply(this.model, state);
+		try {
+			BalanceDraw.apply(this.model, state);
+		} catch (RuntimeException | LinkageError e) {
+			PoseGuard.posed(e, this.model, state);
+		}
 	}
 }

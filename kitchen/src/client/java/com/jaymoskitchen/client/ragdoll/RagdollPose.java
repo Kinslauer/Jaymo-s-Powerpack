@@ -680,7 +680,7 @@ public final class RagdollPose {
 	}
 
 	/** The names a GeckoLib body's bones go by for each humanoid limb ({@link #HUMANOID}). */
-	private static final String[][] GEO_BONES = {{"head", "Head"}, {"right_arm", "rightArm", "RightArm"}, {"left_arm", "leftArm", "LeftArm"},
+	static final String[][] GEO_BONES = {{"head", "Head"}, {"right_arm", "rightArm", "RightArm"}, {"left_arm", "leftArm", "LeftArm"},
 		{"right_leg", "rightLeg", "RightLeg"}, {"left_leg", "leftLeg", "LeftLeg"}};
 
 	/** The names a four-legged GeckoLib body's bones go by, in {@link #QUADRUPED}'s order (a bone-burrower's front legs are its arms). */
@@ -706,26 +706,30 @@ public final class RagdollPose {
 		}
 		String[][] names = pose.shape == RagdollRig.Shape.HUMANOID ? GEO_BONES : GEO_QUADRUPED_BONES;
 		info.addBoneUpdater((pass, bones) -> {
-			com.geckolib.animation.state.BoneSnapshot[] found = new com.geckolib.animation.state.BoneSnapshot[names.length];
-			for (int l = 0; l < found.length; l++) {
-				for (String name : names[l]) {
-					found[l] = bones.get(name).orElse(null);
-					if (found[l] != null) {
-						break;
+			try {
+				com.geckolib.animation.state.BoneSnapshot[] found = new com.geckolib.animation.state.BoneSnapshot[names.length];
+				for (int l = 0; l < found.length; l++) {
+					for (String name : names[l]) {
+						found[l] = bones.get(name).orElse(null);
+						if (found[l] != null) {
+							break;
+						}
 					}
 				}
-			}
-			if (pose.shape == RagdollRig.Shape.QUADRUPED && (found[1] == null || found[2] == null || found[3] == null || found[4] == null)) {
-				// not four legs by these names: a modded beast lies as it stood, as before
-				return;
-			}
-			GeoStraighten.spine(bones, found, pose.shape == RagdollRig.Shape.HUMANOID);
-			// (a GeckoLib bone isn't cut at the knee: its limbs point straight at the hand or foot)
-			float[] turns = pose.straight != null ? pose.straight : pose.angles;
-			for (int l = 0; l < pose.limbs.length && l < found.length; l++) {
-				if (found[l] != null) {
-					GeoStraighten.set(found[l], -turns[l * 3], -turns[l * 3 + 1], turns[l * 3 + 2]);
+				if (pose.shape == RagdollRig.Shape.QUADRUPED && (found[1] == null || found[2] == null || found[3] == null || found[4] == null)) {
+					// not four legs by these names: a modded beast lies as it stood, as before
+					return;
 				}
+				GeoStraighten.spine(bones, found, pose.shape == RagdollRig.Shape.HUMANOID);
+				// (a GeckoLib bone isn't cut at the knee: its limbs point straight at the hand or foot)
+				float[] turns = pose.straight != null ? pose.straight : pose.angles;
+				for (int l = 0; l < pose.limbs.length && l < found.length; l++) {
+					if (found[l] != null) {
+						GeoStraighten.set(found[l], -turns[l * 3], -turns[l * 3 + 1], turns[l * 3 + 2]);
+					}
+				}
+			} catch (RuntimeException | LinkageError e) {
+				PoseGuard.failed(e, pass.renderState());
 			}
 		});
 	}
@@ -764,6 +768,12 @@ public final class RagdollPose {
 	/** The turn of limb {@code l} ({@link #HUMANOID}'s order for a person). */
 	Quaternionf turn(int l) {
 		return Scratch.turn().rotationZYX(angles[l * 3 + 2], angles[l * 3 + 1], angles[l * 3]);
+	}
+
+	/** As above, of a limb that's drawn in one piece: straight at the hand or foot. */
+	Quaternionf whole(int l) {
+		float[] turns = straight != null ? straight : angles;
+		return Scratch.turn().rotationZYX(turns[l * 3 + 2], turns[l * 3 + 1], turns[l * 3]);
 	}
 
 	/** How far the arm is folded that's drawn in two halves, the right one or the left (radians): what its hand holds goes with it. */
@@ -1162,6 +1172,10 @@ public final class RagdollPose {
 			if (shape == RagdollRig.Shape.HUMANOID) {
 				// (0.5.10) back to rest, pivots too: Powers' eased poses bend at the hips and shift the upper body
 				body.resetPose();
+				ModelPart upper = RiseFloor.upper(root);
+				if (upper != null) {
+					upper.resetPose();
+				}
 			}
 		}
 		// (0.5.68) a modded four-legged body's own legs and head, by what they are rather than vanilla's names
@@ -1421,15 +1435,6 @@ public final class RagdollPose {
 
 	/** A part on the model's root, or on its body (some models hang their legs from the body). */
 	private static ModelPart find(ModelPart root, String name) {
-		if (root.hasChild(name)) {
-			return root.getChild(name);
-		}
-		if (root.hasChild("body")) {
-			ModelPart body = root.getChild("body");
-			if (body.hasChild(name)) {
-				return body.getChild(name);
-			}
-		}
-		return null;
+		return RiseFloor.part(root, name);
 	}
 }
