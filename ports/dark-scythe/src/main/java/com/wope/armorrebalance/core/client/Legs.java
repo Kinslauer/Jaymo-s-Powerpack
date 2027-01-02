@@ -26,16 +26,16 @@ public final class Legs {
    /** A leg let down out of sight. */
    private static final Leg AWAY = new Leg(4.2F, -25.0F, -5.0F, 3.6F, -37.0F, -7.0F, 0.0F, 0.2F, -1.0F);
    /** The knee up before the foot goes out. */
-   private static final Leg CHAMBER = new Leg(3.2F, -11.8F, -9.0F, 2.6F, -13.4F, -12.6F, -0.05F, 0.85F, -0.5F);
+   private static final Leg CHAMBER = new Leg(3.2F, -9.8F, -9.0F, 2.6F, -12.6F, -12.8F, -0.05F, 0.95F, -0.4F);
    /** The foot where the kick lands. */
    private static final Leg KICK = new Leg(3.1F, -12.6F, -8.2F, 0.6F, -4.7F, -18.0F, 0.1F, 1.0F, -0.2F);
    private static final Leg KICK_FAR = new Leg(2.9F, -12.3F, -8.7F, 0.4F, -4.1F, -18.7F, 0.1F, 1.0F, -0.2F);
    /** The other leg of a kick in the air. */
-   private static final Leg TUCKED = new Leg(4.4F, -12.4F, -9.6F, 3.6F, -14.0F, -14.2F, 0.1F, 0.85F, -0.5F);
-   private static final Leg BALL = new Leg(3.3F, -11.0F, -9.4F, 2.6F, -12.4F, -14.2F, 0.1F, 0.9F, -0.4F);
-   private static final Leg OPENS = new Leg(3.6F, -12.4F, -9.2F, 3.2F, -11.0F, -20.4F, 0.0F, 1.0F, -0.3F);
-   private static final Leg LEADS = new Leg(3.2F, -13.0F, -9.2F, 2.0F, -9.0F, -21.2F, 0.1F, 1.0F, -0.2F);
-   private static final Leg TRAILS = new Leg(3.9F, -12.6F, -9.4F, 3.2F, -13.2F, -16.6F, 0.1F, 0.9F, -0.5F);
+   private static final Leg TUCKED = new Leg(4.4F, -10.6F, -9.6F, 3.8F, -13.4F, -14.2F, 0.1F, 0.95F, -0.45F);
+   private static final Leg BALL = new Leg(3.2F, -9.6F, -9.0F, 2.4F, -12.6F, -14.0F, 0.1F, 1.0F, -0.4F);
+   private static final Leg OPENS = new Leg(3.4F, -10.6F, -9.2F, 2.6F, -7.4F, -20.0F, 0.0F, 1.0F, -0.3F);
+   private static final Leg LEADS = new Leg(3.2F, -11.4F, -9.2F, 1.8F, -6.4F, -20.6F, 0.1F, 1.0F, -0.2F);
+   private static final Leg TRAILS = new Leg(3.9F, -10.4F, -9.4F, 3.4F, -12.2F, -15.6F, 0.1F, 1.0F, -0.45F);
    private static ModelPart[] parts;
    private static Leg last = AWAY;
 

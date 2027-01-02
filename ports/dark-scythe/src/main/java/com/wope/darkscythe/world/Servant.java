@@ -29,6 +29,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public abstract class Servant extends Foe implements OwnableEntity {
    private static final EntityDataAccessor<Optional<EntityReference<LivingEntity>>> OWNER = SynchedEntityData.defineId(Servant.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE);
@@ -234,6 +235,16 @@ public abstract class Servant extends Foe implements OwnableEntity {
    }
 
    public void checkDespawn() {
+   }
+
+   @Override
+   public boolean shouldBeSaved() {
+      return false;
+   }
+
+   @Override
+   public boolean saveAsPassenger(ValueOutput out) {
+      return false;
    }
 
    public boolean removeWhenFarAway(double far) {
