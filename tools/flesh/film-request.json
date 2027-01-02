@@ -2,19 +2,21 @@
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
  "new": "0956f97627f31c9502d2a674779455103c5c146a",
- "cases": [
-  "g_limp_sword",
-  "m_epic_greatsword_limp",
-  "m_iron_axe_limp",
-  "m_fantasy_limp",
-  "w_cloak_limp",
-  "w_harness_sneak",
-  "w_primal_spear",
-  "w_kintsugi_guard",
-  "w_heavenly_fight",
-  "w_hedge_low",
-  "w_sanguine_low",
-  "w_ranger_low"
- ],
- "cases_per_job": 3
+ "cases": [],
+ "census": {
+  "ref": "0956f97627f31c9502d2a674779455103c5c146a",
+  "sample": 400,
+  "make": {
+   "rest": "GeckoLib",
+   "state.standing": "!GeckoLib",
+   "fall.limp_up": "living",
+   "state.walking": "person",
+   "shove.stays_up": "person"
+  },
+  "sides": [
+   "old",
+   "new"
+  ],
+  "jobs": 8
+ }
 }

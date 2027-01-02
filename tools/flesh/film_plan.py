@@ -3,7 +3,9 @@
 "old" is a commit; "new" a pushed branch, tag or commit, or null for old alone. "cases" are ids of cases.json (globs).
 "census" also plays cases of tools/flesh/census.json, only dumped: {"ref": where that file is, "ids": globs (default all),
 "geo": true for five of every GeckoLib body instead (its model at rest, idle, walking, a blow, limp; "also": ids beside them),
-"sample": this many of them, drawn from every kind of move with a fixed seed (default all), "each": {glob: this many more of it}, "jobs": for each side, "sides": default ["old"]}.
+"sample": this many of them, drawn from every kind of move with a fixed seed (default all), "each": {glob: this many more of it},
+"make": {move: bodies} besides, whether or not the reduced set has them: that move by each of these living bodies, bare ("living" for all of them, or a
+shape or a kind of model: "person", "GeckoLib"; "!GeckoLib" for all but those), "jobs": for each side, "sides": default ["old"]}.
 "time": {"rounds": 3, "machines": 2} times twenty fighters, old against new in turn on each of so many machines; "cases" may then be []."""
 import collections
 import fnmatch
@@ -61,6 +63,10 @@ def census_cases():
         these = sorted(fnmatch.filter(found, glob))
         random.Random(glob).shuffle(these)
         ids = sorted({*ids, *these[:count]})
+    if census.get("make"):
+        made = made_cases(data["bodies"], census["make"])
+        found = {**found, **made}
+        ids = sorted({*ids, *made})
     # (one body's cases together)
     return rig_cases(data, found, ids)
 
@@ -68,6 +74,17 @@ def census_cases():
 # (animals of mods the build leaves out: tools/flesh/rig/build.gradle, "wild")
 WILD = {"alexsmobs", "naturalist", "cubeanimals", "reanimal", "friendsandfoes", "bearminimum", "mutantmonsters", "alexscaves"}
 BLOW = ["attack", "melee", "bite", "slam", "swipe", "strike", "claw", "punch", "smash", "stomp", "slash", "swing", "cast", "shoot", "charge"]
+
+
+def made_cases(bodies, make):
+    made = {}
+    for move, who in make.items():
+        for key, body in bodies.items():
+            if not body.get("living") or body.get("model") == "nothing drawn":
+                continue
+            if who == "living" or (who.lstrip("!") in (body.get("shape"), body.get("model"))) != who.startswith("!"):
+                made[f"{key}__none__none__{move}"] = (key, "none", "none", move)
+    return made
 
 
 def geo_cases(data, found):

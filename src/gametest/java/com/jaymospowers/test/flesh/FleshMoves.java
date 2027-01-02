@@ -62,6 +62,8 @@ public final class FleshMoves {
 
 	/** Ticks a move is followed: one whose end isn't known, and the longest of those whose is. */
 	private static final int MOST = 60, LONGEST = 400;
+	/** How long a limp body gets to stand up again, and how long it's then watched. */
+	private static final int UP_BY = 160, UP_FOR = 20;
 	private static final String POWERS = "com.jaymospowers.", KINGDOMS = "com.jaymoskingdoms.", KITCHEN = "com.jaymoskitchen.";
 
 	private FleshMoves() {
@@ -175,6 +177,7 @@ public final class FleshMoves {
 				play.server = once(() -> Mods.must(POWERS + "core.Expressions", "perform", me.get(), i, 1));
 			}
 			case "fall" -> fall(play, rest, isPlayer, body);
+			case "shove" -> shove(play, rest, body);
 			case "getup" -> getUp(play, rest, body);
 			case "act" -> act(play, move, rest, isPlayer, body, me);
 			case "school" -> school(play, rest);
@@ -503,6 +506,24 @@ public final class FleshMoves {
 		play.ticks = MOST;
 		switch (name) {
 			case "limp", "ragdoll" -> play.server = once(() -> limp(body.get()));
+			// (till it has got up, which three seconds seldom show)
+			case "limp_up" -> {
+				play.ticks = UP_BY;
+				final int[] up = new int[1];
+				final boolean[] fell = new boolean[1];
+				play.server = t -> {
+					if (t == 0) {
+						limp(body.get());
+					}
+					final boolean down = Mods.state(body.get()).matches("limp|rising|down|dead");
+					fell[0] |= down;
+					up[0] = down ? 0 : up[0] + 1;
+					play.note = !fell[0] ? "it never went limp" : up[0] == 0 ? "not up again in " + (t + 1) + " ticks" : "";
+					if (up[0] == UP_FOR) {
+						play.ticks = t + 1;
+					}
+				};
+			}
 			case "flop", "keel_over" -> {
 				if (isPlayer) {
 					throw new Cannot("a player's corpse is its own body");
@@ -530,6 +551,25 @@ public final class FleshMoves {
 			case "rise_moves" -> play.server = once(() -> rise(body.get()));
 			default -> throw new Cannot("a fall that needs its place (a wall, a pinning weapon)");
 		}
+	}
+
+	/** Pushed back as by a bash that should only stagger; versions without the balance engine only move the body, as they do in play. */
+	private static void shove(final Play play, final String name, final java.util.function.Supplier<LivingEntity> body) {
+		if (!name.equals("stays_up")) {
+			throw new Cannot("no shove called " + name);
+		}
+		play.ticks = MOST;
+		play.server = once(() -> {
+			final LivingEntity it = body.get();
+			final String balance = KITCHEN + "ragdoll.BalanceShoves";
+			it.push(0.0, 0.1, -0.45);
+			it.syncVelocity = true;
+			if (!Mods.has(balance)) {
+				play.note = "no balance engine in this version";
+			} else if (!Boolean.TRUE.equals(Mods.call(balance, "shove", it, 0.0, 0.1, -0.45, 0.6, 0.5F, 20))) {
+				play.note = "the balance engine leaves this body alone";
+			}
+		});
 	}
 
 	private static void limp(final LivingEntity body) {
