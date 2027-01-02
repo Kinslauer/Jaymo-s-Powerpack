@@ -39,6 +39,26 @@ public final class Hands {
       swayY.tick(Mth.clamp(dp * 0.07F, -1.4F, 1.4F));
    }
 
+   private static boolean tricks(Fighter f, float pt) {
+      return f.trick.on() && f.trick.act.wild && f.trick.weight(pt) > 0.02F;
+   }
+
+   private static boolean strikes(Fighter f) {
+      return f.blow.on() && f.blow.code != 25;
+   }
+
+   private static boolean takes(LocalPlayer p, Fighter f, float pt) {
+      boolean bare = Fighters.bare(p);
+      return Core.armed(p) || bare && Core.fists(p) && !f.last.works && !f.last.uses || tricks(f, pt) || bare && strikes(f);
+   }
+
+   /** Whether the hands in one's own view are ours to draw now, and no one else's (First-person Model's whole body keeps its arms out of it). */
+   public static boolean take() {
+      LocalPlayer p = Minecraft.getInstance().player;
+      Fighter f = p == null ? null : Fighters.of(p);
+      return f != null && f.last.armed && takes(p, f, 0.0F) && (!Fighters.bare(p) || Core.fists(p));
+   }
+
    /** Draws what the eye sees of a fighter's hands, weapon and legs. True: the game draws nothing of this hand. */
    public static boolean hand(InteractionHand hand, PoseStack pose, SubmitNodeCollector out, int light, float pt) {
       LocalPlayer p = Minecraft.getInstance().player;
@@ -47,13 +67,14 @@ public final class Hands {
          return false;
       }
 
-      boolean bare = Fighters.bare(p);
-      boolean fists = bare && Core.fists(p);
-      boolean tricks = f.trick.on() && f.trick.act.wild && f.trick.weight(pt) > 0.02F;
-      boolean strikes = bare && f.blow.on() && f.blow.code != 25;
-      if (!Core.armed(p) && (!fists || f.last.works || f.last.uses) && !tricks && !strikes) {
+      if (!takes(p, f, pt)) {
          return false;
       }
+
+      boolean bare = Fighters.bare(p);
+      boolean fists = bare && Core.fists(p);
+      boolean tricks = tricks(f, pt);
+      boolean strikes = bare && strikes(f);
 
       // a hand that holds something of the game's goes on holding it while the legs fly
       boolean holds = bare && !fists;
