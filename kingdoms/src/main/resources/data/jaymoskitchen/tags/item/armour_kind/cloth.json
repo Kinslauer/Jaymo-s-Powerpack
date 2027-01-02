@@ -2,6 +2,18 @@
 	"replace": false,
 	"values": [
 		{
+			"id": "jaymoskingdoms:sea_captains_hat",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:pirate_captains_hat",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:masters_hat",
+			"required": false
+		},
+		{
 			"id": "jaymoskingdoms:linen_shirt",
 			"required": false
 		},

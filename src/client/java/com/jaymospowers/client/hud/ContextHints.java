@@ -206,6 +206,12 @@ public final class ContextHints {
 		if (target == player || !player.isWithinEntityInteractionRange(target, 0.0)) {
 			return list;
 		}
+		if (target instanceof com.jaymospowers.core.hats.LooseHat) {
+			// a hat on the ground: on the head, or into the bag
+			list.add(line(TAP, "jaymospowers.context.hat_on", "key.use"));
+			list.add(line(TAP, "jaymospowers.context.hat_bag", "key.sneak", "key.use"));
+			return list;
+		}
 		if (target instanceof CorpseEntity corpse) {
 			corpse(player, corpse, list);
 		} else if (BodyMenu.body(target) && player.getMainHandItem().isEmpty()) {

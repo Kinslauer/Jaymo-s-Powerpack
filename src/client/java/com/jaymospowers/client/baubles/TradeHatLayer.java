@@ -72,6 +72,20 @@ public final class TradeHatLayer {
 		}
 	}
 
+	/** One that's off anyone's head ({@code client/hats/LooseHatRenderer}): {@code stack}, if it's a trade hat, on {@code state}. */
+	public static void loose(ItemStack stack, AvatarRenderState state) {
+		state.setData(KEY, null);
+		TradeHats.Hat hat = TradeHats.of(stack.getItem());
+		if (hat == null) {
+			return;
+		}
+		ItemStackRenderState item = new ItemStackRenderState();
+		Minecraft.getInstance().getItemModelResolver().updateForTopItem(item, stack, ItemDisplayContext.NONE, Minecraft.getInstance().level, null, 0);
+		if (!item.isEmpty()) {
+			state.setData(KEY, new Shown(item, hat.size, hat.height));
+		}
+	}
+
 	static final class Layer extends RenderLayer<AvatarRenderState, PlayerModel> {
 		Layer(RenderLayerParent<AvatarRenderState, PlayerModel> renderer) {
 			super(renderer);
@@ -80,7 +94,7 @@ public final class TradeHatLayer {
 		@Override
 		public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, AvatarRenderState state, float yRot, float xRot) {
 			Shown shown = state.getData(KEY);
-			if (shown == null || state.isInvisible) {
+			if (shown == null || com.jaymospowers.client.hats.LooseHatRenderer.unseen(state)) {
 				return;
 			}
 			boolean helmet = !state.headEquipment.isEmpty();

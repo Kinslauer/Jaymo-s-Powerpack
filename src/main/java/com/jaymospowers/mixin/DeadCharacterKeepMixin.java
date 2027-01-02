@@ -14,5 +14,7 @@ abstract class DeadCharacterKeepMixin {
 	@Inject(method = "die", at = @At("HEAD"))
 	private void jaymospowers$keepDeadCharacter(DamageSource source, CallbackInfo ci) {
 		DeadCharacters.dying((ServerPlayer)(Object)this);
+		// (a player's death never runs LivingEntity's own, where everyone else's hat comes off: DroppedArmsDeathMixin)
+		com.jaymospowers.core.hats.Hats.died((ServerPlayer)(Object)this);
 	}
 }

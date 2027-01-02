@@ -72,6 +72,7 @@ final class FutureSenses {
 	 * around, and a near miss to any it passes close by.
 	 */
 	static void shot(ServerLevel level, LivingEntity shooter, Vec3 from, Vec3 to, boolean suppressed) {
+		com.jaymospowers.core.hats.Hats.passed(level, shooter, from, to);
 		long now = level.getGameTime();
 		double heard = suppressed ? HEARD_SUPPRESSED : HEARD;
 		Vec3 at = shooter.position();
