@@ -757,12 +757,12 @@ public final class BeastSimCheck {
 			if (gait == null) {
 				return -b.build.walks(i, (i == 0 || i == 3 ? 1 : -1) * c * swings(i) * sp);
 			}
-			double turn = gait.turn(i, partial - 1), share = Math.min(1, sp / Math.max(0.01, shows));
+			double turn = gait.turn(i, partial - 1), share = Math.min(1, sp / Math.max(0.01, shows)); share = body.walksOn() || body.resting() ? Math.max(share, 1 - held) : share;
 			up = -gait.lower(i, partial - 1, turn) * share;
 			return turn * share;
 		}
 
-		double up;
+		double up, held;
 
 		/** How far the game's models swing their legs at a full walk (radians). */
 		double swings(int i) {
@@ -814,7 +814,8 @@ public final class BeastSimCheck {
 			double game = yawO + (yaw - yawO) * partial;
 			p.yaw = (float) (game + Math.IEEEremainder(p.yaw - game, 360) * all);
 			for (int i = 0; i < 4; i++) {
-				double s = w * body.share(i, partial), turn = turn(i, c, sp, partial, speedO + (speed - speedO) * partial);
+				held = w * body.share(i, partial);
+				double s = held, turn = turn(i, c, sp, partial, speedO + (speed - speedO) * partial);
 				p.legX[i] *= s;
 				p.legY[i] = p.legY[i] * s + up * (1 - s);
 				p.legZ[i] *= s;

@@ -116,6 +116,8 @@ final class BeastDraw {
 		private float @Nullable [] legs;
 		/** This frame's: how far before the last tick it is, and how much of its walk the game has it in. */
 		private float before, speed;
+		/** And how much of each leg the balance has given over to that walk: so much of it shows at least. */
+		private final float[] over = new float[4];
 		private boolean baby;
 
 		/** One tick. */
@@ -186,6 +188,7 @@ final class BeastDraw {
 		if (pace.front != 0.0F && (state.walkAnimationSpeed >= 0.01F || !pace.gait.closed())) {
 			pace.before = partialTicks - 1.0F;
 			pace.speed = Math.min(1.0F, state.walkAnimationSpeed);
+			java.util.Arrays.fill(pace.over, 0.0F);
 			state.setData(PACE, pace);
 		} else {
 			BalanceDraw.clear(state, PACE);
@@ -205,6 +208,11 @@ final class BeastDraw {
 		frame.looks = Mth.wrapDegrees(track.neck(partialTicks) - state.yRot);
 		state.setData(KEY, frame);
 		state.walkAnimationSpeed = Math.min(state.walkAnimationSpeed, track.walk(partialTicks));
+		// (the game's walk comes in little by little, but ours has each foot on its spot: half of a stride would have them skate)
+		boolean over = track.body.walksOn() || track.body.resting();
+		for (int i = 0; i < 4 && over; i++) {
+			pace.over[i] = 1.0F - track.share(i, partialTicks);
+		}
 	}
 
 	/** How much of a body's pose shows while nothing else has it. */
@@ -307,7 +315,7 @@ final class BeastDraw {
 			// (forward is under 0)
 			float kept = (float) (i < 2 ? BeastBuild.keeps(swing, most[0]) : -BeastBuild.keeps(-swing, most[1]));
 			if (pace != null) {
-				float shows = Math.min(1.0F, state.walkAnimationSpeed), share = pace.speed < 0.01F ? 1.0F : Math.min(1.0F, shows / pace.speed);
+				float shows = Math.min(1.0F, state.walkAnimationSpeed), share = pace.speed < 0.01F ? 1.0F : Math.max(pace.over[i], Math.min(1.0F, shows / pace.speed));
 				float game = (i < 2 ? pace.front : pace.hind) * (i == 0 || i == 3 ? -shows : shows) * Mth.cos(state.walkAnimationPos * BeastClient.ROUND);
 				if (Math.abs(swing - game) < OFF) {
 					double turn = pace.gait.turn(i, pace.before);

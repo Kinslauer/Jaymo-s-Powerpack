@@ -1458,7 +1458,13 @@ public final class BalanceBody {
 			double soon = clock % 3 == 0 ? p + 1.5 * sp * STEP / paceOf : p < duty + 2.0 * sp * STEP / paceOf ? 0.0 : p;
 			if (!swings[i] && (soon >= duty && (1.0 - p) * paceOf > 0.11 * sp || ax * ax + az * az > 0.48 * 0.48 * size * size || Math.abs(ry - fy[i]) > 0.25 * size)) {
 				swings[i] = true;
-				hurries[i] = soon < duty;
+				hurries[i] = false;
+				if (soon < duty) {
+					// pulled off early: the beat goes with it, or every step after would come off it as well
+					phase = lands(i) + duty;
+					phase -= Math.floor(phase);
+					p = duty;
+				}
 				homing[i] = false;
 				late[i] = 0;
 				through[i] = 0.0;

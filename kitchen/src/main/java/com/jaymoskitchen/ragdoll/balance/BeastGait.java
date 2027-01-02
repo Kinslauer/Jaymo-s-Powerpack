@@ -228,7 +228,8 @@ public final class BeastGait {
 	/** How much lower than at rest a leg hanging {@code turn} has its joint (blocks; under 0 higher), for its foot to be where it is. */
 	public double lower(int i, double ticks, double turn) {
 		double length = i < 2 ? front : hind;
-		return length * (1.0 - Quat.cos(turn)) + edge(i, turn > 0.0) * Quat.sin(turn) - lift(i, ticks);
+		// (only ever drawn: StrictMath's, which the engine goes by, make an array now and then)
+		return length * (1.0 - Math.cos(turn)) + edge(i, turn > 0.0) * Math.sin(turn) - lift(i, ticks);
 	}
 
 	/** How far behind its joint the edge is that a leg stands on: the front one if it's {@code back}, or the hind one. */

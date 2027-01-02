@@ -9,3 +9,4 @@
 - **Broad townsfolk and players stand with straight legs** again in a stance: their floor was taken to be up at their ankles. (`StepClear`, in both mods)
 - **Running animals**: each foot keeps its own place on the ground until it's picked up. (`BeastGait`, `BeastDraw`)
 - **Someone shoved right round** comes about over a few ticks with their head still looking ahead, not in one. (`BalanceBody`, `BalanceDraw`)
+- **Limping** keeps its beat when the pace changes: both feet came off the ground at once. An animal's feet no longer skate as it walks on from a shove. (`BalanceBody`, `BeastDraw`)
