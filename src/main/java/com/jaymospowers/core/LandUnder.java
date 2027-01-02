@@ -2,6 +2,7 @@ package com.jaymospowers.core;
 
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -14,6 +15,8 @@ import net.minecraft.world.phys.AABB;
  * Instead a player over land that isn't made doesn't tick until it is ({@code LandUnderTickMixin}), and a move onto such
  * land isn't taken ({@code LandUnderMoveMixin}): they stay at its edge for the server, while the land is made on the
  * worker threads. Their own game stops them at the same edge ({@code TerrainAhead}).
+ * The game asks for the land round a player only as it takes a move of theirs, so someone sent a long way off within one
+ * world, onto land that isn't made, is asked for here as they wait ({@link #ask}), or it would never come.
  */
 public final class LandUnder {
 	/** blocks round a player's box that are read with it (the game looks one block out for collisions) */
@@ -37,6 +40,13 @@ public final class LandUnder {
 		BlockPos on = player.mainSupportingBlockPos.orElse(null);
 		if (on != null && !Loaded.made(player.level(), on.getX(), on.getZ())) {
 			player.mainSupportingBlockPos = Optional.empty();
+		}
+	}
+
+	/** Asks for the land round {@code player}, who waits for it, if the game still keeps the land where they were before. */
+	public static void ask(ServerPlayer player) {
+		if (!SectionPos.of(player).equals(player.getLastSectionPos())) {
+			player.level().getChunkSource().move(player);
 		}
 	}
 
