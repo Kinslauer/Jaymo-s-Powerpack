@@ -578,6 +578,17 @@ public final class RagdollBody {
 	}
 
 	/**
+	 * Takes this speed along the ground (blocks a tick) from the whole body: something holds it back. Unlike a {@link #shove}, that
+	 * doesn't wake it: what only ever slows a body lets it come to rest.
+	 */
+	public void brake(double vx, double vz) {
+		for (int i = 0; i < rig.count; i++) {
+			px[i] += vx;
+			pz[i] += vz;
+		}
+	}
+
+	/**
 	 * Adds a speed (blocks a tick) to one point (a blast throwing each part its own way, harder the nearer it is, which
 	 * tumbles the body).
 	 */

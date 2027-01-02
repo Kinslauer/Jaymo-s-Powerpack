@@ -59,6 +59,13 @@ public final class BeastBody {
 	private static final double LAME = 0.05, CARRIED = 0.5;
 	/** Ticks of even walking till the game's gait has it back, and of standing in place; and of giving way. */
 	private static final int EVENLY = 4, SETTLED = 3, FADE = 5;
+	/**
+	 * Carried along faster than this (its own leg's length a tick), no step of its keeps up, and its legs would whip from one to the
+	 * next: the game's run has them at once, if that is even to so much of its pace.
+	 */
+	private static final double OUTRUN = 0.7, OUTRUNS = 0.35;
+	/** Over so many ticks; till then its feet hang under it, this high (texels). */
+	private static final double SWEPT = 4.0, SKIMS = 2.0;
 	/** The latest a step is held back for its spot to come in reach, ticks. */
 	private static final int HELD = 3;
 
@@ -340,12 +347,14 @@ public final class BeastBody {
 		double before = Math.sqrt(vx * vx + vz * vz), pace = Math.sqrt(nx * nx + nz * nz);
 		double keeps = before > 0.4 ? Math.max(0.5, Math.min(1.0, pace / before)) : 0.6;
 		lasts += (keeps - lasts) * 0.5;
-		if (pace >= 0.6 && Math.abs(pace - this.pace) < 0.4) {
-			evenly++;
+		double paced = this.pace;
+		this.pace = pace;
+		boolean outrun = outrun();
+		if (pace >= 0.6 && Math.abs(pace - paced) < (outrun ? OUTRUNS * pace : 0.4)) {
+			evenly = outrun ? Math.max(evenly + 1, EVENLY) : evenly + 1;
 		} else {
 			evenly = 0;
 		}
-		this.pace = pace;
 		vx = nx;
 		vy = ny;
 		vz = nz;
@@ -575,7 +584,19 @@ public final class BeastBody {
 				sz[i] = fz[i];
 			}
 		}
-		if (!airborne) {
+		boolean swept = !airborne && leaves && outrun();
+		if (swept) {
+			// (no step keeps up: they hang under it, off the ground's hold, while the game's run takes them over)
+			for (int i = 0; i < 4; i++) {
+				hang(i, under);
+				fy[i] = ry + SKIMS * build.pixel;
+			}
+			for (int i = 0; i < 4; i++) {
+				apart(i);
+				sx[i] = fx[i];
+				sz[i] = fz[i];
+			}
+		} else if (!airborne) {
 			step();
 		}
 		ride();
@@ -998,7 +1019,7 @@ public final class BeastBody {
 		v[2] = hz + gz * k;
 		if (last[i] && rounds > 0.0) {
 			double swings = Quat.cos(round + rounds * left) * (i < 2 ? swingsFront : swingsHind), a = Math.toRadians(yaw);
-			double ahead = Quat.sin(i == 0 || i == 3 ? swings : -swings) * build.length[i];
+			double ahead = Quat.sin(build.walks(i, i == 0 || i == 3 ? swings : -swings)) * build.length[i];
 			home(i, 1.0, w);
 			v[0] = w[0] + vx * TICK * left - Quat.sin(a) * ahead;
 			v[2] = w[2] + vz * TICK * left + Quat.cos(a) * ahead;
@@ -1226,7 +1247,9 @@ public final class BeastBody {
 			give = 0.0;
 			for (int i = 0; i < 4; i++) {
 				last[i] |= up[i] && through[i] == 1 && goesAhead(i);
-				if (last[i]) {
+				if (outrun()) {
+					own[i] = Math.max(0.0, own[i] - 1.0 / SWEPT);
+				} else if (last[i]) {
 					own[i] = up[i] ? Math.min(own[i], (takes[i] - through[i]) / OVER) : 0.0;
 				}
 				give = Math.max(give, own[i]);
@@ -1242,6 +1265,11 @@ public final class BeastBody {
 			rest();
 			state = BalanceBody.State.STEADY;
 		}
+	}
+
+	/** See {@link #OUTRUN}. */
+	private boolean outrun() {
+		return pace * TICK > OUTRUN * build.leg;
 	}
 
 	/** Whether the game's walk has leg {@code i} out in front by the time it comes down from the step it begins. */

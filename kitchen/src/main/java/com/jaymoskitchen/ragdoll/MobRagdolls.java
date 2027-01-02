@@ -231,6 +231,7 @@ public final class MobRagdolls {
 		}
 		RagdollBody copy = limp.body.copy();
 		// the killing blow's knockback, not yet taken in
+		held(mob, limp, copy);
 		Vec3 pushed = pushed(mob, limp);
 		if (pushed.lengthSqr() > SHOVE_EPSILON * SHOVE_EPSILON) {
 			takeIn(copy, pushed);
@@ -795,6 +796,7 @@ public final class MobRagdolls {
 		if (!limp.gripped && moved.lengthSqr() > LET_GO_DISTANCE * LET_GO_DISTANCE) {
 			return false;
 		}
+		held(mob, limp, body);
 		Vec3 pushed = pushed(mob, limp);
 		if (pushed.lengthSqr() > SHOVE_EPSILON * SHOVE_EPSILON) {
 			// a blow while it's down (its knockback), a blast, a power's push
@@ -863,7 +865,19 @@ public final class MobRagdolls {
 	/** What something outside did to {@code mob}'s speed since it was last written. */
 	private static Vec3 pushed(Entity mob, Limp limp) {
 		Vec3 now = mob.getDeltaMovement(), wrote = limp.wroteVel;
-		return new Vec3(shoved(now.x, wrote.x), shoved(now.y, wrote.y), shoved(now.z, wrote.z));
+		return new Vec3(now.x == 0.0 ? 0.0 : now.x - wrote.x, shoved(now.y, wrote.y), now.z == 0.0 ? 0.0 : now.z - wrote.z);
+	}
+
+	/**
+	 * Something stopped {@code mob} dead along the ground since its speed was last written (Jaymo's Powers' webs, every tick): that
+	 * holds {@code body} back and isn't a shove. Taken for one, it kept a body in a web awake and creeping down stairs.
+	 */
+	private static void held(Entity mob, Limp limp, RagdollBody body) {
+		Vec3 now = mob.getDeltaMovement(), wrote = limp.wroteVel;
+		double x = now.x == 0.0 ? -shoved(0.0, wrote.x) : 0.0, z = now.z == 0.0 ? -shoved(0.0, wrote.z) : 0.0;
+		if (x != 0.0 || z != 0.0) {
+			body.brake(x, z);
+		}
 	}
 
 	/**

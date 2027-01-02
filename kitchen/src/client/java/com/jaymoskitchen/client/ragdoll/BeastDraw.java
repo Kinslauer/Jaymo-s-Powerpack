@@ -10,6 +10,8 @@ import com.mojang.math.Axis;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
@@ -93,6 +95,12 @@ final class BeastDraw {
 	private static final float LEAST = 0.002F;
 	private static final @Nullable MethodHandle BEND = bend();
 
+	/** How far a body's front legs and its hind ones may swing towards each other (radians), as its own model has them: its wool, saddle and armour go by the same. */
+	private static final RenderStateDataKey<float[]> INWARDS = RenderStateDataKey.create(() -> "jaymoskitchen:beast_inwards");
+	/** That for each model, by its root; empty for one that hasn't four legs, or whose legs never meet. */
+	private static final Map<ModelPart, float[]> ROOMS = new WeakHashMap<>();
+	private static final float[] NONE = {};
+
 	private BeastDraw() {
 	}
 
@@ -110,6 +118,7 @@ final class BeastDraw {
 
 	/** Once a body's render state is filled in: its balance this frame, if it's catching it. */
 	static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
+		BalanceDraw.clear(state, INWARDS);
 		BeastClient.Track track = BeastClient.get(entity);
 		if (track == null) {
 			BeastClient.seen(entity);
@@ -189,6 +198,71 @@ final class BeastDraw {
 		// v is drawn at turn(v - pivot) + pivot + the pivot's move
 		frame.turned.transform(pivot, frame.turnedBy).negate().add(pivot)
 			.add((float) pose.x / w * share, (float) -pose.y / w * share, (float) -pose.z / w * share);
+	}
+
+	/**
+	 * The game's walk swings a leg as far back as forward, and at a run the front and the hind foot of a side into the same spot: each
+	 * goes no further towards the other than half way ({@link BeastBuild#keeps}), where the two would meet at all. Whatever walks on four
+	 * legs, each time its model has been animated.
+	 */
+	static void walks(Model<?> model, EntityRenderState renderState) {
+		if (!(renderState instanceof LivingEntityRenderState state) || state.deathTime > 0.0F || state.walkAnimationSpeed < 0.01F
+			|| state.getData(RagdollPose.KEY) != null || state.getData(RisePose.KEY) != null) {
+			return;
+		}
+		ModelPart root = model.root();
+		float[] most = state.getData(INWARDS);
+		if (most == null) {
+			// (the body itself is the first)
+			most = ROOMS.get(root);
+			if (most == null) {
+				ROOMS.put(root, most = inwards(model));
+			}
+			state.setData(INWARDS, most);
+		}
+		if (most.length == 0 || !legs(root) || !standing(root)) {
+			return;
+		}
+		for (int i = 0; i < 4; i++) {
+			ModelPart leg = root.getChild(LEGS[i]);
+			float rest = leg.getInitialPose().xRot(), swing = leg.xRot - rest;
+			// (forward is under 0)
+			leg.xRot = rest + (float) (i < 2 ? BeastBuild.keeps(swing, most[0]) : -BeastBuild.keeps(-swing, most[1]));
+		}
+	}
+
+	/** See {@link #INWARDS}. */
+	private static float[] inwards(Model<?> model) {
+		ModelPart root = model.root();
+		if (!legs(root) || PackRig.of(model)) {
+			return NONE;
+		}
+		float[] middle = new float[4], half = new float[4], length = new float[4];
+		for (int i = 0; i < 4; i++) {
+			ModelPart leg = root.getChild(LEGS[i]);
+			// (how far forward and back its own boxes go, and down)
+			float[] box = {Float.MAX_VALUE, -Float.MAX_VALUE, 0.0F};
+			leg.visit(new PoseStack(), (pose, path, index, cube) -> {
+				if (path.isEmpty()) {
+					box[0] = Math.min(box[0], cube.minZ);
+					box[1] = Math.max(box[1], cube.maxZ);
+					box[2] = Math.max(box[2], cube.maxY);
+				}
+			});
+			float from = box[0], to = box[1], down = box[2];
+			if (down <= 0.0F || to <= from) {
+				return NONE;
+			}
+			middle[i] = leg.getInitialPose().z() + (from + to) * 0.5F;
+			half[i] = (to - from) * 0.5F;
+			length[i] = down;
+		}
+		float between = Math.min(middle[2] - middle[0], middle[3] - middle[1]);
+		if (between <= half[0] + half[2]) {
+			return NONE;
+		}
+		double[] most = BeastBuild.inwards(between, length[0], half[0], length[2], half[2], 1.0);
+		return Double.isInfinite(most[0]) ? NONE : new float[] {(float) most[0], (float) most[1]};
 	}
 
 	/** After the model has animated and every other pose has been set: the head, and the legs against the trunk's lean. */

@@ -23,6 +23,9 @@
 - **Lying limp and getting up**, arms, heads and upper legs stay out of the ground and the trunk far more.
 - **A shoved horse** keeps its feet down and catches itself instead of rearing. Animals' knees bend evenly as they step, where they used to snap.
 - **An animal that's caught its balance** goes over to its walk one leg at a time, each on a step, instead of gliding.
+- **Animals running**: a front leg and the hind one behind it no longer swing through each other, in wool, saddle and armour too; they swing
+  a little less far towards each other. One that's knocked along faster than it can step runs at once, where its legs whipped from step to step.
+- **A limp body in a web** comes to rest. The web holding it was taken for a shove, and it crept down stairs.
 - **Limp horses**, donkeys and mules that come down on their rump tip over to the side instead of sitting there upright.
 - **Animals lying limp** keep their legs, heads, tails and manes out of their trunks, each other and the ground.
 - **Broken posture**: one who reels from a blow is seen to step after it, and no longer slides with still feet.

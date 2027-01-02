@@ -414,7 +414,11 @@ public final class BalanceDraw {
 	 * leans. A model that took its pose over from another already posed (MCA's clothes and armour) is left as it is.
 	 */
 	public static void apply(Model<?> model, Object renderState) {
-		if (!(renderState instanceof EntityRenderState state) || !on(state)) {
+		if (!(renderState instanceof EntityRenderState state)) {
+			return;
+		}
+		BeastDraw.walks(model, state);
+		if (!on(state)) {
 			return;
 		}
 		int used = Scratch.open();
