@@ -241,6 +241,9 @@ public class FleshShots implements FabricClientGameTest {
 		if (!isPlayer) {
 			this.server.runCommand("summon " + kind + " " + stand.x + " " + stand.y + " " + stand.z + " " + text(one, "nbt",
 				"{Tags:[\"flesh\"],Silent:1b,PersistenceRequired:1b,Rotation:[0f,0f]}"));
+			// (a dragon's growl, by chance and most often soon after it's there, throws its wings open)
+			this.server.runOnServer(s -> me[0].level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, me[0].getBoundingBox().inflate(80.0))
+				.forEach(mob -> mob.ambientSoundTime = -1_000_000));
 		}
 		final String who = isPlayer ? "@p" : "@e[tag=flesh,limit=1,sort=nearest,x=" + stand.x + ",y=" + stand.y + ",z=" + stand.z + "]";
 		if (one.has("items")) {
@@ -348,6 +351,11 @@ public class FleshShots implements FabricClientGameTest {
 				}
 			});
 		}
+		this.context.runOnClient(client -> {
+			if (FleshDragons.is(client.level.getEntity(watched))) {
+				FleshDragons.still(client.level.getEntity(watched));
+			}
+		});
 		this.server.runOnServer(s -> check.start(one, me[0], me[0].level().getEntity(watched) instanceof LivingEntity living ? living : null, shover != null));
 		this.context.runOnClient(client -> {
 			if (client.level.getRainLevel(1.0F) > 0.0F) {
