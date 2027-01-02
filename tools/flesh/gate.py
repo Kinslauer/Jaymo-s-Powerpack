@@ -15,6 +15,7 @@ What stops a change:
   - any fault over its limit, without a margin, of a thing that has no older film to be held against. Only boxes of the
     same model (or the same look) that stand in each other at rest are listed instead: most models are built that way.
   - a part that is gone from the film, a body that hangs in the air, or a shove that now ends on the floor.
+  - films that run their GeckoLib clips at the wrong speed (clock.py): that is the rig's fault, and nothing about motion holds.
   - a film that is missing without a reason given, broken, without a floor, of the wrong version, or in which the move no longer moves.
 A case the rig has no way to play, for the same stated reason on both versions, is counted as not checked. With more than a
 quarter of the cases unchecked, or nothing checked of what is new in the change, the verdict is "not enough was checked".
@@ -30,6 +31,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import clock  # noqa: E402
 import measure as ms  # noqa: E402
 
 # kind: (limits of measure.py whose smallest a fault must be over to be one at all, margin over that or over the old depth)
@@ -148,7 +150,10 @@ def _one(job):
     ms.T.update(limits)
     try:
         case = ms.Case(path)
-        r = ms.measure_case(case, ms.Case(rest) if rest and rest != path else case if rest else None)
+        stance = ms.Case(rest) if rest and rest != path else case if rest else None
+        r = ms.measure_case(case, stance)
+        clip = clock.clip_of(str(case.head.get("move", ""))) if stance and stance is not case else None
+        r["clock"] = clock.speed(case, stance, clip) if clip else None
         r["floor"] = len(case.ground) > 0
         r["geckolib"] = any(k[0] == "body" and k[1].startswith("geo/") for k in case.keys)
         return r, None
@@ -216,6 +221,13 @@ def gate(plan, base, head, limits, stop_geckolib=False):
     for side, got, want in (("old", known[0], (plan or {}).get("merge_base")), ("new", known[1], (plan or {}).get("head"))):
         if got and want and re.fullmatch(r"[0-9a-f]{40}", want) and want not in got:
             holes.append(f"the films of the {side} version are of {min(got)[:10]}, not of {want[:10]}")
+    for side, runs in (("old", base), ("new", head)):
+        for r in runs:  # a rig that runs clips too slowly makes slides, jumps and peaks that no player sees
+            holes += clock.warnings({n: x.get("clock") for n, x in r["cases"].items()}, f"the films of the {side} version")
+    for i in sorted(set().union(*(r["cases"] for r in head))):
+        pace = [{x["speed"] for r in runs if (x := (r["cases"].get(i) or {}).get("clock"))} for runs in (base, head)]
+        if all(pace) and min(abs(a - b) for a in pace[0] for b in pace[1]) > clock.OFF:
+            holes.append(f"{i}: the two films run its clip at different speeds, {min(pace[0]):g} and {min(pace[1]):g} of the true one: they can't be compared")
     for c in todo:
         i, was = c["id"], c.get("base")
         why = lambda runs, n: next((r["told"][n] for r in runs if r["told"].get(n) not in (None, "played", "still")), None)
