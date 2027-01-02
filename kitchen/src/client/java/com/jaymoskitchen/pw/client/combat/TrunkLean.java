@@ -21,6 +21,8 @@ final class TrunkLean {
 	static final float LEAD = 2.0F, STEP = 5.5F, BODY = 4.5F;
 	/** How high the leading foot is lifted, and the trailing one (pixels), for a step this long or longer. */
 	private static final float LEAD_LIFT = 1.5F, TRAIL_LIFT = 1.9F, FULL_STEP = 4.5F, CROUCH = 0.3F;
+	/** The share of a step at either end in which the foot only goes up, or down. */
+	private static final float EARLY = 0.2F;
 	/** Half a sole's length: a leg that slants stands on the edge of its foot. */
 	private static final float SOLE = 2.0F;
 	private static final float LEDGE = 4.0F;
@@ -51,7 +53,7 @@ final class TrunkLean {
 		}
 		this.far = far;
 		float first = age / LEAD, second = (age - LEAD) / (STEP - LEAD);
-		float body = smooth(age / BODY), lead = smooth(first), trail = smooth(second);
+		float body = smooth(age / BODY), lead = goes(first), trail = goes(second);
 		this.back = far * (1.0F - body);
 		this.leadAhead = far * (lead - body);
 		this.trailAhead = far * (trail - body);
@@ -68,6 +70,11 @@ final class TrunkLean {
 	static float smooth(float t) {
 		float e = Mth.clamp(t, 0.0F, 1.0F);
 		return e * e * (3.0F - 2.0F * e);
+	}
+
+	/** How far a foot has gone that far through its step: it's off the ground before it goes anywhere, and there before it's down. */
+	private static float goes(float t) {
+		return smooth((t - EARLY) / (1.0F - 2.0F * EARLY));
 	}
 
 	private static float arc(float t) {

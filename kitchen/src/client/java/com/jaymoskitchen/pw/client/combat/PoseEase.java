@@ -35,8 +35,12 @@ import org.jspecify.annotations.Nullable;
 public final class PoseEase {
 	/** How long a change of pose takes (ticks). */
 	static final float TICKS = 4.0F;
+	/** And into a blow. */
+	private static final float BLOW = 3.0F;
+	/** How much lower the game draws a sneaking player, all at once (pixels). */
+	private static final float SNEAKS = 2.0F / 0.9375F;
 	/** Not seen for this long (ticks), a body starts afresh. */
-	private static final float LOST = 3.0F;
+	static final float LOST = 3.0F;
 	private static final int PARTS = 6, LEGS = 4, MOST = 256;
 	/** A leg's length, and how far out from under its hip a standing foot stays where it was (pixels): further, it'd hang over the ground. */
 	private static final float LEG = 12.0F, OUT = 4.0F;
@@ -49,8 +53,8 @@ public final class PoseEase {
 
 	/** One body: whose pose it had and where its parts were drawn last, and how far that was from the pose after. */
 	static final class Track {
-		int owner;
-		float seen, since, legsSince;
+		long owner;
+		float seen, since, legsSince, low, ticks = TICKS;
 		final float[][] at = new float[PARTS][3];
 		final Quaternionf[] turn = new Quaternionf[PARTS];
 		float @Nullable [][] moved;
@@ -63,10 +67,11 @@ public final class PoseEase {
 	}
 
 	/** Which poses have this body now, as bits. */
-	private static int owner(LivingEntityRenderState state) {
+	private static long owner(LivingEntityRenderState state) {
 		boolean striking = state.getData(BashPose.KEY) != null, reeling = state.getData(StaggerPose.KEY) != null;
 		int owner = Boolean.TRUE.equals(state.getData(FieryCombatClient.SHOWN)) ? 1 : 0;
 		owner |= state.getData(ParryPose.KEY) != null ? 2 : 0;
+		owner |= state instanceof HumanoidRenderState sneaking && sneaking.isCrouching ? 64 : 0;
 		owner |= ArmedPose.on(state) ? 4 : 0;
 		owner |= AttentionPose.on(state) ? 8 : 0;
 		if (!striking && !reeling) {
@@ -83,7 +88,8 @@ public final class PoseEase {
 			case SkeletonRenderState skeleton -> skeleton.isAggressive ? 1 << 24 : 0;
 			default -> 0;
 		};
-		return owner;
+		// (one clip gives way to another within a stance, too)
+		return owner & 0xFFFFFFFFL | (long) (state instanceof AvatarRenderState avatar ? FieryCombatClient.playing(avatar.id) : 0) << 32;
 	}
 
 	private static final String[] BODY_PARTS = {"head", "body", "right_arm", "left_arm", "right_leg", "left_leg"};
@@ -163,7 +169,8 @@ public final class PoseEase {
 			unfold((IllagerModel<?>) model, parts);
 		}
 		float[] weight = step(track, parts, owner(state), state.ageInTicks,
-			state.getData(BashPose.KEY) != null || state instanceof HumanoidRenderState swinging && swinging.currentSwing != null);
+			state.getData(BashPose.KEY) != null || state instanceof HumanoidRenderState swinging && swinging.currentSwing != null,
+			state instanceof AvatarRenderState sneaking && sneaking.isCrouching ? SNEAKS : 0.0F);
 		if (weight != null) {
 			if (folded) {
 				shown((IllagerModel<?>) model, parts);
@@ -176,8 +183,9 @@ public final class PoseEase {
 	 * One frame of a body at {@code now} (ticks), {@code parts} the head, body, right and left arm, right and left leg as posed;
 	 * the shares laid on (all but the legs, the legs), or null for none. {@code stand}: the legs keep what they have left of
 	 * the last stance (a blow is thrown from it, on feet that don't shuffle out of it and back).
+	 * {@code low}: how much lower than its parts say the body is drawn.
 	 */
-	static float @Nullable [] step(Track track, ModelPart[] parts, int owner, float now, boolean stand) {
+	static float @Nullable [] step(Track track, ModelPart[] parts, long owner, float now, boolean stand, float low) {
 		float passed = now - track.seen;
 		if (track.turn[0] == null || passed > LOST || passed < -LOST) {
 			track.moved = null;
@@ -185,12 +193,13 @@ public final class PoseEase {
 		}
 		if (owner != track.owner) {
 			track.owner = owner;
+			track.ticks = stand ? BLOW : TICKS;
 			track.since = track.legsSince = track.seen;
 			float[][] moved = new float[PARTS][];
 			Quaternionf[] turned = new Quaternionf[PARTS];
 			for (int i = 0; i < PARTS; i++) {
 				ModelPart part = parts[i];
-				moved[i] = new float[] {track.at[i][0] - part.x, track.at[i][1] - part.y, track.at[i][2] - part.z};
+				moved[i] = new float[] {track.at[i][0] - part.x, track.at[i][1] + track.low - part.y - low, track.at[i][2] - part.z};
 				turned[i] = new Quaternionf(track.turn[i]).mul(TrunkLean.turn(part).conjugate());
 			}
 			track.moved = moved;
@@ -201,7 +210,7 @@ public final class PoseEase {
 		}
 		float[] weight = null;
 		if (track.moved != null) {
-			float left = 1.0F - TrunkLean.smooth((now - track.since) / TICKS), legs = 1.0F - TrunkLean.smooth((now - track.legsSince) / TICKS);
+			float left = 1.0F - TrunkLean.smooth((now - track.since) / track.ticks), legs = 1.0F - TrunkLean.smooth((now - track.legsSince) / track.ticks);
 			if (left <= 0.0F && legs <= 0.0F) {
 				track.moved = null;
 				track.turned = null;
@@ -216,6 +225,7 @@ public final class PoseEase {
 			track.at[i][2] = parts[i].z;
 			track.turn[i] = TrunkLean.turn(parts[i]);
 		}
+		track.low = low;
 		track.seen = now;
 		return weight;
 	}

@@ -1,0 +1,131 @@
+package com.jaymoskitchen.pw.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.IdentityHashMap;
+import java.util.Map;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Which leggings and boots fold at the knee with the one in them. Folds are laid on a {@link HumanoidModel} as it's drawn ({@link KneeBend}), so
+ * whatever draws itself another way keeps straight legs: raw geometry (GeckoLib's sets and others), or a model that only copies another's
+ * pose. That is seen as each item is first drawn, whosever it is, and kept: nothing here goes by a mod's name.
+ */
+public final class WornFolds {
+	/** So much further down than the knee a piece that stays with the thigh may hang (pixels). */
+	private static final float HANGS = 3.0F;
+	private static final int STIFF = 1, SURE = 4;
+
+	/** What each piece of armour turned out to be. */
+	private static final Map<Item, Integer> SEEN = new IdentityHashMap<>();
+	private static @Nullable Item drawing;
+	private static EquipmentSlot slot = EquipmentSlot.LEGS;
+	private static boolean any, raw, folds, rigid;
+
+	private WornFolds() {
+	}
+
+	/** Whether the leggings or the boots keep the legs straight. */
+	public static boolean stiffLegs(HumanoidRenderState state) {
+		return has(state.legsEquipment, STIFF) || has(state.feetEquipment, STIFF);
+	}
+
+	private static boolean has(ItemStack stack, int what) {
+		return !stack.isEmpty() && (SEEN.getOrDefault(stack.getItem(), 0) & what) != 0;
+	}
+
+	/** Before a piece of armour is drawn, by whichever mod; whether it's still to be watched: once it was a model, that's what it is. */
+	public static boolean start(ItemStack stack, EquipmentSlot on, HumanoidRenderState state) {
+		if (stack.isEmpty() || on != EquipmentSlot.LEGS && on != EquipmentSlot.FEET || state.isBaby || (SEEN.getOrDefault(stack.getItem(), 0) & SURE) != 0) {
+			return false;
+		}
+		drawing = stack.getItem();
+		slot = on;
+		any = raw = folds = rigid = false;
+		return true;
+	}
+
+	/** After it. What drew nothing (armour that's hidden) is asked again. */
+	public static void end() {
+		Item item = drawing;
+		drawing = null;
+		if (item == null || !any) {
+			return;
+		}
+		// (boots of raw geometry are only the shin's)
+		boolean own = raw && !folds && slot != EquipmentSlot.FEET;
+		SEEN.put(item, (rigid || own ? STIFF : 0) | (folds || rigid ? SURE : 0));
+	}
+
+	/** While it's drawn: a model of it. */
+	public static void model(Model<?> model, @Nullable Object state) {
+		if (drawing == null) {
+			return;
+		}
+		any = true;
+		boolean laid = model instanceof HumanoidModel<?> && state instanceof HumanoidRenderState;
+		ModelPart limb = model instanceof HumanoidModel<?> h ? h.rightLeg
+			: model.root().hasChild("right_leg") ? model.root().getChild("right_leg") : null;
+		if (limb == null) {
+			return;
+		}
+		PoseStack poses = new PoseStack();
+		limb.translateAndRotate(poses);
+		Matrix4f out = new Matrix4f(poses.last().pose()).invert(), in = new Matrix4f();
+		Vector3f corner = new Vector3f();
+		limb.visit(new PoseStack(), (pose, path, index, cube) -> {
+			if (hidden(limb, path)) {
+				return;
+			}
+			out.mul(pose.pose(), in);
+			// (a hair off it is still on it)
+			boolean on = in.getTranslation(corner).length() * 16.0F < 0.3F && in.setTranslation(0.0F, 0.0F, 0.0F).equals(STRAIGHT, 1.0E-4F);
+			in.setTranslation(corner);
+			float low = -Float.MAX_VALUE;
+			for (int i = 0; i < 8; i++) {
+				in.transformPosition(corner.set((i & 1) == 0 ? cube.minX : cube.maxX, (i & 2) == 0 ? cube.minY : cube.maxY, (i & 4) == 0 ? cube.minZ : cube.maxZ).div(16.0F)).mul(16.0F);
+				low = Math.max(low, corner.y);
+			}
+			// (KneeBend folds what hangs on the limb just as the limb itself does)
+			if (laid && on) {
+				folds |= low > KneeBend.KNEE;
+			} else {
+				rigid |= low > KneeBend.KNEE + HANGS;
+			}
+		});
+	}
+
+	/** Whether what's at {@code path} under {@code limb} isn't shown (the same model may have the leggings and the boots). */
+	private static boolean hidden(ModelPart limb, String path) {
+		ModelPart part = limb;
+		for (String name : path.split("/")) {
+			if (!name.isEmpty()) {
+				if (!part.hasChild(name)) {
+					return false;
+				}
+				part = part.getChild(name);
+				if (!part.visible) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	private static final Matrix4f STRAIGHT = new Matrix4f();
+
+	/** While it's drawn: some of it that isn't a model. */
+	public static void raw() {
+		if (drawing != null) {
+			any = raw = true;
+		}
+	}
+}

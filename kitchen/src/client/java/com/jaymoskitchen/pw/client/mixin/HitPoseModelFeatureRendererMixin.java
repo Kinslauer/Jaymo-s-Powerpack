@@ -20,6 +20,7 @@ abstract class HitPoseModelFeatureRendererMixin {
 	@Inject(method = "prepareModel", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/model/Model;renderToBuffer(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V"))
 	private void jaymoskitchen$hitFolds(ModelFeatureRenderer.Submit<?> submit, CallbackInfo ci) {
+		com.jaymoskitchen.pw.client.combat.StepStance.fold(submit.model(), submit.state());
 		com.jaymoskitchen.pw.client.combat.BashPose.fold(submit.model(), submit.state());
 	}
 }

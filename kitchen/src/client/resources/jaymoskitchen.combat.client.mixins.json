@@ -37,7 +37,9 @@
 		"StepSquashAvatarMixin",
 		"StepSquashMixin",
 		"StaggerLivingEntityRendererMixin",
-		"StanceScrollMixin"
+		"StanceScrollMixin",
+		"WornFoldsHumanoidArmorLayerMixin",
+		"WornFoldsSubmitNodeCollectionMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

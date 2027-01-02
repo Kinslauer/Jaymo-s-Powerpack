@@ -3,6 +3,13 @@
   forward is drawn as a step: the front foot goes, then the back one. The weapon stays in the fist while a blow connects.
 - **Kick**: leans back as the leg comes up, as it was meant to, on a standing leg that stays planted.
 - **No jumps**: between a stance, a swing, a parry and a bash, arms and legs go over in a fifth of a second.
+- **A bash, push or shove is thrown from the stance** and ends in it. It was taken for a blow of the weapon, whose wind-up it then played for
+  three ticks: the arm turned half round in one tick as that ended, and again into the recovery after.
+- **One clip into the next** (a guard raised, a swing, a parry) goes on from the pose the body had, arms and held item alike; it used to start from
+  the plain standing body. Going down to sneak, and up again, no longer drops or lifts the body at once.
+- **Feet stay put** while a fighter stands: through a sneak, a charge and a changing stance each foot stays where it was put down, on the
+  ground with the knee bent for it, and moves only by a step. A step leaves the ground before it goes anywhere. Armour that can't bend at the
+  knee keeps its legs straight.
 - **Changing stance**: a player's legs stay under the hips while one stance gives way to another, and changing to another weapon's stance takes a
   quarter of a second.
 - **Arms stay out of the chest and the head** in any pose laid over the walk, by the least turn that clears them.
@@ -12,7 +19,8 @@
 - **A broken posture shows**: reeled back, then down on a knee. Its clip was missing, so the fighter kept the pose before it.
 - Left-handers bash and charge with the left. Your own first-person body leans, but takes no drawn step.
 - Only with Kitchen's own fighting (without Jaymo's Powers). Only the drawing changed: reach, timing and damage are as before.
-- `BashPose`, `TrunkLean`, `PoseEase`, `ArmClear`, `StepClear`, `StepStance`, `TurnedBox`, `CombatPoses`, `HitStopClient`, `HitPoseModelFeatureRendererMixin`,
-  `PoseLayersLivingEntityRendererMixin`, `FieryAnimations`.
-- Compiled and checked by numbers on filmed poses; not built as a mod, and not played. Charges, shoves, left-handers and mobs
-  were not checked at all.
+- `BashPose`, `TrunkLean`, `PoseEase`, `ArmClear`, `StepClear`, `StepStance`, `FootHold`, `WornFolds`, `TurnedBox`, `CombatPoses`, `HitStopClient`, `HitPoseModelFeatureRendererMixin`,
+  `PoseLayersLivingEntityRendererMixin`, `WornFoldsHumanoidArmorLayerMixin`, `WornFoldsSubmitNodeCollectionMixin`, `FieryAnimations`,
+  `FieryCombatClient`.
+- Compiled and checked by numbers on filmed poses; not built as a mod, and not played. The charge and its step
+  were replayed outside the game; left-handers and mobs were not checked at all.

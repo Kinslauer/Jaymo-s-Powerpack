@@ -164,6 +164,18 @@ public final class BashPose {
 		return (state instanceof AvatarRenderState ? 0.9375F : 1.0F) / 16.0F;
 	}
 
+	/** Whether {@code entity} is throwing one now (not charging): the swing that goes with it is no blow of its weapon. */
+	static boolean striking(LivingEntity entity) {
+		Bash.Move move = entity.getAttached(Bash.MOVE);
+		return move != null && !move.charging() && entity.level().getGameTime() - move.start() < move.ticks();
+	}
+
+	/** How far the right foot (or the left) of a step under way is off the ground (pixels). */
+	static float lifted(LivingEntityRenderState state, boolean right) {
+		Posed posed = state.getData(KEY);
+		return posed == null ? 0.0F : right == posed.right() ? posed.trunk().trailUp : posed.trunk().leadUp;
+	}
+
 	/** A strike's weight {@code age} ticks in: brought up, held to its middle, eased out again. */
 	static float strike(float age, float ticks) {
 		return age < UP ? TrunkLean.smooth(age / UP) : 1.0F - TrunkLean.smooth(2.0F * age / ticks - 1.0F);
