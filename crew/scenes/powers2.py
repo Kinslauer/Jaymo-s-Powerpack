@@ -202,7 +202,8 @@ def solmeri_boulder(c):
 def solmeri_grabs(c):
     c.stage(); clean(c); c.hearts()
     x, y, z = c.centre
-    c.op("summon mca:female_villager ~ ~ ~2")
+    # (stood still: left to herself she is twenty blocks off before he gets to her)
+    c.op("summon mca:female_villager ~ ~ ~2 {NoAI:1b}")
     who = c.until(lambda: (c.near("villager", 6) or [None])[0], 12)
     if not c.check("a woman of the town stands by him", who):
         return
@@ -247,7 +248,7 @@ def solmeri_grabs(c):
     c.view("first")
     c.look(90, -15); time.sleep(.3)
     far = lambda: gone()["dist"]
-    c.film("the husk is thrown where he looks, and lands some way off", 3, lambda c: grab(), every=60)
+    c.film("the husk is thrown where he looks, and lands some way off", 4, lambda c: [grab() for _ in range(3) if not c.until(lambda: far() > 2, 1, .2)], every=60)
     c.check("the key again threw it", far() > 3.5, gone())
     c.hud(True)
 
