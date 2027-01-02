@@ -11,6 +11,7 @@ import com.wope.armorrebalance.core.skill.Skills;
 import com.wope.armorrebalance.world.Foe;
 import com.wope.armorrebalance.world.Move;
 import com.wope.darkscythe.Lent;
+import com.wope.darkscythe.core.SetArmor;
 import com.wope.darkscythe.Deeds;
 import com.wope.darkscythe.Souls;
 import com.wope.darkscythe.core.Core;
@@ -345,6 +346,12 @@ public final class Giant extends Servant {
    }
 
    private static void says(ServerPlayer p) {
+      if (SetArmor.worn(p) < 3) {
+         // (lent: the last hour is on their own bar, if they have it)
+         p.sendOverlayMessage(Component.translatable("message.darkscythe.rides_lent", Component.keybind("key.attack")));
+         return;
+      }
+
       p.sendOverlayMessage(Component.translatable("message.darkscythe.rides", Component.keybind("key.attack"), Component.keybind("key.wope.skill_4")));
    }
 
