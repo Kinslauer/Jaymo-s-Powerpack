@@ -23240,3 +23240,7 @@ What Jaymo's Kingdoms' weapon forms ask of Powers, brought onto the new fight wi
 - **Own view rebuilt:** your legs and hands are seen in the kick, flying kick, double jump and slide.
 - While the scythe is out, or your hands are empty in the suit, combat mode stands aside (`DarkScytheFight`).
 - Built and started once by the PR check; not played.
+
+## 0.42.43 (2027-01-02): The Crescent test reads the health its player has (#4667)
+
+Nothing changes in the game. The check that only a heavy blow stops the Crescent windup now deals blows by share of health, so a hungry test player no longer fails it.
