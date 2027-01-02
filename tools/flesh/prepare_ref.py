@@ -3,7 +3,7 @@
 client code's real-time clocks (System.nanoTime, currentTimeMillis) at the game's own (net.minecraft.util.Util), which the
 rig steps 50 ms a picture. Poses that ease over real time then run as in play, though software drawing is slow. A player who never made a
 villager look in MCA is drawn, as they have been since: in older versions nobody was under their armour, and an old film of
-somebody has to have them in it to be set beside a new one. Only ever run
+somebody has to have them in it to be set beside a new one. Nor does a creature without a main arm end the game. Only ever run
 on the throwaway checkout the films are built from, and the same on old and new."""
 import pathlib
 import sys
@@ -31,3 +31,10 @@ if body.exists():
     new = text.replace("level.getEntity(avatar.id) instanceof Player;", "level.getEntity(avatar.id) instanceof Player player && player.tickCount < 20;")
     body.write_text(new, encoding="utf-8")
     print("a player MCA knows nothing of is drawn" + ("" if new != text else ", as this version has it"))
+
+drips = root / "src/client/java/com/jaymospowers/client/blood/WeaponDrips.java"
+if drips.exists():
+    text = drips.read_text(encoding="utf-8")
+    if "body.getMainArm() == null" not in text:
+        drips.write_text(text.replace("b -> b.isAlive() && !b.isInvisible()", "b -> b.isAlive() && !b.isInvisible() && b.getMainArm() != null"), encoding="utf-8")
+        print("a creature without a main arm is passed over for blood")

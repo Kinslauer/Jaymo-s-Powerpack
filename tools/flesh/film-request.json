@@ -1,18 +1,29 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "34cb90c080b24833c63dc466b7daec8c7884aa35",
- "cases": [
-  "x_side_zombie",
-  "x_kill_sentry",
-  "x_fall_sentry",
-  "x_fall_shambler",
-  "x_walk_guard",
-  "x_walk_goblin",
-  "x_walk_skeleton",
-  "x_walk_piglin",
-  "x_walk_woman",
-  "x_fall_mud_golem"
- ],
- "cases_per_job": 3
+ "new": "95d4e06f10ac451adfb5ac81ab42e23d80f517f2",
+ "cases": [],
+ "census": {
+  "ref": "0956f97627f31c9502d2a674779455103c5c146a",
+  "ids": [],
+  "make": {
+   "state.standing": "living",
+   "fall.limp_up": "living"
+  },
+  "only": [
+   "alexsmobs.*",
+   "naturalist.*",
+   "cubeanimals.*",
+   "reanimal.*",
+   "friendsandfoes.*",
+   "bearminimum.*",
+   "mutantmonsters.*",
+   "alexscaves.*"
+  ],
+  "sides": [
+   "old",
+   "new"
+  ],
+  "jobs": 3
+ }
 }

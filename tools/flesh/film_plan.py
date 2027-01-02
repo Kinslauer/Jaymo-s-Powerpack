@@ -5,7 +5,7 @@
 "geo": true for five of every GeckoLib body instead (its model at rest, idle, walking, a blow, limp; "also": ids beside them),
 "sample": this many of them, drawn from every kind of move with a fixed seed (default all), "each": {glob: this many more of it},
 "make": {move: bodies} besides, whether or not the reduced set has them: that move by each of these living bodies, bare ("living" for all of them, or a
-shape or a kind of model: "person", "GeckoLib"; "!GeckoLib" for all but those), "jobs": for each side, "sides": default ["old"]}.
+shape or a kind of model: "person", "GeckoLib"; "!GeckoLib" for all but those), "only": of all those just these ids (globs), "jobs": for each side, "sides": default ["old"]}.
 "time": {"rounds": 3, "machines": 2} times twenty fighters, old against new in turn on each of so many machines; "cases" may then be []."""
 import collections
 import fnmatch
@@ -67,6 +67,8 @@ def census_cases():
         made = made_cases(data["bodies"], census["make"])
         found = {**found, **made}
         ids = sorted({*ids, *made})
+    if census.get("only"):
+        ids = [i for i in ids if any(fnmatch.fnmatch(i, g) for g in census["only"])]
     # (one body's cases together)
     return rig_cases(data, found, ids)
 
