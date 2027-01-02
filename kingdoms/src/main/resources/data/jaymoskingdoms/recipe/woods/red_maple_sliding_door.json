@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PP",
+    "PP",
+    "WW"
+  ],
+  "key": {
+    "W": "jaymoskingdoms:red_maple_planks",
+    "P": "minecraft:paper"
+  },
+  "result": {
+    "count": 3,
+    "id": "jaymoskingdoms:red_maple_sliding_door"
+  }
+}

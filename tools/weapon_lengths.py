@@ -22,7 +22,7 @@ ASSETS = os.path.join(HERE, "..", "src", "main", "resources", "assets")
 OUT = os.path.join(ASSETS, "jaymospowers", "fight", "weapon_lengths.json")
 KINGDOMS_ASSETS = os.path.join(HERE, "..", "kingdoms", "src", "main", "resources", "assets")
 # Kingdoms' arms that are measured: the arms of the east and those that came with them (Kingdoms' EasternArms).
-KINGDOMS = re.compile(r"_(katana|tachi|odachi|wakizashi|ninjato|naginata|yari|jian|dao|dadao|sai|scimitar|arming_sword|bardiche|scythe|bo_staff)$|^bo_staff$")
+KINGDOMS = re.compile(r"_(katana|tachi|odachi|wakizashi|ninjato|naginata|yari|jian|dao|dadao|sai|scimitar|arming_sword|bardiche|scythe|bo_staff|kanabo)$|^bo_staff$|^bosun_anchor$")
 CACHE = os.path.expanduser("~/.gradle/caches")
 PLAYER_SCALE = 0.9375
 WORDS = re.compile(r"sword|axe|dagger|mace|hammer|spear|halberd|glaive|staff|rapier|knife|blade|pike|katana|sickle|flail|club|lance|falchion|sab(er|re)|"

@@ -1,6 +1,7 @@
 package com.jaymospowers.client.power.web.model;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.client.FirstPersonTrim;
 import com.jaymospowers.client.power.web.WebStrainLook;
 import com.jaymospowers.power.web.WebSymbioteStrain;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -51,6 +52,13 @@ public final class SymbioteExtraVisuals {
 	private SymbioteExtraVisuals() {
 	}
 
+	/** A part's box; {@code trimmed} in your own view, where the body and arms start at {@link FirstPersonTrim}'s cut. */
+	private static float[] box(int part, boolean trimmed) {
+		float[] box = PART_BOXES[part];
+		return trimmed && part <= 2
+			? new float[] {box[0], part == 0 ? FirstPersonTrim.BODY_CUT : FirstPersonTrim.ARM_CUT, box[2], box[3], box[4], box[5]} : box;
+	}
+
 	/** Picks the micro-tendril texture matching the active model spec / strain. */
 	public static Identifier microTexture(SymbioteModelSpec spec, WebSymbioteStrain strain) {
 		if (spec != null) {
@@ -75,7 +83,7 @@ public final class SymbioteExtraVisuals {
 	 */
 	public static void submitBodyCrawl(PoseStack poseStack, SubmitNodeCollector collector, int light,
 		AvatarRenderState state, PlayerModel parent, float progress, boolean hulkScale, boolean ownFirstPerson,
-		Identifier texture) {
+		boolean trimmed, Identifier texture) {
 		float bridged = growthBridge(progress);
 		if (bridged <= 0.02F) {
 			return;
@@ -92,7 +100,7 @@ public final class SymbioteExtraVisuals {
 			if (!parts[i].visible) {
 				continue;
 			}
-			float[] box = PART_BOXES[i];
+			float[] box = box(i, trimmed);
 			int partIdx = i;
 			poseStack.pushPose();
 			parent.root().translateAndRotate(poseStack);
@@ -112,7 +120,7 @@ public final class SymbioteExtraVisuals {
 	 * or pulling back off the body.
 	 */
 	public static void submitEdgeTendrils(PoseStack poseStack, SubmitNodeCollector collector, int light,
-		AvatarRenderState state, PlayerModel parent, float progress, boolean ownFirstPerson, Identifier texture) {
+		AvatarRenderState state, PlayerModel parent, float progress, boolean ownFirstPerson, boolean trimmed, Identifier texture) {
 		if (progress <= 0.02F || progress >= 0.98F) {
 			return;
 		}
@@ -123,7 +131,7 @@ public final class SymbioteExtraVisuals {
 			if (ownFirstPerson && i == 3) {
 				continue;
 			}
-			float[] box = PART_BOXES[i];
+			float[] box = box(i, trimmed);
 			int partIdx = i;
 			poseStack.pushPose();
 			parent.root().translateAndRotate(poseStack);
@@ -162,14 +170,14 @@ public final class SymbioteExtraVisuals {
 	 * MicroTentacleMesh (third person): fine living micro-tendrils emerging along both arms and writhing dynamically.
 	 */
 	public static void submitMicroTendrils(PoseStack poseStack, SubmitNodeCollector collector, int light,
-		AvatarRenderState state, PlayerModel parent, float intensity, Identifier texture) {
+		AvatarRenderState state, PlayerModel parent, float intensity, boolean trimmed, Identifier texture) {
 		float weight = growthBridge(intensity);
 		if (weight <= 0.05F) {
 			return;
 		}
 		float time = state.ageInTicks;
-		submitArmMicro(poseStack, collector, light, parent, parent.rightArm, PART_BOXES[1], 1.0F, weight, time, texture);
-		submitArmMicro(poseStack, collector, light, parent, parent.leftArm, PART_BOXES[2], -1.0F, weight, time, texture);
+		submitArmMicro(poseStack, collector, light, parent, parent.rightArm, box(1, trimmed), 1.0F, weight, time, texture);
+		submitArmMicro(poseStack, collector, light, parent, parent.leftArm, box(2, trimmed), -1.0F, weight, time, texture);
 	}
 
 	private static void submitArmMicro(PoseStack poseStack, SubmitNodeCollector collector, int light,

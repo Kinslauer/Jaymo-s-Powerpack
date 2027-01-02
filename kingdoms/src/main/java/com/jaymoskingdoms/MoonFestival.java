@@ -342,13 +342,24 @@ public final class MoonFestival {
 		return null;
 	}
 
-	/** Open ground to stand on in {@code column}, within a step or two of {@code y}. */
+	/**
+	 * Open ground to stand on in {@code column}, within a step or two of {@code y}: firm ground under it, room for a body,
+	 * no water. Looked for at that height, not from the sky down, so a roof, a cart or a bough over the shore doesn't hide it.
+	 */
 	private static @Nullable BlockPos bank(ServerLevel level, BlockPos column, int y) {
 		if (!Loaded.made(level, column.getX(), column.getZ())) {
 			return null;
 		}
-		BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
-		return Math.abs(at.getY() - y) <= 2 && level.getFluidState(at.below()).isEmpty() && level.getFluidState(at).isEmpty() ? at : null;
+		for (int dy = 2; dy >= -2; dy--) {
+			BlockPos at = new BlockPos(column.getX(), y + dy, column.getZ());
+			BlockPos under = at.below();
+			if (level.getBlockState(under).isFaceSturdy(level, under, net.minecraft.core.Direction.UP) && level.getFluidState(under).isEmpty()
+				&& level.getFluidState(at).isEmpty() && level.getBlockState(at).getCollisionShape(level, at).isEmpty()
+				&& level.getBlockState(at.above()).getCollisionShape(level, at.above()).isEmpty()) {
+				return at;
+			}
+		}
+		return null;
 	}
 
 	// ---- the night --------------------------------------------------------------------------------------------------------

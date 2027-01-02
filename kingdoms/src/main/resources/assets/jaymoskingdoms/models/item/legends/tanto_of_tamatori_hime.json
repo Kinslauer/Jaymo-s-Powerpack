@@ -1,0 +1,14 @@
+{
+  "parent": "jaymoskingdoms:item/legends/tanto",
+  "textures": {
+    "1": "jaymoskingdoms:item/legends/tanto_of_tamatori_hime"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "minecraft:blocking": 1
+      },
+      "model": "feudal_chronicles:item/tanto_of_tamatori_hime_blocking"
+    }
+  ]
+}

@@ -235,6 +235,7 @@ public final class Tripped {
 		TRACKED.add(target);
 		DarktideStatus.stun(target, (int) (trip.over() - trip.start()));
 		target.setSprinting(false);
+		com.jaymospowers.core.hats.Hats.thrown(target);
 		if (target instanceof Mob mob) {
 			mob.getNavigation().stop();
 		}

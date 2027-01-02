@@ -33510,3 +33510,107 @@ it always was. With a full stomach nothing changes; with an empty one they start
 - The whaler carries a shorter, forward-angled harpoon with twin barbs, a red grip and a white line knot. The Storm Harpoon and the thrown projectile keep their original models.
 - Checked the grip transforms and six offline views. The crew and throwing animations remain untested in game.
 - It is 1.8 blocks long and leans 22 degrees ahead, so its strokes run along the shaft.
+
+## 0.28.73 (2027-01-01): Mohknee's pink moss hills, and its trees bare in winter (#4652)
+
+- **Pink moss.** A low mat of creeping phlox, new to the pack, that covers whole hillsides on Mohknee: patches 12 to 24 blocks across, laid over open grass only where the ground rises and falls 4 blocks or more (about one chunk in five). It flowers pink in spring and is green the rest of the year, changing a few at a time. It is always in flower in a world with no seasons.
+  - Walk on it like a carpet. Break it with anything (a hoe is fastest) and it drops itself. Set down, it takes the season's look.
+  - It's only laid on land made from now on. Land already made keeps what it had.
+- **Bare trees.** In winter, on Mohknee, the cherry, oak, birch, maple and ginkgo shed every leaf, a few at a time, and stand as bare black boughs until spring, when they leaf again the same way. The firs keep theirs.
+  - Only a tree's own leaves shed. Leaves a player put down, and trees off Mohknee, stay as they are.
+  - Bare boughs let the sun through, keep the tree's shape and still decay as leaves do when the trunk is cut. Broken, they sometimes drop a stick.
+- Classes: `PinkMoss` (new, with its worldgen `PinkMoss.Slopes`), `WinterBoughs` (new), `WinterBoughsMixin` (new: a tree's own cherry, oak and birch leaves now tick now and then), `BlossomWilds` (`TurningLeaves` sheds too).
+- Art: our own, drawn for this (pink and green moss, black twigs).
+- Cost: leaves that shed tick at the game's random tick rate, and do nothing but a quick check off Mohknee or out of winter. Every cherry, oak, birch, maple and ginkgo block on Mohknee changes once at the start of winter and once at the start of spring, spread over a few minutes. Not measured.
+- Not tested: not seen in the game. Frame and tick cost weren't measured, and it wasn't tried in low-end mode or on the Deck.
+
+## 0.28.74 (2027-01-01): The drowned wear what they drowned in (#4654)
+
+- Most grown drowned now come up in a sailor's, fisher's, whaler's or pirate's clothes, and now and then a captain's coat and hat: 60 looks, made from our own sailors' outfits, soaked, torn and hung with weed.
+- The water decides who you meet: fishers in rivers and swamps, whalers in cold and deep sea, pirates in warm seas.
+- About one in four is still the plain old drowned. Children stay plain.
+- Drowned already in your world are dressed the next time they load.
+- Checked with game tests and offline drawings. Not seen in game.
+
+## 0.28.75 (2027-01-01): Studded clubs that go through a guard, and the two-headed ogre's club (#4658)
+
+- **Studded clubs** (Feudal Chronicles' kanabo, with its model and art, by permission): long clubs of hard wood bound in iron, in stone, iron, gold, steel, diamond and netherite. An iron one hits for 7 (an iron sword 6) and swings slowly (-3 speed over its material, as Feudal's).
+  - They fight as two-handed maces: blunt, bone-breaking, and they slow what they hit, as every mace does.
+  - **Every blow goes through a guard.** A held guard or a raised shield is beaten aside and the blow lands. A guard raised in time still parries it, and a well-timed dodge still slips it. This is the yellow blow the pack already knows.
+  - Made: stone at the bench (stone, a log and a stick); iron, gold and steel on Powers' smithing anvil (3 ingots); netherite from steel at a smithing table. Diamond, like all diamond gear, is never made or found.
+  - Enchantable as weapons (Smite, Bane of Arthropods, Knockback, Looting, Fire Aspect, Unbreaking, Mending), not with Sharpness or Sweeping Edge.
+- **Ogres:** a two-headed ogre's club is a studded club now. Blows from its club arm go through a guard; its fist's don't. One time in three it drops its iron studded club, well used.
+- Left out: Feudal's wooden kanabo (an eku, an oar), the blocking poses, and the Kanabo of Otakemaru (it belongs to the named weapons, fg-legends).
+- Classes: `StuddedClubs` (new), `monsters/Ogre`, `fight/tactics/Blows` (the clubs count as heavy and two-handed). Art and data: `tools/feudal_clubs.py`.
+- Tests: `StuddedClubsTests` (3).
+- Not tested: not seen in the game. Not tried against a Kingdoms guard with a shield in a real fight.
+- Fix: the pink moss hillsides (`PinkMoss.Slopes`) read the ground by the world-surface heightmap. The worldgen-only one it read isn't kept up in a live world (made once, it never follows later blocks), so its game test read the slope it had just levelled and failed. Worldgen itself was right.
+- Fix: the full moon festival's dancing ring is found under a roof, a cart or a bough over the shore (`MoonFestival.bank` looks for standing room at the bank's height instead of from the sky down). Before, anything overhead pushed the ring to the water's edge. `MoonFestivalTests.itsHeldByTheWater` now roofs the shore.
+
+## 0.28.76 (2027-01-01): Seven weapons with a name, one of each in the world (#4659)
+
+- **Named weapons** (Feudal Chronicles' Kensei weapons, with their own models and art, by permission). There is only ever one of each, and each is carried by somebody its name fits:
+  - the **Naginata of the Nobushi** by a bandit camp's chief;
+  - the **Odachi of the Shugodai** by the lord of a fief sworn to a Mohknee clan;
+  - the **Yari of the Taishō** by a Mohknee clan's own ruler;
+  - the **Tetsubo of the Hatamoto** by a great house's captain;
+  - the **Kanabo of Ōtakemaru** by the Ogre King;
+  - the **Splitting Axe of Kintarō** by a hermit wizard;
+  - the **Tanto of Tamatori-hime** by a fisher of a Mohknee village.
+- A weapon with nobody goes to the first fitting holder near a player. They keep it (it isn't drawn in their hand) and it falls where they die. Pick it up and it's yours.
+- **Whoever takes one is known.** Every player hears who has it, and the people of the one who carried it hunt them as for a great house's stolen sword. If nobody's people stand behind it, the nearest camp comes instead.
+- **Never lost.** If whoever has it dies, or it lies about or sits in a chest unseen for eight days, or its holder vanishes, it is made again for a new holder. The old one is only the weapon it was made from, a fine diamond one, its name and shape gone.
+- Each is a diamond weapon of its kind (naginata, odachi, yari, a wakizashi for the tanto, an axe, and studded clubs for the kanabo and tetsubo, which go through a guard), with Sharpness IV (the clubs Knockback II) and Unbreaking III.
+- The **family blade** of the heirloom start now has the Blade of the Kensei's own shape, not only its colours.
+- Left out: their netherite versions, their blocking poses, and the Feudal Warlord who carried the odachi.
+- Test only: the full moon festival's dance test now also has a sleeper who is a town miner, called out of bed like the rest. Its failure message names each villager's town and why a worker isn't free.
+
+## 0.28.77 (2027-01-01): The Hind's men come up out of the sea (#4656)
+
+- On the dark of the moon, now and then, nine drowned men come ashore by a coastal town that has a bell: a captain with a soul lantern, a big bosun with the ship's anchor, a harpooner and six seamen. They walk to the town's burying ground and stand there.
+- Ring a bell near the burying ground and each stroke lays one of them down for good, the captain last. Rung while they're still on the way, they stop and turn to it. The town thinks better of you for it, and the bosun leaves his anchor where he lay.
+- They strike only at what comes close or strikes them, and the town's guards let them by until somebody does. Those still standing at dawn go back under.
+- New weapon, the Bosun's Anchor: slow, two-handed, and it puts people on their backs. Hold an attack to the full in combat mode, or hold use and let go, and it flies out on its chain and drags back whoever it bites. You hold the chain's end while it's out. The bosun throws it too, after a rattle of chain.
+- Checked with game tests and offline drawings. Not seen in game.
+
+## 0.28.78 (2027-01-02): Captains' hats are real hats (#4662)
+
+- Navy captains, pirate captains and ships' masters wear a cocked hat you can knock off and wear yourself. It was only painted on their clothes before.
+- A storm's gusts and tornadoes take hats off heads (with Jaymo's Powers).
+
+## 0.28.79 (2027-01-02): Everything that hides you counts (#4664)
+
+- Fixed: how far off you're noticed now takes in everything that has a say (the light, sneaking, standing still, your hood, and Jaymo's Powers' armour, hiding spots and veils), where the first one asked could stop the others being heard.
+
+## 0.28.80 (2027-01-02): The drowned can be woken (#4664)
+
+- **The drowned can be given their lives back.** One cured by a bell in a Darktide user's Maelstrom wakes on the grass as an ordinary person, in the clothes of the trade he drowned at, with a word to say about it. A stroke that frees or takes one of the Hind's men counts as his.
+
+## 0.28.81 (2027-01-02): Lighthouses stand out at sea (#4666)
+
+- Towns and villages by the sea have a lighthouse, striped red and white, on a rock of its own off the shore, with a jetty and a rowing boat. Its keeper climbs up at dusk to light the lamp and puts it out at dawn, and the beam sweeps round all night, seen from far off.
+- If the keeper is killed the lamp stays dark until somebody lights it with flint and steel or a fire charge.
+- Harbour towns lose the small lighthouse that stood among their houses: theirs stands out at sea too.
+
+## 0.28.82 (2027-01-02): The ringer's bell (#4666)
+
+- **The ringer's bell:** a big bell in a roofed timber frame, rung by pulling its rope. It swings when it's rung, and it's heard 160 blocks off, five times as far as a small bell. Towns have one beside their graves, and one beside their temple, chapel or graveyard.
+- A town's builders will put one up for you: it's on the list with the houses.
+
+## 0.28.83 (2027-01-02): Lean on a wall (#4666)
+
+- **Leaning on walls:** stand still for 4 seconds with your back close to a wall, a post or a fence and you lean on it. Moving, fighting or using anything ends it at once. It's on the ] wheel's gestures too, and takes you to the nearest wall.
+- Townsfolk with nothing to do lean on walls as well.
+- There are five ways to lean: one foot up on the wall, arms folded, a shoulder against it, elbows back on a rail, and sitting on a ledge. Each person has one way they stand at a wall and one for something low.
+
+## 0.28.84 (2027-01-02): Paper walls, sliding doors and tansu in every wood (#4663)
+
+- **In eleven woods** (Feudal Chronicles' shoji and tansu, with their models and art, by permission): oak, birch, mangrove, bamboo and cherry, and Feudal's own black pine, keyaki, kiso cypress, red maple, dark cedar and weeping willow. Each wood has:
+  - a **paper wall** in three patterns (plain, checkered and striped): a pane, framed in that wood. 6 from planks and paper; a stick turns a plain one checkered, two sticks striped.
+  - a **sliding door**: 3 from 4 paper over 2 planks.
+  - a **tansu**, a chest of drawers that holds what a barrel does and stands level facing you: 3 from a chest ringed in planks.
+- **Six new woods' planks, stairs and slabs**: 8 of any planks round a dye (black, orange, brown, red, gray, cyan) give 8 planks of the wood. They count as planks, wooden stairs and wooden slabs everywhere.
+- The walls and doors of vanilla's woods are edged in vanilla's own planks, so a wall matches what it's built with.
+- The first shoji, sliding door and tansu stay as they were. Every tansu opens under the name Tansu.
+- **Fix:** the red and black lacquered planks can be made again. Powers' rule that no planks are made in the grid took them too (see Powers' note).
+- Left out: Feudal's torn and aged paper, open and covered frames, trapdoors, double and triple doors, checkered and striped doors, and its trees.

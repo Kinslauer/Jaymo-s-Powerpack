@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "jaymoskingdoms:block/woods/red_maple_planks",
+    "top": "jaymoskingdoms:block/woods/red_maple_planks",
+    "side": "jaymoskingdoms:block/woods/red_maple_planks"
+  }
+}

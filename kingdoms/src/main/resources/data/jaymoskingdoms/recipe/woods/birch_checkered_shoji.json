@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "jaymoskingdoms:birch_shoji",
+    "minecraft:stick"
+  ],
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:birch_checkered_shoji"
+  }
+}

@@ -3,9 +3,15 @@
 	"package": "com.jaymospowers.client.power.darktide.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"DarktideBladeFirstPersonMixin",
+		"DarktideBladeInHandMixin",
 		"DarktideInputMixin",
 		"DarktideLivingEntityRendererMixin",
-		"DarktideModelFeatureRendererMixin"
+		"DarktideModelFeatureRendererMixin",
+		"DarktideUnderAvatarMixin",
+		"DarktideUnderHandsMixin",
+		"DarktideUnderHiddenMixin",
+		"DarktideWaterCameraMixin"
 	],
 	"injectors": { "defaultRequire": 1 }
 }

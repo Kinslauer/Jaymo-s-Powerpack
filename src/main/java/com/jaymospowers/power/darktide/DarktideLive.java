@@ -69,6 +69,9 @@ final class DarktideLive {
 	boolean cureSeen;
 	/** The shade has been warned that dawn is near. */
 	boolean dawnWarned;
+	/** A shade taking its shadows in: when it's done (game time, -1: not), and where they come from. */
+	long absorbAt = -1L;
+	java.util.List<net.minecraft.world.phys.Vec3> absorbFrom = java.util.List.of();
 	/** Ticks the shade has stood in sunlight. */
 	int sunTicks;
 
@@ -76,6 +79,14 @@ final class DarktideLive {
 	long rollStart = -1L;
 	boolean rollEvaded;
 	boolean rollHit;
+
+	// V held (DarktideUnder): since when it's down and not yet told from a tap (-1: not), under the water, in someone's bucket
+	long undertowDown = -1L;
+	DarktideUnder.@Nullable Under under;
+	DarktideUnder.@Nullable Bucket bucket;
+
+	// G with a katana: the blade drawn back (DarktideCrescent)
+	DarktideCrescent.@Nullable Windup crescent;
 
 	// R/G/V/B in progress
 	@Nullable Undertow undertow;

@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.tweaks;
 
-import com.jaymoskingdoms.blossomland.BlossomFurnishings;
+import com.jaymoskingdoms.blossomland.BlossomWoods;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class TansuNameMixin {
 	@Inject(method = "getDefaultName", at = @At("HEAD"), cancellable = true)
 	private void jaymoskingdoms$tansu(CallbackInfoReturnable<Component> cir) {
-		if (BlossomFurnishings.TANSU != null && ((BlockEntity)(Object)this).getBlockState().is(BlossomFurnishings.TANSU)) {
+		if (((BlockEntity)(Object)this).getBlockState().is(BlossomWoods.TANSU)) {
 			cir.setReturnValue(Component.translatable("container.jaymoskingdoms.tansu"));
 		}
 	}

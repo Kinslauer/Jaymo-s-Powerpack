@@ -243,7 +243,7 @@ public final class Dodge {
 	}
 
 	private static boolean fit(Player player) {
-		return !Ripostes.locked(player) && !Stagger.reeling(player) && !Hampered.rooted(player) && player.isAlive() && !player.isSpectator() && Ledge.canHang(player) && !Ledge.onLedge(player) && Breaks.legsUsable(player) && !Crawl.crawling(player)
+		return !com.jaymospowers.power.darktide.DarktideUnder.away(player) && !Ripostes.locked(player) && !Stagger.reeling(player) && !Hampered.rooted(player) && player.isAlive() && !player.isSpectator() && Ledge.canHang(player) && !Ledge.onLedge(player) && Breaks.legsUsable(player) && !Crawl.crawling(player)
 			&& !Lodged.inLeg(player);
 	}
 

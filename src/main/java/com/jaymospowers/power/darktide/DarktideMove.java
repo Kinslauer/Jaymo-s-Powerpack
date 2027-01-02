@@ -35,6 +35,15 @@ public final class DarktideMove {
 	public static final int CHARGE = 16;
 	public static final int CHARGE_BLADE = 0, CHARGE_FIST = 1;
 
+	/** A shade comes up out of the pool its body fell in ({@link DarktideShade}); the blade of dark water is drawn; a shade's shadows are taken in. */
+	public static final int RISE = 17, DRAW = 18, ABSORB = 19;
+	public static final int RISE_TICKS = 44, DRAW_TICKS = 16, ABSORB_TICKS = 46;
+
+	/** V held: straight down into the water at the feet; and back up out of it, blade first (variant 1: poured out of a bucket, no cut). */
+	public static final int GO_UNDER = 20, RISE_CUT = 21;
+	/** G with a katana: the blade drawn back, the water gathering along it ({@code DarktideCrescent}). */
+	public static final int CRESCENT_WINDUP = 22, CRESCENT_TAP_TICKS = 10, CRESCENT_FULL_TICKS = 30;
+
 	/** The four kamae, in the order a Gedan parry steps through them. */
 	public static final int GEDAN = 0, CHUDAN = 1, JODAN = 2, HASSO = 3;
 
@@ -58,6 +67,12 @@ public final class DarktideMove {
 		if (entity instanceof net.minecraft.server.level.ServerPlayer player && kind != REEL && kind != STAGGER) {
 			DarktidePower.stir(player);
 		}
+	}
+
+	/** Whether {@code player} is in the middle of something no other move breaks into: rising as a shade, or taking its shadows in. */
+	static boolean held(LivingEntity player) {
+		DarktideState.Move move = current(player);
+		return move != null && (move.kind() == RISE || move.kind() == ABSORB);
 	}
 
 	static void clear(LivingEntity entity) {

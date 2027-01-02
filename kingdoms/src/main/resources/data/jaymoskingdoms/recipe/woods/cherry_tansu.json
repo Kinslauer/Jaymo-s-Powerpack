@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WWW",
+    "WCW",
+    "WWW"
+  ],
+  "key": {
+    "W": "minecraft:cherry_planks",
+    "C": "minecraft:chest"
+  },
+  "result": {
+    "count": 3,
+    "id": "jaymoskingdoms:cherry_tansu"
+  }
+}

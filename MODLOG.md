@@ -23143,3 +23143,92 @@ What Jaymo's Kingdoms' weapon forms ask of Powers, brought onto the new fight wi
 - Water runs along the curved katana. Hits, guards and blade binds throw falling ink droplets. Other weapons keep their sparks.
 - Contact and DarktideGuard share the combat particle budget. The blade keeps its measured reach.
 - Checked the animation loop, grip transforms and six offline views. In-game combat and shaders remain untested.
+
+## 0.42.30 (2027-01-01): Darktide, as the drawn film had it (#4653)
+
+- Your eyes light up during every Darktide ability, in the Maelstrom and on the surf, and stay lit the whole time you're a shade.
+- Drawing the blade of dark water: water lifts off the ground, winds once round you and runs up into your hand, where the katana grows out of your fist.
+- Dying at night, your shadow now comes up out of a pool of ink, bent double, and straightens up with the eyes opening last. It takes about two seconds; nothing can hurt you until you're standing.
+- A shade's dark crystal is drawn on your own body, in its pose and size, so the two no longer poke through each other.
+- Taking a soul draws strands of ink out of the body. A shade taking its shadows in to become flesh draws them from bodies lying within 16 blocks, then from the dark round it, over about two seconds.
+- The Maelstrom: waves roll in only from the sides where there's water within about 10 blocks of the dome. On dry land none come.
+- The Maelstrom comes down as one thin sheet and leaves a real puddle, an eighth of a block deep. No puddle where mobs aren't allowed to change the world, or where water dries up at once.
+- Checked by compiling and by drawing the three new poses offline. Not seen in game.
+
+## 0.42.31 (2027-01-01): A test that Kitchen's blades take the limb you aimed at (#4655)
+
+- Nothing changes in Powers itself: the left and right mix-up was in Kitchen's own copy (see its notes). The game test
+  (`LimbSidesTests.kitchensBladesTakeTheLimbLookedAt`) lives here, where the game tests run with Kitchen's built jar.
+
+## 0.42.32 (2027-01-01): Living Armor no longer fills your view in first person (#4657)
+
+- **Living Armor in first person** (with First-person Model on): the suit's chest, shoulders and back tendrils aren't drawn
+  round your eyes any more. Look down and you still see its waist, its legs and its arms from the elbow. Andy, trying the black
+  suit: "the first person view is extremely cluttered... I cannot see anything but the symbiote inside it".
+- Every Living Armor body is cut at the height your own body already was (`FirstPersonTrim`), the strands crawling over it
+  too. The chest emblem isn't drawn in your own view. While you hold something the game's own way, the suit's arms aren't
+  drawn a second time.
+- Nobody else sees a change: third person, other players, and lying on your back are as before. Below 60 bond the mask still
+  comes over your eyes, as it was meant to, but without the chest.
+- `SymbioteBbModel.Without`, `SymbioteSuitRenderer`, `SymbioteExtraVisuals`, `FirstPersonTrim.trims`.
+- Not played.
+
+## 0.42.33 (2027-01-01): Weapons that go through a guard (#4658)
+
+- New item tag `jaymospowers:through_guard`: every blow of a weapon in it is a violet (yellow) blow, as though its wielder carried `jaymospowers.unblockable`. It beats down a held guard and lands; a fresh guard still parries it; a late shoulder-turn doesn't stop it. Kingdoms' studded clubs are in it.
+  - A raised vanilla shield (one held up without the guard key, as a mob's) is beaten aside by such a weapon: lowered, and for a player out of use for 1.5 s. Other violet blows still meet a vanilla shield as before.
+- Smithing anvil: the studded club (`knights_arm/kanabo`, 3 ingots) in iron, gold and steel.
+- Fight lengths for the clubs (`weapon_lengths.json`).
+- Classes: `fight/Unparryable` (`THROUGH_GUARD`, `violet`), `fight/Guard`, `fight/Evade`, `fight/Coaching`, `tinkering/smithing/HeraldryForging`.
+- Tests: `GuardTests.aClubPassesAHeldGuardButNotAParry`, `ShieldTests.aClubBeatsARaisedShieldAside` (in the tests a blaze rod is a club).
+- Not tested: not seen in the game.
+
+## 0.42.34 (2027-01-01): The bosun's anchor reaches as far as it looks (#4656)
+
+- Kingdoms' new Bosun's Anchor is measured for combat, so its blows land where its flukes are drawn.
+
+## 0.42.35 (2027-01-02): Hats come off (#4662)
+
+- A hat flies off when its wearer is hit in the head, knocked down or thrown, dies, is out in a storm's gusts or a tornado, or an arrow or a bullet passes just over them. Yours too. A heavy blow to the head knocks a helmet off.
+- It flips through the air, bounces, rolls on its brim and settles, and a hard wind sends it on across the ground.
+- Right-click a hat on the ground to put it on in one move: down for it, up and onto your head, and a hand on the brim. Sneak and right-click to put it in your bag.
+- People go back for their own once the trouble is over. Your own hat never disappears; anyone else's is gone in five minutes.
+- Hoods, masks, coifs and crowns stay on, and so does anything cursed.
+- Checked with game tests and drawings of the move. Not seen in game.
+
+## 0.42.36 (2027-01-02): Crescent: a windup and a wave (#4664)
+
+- Darktide's Crescent draws the blade back for half a second before it cuts. Hold the key and it goes on growing for up to a second and a half.
+- You can see how big it will be: water runs in off the ground and piles along the blade, and the blade grows with it.
+- The cut is a wave that runs out from the blade. A tap reaches 4 blocks and cuts up to five, a full hold reaches 10, cuts up to twelve and hits harder. Walls stop it, and so does a guard facing it.
+- Only a heavy hit stops the windup. You walk slower while you hold it, and growing it drinks a little more Flow.
+- Checked with game tests and drawings. Not seen in game.
+
+## 0.42.37 (2027-01-02): The Maelstrom is water, and bells wake the drowned (#4664)
+
+- **The Maelstrom is water now.** Its caster swims through it, fast, in place of flying. Everyone else swims at a crawl and runs out of breath, then drowns as anyone does. Drowned and sea creatures breathe in it and swim straight at whoever they're after. Things float, fires go out, you see it as you see under water, and everything's heard muffled. No water blocks are placed.
+- It no longer blinds players or hurts everyone in it once a second: being out of breath does that.
+- **Bells in the Maelstrom.** Each stroke of a bell inside the dome, whoever rings it, is for one drowned, the nearest. On the light road he sleeps in the water until it falls and wakes as an ordinary person. On the dark road he's yours as a shadow. Your own blade counts too: sneak and attack to strike it, or land a blow on somebody's shield.
+
+## 0.42.38 (2027-01-02): The shadow slips by (#4664)
+
+- **The shadow slips by.** While you walk as your own shadow, nobody notices you at night or in the dark until you're within 3 blocks, and in daylight only within half as far as they'd normally see you. Hurting anyone gives you away to everyone around. Whoever's after you loses you once you've been out of their sight for 2 seconds.
+- Fixed: everything that makes you harder to notice now adds up. Your armour's weight used to be the only thing that counted, so Darktide's Veil, hiding spots, a quiet rig and the chameleon plating could all do nothing.
+
+## 0.42.39 (2027-01-02): Undertow: hold it and go under (#4664)
+
+- Darktide's Undertow still steps to where you look on a tap. Hold the key and you sink where you stand.
+- A hit that lands while you're sinking does nothing to you, and whoever threw it is dragged under with you. Bosses and anything too big to drag take the hurt and reel.
+- Under, you're a dark pool running along the ground, quicker than walking and up steps. Blows and arrows pass over you; fire, magic and blasts don't. Anything after you loses you unless it's within four blocks, where it can follow the pool.
+- Let go and you rise into a cut, with whoever you dragged thrown up in front of you.
+- It drains a full bar of Flow in about five seconds, and nothing in water or rain.
+- A player with an empty bucket can scoop you up while you're a pool and carry you as a Bucket of you. They pour you out where they like, and you can climb out with the same key.
+- Checked with game tests and a drawing of the moves. Not seen in game.
+
+## 0.42.40 (2027-01-02): A Lean gesture (#4666)
+
+- A Lean gesture on the ] wheel: you walk to the nearest wall, post, fence or ledge and lean on it.
+
+## 0.42.41 (2027-01-02): Planks made from planks are allowed (#4663)
+
+- The no-craftable-planks rule (a log is split with an axe) no longer takes recipes that make planks out of planks: Kingdoms' red and black lacquered planks and its six stained woods (`Uncraftable.STAINED`). Before, the lacquered planks could never be made.

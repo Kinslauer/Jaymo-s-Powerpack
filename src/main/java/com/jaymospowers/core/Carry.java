@@ -728,6 +728,9 @@ public final class Carry {
 
 	/** The two are carrier and carried (either way round): they don't shove each other apart. */
 	public static boolean linked(Entity a, Entity b) {
+		if (com.jaymospowers.power.darktide.DarktideUnder.linked(a, b)) {
+			return true;
+		}
 		Integer byA = a.getAttached(CARRIED_BY);
 		if (byA != null && byA == b.getId()) {
 			return true;
@@ -865,7 +868,7 @@ public final class Carry {
 
 	/** Server: a carried (or just released) player moves however the carry puts them, without being kicked for it. */
 	public static boolean relaxesMovement(ServerPlayer player) {
-		if (isCarried(player)) {
+		if (isCarried(player) || com.jaymospowers.power.darktide.DarktideUnder.held(player)) {
 			return true;
 		}
 		Long until = GRACE.get(player.getUUID());

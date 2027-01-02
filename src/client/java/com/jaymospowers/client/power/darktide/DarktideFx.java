@@ -155,6 +155,94 @@ public final class DarktideFx {
 		boolean shadeBurning = DarktideShade.shade(self) && DarktideShade.sunlit(self) && !self.isCreative() && !self.isSpectator();
 		shadeSun = Mth.clamp(shadeSun + (shadeBurning ? 0.035F : -0.08F), 0.0F, 1.0F);
 		tide(minecraft, level, self, random);
+		draws(level, self, random);
+		gathers(minecraft, level, self, random);
+	}
+
+	/** The blade being drawn: water lifts off the ground round the feet and winds up the body to the hand, and drips off it after. */
+	private static void draws(ClientLevel level, LocalPlayer self, RandomSource random) {
+		for (Player player : level.players()) {
+			DarktideState.Move move = DarktideMove.current(player);
+			if (move == null || move.kind() != DarktideMove.DRAW || player.distanceToSqr(self) > LOOKS_RANGE * LOOKS_RANGE) {
+				continue;
+			}
+			float p = (level.getGameTime() - move.start()) / (float) move.duration();
+			double side = player.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? 1.0 : -1.0;
+			Vec3 ahead = Vec3.directionFromRotation(0.0F, player.yBodyRot);
+			Vec3 right = Vec3.directionFromRotation(0.0F, player.yBodyRot + 90.0F);
+			double tall = player.getBbHeight();
+			Vec3 feet = player.position();
+			Vec3 hand = feet.add(0.0, tall * 0.55, 0.0).add(ahead.scale(0.5)).add(right.scale(0.3 * side));
+			// two runs of it, one behind the other, each a turn round the body before it reaches the hand
+			for (int run = 0; run < 2; run++) {
+				float at = Mth.clamp(p / DarktidePose.BLADE_TO * 1.25F - run * 0.25F, 0.0F, 1.0F);
+				if (at <= 0.0F || at >= 1.0F) {
+					continue;
+				}
+				Vec3 here = climb(feet, hand, ahead, right, side, at, run), next = climb(feet, hand, ahead, right, side, Math.min(1.0F, at + 0.14F), run);
+				MagicFxClient.stroke(here, next, 0.13F - 0.03F * run, run == 0 ? DarktideLooks.DEEP : DarktideLooks.DROP, 7);
+				for (int i = 0; i < 4; i++) {
+					Vec3 drop = here.lerp(next, random.nextDouble()).add(random.nextGaussian() * 0.05, random.nextGaussian() * 0.05, random.nextGaussian() * 0.05);
+					level.addParticle(MagicFx.mote(random.nextInt(3) == 0 ? DarktideLooks.PALE : DarktideLooks.DROP, 0.55F), drop.x, drop.y, drop.z,
+						(next.x - here.x) * 0.25, 0.03 + (next.y - here.y) * 0.25, (next.z - here.z) * 0.25);
+				}
+			}
+			if (p > DarktidePose.BLADE_FROM) {
+				// the blade fills from the fist, and what it can't hold runs off it
+				for (int i = 0; i < 2; i++) {
+					level.addParticle(new MagicFx.Wisp(DarktideLooks.DROP, 0.6F, MagicFx.KIND_DROP), hand.x + random.nextGaussian() * 0.06, hand.y + random.nextDouble() * 0.9 * p,
+						hand.z + random.nextGaussian() * 0.06, random.nextGaussian() * 0.02, 0.02, random.nextGaussian() * 0.02);
+				}
+			}
+		}
+	}
+
+	/** Crescent's windup: water runs in off the ground to the raised blade and piles along it, longer and thicker the longer it's held. */
+	private static void gathers(Minecraft minecraft, ClientLevel level, LocalPlayer self, RandomSource random) {
+		for (Player player : level.players()) {
+			DarktideState.Move move = DarktideMove.current(player);
+			if (move == null || move.kind() != DarktideMove.CRESCENT_WINDUP || player.distanceToSqr(self) > LOOKS_RANGE * LOOKS_RANGE) {
+				continue;
+			}
+			float ticks = level.getGameTime() - move.start();
+			float in = Mth.clamp(ticks / DarktideMove.CRESCENT_TAP_TICKS, 0.0F, 1.0F);
+			float full = Mth.clamp((ticks - DarktideMove.CRESCENT_TAP_TICKS) / (DarktideMove.CRESCENT_FULL_TICKS - DarktideMove.CRESCENT_TAP_TICKS), 0.0F, 1.0F);
+			boolean own = player == minecraft.getCameraEntity() && minecraft.options.getCameraType().isFirstPerson();
+			double side = player.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? 1.0 : -1.0;
+			Vec3 ahead = Vec3.directionFromRotation(0.0F, own ? player.getYRot() : player.yBodyRot);
+			Vec3 right = Vec3.directionFromRotation(0.0F, (own ? player.getYRot() : player.yBodyRot) + 90.0F);
+			double tall = player.getBbHeight();
+			Vec3 feet = player.position();
+			// (in your own eyes it stands further out, at the edge of the view)
+			Vec3 hilt = feet.add(0.0, tall * (own ? 0.66 : 0.72), 0.0).add(ahead.scale(own ? 1.0 : 0.38)).add(right.scale((own ? -0.95 : -0.3) * side));
+			Vec3 tip = hilt.add(0.0, 1.1 + 0.8 * full, 0.0).add(right.scale(-(0.25 + 0.2 * full) * side));
+			float width = (0.08F + 0.1F * in + 0.42F * full) * (own ? 0.7F : 1.0F);
+			MagicFxClient.stroke(hilt, hilt.lerp(tip, in), width, DarktideLooks.DEEP, 3);
+			MagicFxClient.stroke(hilt, hilt.lerp(tip, in), width * 0.35F, full >= 1.0F ? DarktideLooks.PALE : DarktideLooks.DROP, 2);
+			int runs = 1 + Math.round(3 * full);
+			for (int i = 0; i < runs + 1; i++) {
+				double a = random.nextDouble() * Mth.TWO_PI, far = 0.8 + 1.2 * full;
+				Vec3 from = feet.add(Math.cos(a) * far, 0.1, Math.sin(a) * far);
+				Vec3 to = hilt.lerp(tip, random.nextDouble() * in);
+				Vec3 way = to.subtract(from).scale(0.11);
+				level.addParticle(MagicFx.mote(random.nextInt(3) == 0 ? DarktideLooks.PALE : DarktideLooks.DROP, 0.6F + 0.4F * full), from.x, from.y, from.z, way.x, way.y, way.z);
+				if (i < runs && ticks % 3 == 0) {
+					MagicFxClient.stroke(from, from.lerp(to, 0.55).add(0.0, -0.15, 0.0), 0.07F + 0.05F * full, DarktideLooks.DEEP, 5);
+				}
+			}
+			if (full >= 1.0F) {
+				level.addParticle(new MagicFx.Wisp(DarktideLooks.DROP, 0.7F, MagicFx.KIND_DROP), tip.x, tip.y, tip.z, random.nextGaussian() * 0.03, 0.03, random.nextGaussian() * 0.03);
+			}
+		}
+	}
+
+	/** A place on the water's way up: from the ground beside the feet, once round the body, into the hand. */
+	private static Vec3 climb(Vec3 feet, Vec3 hand, Vec3 ahead, Vec3 right, double side, float at, int run) {
+		double turn = (at * 1.1 + run * 0.5) * Mth.TWO_PI * side;
+		double wide = 0.55 - 0.15 * at;
+		Vec3 round = feet.add(0.0, (hand.y - feet.y) * at + 0.05, 0.0).add(ahead.scale(Math.cos(turn) * wide)).add(right.scale(Math.sin(turn) * wide));
+		float in = Mth.clamp((at - 0.6F) / 0.4F, 0.0F, 1.0F);
+		return round.lerp(hand, in * in);
 	}
 
 	private static double fieldRadius(DarktideState.Move move, double now) {

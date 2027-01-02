@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP"
+  ],
+  "key": {
+    "P": "jaymoskingdoms:kiso_planks"
+  },
+  "result": {
+    "count": 6,
+    "id": "jaymoskingdoms:kiso_slab"
+  }
+}

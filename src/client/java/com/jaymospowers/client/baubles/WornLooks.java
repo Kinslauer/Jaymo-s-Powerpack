@@ -155,6 +155,20 @@ public final class WornLooks {
 		state.setData(KEY, slots == null ? null : new Shown(slots));
 	}
 
+	/** One off anyone's head ({@code client/hats/LooseHatRenderer}): the head look of {@code item} alone on {@code state}. */
+	public static void loose(Identifier item, AvatarRenderState state) {
+		int head = List.of(Baubles.SLOTS).indexOf(Baubles.Kind.HEAD);
+		List<Identifier> worn = new ArrayList<>(java.util.Collections.nCopies(head, net.minecraft.core.registries.BuiltInRegistries.ITEM.getDefaultKey()));
+		worn.add(item);
+		state.setData(WORN, worn);
+		Identifier[] slots = new Identifier[worn.size()];
+		Look look = LOOKS.get(item);
+		if (look != null) {
+			slots[head] = look.item;
+		}
+		state.setData(KEY, look == null ? null : new Shown(slots));
+	}
+
 	/** Whether one of the looks worn takes a cape's place on the back (after {@link #extract}). */
 	public static boolean capes(AvatarRenderState state) {
 		List<Identifier> worn = state.getData(WORN);
@@ -428,7 +442,7 @@ public final class WornLooks {
 		@Override
 		public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, AvatarRenderState state, float yRot, float xRot) {
 			Shown shown = state.getData(KEY);
-			if (shown == null || state.isInvisible) {
+			if (shown == null || com.jaymospowers.client.hats.LooseHatRenderer.unseen(state)) {
 				return;
 			}
 			// (the arms as they're drawn: MCA's look is wide whatever the skin)

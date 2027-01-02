@@ -1001,6 +1001,7 @@ public final class KitchenCompat {
 		}
 		try {
 			com.jaymoskitchen.ragdoll.LivingRagdolls.knock(player, vx, vy, vz);
+			com.jaymospowers.core.hats.Hats.thrown(player);
 		} catch (LinkageError e) {
 			// an older Kitchen without living ragdolls: they fly as they are
 		}

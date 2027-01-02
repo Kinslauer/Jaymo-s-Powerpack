@@ -1,0 +1,7 @@
+{
+  "parent": "jaymoskingdoms:block/woods/shoji_frame/template_shoji_frame_post",
+  "textures": {
+    "edge": "minecraft:block/oak_planks",
+    "pane": "jaymoskingdoms:block/woods/shoji_frame/oak_checkered_shoji_frame"
+  }
+}

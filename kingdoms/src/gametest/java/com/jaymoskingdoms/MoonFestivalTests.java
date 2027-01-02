@@ -79,6 +79,12 @@ public final class MoonFestivalTests {
 		try {
 			check(helper, MoonFestival.tonight(level), "the moon is full (time of day %s)", Royals.timeOfDay(level));
 			check(helper, MoonFestival.keeps(level, f), "a clan's realm keeps it");
+			// (a roof over the ground back from the shore: the ring is still found under it, not pushed to the water's edge)
+			for (int x = 4; x < 20; x++) {
+				for (int z = 5; z < POOL_FROM - 1; z++) {
+					helper.setBlock(new BlockPos(x, 4, z), Blocks.OAK_PLANKS);
+				}
+			}
 			final MoonFestival.Ground ground = MoonFestival.ground(level, f.seat());
 			final BlockPos edge = rel(helper, ground.edge()), ring = rel(helper, ground.ring());
 			check(helper, ground.water() != null && rel(helper, ground.water()).getZ() == POOL_FROM, "a lantern is set down at the near side of the pool");
@@ -109,6 +115,9 @@ public final class MoonFestivalTests {
 		final Villager abed = folk.getFirst();
 		abed.startSleeping(helper.absolutePos(foot.west()));
 		check(helper, abed.isSleeping(), "one is asleep to begin with");
+		// (and one of them a miner, gone to bed after the day's work: the town's workers come too)
+		((Enlisted)abed).enlist(Folk.MINER, f.id());
+		check(helper, abed instanceof Worker w && w.role() == Folk.MINER, "the sleeper is a miner");
 		final boolean[] over = {false};
 		helper.onEachTick(() -> {
 			if (helper.getTick() < 890 || over[0]) {
@@ -117,7 +126,8 @@ public final class MoonFestivalTests {
 			final StringBuilder all = new StringBuilder();
 			for (final Villager v : folk) {
 				all.append(rel(helper, v.blockPosition()).toShortString()).append(" at it ").append(MoonFestival.going(v)).append(" asleep ").append(v.isSleeping())
-					.append(" free ").append(Routines.freeOf(v, Routines.NIGHT)).append(" role ").append(v instanceof Worker w ? w.role() : -1).append("; ");
+					.append(" free ").append(Routines.freeOf(v, Routines.NIGHT)).append(" role ").append(v instanceof Worker w ? w.role() : -1)
+					.append(v instanceof Worker w ? " of " + (w.factionId() == f.id() ? "this town" : "faction " + w.factionId()) + " carrying " + w.isCarrying() + " idle " + Routines.idle(v) + " bedtime " + Homes.bedtime(level) : "").append("; ");
 			}
 			throw helper.assertionException("by tick %s: %s lanterns, %s", helper.getTick(), MoonFestival.afloat(f), all);
 		});

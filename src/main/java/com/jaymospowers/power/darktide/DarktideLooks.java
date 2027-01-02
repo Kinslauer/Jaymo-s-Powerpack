@@ -27,8 +27,38 @@ public final class DarktideLooks {
 	/** How far a pool reaches under one body, and how long a pool left behind lies (ticks). */
 	public static final float BODY_POOL = 1.1F;
 	public static final int POOL_TICKS = 50;
+	/** How long one strand of a soul being taken in shows (ticks). */
+	static final int STRAND_TICKS = 14;
 
 	private DarktideLooks() {
+	}
+
+	/**
+	 * A soul drawn in: {@code count} strands of ink from {@code from} to {@code to}, each on a curve of its own with a thin run of the tide's
+	 * light along it.
+	 */
+	public static void strands(ServerLevel level, Vec3 from, Vec3 to, int count) {
+		var random = level.getRandom();
+		Vec3 way = to.subtract(from);
+		double far = way.length();
+		if (far < 0.3) {
+			return;
+		}
+		Vec3 across = new Vec3(-way.z, 0.0, way.x);
+		across = across.lengthSqr() < 1.0E-6 ? new Vec3(1.0, 0.0, 0.0) : across.normalize();
+		for (int i = 0; i < count; i++) {
+			Vec3 start = from.add(random.nextGaussian() * 0.22, random.nextDouble() * 0.15, random.nextGaussian() * 0.22);
+			Vec3 end = to.add(random.nextGaussian() * 0.06, random.nextGaussian() * 0.06, random.nextGaussian() * 0.06);
+			// bowed out to one side and hanging a little, more the further it comes
+			double bow = Math.min(1.6, 0.15 + far * 0.12);
+			Vec3 bend = across.scale(random.nextGaussian() * 0.6 * bow).add(0.0, (random.nextDouble() * 0.9 - 0.45) * bow, 0.0);
+			int ticks = STRAND_TICKS + random.nextInt(6);
+			MagicFx.stroke(level, start, end, bend, 0.07F + random.nextFloat() * 0.09F, INK, ticks);
+			if (i % 2 == 0) {
+				MagicFx.stroke(level, start, end, bend.add(0.0, 0.05, 0.0), 0.03F, DROP, ticks - 2);
+			}
+		}
+		level.sendParticles(MagicFx.miasma(INK, 1.0F), from.x, from.y, from.z, count, 0.25, 0.1, 0.25, 0.01);
 	}
 
 	/** A puff of loose ink at {@code at}: {@code count} puffs over {@code spread}. */

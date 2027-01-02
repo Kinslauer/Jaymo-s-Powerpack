@@ -446,6 +446,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		BlossomClans.register();
 		HouseCrests.register();
 		HouseBlades.register();
+		NamedWeapons.register();
 		VillageStyles.register();
 		RoadOutposts.register();
 		Outliers.register();
@@ -581,6 +582,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// the mountain sanctum's relic (Black Panther k4)
 		WayRing.register();
 		ClimateWear.register();
+		com.jaymoskingdoms.seas.ShipHats.register();
 		ClimateVisits.register();
 		WeatherWise.register();
 		Notices.register();
@@ -850,6 +852,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		FightStances.register();
 		BetterCombatBridge.register();
 		Pondering.register();
+		WallLean.register();
 		DayPlans.register();
 		Outings.register();
 		VillagerHunters.register();
@@ -2422,7 +2425,15 @@ public final class JaymosKingdoms implements ModInitializer {
 		FieldWeather.register();
 		// where the old dead rose (dried, bloated, pale, frostbitten) and whose villagers they were (and its attachment)
 		LOGGER.debug("risen look attachment: {}", RisenLooks.ROSE);
+		LOGGER.debug("drowned crew attachment: {}", com.jaymoskingdoms.night.undead.DrownedCrews.WORE);
 		RisenLooks.register();
+		com.jaymoskingdoms.night.undead.DrownedCrews.register();
+		// the Hind's men, up out of the sea on the dark of the moon, and their bosun's anchor
+		com.jaymoskingdoms.seas.BosunAnchor.register();
+		HindsMen.register();
+		Lighthouses.register();
+		// the big bell in its timber frame by the graves and the temples
+		RingersBell.register();
 		// and the bodies some of them rose in (the Gravebound, the Starveling, the Fallen Soldier), with their eggs
 		RisenBodies.register();
 		BoneBodies.register();

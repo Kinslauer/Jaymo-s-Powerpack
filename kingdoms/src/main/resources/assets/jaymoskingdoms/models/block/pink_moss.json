@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/carpet",
+  "textures": {
+    "wool": "jaymoskingdoms:block/pink_moss"
+  }
+}

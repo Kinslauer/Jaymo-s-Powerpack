@@ -17,6 +17,7 @@ import com.jaymoskingdoms.Followers;
 import com.jaymoskingdoms.FrontierCast;
 import com.jaymoskingdoms.Gestures;
 import com.jaymoskingdoms.Golemworks;
+import com.jaymoskingdoms.HindsMen;
 import com.jaymoskingdoms.Hunters;
 import com.jaymoskingdoms.Illagers;
 import com.jaymoskingdoms.JaymosKingdoms;
@@ -201,7 +202,8 @@ public final class Comrades {
 	 * that found them set the whole camp on a captive in chains (Andy, 2026-12-18).
 	 */
 	public static void aim(Mob m, LivingEntity foe) {
-		if (CaptiveConduct.spares(m, foe) || CampNights.asleep(m) || Drummers.holdsBack(m) || SparedMemory.spares(m, foe)) {
+		if (CaptiveConduct.spares(m, foe) || CampNights.asleep(m) || Drummers.holdsBack(m) || SparedMemory.spares(m, foe)
+			|| HindsMen.spares(m, foe)) {
 			// ((Andy, 2026-12-18) nor one still asleep at a camp's night: up at the cry first, CampNights.cry)
 			// (nor a drummer nobody has come at: Drummers; nor one they let live, for a day: SparedMemory)
 			return;

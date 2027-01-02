@@ -152,6 +152,8 @@ public final class HeraldryForging {
 		CHIMERA_ARMS.put("bardiche", 3);
 		CHIMERA_ARMS.put("scythe", 3);
 		CHIMERA_ARMS.put("bo_staff", 2);
+		// (and Kingdoms' studded club, Feudal Chronicles' kanabo: its studs and bands)
+		CHIMERA_ARMS.put("kanabo", 3);
 	}
 	private static final String GILDED = "gilded";
 

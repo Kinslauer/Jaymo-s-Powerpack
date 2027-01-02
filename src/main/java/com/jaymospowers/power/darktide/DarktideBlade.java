@@ -60,8 +60,9 @@ public final class DarktideBlade {
 		blade.set(Summoned.TYPE, new Summoned(player.getUUID(), Long.MAX_VALUE, BATCH));
 		player.setItemInHand(InteractionHand.MAIN_HAND, blade);
 		live.bladeUntil = level.getGameTime() + IDLE_TICKS;
-		Vec3 hand = player.position().add(0.0, 1.0, 0.0).add(Vec3.directionFromRotation(0.0F, player.getYRot() + 40.0F).scale(0.45));
-		level.sendParticles(MagicFx.miasma(COLOR, 1.4F), hand.x, hand.y, hand.z, 14, 0.15, 0.35, 0.15, 0.0);
+		// the water lifts from the ground round the feet and runs up into the hand, where it stands up as the blade (DarktideFx draws it)
+		DarktideMove.play(player, DarktideMove.DRAW, DarktideMove.DRAW_TICKS, 0);
+		DarktideLooks.pool(level, player.position(), DarktideLooks.BODY_POOL, DarktideMove.DRAW_TICKS + 8);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BUCKET_FILL, SoundSource.PLAYERS, 0.7F, 1.4F);
 		return true;
 	}

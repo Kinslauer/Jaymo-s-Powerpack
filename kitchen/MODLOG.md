@@ -5755,3 +5755,16 @@ Andy's pick: big schools show as dark patches moving under the water.
 - The recipe book's long lines wrap inside its box, and it names Small Balloon Mushrooms, Giant's Marrow, Legend's Fillet and Wind-Dragon Meat (`RecipeBook`).
 - What a film or a talk hides of the screen stays hidden on a slow game too (`HudZones`).
 - Type-checked only: not built with Gradle, not played.
+
+## 0.10.61 (2027-01-01): Blades take the arm or leg you aimed at (Kitchen without Powers) (#4655)
+
+- **Cutting limbs off**: a blow aimed at someone's right arm or leg took the left one, and the other way round
+  (`Dismember.aimedPart`). It takes the one under your crosshair now, as with Powers.
+- A cut limb, and what its hand held, fly off from the side it was on (`Severing.where`), on armour stands too
+  (`ArmourStands.where`), and a lock on an arm or leg of somebody without limb hitboxes aims at the right side
+  (`LockOnRegions.sideOf`). All four had left and right swapped.
+- Game test `LimbSidesTests.kitchensBladesTakeTheLimbLookedAt`; not played.
+
+## 0.10.62 (2027-01-02): Everything that hides you counts (#4664)
+
+- Fixed: quiet hides, hiding spots and a feeding animal's dulled eyes now all count towards how far off you're noticed, where one could cut out the others.

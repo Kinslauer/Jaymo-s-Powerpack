@@ -1,0 +1,15 @@
+{
+  "parent": "jaymoskingdoms:item/kanabo/kanabo",
+  "textures": {
+    "0": "jaymoskingdoms:item/legends/kanabo_of_otakemaru",
+    "1": "jaymoskingdoms:item/legends/otakemaru"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "minecraft:blocking": 1
+      },
+      "model": "feudal_chronicles:item/kanabo_of_otakemaru_blocking"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PP",
+    "PP",
+    "WW"
+  ],
+  "key": {
+    "W": "minecraft:mangrove_planks",
+    "P": "minecraft:paper"
+  },
+  "result": {
+    "count": 3,
+    "id": "jaymoskingdoms:mangrove_sliding_door"
+  }
+}

@@ -183,7 +183,7 @@ public final class Coaching {
 		}
 		Swing blow = Swing.of(attacker);
 		Guard guard = Guard.up(player);
-		String cue = attacker.entityTags().contains(Unparryable.VIOLET) ? "yellow"
+		String cue = Unparryable.violet(attacker) ? "yellow"
 			: blow != null && blow.state == Swing.State.ATTACK && Unparryable.heavy(blow) ? "red"
 			: guard != null ? guard.ready() ? "line." + line(part) : "late" : Guard.wanted(player) && Swing.busy(player) ? "swung" : null;
 		if (cue == null) {

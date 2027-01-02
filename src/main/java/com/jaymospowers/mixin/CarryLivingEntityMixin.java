@@ -1,6 +1,7 @@
 package com.jaymospowers.mixin;
 
 import com.jaymospowers.core.Carry;
+import com.jaymospowers.power.darktide.DarktideUnder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -25,7 +26,7 @@ abstract class CarryLivingEntityMixin {
 	/** A carried body is drawn in the hold, not at the carrier's feet where it really is: it never chokes in a wall there. */
 	@Inject(method = "isInWall", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$carriedNotInWall(CallbackInfoReturnable<Boolean> cir) {
-		if (Carry.isCarried((Entity)(Object)this)) {
+		if (Carry.isCarried((Entity)(Object)this) || DarktideUnder.held((Entity)(Object)this)) {
 			cir.setReturnValue(false);
 		}
 	}
@@ -33,7 +34,7 @@ abstract class CarryLivingEntityMixin {
 	@Inject(method = "isPickable", at = @At("RETURN"), cancellable = true)
 	private void jaymospowers$carriedNotPickable(CallbackInfoReturnable<Boolean> cir) {
 		// (an animal perched on someone too: their own swings and shots go past it)
-		if (cir.getReturnValueZ() && (Carry.isCarried((Entity)(Object)this) || com.jaymospowers.core.Perch.perched((Entity)(Object)this))) {
+		if (cir.getReturnValueZ() && (Carry.isCarried((Entity)(Object)this) || DarktideUnder.held((Entity)(Object)this) || com.jaymospowers.core.Perch.perched((Entity)(Object)this))) {
 			cir.setReturnValue(false);
 		}
 	}

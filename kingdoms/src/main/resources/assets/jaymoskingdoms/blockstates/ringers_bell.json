@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "attachment=ceiling,facing=north": {
+      "model": "jaymoskingdoms:block/ringers_bell"
+    },
+    "attachment=ceiling,facing=east": {
+      "model": "jaymoskingdoms:block/ringers_bell",
+      "y": 90
+    },
+    "attachment=ceiling,facing=south": {
+      "model": "jaymoskingdoms:block/ringers_bell",
+      "y": 180
+    },
+    "attachment=ceiling,facing=west": {
+      "model": "jaymoskingdoms:block/ringers_bell",
+      "y": 270
+    },
+    "attachment=floor,facing=north": {
+      "model": "jaymoskingdoms:block/ringers_bell"
+    },
+    "attachment=floor,facing=east": {
+      "model": "jaymoskingdoms:block/ringers_bell",
+      "y": 90
+    },
+    "attachment=floor,facing=south": {
+      "model": "jaymoskingdoms:block/ringers_bell",
+      "y": 180
+    },
+    "attachment=floor,facing=west": {
+      "model": "jaymoskingdoms:block/ringers_bell",
+      "y": 270
+    },
+    "attachment=single_wall,facing=north": {
+      "model": "jaymoskingdoms:block/ringers_bell"
+    },
+    "attachment=single_wall,facing=east": {
+      "model": "jaymoskingdoms:block/ringers_bell",
+      "y": 90
+    },
+    "attachment=single_wall,facing=south": {
+      "model": "jaymoskingdoms:block/ringers_bell",
+      "y": 180
+    },
+    "attachment=single_wall,facing=west": {
+      "model": "jaymoskingdoms:block/ringers_bell",
+      "y": 270
+    },
+    "attachment=double_wall,facing=north": {
+      "model": "jaymoskingdoms:block/ringers_bell"
+    },
+    "attachment=double_wall,facing=east": {
+      "model": "jaymoskingdoms:block/ringers_bell",
+      "y": 90
+    },
+    "attachment=double_wall,facing=south": {
+      "model": "jaymoskingdoms:block/ringers_bell",
+      "y": 180
+    },
+    "attachment=double_wall,facing=west": {
+      "model": "jaymoskingdoms:block/ringers_bell",
+      "y": 270
+    }
+  }
+}

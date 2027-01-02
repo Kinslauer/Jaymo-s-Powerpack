@@ -35,9 +35,9 @@ import org.joml.Vector3f;
  */
 public final class FirstPersonTrim {
 	/** The torso is drawn from this far down from the neck (pixels; a torso is 12). Raise it to show more of the chest. */
-	static final float BODY_CUT = 6.0F;
+	public static final float BODY_CUT = 6.0F;
 	/** An arm hangs from 2 pixels down the torso, so its cut sits this far down its own part to line up with the torso's. */
-	static final float ARM_CUT = BODY_CUT - 2.0F;
+	public static final float ARM_CUT = BODY_CUT - 2.0F;
 	private static final float EPS = 0.001F;
 
 	/** Parts drawn cut just now → the boxes they had. */
@@ -59,9 +59,14 @@ public final class FirstPersonTrim {
 	private FirstPersonTrim() {
 	}
 
+	/** This is your own body in first person, and its top is to be left out (for bodies that aren't humanoid models too). */
+	public static boolean trims(Object renderState) {
+		return FirstPersonCompat.isCameraBody(renderState) && !CrawlPose.onBack(renderState);
+	}
+
 	/** Right before {@code model} is drawn: if it's your own body in first person, cut its top off until {@link #restore}. */
 	public static void apply(Model<?> model, Object renderState) {
-		if (!(model instanceof HumanoidModel<?> h) || !FirstPersonCompat.isCameraBody(renderState) || CrawlPose.onBack(renderState)) {
+		if (!(model instanceof HumanoidModel<?> h) || !trims(renderState)) {
 			return;
 		}
 		cut(h.body, BODY_CUT, AT_BODY, true);
