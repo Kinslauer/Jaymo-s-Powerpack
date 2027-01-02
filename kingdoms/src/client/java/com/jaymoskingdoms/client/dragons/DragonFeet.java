@@ -30,6 +30,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
@@ -45,12 +46,14 @@ final class DragonFeet<T extends WindDragon & GeoEntity> {
 	 * What's drawn this frame: the model's measure, its feet, how far a move has them, the ground about it, how much it's on
 	 * the ground, and the animation it's walking in (null while it isn't).
 	 */
-	record Now(Grounding body, Gait gait, float acting, float[] low, float amount, @Nullable Animation going) {
+	record Now(Grounding body, Gait gait, float acting, float[] low, float amount, float over, @Nullable Animation going) {
 	}
 
 	private static final class Kept {
 		Gait gait;
-		final float[] low = new float[Grounding.SPOTS], seen = new float[Grounding.SPOTS];
+		final float[] low = new float[Grounding.SPOTS];
+		/** How high the ground is at each spot, as last looked up and as it's eased to. */
+		final double[] seen = new double[Grounding.SPOTS], top = new double[Grounding.SPOTS];
 		float acting;
 		double time = Double.NaN;
 		int looked = -1;
@@ -86,8 +89,8 @@ final class DragonFeet<T extends WindDragon & GeoEntity> {
 	 */
 	void extract(T dragon, LivingEntityRenderState state, float partialTick, String model, String standing, float scale, boolean shifting) {
 		float fly = Mth.lerp(partialTick, dragon.flyAnimO, dragon.flyAnim), swim = Mth.lerp(partialTick, dragon.swimAnimO, dragon.swimAnim);
-		float amount = (1.0F - fly) * (1.0F - swim) * (1.0F - Mth.clamp((dragon.deathTime + (dragon.deathTime > 0 ? partialTick : 0.0F)) / 12.0F, 0.0F, 1.0F));
-		if (amount <= 0.0F || state.distanceToCameraSq > FAR * FAR || state.isInvisible) {
+		float over = (1.0F - swim) * (1.0F - Mth.clamp((dragon.deathTime + (dragon.deathTime > 0 ? partialTick : 0.0F)) / 12.0F, 0.0F, 1.0F)), amount = over * (1.0F - fly);
+		if (over <= 0.0F || state.distanceToCameraSq > FAR * FAR || state.isInvisible) {
 			this.kept.remove(dragon);
 			return;
 		}
@@ -95,18 +98,27 @@ final class DragonFeet<T extends WindDragon & GeoEntity> {
 		if (body == null) {
 			return;
 		}
+		float s = scale * state.scale, down = (float) DOWN;
+		if (fly > 0.0F) {
+			// coming down, its wings and tail reach the ground long before it does
+			down = Math.max(down, body.below * s);
+			if (amount <= 0.0F && state.y - dragon.level().getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(state.x), Mth.floor(state.z)) > down) {
+				this.kept.remove(dragon);
+				return;
+			}
+		}
 		Kept mine = this.kept.computeIfAbsent(dragon, d -> new Kept());
 		if (mine.gait == null || mine.gait.legs != body.homes.length) {
 			mine.gait = new Gait(body.homes.length);
 			mine.gait.lift = body.lift();
 		}
-		float s = scale * state.scale;
 		double now = dragon.tickCount + partialTick, dt = now - mine.time;
 		boolean fresh = !(dt >= 0.0 && dt < Gait.LOST);
 		mine.time = now;
 		Animation plays = null;
 		boolean moved = false;
 		mine.gait.whirls = mine.gait.swings = false;
+		mine.gait.lands = dragon.landAnim > 0.0F;
 		AnimationController<?> move = null;
 		for (AnimationController<?> controller : dragon.getAnimatableInstanceCache().getManagerForId(dragon.getId()).getAnimationControllers().values()) {
 			AnimationPoint point = controller.getCurrentAnimationPoint();
@@ -132,11 +144,11 @@ final class DragonFeet<T extends WindDragon & GeoEntity> {
 		Level level = dragon.level();
 		mine.gait.update(now, state.x, state.y, state.z, state.bodyRot, s, body.homes, way, fly < 0.5F && swim < 0.5F, dragon.isVehicle(),
 			(x, y, z, wide) -> top(level, dragon, x, y, z, wide, UP, DOWN));
-		about(dragon, state, body, mine, s, fresh, fresh ? 0.0F : (float) dt, level);
+		about(dragon, state, body, mine, s, down, fresh, fresh ? 0.0F : (float) dt, level);
 		if (way != null) {
 			PoseCarry.keep(move, mine.gait.through(way), dt);
 		}
-		state.addGeckolibData(NOW, new Now(body, mine.gait, mine.acting, mine.low, amount, way == null ? null : plays));
+		state.addGeckolibData(NOW, new Now(body, mine.gait, mine.acting, mine.low, amount, over, way == null ? null : plays));
 	}
 
 	/** How an animation steps, from a round of its poses. */
@@ -159,26 +171,27 @@ final class DragonFeet<T extends WindDragon & GeoEntity> {
 	static void apply(RenderPassInfo<LivingEntityRenderState> info, BoneSnapshots snapshots) {
 		Now now = info.getGeckolibData(NOW);
 		if (now != null && now.body.of(info.model())) {
-			now.body.pose(snapshots, now.gait, now.acting, now.low, now.amount);
+			now.body.pose(snapshots, now.gait, now.acting, now.low, now.amount, now.over);
 		}
 	}
 
 	/** The ground round it, one spot looked up each tick, and eased to. */
-	private void about(T dragon, LivingEntityRenderState state, Grounding body, Kept mine, float scale, boolean fresh, float dt, Level level) {
+	private void about(T dragon, LivingEntityRenderState state, Grounding body, Kept mine, float scale, float down, boolean fresh, float dt, Level level) {
 		if (fresh || mine.looked != dragon.tickCount) {
 			mine.looked = dragon.tickCount;
 			float angle = (180.0F - state.bodyRot) * Mth.DEG_TO_RAD, cos = Mth.cos(angle), sin = Mth.sin(angle);
 			for (int i = 0; i < Grounding.SPOTS; i++) {
 				if (fresh || i == dragon.tickCount % Grounding.SPOTS) {
 					float x = body.spots[i].x * scale, z = body.spots[i].z * scale;
-					double top = top(level, dragon, state.x + x * cos + z * sin, state.y, state.z - x * sin + z * cos, 0.2F, UP, DOWN);
-					mine.seen[i] = Double.isNaN(top) ? (float) -DOWN : (float) (top - state.y);
+					double top = top(level, dragon, state.x + x * cos + z * sin, state.y, state.z - x * sin + z * cos, 0.2F, UP, down);
+					mine.seen[i] = Double.isNaN(top) ? state.y - down : top;
 				}
 			}
 		}
 		float ease = fresh ? 1.0F : 1.0F - (float) Math.exp(-dt / 3.0);
 		for (int i = 0; i < Grounding.SPOTS; i++) {
-			mine.low[i] += (mine.seen[i] / scale - mine.low[i]) * ease;
+			mine.top[i] += (mine.seen[i] - mine.top[i]) * ease;
+			mine.low[i] = (float) (mine.top[i] - state.y) / scale;
 		}
 	}
 

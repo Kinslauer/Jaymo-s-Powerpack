@@ -73,6 +73,8 @@ final class Gait {
 	private int lap;
 	/** How far the body would have to come down for every foot on the ground to reach it, as last drawn (model blocks). */
 	float need;
+	/** It has just come down: its feet come down to the ground under them, wherever its animation has them. */
+	boolean lands;
 	/** The ticks since it was last drawn, or less than nothing if it's new; and how each joint that's been moved for the ground is turned for it. */
 	float since;
 	/** How far its animation swings the whole body round over its feet, as last drawn (radians), and where that leaves the spot it turns about (model blocks): its feet step round after it. */

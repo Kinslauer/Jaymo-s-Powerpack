@@ -13,9 +13,14 @@
   strides instead of flickering its legs. Very fast, a dragon goes by its own steps again; Zephyrus always does.
 - **Tails** bow up off the ground along their whole length, and a broad fin at the tip is measured as it's really drawn. Aetherion
   carries its feet lower, so its thighs go less far into its belly.
+- **Folded wings**: one rule for every dragon. A wing stops at the middle of the body, so the two no longer pass through each
+  other, and is held off the ground, the body, the legs and the tail by its shoulder and the joint after it, so it keeps its shape.
+- **Landing**: wings, tail and head stay over the ground as a dragon comes down to it, and its feet come down to where they'll stand.
+  Raevyx, Ignivorus and Zephyrus no longer hop back into the air as they touch down: their "landed" animations begin in the
+  air, and are played from where the body is down (`TouchDown`). The animation files are as Saint made them.
 - **Cheaper**: laying a dragon on the ground takes about a quarter less time and hardly any memory (under 1.2 KB a frame, from 25 to 39).
 - Walking animations are worked out once a frame, on the walk's own clock; carrying the pose over allocates nothing.
 - Drawing only: hitboxes, when and where a blow lands, flight and speed are as they were. Further than 96 blocks off a dragon is drawn as before.
-- Classes: `PoseCarry` (new), `Gait`, `Grounding`, `DragonFeet`, `PartDragonFeet`, `WingFan`, `WingBoards`; hooks in `SaintsDragonRenderer`,
+- Classes: `PoseCarry`, `TouchDown` (new), `Gait`, `Grounding`, `DragonFeet`, `PartDragonFeet`, `WingFan`, `WingBoards`; hooks in `SaintsDragonRenderer`,
   `AetherDragonRenderer`, `AetherionDragonRenderer`, `FireDragonRenderer`.
 - Measured by replaying filmed cases on the real models and animations outside the game. Not built and not played.

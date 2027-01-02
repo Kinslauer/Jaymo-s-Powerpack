@@ -76,6 +76,7 @@ final class SaintsDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEn
 	public void extractRenderState(T dragon, LivingEntityRenderState state, float partialTick) {
 		super.extractRenderState(dragon, state, partialTick);
 		PoseCarry.settle(state);
+		TouchDown.skip(dragon, state);
 	}
 
 	@Override

@@ -58,8 +58,8 @@ final class Grounding {
 
 	/** The spots round it whose ground is looked up: half way down the tail, its tip, the head, each wing. */
 	static final int TAIL = 0, TIP = 1, HEAD = 2, LEFT = 3, RIGHT = 4, SPOTS = 5;
-	/** How far off the ground a tail, a head or a wing is kept (model pixels), the furthest a joint turns for it, and a wing leans off a leg (radians). */
-	static final float CLEAR = 0.5F / 16.0F, TURN_MOST = 1.0F, ASIDE_MOST = 0.3F, STEEP = 1.2F;
+	/** How far off the ground a tail, a head or a wing is kept (model blocks), and the furthest a joint turns for it (radians). */
+	static final float CLEAR = 0.5F / 16.0F, TURN_MOST = 1.0F;
 
 	/** Ticks it takes to come most of the way to what the ground asks. */
 	static final float SOON = 1.5F;
@@ -74,14 +74,25 @@ final class Grounding {
 	/** How often a tail or neck is bowed up in a frame, each time for what's lowest then; a point nearer than this (model blocks) to the joints before it is hardly brought up. */
 	static final int BOWS = 5;
 	static final float GIVES = 0.25F;
-	/** The most a tail, neck or wing joint is turned for the ground in a tick (radians): where the way up changes sides it goes over by degrees. */
+	/** The most a tail or neck joint is turned for the ground in a tick (radians): where the way up changes sides it goes over by degrees. */
 	static final float SWIFT = 0.25F;
+	/** The same two for a wing, which may be swept down fast. */
+	static final float WING_SOON = 0.7F, WING_SWIFT = 0.6F;
+	/** How often in a frame a wing is brought out of what it's furthest into, the most a joint turns each time (radians), and what's too little to mind (model blocks). */
+	static final int HOLDS = 3;
+	static final float HOLD_MOST = 0.25F, SLIGHT = 0.1F / 16.0F;
+	/** How many points each way a web is felt at. */
+	private static final int SPREAD = 5;
+	/** Boxes thinner than this are no more than skin (model blocks). */
+	private static final float THIN = 1.0F / 16.0F;
 
 	final BakedGeoModel model;
 	private final Map<String, Node> bones = new HashMap<>();
 	private final Node[] all, tops;
 	private final Plan plan;
 	final Gait.Home[] homes;
+	/** How far down it must look for the ground as it flies (model blocks). */
+	final float below;
 	/** Each of the {@link #SPOTS}, as it stands (model blocks). */
 	final Vector3f[] spots = new Vector3f[SPOTS];
 	private final float[] ankle;
@@ -101,12 +112,14 @@ final class Grounding {
 	private final boolean[][] bending;
 	/** Each joint of its tail, neck and wings: its bone first, then all that hangs off it as far as the next joint. */
 	private final Node[][] tail, neck, wings;
-	/** The upper bones of its legs. */
-	private final List<Node> thighs = new ArrayList<>();
+	/** Which side each wing is on (1 or -1 along x). */
+	private final float[] sides;
+	/** What a wing is held off: the upper bones of its legs, its tail, and the body its wings hang from. */
+	private final Node[] blocks;
 
-	/** Every joint that's turned for the ground: tail, neck and wings first ({@link #lifted} of them), then the legs. */
+	/** Every joint that's turned for the ground: tail and neck first, its wings from {@link #winged} on, and its legs from {@link #lifted} on. */
 	private final Node[] joints;
-	private final int lifted;
+	private final int winged, lifted;
 	/** Which leg each of the rest is of, and how much each leg's foot is its steps' as it's posed (0 to 1). */
 	private final int[] legOf;
 	private final float[] held;
@@ -124,8 +137,9 @@ final class Grounding {
 	private final Quaternionf[] were;
 	private final Vector3f[] lies;
 	private final float[] says;
-	private final List<Vector3f> skin = new ArrayList<>();
-	private final Matrix4f back = new Matrix4f(), in = new Matrix4f();
+	private final Vector3f centre = new Vector3f();
+	private final Box[] near;
+	private final Matrix4f back = new Matrix4f(), into = new Matrix4f();
 
 	/** {@code standing}: the model as it stands in its idle animation. */
 	Grounding(BakedGeoModel model, Plan plan, BoneSnapshots standing, Skin skin) {
@@ -195,27 +209,45 @@ final class Grounding {
 		this.tail = chain(plan.tail, skin);
 		this.neck = chain(plan.neck, skin);
 		this.wings = new Node[plan.wings.size()][];
+		this.sides = new float[this.wings.length];
 		for (int i = 0; i < this.wings.length; i++) {
 			List<Node> all = new ArrayList<>();
 			gather(bone(plan.wings.get(i)), all);
 			measure(all, skin);
+			all.forEach(bone -> spread(bone, skin));
 			this.wings[i] = all.toArray(Node[]::new);
+			this.sides[i] = joint(this.wings[i][0]).x < 0.0F ? -1.0F : 1.0F;
 		}
-		if (!plan.wings.isEmpty()) {
+		List<Node> blocks = new ArrayList<>();
+		if (this.wings.length > 0) {
 			for (int i = 0; i < n; i++) {
 				for (Node limb : this.limb[i]) {
 					if (!List.of(this.toes[i]).contains(limb)) {
-						this.thighs.add(limb);
-						box(limb);
+						blocks.add(limb);
 					}
 				}
 			}
+			for (Node[] joint : this.tail) {
+				blocks.addAll(List.of(joint));
+			}
+			for (Node up = this.wings[0][0].parent; up != null; up = up.parent) {
+				blocks.add(up);
+			}
+			blocks.forEach(Grounding::box);
+			blocks.removeIf(block -> block.boxes.length == 0);
 		}
+		this.blocks = blocks.toArray(Node[]::new);
+		this.near = new Box[blocks.stream().mapToInt(block -> block.boxes.length).sum()];
 		List<Node> joints = new ArrayList<>();
-		for (Node[][] chain : new Node[][][] {this.tail, this.neck, this.wings}) {
+		for (Node[][] chain : new Node[][][] {this.tail, this.neck}) {
 			for (Node[] joint : chain) {
 				joints.add(joint[0]);
 			}
+		}
+		this.winged = joints.size();
+		for (Node[] wing : this.wings) {
+			joints.add(wing[0]);
+			joints.addAll(List.of(wing[0].below));
 		}
 		this.lifted = joints.size();
 		this.held = new float[n];
@@ -241,6 +273,7 @@ final class Grounding {
 		for (int side = 0; side < 2; side++) {
 			this.spots[LEFT + side] = plan.wings.size() < 2 ? new Vector3f() : lowPoint(this.wings[side]);
 		}
+		this.below = deepest();
 		// what it's been measured by is kept, not used over again
 		this.vectors = new Vector3f[0];
 		this.turns = new Quaternionf[0];
@@ -260,7 +293,7 @@ final class Grounding {
 	private void begin(BoneSnapshots snapshots) {
 		this.snapshots = snapshots;
 		for (Node node : this.all) {
-			node.laid = false;
+			node.laid = node.turned = false;
 			node.snap = null;
 		}
 		this.vectorsUsed = this.turnsUsed = 0;
@@ -426,6 +459,27 @@ final class Grounding {
 		return fore > back ? new float[] {wide(at, foot), 0.0F} : new float[] {Math.max((back - fore) * 0.5F, 0.05F), (back + fore) * 0.5F};
 	}
 
+	/** How far under its own feet a wing or its tail may come as it flies (model blocks). */
+	private float deepest() {
+		float below = 0.0F;
+		for (Node[] wing : this.wings) {
+			below = Math.max(below, span(wing[0]));
+		}
+		return Math.max(below, this.tail.length == 0 ? 0.0F : span(this.tail[0][0]));
+	}
+
+	/** How far out of a bone's joint it and all that hangs off it go, held out straight. */
+	private static float span(Node bone) {
+		float far = 0.0F;
+		for (Vector3f point : bone.points) {
+			far = Math.max(far, point.distance(bone.x, bone.y, bone.z));
+		}
+		for (Node child : bone.below) {
+			far = Math.max(far, span(child) + Vector3f.distance(bone.x, bone.y, bone.z, child.x, child.y, child.z));
+		}
+		return far;
+	}
+
 	/** How high it carries its feet, of the leg's height. */
 	float lift() {
 		return this.plan.lift;
@@ -543,7 +597,39 @@ final class Grounding {
 		}
 	}
 
-	private void box(Node bone) {
+	/** Keeps points all over the drawn skin of a wing's bone: a leg may come through the middle of a web. */
+	private static void spread(Node bone, Skin skin) {
+		if (!(bone.bone instanceof CuboidGeoBone boxes)) {
+			return;
+		}
+		List<Vector3f> all = new ArrayList<>();
+		for (GeoCube cube : boxes.cubes) {
+			GeoVertex[] v = null;
+			float most = 0.0F;
+			for (GeoQuad quad : cube.quads()) {
+				float size = quad == null ? 0.0F : side(quad.vertices()[0], quad.vertices()[1]) * side(quad.vertices()[1], quad.vertices()[2]);
+				if (size > most) {
+					most = size;
+					v = quad.vertices();
+				}
+			}
+			Matrix4f turn = turned(cube);
+			for (int i = 0; v != null && i < SPREAD * SPREAD; i++) {
+				float a = (i / SPREAD + 0.5F) / SPREAD, b = (i % SPREAD + 0.5F) / SPREAD;
+				if (skin.drawn(mix(v[0].texU(), v[1].texU(), v[2].texU(), v[3].texU(), a, b), mix(v[0].texV(), v[1].texV(), v[2].texV(), v[3].texV(), a, b))) {
+					all.add(turn.transformPosition(new Vector3f(mix(v[0].posX(), v[1].posX(), v[2].posX(), v[3].posX(), a, b),
+						mix(v[0].posY(), v[1].posY(), v[2].posY(), v[3].posY(), a, b), mix(v[0].posZ(), v[1].posZ(), v[2].posZ(), v[3].posZ(), a, b))));
+				}
+			}
+		}
+		bone.spread = all.toArray(Vector3f[]::new);
+		for (Vector3f point : all) {
+			bone.lo.min(point);
+			bone.hi.max(point);
+		}
+	}
+
+	private static void box(Node bone) {
 		if (!(bone.bone instanceof CuboidGeoBone cuboid)) {
 			return;
 		}
@@ -558,7 +644,10 @@ final class Grounding {
 					}
 				}
 			}
-			boxes.add(new Box(new Matrix4f(turned(cube)).invert(), lo, hi));
+			// (a wing can be in nothing that's as thin as skin)
+			if (Math.min(hi.x - lo.x, Math.min(hi.y - lo.y, hi.z - lo.z)) > THIN) {
+				boxes.add(new Box(turned(cube), lo, hi));
+			}
 		}
 		bone.boxes = boxes.toArray(Box[]::new);
 	}
@@ -579,9 +668,9 @@ final class Grounding {
 	/**
 	 * Sets the posed body down. {@code gait}: its feet; {@code acting}: how far it's in a move, which keeps any foot it
 	 * lifts; {@code low}: the ground at each of the {@link #SPOTS}, over the model's own (model blocks); {@code amount}: how much
-	 * it's on the ground at all.
+	 * it's on the ground at all; {@code over}: how much it's anywhere over it, standing or flying, and may not go through it.
 	 */
-	void pose(BoneSnapshots snapshots, Gait gait, float acting, float[] low, float amount) {
+	void pose(BoneSnapshots snapshots, Gait gait, float acting, float[] low, float amount, float over) {
 		begin(snapshots);
 		if (gait.sink > 0.001F) {
 			for (Node top : this.tops) {
@@ -594,6 +683,12 @@ final class Grounding {
 		}
 		round(gait);
 		gait.follow();
+		if (amount < 1.0F && over > 0.0F) {
+			float ground = (low[TAIL] + low[HEAD] + low[LEFT] + low[RIGHT]) * 0.25F;
+			for (int i = 0; i < this.homes.length; i++) {
+				ready(i, ground, 1.0F - amount / over, over);
+			}
+		}
 		float need = -Float.MAX_VALUE;
 		for (int i = 0; i < this.homes.length; i++) {
 			need = Math.max(need, leg(i, gait, acting, amount));
@@ -601,15 +696,14 @@ final class Grounding {
 		if (need > -Float.MAX_VALUE) {
 			gait.need = Math.max(gait.sink + need, 0.0F);
 		}
-		if (amount > 0.0F) {
-			chain(this.tail, low[TAIL], low[TIP], amount);
-			chain(this.neck, low[HEAD], low[HEAD], amount);
+		if (over > 0.0F) {
+			chain(this.tail, low[TAIL], low[TIP], over);
+			chain(this.neck, low[HEAD], low[HEAD], over);
 			for (int side = 0; side < this.wings.length; side++) {
-				aside(this.wings[side], amount);
-				lift(this.wings[side], lies(this.wings[side]), low[LEFT + (side & 1)], amount);
+				wing(this.wings[side], this.sides[side], low[LEFT + (side & 1)], amount, over);
 			}
 		}
-		ease(gait, acting);
+		ease(gait, over > 0.0F ? acting * amount / over : acting);
 	}
 
 	/** Comes to what the ground asks of each joint by degrees, so nothing springs as a move starts, ends or touches down; a walking leg keeps up with its foot. */
@@ -619,9 +713,14 @@ final class Grounding {
 		if (fresh) {
 			gait.moved = new Quaternionf[were.length];
 		}
-		float soon = 1.0F - (float) Math.exp(-gait.since / SOON), acts = acting * (2.0F - acting);
+		float soon = 1.0F - (float) Math.exp(-gait.since / SOON), wing = 1.0F - (float) Math.exp(-gait.since / WING_SOON), acts = acting * (2.0F - acting);
 		for (int i = 0; i < were.length; i++) {
 			Node bone = this.joints[i];
+			if (i < this.lifted && !fresh && !bone.turned && Math.abs(gait.moved[i].w) > 0.999999F) {
+				// (as it was animated, and as it was last)
+				gait.moved[i].identity();
+				continue;
+			}
 			Quaternionf to = WingBoards.turn(bone.bone, bone.snap(), q()).mul(q().set(were[i]).conjugate());
 			if (fresh) {
 				gait.moved[i] = new Quaternionf(to);
@@ -632,7 +731,7 @@ final class Grounding {
 					part = Mth.lerp(acts * (1.0F - this.held[this.legOf[i]]), 1.0F, soon);
 				} else {
 					float off = 2.0F * (float) Math.acos(Math.min(Math.abs(gait.moved[i].dot(to)), 1.0F));
-					part = Math.min(soon, SWIFT * gait.since / Math.max(off, 1.0E-4F));
+					part = Math.min(i >= this.winged ? wing : soon, (i >= this.winged ? WING_SWIFT : SWIFT) * gait.since / Math.max(off, 1.0E-4F));
 				}
 				Quaternionf now = gait.moved[i].slerp(to, part).normalize();
 				WingBoards.set(bone.bone, bone.snap(), q().set(now).mul(were[i]), v());
@@ -692,16 +791,7 @@ final class Grounding {
 		}
 		if (weight > 0.0F) {
 			// (a walking leg bends from its animation's own step, which keeps time with its feet; its toes lie as it stands)
-			for (int t = 0; t < this.limb[i].length; t++) {
-				float stands = this.bending[i][t] ? weight * (1.0F - gait.going) : weight;
-				if (stands <= 0.0F) {
-					continue;
-				}
-				BoneSnapshot snap = this.limb[i][t].snap();
-				float[] to = this.limbTurns[i];
-				snap.setRotation(toward(stands, snap.getRotX(), to[t * 3]), toward(stands, snap.getRotY(), to[t * 3 + 1]), toward(stands, snap.getRotZ(), to[t * 3 + 2]));
-				this.limb[i][t].moved();
-			}
+			stand(i, weight, weight * (1.0F - gait.going));
 		}
 		Quaternionf set = q().rotationY(gait.turn[i]).rotateX(-gait.droop[i]).mul(this.flat[i]);
 		Quaternionf turn = turned(foot).slerp(set, weight);
@@ -709,6 +799,9 @@ final class Grounding {
 		if (hip == foot) {
 			swing(i, hip, to, gait.y[i], weight);
 			return -Float.MAX_VALUE;
+		}
+		if (gait.lands) {
+			to.y -= Math.max(lowest(foot, this.toes[i]) - gait.y[i], 0.0F) * amount * (1.0F - weight);
 		}
 		float spare = gait.up[i] || weight < 0.5F ? -Float.MAX_VALUE : shortOf(hip, knee, foot, to);
 		reach(hip, knee, foot, to, this.homes[i].tall());
@@ -723,6 +816,44 @@ final class Grounding {
 			}
 		}
 		return spare;
+	}
+
+	/** A flying dragon's leg comes down to how it stands as the ground nears, so it's there when it lands, and its foot stays over the ground. */
+	private void ready(int i, float ground, float flies, float over) {
+		Node hip = this.hips[i], foot = this.feet[i];
+		float near = Mth.clamp(1.0F + ground / this.homes[i].tall(), 0.0F, 1.0F), part = near * near * (3.0F - 2.0F * near) * flies * over;
+		if (hip == foot) {
+			return;
+		}
+		if (part > 0.0F) {
+			Vector3f to = joint(foot).lerp(this.rest[i], part);
+			stand(i, part, part);
+			Quaternionf turn = turned(foot).slerp(this.flat[i], part);
+			reach(hip, this.knees[i], foot, to, this.homes[i].tall());
+			turn(foot, turn);
+		}
+		float under = ground - lowest(foot, this.toes[i]);
+		if (under > 0.001F) {
+			Quaternionf lies = turned(foot);
+			Vector3f to = joint(foot);
+			to.y += under * over;
+			reach(hip, this.knees[i], foot, to, this.homes[i].tall());
+			turn(foot, lies);
+		}
+	}
+
+	/** Turns a leg's joints part of the way to how they stand, those it bends at by {@code bends}. */
+	private void stand(int i, float part, float bends) {
+		for (int t = 0; t < this.limb[i].length; t++) {
+			float stands = this.bending[i][t] ? bends : part;
+			if (stands <= 0.0F) {
+				continue;
+			}
+			BoneSnapshot snap = this.limb[i][t].snap();
+			float[] to = this.limbTurns[i];
+			snap.setRotation(toward(stands, snap.getRotX(), to[t * 3]), toward(stands, snap.getRotY(), to[t * 3 + 1]), toward(stands, snap.getRotZ(), to[t * 3 + 2]));
+			this.limb[i][t].moved();
+		}
 	}
 
 	private static boolean above(Node bone, Node foot) {
@@ -830,103 +961,157 @@ final class Grounding {
 		}
 	}
 
-	/** Which way a wing goes from its root, over the ground. */
-	private Vector3f lies(Node[] wing) {
-		Vector3f from = joint(wing[0]), way = v(), p = v();
-		for (Node bone : wing) {
-			Matrix4f at = at(bone);
-			for (Vector3f point : bone.points) {
-				way.add(at.transformPosition(point, p).sub(from));
+	/**
+	 * Holds a wing off what it would pass through: the ground, the body's middle plane (the other wing is over it), and its
+	 * body, legs and tail. What's furthest into each of them is brought out by the wing's root and the joint after it, each
+	 * as far as it has a say in it, so the wing keeps its shape.
+	 */
+	private void wing(Node[] wing, float side, float ground, float amount, float over) {
+		Node root = wing[0];
+		Matrix4f body = at(root.parent);
+		Vector3f out = v().set(body.m00(), body.m01(), body.m02()).normalize(side), up = v().set(0.0F, 1.0F, 0.0F), p = v(), lowest = v(), furthest = v(), deepest = v();
+		float middle = body.m30() * out.x + body.m31() * out.y + body.m32() * out.z + CLEAR;
+		int near = 0;
+		for (int i = 0; amount > 0.0F && i < this.blocks.length; i++) {
+			Node block = this.blocks[i];
+			Matrix4f at = at(block);
+			boolean turned = false;
+			for (Box box : block.boxes) {
+				at.transformPosition(box.middle, box.at);
+				if (box.at.dot(out) + box.reach < middle) {
+					continue;
+				}
+				if (!turned) {
+					this.back.set(at).invert();
+					turned = true;
+				}
+				box.in.set(box.back).mul(this.back).transformDirection(out, box.way);
+				this.near[near++] = box;
 			}
 		}
-		way.y = 0.0F;
-		return way.lengthSquared() < 1.0E-6F ? way.set(from.x < 0.0F ? -1.0F : 1.0F, 0.0F, 0.0F) : way.normalize();
-	}
-
-	private void lift(Node[] wing, Vector3f way, float ground, float amount) {
-		Vector3f p = v();
-		for (int again = 0; again < 2; again++) {
-			Vector3f from = joint(wing[0]);
-			float most = 0.0F;
+		for (int n = 0; n < HOLDS; n++) {
+			// under the ground, past the middle, in the body: what's furthest in each of them
+			float under = SLIGHT, across = SLIGHT, in = SLIGHT;
+			Node low = null, past = null, inside = null;
 			for (Node bone : wing) {
+				if (bone.points.length == 0) {
+					continue;
+				}
 				Matrix4f at = at(bone);
+				// (how far up and how far out a point of it is, straight from its own space)
+				float y = ground + CLEAR - at.m31(), x = middle - out.x * at.m30() - out.y * at.m31() - out.z * at.m32();
+				float ox = out.x * at.m00() + out.y * at.m01() + out.z * at.m02(), oy = out.x * at.m10() + out.y * at.m11() + out.z * at.m12(), oz = out.x * at.m20() + out.y * at.m21() + out.z * at.m22();
 				for (Vector3f point : bone.points) {
-					float y = at.m01() * point.x + at.m11() * point.y + at.m21() * point.z + at.m31();
-					if (ground + CLEAR - y > 0.0F) {
-						most = worse(from, at.transformPosition(point, p), way, ground + CLEAR - y, most);
+					float down = y - at.m01() * point.x - at.m11() * point.y - at.m21() * point.z, off = x - ox * point.x - oy * point.y - oz * point.z;
+					if (down > under) {
+						under = down;
+						low = bone;
+						at.transformPosition(point, lowest);
+					}
+					if (off > across && amount > 0.0F) {
+						across = off;
+						past = bone;
+						at.transformPosition(point, furthest);
+					}
+				}
+				// (its root grows out of the body)
+				if (bone == root || bone.spread.length == 0) {
+					continue;
+				}
+				Matrix4f back = at.invertAffine(this.back);
+				float size = Mth.sqrt(at.m00() * at.m00() + at.m01() * at.m01() + at.m02() * at.m02());
+				for (int b = 0; b < near; b++) {
+					// where the box is from the web: most are nowhere near it
+					Box box = this.near[b];
+					Vector3f centre = back.transformPosition(box.at, this.centre);
+					float reach = box.reach / size;
+					if (centre.x < bone.lo.x - reach || centre.y < bone.lo.y - reach || centre.z < bone.lo.z - reach
+						|| centre.x > bone.hi.x + reach || centre.y > bone.hi.y + reach || centre.z > bone.hi.z + reach) {
+						continue;
+					}
+					boolean known = false;
+					for (Vector3f point : bone.spread) {
+						if (point.distanceSquared(centre) >= reach * reach) {
+							continue;
+						}
+						if (!known) {
+							box.in.mul(at, this.into);
+							known = true;
+						}
+						float far = box.leave(this.into.transformPosition(point, p));
+						if (far > 0.0F && far + CLEAR > in) {
+							in = far + CLEAR;
+							inside = bone;
+							at.transformPosition(point, deepest);
+						}
 					}
 				}
 			}
-			// turned up about the level line across it
-			Vector3f across = v().set(way).cross(0.0F, 1.0F, 0.0F);
-			if (most <= 0.0F || across.lengthSquared() < 1.0E-8F) {
+			if (low == null && past == null && inside == null) {
 				return;
 			}
-			turn(wing[0], q().rotationAxis(Math.min((float) Math.atan(most), TURN_MOST) * amount, across.normalize()).mul(turned(wing[0])));
-			if (amount < 1.0F) {
-				return;
+			hold(root, low, lowest, up, under, over);
+			if (across >= in) {
+				hold(root, past, furthest, out, across, amount);
+			} else {
+				hold(root, inside, deepest, out, in, amount);
 			}
 		}
 	}
 
-	/** The steeper of the turns that bring two points up out of the ground. */
-	private static float worse(Vector3f from, Vector3f p, Vector3f way, float under, float most) {
-		float turn = under / Math.max((p.x - from.x) * way.x + (p.z - from.z) * way.z, 0.05F);
-		// (a point right under the joint can't be turned up out of the ground)
-		turn *= 1.0F - Mth.clamp((turn - STEEP) / STEEP, 0.0F, 1.0F);
-		return Math.max(turn, most);
-	}
-
-	/** Leans a wing out from the root, off the legs it would pass through. */
-	private void aside(Node[] wing, float amount) {
-		Vector3f from = joint(wing[0]);
-		float out = from.x < 0.0F ? -1.0F : 1.0F, most = 0.0F;
-		List<Vector3f> skin = this.skin;
-		skin.clear();
-		Vector3f p = v();
-		for (Node bone : wing) {
-			Matrix4f at = at(bone);
-			for (Vector3f point : bone.points) {
-				if (from.y - at.transformPosition(point, p).y > 0.1F) {
-					skin.add(v().set(p));
-				}
-			}
-		}
-		if (skin.isEmpty()) {
+	/** Brings a point of a wing {@code far} along {@code way}. */
+	private void hold(Node root, @Nullable Node of, Vector3f point, Vector3f way, float far, float amount) {
+		if (of == null) {
 			return;
 		}
-		Vector3f inside = v();
-		for (int l = 0; l < this.thighs.size(); l++) {
-			Node limb = this.thighs.get(l);
-			Matrix4f back = this.back.set(at(limb)).invert();
-			Vector3f way = back.transformDirection(v().set(out, 0.0F, 0.0F));
-			for (Box box : limb.boxes) {
-				Matrix4f in = this.in.set(box.back).mul(back);
-				Vector3f step = box.back.transformDirection(v().set(way));
-				for (int i = 0; i < skin.size(); i++) {
-					Vector3f at = skin.get(i);
-					float far = box.leave(in.transformPosition(at, inside), step);
-					if (far > 0.0F) {
-						most = Math.max(most, (far + CLEAR) / (from.y - at.y));
-					}
+		float all = GIVES * GIVES;
+		for (Node joint = of; joint != root.parent; joint = joint.parent) {
+			if (joint == root || joint.parent == root) {
+				all += lever(joint, point, way).lengthSquared();
+			}
+		}
+		for (Node joint = of; joint != root.parent; joint = joint.parent) {
+			if (joint == root || joint.parent == root) {
+				Vector3f axis = lever(joint, point, way);
+				float say = axis.length();
+				if (say > 1.0E-4F) {
+					turn(joint, q().rotationAxis(Math.min(far * say / all, HOLD_MOST) * amount, axis.div(say)).mul(turned(joint)));
 				}
 			}
 		}
-		if (most > 0.0F) {
-			turn(wing[0], q().rotationZ(Math.min((float) Math.atan(most), ASIDE_MOST) * out * amount).mul(turned(wing[0])));
-		}
 	}
 
-	/** One box of a leg, with the way back into its own space. */
-	private record Box(Matrix4f back, Vector3f lo, Vector3f hi) {
-		/** How far a point inside goes along {@code way} before it's out, or 0 outside. */
-		float leave(Vector3f p, Vector3f way) {
+	/** What turning {@code joint} does to a point, along {@code way}: the line it turns about, as long as it has a say in it. */
+	private Vector3f lever(Node joint, Vector3f point, Vector3f way) {
+		return v().set(point).sub(joint(joint)).cross(way);
+	}
+
+	/** One box of its body, its tail or a leg, with the way back into its own space. */
+	private static final class Box {
+		final Matrix4f back;
+		final Vector3f lo, hi, middle;
+		/** How far its corners are from its middle. */
+		final float reach;
+		/** As it's posed: the way into it, which way is out in there, and where its middle is. */
+		final Matrix4f in = new Matrix4f();
+		final Vector3f way = new Vector3f(), at = new Vector3f();
+
+		Box(Matrix4f turn, Vector3f lo, Vector3f hi) {
+			this.back = new Matrix4f(turn).invert();
+			this.lo = lo;
+			this.hi = hi;
+			this.middle = turn.transformPosition(new Vector3f(lo).add(hi).mul(0.5F));
+			this.reach = lo.distance(hi) * 0.5F;
+		}
+
+		/** How far a point inside goes along {@link #way} before it's out, or 0 outside. */
+		float leave(Vector3f p) {
 			if (p.x <= this.lo.x || p.y <= this.lo.y || p.z <= this.lo.z || p.x >= this.hi.x || p.y >= this.hi.y || p.z >= this.hi.z) {
 				return 0.0F;
 			}
 			float far = Float.MAX_VALUE;
 			for (int i = 0; i < 3; i++) {
-				float w = way.get(i);
+				float w = this.way.get(i);
 				if (Math.abs(w) > 1.0E-4F) {
 					far = Math.min(far, ((w > 0.0F ? this.hi : this.lo).get(i) - p.get(i)) / w);
 				}
@@ -997,6 +1182,7 @@ final class Grounding {
 	private void turn(Node bone, Quaternionf to) {
 		Quaternionf parent = bone.parent == null ? q() : turned(bone.parent).conjugate();
 		WingBoards.set(bone.bone, bone.snap(), parent.mul(to), v());
+		bone.turned = true;
 		bone.moved();
 	}
 
@@ -1028,11 +1214,17 @@ final class Grounding {
 		/** Where it lies, if {@link #laid}; then so are all it hangs from. */
 		final Matrix4f at = new Matrix4f();
 		boolean laid;
+		/** It's been turned for the ground or for what it would pass through. */
+		boolean turned;
 		@Nullable BoneSnapshot snap;
 		private final BoneSnapshot still;
 		/** Its furthest-out drawn points, in its own space, if it may touch the ground. */
 		Vector3f[] points = NONE;
-		/** The boxes an upper bone of a leg is built of. */
+		/** Points all over its drawn skin, if it's of a wing. */
+		Vector3f[] spread = NONE;
+		/** From where to where those go. */
+		final Vector3f lo = new Vector3f(Float.MAX_VALUE), hi = new Vector3f(-Float.MAX_VALUE);
+		/** The boxes it's built of, if a wing is held off it. */
 		Box[] boxes = {};
 
 		Node(GeoBone bone, @Nullable Node parent, Node[] below) {
