@@ -1,18 +1,23 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "f51090fafd1470e23c3a0a938308ccea825ce1f3",
+ "new": "859c86051a476358fcd1273a47c63617da4e73f9",
  "cases": [
-  "w_*_low",
-  "w_primal_spear",
-  "w_kintsugi_guard",
-  "y_fall_sunback",
-  "y_fall_shardback",
-  "y_fall_brood_queen",
-  "y_fall_varasuchus",
-  "y_fall_void_ray",
-  "y_fall_lantern_moth",
-  "y_stairs_froglin"
+  "z_folk_*",
+  "z_vindicator_halberd",
+  "z_skeleton_sword",
+  "z_brute_hammer",
+  "z_glaive_*",
+  "z_ledge_*",
+  "z_finisher_axe",
+  "z_execution_*",
+  "g_sprint_*e",
+  "g_sprint_sword",
+  "k_finisher_off",
+  "k_finisher_axe",
+  "r_finisher_greatsword*",
+  "r_finisher_hammer",
+  "r_finisher_sword"
  ],
  "cases_per_job": 5
 }
