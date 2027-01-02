@@ -2217,3 +2217,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2027-01-01 black-reef-rerecord: Andy requested the drawn film first as it was not yet in the game.
 - 2027-01-01 black-reef-rerecord: The film was redrawn as version 3 and is now on hold.
 - 2027-01-01 black-reef-rerecord: The team must match this new version when the recording task starts.
+- 2027-01-02 gemini-five-mods-build: fg-nets merged to fix lighting issues for neighboring tests.
+- 2027-01-02 gemini-five-mods-build: fg-kunai added as a draft where vials coat blades and poison them.
+- 2027-01-02 gemini-five-mods-build: Next steps involve finishing fg after the kunai draft is ready.
