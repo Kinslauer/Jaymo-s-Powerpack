@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2027-01-01 19:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2027-01-02 00:35). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -84,7 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4567 the moon loses its place while a world is falling (Powers, 2026-12-31)
 - [ ] #4566 Something wakes in a crypt, and a ship goes down (Powers, Kingdoms, 2026-12-31)
 - [ ] #4564 the tide climbs higher every day under a falling world (Powers, Kingdoms, 2026-12-31)
-- …and 1635 older ones.
+- …and 1560 older ones.
 
 ## Health
 
