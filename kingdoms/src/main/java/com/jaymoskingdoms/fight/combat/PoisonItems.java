@@ -1,11 +1,14 @@
 package com.jaymoskingdoms.fight.combat;
 
-import com.jaymoskingdoms.player.skills.ArcherKit;
 import com.jaymoskingdoms.Fx;
+import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.player.skills.ArcherKit;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -31,6 +34,8 @@ final class PoisonItems {
 	static final int ARROWS_PER_VIAL = 4;
 	/** The antidote's drinking time (ticks). */
 	static final int DRINK_TICKS = 32;
+	/** Blades made to be thrown, a stack at a time (the kunai, the throwing star): a vial coats them too ({@link Poisons#thrown}). */
+	static final TagKey<Item> THROWING_BLADES = TagKey.create(Registries.ITEM, JaymosKingdoms.id("throwing_blades"));
 
 	private PoisonItems() {
 	}
@@ -69,7 +74,7 @@ final class PoisonItems {
 			if (other.isEmpty()) {
 				return InteractionResult.PASS;
 			}
-			boolean blade = Nets.blade(other) || other.has(DataComponents.WEAPON) && other.isDamageableItem();
+			boolean blade = Nets.blade(other) || other.has(DataComponents.WEAPON) && other.isDamageableItem() || other.is(THROWING_BLADES);
 			boolean dish = !blade && (other.has(DataComponents.FOOD) || other.has(DataComponents.CONSUMABLE)) && !(other.getItem() instanceof Vial)
 				&& !(other.getItem() instanceof Antidote) && Poisons.KIND != null && other.get(Poisons.KIND) == null;
 			boolean bottle = other.is(Items.GLASS_BOTTLE);

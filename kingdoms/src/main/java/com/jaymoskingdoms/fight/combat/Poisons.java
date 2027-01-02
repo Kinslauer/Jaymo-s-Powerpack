@@ -6,6 +6,12 @@ import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.fight.stealth.Senses;
 import com.mojang.serialization.Codec;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
@@ -27,13 +33,14 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -43,13 +50,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
-
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.WeakHashMap;
 
 /**
  * Poisons and the poisoned state (fifth edition's poisoned and the four kinds of poison, Andy's pick B7). Being poisoned
@@ -307,12 +307,22 @@ public final class Poisons {
 
 	// ---- the four ways -----------------------------------------------------------------------------------------------
 
-	/** A blow with a coated blade carries the poison, for {@link #COAT_HITS} blows. Melee only. */
+	/**
+	 * A blow with a coated blade carries the poison, for {@link #COAT_HITS} blows: struck with it in hand, or thrown (a kunai,
+	 * a thrown dagger or sword, a trident: whatever flies as the blade itself, {@link #thrown}).
+	 */
 	public static float dealt(LivingEntity target, DamageSource source, float amount) {
-		if (amount <= 0.0F || !(source.getEntity() instanceof LivingEntity attacker) || source.getDirectEntity() != attacker || Senses.cooling(target, source)) {
+		if (amount <= 0.0F || !(source.getEntity() instanceof LivingEntity attacker) || Senses.cooling(target, source)) {
 			return amount;
 		}
-		ItemStack weapon = attacker.getMainHandItem();
+		ItemStack weapon;
+		if (source.getDirectEntity() == attacker) {
+			weapon = attacker.getMainHandItem();
+		} else if (source.getDirectEntity() instanceof AbstractArrow flying) {
+			weapon = flying.getPickupItemStackOrigin();
+		} else {
+			return amount;
+		}
 		Integer hits = weapon.get(COAT);
 		Kind kind = Kind.of(weapon.get(KIND));
 		if (hits == null || kind == null) {
@@ -326,6 +336,42 @@ public final class Poisons {
 		}
 		dose(target, kind);
 		return amount;
+	}
+
+	/**
+	 * {@code thrower} throws {@code thrown}, one of a coated stack (a kunai from its stack): it takes one blow of the coat
+	 * and the stack keeps the rest. A blade thrown whole (the last of a stack, a dagger) takes its coat with it.
+	 */
+	public static void thrown(Player thrower, ItemStack thrown) {
+		Integer hits = COAT == null ? null : thrown.get(COAT);
+		if (hits == null) {
+			return;
+		}
+		for (InteractionHand hand : InteractionHand.values()) {
+			ItemStack left = thrower.getItemInHand(hand);
+			if (left != thrown && left.is(thrown.getItem()) && left.get(COAT) != null) {
+				thrown.set(COAT, 1);
+				if (hits <= 1) {
+					left.remove(COAT);
+					left.remove(KIND);
+				} else {
+					left.set(COAT, hits - 1);
+				}
+				return;
+			}
+		}
+	}
+
+	/** A coated blade in flight drips its poison's colour behind it (every other tick). */
+	public static void flying(AbstractArrow blade) {
+		if (KIND == null || blade.tickCount % 2 != 0 || blade.getDeltaMovement().lengthSqr() < 0.01 || !(blade.level() instanceof ServerLevel level)) {
+			return;
+		}
+		ItemStack item = blade.getPickupItemStackOrigin();
+		Kind kind = item.get(COAT) == null ? null : Kind.of(item.get(KIND));
+		if (kind != null) {
+			Fx.burst(level, blade.getX(), blade.getY(), blade.getZ(), kind.color, 0.5F, 1, 0.03, 0.03, 0.03);
+		}
 	}
 
 	/** Someone eats or drinks {@code stack}: a dosed one doses them. */
