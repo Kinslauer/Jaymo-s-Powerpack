@@ -41,6 +41,8 @@ final class PoseCarry {
 	static final float TICKS = 6.0F, LOST = 3.0F;
 	/** A bone that moves further than this at once (model pixels) is put away or brought out, not moved. */
 	private static final float AWAY = 48.0F;
+	/** A bone smaller than this, of its own size, is hidden. */
+	private static final float GONE = 0.05F;
 	private static final int MOST = 8;
 	private static final Variable CLOCK = MathParser.getVariableFor("query.anim_time");
 
@@ -56,6 +58,8 @@ final class PoseCarry {
 	/** How each bone was last drawn, and how far that was from the animation now playing. */
 	private Quaternionf[] last = {}, off = {};
 	private float[] lastAt = {}, offAt = {};
+	/** The same for how big each bone is drawn. */
+	private float[] lastSize = {}, offSize = {};
 	private final @Nullable Animation[] playing = new Animation[MOST];
 	private final Quaternionf turn = new Quaternionf();
 	private final Vector3f angles = new Vector3f();
@@ -127,7 +131,7 @@ final class PoseCarry {
 		for (int i = 0, o = 0; i < this.bones.length; i++, o += 3) {
 			GeoBone bone = this.bones[i];
 			BoneSnapshot snap = bone.frameSnapshot;
-			float x = 0.0F, y = 0.0F, z = 0.0F;
+			float x = 0.0F, y = 0.0F, z = 0.0F, wide = 1.0F, high = 1.0F, deep = 1.0F;
 			if (snap == null) {
 				this.turn.rotationZYX(bone.baseRotZ(), bone.baseRotY(), bone.baseRotX());
 			} else {
@@ -135,6 +139,9 @@ final class PoseCarry {
 				x = snap.getTranslateX();
 				y = snap.getTranslateY();
 				z = snap.getTranslateZ();
+				wide = snap.getScaleX();
+				high = snap.getScaleY();
+				deep = snap.getScaleZ();
 			}
 			Quaternionf off = this.off[i];
 			if (start) {
@@ -148,10 +155,17 @@ final class PoseCarry {
 				this.offAt[o] = away ? 0.0F : dx;
 				this.offAt[o + 1] = away ? 0.0F : dy;
 				this.offAt[o + 2] = away ? 0.0F : dz;
+				// (what's made next to nothing is hidden, and shown again, at once)
+				boolean hides = Math.min(wide, Math.min(high, deep)) < GONE || Math.min(this.lastSize[o], Math.min(this.lastSize[o + 1], this.lastSize[o + 2])) < GONE;
+				this.offSize[o] = hides ? 0.0F : this.lastSize[o] - wide;
+				this.offSize[o + 1] = hides ? 0.0F : this.lastSize[o + 1] - high;
+				this.offSize[o + 2] = hides ? 0.0F : this.lastSize[o + 2] - deep;
 			}
 			if (this.easing) {
 				boolean turned = off.w < 0.99999F, moved = Math.abs(this.offAt[o]) + Math.abs(this.offAt[o + 1]) + Math.abs(this.offAt[o + 2]) > 1.0E-2F;
-				if ((turned || moved) && snap == null) {
+				// (a folded wing's skin is drawn narrower: it's spread with the wing)
+				boolean sized = Math.abs(this.offSize[o]) + Math.abs(this.offSize[o + 1]) + Math.abs(this.offSize[o + 2]) > 1.0E-3F;
+				if ((turned || moved || sized) && snap == null) {
 					snap = snapshots.get(bone);
 				}
 				if (turned) {
@@ -165,11 +179,20 @@ final class PoseCarry {
 					z += this.offAt[o + 2] * share;
 					snap.setTranslation(x, y, z);
 				}
+				if (sized) {
+					wide += this.offSize[o] * share;
+					high += this.offSize[o + 1] * share;
+					deep += this.offSize[o + 2] * share;
+					snap.setScale(wide, high, deep);
+				}
 			}
 			this.last[i].set(this.turn);
 			this.lastAt[o] = x;
 			this.lastAt[o + 1] = y;
 			this.lastAt[o + 2] = z;
+			this.lastSize[o] = wide;
+			this.lastSize[o + 1] = high;
+			this.lastSize[o + 2] = deep;
 		}
 	}
 
@@ -269,5 +292,7 @@ final class PoseCarry {
 		}
 		this.lastAt = new float[this.bones.length * 3];
 		this.offAt = new float[this.bones.length * 3];
+		this.lastSize = new float[this.bones.length * 3];
+		this.offSize = new float[this.bones.length * 3];
 	}
 }

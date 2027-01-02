@@ -18,10 +18,17 @@ final class WyrmSteps {
 	private static final float ASTRAY = 6.0F, SETTLES = 6.0F, SLOWEST = 14.0F, QUICKEST = 3.0F, STILL = 1.0F;
 	/** Farther than this from its place a foot can't stay down. */
 	private static final float REACH = 30.0F;
+	/**
+	 * Faster than this (pixels a tick) no leg keeps up with the ground: it bounds, its feet clear of the ground by so much all the way round, until
+	 * it's slower than the next again. A round takes so many ticks, with so much of a stride to each side, and it goes over to that in so many.
+	 */
+	private static final float BOUNDS = 18.5F, BOUNDED = 17.0F, CLEAR = 2.5F, ROUND = 10.0F, BOUND_HALF = 18.0F, TAKES_OFF = 6.0F;
 	/** In the air the feet get this much nearer to where they reach down to in a tick. */
 	private static final float LETS_GO = 0.3F;
 	/** Farther than this in one go (pixels) it was put there. */
 	private static final float PUT = 300.0F;
+	/** At a bound, how far the hind feet are behind the fore ones, and the left behind the right (of a round). */
+	private static final float BEHIND = 0.45F, APART = 0.1F;
 	private static final float FORGOTTEN = 20.0F;
 	private static final float EASE = 0.05F;
 
@@ -35,6 +42,8 @@ final class WyrmSteps {
 	private float pace, age = Float.NaN;
 	private double x, z;
 	private boolean ground = true;
+	/** How far it has gone over to bounding (0 to 1), or under 0 when it doesn't. */
+	private float bounds = -1.0F;
 
 	/** As it stands, {@code rest} the places of its feet. */
 	void stand(float[] rest) {
@@ -45,6 +54,7 @@ final class WyrmSteps {
 			this.did[i] = false;
 		}
 		this.cycle = this.run = this.pace = 0.0F;
+		this.bounds = -1.0F;
 		this.ground = true;
 	}
 
@@ -85,11 +95,21 @@ final class WyrmSteps {
 			}
 			this.cycle = wrap(this.cycle + goes * 0.3F);
 			this.ground = false;
+			this.bounds = -1.0F;
 			return;
 		}
 		boolean moves = this.pace > STILL;
 		if (!this.ground) {
 			this.ground = true;
+			land(moves, rest, half, duty, gone);
+			return;
+		}
+		if (this.pace > (this.bounds < 0.0F ? BOUNDS : BOUNDED)) {
+			bound(dt, gone < 0.0F, rest, lift);
+			return;
+		}
+		if (this.bounds >= 0.0F) {
+			this.bounds = -1.0F;
 			land(moves, rest, half, duty, gone);
 			return;
 		}
@@ -138,6 +158,31 @@ final class WyrmSteps {
 			this.along[i] = this.from[i] + (aim - this.from[i]) * on;
 			this.high[i] = Math.max(0.0F, this.fromHigh[i] * (1.0F - on) + lift[i] * (0.3F + 0.7F * full) * (float) Math.sin(Math.PI * s));
 		}
+	}
+
+	/** On by {@code dt} ticks at a bound: both fore feet together, then both hind ones, none of them on the ground. */
+	private void bound(float dt, boolean backward, float[] rest, float[] lift) {
+		if (this.bounds < 0.0F) {
+			this.bounds = 0.0F;
+			for (int i = 0; i < 4; i++) {
+				this.from[i] = this.along[i];
+				this.fromHigh[i] = this.high[i];
+				this.swing[i] = 0.0F;
+				this.did[i] = false;
+			}
+		}
+		this.bounds = Math.min(1.0F, this.bounds + dt / TAKES_OFF);
+		this.cycle = wrap(this.cycle + (backward ? -dt : dt) / ROUND);
+		float s = this.bounds, on = s * s * (3.0F - 2.0F * s);
+		for (int i = 0; i < 4; i++) {
+			double turn = 2.0 * Math.PI * (this.cycle + (i < 2 ? 0.0F : BEHIND) + ((i & 1) == 1 ? APART : 0.0F));
+			this.along[i] = mix(this.from[i], rest[i] - BOUND_HALF * (float) Math.cos(turn), on);
+			this.high[i] = Math.max(Math.min(CLEAR, this.fromHigh[i] + CLEAR * 2.0F * s), mix(this.fromHigh[i], CLEAR + lift[i] * 0.5F * (1.0F - (float) Math.sin(turn)), on));
+		}
+	}
+
+	private static float mix(float a, float b, float t) {
+		return a + (b - a) * t;
 	}
 
 	/** Down again: two feet across from each other stand where they are, and the other two go straight on to their next step; at no pace, all four stand. */

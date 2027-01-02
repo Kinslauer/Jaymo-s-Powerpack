@@ -65,7 +65,8 @@
   and a landed plunge, like any change of pose, goes on with the turn it was in and slows down, where it stopped and set off again.
   A hand slides along the shaft at half the pace, and elbows bend a little slower: a spear's thrust had an arm jump 45 degrees.
 - **Looking down over folded arms**: the head is raised on its neck until the chin lies on the arm (2.6 pixels at most, and no further than it's tipped). It went into the arm.
-- **Epic Knights' surcoats** hang over the thighs: below the belt each half, in front and behind, is taken along by the leg that comes against it. The coat was
+- **Epic Knights' surcoats** hang over the thighs: below the belt each half, in front and behind, is taken along by the leg that comes against it. Over legs set
+  apart it's wider towards the hem, so a knee no longer stands out through its side. The coat was
   one stiff board that every step and crouch went through. Its underside, which has no picture, is left out. The model itself isn't changed.
 - **Legs stay out of a stair or block** beside the body: a wide stance's foot is drawn in under its hip.
 - **Armour that poses itself** (Epic Knights, Knight Armor Weapons) now stands, fights, crouches and lies as the body in it does, and bends at the elbow and the knee

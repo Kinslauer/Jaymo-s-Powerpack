@@ -1,6 +1,7 @@
 # Dragons pass from one move into the next without springing
 - **Between moves**: a dragon's pose is carried from one animation into the next over six ticks, instead of by way of its
   built pose. Landing, a wing sweep, a tail sweep, a stretch and setting off at a walk no longer snap a wing or a claw round in one tick.
+- **Taking off**: the skin of a folded wing, which is drawn narrower, spreads with the wing. Zephyrus's was at its full width at once.
 - **Walking**: the legs step in time with the walk animation and the body's bob, with the order, length and timing of its
   own steps, and a planted foot stays where it is. Toes of a walking foot lie flat.
 - **Ignivorus's wings** fold finger by finger on their own joints, so a finger bone no longer flips over half way. They open

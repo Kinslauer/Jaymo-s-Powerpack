@@ -17,8 +17,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A coat on the trunk that hangs down over the thighs, made in one stiff box: each step and every stance had a thigh go through it. Below
- * the belt it's drawn in four, in front and behind, right and left, each of which a thigh that comes against it takes along. With the legs
- * straight down it's as it was made. Only the picture: the model it's taken from isn't changed.
+ * the belt it's drawn in four, in front and behind, right and left, each of which a thigh that comes against it takes along, and it's wider
+ * towards its hem over legs set apart. With the legs straight down it's as it was made. Only the picture: the model it's taken from isn't changed.
  */
 final class HungCoat {
 	/** The belt, where the hanging part starts; a box from over {@link #HIGH} to under {@link #LOW}, and no thinner than {@link #THICK}, is such a coat (pixels). */
@@ -27,6 +27,8 @@ final class HungCoat {
 	private static final float LEG = 2.25F, PLATED = 3.1F, GRAZE = 0.3F;
 	/** How far each part swings at the most (radians). */
 	private static final float MOST = 1.75F;
+	/** How much wider its hem gets on either side at the most, and from how far under the belt a leg widens it (pixels). */
+	private static final float WIDEST = 6.0F, WIDENS = 3.0F;
 	/** Where down a leg it's looked at (pixels). */
 	private static final float[] DOWN = {0.0F, 3.0F, 6.0F, 9.0F, 12.0F};
 	private static final float KNEE = 6.0F;
@@ -37,6 +39,9 @@ final class HungCoat {
 	long used;
 	/** How far down from the belt it goes (pixels). */
 	private float length;
+	/** How far out it goes to a side, and how much further its hem is out on the right and on the left now (pixels). */
+	private float half;
+	private final float[] wide = new float[2];
 	/** In front on the right and the left, behind on the right and the left. */
 	private final ModelPart[] hung = new ModelPart[4];
 
@@ -68,7 +73,7 @@ final class HungCoat {
 		ModelPartCubesAccessor access = (ModelPartCubesAccessor) (Object) coat;
 		List<ModelPart.Cube> whole = new ArrayList<>();
 		List<List<ModelPart.Cube>> low = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
-		float front = 0.0F, back = 0.0F, hem = 0.0F;
+		float front = 0.0F, back = 0.0F, hem = 0.0F, half = 0.0F;
 		for (ModelPart.Cube cube : access.jaymoskitchen$cubes()) {
 			if (is(cube)) {
 				// (its faces are where it's drawn: a box made bigger all round doesn't say so itself)
@@ -77,10 +82,12 @@ final class HungCoat {
 						front = Math.min(front, v.z());
 						back = Math.max(back, v.z());
 						hem = Math.max(hem, v.y());
+						half = Math.max(half, v.x());
 					}
 				}
 			}
 		}
+		HungCoat made = new HungCoat(new ModelPart(whole, new LinkedHashMap<>(access.jaymoskitchen$children())));
 		for (ModelPart.Cube cube : access.jaymoskitchen$cubes()) {
 			if (!is(cube)) {
 				whole.add(cube);
@@ -90,17 +97,17 @@ final class HungCoat {
 				if (hem(face)) {
 					continue;
 				}
-				add(whole, cut(face, 1, BELT, false), 0.0F);
+				add(whole, cut(face, 1, BELT, false), 0.0F, null, 0);
 				ModelPart.Polygon under = cut(face, 1, BELT, true);
 				for (int i = 0; i < 4 && under != null; i++) {
 					ModelPart.Polygon side = cut(under, 0, 0.0F, (i & 1) == 1);
-					add(low.get(i), side == null ? null : cut(side, 2, 0.0F, i >= 2), i < 2 ? front : back);
+					add(low.get(i), side == null ? null : cut(side, 2, 0.0F, i >= 2), i < 2 ? front : back, made, i & 1);
 				}
 			}
 		}
-		Map<String, ModelPart> children = new LinkedHashMap<>(access.jaymoskitchen$children());
-		HungCoat made = new HungCoat(new ModelPart(whole, children));
+		Map<String, ModelPart> children = ((ModelPartCubesAccessor) (Object) made.part).jaymoskitchen$children();
 		made.length = hem - BELT;
+		made.half = half;
 		for (int i = 0; i < 4; i++) {
 			ModelPart hung = made.hung[i] = new ModelPart(low.get(i), Map.of());
 			hung.y = BELT;
@@ -114,6 +121,7 @@ final class HungCoat {
 	void hang(ModelPart trunk, ModelPart right, ModelPart left, float[] bends, boolean plated) {
 		SWING[0] = SWING[1] = SWING[2] = SWING[3] = 0.0F;
 		TRUNK.rotationZYX(trunk.zRot, trunk.yRot, trunk.xRot).conjugate();
+		this.wide[0] = this.wide[1] = 0.0F;
 		float thick = plated ? PLATED : LEG;
 		for (int i = 0; i < 2; i++) {
 			ModelPart leg = i == 0 ? right : left;
@@ -135,7 +143,13 @@ final class HungCoat {
 					// (what's over the belt is the coat's upper part's: less and less the higher it is)
 					float swing = out <= 0.0F || low <= -3.0F ? 0.0F : Math.min(MOST, (float) Math.atan2(out, Math.max(low, 0.0F) + 0.5F)) * Math.min(1.0F, 1.0F + low / 3.0F);
 					// (and what's under its hem is out of it)
-					swing *= Mth.clamp((this.length + 2.0F - Mth.sqrt(low * low + Math.max(out, 0.0F) * Math.max(out, 0.0F))) / 3.0F, 0.0F, 1.0F);
+					float along = Mth.sqrt(low * low + Math.max(out, 0.0F) * Math.max(out, 0.0F)), in = Mth.clamp((this.length + 2.0F - along) / 3.0F, 0.0F, 1.0F);
+					swing *= in;
+					float beside = Math.abs(POINT.x) - this.half - GRAZE;
+					if (beside > 0.0F && low > -WIDENS) {
+						int side = POINT.x < 0.0F ? 0 : 1;
+						this.wide[side] = Math.max(this.wide[side], Math.min(WIDEST, beside * this.length / Math.max(along, WIDENS)) * in * Math.min(1.0F, 1.0F + low / WIDENS));
+					}
 					// (a leg that's over on the other side takes that one along too)
 					int to = behind ? 2 : 0;
 					SWING[to] = Math.max(SWING[to], swing * Mth.clamp(0.5F - POINT.x, 0.0F, 1.0F));
@@ -148,9 +162,9 @@ final class HungCoat {
 		}
 	}
 
-	private static void add(List<ModelPart.Cube> to, ModelPart.@Nullable Polygon face, float z) {
+	private static void add(List<ModelPart.Cube> to, ModelPart.@Nullable Polygon face, float z, @Nullable HungCoat coat, int side) {
 		if (face != null) {
-			to.add(new Sheet(z == 0.0F ? face : moved(face, z)));
+			to.add(new Sheet(z == 0.0F ? face : moved(face, z), coat, side));
 		}
 	}
 
@@ -210,27 +224,34 @@ final class HungCoat {
 	private static final class Sheet extends ModelPart.Cube {
 		private static final Vector3f NORMAL = new Vector3f(), AT = new Vector3f();
 		private final ModelPart.Polygon face;
+		/** The coat whose hem this goes down to, and on which side of it; null over the belt. */
+		private final @Nullable HungCoat coat;
+		private final int side;
 
-		Sheet(ModelPart.Polygon face) {
-			this(face, face.vertices());
+		Sheet(ModelPart.Polygon face, @Nullable HungCoat coat, int side) {
+			this(face, face.vertices(), coat, side);
 		}
 
-		private Sheet(ModelPart.Polygon face, ModelPart.Vertex[] v) {
-			this(face, Math.min(v[0].x(), v[2].x()), Math.min(v[0].y(), v[2].y()), Math.min(v[0].z(), v[2].z()), Math.abs(v[0].x() - v[2].x()),
+		private Sheet(ModelPart.Polygon face, ModelPart.Vertex[] v, @Nullable HungCoat coat, int side) {
+			this(face, coat, side, Math.min(v[0].x(), v[2].x()), Math.min(v[0].y(), v[2].y()), Math.min(v[0].z(), v[2].z()), Math.abs(v[0].x() - v[2].x()),
 				Math.abs(v[0].y() - v[2].y()), Math.abs(v[0].z() - v[2].z()));
 		}
 
-		private Sheet(ModelPart.Polygon face, float x, float y, float z, float wide, float high, float deep) {
+		private Sheet(ModelPart.Polygon face, @Nullable HungCoat coat, int side, float x, float y, float z, float wide, float high, float deep) {
 			super(0, 0, x, y, z, wide, high, deep, 0.0F, 0.0F, 0.0F, false, 64.0F, 32.0F, Set.of());
 			this.face = face;
+			this.coat = coat;
+			this.side = side;
 		}
 
 		@Override
 		public void compile(PoseStack.Pose pose, VertexConsumer out, int light, int overlay, int color) {
 			Vector3fc own = this.face.normal();
 			Vector3f n = pose.transformNormal(own.x(), own.y(), own.z(), NORMAL);
+			// (as much wider as it's nearer the hem and further from the middle)
+			float wider = this.coat == null ? 0.0F : this.coat.wide[this.side] / (this.coat.half * this.coat.length);
 			for (ModelPart.Vertex v : this.face.vertices()) {
-				Vector3f at = pose.pose().transformPosition(v.worldX(), v.worldY(), v.worldZ(), AT);
+				Vector3f at = pose.pose().transformPosition(v.worldX() * (1.0F + wider * Math.max(v.y(), 0.0F)), v.worldY(), v.worldZ(), AT);
 				out.addVertex(at.x, at.y, at.z, color, v.u(), v.v(), overlay, light, n.x, n.y, n.z);
 			}
 		}
