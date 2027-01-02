@@ -173,6 +173,11 @@ final class HomelessNights {
 			}
 			return;
 		}
+		if (MoonFestival.going(v)) {
+			// (dancing till morning: no bed is missed)
+			NIGHTS.remove(id);
+			return;
+		}
 		if (v.isSleeping() || v.isPassenger() || Frights.afraid(id) || Frights.scared(id) || Frights.covering(id) != null || Downed.isDowned(v)
 			|| McaCompat.busy(v) || McaCompat.panicking(v) || Comrades.target(v) != null || v.hurtTime > 0 || Neighbours.meeting(v)
 			|| SitDownTalks.busy(v) || v instanceof Worker w && w.role() >= 0 && !Rulers.offDuty(v, w, Royals.timeOfDay(level))) {

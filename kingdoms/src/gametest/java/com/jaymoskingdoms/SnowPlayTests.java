@@ -128,8 +128,9 @@ public final class SnowPlayTests {
 			frost.getMethod("points", LivingEntity.class).invoke(null, husk));
 		// it breaks out by itself (ten cracks, one every 15 ticks), unharmed, and stays out. (Looked at within the seven
 		// seconds a body with no mind to walk off can stand in the powder snow the ice leaves before that hurts.)
-		helper.runAfterDelay(100, () -> check(helper, husk.getHealth() == whole, "the ice hurt it: %s of %s, by %s of %s", husk.getHealth(), whole, husk.getLastDamageSource(),
-			husk.getLastDamageSource() == null ? null : husk.getLastDamageSource().getEntity()));
+		helper.runAfterDelay(100, () -> check(helper, husk.getHealth() == whole, "the ice hurt it: %s of %s, by %s of %s (most health %s: %s)", husk.getHealth(), whole, husk.getLastDamageSource(),
+			husk.getLastDamageSource() == null ? null : husk.getLastDamageSource().getEntity(), husk.getMaxHealth(),
+			husk.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).getModifiers()));
 		helper.runAfterDelay(230, () -> {
 			try {
 				check(helper, !(boolean) solid.invoke(null, husk), "it got out");

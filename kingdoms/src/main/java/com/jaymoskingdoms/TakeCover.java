@@ -162,11 +162,11 @@ final class TakeCover {
 		}
 	}
 
-	/** Who takes cover: not a guard at a post, not the brave, not a hermit come down to the town or anyone staying up to look at a falling world, not anyone busy being held, hurt or asleep. */
+	/** Who takes cover: not a guard at a post, not the brave, not a hermit come down to the town or anyone staying up to look at a falling world, not anyone at the full moon festival (it's held in the open, at night, and never in the rain: {@link MoonFestival}), not anyone busy being held, hurt or asleep. */
 	private static boolean wantsCover(Villager v) {
 		return !Temperaments.fearless(v) && !BlastFright.standsGround(v) && !v.isSleeping() && !v.isPassenger() && !Downed.isDowned(v)
 			&& !v.hasAttached(Captives.CAPTIVE) && !Thralls.isThrall(v) && !Drifters.is(v)
-			&& !Hermits.is(v) && !SkyBelief.up(v);
+			&& !Hermits.is(v) && !SkyBelief.up(v) && !MoonFestival.going(v);
 	}
 
 	private static void cover(ServerLevel level, Villager v, boolean heavy, boolean night, long now, Set<BlockPos> taken) {
