@@ -155,7 +155,22 @@ jobs:
           for try in 1 2 3 4 5; do sh ./gradlew --version --no-daemon && break; sleep $((try * 20)); done
           sh ./gradlew -p tools/flesh/rig extraMods --no-daemon
           ls play
-          xvfb-run -a -s "-screen 0 1280x1024x24" sh ./gradlew -p tools/flesh/rig runFilm --no-daemon --stacktrace
+          # (now and then the game finds no screen to draw on and waits for ever: it's ended and started again)
+          for try in 1 2 3; do
+            : > "$RUNNER_TEMP/film.log"
+            setsid xvfb-run -a -s "-screen 0 1280x1024x24" sh ./gradlew -p tools/flesh/rig runFilm --no-daemon --stacktrace > "$RUNNER_TEMP/film.log" 2>&1 &
+            film=$!
+            tail -n +1 -f "$RUNNER_TEMP/film.log" --pid=$film &
+            blind=
+            while kill -0 $film 2>/dev/null; do
+              if grep -q "Failed to create backend Vulkan" "$RUNNER_TEMP/film.log"; then blind=1; kill -TERM -- -$film; sleep 5; kill -KILL -- -$film 2>/dev/null || true; break; fi
+              sleep 5
+            done
+            if wait $film; then exit 0; fi
+            [ -n "$blind" ] || exit 1
+            echo "no screen on try $try"
+          done
+          exit 1
       - name: What came of each case
         if: always() && matrix.census
         run: python3 tools/flesh/census_report.py out/census.tsv | tee -a "$GITHUB_STEP_SUMMARY"
