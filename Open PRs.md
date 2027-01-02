@@ -1,9 +1,9 @@
 ---
-updated: 2027-01-01 21:18
+updated: 2027-01-01 21:27
 ---
 # Open PRs
 
-5 open, as of 2027-01-01 21:18. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+4 open, as of 2027-01-01 21:27. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4642](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4642) The old fight features are back: lunge, circling, stepping back, punishing, flinching, losing heart (draft)
@@ -24,11 +24,6 @@ Andy merges only on "merge", one at a time.
 ## [#4670](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4670) Baskets, fishing nets and a boiling pot for the shore (fg-nets) (draft)
 - **Branch:** `claude/shore-things` · **Updated:** 2027-01-02 (today)
 - **Checks:** ❌ failing: Kingdoms game tests
-- **Agent:** no agent note
-
-## [#4671](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4671) No white outline on a shade; lighthouse beam stays soft under shaders
-- **Branch:** `claude/project-thread-urvjvf` · **Updated:** 2027-01-02 (today)
-- **Checks:** ⏳ 1 of 11 running
 - **Agent:** no agent note
 
 ## Work with no PR

@@ -1,0 +1,91 @@
+# L10a Strokes one to four: the ringer, low. NEVER RUN IN THE GAME.
+# The Maelstrom stands 200 ticks (DarktideMaelstrom.TICKS), so the nine strokes are three takes, each under its own dome.
+# --- get ready (not filmed)
+java Stop
+java HindBeam off
+cmd gamemode survival @p
+java HindMan
+cmd kingdom disaster clear
+cmd weather clear 1000000
+java HindUp
+java Wipe
+cmd effect give @p minecraft:resistance infinite 2 true
+cmd item replace entity @p armor.head with minecraft:air
+cmd tick rate 20
+wait 90
+key key.hotbar.9 tap
+wait 4
+key key.hotbar.1 tap
+wait 4
+# the living go down the void, not /kill: that would lay extra bodies in the yard. Bodies from the last part stay.
+java HindClear
+cmd time set 18000
+cmd powerdebug darktide shade
+wait 56
+cmd effect clear @p minecraft:darkness
+cmd effect give @p minecraft:resistance infinite 2 true
+cmd powerdebug darktide ready
+cmd powerdebug darktide flow 100
+cmd tp @p {2.2,0,1.6}
+wait 4
+face {2.85,2.6,2.8}
+cmd summon minecraft:drowned {-0.6,0,-2.4} {Tags:["jaymoskingdoms.rival_rolled","jaymoskingdoms.tale_book_rolled","hind","h0"],PersistenceRequired:1b,Rotation:[0f,0f],NoAI:1b,Health:60f,attributes:[{id:"minecraft:max_health",base:60}]}
+cmd summon minecraft:drowned {1.35,0,-3.2} {Tags:["jaymoskingdoms.rival_rolled","jaymoskingdoms.tale_book_rolled","hind","h1"],PersistenceRequired:1b,Rotation:[0f,0f],NoAI:1b,Health:60f,attributes:[{id:"minecraft:max_health",base:60}]}
+cmd summon minecraft:drowned {3.9,0,-3.4} {Tags:["jaymoskingdoms.rival_rolled","jaymoskingdoms.tale_book_rolled","hind","h2"],PersistenceRequired:1b,Rotation:[0f,0f],NoAI:1b,Health:60f,attributes:[{id:"minecraft:max_health",base:60}]}
+cmd summon minecraft:drowned {6.4,0,-2.6} {Tags:["jaymoskingdoms.rival_rolled","jaymoskingdoms.tale_book_rolled","hind","h3"],PersistenceRequired:1b,Rotation:[0f,0f],NoAI:1b,Health:60f,attributes:[{id:"minecraft:max_health",base:60}]}
+cmd summon minecraft:drowned {-0.2,0,-4.2} {Tags:["jaymoskingdoms.rival_rolled","jaymoskingdoms.tale_book_rolled","hind","h4"],PersistenceRequired:1b,Rotation:[0f,0f],NoAI:1b,Health:60f,attributes:[{id:"minecraft:max_health",base:60}]}
+cmd summon minecraft:drowned {5.2,0,-4.2} {Tags:["jaymoskingdoms.rival_rolled","jaymoskingdoms.tale_book_rolled","hind","h5"],PersistenceRequired:1b,Rotation:[0f,0f],NoAI:1b,Health:60f,attributes:[{id:"minecraft:max_health",base:60}]}
+cmd summon minecraft:drowned {0.6,0,-1.6} {Tags:["jaymoskingdoms.rival_rolled","jaymoskingdoms.tale_book_rolled","hind","har"],PersistenceRequired:1b,Rotation:[0f,0f],NoAI:1b,Health:60f,attributes:[{id:"minecraft:max_health",base:60}],equipment:{mainhand:{id:"jaymoskingdoms:harpoon",count:1}},drop_chances:{mainhand:0.0f}}
+cmd summon minecraft:drowned {5.6,0,-1.2} {Tags:["jaymoskingdoms.rival_rolled","jaymoskingdoms.tale_book_rolled","hind","bos"],PersistenceRequired:1b,Rotation:[0f,0f],NoAI:1b,Health:60f,attributes:[{id:"minecraft:max_health",base:60}],equipment:{mainhand:{id:"minecraft:iron_axe",count:1}},drop_chances:{mainhand:0.0f}}
+cmd summon minecraft:drowned {3.35,0,-1.28} {Tags:["jaymoskingdoms.rival_rolled","jaymoskingdoms.tale_book_rolled","hind","cap"],PersistenceRequired:1b,Rotation:[0f,0f],NoAI:1b,Health:60f,attributes:[{id:"minecraft:max_health",base:60}],equipment:{mainhand:{id:"jaymoskingdoms:iron_scimitar",count:1}},drop_chances:{mainhand:0.0f}}
+wait 5
+java HindDress hp
+wait 5
+view third
+java HindView
+fov 54
+cam {4.70,1.75,5.20} {2.30,2.35,1.80}
+cmd effect clear @p minecraft:invisibility
+hud off
+wait 10
+# the dome: it starts 12 ticks into the hold, and its own 40 tick camera move is over before we roll
+key key.jaymospowers.ultimate down
+wait 20
+key key.jaymospowers.ultimate up
+key key.jaymospowers.skip_cinematic tap
+wait 34
+cam {4.70,1.75,5.20} {2.30,2.35,1.80}
+# --- roll
+cmd tick rate 10
+wait 2
+rec @TAKE@
+path 134 {4.70,1.75,5.20;2.30,2.35,1.80} {4.40,1.85,4.80;2.30,2.35,1.80}
+wait 20
+key key.use tap
+cmd execute as @e[tag=h1,limit=1] run data merge entity @s {NoAI:0b}
+cmd damage @e[tag=h1,limit=1,sort=nearest] 1000 minecraft:generic_kill by @p
+wait 42
+key key.use tap
+cmd execute as @e[tag=h4,limit=1] run data merge entity @s {NoAI:0b}
+cmd damage @e[tag=h4,limit=1,sort=nearest] 1000 minecraft:generic_kill by @p
+wait 34
+key key.use tap
+cmd execute as @e[tag=h2,limit=1] run data merge entity @s {NoAI:0b}
+cmd damage @e[tag=h2,limit=1,sort=nearest] 1000 minecraft:generic_kill by @p
+wait 26
+key key.use tap
+cmd execute as @e[tag=h3,limit=1] run data merge entity @s {NoAI:0b}
+cmd damage @e[tag=h3,limit=1,sort=nearest] 1000 minecraft:generic_kill by @p
+wait 12
+stop
+# --- back to normal
+key key.jaymospowers.ability_1 up
+key key.jaymospowers.ability_2 up
+key key.jaymospowers.ability_3 up
+key key.jaymospowers.ultimate up
+key key.jaymospowers.guard up
+key key.sneak up
+key key.attack up
+cmd tick rate 20
+camoff
+hud on

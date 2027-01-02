@@ -1,0 +1,91 @@
+# Page shot 5: the captain is parried, then the R slash (the Sheath Cut) ends him.
+java Stop
+java HindBeam off
+cmd gamemode survival @p
+java HindMan
+cmd kingdom disaster clear
+cmd fill -1541 72 -2244 -1522 75 -2220 minecraft:air replace minecraft:water
+cmd weather clear 1000000
+cmd weather clear 1000000
+java HindUp
+cmd item replace entity @p armor.head with jaymoskingdoms:straw_hat
+cmd tick rate 20
+java HindForm off
+java HindClear
+java Wipe
+java HindBlood clear
+cmd time set 18000
+cmd powerdebug darktide ready
+cmd powerdebug darktide flow 100
+cmd tp @p {0.2,0,-2.7}
+wait 4
+face {0.2,1.5,-9}
+cmd item replace entity @p weapon.mainhand with minecraft:air
+cmd item replace entity @p weapon.offhand with minecraft:air
+wait 3
+key key.jaymospowers.web_symbiote tap
+wait 15
+cmd summon minecraft:drowned {0.2,0,-5.6} {Tags:["jaymoskingdoms.rival_rolled","jaymoskingdoms.tale_book_rolled","hind","cap"],PersistenceRequired:1b,NoAI:1b,Rotation:[0f,0f],Health:60f,attributes:[{id:"minecraft:max_health",base:60}]}
+cmd summon minecraft:drowned {5.2,0,-6.6} {Tags:["jaymoskingdoms.rival_rolled","jaymoskingdoms.tale_book_rolled","hind","bos"],PersistenceRequired:1b,NoAI:1b,Rotation:[50f,0f],Health:60f,attributes:[{id:"minecraft:max_health",base:60}]}
+cmd summon minecraft:drowned {6.6,0,-4.6} {Tags:["jaymoskingdoms.rival_rolled","jaymoskingdoms.tale_book_rolled","hind","h0"],PersistenceRequired:1b,NoAI:1b,Rotation:[75f,0f],Health:60f,attributes:[{id:"minecraft:max_health",base:60}]}
+wait 3
+java HindDress hp
+cmd fill -1538 72 -2240 -1534 73 -2233 minecraft:air
+java Mode
+view third
+java HindView
+fov 46
+cam {-4.9,1.6,-4.1} {0.2,1.05,-4.5}
+cmd effect clear @p
+hud off
+wait 20
+# --- roll
+cmd tick rate 10
+wait 2
+java HindLog 130 3
+rec @TAKE@
+path 125 {-4.9,1.6,-4.1;0.2,1.05,-4.5} {-4.5,1.45,-4.5;0.1,0.9,-4.9}
+java FightHind parry 5 set 1.95 14,26,5
+wait 6
+cmd data merge entity @e[tag=cap,limit=1] {NoAI:0b}
+wait 68
+cmd kill @e[type=minecraft:item,distance=..30]
+wait 3
+cmd kill @e[type=minecraft:item,distance=..30]
+wait 3
+cmd kill @e[type=minecraft:item,distance=..30]
+wait 3
+cmd kill @e[type=minecraft:item,distance=..30]
+wait 3
+cmd kill @e[type=minecraft:item,distance=..30]
+wait 3
+cmd kill @e[type=minecraft:item,distance=..30]
+wait 3
+cmd kill @e[type=minecraft:item,distance=..30]
+wait 3
+cmd kill @e[type=minecraft:item,distance=..30]
+wait 3
+cmd kill @e[type=minecraft:item,distance=..30]
+wait 3
+cmd kill @e[type=minecraft:item,distance=..30]
+wait 3
+cmd kill @e[type=minecraft:item,distance=..30]
+wait 3
+cmd kill @e[type=minecraft:item,distance=..30]
+wait 3
+cmd kill @e[type=minecraft:item,distance=..30]
+wait 3
+cmd kill @e[type=minecraft:item,distance=..30]
+wait 3
+cmd kill @e[type=minecraft:item,distance=..30]
+wait 3
+cmd kill @e[type=minecraft:item,distance=..30]
+wait 3
+cmd kill @e[type=minecraft:item,distance=..30]
+wait 3
+stop
+key key.attack up
+key key.jaymospowers.guard up
+cmd tick rate 20
+camoff
+hud on

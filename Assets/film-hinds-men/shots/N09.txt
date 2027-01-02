@@ -1,0 +1,67 @@
+# Page shot 9: he walks away, the harpoon takes him in the back, he really dies, and his shadow comes up.
+java Stop
+java HindBeam off
+cmd gamemode survival @p
+java HindMan
+cmd kingdom disaster clear
+cmd weather clear 1000000
+cmd weather clear 1000000
+java HindUp
+cmd effect give @p minecraft:resistance infinite 2 true
+cmd item replace entity @p armor.head with jaymoskingdoms:straw_hat
+cmd tick rate 20
+java HindForm off
+java HindClear
+java Wipe
+java HindBlood clear
+cmd time set 18000
+cmd powerdebug darktide ready
+cmd powerdebug darktide flow 100
+cmd tp @p {-0.5,0,-1.2}
+wait 4
+face {-0.5,1.5,12}
+cmd item replace entity @p weapon.mainhand with minecraft:air
+cmd item replace entity @p weapon.offhand with minecraft:air
+wait 3
+key key.jaymospowers.web_symbiote tap
+wait 15
+cmd summon minecraft:drowned {0.3,0,-5.4} {Tags:["jaymoskingdoms.rival_rolled","jaymoskingdoms.tale_book_rolled","hind","har"],PersistenceRequired:1b,NoAI:1b,Rotation:[0f,0f],Health:60f,attributes:[{id:"minecraft:max_health",base:60}]}
+cmd summon minecraft:drowned {2.2,0,-6.6} {Tags:["jaymoskingdoms.rival_rolled","jaymoskingdoms.tale_book_rolled","hind","bos"],PersistenceRequired:1b,NoAI:1b,Rotation:[10f,0f],Health:60f,attributes:[{id:"minecraft:max_health",base:60}]}
+cmd summon minecraft:drowned {-2.3,0,-6.9} {Tags:["jaymoskingdoms.rival_rolled","jaymoskingdoms.tale_book_rolled","hind","h1"],PersistenceRequired:1b,NoAI:1b,Rotation:[-10f,0f],Health:60f,attributes:[{id:"minecraft:max_health",base:60}]}
+cmd summon minecraft:drowned {3.9,0,-7.6} {Tags:["jaymoskingdoms.rival_rolled","jaymoskingdoms.tale_book_rolled","hind","h2"],PersistenceRequired:1b,NoAI:1b,Rotation:[15f,0f],Health:60f,attributes:[{id:"minecraft:max_health",base:60}]}
+wait 3
+java HindDress hp
+cmd attribute @p minecraft:movement_speed base set 0.05
+cmd fill -1534 72 -2228 -1530 74 -2222 minecraft:air replace minecraft:short_grass
+cmd fill -1534 72 -2228 -1530 74 -2222 minecraft:air replace minecraft:tall_grass
+cmd fill -1534 72 -2228 -1530 74 -2222 minecraft:air replace minecraft:fern
+view third
+java HindView
+fov 42
+cam {-2.9,1.45,8.3} {-0.1,1.0,1.2}
+cmd effect clear @p
+hud off
+wait 20
+# --- roll
+cmd tick rate 10
+wait 2
+java HindLog 200 3
+rec @TAKE@
+path 125 {-2.9,1.45,8.3;-0.1,1.0,1.2} {-2.6,1.25,7.6;-0.1,0.9,2.2}
+wait 8
+key key.forward down
+wait 25
+java HindThrow 1 12
+wait 4
+key key.forward up
+wait 12
+cmd effect clear @p minecraft:darkness
+wait 4
+cmd effect clear @p minecraft:darkness
+wait 76
+stop
+key key.forward up
+cmd attribute @p minecraft:movement_speed base set 0.1
+cmd tick rate 20
+camoff
+hud on

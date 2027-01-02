@@ -130,7 +130,7 @@ cd sound && bash ../low.sh python3 lay-sound.py ../../../game/film/hinds-men-v3.
 
 Spot: `-1532 72 -2232` in `film1`. `shots/` and `orders/` here are the corrected ones, as filmed.
 
-### Walking test for L02 and L04 (2027-01-01, a test, not a take)
+### Walking test for page shots 2 (the beach) and 4 (the gateway, film shot L02) (2027-01-01, a test, not a take)
 
 Andy's idea works: put something the drowned hunt behind the camera, and they walk up to the lens and past it. Seen in the game, in `film1`, at night. Clip: `Modpack Cinema/Hinds Men - TEST drowned walk past the camera.mp4` on Andy's PC (beach, then gateway, 22 s, no sound). Raw takes on the Deck: `game/film/walk-i.mp4` and `walk-l.mp4`.
 
@@ -143,7 +143,7 @@ bash walk.sh NAME 2 -17 -27 0.23 -3 hold=1 post=1 cx=0 bx=-3,3 cy=1.8 ty=0 tz=-2
 bash walk.sh NAME 1 -9 -27 0.23 -3 hold=1 post=1 posty=0 cx=0 bx=-1,2 cy=0.9 ty=1.4 tx=0.3 ticks=300
 ```
 
-The third line is the beach (L04, camera outside the gate), the fourth the gateway (L02). The numbers are bait z, camera z, start z, speed, depth. `walk.sh` films at half speed, so speed the take up twice, and prints when and where each man passed.
+The third line is the beach (page shot 2, camera outside the gate), the fourth the gateway (page shot 4, film shot L02). The numbers are bait z, camera z, start z, speed, depth. `walk.sh` films at half speed, so speed the take up twice, and prints when and where each man passed.
 
 | Question | Answer |
 |---|---|
@@ -160,7 +160,7 @@ Before a real take:
 - Let the sky settle. Right after a daytime take the first 4 s or so of the night take still showed a blue sky. The beach take has a grey sky and the gateway take a starry one; why is not known.
 - `52-beach-steps.txt` turned the steep shore in front of the gate into steps (x -6 to 6, z -23 to -17). It changes how the beach looks in every shot that sees it. Look for it first: the game was closed without a forced save, so it may need laying again.
 - Their wet footprints stay on the path; `HindBlood clear` takes them away (it's in the orders).
-- The captain's and bosun's weapons here are the old ones, and the harpooner is bare-handed. Andy wants L04's drowned in various seafaring MCA outfits. Not tried.
+- The captain's and bosun's weapons here are the old ones, and the harpooner is bare-handed. Andy wants the drowned in various seafaring MCA outfits. Not tried.
 - I checked still pictures and positions, not the moving clip by eye.
 
 ### Refilm list (2027-01-02, from Andy's notes on the side-by-side page)
@@ -169,14 +169,47 @@ Only with the server off. First put a build with these in the film game: PRs #46
 
 | Shot | What to film | New in the game since the last take |
 |---|---|---|
-| 2 | The drowned through the gateway and past the lens, with the walking test's gateway line | The crew wear sailors', fishers', whalers' and pirates' clothes, wet and weedy. The bosun carries his own anchor, the harpooner the new whaling harpoon |
-| 4 | The drowned up out of the water, with the walking test's beach line | The same clothes and weapons. They also come up out of the sea by themselves now (#4656), so try one take without `HindHunt` |
+| 2 | The drowned up out of the water, with the walking test's beach line | The crew wear sailors', fishers', whalers' and pirates' clothes, wet and weedy. The bosun carries his own anchor, the harpooner the new whaling harpoon |
+| 4 | The drowned through the gateway and past the lens, with the walking test's gateway line (film shot L02) | The same clothes and weapons |
 | 5 | The captain's blow is a charged attack or the R slash, so it reads before the parry. The parry and riposte stay quick | The water katana is the new model |
 | 9 | He dies for real, and the shade comes by itself. Don't pose it | The shade rises out of the pool in the drawn film's way (#4653). Nobody notices it past 3 blocks at night, so the men may lose him: that's right |
 | 17 | The bodies fall with the game's own ragdolls, nobody laid in rows | Hats come off and roll (#4662): leave them in |
 | Weapon shots | L06, L09, L10a, L10b, L12, where the harpooner shows | New harpoon, new katana |
 
 Crescent and the dome changed a lot (#4664): Crescent winds up for half a second and its wave grows while held, and the dome is water to swim in. Any order file that times them needs its timings looked at again. Ask Andy before refilming shots that aren't in the table.
+
+### Refilming (2027-01-01 evening)
+
+Build in the film game: Powers 0.42.40, Kingdoms 0.28.83, Kitchen 0.10.62. The mods and world from before are in `keep-hind-0.42.39/` on the Deck (`film1` there is the clean world without the lighthouse). The shade's lit edges and the solid lighthouse beam are fixed in Powers 0.42.46 and Kingdoms 0.28.87; those aren't in the film game, and need Andy's yes to download.
+
+Page numbers and film files. All takes are `game/film/hind-NAME-tN.mp4`, filmed at half speed:
+
+| Page | File | State |
+|---|---|---|
+| 2 | `N02L-t2` | Done. Lighthouse behind the men, its beam switched off (`HindBeam off`). Use 3.6 s on |
+| 4 | `N04-t2` | Done. A body fills the lens from about 15 s |
+| 7 (L06) | `N07-t2` | Done |
+| 13 (L09) | `N13-t6` | Done, under stars. Stop at 13.2 s, the dome blinks after that |
+| 5 | `N05-t9` | Both cuts land. He holds a stiff pose after the charged cut. Redo on the new build |
+| 9 | `N09-t9` | He dies, the shade rises, eyes lit. Redo on the new build |
+| 15 (L10a) | `N15a-t3` | Lore Codex screen from 13.4 s. Redo on the new build |
+| 15 (L10b) | `N15b-t4` | Ink strips cross the lens. Redo on the new build |
+| 17 (L12) | `N17-t9` | The game stalled from 7.5 to 10 s. Redo. `t10` stutters all through |
+
+The four done ones are in `Modpack Cinema` as `Hinds Men - new shot ...`. A trial cut with all of them is `game/film/hinds-men-v3.mp4` (`build-cut-v3.py`, `sound-v3/`). It is a trial only: L08 straight after new shot 9 shows him alive again after he died, so L08 should come out.
+
+Changes to the film world: steps in the beach, a lighthouse by the game's own builder at x -1518 z -2297, four firefly bushes by the yard removed. Andy hasn't confirmed the lighthouse.
+
+Before every take (the N files do this):
+- `effect clear @p` last, just before `hud off`. Invisibility of unknown source fades him and puts out the shade's eyes. Lasting resistance from another shot stops him dying in 9.
+- `kingdom disaster clear`. Kingdoms moves its own storms, and `weather clear` does nothing to them.
+- Clear stray water off the path in 5. In two takes without it the captain hit him unparried; the next take with it worked. Not proved to be the cause.
+- After a restart: `chunky cancel` and `confirm`, `HindBeam off`, then wait for the map to settle. Straight after a restart a take had 39 real pictures out of 408.
+- Check each take for stalls: `ffmpeg -i TAKE -vf freezedetect=n=0.0003:d=0.45 -f null -`. Stills a second apart don't show one.
+
+The game stops itself when the Deck's memory runs short, once after 46 minutes. Restart it before a long session and watch `game/film/mem.log`.
+
+Seen in the game, for whoever fixes things: the keeper climbs at dusk and has the lamp lit within about 9 s; no lighthouse rises by itself in this world; the shade's eyes go out for under a second after a hit; the drowned and the shade burn from 23500; the dropped sword shows a yellow pick-up box for a moment.
 
 ### Faults, one at a time
 

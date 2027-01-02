@@ -1,0 +1,43 @@
+# Page shot 4: the nine come through the gate and past the lens, walked by the game's own code.
+java Stop
+java HindBeam off
+cmd gamemode survival @p
+java HindMan
+cmd kingdom disaster clear
+cmd weather clear 1000000
+java HindUp
+cmd tick rate 20
+java HindForm off
+java HindClear
+java Wipe
+java HindBlood clear
+cmd time set 18000
+cmd tp @p {-7,0,9}
+cmd fill -1530 72 -2241 -1527 74 -2235 minecraft:air replace minecraft:short_grass
+cmd fill -1530 72 -2241 -1527 74 -2235 minecraft:air replace minecraft:tall_grass
+cmd fill -1530 72 -2241 -1527 74 -2235 minecraft:air replace minecraft:oxeye_daisy
+cmd fill -1530 72 -2241 -1527 74 -2235 minecraft:air replace minecraft:azure_bluet
+cmd fill -1530 72 -2241 -1527 74 -2235 minecraft:air replace minecraft:cornflower
+cmd fill -1530 72 -2241 -1527 74 -2235 minecraft:air replace minecraft:fern
+cmd fill -1530 72 -2241 -1527 74 -2235 minecraft:air replace minecraft:dandelion
+cmd fill -1530 72 -2241 -1527 74 -2235 minecraft:air replace minecraft:poppy
+view third
+java HindView
+fov 46
+cam {2.9,0.95,-4.6} {0.1,1.35,-13}
+cmd effect clear @p minecraft:invisibility
+hud off
+wait 20
+java HindForm {0.5,0,5} {0.5,-4,-28}
+java HindWalk @TAKE@ 520
+wait 290
+# --- roll
+cmd tick rate 10
+wait 2
+rec @TAKE@
+path 215 {2.9,0.95,-4.6;0.1,1.35,-13} {2.8,1.05,-4.1;0.3,1.35,-11.5}
+wait 215
+stop
+cmd tick rate 20
+camoff
+hud on

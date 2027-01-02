@@ -1,0 +1,33 @@
+# Page shot 2: nine come out of the sea, by the game's own Hind's men.
+java Stop
+cmd gamemode survival @p
+java HindMan
+cmd kingdom disaster clear
+cmd weather clear 1000000
+java HindUp
+cmd tick rate 20
+java HindBeam off
+java HindForm off
+java HindClear
+java Wipe
+java HindBlood clear
+cmd time set 18000
+cmd tp @p {-7,0,8}
+view third
+java HindView
+fov 56
+cam {3.3,0.65,-20.7} {0.9,3.7,-40}
+hud off
+wait 20
+java HindForm {0.5,0,-3} {0.5,-4,-28}
+java HindWalk @TAKE@ 260
+wait 4
+cmd tick rate 10
+wait 2
+rec @TAKE@
+path 210 {3.3,0.65,-20.7;0.9,3.7,-40} {3.2,0.75,-20.3;0.5,3.1,-38}
+wait 210
+stop
+cmd tick rate 20
+camoff
+hud on
