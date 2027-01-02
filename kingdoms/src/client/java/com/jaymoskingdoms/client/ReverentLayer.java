@@ -72,7 +72,7 @@ public final class ReverentLayer<S extends HumanoidRenderState> extends RenderLa
 	/** A skirt hung by its own name only in a model with no {@code bipedWaist} (in the others it's under that bone already). */
 	private static final String WAIST = "armorWaist", HOLDER = "bipedWaist";
 	/** A waist in its parts ({@link WaistDrape}), as it hangs on the wearer. */
-	private static final String BELT = "jaymoskingdoms_belt";
+	private static final String BELT = "jaymoskingdoms_belt", CHEST = "armorBody";
 
 	/** Each slot's pieces: the model's bone, and the wearer's bone it hangs on. */
 	private static final Map<EquipmentSlot, Map<String, String>> PIECES = new EnumMap<>(EquipmentSlot.class);
@@ -91,6 +91,9 @@ public final class ReverentLayer<S extends HumanoidRenderState> extends RenderLa
 	/** Their waists in parts, likewise; empty for one that stays whole. */
 	private static final Map<String, java.util.Optional<WaistDrape>> WAISTS = new java.util.HashMap<>();
 
+	/** Their breastplates with the front cut off at the fold of the belly, likewise. */
+	private static final Map<String, java.util.Optional<Lap>> LAPS = new java.util.HashMap<>();
+
 	private final Set set;
 	private final Identifier texture;
 	private final Map<EquipmentSlot, WornModel> worn = new EnumMap<>(EquipmentSlot.class);
@@ -103,12 +106,14 @@ public final class ReverentLayer<S extends HumanoidRenderState> extends RenderLa
 		PIECES.forEach((slot, pieces) -> this.worn.put(slot, worn(model, slot, pieces)));
 	}
 
-	/** One slot's pieces: of the leggings the waist is in parts that go with the legs, if it can be ({@link WaistDrape}), a plate over the shoulder lags behind the arm ({@link ShoulderPlate}). */
+	/** One slot's pieces: of the leggings the waist is in parts that go with the legs, if it can be ({@link WaistDrape}), a plate over the shoulder lags behind the arm ({@link ShoulderPlate}), its front gives with the thighs ({@link Lap}) and its sleeves give over the chest ({@link SleeveRoom}). */
 	private WornModel worn(BbModel model, EquipmentSlot slot, Map<String, String> pieces) {
 		WaistDrape waist = slot != EquipmentSlot.LEGS ? null : WAISTS.computeIfAbsent(this.set.model(), name -> java.util.Optional.ofNullable(WaistDrape.of(model, WAIST, HOLDER))).orElse(null);
 		List<ShoulderPlate> plates = slot != EquipmentSlot.CHEST ? List.of() : ShoulderPlate.of(model, "armorRightArm", "armorLeftArm");
-		if (!plates.isEmpty()) {
-			return new Hung(skeleton(model, pieces), this::getParentModel, null, plates);
+		if (slot == EquipmentSlot.CHEST) {
+			Lap lap = LAPS.computeIfAbsent(this.set.model(), name -> java.util.Optional.ofNullable(Lap.of(model, CHEST))).orElse(null);
+			return new Hung(skeleton(model, pieces, name -> lap != null && name.equals(CHEST) ? lap.body : model.find(name)), this::getParentModel, null, lap, plates,
+				SleeveRoom.of(model, "armorRightArm", "armorLeftArm"));
 		}
 		if (waist == null) {
 			return new WornModel(skeleton(model, pieces), this::getParentModel);
@@ -117,18 +122,23 @@ public final class ReverentLayer<S extends HumanoidRenderState> extends RenderLa
 		hung.remove(HOLDER);
 		hung.remove(WAIST);
 		hung.put(BELT, "body");
-		return new Hung(skeleton(model, hung, name -> name.equals(BELT) ? waist.belt : model.find(name)), this::getParentModel, waist, plates);
+		return new Hung(skeleton(model, hung, name -> name.equals(BELT) ? waist.belt : model.find(name)), this::getParentModel, waist, null, plates, List.of());
 	}
 
-	/** Leggings whose waist hangs by the legs, or a breastplate whose shoulder plates hang by the arms. */
+	/** Leggings whose waist hangs by the legs, or a breastplate whose front hangs by them and whose sleeves and shoulder plates hang by the arms. */
 	static final class Hung extends WornModel {
 		private final @Nullable WaistDrape waist;
+		private final @Nullable Lap lap;
 		private final List<ShoulderPlate> plates;
+		private final List<SleeveRoom> sleeves;
 
-		private Hung(ModelPart root, java.util.function.Supplier<HumanoidModel<?>> wearer, @Nullable WaistDrape waist, List<ShoulderPlate> plates) {
+		private Hung(ModelPart root, java.util.function.Supplier<HumanoidModel<?>> wearer, @Nullable WaistDrape waist, @Nullable Lap lap, List<ShoulderPlate> plates,
+			List<SleeveRoom> sleeves) {
 			super(root, wearer);
 			this.waist = waist;
+			this.lap = lap;
 			this.plates = plates;
+			this.sleeves = sleeves;
 		}
 
 		@Override
@@ -141,6 +151,13 @@ public final class ReverentLayer<S extends HumanoidRenderState> extends RenderLa
 		void hang() {
 			if (this.waist != null) {
 				this.waist.hang(this);
+			}
+			if (this.lap != null) {
+				this.lap.hang(this);
+			}
+			// (the sleeves first: the plates turn about the arm's own joint, wherever the sleeve is)
+			for (int i = 0; i < this.sleeves.size(); i++) {
+				this.sleeves.get(i).hang(this);
 			}
 			for (int i = 0; i < this.plates.size(); i++) {
 				this.plates.get(i).hang(this);

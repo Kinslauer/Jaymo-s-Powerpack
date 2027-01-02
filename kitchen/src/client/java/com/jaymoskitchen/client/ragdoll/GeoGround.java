@@ -10,6 +10,7 @@ import com.geckolib.cache.model.cuboid.GeoCube;
 import com.geckolib.renderer.base.BoneSnapshots;
 import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.RenderPassInfo;
+import com.jaymoskitchen.ragdoll.RagdollRig;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -21,6 +22,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
@@ -35,19 +37,25 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A GeckoLib body that lies limp, gets up from that or lies dead, on the ground as its model is made ({@link GeoSettle}): its wings, tail, feet and
- * whatever else its ragdoll doesn't know of were drawn in the ground. Drawing only: the ragdoll lies and falls as it did.
+ * whatever else its ragdoll doesn't know of were drawn in the ground. So were the wings of one that's awake and hovers low: those are held off the
+ * ground too, and the rest of it is left alone. Drawing only: the ragdoll lies and falls as it did, and what hovers hovers as it did.
  */
 public final class GeoGround {
 	/** What's known of a body that's drawn limp or getting up: see {@link #extract}. */
 	private static final RenderStateDataKey<Who> KEY = RenderStateDataKey.create(() -> "jaymoskitchen:geo_ground");
 	/** It's done less and less from this far from the camera to that far (blocks), and not beyond. */
 	private static final float FAR_FROM = 40.0F, FAR = 48.0F;
+	/** One that hovers: that much nearer, and done less and less from one block over the ground up to this (blocks). */
+	private static final float NEARER = 24.0F, HOVERS = 2.0F;
+	private static final BlockPos.MutableBlockPos UNDER = new BlockPos.MutableBlockPos();
 	/** How far a bone turns in a tick at the most (radians), and how far what hangs lifts the whole in one (blocks). */
 	private static final float TURNS = 0.21F, LIFTS = 0.1F;
 	/** How long it takes to come in on a body seen to go down (ticks), and after how long out of sight it's simply there. */
 	private static final float COMES = 5.0F, AWAY = 3.0F;
 	/** How fast a bone turns at the most as the body gets up, and how much faster from one tick to the next (radians a tick): its rise begins in another pose than it lay in. */
 	private static final float PACE = 0.52F, GATHERS = 0.21F;
+	/** How fast a limp one's does: its ragdoll may turn a leg right over from one tick to the next. */
+	private static final float LIMP = 0.87F;
 	/** From how far over its middle the ground is looked for, and how far under it (blocks). */
 	private static final double OVER = 1.0, DOWN = 6.0;
 	/** At how many spots each way, how far apart (blocks), and how often under one that lies still (ticks). */
@@ -155,6 +163,8 @@ public final class GeoGround {
 		float ends;
 		/** It's getting up; it doesn't hover of itself. */
 		boolean rises, falls;
+		/** It goes down on its belly or its back, not on its side; it's awake, and hovers low. */
+		boolean flat, hovers;
 		/** It lies dead: a corpse's own stand-in, which isn't in the world. */
 		boolean dead;
 		@Nullable Kept<?> kept;
@@ -174,7 +184,7 @@ public final class GeoGround {
 		final float[] pace;
 		final Matrix4f up = new Matrix4f();
 		final Quaternionf q = new Quaternionf(), to = new Quaternionf();
-		final Vector3f v = new Vector3f();
+		final Vector3f v = new Vector3f(), way = new Vector3f();
 		/** When it was last drawn, how long it has been drawn and how long this frame is (ticks). */
 		double last = Double.NaN;
 		float age, passed;
@@ -183,7 +193,7 @@ public final class GeoGround {
 		float fall;
 		/** How much is to be done. */
 		float share;
-		boolean lies, rises;
+		boolean lies, rises, flat, hovers;
 		/** How much of its rise is left. */
 		float ends;
 		/** How high the ground is at each spot around it, the first of them, how far apart they are, from where and when they were looked at, and whether there's any near. */
@@ -298,6 +308,12 @@ public final class GeoGround {
 				boolean none = on >= 0 && lost[on] || Math.abs(stand.determinant3x3()) < 1.0E-9F;
 				lost[i] = none || is.areChildrenHidden();
 				s.hidden[i] = none || is.isHidden();
+				for (int a = 0; a < 3; a++) {
+					stand.getColumn(a, way).normalize();
+					s.axes[i * 9 + a * 3] = none ? 0.0F : way.x;
+					s.axes[i * 9 + a * 3 + 1] = none ? 0.0F : way.y;
+					s.axes[i * 9 + a * 3 + 2] = none ? 0.0F : way.z;
+				}
 				s.parent[i] = on;
 				s.size[i] = b.size[i];
 				s.from[i] = b.from[i];
@@ -309,8 +325,12 @@ public final class GeoGround {
 				}
 			}
 			s.from[b.bones.length] = b.from[b.bones.length];
-			s.settle(this, share, fresh ? 9.0F : TURNS * passed, fresh ? 99.0F : LIFTS * passed, fall, lies);
+			s.settle(this, share, fresh ? 9.0F : TURNS * passed, fresh ? 99.0F : LIFTS * passed, fall, lies, flat);
 			fresh = false;
+			if (hovers) {
+				// (it's where it means to be)
+				s.lift = 0.0F;
+			}
 			if (s.lift != 0.0F) {
 				// up in the world, as the model's own space has it
 				model.invert(up).transformDirection(v.set(0.0F, s.lift * 16.0F, 0.0F));
@@ -336,7 +356,7 @@ public final class GeoGround {
 			}
 		}
 
-		/** Getting up, bone {@code i} gathers way and turns no faster than it can be followed ({@link #PACE}), from how it was last drawn. */
+		/** Bone {@code i} turns no faster than it can be followed, from how it was last drawn: limp ({@link #LIMP}), and getting up, when it gathers way ({@link #PACE}). */
 		private void pace(int i, GeoBone bone, BoneSnapshot is) {
 			to.rotationZYX(bone.baseRotZ() + is.getRotZ(), bone.baseRotY() + is.getRotY(), bone.baseRotX() + is.getRotX());
 			if (!to.isFinite()) {
@@ -347,7 +367,7 @@ public final class GeoGround {
 				drawn[i].set(to);
 				return;
 			}
-			float off = apart(to, drawn[i]), turns = rises && ends > 0.0F ? Math.min(PACE, pace[i] + GATHERS * passed) * passed / ends : Float.MAX_VALUE;
+			float off = apart(to, drawn[i]), turns = rises && ends > 0.0F ? Math.min(PACE, pace[i] + GATHERS * passed) * passed / ends : rises || hovers ? Float.MAX_VALUE : LIMP * passed;
 			if (off > turns) {
 				drawn[i].slerp(to, turns / off);
 				to.set(drawn[i]);
@@ -376,19 +396,34 @@ public final class GeoGround {
 	public static void extract(Entity entity, EntityRenderState state) {
 		RisePose.Frame rise = state.getData(RisePose.KEY);
 		boolean limp = state.getData(LimpMobs.PLACE) != null, dead = !limp && rise == null && entity.level().getEntity(entity.getId()) != entity;
-		if (!limp && rise == null && !dead) {
+		float hovers = limp || rise != null || dead || !entity.isNoGravity() ? 0.0F : hovers(entity);
+		if (!limp && rise == null && !dead && hovers <= 0.0F) {
 			if (state.getData(KEY) != null) {
 				state.setData(KEY, null);
 			}
 			return;
 		}
 		Who who = WHO.computeIfAbsent(entity, e -> new Who());
-		float done = limp || dead ? 0.0F : Mth.clamp((rise.up() - UP_FROM) / (1.0F - UP_FROM), 0.0F, 1.0F);
-		who.ends = 1.0F - done * done * (3.0F - 2.0F * done);
+		float done = limp || dead || hovers > 0.0F ? 0.0F : Mth.clamp((rise.up() - UP_FROM) / (1.0F - UP_FROM), 0.0F, 1.0F);
+		who.hovers = hovers > 0.0F;
+		who.ends = who.hovers ? hovers : 1.0F - done * done * (3.0F - 2.0F * done);
 		who.dead = dead;
-		who.rises = !limp && !dead;
+		who.rises = !limp && !dead && !who.hovers;
 		who.falls = !entity.isNoGravity();
+		who.flat = RagdollRig.flat(entity.getBbWidth(), entity.getBbHeight());
 		state.setData(KEY, who);
+	}
+
+	/** How much one that hovers is to be kept off the ground: 1 close over it, 0 with none near. */
+	private static float hovers(Entity entity) {
+		int from = Mth.floor(entity.getY() - 1.0E-3);
+		for (int y = from; y > from - 1 - (int) HOVERS; y--) {
+			UNDER.set(entity.getBlockX(), y, entity.getBlockZ());
+			if (!entity.level().getBlockState(UNDER).getCollisionShape(entity.level(), UNDER).isEmpty()) {
+				return Mth.clamp(HOVERS - (float) (entity.getY() - y - 1.0), 0.0F, 1.0F);
+			}
+		}
+		return 0.0F;
 	}
 
 	/** With the body placed and after all else that poses its bones: to lay it on the ground. */
@@ -406,7 +441,7 @@ public final class GeoGround {
 			kept.age = who.dead ? COMES : 0.0F;
 		}
 		Vector3f middle = info.poseStack().last().pose().transformPosition(kept.v.set(0.0F, kept.body.middle, 0.0F));
-		float far = Mth.clamp((FAR - middle.length()) / (FAR - FAR_FROM), 0.0F, 1.0F);
+		float far = Mth.clamp((FAR - middle.length() - (who.hovers ? NEARER : 0.0F)) / (FAR - FAR_FROM), 0.0F, 1.0F);
 		if (far <= 0.0F || kept.body.points.length == 0) {
 			return;
 		}
@@ -426,6 +461,8 @@ public final class GeoGround {
 		kept.wasY = eye.y + middle.y;
 		kept.share = kept.found ? far * who.ends * Math.min(1.0F, kept.age / COMES) : 0.0F;
 		kept.lies = who.falls;
+		kept.flat = who.flat;
+		kept.hovers = who.hovers;
 		kept.rises = who.rises;
 		kept.ends = who.ends;
 		info.addBoneUpdater((Kept) kept);

@@ -9,3 +9,7 @@
 - **Claws and wings deep in the floor** are lifted out sooner the deeper they are, and the body is let down again as soon.
 - **Getting up**, a creature's limbs, head and tail gather way out of how they lay instead of snapping to the first pose of the rise.
 - **Flat creatures** (a ray, a broad crab) lie on their belly or back as they came down, where they were stood up on their edge. Whatever gets up comes up over the side it's drawn on.
+- **Flat creatures with legs** (sunback, shardback, brood queen) come down on their belly with the legs out to the sides, and push themselves up again, where they lay on straight legs as they stand.
+- **A limb turned up off the ground** is turned less when that puts it into another part; the body is lifted a little instead.
+- **A limp leg** no longer turns right over from one moment to the next.
+- **Creatures that hover low** (the void ray) keep their wing tips out of the ground as they flap. Only near the ground and within 24 blocks.
