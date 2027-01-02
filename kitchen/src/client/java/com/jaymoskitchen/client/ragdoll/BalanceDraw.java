@@ -436,7 +436,7 @@ public final class BalanceDraw {
 		if (frame != null) {
 			frame.struck = 0;
 		}
-		if (frame == null || model instanceof HumanoidModel<?> copy && com.jaymoskitchen.pw.client.PosedCopy.of(copy)) {
+		if (frame == null || model instanceof HumanoidModel<?> copy && PosedAlready.of(copy)) {
 			return;
 		}
 		ModelPart root = model.root();

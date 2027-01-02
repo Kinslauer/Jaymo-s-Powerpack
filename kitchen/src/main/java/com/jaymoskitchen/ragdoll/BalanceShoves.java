@@ -58,7 +58,7 @@ public final class BalanceShoves {
 
 	/** Whether {@code body} is built like a person and standing free: nothing else has hold of how it lies or sits. Both sides. */
 	public static boolean onFeet(LivingEntity body) {
-		return body.isAlive() && !body.isSpectator() && !body.isBaby() && !body.isPassenger() && !body.isSleeping() && !body.isFallFlying()
+		return body.isAlive() && !body.isSpectator() && (!body.isBaby() || SmallPeople.walks(body)) && !body.isPassenger() && !body.isSleeping() && !body.isFallFlying()
 			&& !body.isSwimming() && !body.isInWater() && !body.isInLava() && !LivingRagdolls.isLimp(body) && !MobRagdolls.isLimp(body)
 			&& !GetUp.rising(body) && MobRagdolls.humanoid(body);
 	}
