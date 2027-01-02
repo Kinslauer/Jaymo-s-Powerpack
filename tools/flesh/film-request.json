@@ -1,26 +1,20 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "64f2f2a47e3e09d55b32aa68579970fb4fc18e87",
+ "new": "c8dca64c4986dd36e0a51705739e872e85084847",
  "cases": [
-  "h_ignivorus_walk",
-  "h_ignivorus_spin",
-  "h_zephyrus_walk",
-  "h_zephyrus_rise",
-  "h_raevyx_land",
-  "h_raevyx_glide",
   "h_aether_spin",
   "h_notus_young",
-  "k_shardback_walk",
-  "k_cyclops_walk",
-  "k_bogre_walk",
-  "k_bone_burrower_walk",
-  "k_android_mech_walk",
-  "k_shard_skitterer_walk",
+  "h_ignivorus_walk",
+  "h_zephyrus_walk",
+  "h_atroxiia_walk",
+  "h_atroxiia_turn",
+  "h_raevyx_walk",
+  "h_aetherion_walk",
   "k_cyclops_blow",
   "k_minotaur_blow",
   "k_grave_brute_blow",
   "k_nehemoth_blow"
  ],
- "cases_per_job": 5
+ "cases_per_job": 4
 }
