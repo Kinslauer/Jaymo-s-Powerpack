@@ -260,6 +260,7 @@ MOVE_MARKS = [("spear", "up"), ("glaive", "scythe"), ("blade", "sword"), ("execu
     ("step|road|vault|lunge|uplift|transposition|ride", "wind"), ("sense|mark|unlock", "eye"), ("still|petrify|lay_low|silent|unseen|shroud|cloak|quiet|rest", "ghost"),
     ("voice|talk", "talk"), ("mirror|echo|as_one", "ring"), ("earthfall|bombard|volley", "rock"), ("riposte", "sword"), ("", "star")]
 
+SCYTHE_ART = {"reaper_throw": "scythe_throw", "reaper_shade": "shade", "reaper_risen": "graves"}
 TEMPLATE = json.loads((SPELL / "key_class.json").read_text())
 
 
@@ -281,7 +282,7 @@ def spells():
         out.append(re.search(r'String SPELL = "(\w+)"', java(cls + ".java")).group(1))
     # the elements' arts: every one of their ids is a constant beside the others
     named = lang("kingdoms/src/main/resources/assets/jaymoskingdoms/lang/parts")
-    for path in ("ElementArts", "SevenArts", "AvatarArts", "EarthAvatarArts", "RainOfFire"):
+    for path in ("ElementArts", "SevenArts", "AvatarArts", "EarthAvatarArts", "RainOfFire", "DeathsRaiment"):
         out += [i for i in constants(java(path + ".java")).values() if "class.jaymoskingdoms.option." + i + ".desc" in named]
     element = java("ElementSpells.java")
     named = constants(element)
@@ -332,7 +333,9 @@ def main():
         entries[key] = (name, words, mark, colour, copy)
 
     for key, row in TABLE.items():
-        add(key, *row)
+        # (Dark Scythe's own pictures for its moves: froud228567's, used with permission)
+        drawn = SCYTHE_ART.get(key)
+        add(key, *row, copy=ROOT / f"ports/dark-scythe/src/main/resources/assets/darkscythe/textures/gui/skill/{drawn}.png" if drawn else None)
     for touch, mark in (("ember_touch", "flame"), ("frost_touch", "snow")):
         base = "magic.jaymoskingdoms.cantrip." + touch
         add(touch, kingdoms[base], kingdoms[base + ".desc"], mark, HERITAGE)

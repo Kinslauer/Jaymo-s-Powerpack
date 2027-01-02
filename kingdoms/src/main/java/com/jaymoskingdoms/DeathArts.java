@@ -22,6 +22,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Grave Field</b> (held): grave-mist over the ground where you look: the foes in it wither and slow, and a little of what
  * they lose comes to you.</li>
  * <li><b>Grave Shade</b> (held): a shade ({@link ArtSpirit}) at your shoulder drains your foes and feeds you.</li>
+ * <li><b>Death's Raiment</b>, its fifth: the Suit of Death and its scythe for a while ({@link DeathsRaiment}).</li>
  * </ul>
  */
 final class DeathArts {
@@ -52,6 +53,7 @@ final class DeathArts {
 
 	static void register() {
 		ArtSpirit.KINDS.put("death", new ArtSpirit.Kind(COLOUR, SHADE_KEEP, SHADE_EVERY, DeathArts::shade));
+		DeathsRaiment.register();
 	}
 
 	static boolean cast(String spell, ServerLevel level, Player caster, float power) {
@@ -60,6 +62,7 @@ final class DeathArts {
 			case SevenArts.SOUL_SIPHON -> siphon(level, caster, power);
 			case SevenArts.GRAVE_FIELD -> field(level, caster, power);
 			case SevenArts.GRAVE_SHADE -> ArtSpirit.summon(level, caster, "death", spell, power);
+			case DeathsRaiment.ID -> DeathsRaiment.cast(level, caster);
 			default -> false;
 		};
 	}
