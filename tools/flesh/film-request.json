@@ -1,22 +1,14 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "54d97507b6c427712edae205d910f60069ba042c",
+ "new": "47e84e79ece810c7677af1084245539931bdc4f6",
  "cases": [
-  "d_arms_spear",
-  "d_arms_greatsword",
-  "e_staff_down",
-  "e_spear_level",
-  "e_staff_level",
-  "e_hammer_level",
-  "e_sneak_polearm",
-  "g_walk_stop",
-  "e_greatsword_down",
-  "d_look_down",
-  "g_bash_then_blow",
-  "w_greatsword_epic",
-  "h_notus_young",
-  "k_bogre_walk"
+  "f_cow_run",
+  "f_horse_run",
+  "f_wolf_run",
+  "f_pig_run",
+  "f_calf_run",
+  "f_cow_side"
  ],
  "cases_per_job": 3
 }
