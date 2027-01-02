@@ -46,6 +46,10 @@ public final class WeaponDrips {
 		float share = BloodSettings.share();
 		AABB around = mc.getCameraEntity().getBoundingBox().inflate(RANGE);
 		for (LivingEntity body : level.getEntitiesOfClass(LivingEntity.class, around, b -> b.isAlive() && !b.isInvisible())) {
+			if (body.getMainArm() == null) {
+				// (some mods' animals have no such thing, and no hands either: a bone serpent)
+				continue;
+			}
 			drip(level, body, body.getMainHandItem(), body.getMainArm(), now, random, share);
 			drip(level, body, body.getOffhandItem(), body.getMainArm().getOpposite(), now, random, share);
 		}
