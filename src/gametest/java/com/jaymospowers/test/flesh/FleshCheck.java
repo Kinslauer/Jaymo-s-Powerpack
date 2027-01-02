@@ -207,6 +207,7 @@ final class FleshCheck {
 							this.due(tick, 10, "the guard never goes up", s -> s.myGuard);
 						}
 					}
+					case "sprint" -> this.due(tick, 10, "the sprint key starts no sprint", s -> net.minecraft.client.Minecraft.getInstance().player.isSprinting());
 					case "jump" -> this.due(tick, 8, "no jump", s -> s.myState.equals("airborne"));
 					case "forward", "back", "left", "right" -> this.due(tick, 15, "no step " + key, s -> s.myPlace.distanceTo(was.myPlace) > 0.2);
 					case "sneak" -> this.due(tick, 5, "no crouch", s -> s.crouching);

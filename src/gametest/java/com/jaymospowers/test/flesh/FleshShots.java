@@ -118,6 +118,7 @@ public class FleshShots implements FabricClientGameTest {
 				o.fov().set(50);
 				o.framerateLimit().set(260);
 				o.enableVsync().set(false);
+				keysAsSet();
 				FleshClock.start();
 			});
 			boolean between = false;
@@ -156,6 +157,16 @@ public class FleshShots implements FabricClientGameTest {
 			throw new IllegalStateException("Not filmed: " + failed);
 		}
 		System.out.println("[flesh] done");
+	}
+
+	/**
+	 * The keys as the game itself works them. The test harness gives every key its first binding again but leaves the game's table of
+	 * which key does what as it was, and a mod may have moved some of them at the start (sprint, off the Wheel pick's Left Control):
+	 * the sprint key pressed by its name then never reached the sprint. What the table says is what's played with.
+	 */
+	private static void keysAsSet() {
+		final java.util.Map<com.mojang.blaze3d.platform.InputConstants.Key, List<KeyMapping>> table = Mods.keyTable();
+		table.forEach((bound, keys) -> keys.forEach(key -> key.setKey(bound)));
 	}
 
 	private static final boolean KINGDOMS = Mods.has("com.jaymoskingdoms.LifeStory");

@@ -172,6 +172,12 @@ final class Mods {
 		}
 	}
 
+	/** The game's own table of which key works what (private there). */
+	@SuppressWarnings("unchecked")
+	static java.util.Map<com.mojang.blaze3d.platform.InputConstants.Key, java.util.List<net.minecraft.client.KeyMapping>> keyTable() {
+		return (java.util.Map<com.mojang.blaze3d.platform.InputConstants.Key, java.util.List<net.minecraft.client.KeyMapping>>) field("net.minecraft.client.KeyMapping", "MAP");
+	}
+
 	private static final java.util.Set<String> MISSING = new java.util.HashSet<>();
 
 	private static void missing(final String what) {
