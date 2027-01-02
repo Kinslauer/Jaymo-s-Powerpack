@@ -24,6 +24,8 @@ import java.util.TreeMap;
  *   java -Xmx512m [-Dpart=N] -cp build/balance_sim BeastSimCheck tuning|held free|follow|other|all [rounds]
  *   -Dbabies=true takes the young ones too, which the game leaves alone
  *   java ... BeastSimCheck dump <body> <group> <seed>      one motion, its boxes as JSON lines, for pictures
+ *   java ... BeastSimCheck film <body> <file> <shoved at> <vx> <vz> <reel>      along the way a film had it: x y z yaw, a line a tick
+ *   Each body is drawn as the game draws it, the pose over the game's own walk; -Down=true judges the pose alone.
  * Random shoves are for finding faults. They are never the project's score.
  */
 public final class BeastSimCheck {
@@ -446,6 +448,9 @@ public final class BeastSimCheck {
 		}
 
 		int in_;
+		/** What the game's own walk alone would have drawn, if any of it shows: what that has through itself isn't ours. */
+		final Drawn plain = new Drawn();
+		boolean walks;
 		BeastBody body;
 
 		void frame(BeastPose p, int tick, boolean whole, boolean shown, boolean falling) {
@@ -511,7 +516,7 @@ public final class BeastSimCheck {
 					if (joined(i, j) || clipAtRest[i * 10 + j] > 0 || b.boxes[i] == null || b.boxes[j] == null) {
 						continue;
 					}
-					double o = now.overlap(i, j) - Math.max(clipAtRest[i * 10 + j], clipInWalk[i * 10 + j]);
+					double o = now.overlap(i, j) - Math.max(Math.max(clipAtRest[i * 10 + j], clipInWalk[i * 10 + j]), walks && i > 1 ? plain.overlap(i, j) : 0);
 					int k = i * 10 + j;
 					clipFor[k] = o > 0.5 ? clipFor[k] + 1 : 0;
 					if (clipFor[k] >= 2 || o > 2) {
@@ -550,7 +555,7 @@ public final class BeastSimCheck {
 					t.scrape.see(near, 1, when + " " + NAMES[2 + i * 2].substring(0, 2));
 				}
 				double speed = went == null ? 0 : Math.hypot(went[2], went[3]);
-				if (went == null || speed > 0.3 * PX && (went[0] * went[2] + went[1] * went[3]) / speed > 1.25 * speed + 0.5 * PX) {
+				if (went == null || !free && !OWN && body.share(i, 1) <= 0 || speed > 0.3 * PX && (went[0] * went[2] + went[1] * went[3]) / speed > 1.25 * speed + 0.5 * PX) {
 					glides(i, when);
 				} else {
 					path.get(i).add(went);
@@ -686,9 +691,118 @@ public final class BeastSimCheck {
 		float[] hurt = new float[4];
 		double[] met;
 		double[] path;
+		/** Where the body was drawn, each tick of a film: x, y, z and its yaw. */
+		double[][] film;
 		float yaw;
 		long seed;
 		boolean shove = true;
+	}
+
+	/** The game's own walk under the pose, and how much of it a client shows: as BeastClient's Track and the models have them. */
+	static final class Walk {
+		final Beast b;
+		final BeastBody body;
+		double x, y, z, speed, speedO, at, walk, walkO, yaw, yawO;
+		float weight, weightO;
+		int since = 10, reel;
+		boolean catching;
+
+		Walk(Beast b, BeastBody body, float yaw) {
+			this.b = b;
+			this.body = body;
+			this.yaw = yawO = yaw;
+		}
+
+		void shoved(int ticks) {
+			reel = Math.max(reel - since, ticks);
+			since = 0;
+			catching = true;
+		}
+
+		/** How far the game's models swing their legs at a full walk (radians). */
+		double swings(int i) {
+			return b.name.matches(".*(horse|donkey|mule|camel).*") ? i < 2 ? -0.8 : -0.5 : b.name.equals("ravager") ? 0.4 : b.name.matches("hoglin|zoglin") ? -1.2 : 1.4;
+		}
+
+		/** How much of that shows by the time a step is done. */
+		double shown() {
+			return Math.min(speed, walk + 0.15 * 5);
+		}
+
+		/** After the body's own tick. */
+		void tick(double nx, double ny, double nz, double yaw) {
+			speedO = speed;
+			speed += (Math.min(1, 4 * Math.hypot(nx - x, nz - z)) - speed) * 0.4;
+			at += speed;
+			x = nx;
+			y = ny;
+			z = nz;
+			yawO = this.yaw;
+			this.yaw = yaw;
+			walkO = walk;
+			walk += Math.max(-0.15, Math.min(0.15, (catching && !body.walksOn() ? 0 : Math.min(1, speed)) - walk));
+			since++;
+			if (body.resting() && since > 10 || since > reel + 80) {
+				catching = false;
+			}
+			weightO = weight;
+			weight = Math.max(0, Math.min(1, weight + (catching ? 0.5F : -1 / 6.0F)));
+		}
+
+		boolean shows() {
+			return (weight > 0 || weightO > 0) && !body.resting();
+		}
+
+		boolean whole() {
+			return weightO >= 1 && body.share(0) >= 1 && body.share(1) >= 1;
+		}
+
+		/** Lays the pose over the walk, in place. */
+		void under(BeastPose p, float partial) {
+			double w = weightO + (weight - weightO) * partial, all = w * body.share(partial);
+			double sp = Math.min(speedO + (speed - speedO) * partial, walkO + (walk - walkO) * partial), c = Math.cos((at - speed * (1 - partial)) * 0.6662);
+			p.x *= all;
+			p.y *= all;
+			p.z *= all;
+			mix(p.turn, 0, 0, 1, all);
+			mix(p.head, 0, 0, 1, all);
+			double game = yawO + (yaw - yawO) * partial;
+			p.yaw = (float) (game + Math.IEEEremainder(p.yaw - game, 360) * all);
+			for (int i = 0; i < 4; i++) {
+				double s = w * body.share(i, partial), turn = (i == 0 || i == 3 ? -1 : 1) * c * swings(i) * sp;
+				p.legX[i] *= s;
+				p.legY[i] *= s;
+				p.legZ[i] *= s;
+				p.bend[i] *= BeastBody.folds((float) s);
+				mix(p.legTurn, i * 4, Math.sin(turn / 2), Math.cos(turn / 2), s);
+			}
+		}
+
+		void game(BeastPose p, float partial) {
+			double sp = Math.min(speedO + (speed - speedO) * partial, walkO + (walk - walkO) * partial), c = Math.cos((at - speed * (1 - partial)) * 0.6662);
+			p.yaw = (float) (yawO + (yaw - yawO) * partial);
+			for (int i = 0; i < 4; i++) {
+				double turn = (i == 0 || i == 3 ? -1 : 1) * c * swings(i) * sp;
+				p.legTurn[i * 4] = Math.sin(turn / 2);
+				p.legTurn[i * 4 + 3] = Math.cos(turn / 2);
+			}
+		}
+
+		static void mix(double[] q, int o, double x, double w, double share) {
+			double[] g = {x, 0, 0, w};
+			double d = 0, l = 0;
+			for (int k = 0; k < 4; k++) {
+				d += g[k] * q[o + k];
+			}
+			double a = Math.acos(Math.min(1, Math.abs(d))), sn = Math.sin(a), f = a < 1e-6 ? 1 - share : Math.sin((1 - share) * a) / sn, h = a < 1e-6 ? share : Math.sin(share * a) / sn;
+			for (int k = 0; k < 4; k++) {
+				q[o + k] = g[k] * f + (d < 0 ? -1 : 1) * q[o + k] * h;
+				l += q[o + k] * q[o + k];
+			}
+			for (int k = 0; k < 4; k++) {
+				q[o + k] /= Math.sqrt(l);
+			}
+		}
 	}
 
 	interface Make {
@@ -712,6 +826,11 @@ public final class BeastSimCheck {
 		double a = Math.toRadians(c.degrees), sx = Math.cos(a) * c.speed, sz = Math.sin(a) * c.speed;
 		Watch watch = new Watch(t, b, world, label, free);
 		BeastPose p = new BeastPose();
+		Walk walk = new Walk(b, body, c.yaw);
+		if (c.hurt[0] + c.hurt[1] + c.hurt[2] + c.hurt[3] > 0) {
+			walk.weight = walk.weightO = 1;
+			walk.shoved(1000);
+		}
 		watch.body = body;
 		float yaw = c.yaw;
 		boolean ground = true, fell = false;
@@ -726,6 +845,10 @@ public final class BeastSimCheck {
 				if (c.reel > 0) {
 					body.stagger(sx, sz, c.strength, c.reel);
 				}
+				if (c.met != null) {
+					walk.weight = walk.weightO = 1;
+				}
+				walk.shoved(c.reel);
 				if (c.path == null) {
 					vx += sx;
 					vz += sz;
@@ -815,13 +938,32 @@ public final class BeastSimCheck {
 						yaw += (float) c.spins;
 					}
 				}
+				if (c.film != null) {
+					double[] f = c.film[Math.min(k, c.film.length - 1)];
+					ex = f[0];
+					ey = f[1];
+					ez = f[2];
+					yaw = (float) f[3];
+				}
+				body.gait((walk.at + walk.speed) * 0.6662, walk.speed * 0.6662, walk.swings(0) * walk.shown(), walk.swings(2) * walk.shown());
 				body.tickFollowed(world, ex, ey, ez, yaw);
+				walk.tick(ex, ey, ez, yaw);
 			}
 			boolean falling = body.state() == BalanceBody.State.FALLING;
 			fell |= falling;
-			boolean shown = body.share(1.0F) >= 1.0F && body.share(0.0F) >= 1.0F || free;
+			boolean shown = free || (OWN ? body.share(1.0F) >= 1.0F && body.share(0.0F) >= 1.0F : walk.shows());
 			for (int f = 1; f <= 2; f++) {
 				body.sample(f / 2.0F, p);
+				if (!free && !OWN) {
+					watch.walks = !(body.share(0, f / 2F) >= 1 && body.share(1, f / 2F) >= 1 && body.share(2, f / 2F) >= 1 && body.share(3, f / 2F) >= 1);
+					BeastPose game = new BeastPose();
+					game.rootX = p.rootX;
+					game.rootY = p.rootY;
+					game.rootZ = p.rootZ;
+					walk.game(game, f / 2.0F);
+					watch.plain.of(b, game);
+					walk.under(p, f / 2.0F);
+				}
 				watch.frame(p, k, f == 2, shown, falling);
 				if (TRACE.equals(label) && f == 2) {
 					System.out.printf(Locale.ROOT, "t%d %s share %.1f root %.3f %.3f %.3f trunk %.2f %.2f %.2f roll %.0f", k, body.state(), body.share(1), p.rootX, p.rootY, p.rootZ, p.x * 16, p.y * 16,
@@ -833,7 +975,7 @@ public final class BeastSimCheck {
 						}
 						double[] d = {0, -1, 0};
 						rotate(p.legTurn, i * 4, d);
-						System.out.printf(Locale.ROOT, " | %s%.1f f%.0f s%.0f k%.0f", body.planted(i) ? "_" : "^", low * 16, Math.toDegrees(Math.atan2(d[2], -d[1])), Math.toDegrees(Math.atan2(d[0], -d[1])),
+						System.out.printf(Locale.ROOT, " | %s%.1f x%.2f %.2f o%.1f f%.0f s%.0f k%.0f", body.planted(i) ? "_" : "^", low * 16, sole(watch.now.at[3 + i * 2], 0), sole(watch.now.at[3 + i * 2], 2), body.share(i, 1), Math.toDegrees(Math.atan2(d[2], -d[1])), Math.toDegrees(Math.atan2(d[0], -d[1])),
 							Math.toDegrees(p.bend[i]));
 					}
 					System.out.println();
@@ -868,6 +1010,12 @@ public final class BeastSimCheck {
 		return !fell;
 	}
 
+	static double sole(double[][] c, int k) {
+		return (c[0][k] + c[1][k] + c[4][k] + c[5][k]) / 4;
+	}
+
+	/** Judges the pose alone, and only while nothing of the game's walk shows. */
+	static final boolean OWN = Boolean.getBoolean("own");
 	static final String TRACE = System.getProperty("trace", "");
 	static double toldX, toldY, toldZ;
 	static int left;
@@ -1006,6 +1154,28 @@ public final class BeastSimCheck {
 
 	public static void main(String[] args) throws Exception {
 		all = beasts();
+		if (args[0].equals("film")) {
+			// film <body> <file of x y z yaw a tick> <shoved at> <vx> <vz> <reel>
+			double[][] film = java.nio.file.Files.readAllLines(java.nio.file.Path.of(args[2])).stream()
+				.map(l -> Arrays.stream(l.trim().split(" +")).mapToDouble(Double::parseDouble).toArray()).toArray(double[][]::new);
+			for (Beast b : all) {
+				if (b.name.equals(args[1])) {
+					Case c = new Case();
+					c.film = film;
+					c.shoveAt = Integer.parseInt(args[3]);
+					double vx = Double.parseDouble(args[4]), vz = Double.parseDouble(args[5]);
+					c.degrees = Math.toDegrees(Math.atan2(vz, vx));
+					c.speed = Math.hypot(vx, vz);
+					c.reel = Integer.parseInt(args[6]);
+					c.ticks = film.length;
+					c.seed = Long.getLong("seed", 1);
+					Tally t = new Tally();
+					run(b, c, t, b.name + "/film", null);
+					report("film of " + b.name, t);
+				}
+			}
+			return;
+		}
 		if (args[0].equals("dump")) {
 			for (Beast b : all) {
 				if (b.name.equals(args[1])) {

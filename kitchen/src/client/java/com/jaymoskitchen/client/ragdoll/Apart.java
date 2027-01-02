@@ -211,7 +211,7 @@ final class Apart {
 	}
 
 	/** That far at the most. */
-	private static final float OUT = 0.9F;
+	private static final float OUT = 2.0F;
 	/** And no further down than this. */
 	private static final float DOWN = 0.4F;
 	private static final float[] NONE = new float[4];

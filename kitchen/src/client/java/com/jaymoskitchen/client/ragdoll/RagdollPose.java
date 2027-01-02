@@ -880,6 +880,8 @@ public final class RagdollPose {
 			body.m31(body.m31() + steady.lifted);
 			outs[0] = steady.outs[0];
 			outs[1] = steady.outs[1];
+			// (while the arms still come from where the balance had them, they go on moving)
+			outsKnown = armsWere == null || rolls <= 0.0F;
 			return;
 		}
 		float high = body.m31();
@@ -887,23 +889,30 @@ public final class RagdollPose {
 			beast(root);
 		} else {
 			person(root);
-			Vector3f up = Scratch.vec(body.m01(), -body.m11(), -body.m21());
-			for (int l = 1; l < 3 && pixel > 0.0F; l++) {
-				outs[l - 1] = Apart.out(root, l, turn(l), up) * settles;
-			}
 		}
 		if (steady != null) {
 			for (int l = 0; l < 5 && l < limbs.length; l++) {
 				steady.answers(l, turn(l));
 			}
 			steady.lifted = body.m31() - high;
-			steady.outs[0] = outs[0];
-			steady.outs[1] = outs[1];
 		}
 	}
 
 	/** How far each arm's shoulder is drawn out to its side (pixels): {@link Apart#out}. */
 	private final float[] outs = new float[2];
+	private boolean outsKnown;
+
+	/** Draws arm {@code l}'s shoulder out of the chest, as it's turned at last: from the first frame, or one the balance had out would snap in and come out again. */
+	private void out(ModelPart root, int l, ModelPart arm) {
+		if (!outsKnown && pixel > 0.0F) {
+			outs[l - 1] = Apart.out(root, l, BalanceDraw.turn(arm), Scratch.vec(body.m01(), -body.m11(), -body.m21()));
+			if (steady != null) {
+				steady.outs[l - 1] = outs[l - 1];
+			}
+			outsKnown = l == 2;
+		}
+		arm.x += l == 1 ? -outs[0] : outs[1];
+	}
 
 	/** It's drawn as it was the last time: see {@link SteadyLimbs#still}. */
 	private boolean still;
@@ -1095,7 +1104,7 @@ public final class RagdollPose {
 			}
 			if (shape == RagdollRig.Shape.HUMANOID) {
 				PartPose rest = part.getInitialPose();
-				part.x = rest.x() + (l == 1 ? -outs[0] : l == 2 ? outs[1] : 0.0F);
+				part.x = rest.x();
 				part.y = rest.y();
 				part.z = rest.z();
 			}
@@ -1108,6 +1117,9 @@ public final class RagdollPose {
 					armsOff[l - 1] = new Quaternionf(turn).conjugate().mul(armsWere[l - 1]);
 				}
 				BalanceDraw.turn(part, turn.mul(Scratch.turn().slerp(armsOff[l - 1], rolls)));
+			}
+			if (shape == RagdollRig.Shape.HUMANOID && (l == 1 || l == 2)) {
+				out(root, l, part);
 			}
 			if (tucks > 0.0F && (l == 1 || l == 2)) {
 				Vector3f at = Scratch.vec();

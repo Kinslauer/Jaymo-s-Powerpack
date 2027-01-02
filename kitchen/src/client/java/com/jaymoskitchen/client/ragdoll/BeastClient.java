@@ -38,7 +38,11 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.animal.camel.Camel;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.monster.Ravager;
+import net.minecraft.world.entity.monster.Zoglin;
+import net.minecraft.world.entity.monster.hoglin.Hoglin;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -223,8 +227,10 @@ final class BeastClient {
 			this.until = ClientRagdolls.clock() + 1.0;
 			hurt(entity);
 			this.walkO = this.walk;
-			this.walk += Mth.clamp((this.catching ? 0.0F : Math.min(WALK, entity.walkAnimation.speed())) - this.walk, -WALKS, WALKS);
+			gait(entity);
 			this.body.tickFollowed(this.ground, this.x, this.y, this.z, entity.yBodyRot);
+			// (its legs go over to the game's walk while that goes on, so that is under way by then)
+			this.walk += Mth.clamp((this.catching && !this.body.walksOn() ? 0.0F : Math.min(WALK, entity.walkAnimation.speed())) - this.walk, -WALKS, WALKS);
 			float lag = (float) (this.body.yaw() - entity.yBodyRot);
 			float looks = Mth.wrapDegrees(entity.yHeadRot - entity.yBodyRot), to = looks;
 			if (Math.abs(Mth.wrapDegrees(lag)) > 0.1F) {
@@ -245,9 +251,21 @@ final class BeastClient {
 			return !over || this.weight > 0.0F;
 		}
 
+		/** Tells the body how the game walks it, for each leg's last step to come down where that has the foot. */
+		private void gait(LivingEntity entity) {
+			float speed = Math.min(WALK, entity.walkAnimation.speed()), shows = Math.min(speed, this.walk + STEP_TICKS * WALKS);
+			float front = swings(entity, true), hind = swings(entity, false);
+			this.body.gait(entity.walkAnimation.position() * ROUND, front != 0.0F ? speed * ROUND : 0.0F, front * shows, hind * shows);
+		}
+
 		/** How much of the pose shows this frame (0 to 1), when nothing else has the body. */
 		float share(float partial) {
 			return Mth.lerp(partial, this.weightO, this.weight) * Mth.lerp(partial, this.gateO, this.gate) * this.body.share(partial);
+		}
+
+		/** As {@link #share(float)}, for one of its legs. */
+		float share(int leg, float partial) {
+			return Mth.lerp(partial, this.weightO, this.weight) * Mth.lerp(partial, this.gateO, this.gate) * this.body.share(leg, partial);
 		}
 
 		/** How fast it's drawn walking this frame, where the pose leaves that to the game. */
@@ -282,6 +300,18 @@ final class BeastClient {
 			this.hid = true;
 			this.gate = this.gateO = 0.0F;
 		}
+	}
+
+	/** How far round the game's walk goes for each of its steps (radians), and how long one of ours takes (ticks). */
+	private static final float ROUND = 0.6662F;
+	private static final int STEP_TICKS = 5;
+
+	/** How far the game's model swings its front or its hind legs at a full walk (radians), or 0 if it has another walk than that; under 0 if its right front leg starts back instead of forward. */
+	private static float swings(LivingEntity entity, boolean front) {
+		if (entity instanceof AbstractHorse && !(entity instanceof Camel)) {
+			return front ? -0.8F : -0.5F;
+		}
+		return entity instanceof Ravager ? 0.4F : entity instanceof Hoglin || entity instanceof Zoglin ? -1.2F : walksPlain(entity) ? 1.4F : 0.0F;
 	}
 
 	/** Whether the game walks it as it walks a cow: the legs across from each other together, as far as {@code BalanceClient.stride} says. */

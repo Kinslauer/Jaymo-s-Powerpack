@@ -2,6 +2,7 @@ package com.jaymoskitchen.client.ragdoll;
 
 import com.jaymoskitchen.client.MotionPrefs;
 import com.jaymoskitchen.freerun.KitchenFreerun;
+import com.jaymoskitchen.ragdoll.balance.BeastBody;
 import com.jaymoskitchen.ragdoll.balance.BeastBuild;
 import com.jaymoskitchen.ragdoll.balance.BeastPose;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -35,6 +36,8 @@ final class BeastDraw {
 		/** A model pixel on the renderer's stack (blocks, before the entity's own scale), and in the world. */
 		float pixel, world;
 		float share;
+		/** How much of each leg's: they go over to the game's walk one by one. */
+		final float[] legs = new float[4];
 		/** How much further round its head is turned than the game has it (degrees). */
 		float looks;
 		/** The trunk's turn as the stack has it, and where it moves the model's origin (pixels). */
@@ -126,6 +129,10 @@ final class BeastDraw {
 		return track.share(partial) * (MotionPrefs.reduced() ? REDUCED : 1.0F);
 	}
 
+	private static float shown(BeastClient.Track track, int leg, float partial) {
+		return track.share(leg, partial) * (MotionPrefs.reduced() ? REDUCED : 1.0F);
+	}
+
 	static boolean on(EntityRenderState state) {
 		return state.getData(KEY) != null;
 	}
@@ -163,6 +170,9 @@ final class BeastDraw {
 	static void lean(Frame frame, float share, double pivotY, double pivotZ) {
 		BeastPose pose = frame.pose;
 		frame.share = share;
+		for (int i = 0; i < 4; i++) {
+			frame.legs[i] = Math.min(share, shown(frame.track, i, frame.partial));
+		}
 		if (share <= 0.0F) {
 			return;
 		}
@@ -220,8 +230,8 @@ final class BeastDraw {
 		Vector3f at = Scratch.vec(rest.x(), rest.y(), rest.z()).sub(joint);
 		turn.transform(at).add(joint).add((float) pose.legX[i] / w, (float) -pose.legY[i] / w, (float) -pose.legZ[i] / w);
 		turn.mul(Scratch.turn().rotationZYX(rest.zRot(), rest.yRot(), rest.xRot()));
-		Vector3f now = Scratch.vec(leg.x, leg.y, leg.z).lerp(at, frame.share);
-		Quaternionf to = turn(leg).slerp(turn, frame.share);
+		Vector3f now = Scratch.vec(leg.x, leg.y, leg.z).lerp(at, frame.legs[i]);
+		Quaternionf to = turn(leg).slerp(turn, frame.legs[i]);
 		BalanceDraw.against(frame.turned, frame.turnedBy, now, to);
 		turn(leg, to);
 		leg.x = now.x;
@@ -235,17 +245,17 @@ final class BeastDraw {
 		if (frame == null) {
 			RagdollPose limp = renderState instanceof EntityRenderState state ? state.getData(RagdollPose.KEY) : null;
 			if (limp != null && limp.leaves != null) {
-				fold(model.root(), limp.leaves.build, limp.leaves.world, limp.leaves.folds, limp.leaves.share * limp.left);
+				fold(model.root(), limp.leaves.build, limp.leaves.world, limp.leaves.folds, limp.leaves.share * limp.left, null);
 			}
 			return;
 		}
-		fold(model.root(), frame.track.build, frame.world, frame.pose.bend, frame.share);
+		fold(model.root(), frame.track.build, frame.world, frame.pose.bend, frame.share, frame.legs);
 	}
 
-	private static void fold(ModelPart root, BeastBuild build, float world, double[] folds, float share) {
+	private static void fold(ModelPart root, BeastBuild build, float world, double[] folds, float share, float @Nullable [] legs) {
 		for (int i = 0; i < 4; i++) {
 			if (root.hasChild(LEGS[i])) {
-				float bend = (float) folds[i] * share;
+				float bend = (float) folds[i] * (legs == null ? share : BeastBody.folds(legs[i]));
 				bend(root.getChild(LEGS[i]), bend, knee(root.getChild(LEGS[i]), build, world, i), i);
 			}
 		}

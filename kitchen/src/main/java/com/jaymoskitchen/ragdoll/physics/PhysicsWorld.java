@@ -841,9 +841,19 @@ public final class PhysicsWorld {
 		c.wbx = b.r00 * c.rbx + b.r01 * c.rby + b.r02 * c.rbz;
 		c.wby = b.r10 * c.rbx + b.r11 * c.rby + b.r12 * c.rbz;
 		c.wbz = b.r20 * c.rbx + b.r21 * c.rby + b.r22 * c.rbz;
-		setRow(c.n, a, b, c.wax, c.way, c.waz, c.wbx, c.wby, c.wbz);
-		setRow(c.t1, a, b, c.wax, c.way, c.waz, c.wbx, c.wby, c.wbz);
-		setRow(c.t2, a, b, c.wax, c.way, c.waz, c.wbx, c.wby, c.wbz);
+		// Two parts inside each other touch at two places, one on each. A push and its answer given at two places turn the
+		// pair, from nothing: a dead horse whose leg lay in its belly span round on the floor for ever. So both are
+		// given halfway between. (The ground may be pushed where it is: it doesn't turn.)
+		double hx = 0.0, hy = 0.0, hz = 0.0;
+		if (b != ground) {
+			hx = (a.x + c.wax - b.x - c.wbx) * 0.5;
+			hy = (a.y + c.way - b.y - c.wby) * 0.5;
+			hz = (a.z + c.waz - b.z - c.wbz) * 0.5;
+		}
+		double ax = c.wax - hx, ay = c.way - hy, az = c.waz - hz, bx = c.wbx + hx, by = c.wby + hy, bz = c.wbz + hz;
+		setRow(c.n, a, b, ax, ay, az, bx, by, bz);
+		setRow(c.t1, a, b, ax, ay, az, bx, by, bz);
+		setRow(c.t2, a, b, ax, ay, az, bx, by, bz);
 		if (first) {
 			c.approach = speed(c.n, a, b);
 		}
@@ -938,6 +948,16 @@ public final class PhysicsWorld {
 		double rbx = b.r00 * j.bx + b.r01 * j.by + b.r02 * j.bz;
 		double rby = b.r10 * j.bx + b.r11 * j.by + b.r12 * j.bz;
 		double rbz = b.r20 * j.bx + b.r21 * j.by + b.r22 * j.bz;
+		// (pulled at one place, halfway between its two ends, for the same reason as a contact: see prepareContact)
+		j.gapX = a.x + rax - b.x - rbx;
+		j.gapY = a.y + ray - b.y - rby;
+		j.gapZ = a.z + raz - b.z - rbz;
+		rax -= j.gapX * 0.5;
+		ray -= j.gapY * 0.5;
+		raz -= j.gapZ * 0.5;
+		rbx += j.gapX * 0.5;
+		rby += j.gapY * 0.5;
+		rbz += j.gapZ * 0.5;
 		j.wax = rax;
 		j.way = ray;
 		j.waz = raz;
@@ -1266,9 +1286,9 @@ public final class PhysicsWorld {
 		double vy = a.vy + a.wz * j.wax - a.wx * j.waz - b.vy - b.wz * j.wbx + b.wx * j.wbz;
 		double vz = a.vz + a.wx * j.way - a.wy * j.wax - b.vz - b.wx * j.wby + b.wy * j.wbx;
 		if (useBias) {
-			double bx = (a.x + j.wax - b.x - j.wbx) * jointBias;
-			double by = (a.y + j.way - b.y - j.wby) * jointBias;
-			double bz = (a.z + j.waz - b.z - j.wbz) * jointBias;
+			double bx = (a.x + j.wax - b.x - j.wbx + j.gapX) * jointBias;
+			double by = (a.y + j.way - b.y - j.wby + j.gapY) * jointBias;
+			double bz = (a.z + j.waz - b.z - j.wbz + j.gapZ) * jointBias;
 			double pull = bx * bx + by * by + bz * bz;
 			if (pull > maxJointPull * maxJointPull) {
 				double k = maxJointPull / Math.sqrt(pull);

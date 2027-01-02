@@ -2,6 +2,7 @@ package com.jaymoskitchen.ragdoll.balance;
 
 import com.jaymoskitchen.ragdoll.RagdollBody;
 import com.jaymoskitchen.ragdoll.RagdollRig;
+import java.util.Arrays;
 
 /**
  * A body on four legs keeping its balance: shoved, its trunk gives, rolls and swings round over the feet that stand, and
@@ -96,6 +97,20 @@ public final class BeastBody {
 	private double off, effort;
 	private int lostFor, still, evenly, since = 1000;
 	private double give, giveO;
+	/** How much of each leg is this pose's: walking on, one goes over to the game's walk while it's in the air, in one step. */
+	private final double[] own = new double[4], ownO = new double[4];
+	/** The game walks it on, evenly, and nothing else is the matter: its legs are going over to that walk. */
+	private boolean leaves;
+	/** Where the game's walk is in its round, and how far that goes a tick (radians); and for how long a leg waits for it at the most (ticks). */
+	private double round, rounds;
+	/** How far that swings its front legs and its hind ones (radians). */
+	private double swingsFront, swingsHind;
+	/** Which legs are on their last step, that comes down where the game's walk has its foot. */
+	private final boolean[] last = new boolean[4];
+	/** Over how many ticks of that step the leg goes over. */
+	private static final double OVER = 3.0;
+	private int leaving;
+	private static final int WAITS = 18;
 	private double pace;
 
 	private int reel, reelOf, lurch;
@@ -133,7 +148,8 @@ public final class BeastBody {
 		reel = braced = 0;
 		lame = -1;
 		since = 1000;
-		give = giveO = 0.0;
+		shows(0.0);
+		shown();
 		rest();
 		now.rest = was.rest = true;
 		keep(now);
@@ -274,7 +290,8 @@ public final class BeastBody {
 		met(1, frontLeft);
 		met(2, backRight);
 		met(3, backLeft);
-		give = giveO = 1.0;
+		shows(1.0);
+		shown();
 		now.rest = false;
 		now.y = 0.0;
 		Quat.identity(now.turn, 0);
@@ -503,14 +520,14 @@ public final class BeastBody {
 
 	private void tick(Ground ground) {
 		was.set(now);
-		giveO = give;
+		shown();
 		since = Math.min(since + 1, 100000);
 		if (resting) {
 			if (lame < 0) {
 				rest();
 				now.rest = true;
 				keep(now);
-				give = 0.0;
+				shows(0.0);
 				return;
 			}
 			wake();
@@ -522,7 +539,7 @@ public final class BeastBody {
 			topple();
 			now.rest = false;
 			keep(now);
-			give = 1.0;
+			shows(1.0);
 			return;
 		}
 		double under = support();
@@ -667,6 +684,17 @@ public final class BeastBody {
 		nod = bound(nod, 0.5);
 		look = bound(look, 0.5);
 		tilt = bound(tilt, 0.35);
+	}
+
+	private void shows(double all) {
+		Arrays.fill(last, false);
+		give = all;
+		Arrays.fill(own, all);
+	}
+
+	private void shown() {
+		giveO = give;
+		System.arraycopy(own, 0, ownO, 0, 4);
 	}
 
 	/** Where leg {@code i} stands at rest under the trunk as it is now, {@code wide} times as far out. World, into {@code out}. */
@@ -954,6 +982,13 @@ public final class BeastBody {
 		double k = g > most ? most / g : 1.0;
 		v[0] = hx + gx * k;
 		v[2] = hz + gz * k;
+		if (last[i] && rounds > 0.0) {
+			double swings = Quat.cos(round + rounds * left) * (i < 2 ? swingsFront : swingsHind), a = Math.toRadians(yaw);
+			double ahead = Quat.sin(i == 0 || i == 3 ? swings : -swings) * build.length[i];
+			home(i, 1.0, w);
+			v[0] = w[0] + vx * TICK * left - Quat.sin(a) * ahead;
+			v[2] = w[2] + vz * TICK * left + Quat.cos(a) * ahead;
+		}
 		apart(i, v, true);
 		double wantX = v[0], wantZ = v[2];
 		double dx = wantX - sx[i], dz = wantZ - sz[i], d = Math.sqrt(dx * dx + dz * dz);
@@ -1171,11 +1206,47 @@ public final class BeastBody {
 			state = still >= 2 || walks || lame >= 0 && settled() ? BalanceBody.State.STEADY : BalanceBody.State.CATCHING;
 		}
 		boolean back = sound && braced <= 0 && (walks || still >= SETTLED && home());
-		give = back ? Math.max(0.0, give - 1.0 / FADE) : Math.min(1.0, give + 0.5);
+		leaves = back && walks;
+		leaving = leaves ? leaving + 1 : 0;
+		if (leaves) {
+			give = 0.0;
+			for (int i = 0; i < 4; i++) {
+				last[i] |= up[i] && through[i] == 1 && goesAhead(i);
+				if (last[i]) {
+					own[i] = up[i] ? Math.min(own[i], (takes[i] - through[i]) / OVER) : 0.0;
+				}
+				give = Math.max(give, own[i]);
+			}
+		} else {
+			give = back ? Math.max(0.0, give - 1.0 / FADE) : Math.min(1.0, give + 0.5);
+			for (int i = 0; i < 4; i++) {
+				own[i] = back ? Math.min(own[i], give) : Math.min(1.0, own[i] + 0.5);
+				last[i] = false;
+			}
+		}
 		if (back && give <= 0.0) {
 			rest();
 			state = BalanceBody.State.STEADY;
 		}
+	}
+
+	/** Whether the game's walk has leg {@code i} out in front by the time it comes down from the step it begins. */
+	private boolean goesAhead(int i) {
+		double ahead = Quat.cos(round + rounds * (takes[i] - 1)) * Math.signum(i < 2 ? swingsFront : swingsHind);
+		// (once one has gone the others follow with their next steps, or they'd walk through each other)
+		return rounds <= 0.0 || leaving > WAITS || last[0] || last[1] || last[2] || last[3] || (i == 0 || i == 3 ? ahead : -ahead) > 0.3;
+	}
+
+	/**
+	 * Where the game's own walk is in its round, {@code at}, and how far that goes in a tick (radians): each leg is turned
+	 * by the cosine of it at the hip, right front and left hind forward as the others go back, so far as {@code front} and
+	 * {@code hind} say (radians; under 0 the other way round). Say it each tick, before the body's own.
+	 */
+	public void gait(double at, double by, double front, double hind) {
+		round = at;
+		rounds = by;
+		swingsFront = front;
+		swingsHind = hind;
 	}
 
 	/** Standing on three, with nothing to catch. */
@@ -1231,6 +1302,21 @@ public final class BeastBody {
 	/** How much of the pose to draw (0 to 1): the rest is the game's own. */
 	public float share(float partial) {
 		return (float) (giveO + (give - giveO) * partial);
+	}
+
+	/** As {@link #share(float)}, for leg {@code i}. */
+	public float share(int i, float partial) {
+		return (float) (ownO[i] + (own[i] - ownO[i]) * partial);
+	}
+
+	/** How much of a leg's fold shows with {@code share} of its pose: longer than the rest, as it holds the foot off the ground. */
+	public static float folds(float share) {
+		return share * (2.0F - share);
+	}
+
+	/** Whether the game walks it on evenly: its legs are going over to that walk, or will, and it must be going by then. */
+	public boolean walksOn() {
+		return !resting && (leaves || evenly > 0 && footed > 0 && reel <= 0);
 	}
 
 	public BalanceBody.State state() {
