@@ -171,8 +171,7 @@ public class TideTitan extends StagedBoss {
 					}
 					Vec3 tangent = new Vec3(-pull.z, 0, pull.x).normalize().scale(0.06);
 					Vec3 v = pull.normalize().scale(0.11).add(tangent);
-					e.push(v.x, 0, v.z);
-					e.needsSync = true;
+					com.jaymoskingdoms.Tug.draw(e, new Vec3(v.x, 0.0, v.z));
 					if (i % 10 == 0 && d < 3.5) {
 						this.hitTarget(e, 4.0F);
 					}

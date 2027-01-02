@@ -141,7 +141,7 @@ public final class BlockClusterRenderer extends EntityRenderer<BlockCluster, Blo
 		double ahead = own ? Math.min(OWN_AHEAD, OWN_EDGE - Math.max(bounds.getXsize(), bounds.getZsize()) * 0.5) : AHEAD;
 		float yaw = holder.getViewYRot(partialTicks), up = held.up(entity.level().getGameTime() + partialTicks);
 		Vec3 palms = holder.getPosition(partialTicks).add(Vec3.directionFromRotation(0.0F, yaw).scale(ahead))
-			.add(0.0, BlockCluster.aloft(holder, bounds.getYsize()), 0.0);
+			.add(0.0, BlockCluster.aloft(holder, bounds.getYsize(), DrawnHeight.share(holder, partialTicks)), 0.0);
 		state.aloft = palms.subtract(entity.getPosition(partialTicks)).scale(up);
 		state.turned = net.minecraft.util.Mth.wrapDegrees(yaw - held.yaw()) * up;
 	}

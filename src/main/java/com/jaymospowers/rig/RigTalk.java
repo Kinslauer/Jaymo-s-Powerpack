@@ -123,6 +123,7 @@ public final class RigTalk {
 			level.destroyBlock(p, true, player);
 		}
 		player.push(0.0, 0.2, 0.0);
+		player.syncVelocity = true;
 		RigMind.tell(player, core, "talk.dig");
 	}
 

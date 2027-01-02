@@ -339,11 +339,11 @@ public final class ExecutionLock {
 		com.jaymospowers.core.Shakes.send(held, 0.15F);
 	}
 
-	/** Brawn to wrestle with: a player's ({@link Wrestle#brawn}), a mob's bulk ({@link Wrestle#need}). */
+	/** Brawn to wrestle with: a player's ({@link Wrestle#brawn}), a mob's bulk ({@link Wrestle#own}). */
 	static int strength(@Nullable LivingEntity entity) {
 		if (entity instanceof Player player) {
 			return Wrestle.brawn(player);
 		}
-		return entity instanceof Mob mob ? Wrestle.need(mob) : Wrestle.BASE_BRAWN;
+		return entity instanceof Mob mob ? Wrestle.own(mob) : Wrestle.BASE_BRAWN;
 	}
 }

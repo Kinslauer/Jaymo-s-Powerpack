@@ -301,9 +301,12 @@ def tomb(c):
         said = c.op("blackshell thing tomb")
         if not c.check("the tomb comes up", "Begun" in said, said):
             return
-        c.op("tag @e[type=minecraft:husk,distance=..60,limit=1,sort=nearest] add crew_killer")
         foe = "tag=crew_killer"
-        if not c.check("somebody stands in it", where(c, foe)):
+
+        def found():
+            c.op("tag @e[type=minecraft:husk,distance=..60,limit=1,sort=nearest] add crew_killer")
+            return where(c, foe)
+        if not c.check("somebody stands in it", c.until(found, 10, .5), c.op("execute if entity @e[type=minecraft:husk]")):
             return
         a, b, d = where(c, foe)[0]
         posts = count(c, "minecraft:soul_lantern", (int(a // 1) - 5, y + 1, int(d // 1) - 6), (int(a // 1) + 5, y + 5, int(d // 1) + 6))
@@ -736,6 +739,8 @@ def find_a_way(c):
         if not c.check("the zombie is there", c.until(lambda: where(c, who), 6)):
             return
         c.step()
+        # (it goes for nobody it hasn't noticed: a blow tells it where he is)
+        c.op(f"damage @e[{who},limit=1] 1 minecraft:player_attack by {c.me}")
         full, up = hp(c), [0]
 
         def climbs(c):
@@ -761,14 +766,17 @@ def find_a_way(c):
         c.op(f"setblock {x} {y + 3} {z - 2} minecraft:lantern[hanging=true]")
         tp(c, x + .5, y + 1, z - 1, 0, 5)
         stone = count(c, "minecraft:cobblestone", low, high)
-        c.op(f'summon jaymoskingdoms:troll {x} {y + 1} {z + 9} {{Tags:["crew_troll"],PersistenceRequired:1b}}')
+        c.op(f"fill {x - 2} {y + 1} {z + 3} {x + 2} {y + 3} {z + 3} minecraft:air")
+        c.op(f'summon jaymoskingdoms:troll {x} {y + 1} {z + 9} {{Tags:["crew_troll"],PersistenceRequired:1b,Rotation:[180f,0f]}}')
         if not c.check("the troll is there", c.until(lambda: where(c, "tag=crew_troll"), 6)):
             return
         left = [stone]
 
         def smashes(c):
-            # (he hits it from behind his wall, so that it has someone to be angry with)
+            # (it has to see him before the wall is shut: one it never saw is soon forgotten)
             c.op(f"damage @e[tag=crew_troll,limit=1] 1 minecraft:player_attack by {c.me}")
+            c.until(lambda: "data: " in c.op("execute as @e[tag=crew_troll] on target run data get entity @s Pos") and where(c, "tag=crew_troll")[0][2] < z + 8, 6, .2)
+            c.op(f"fill {x - 2} {y + 1} {z + 3} {x + 2} {y + 3} {z + 3} minecraft:cobblestone")
 
             def open_wall():
                 left[0] = count(c, "minecraft:cobblestone", low, high)
@@ -853,7 +861,8 @@ def gatekeeper(c):
     spot = c.until(lambda: where(c, who), 8)
     if not c.check("the Gatekeeper is there", spot):
         return
-    face = lambda: c.look_at((where(c, who)[0][0], y + 2.4, where(c, who)[0][2]))
+    # (at the middle of him: he stoops, and a look at the height of his face went over his hood)
+    face = lambda: [c.look_at(h) for h in c.near("jaymoskingdoms:the_gatekeeper", 12)[:1]]
     boss = lambda: "GatekeeperScreen" in showing()
 
     def talks(go):
@@ -1085,7 +1094,8 @@ def orc_tongue(c):
     x, y, z = c.centre
     c.op("effect give @s minecraft:resistance 300 3 true")
     c.op("kingdom language set @s orcish 0")
-    c.op(f'summon mca:male_villager {x} {y + 1} {z + 3} {{Tags:["crew_orc"],"fabric:attachments":{{"jaymoskingdoms:heritage":"orc"}}}}')
+    # (summoned with data of its own a villager is given no sex, and there is no skin to draw its body in)
+    c.op(f'summon mca:male_villager {x} {y + 1} {z + 3} {{Gender:1,Tags:["crew_orc"],"fabric:attachments":{{"jaymoskingdoms:heritage":"orc"}}}}')
     who = "tag=crew_orc"
     if not c.check("an orc is there", c.until(lambda: where(c, who), 10)):
         return
@@ -1367,12 +1377,23 @@ def star(c):
     near = lambda: c.until(lambda: c.near("minecraft:husk", 12), 2, .2)
     aim = lambda: [c.look_at(h) for h in (near() or [])[:1]]
     lowest, health = [pace()], lambda: (near() or [{"hp": 0}])[0]["hp"] or 0
+    # (a right click that was taken wears the star: one that wasn't is made again, as anyone would)
+    wear = lambda slot: int((re.findall(r"data: (\d+)", c.op(f'data get entity @s {slot}.components."minecraft:damage"')) or ["0"])[-1])
+
+    def click(slot):
+        for go in range(1, 4):
+            worn = wear(slot)
+            c.use()
+            if c.until(lambda: wear(slot) > worn, 1.5, .1):
+                c.note(f"the star took right click {go}")
+                return
+        c.note("the star took no right click of three")
     try:
         was, before = lowest[0], health()
 
         def flat(c):
             c.until(lambda: (near() or [{"dist": 9}])[0]["dist"] < 3, 5, .2)
-            aim(); c.use()
+            aim(); click("SelectedItem")
             c.until(lambda: lowest.append(pace()) or lowest[-1] < was * .5, 2, .15)
             time.sleep(2)
         c.view("behind")
@@ -1386,6 +1407,16 @@ def star(c):
         c.op("item replace entity @s weapon.offhand with minecraft:shield")
         tp(c, x + .5, y + 1, z + .5, 0, 0)
         lost = {False: 0, True: 0}
+
+        # (F is the guard in combat mode only: out of it the key swaps the two hands)
+        fighting = lambda: held("com.jaymospowers.client.fight.FightModeClient", "engaged") == "true"
+        for _ in range(6):
+            if fighting():
+                break
+            c.key("key.jaymospowers.toolbelt"); c.until(fighting, 4)
+        c.op("item replace entity @s weapon.mainhand with jaymospowers:morning_star")
+        c.op("item replace entity @s weapon.offhand with minecraft:shield")
+        c.check("combat mode is on", fighting())
 
         def blows(c):
             for built in (False, True):
@@ -1414,7 +1445,7 @@ def star(c):
         def bang(c):
             c.key("key.forward", 200)
             c.until(lambda: far() and max(far()) < 6, 8, .2)
-            gone.append(far()); c.use()
+            gone.append(far()); click("equipment.offhand")
             time.sleep(2.2)
             gone.append(far())
         c.film("three husks come at him; he bangs the ball on his shield with a right click and all three turn and run. Broken: they come on as if nothing was heard", 11, bang)

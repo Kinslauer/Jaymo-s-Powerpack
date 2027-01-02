@@ -25,8 +25,10 @@ public final class Flux {
 	private Flux() {
 	}
 
+	/** The flux at {@code pos}; 0 where the land isn't loaded (someone just arrived, asked about every second: never waited for). */
 	public static int get(ServerLevel level, BlockPos pos) {
-		Integer n = level.getChunkAt(pos).getAttached(FLUX);
+		LevelChunk chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+		Integer n = chunk == null ? null : chunk.getAttached(FLUX);
 		return n == null ? 0 : n;
 	}
 

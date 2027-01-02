@@ -147,6 +147,7 @@ public final class Footwork {
 		away = away.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, who.getYRot()).scale(-1.0) : away.normalize();
 		who.push(away.x * SLIP_BACK, 0.0, away.z * SLIP_BACK);
 		who.needsSync = true;
+		who.syncVelocity = true;
 		level.playSound(null, who.getX(), who.getY() + 0.3, who.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE, from.getSoundSource(), 0.8F, 0.75F);
 	}
 

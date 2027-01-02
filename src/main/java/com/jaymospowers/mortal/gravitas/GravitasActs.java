@@ -349,6 +349,7 @@ public final class GravitasActs {
 		boolean ground = user.onGround() && !flying(user);
 		user.setDeltaMovement(way.scale((ground ? DASH_GROUND : DASH_AIR) * reach));
 		user.needsSync = true;
+		user.syncVelocity = true;
 		user.resetFallDistance();
 		AABB box = user.getBoundingBox().expandTowards(way.scale(1.5)).inflate(0.2);
 		if (through(level, user, box, way, live.dashStrength, live.dashHit)) {
@@ -715,6 +716,7 @@ public final class GravitasActs {
 			Vec3 pull = distance > 1.5 ? gap.scale(Math.min(Mth.lerp(build, SKY_PULL, SKY_PULL_FULL) * reach, distance * 0.5) / distance) : gap.scale(0.4);
 			target.setDeltaMovement(pull);
 			target.needsSync = true;
+			target.syncVelocity = true;
 			target.resetFallDistance();
 		}
 		if (live.held % 5 == 0) {

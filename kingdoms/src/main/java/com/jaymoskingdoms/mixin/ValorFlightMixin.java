@@ -16,13 +16,16 @@ abstract class ValorFlightMixin {
 	@Shadow
 	public ServerPlayer player;
 
+	@Shadow
+	public abstract void resetFlyingTicks();
+
 	@Inject(method = "getMaximumFlyingTicks", at = @At("HEAD"), cancellable = true)
 	private void jaymoskingdoms$valorWings(Entity entity, CallbackInfoReturnable<Integer> cir) {
-		if (entity == this.player && (com.jaymoskingdoms.OpalineFlight.flying(this.player) || ValorWings.flying(this.player) || com.jaymoskingdoms.GravitasPlayers.flying(this.player))) {
-			cir.setReturnValue(Integer.MAX_VALUE);
-		}
-		// (Andy, 2026-11-01) nor hovering on Thessaly's mana wings
-		if (entity == this.player && com.jaymoskingdoms.spirits.ThessalyWings.spread(com.jaymoskingdoms.spirits.Spirits.state(this.player))) {
+		if (entity == this.player && (com.jaymoskingdoms.OpalineFlight.flying(this.player) || ValorWings.flying(this.player) || com.jaymoskingdoms.GravitasPlayers.flying(this.player)
+			// (Andy, 2026-11-01) nor hovering on Thessaly's mana wings
+			|| com.jaymoskingdoms.spirits.ThessalyWings.spread(com.jaymoskingdoms.spirits.Spirits.state(this.player)))) {
+			// (the game went on counting the seconds in the air under the longer limit: past four, they were kicked the moment the flight ended)
+			this.resetFlyingTicks();
 			cir.setReturnValue(Integer.MAX_VALUE);
 		}
 	}

@@ -117,3 +117,13 @@ picked its own art with credit (2026-12-29). The licence and the list of picture
 
 Why: the mod is All Rights Reserved. Andy said on 2026-12-31 "we have permission to ship everything"
 (`licenses/feudal-chronicles/PERMISSION.md`). Who gave it still has to be written there.
+
+## Dark Scythe and Armor Rebalance (froud228567)
+
+> **Dark Scythe and its moves by froud228567 (WOPE).** The Dark Scythe, the Suit of Death, the risen and the giant are a port
+> of [Dark Scythe (Suit of Death)](https://www.curseforge.com/minecraft/mc-mods/dark-scythe), and the kick, double jump and
+> slide come from the same author's Armor Rebalance, all with their permission. This is an unofficial port: bug reports come
+> to us, never to froud228567.
+
+Why: both mods are all rights reserved; froud228567 allowed Andy to use the code, the art and the animations on condition of
+credit (2027-01-01, `licenses/dark-scythe/PERMISSION.md` and `licenses/armor-rebalance/PERMISSION.md`).

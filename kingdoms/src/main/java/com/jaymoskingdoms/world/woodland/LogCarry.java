@@ -116,6 +116,7 @@ public final class LogCarry {
 	static final double PAIR_SLACK = 1.5;
 	/** A hand this far (blocks) from where it holds the log is pulled back ({@link #TUG} of the gap a tick); further than {@link #LOSE} it lets go. */
 	static final double TUG_FROM = 0.4, TUG = 0.3, LOSE = 2.0;
+	static final int TUG_EVERY = 4;
 	/** How fast a grip slides along the log to its place (blocks a tick), and how long a lift takes (ticks). */
 	static final float SLIDE = 0.35F;
 	public static final int LIFT_TICKS = 8;
@@ -1197,6 +1198,7 @@ public final class LogCarry {
 		for (Hand h : load.hands) {
 			h.who.push(-a.x * Math.signum(along) * 0.3, 0.0, -a.z * Math.signum(along) * 0.3);
 			h.who.needsSync = true;
+			h.who.syncVelocity = true;
 		}
 		if (blows < (iron ? RAM_IRON : RAM_WOOD)) {
 			return;
@@ -1282,8 +1284,15 @@ public final class LogCarry {
 			if (d > LOSE) {
 				letGo(level, tree, h.who);
 			} else if (d > TUG_FROM) {
-				h.who.push(gap.x / d * (d - TUG_FROM) * TUG, 0.0, gap.z / d * (d - TUG_FROM) * TUG);
-				h.who.needsSync = true;
+				Vec3 tug = new Vec3(gap.x / d * (d - TUG_FROM) * TUG, 0.0, gap.z / d * (d - TUG_FROM) * TUG);
+				if (!(h.who instanceof ServerPlayer carrier)) {
+					h.who.push(tug);
+					h.who.needsSync = true;
+				} else if (carrier.tickCount % TUG_EVERY == 0) {
+					// (one pull that ends at the log, then time for it to arrive: pulled every tick they'd be thrown past it)
+					carrier.setDeltaMovement(com.jaymoskingdoms.Tug.motion(carrier).add(tug));
+					carrier.syncVelocity = true;
+				}
 			}
 		}
 	}

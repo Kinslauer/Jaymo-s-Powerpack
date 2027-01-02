@@ -445,6 +445,7 @@ public final class GrueTrial {
 			Vec3 in = boss.position().subtract(player.position()).normalize().scale(GRASP_PULL);
 			player.setDeltaMovement(in.x, 0.35, in.z);
 			player.needsSync = true;
+			player.syncVelocity = true;
 			line(level, boss.getEyePosition(), player.getBoundingBox().getCenter());
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SCULK_CLICKING, SoundSource.HOSTILE, 1.2F, 0.5F);
 		}

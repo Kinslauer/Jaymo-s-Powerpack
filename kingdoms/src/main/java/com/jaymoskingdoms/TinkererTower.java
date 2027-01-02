@@ -21,6 +21,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
@@ -176,7 +177,9 @@ public final class TinkererTower {
 	private static void tick(MinecraftServer server) {
 		ServerLevel level = server.overworld();
 		if (job != null) {
-			placeNext(level);
+			if (landReady(level, job)) {
+				placeNext(level);
+			}
 		} else if (wanted) {
 			Tower t = tower(server);
 			if (t != null && t.done()) {
@@ -254,6 +257,19 @@ public final class TinkererTower {
 			}
 		}
 		job = new Job(start, chunks, new int[] {0});
+	}
+
+	/** The next chunk of {@code j} and those round it are made; they're asked for if not, off the server thread, and another tick finds them there. */
+	private static boolean landReady(ServerLevel level, Job j) {
+		if (j.next()[0] >= j.chunks().size()) {
+			return true;
+		}
+		ChunkPos chunk = j.chunks().get(j.next()[0]);
+		if (Loaded.made(level, chunk.getMinBlockX() - 16, chunk.getMinBlockZ() - 16, chunk.getMaxBlockX() + 16, chunk.getMaxBlockZ() + 16)) {
+			return true;
+		}
+		level.getChunkSource().addTicketWithRadius(TicketType.PORTAL, chunk, 1);
+		return false;
 	}
 
 	/** Places the next chunk of the tower (as world generation would) and enters it there; after the last, fits it out. */

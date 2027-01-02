@@ -1529,6 +1529,7 @@ public final class FallingTree extends Entity {
 			double f = (1.0 - d / reach) * SPLASH_PUSH;
 			e.push(dx / d * f, SPLASH_LIFT * (1.0 - d / reach), dz / d * f);
 			e.needsSync = true;
+			e.syncVelocity = true;
 		}
 	}
 

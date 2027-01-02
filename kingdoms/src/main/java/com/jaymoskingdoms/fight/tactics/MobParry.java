@@ -153,6 +153,7 @@ public final class MobParry {
 			back = back.normalize().scale(PUSH);
 			player.push(back.x, 0.1, back.z);
 			player.needsSync = true;
+			player.syncVelocity = true;
 		}
 		PowersCompat.fieryParry(mob, player, false);
 		FighterPosture.parried(level, mob);

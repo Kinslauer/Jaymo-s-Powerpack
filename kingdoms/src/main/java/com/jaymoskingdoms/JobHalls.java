@@ -662,7 +662,7 @@ final class JobHalls {
 		s.set(2, 2, 0, p.fence());
 		s.set(6, 1, 0, p.fence());
 		s.set(6, 2, 0, p.fence());
-		s.set(2, 3, 0, Blocks.BELL.defaultBlockState());
+		s.set(2, 3, 0, Buildings.Sketch.wallBell(Direction.SOUTH));
 		s.set(6, 3, 0, Blocks.LANTERN.defaultBlockState());
 		s.door(4, 1, 1, Direction.NORTH, k.door);
 		// tall side windows for daytime reading

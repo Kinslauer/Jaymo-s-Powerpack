@@ -125,17 +125,30 @@ public final class OutlawLordTests {
 		}
 		long[] seen = {-1L};
 		boolean[] waited = {false};
+		Vec3[] stood = {null};
+		double[] stirred = {0.0};
 		helper.onEachTick(() -> {
+			// (his hand is his own all along: an idle villager by a player empties it to show their trades)
+			check(helper, Ranks.weapon(lord.getMainHandItem()), "sword in hand, not %s", lord.getMainHandItem());
 			if (seen[0] < 0 && lord.hasLineOfSight(player)) {
 				seen[0] = level.getGameTime();
-			} else if (seen[0] >= 0 && level.getGameTime() - seen[0] == OutlawLords.STANCE / 2) {
-				waited[0] = Comrades.target(lord) == null;
+			} else if (seen[0] >= 0) {
+				long since = level.getGameTime() - seen[0];
+				if (since == OutlawLords.STANCE / 5) {
+					stood[0] = lord.position();
+				} else if (since > OutlawLords.STANCE / 5 && since <= OutlawLords.STANCE / 2) {
+					stirred[0] = Math.max(stirred[0], lord.position().distanceTo(stood[0]));
+				}
+				if (since == OutlawLords.STANCE / 2) {
+					waited[0] = Comrades.target(lord) == null;
+				}
 			}
 			player.setHealth(player.getMaxHealth());
 		});
 		helper.succeedWhen(() -> {
 			check(helper, Comrades.target(lord) == player, "he comes on");
 			check(helper, waited[0], "and not before he has let them draw");
+			check(helper, stirred[0] < 0.5, "he stands where he is while they draw: he went %s", stirred[0]);
 			lord.discard();
 			level.getServer().getPlayerList().remove(player);
 		});

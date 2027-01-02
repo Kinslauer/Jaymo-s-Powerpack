@@ -24,6 +24,7 @@ import com.jaymoskingdoms.spirits.SpiritState;
 import com.jaymoskingdoms.spirits.SpiritVoice;
 import com.jaymoskingdoms.spirits.Spirits;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
@@ -34,6 +35,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -43,6 +45,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -89,6 +92,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>The hunger:</b> {@link #HUNGER_DAYS} days with no death near it and it feeds on its keeper, a heart a day to
  * {@link #HUNGER_HEARTS}, back when it is fed.</li>
  * <li><b>The Grue</b> never reaches for its keeper, and their forbidden casts leave no corruption ({@link ForbiddenArts}).</li>
+ * <li><b>What it takes from the dead</b>: a move for the killing of each of eleven enemies ({@link ReaperGifts}).</li>
  * </ul>
  * It never speaks. Nobody sees it but a viewer who is near death themselves, or anyone while it harvests a ghost (the client's
  * {@code ReaperClient}, from the synced {@link #REAPER} state alone).
@@ -232,6 +236,7 @@ public final class Reaper {
 
 	public static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(Reaper::tick);
+		ReaperGifts.register();
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> dispatcher.register(Commands.literal("kingdom")
 			.then(Commands.literal("reaper").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 				.then(Commands.literal("toll").then(Commands.argument("n", IntegerArgumentType.integer(0, MAX_TOLL)).executes(c -> {
@@ -245,7 +250,18 @@ public final class Reaper {
 					player.setAttached(REAPER, new State(toll, state.fed(), state.refused(), state.dead(), state.harvestAt(), state.harvestId(), state.actAt()));
 					c.getSource().sendSuccess(() -> Component.literal("Toll " + toll + ", stage " + stage(toll)), true);
 					return 1;
-				}))))));
+				})))
+				// its moves, without the kills that win them
+				.then(Commands.literal("gift").then(Commands.argument("which", StringArgumentType.word())
+					.suggests((c, out) -> SharedSuggestionProvider.suggest(Stream.concat(ReaperGifts.all().stream(), Stream.of("all", "none")), out)).executes(c -> {
+						String which = StringArgumentType.getString(c, "which");
+						if (!ReaperGifts.set(c.getSource().getPlayerOrException(), which)) {
+							c.getSource().sendFailure(Component.literal("No such move: " + which));
+							return 0;
+						}
+						c.getSource().sendSuccess(() -> Component.literal("Reaper's moves: " + which), true);
+						return 1;
+					}))))));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			DEATHS.clear();
 			RISING.clear();
@@ -264,6 +280,7 @@ public final class Reaper {
 				com.jaymoskingdoms.spirits.ReaperStand.killed(killer, entity);
 				Warlocks.killed(killer);
 			}
+			ReaperGifts.died(entity, source);
 		});
 		// from the Mantle on, once a day, it refuses a killing blow: its keeper is left on half a heart
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
@@ -273,7 +290,7 @@ public final class Reaper {
 			State state = player.getAttached(REAPER);
 			long today = Production.day(player.level().getServer());
 			if (state == null || stage(state) < ACT_STAGE || state.refused() == today) {
-				return true;
+				return !ReaperGifts.spared(player, source);
 			}
 			player.setAttached(REAPER, state.refusedOn(today));
 			player.setHealth(1.0F);
@@ -377,6 +394,7 @@ public final class Reaper {
 		if (amount <= 0.0F) {
 			return amount;
 		}
+		ReaperGifts.touched(victim, source);
 		if (source.getEntity() instanceof Player caster && caster != victim
 			&& (source.is(DamageTypes.MAGIC) || source.is(DamageTypes.INDIRECT_MAGIC) || source.is(DamageTypes.WITHER))) {
 			State state = caster.getAttached(REAPER);
@@ -502,6 +520,7 @@ public final class Reaper {
 	private static void tick(MinecraftServer server) {
 		long tick = server.getTickCount();
 		com.jaymoskingdoms.spirits.ReaperStand.serverTick(server);
+		ReaperGifts.tick(server);
 		if (!DEATHS.isEmpty() && tick % 20L == 0L) {
 			DEATHS.removeIf(d -> d.level().getGameTime() - d.time() > DEATH_COUNTS);
 		}
@@ -753,6 +772,7 @@ public final class Reaper {
 				Vec3 v = pull.normalize().scale(Math.min(PULL, far * 0.25));
 				target.setDeltaMovement(v.x, Math.max(0.3, v.y + 0.25), v.z);
 				target.needsSync = true;
+				target.syncVelocity = true;
 			}
 			// (spirit-stands r4) the haul ends in the scythe's butt, and the living are left winded
 			com.jaymoskingdoms.spirits.ReaperStand.haul(player, target);
@@ -797,6 +817,7 @@ public final class Reaper {
 		com.jaymoskingdoms.spirits.ReaperStand.art(player);
 		Vec3 look = player.getLookAngle();
 		float damage = SWEEP_DAMAGE + stage(state);
+		boolean first = true;
 		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(SWEEP_REACH),
 			e -> e != player && e.isAlive() && !Thralls.isThrall(e) && !(e instanceof GraveGhost) && e.distanceToSqr(player) <= SWEEP_REACH * SWEEP_REACH)) {
 			Vec3 to = target.position().subtract(player.position());
@@ -805,7 +826,10 @@ public final class Reaper {
 			}
 			EntityType<?> type = target.getType();
 			Vec3 at = target.position();
-			target.hurtServer(level, level.damageSources().indirectMagic(player, player), damage);
+			if (target.hurtServer(level, level.damageSources().indirectMagic(player, player), damage)) {
+				ReaperGifts.reaped(player, target, damage, first);
+				first = false;
+			}
 			if (!target.isAlive() && !(target instanceof Player)) {
 				RISING.add(new Rising(level, at, type, player.getUUID(), level.getGameTime() + 3L));
 			}
@@ -831,12 +855,16 @@ public final class Reaper {
 			/ (float)(com.jaymoskingdoms.spirits.ReaperStand.WIND_FULL - com.jaymoskingdoms.spirits.ReaperStand.WIND_FROM), 0.0F, 1.0F);
 		double reach = com.jaymoskingdoms.spirits.ReaperStand.WIND_NEAR + (com.jaymoskingdoms.spirits.ReaperStand.WIND_FAR - com.jaymoskingdoms.spirits.ReaperStand.WIND_NEAR) * k;
 		float damage = com.jaymoskingdoms.spirits.ReaperStand.WIND_LOW + (com.jaymoskingdoms.spirits.ReaperStand.WIND_HIGH - com.jaymoskingdoms.spirits.ReaperStand.WIND_LOW) * k;
+		boolean first = true;
 		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(reach),
 			e -> e != player && e.isAlive() && !Thralls.isThrall(e) && !(e instanceof GraveGhost) && e.distanceToSqr(player) <= reach * reach
 				&& !com.jaymoskingdoms.spirits.ReaperStand.spares(player, e))) {
 			EntityType<?> type = target.getType();
 			Vec3 at = target.position();
-			target.hurtServer(level, level.damageSources().indirectMagic(player, player), damage);
+			if (target.hurtServer(level, level.damageSources().indirectMagic(player, player), damage)) {
+				ReaperGifts.reaped(player, target, damage, first);
+				first = false;
+			}
 			com.jaymoskingdoms.spirits.ReaperStand.seen(player, target, com.jaymoskingdoms.spirits.ReaperStand.SEEN_TICKS);
 			if (!target.isAlive() && !(target instanceof Player)) {
 				RISING.add(new Rising(level, at, type, player.getUUID(), level.getGameTime() + 3L));

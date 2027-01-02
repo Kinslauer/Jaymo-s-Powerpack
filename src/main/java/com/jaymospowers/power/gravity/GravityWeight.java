@@ -32,6 +32,8 @@ public final class GravityWeight {
 	static final double MAX_WIDTH = 4.0, MAX_HEIGHT = 6.0;
 	/** A mob (never a player) wider or taller than this (blocks) is lifted overhead instead of held in the arms. */
 	static final double OVERHEAD_WIDTH = 0.8, OVERHEAD_HEIGHT = 1.0;
+	/** As tall (blocks) as a person in the arms of Grab and Carry may be: the tallest of the towns' people. */
+	static final double PERSON_HEIGHT = 2.2;
 	/** How often (ticks) the counter to equipment slowdown is worked out again. */
 	static final int ARMOR_CHECK_TICKS = 20;
 	/** A multiplying slowdown is only countered down to this share of the speed it leaves (so no huge counters). */
@@ -71,6 +73,11 @@ public final class GravityWeight {
 	/** Whether a Gravity user holds this up overhead: a mob too big for the arms' holds (never a player). */
 	public static boolean overhead(Entity entity) {
 		return !(entity instanceof Player) && (entity.getBbWidth() > OVERHEAD_WIDTH || entity.getBbHeight() > OVERHEAD_HEIGHT);
+	}
+
+	/** Whether Grab and Carry holds this up overhead: a mob bigger than a grown person. Anyone else lies in both arms. */
+	public static boolean outsizesAPerson(Entity entity) {
+		return !(entity instanceof Player) && (entity.getBbWidth() > OVERHEAD_WIDTH || entity.getBbHeight() > PERSON_HEIGHT);
 	}
 
 	/** From Gravity's tick: cancels any slowdown from equipped armor or held items, rechecked every second. */

@@ -115,6 +115,14 @@ public final class LighthouseTests {
 		check(helper, level.getBlockState(h.lamp()).is(TGBlocks.FIRE_BRAZIER.get()), "its lamp");
 		check(helper, !level.getBlockState(rock.below(7)).is(Blocks.WATER) && level.getBlockState(rock.relative(Direction.WEST, 12).above()).is(Blocks.SPRUCE_PLANKS), "rock to the sea bed, and a jetty");
 		check(helper, h.keeper().isPresent(), "a keeper");
+		int spilt = 0;
+		for (BlockPos p : BlockPos.betweenClosed(rock.offset(-32, 1, -32), rock.offset(32, 0, 32).atY(level.getMaxY()))) {
+			if (!level.getFluidState(p).isEmpty()) {
+				spilt++;
+			}
+		}
+		// (only Flowing Fluids would push it up there: see StillWater)
+		check(helper, spilt == 0, "the sea where it was, not " + spilt + " blocks of it above the rest");
 		check(helper, Lighthouses.site(level, seat, null) == null, "and no second one beside it");
 		level.getEntitiesOfClass(AbstractBoat.class, new AABB(rock).inflate(24)).forEach(net.minecraft.world.entity.Entity::discard);
 		forget(level, "-9101");

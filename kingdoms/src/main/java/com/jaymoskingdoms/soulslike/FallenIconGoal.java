@@ -158,6 +158,7 @@ class FallenIconGoal extends Goal {
 	private static void lift(LivingEntity e, double up) {
 		e.push(0.0, up, 0.0);
 		e.needsSync = true;
+		e.syncVelocity = true;
 	}
 
 	private void sound(ServerLevel level, BlockPos pos, SoundEvent sound, float pitch) {

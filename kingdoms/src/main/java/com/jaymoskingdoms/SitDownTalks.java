@@ -1350,6 +1350,7 @@ public final class SitDownTalks {
 			v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 			p.knockback(0.6, v.getX() - p.getX(), v.getZ() - p.getZ(), level.damageSources().mobAttack(v), 0.0F);
 			p.needsSync = true;
+			p.syncVelocity = true;
 			level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.8F, 0.8F);
 			say(level, v, "shove", Speech.RED);
 			Overhearing.shoved(p, v, now);

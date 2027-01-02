@@ -69,6 +69,7 @@ public final class AircraftWrecks {
 			rider.stopRiding();
 			rider.setDeltaMovement(speed.scale(THROW_CARRY).add(0.0, THROW_LIFT, 0.0));
 			rider.needsSync = true;
+			rider.syncVelocity = true;
 			if (rider instanceof LivingEntity living) {
 				living.hurtServer(level, level.damageSources().fall(), hurt);
 			}

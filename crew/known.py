@@ -19,7 +19,7 @@ effect enchant execute experience fetchprofile fill fillbiome forceload function
 pardon pardon-ip particle perf place playsound publish random recipe reload return ride rotate save-all save-off save-on say schedule scoreboard seed
 setblock setidletimeout setworldspawn spawnpoint spectate spreadplayers stop stopsound stopwatch summon swing tag team teammsg teleport tell tellraw tick
 time title tm tp transfer trigger version w waypoint weather whitelist worldborder xp""".split())
-OTHER_MODS = {"chunky", "fieldguide"}
+OTHER_MODS = {"trinkets", "chunky", "fieldguide"}
 
 
 def plain(java):

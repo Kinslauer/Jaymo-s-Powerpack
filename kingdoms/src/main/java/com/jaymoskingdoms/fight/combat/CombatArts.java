@@ -91,7 +91,7 @@ public final class CombatArts {
 	public static final float REND_DAMAGE = 1.5F;
 	public static final int REND_SECONDS = 5;
 	/** Charge: how fast you go (blocks a tick, kept up the whole way), for how long (ticks), what it deals (times your attack damage), how hard it shoves, its wait (ticks). */
-	public static final double CHARGE_SPEED = 0.8, CHARGE_LIFT = 0.12, CHARGE_SHOVE = 1.2, CHARGE_SHOVE_UP = 0.35;
+	public static final double CHARGE_SPEED = 0.8, CHARGE_LIFT = 0.12, CHARGE_SHOVE = 1.2, CHARGE_SHOVE_UP = 0.35, CHARGE_FALL = 0.08;
 	public static final int CHARGE_TICKS = 10, CHARGE_COOLDOWN = 240, CHARGE_STUN_TICKS = 40;
 	public static final float CHARGE_DAMAGE = 1.5F, CHARGE_HUNGER = 2.0F;
 	/** War Cry: how far it carries, how long foes are cowed and friends emboldened (ticks), its wait (ticks). */
@@ -463,6 +463,7 @@ public final class CombatArts {
 		look = look.normalize();
 		sp.setDeltaMovement(look.x * CHARGE_SPEED, CHARGE_LIFT, look.z * CHARGE_SPEED);
 		sp.needsSync = true;
+		sp.syncVelocity = true;
 		sp.causeFoodExhaustion(CHARGE_HUNGER);
 		CHARGING.put(sp.getUUID(), CHARGE_TICKS);
 		CHARGE_READY.put(sp.getUUID(), now + linked(sp, CHARGE_COOLDOWN));
@@ -568,15 +569,16 @@ public final class CombatArts {
 			List<LivingEntity> hit = foes(level, sp, sp.getBoundingBox().inflate(0.8));
 			if (!hit.isEmpty()) {
 				LivingEntity foe = hit.get(0);
-				Vec3 dir = sp.getDeltaMovement().multiply(1.0, 0.0, 1.0);
+				Vec3 dir = sp.getKnownMovement().multiply(1.0, 0.0, 1.0);
 				dir = dir.lengthSqr() < 1.0E-4 ? sp.getLookAngle().multiply(1.0, 0.0, 1.0) : dir;
 				strike(level, sp, foe, (float) sp.getAttributeValue(Attributes.ATTACK_DAMAGE) * CHARGE_DAMAGE);
 				Vec3 shove = dir.normalize().scale(CHARGE_SHOVE);
 				foe.setDeltaMovement(foe.getDeltaMovement().add(shove.x, CHARGE_SHOVE_UP, shove.z));
 				foe.needsSync = true;
 				foe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, CHARGE_STUN_TICKS, 3), sp);
-				sp.setDeltaMovement(sp.getDeltaMovement().multiply(0.2, 1.0, 0.2));
+				sp.setDeltaMovement(sp.getKnownMovement().multiply(0.2, 1.0, 0.2));
 				sp.needsSync = true;
+				sp.syncVelocity = true;
 				level.playSound(null, foe.getX(), foe.getY(), foe.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.0F, 0.7F);
 				level.sendParticles(ParticleTypes.CRIT, foe.getX(), foe.getY(0.5), foe.getZ(), 12, 0.3, 0.3, 0.3, 0.2);
 				it.remove();
@@ -590,8 +592,10 @@ public final class CombatArts {
 				Vec3 look = sp.getLookAngle().multiply(1.0, 0.0, 1.0);
 				if (look.lengthSqr() > 1.0E-4) {
 					look = look.normalize().scale(CHARGE_SPEED);
-					sp.setDeltaMovement(look.x, sp.getDeltaMovement().y, look.z);
+					// (and falling as anyone falls: a charge off a ledge drops)
+					sp.setDeltaMovement(look.x, sp.getDeltaMovement().y - CHARGE_FALL, look.z);
 					sp.needsSync = true;
+					sp.syncVelocity = true;
 				}
 			}
 		}

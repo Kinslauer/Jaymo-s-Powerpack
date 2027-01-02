@@ -60,6 +60,13 @@ pause-when-empty-seconds=-1
 max-tick-time=-1
 P
 [ -f game/options.txt ] || printf '%s\n' renderDistance:5 simulationDistance:5 guiScale:2 maxFps:60 pauseOnLostFocus:false skipMultiplayerWarning:true joinedFirstServer:true tutorialStep:none onboardAccessibility:false narrator:0 enableVsync:false fullscreen:false > game/options.txt
+# a first launch turns low-end mode on, and that leaves out part of what the films are for (rank crests, a body's weight, half
+# of most bursts): off, with the shaders off all the same and the plain textures every new player starts with
+mkdir -p game/config; [ -f game/config/jaymospowers-low-end.properties ] || {
+	printf '%s\n' on=false "checked-v2=fine" leaves-v1=true > game/config/jaymospowers-low-end.properties
+	[ -f game/config/iris.properties ] || echo enableShaders=false > game/config/iris.properties
+	touch game/config/jaymospowers-vanilla-look
+}
 # the idle camera flies off after half a minute without a key, in the middle of a film
 mkdir -p game/config; python3 - game/config/ji-afk-cinematic.json <<'PY'
 import json, os, sys

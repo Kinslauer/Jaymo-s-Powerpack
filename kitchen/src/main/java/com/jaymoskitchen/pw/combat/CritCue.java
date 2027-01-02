@@ -116,6 +116,7 @@ public final class CritCue {
 			double shove = HEAVY_SHOVE * (1.0 - distance / HEAVY_RADIUS);
 			near.push(away.x * shove, HEAVY_LIFT, away.z * shove);
 			near.needsSync = true;
+			near.syncVelocity = true;
 		}
 	}
 }

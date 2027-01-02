@@ -316,6 +316,8 @@ final class DarktideMoves {
 					DarktideLooks.ink(level, at, 16, 0.5);
 					level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.0F, 1.4F + count * 0.15F);
 					level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9F, 1.5F + count * 0.1F);
+					// the blade comes down here as in the cut up close, or the charge's pose would be held to the end of its time
+					DarktideMove.play(player, DarktideMove.STRIKE, DarktideMove.STRIKE_TICKS, 2);
 					swing(player);
 					com.jaymospowers.combat.Flourish.note(player, "darktide:sheath_cut_" + count, 10);
 					DarktidePower.cooldown(player, DarktideState.STRIKE, count >= 3 ? STRIKE_COOLDOWN : 4);
