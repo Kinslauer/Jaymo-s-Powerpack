@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "/",
+    "#",
+    "W"
+  ],
+  "key": {
+    "/": "minecraft:iron_chain",
+    "#": "minecraft:smoker",
+    "W": "minecraft:water_bucket"
+  },
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:boiling_pot"
+  }
+}
