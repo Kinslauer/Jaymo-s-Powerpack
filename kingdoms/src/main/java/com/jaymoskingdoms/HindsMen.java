@@ -549,8 +549,9 @@ public final class HindsMen {
 			return;
 		}
 		long now = level.getGameTime();
+		double hear = level.getBlockState(bell).is(RingersBell.BELL) ? RingersBell.CARRY : HEAR;
 		for (Crew c : CREWS.values()) {
-			if (c.ground.distSqr(bell) > HEAR * HEAR || level != Factions.level(level.getServer())) {
+			if (c.ground.distSqr(bell) > hear * hear || level != Factions.level(level.getServer())) {
 				continue;
 			}
 			c.bell = bell.immutable();

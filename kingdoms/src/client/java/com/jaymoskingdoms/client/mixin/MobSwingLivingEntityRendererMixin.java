@@ -44,6 +44,8 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.CastPose.extract(entity, state, partialTicks);
 		// (a gunner with his gun at his shoulder, GunAim)
 		com.jaymoskingdoms.client.GunAimPose.extract(entity, state, partialTicks);
+		// (leaning on a wall, a post or a rail, WallLean)
+		com.jaymoskingdoms.client.WallLeanPose.extract(entity, state, partialTicks);
 		// (talking: arms and head acting out the words, Chats)
 		com.jaymoskingdoms.client.TalkPose.extract(entity, state, partialTicks);
 		// (class trees) a Rider hanging off the side of the horse

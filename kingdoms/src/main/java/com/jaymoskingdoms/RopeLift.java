@@ -132,9 +132,9 @@ public final class RopeLift {
 		return Registry.register(BuiltInRegistries.ITEM, key, new BlockItem(block, new Item.Properties().setId(key).useBlockDescriptionPrefix()));
 	}
 
-	/** Rope (or a wind chime) may hang under this: rope, an anchor or a pulley. */
+	/** Rope (or a wind chime) may hang under this: rope, an anchor, a pulley or a ringer's bell. */
 	public static boolean hangsFrom(BlockState above) {
-		return ROPE != null && (above.is(ROPE) || above.is(ANCHOR) || above.is(PULLEY) || above.is(BlockTags.FENCES));
+		return ROPE != null && (above.is(ROPE) || above.is(ANCHOR) || above.is(PULLEY) || above.is(RingersBell.BELL) || above.is(BlockTags.FENCES));
 	}
 
 	/** (0.7.495) A fence beside {@code pos} on any side: a rope tied to it there holds. */

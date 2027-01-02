@@ -579,6 +579,9 @@ public final class HouseOrders {
 				}
 			}
 		}
+		if (Planner.entry(f, RingersBell.ID) != null) {
+			out.add(new Design(RingersBell.ID, 0L, BuildNews.name(RingersBell.ID)));
+		}
 		// (the adventurers' guild's own taverns, the small ones: a player's tavern grows from there, tier by tier)
 		if (Planner.entry(f, Planner.TAVERN) != null && GuildTaverns.takes(level, f)) {
 			for (int tier = 1; tier <= GUILD_NEW_TIERS; tier++) {
