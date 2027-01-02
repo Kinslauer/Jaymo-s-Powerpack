@@ -81,6 +81,7 @@ public final class BlossomBlocks {
 		PoiHelper.register(JaymosKingdoms.id("ward_rope"), 0, 1, WARD_ROPE);
 		BlossomFurnishings.register();
 		BlossomWoods.register();
+		ShoreThings.register();
 		BlossomDress.register();
 		BlossomWilds.register();
 		BlossomAnimals.register();

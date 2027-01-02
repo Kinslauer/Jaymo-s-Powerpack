@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.blossomland.ShoreThings;
 import com.jaymoskingdoms.world.hunters.Herbalists;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
@@ -146,6 +147,12 @@ final class JobHalls {
 			s.set(4, 1, 1, Blocks.DRIED_KELP_BLOCK.defaultBlockState());
 			s.set(4, 2, 1, Blocks.DRIED_KELP_BLOCK.defaultBlockState());
 		}
+		// a net hung on the rack to dry, baskets by the chest and a boiling pot ({@link ShoreThings})
+		if (k.chance(0.7)) {
+			BlockState net = ShoreThings.FISHING_NET.defaultBlockState().setValue(ShoreThings.FishingNet.FACING, Direction.EAST);
+			s.set(3, 1, 1, net);
+			s.set(3, 2, 1, net.setValue(ShoreThings.FishingNet.UPPER, true));
+		}
 		// the hut
 		for (int x = 0; x < 7; x++) {
 			for (int z = 3; z < 9; z++) {
@@ -169,6 +176,12 @@ final class JobHalls {
 		s.set(3, 3, 7, Buildings.Sketch.facing(Blocks.WALL_TORCH, Direction.NORTH));
 		if (k.chance(0.5)) {
 			s.set(5, 2, 7, Blocks.LANTERN.defaultBlockState());
+		}
+		if (k.chance(0.6)) {
+			s.set(3, 1, 7, ShoreThings.BASKET.defaultBlockState().setValue(ShoreThings.Basket.COUNT, 1 + k.nextInt(4)));
+		}
+		if (k.chance(0.5)) {
+			s.set(5, 1, 5, ShoreThings.BOILING_POT.defaultBlockState().setValue(ShoreThings.BoilingPot.FACING, Direction.WEST));
 		}
 		return s.done();
 	}
