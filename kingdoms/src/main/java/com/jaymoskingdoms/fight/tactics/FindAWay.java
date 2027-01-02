@@ -98,6 +98,8 @@ public final class FindAWay {
 	static final int STEP = 5, RANGE = 64;
 	/** No way (or no headway) for this long (ticks) before it tries a move: a path asked for again isn't a lost one. */
 	static final int ACT_AFTER = 20;
+	/** From one block done to the next begun (ticks, with the walk between): still the same work. */
+	static final int WORK_GRACE = 40;
 	/** A path in progress that moves it less than this far across for {@link #STUCK_TICKS} is no headway. */
 	static final double HEADWAY = 0.6;
 	static final int STUCK_TICKS = 40;
@@ -136,6 +138,8 @@ public final class FindAWay {
 		int digWork;
 		long smashAt = -1L;
 		List<BlockPos> smashPatch = List.of();
+		/** When it last did something to make itself a way (game time). */
+		long workedAt = Long.MIN_VALUE / 2;
 
 		void idle(ServerLevel level, Mob mob) {
 			this.from = null;
@@ -211,6 +215,12 @@ public final class FindAWay {
 	/** Mobs of {@code type} roll what they carry with {@code roll} (the block and how many; a count of 0 builds nothing) when they first need it. */
 	public static void carries(EntityType<?> type, Function<Mob, Carry> roll) {
 		ROLLS.put(type, roll);
+	}
+
+	/** {@code mob} is digging, smashing or building its way to its target, or was a moment ago ({@link #WORK_GRACE}): it knows where it's going. */
+	public static boolean working(Mob mob) {
+		State s = STATES.get(mob);
+		return s != null && mob.level().getGameTime() - s.workedAt <= WORK_GRACE;
 	}
 
 	/** {@code mob} has the move {@code move}: its type is in the kind's tag, or (build) it's a hostile humanoid. */
@@ -335,6 +345,7 @@ public final class FindAWay {
 		}
 		for (Move move : Move.values()) {
 			if (has(mob, move) && HANDLERS.get(move).act(level, mob, target, now)) {
+				s.workedAt = now;
 				return;
 			}
 		}

@@ -45,6 +45,7 @@ import com.jaymoskingdoms.fight.combat.FieldWeather;
 import com.jaymoskingdoms.fight.pathing.Pace;
 import com.jaymoskingdoms.fight.tactics.BreakOff;
 import com.jaymoskingdoms.fight.tactics.Comrades;
+import com.jaymoskingdoms.fight.tactics.FindAWay;
 import com.jaymoskingdoms.fight.tactics.Hiding;
 import com.jaymoskingdoms.fight.tactics.MobCombat;
 import com.jaymoskingdoms.fight.tactics.Scavengers;
@@ -197,6 +198,8 @@ public final class Senses {
 
 	/** Ticks without line of sight before a mob drops its target; Slip the Net divides it by this. */
 	public static final int LOSE_TRACK_TICKS = 100, SLIP_THE_NET_DIVISOR = 2;
+	/** One at work on a way to its foe ({@link FindAWay#working}) keeps after them this many times as long without seeing them: a wall of cobblestone takes longer to get through than the rest take to give up. */
+	static final int WORK_TRACK = 4;
 	/** Ticks before dropping a target that was never in line of sight, ticks stalled before dropping an unreachable target, and cooldown before re-acquiring a dropped target. */
 	static final int UNSEEN_NEW_TICKS = 20, UNREACHABLE_TICKS = 120, DROP_COOLDOWN = 200;
 	/**
@@ -811,7 +814,7 @@ public final class Senses {
 					return;
 				}
 				int limit = LOSE_TRACK_TICKS / (target instanceof ServerPlayer player && Skills.rank(player, Skills.Perk.SLIP_THE_NET) > 0 ? SLIP_THE_NET_DIVISOR : 1);
-				if (this.track.blind >= limit && this.track.who != null && this.track.who.equals(target.getUUID())) {
+				if (this.track.blind >= limit && (this.track.blind >= limit * WORK_TRACK || !FindAWay.working(this.mob)) && this.track.who != null && this.track.who.equals(target.getUUID())) {
 					lose(this.mob, this.track, target);
 				} else if (stalledUnreachable(this.mob, this.track, target)) {
 					dropUnreachable(this.mob, this.track, target);
@@ -1038,7 +1041,7 @@ public final class Senses {
 	 */
 	private static boolean stalledUnreachable(Mob mob, Track track, LivingEntity target) {
 		if (!humanoid(mob) || Arrests.busy(mob) || BreakOff.away(mob) || Hiding.hiding(mob) || Turns.waiting(mob)
-			|| Sorties.ordered(mob) || keepsPlace(mob) || standing(mob) || Comrades.ranged(mob) && NpcEyes.clearShot(mob, target)) {
+			|| Sorties.ordered(mob) || keepsPlace(mob) || standing(mob) || FindAWay.working(mob) || Comrades.ranged(mob) && NpcEyes.clearShot(mob, target)) {
 			track.reachStall = 0;
 			return false;
 		}

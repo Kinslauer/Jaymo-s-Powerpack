@@ -101,7 +101,7 @@ public final class NightPlayTests {
 		});
 	}
 
-	@GameTest(maxTicks = 700)
+	@GameTest(environment = "jaymoskingdoms-test:night_watch_light", maxTicks = 700)
 	public void whoCarriesALightIsLetBy(final GameTestHelper helper) {
 		final ServerPlayer you = keeping(helper);
 		you.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.LANTERN));
