@@ -33585,3 +33585,20 @@ it always was. With a full stomach nothing changes; with an empty one they start
 ## 0.28.80 (2027-01-02): The drowned can be woken (#4664)
 
 - **The drowned can be given their lives back.** One cured by a bell in a Darktide user's Maelstrom wakes on the grass as an ordinary person, in the clothes of the trade he drowned at, with a word to say about it. A stroke that frees or takes one of the Hind's men counts as his.
+
+## 0.28.81 (2027-01-02): Lighthouses stand out at sea (#4666)
+
+- Towns and villages by the sea have a lighthouse, striped red and white, on a rock of its own off the shore, with a jetty and a rowing boat. Its keeper climbs up at dusk to light the lamp and puts it out at dawn, and the beam sweeps round all night, seen from far off.
+- If the keeper is killed the lamp stays dark until somebody lights it with flint and steel or a fire charge.
+- Harbour towns lose the small lighthouse that stood among their houses: theirs stands out at sea too.
+
+## 0.28.82 (2027-01-02): The ringer's bell (#4666)
+
+- **The ringer's bell:** a big bell in a roofed timber frame, rung by pulling its rope. It swings when it's rung, and it's heard 160 blocks off, five times as far as a small bell. Towns have one beside their graves, and one beside their temple, chapel or graveyard.
+- A town's builders will put one up for you: it's on the list with the houses.
+
+## 0.28.83 (2027-01-02): Lean on a wall (#4666)
+
+- **Leaning on walls:** stand still for 4 seconds with your back close to a wall, a post or a fence and you lean on it. Moving, fighting or using anything ends it at once. It's on the ] wheel's gestures too, and takes you to the nearest wall.
+- Townsfolk with nothing to do lean on walls as well.
+- There are five ways to lean: one foot up on the wall, arms folded, a shoulder against it, elbows back on a rail, and sitting on a ledge. Each person has one way they stand at a wall and one for something low.

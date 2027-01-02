@@ -23224,3 +23224,7 @@ What Jaymo's Kingdoms' weapon forms ask of Powers, brought onto the new fight wi
 - It drains a full bar of Flow in about five seconds, and nothing in water or rain.
 - A player with an empty bucket can scoop you up while you're a pool and carry you as a Bucket of you. They pour you out where they like, and you can climb out with the same key.
 - Checked with game tests and a drawing of the moves. Not seen in game.
+
+## 0.42.40 (2027-01-02): A Lean gesture (#4666)
+
+- A Lean gesture on the ] wheel: you walk to the nearest wall, post, fence or ledge and lean on it.
