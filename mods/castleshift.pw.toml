@@ -1,0 +1,13 @@
+name = "Castle Shift"
+filename = "castleshift-0.3.0+26.3-fabric.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/YD7K9Qmq/versions/ourVt02U/castleshift-0.3.0%2B26.3-fabric.jar"
+hash-format = "sha512"
+hash = "7187c7e17b620453fcefa345afbb2458b3baf68f4937d8c4e1607bb1bc44ce61b847c733c86a3de838451d57e66f9cb3e8a261aa18d54348a6191be5f841d15f"
+
+[update]
+[update.modrinth]
+mod-id = "YD7K9Qmq"
+version = "ourVt02U"

@@ -1,0 +1,8 @@
+name = "Dark Scythe (Suit of Death)"
+filename = "dark-scythe-3.1.0-26.3-jaymo.1.jar"
+side = "both"
+
+[download]
+url = "https://github.com/Kinslauer/jaymo-s-powerpack/releases/download/tester-pack-files/dark-scythe-3.1.0-26.3-jaymo.1-1d942abee9c0.jar"
+hash-format = "sha256"
+hash = "3a9f0ad8641c12f84e81f9e97f6cca56ccd5efa96aebc90dece9f3b6b19e0981"

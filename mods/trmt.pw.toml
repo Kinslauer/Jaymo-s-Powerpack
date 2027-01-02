@@ -1,0 +1,8 @@
+name = "TRMT"
+filename = "trmt-0.5.1-26.3-jaymo.1.jar"
+side = "both"
+
+[download]
+url = "https://github.com/Kinslauer/jaymo-s-powerpack/releases/download/tester-pack-files/trmt-0.5.1-26.3-jaymo.1-3cd4d24d9c76.jar"
+hash-format = "sha256"
+hash = "459450ff6dae061e2b31f62c22df56c5b51b2a5cc32345c26d789bcc749be08d"

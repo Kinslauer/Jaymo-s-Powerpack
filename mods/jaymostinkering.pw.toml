@@ -1,0 +1,8 @@
+name = "Jaymo's Tinkering"
+filename = "jaymos-tinkering-0.1.4.jar"
+side = "both"
+
+[download]
+url = "https://github.com/Kinslauer/jaymo-s-powerpack/releases/download/tester-pack-files/jaymos-tinkering-0.1.4-6defe9b7db84.jar"
+hash-format = "sha256"
+hash = "3147194c07f12fe497723dcc51324752a97a98a2a38628b8f98b91b3a0accced"

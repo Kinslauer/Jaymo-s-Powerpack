@@ -1,0 +1,13 @@
+name = "Integrated API"
+filename = "integrated_api-fabric-26.3-1.10.1.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/V6fKbpBN/versions/CWgjuYuN/integrated_api-fabric-26.3-1.10.1.jar"
+hash-format = "sha512"
+hash = "af0bebef2b379357ed48d3a1df6bcf9e444f5db453f55972868dc602b60897343ef3d7094200e6ee9502857a132433c783c29a51898ef4e0b0cd367605c37bbb"
+
+[update]
+[update.modrinth]
+mod-id = "V6fKbpBN"
+version = "CWgjuYuN"

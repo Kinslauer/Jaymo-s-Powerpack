@@ -1,0 +1,8 @@
+name = "Jaymo's Kingdoms"
+filename = "jaymos-kingdoms-0.28.90.jar"
+side = "both"
+
+[download]
+url = "https://github.com/Kinslauer/jaymo-s-powerpack/releases/download/tester-pack-files/jaymos-kingdoms-0.28.90-2215faab9899.jar"
+hash-format = "sha256"
+hash = "7e208ddca324b62306aa19e7ede72dc13ec541fcea2395ca60a53738435611a9"

@@ -1,0 +1,13 @@
+name = "Beezz Craft (Extended)"
+filename = "beezz-craft-extended-1817202-9721844.jar"
+side = "client"
+
+[download]
+hash-format = "sha1"
+hash = "decf943725f06e4733c0481127422fadbdf1c86d"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 9721844
+project-id = 1817202

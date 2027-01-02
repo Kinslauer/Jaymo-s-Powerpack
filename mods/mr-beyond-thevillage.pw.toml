@@ -1,0 +1,13 @@
+name = "Beyond the Village"
+filename = "villages-unbound-1_0_1.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/f4fhmnfk/versions/EAvMgmPI/villages-unbound-1_0_1.jar"
+hash-format = "sha512"
+hash = "50a1a57bc033a53846edf91a646dfcdac89aad934eed3ddf5feb8df94664e9c927a929fe1e86e793c5bcfc85178091a1fd91b7f7124b1140bd75c67eed2c4bce"
+
+[update]
+[update.modrinth]
+mod-id = "f4fhmnfk"
+version = "EAvMgmPI"

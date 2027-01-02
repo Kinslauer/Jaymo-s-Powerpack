@@ -1,0 +1,13 @@
+name = "Shoulder Surfing Reloaded"
+filename = "ShoulderSurfing-Fabric-26.3-5.3.1.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/kepjj2sy/versions/N8UWreTM/ShoulderSurfing-Fabric-26.3-5.3.1.jar"
+hash-format = "sha512"
+hash = "ec3eea5501136089a0e65e505697f278cca812e99e05f821b6f7c08830105cd7de60369c05c47163b29d08c55fe30c91256e3fe62abd9c732aa6798496e61ced"
+
+[update]
+[update.modrinth]
+mod-id = "kepjj2sy"
+version = "N8UWreTM"
