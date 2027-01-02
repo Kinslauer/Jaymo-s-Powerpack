@@ -33633,3 +33633,7 @@ it always was. With a full stomach nothing changes; with an empty one they start
 ## 0.28.86 (2027-01-02): Lighthouses no longer heap up the sea (#4669)
 
 When a lighthouse rose on its rock, the sea it pushed aside piled up round the tower in a tall hill of water, with the rowing boat on top. Now the water stays level. A lighthouse that is already standing in a world keeps its hill until somebody clears it.
+
+## 0.28.87 (2027-01-02): Lighthouse beams stay soft with shaders on (#4671)
+
+With Complementary on, a lighthouse's beam was drawn as two solid pale tubes: the shader took its dim colours for a lightning bolt. The beam now fades the way that shader expects. The light shafts under the sea and the Solmeri flight rings faded the same way and are changed too. With shaders off nothing looks different.

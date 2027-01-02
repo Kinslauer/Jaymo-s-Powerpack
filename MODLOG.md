@@ -23255,3 +23255,7 @@ Nothing changes in the game. The check that only a heavy blow stops the Crescent
 ## 0.42.45 (2027-01-02): The long-range charged cut ends (#4668)
 
 Darktide with a katana: letting go of a charged attack on the blade's glint cuts someone far off. The body then stayed frozen with the blade raised for up to half a minute. Now the blade comes down with the cut.
+
+## 0.42.46 (2027-01-02): No white outline round a shade (#4671)
+
+A Darktide user walking as their own shade was drawn with pale lines along every edge of the body, which read as a white outline. The dark crystal plates stay; the lines are gone.
