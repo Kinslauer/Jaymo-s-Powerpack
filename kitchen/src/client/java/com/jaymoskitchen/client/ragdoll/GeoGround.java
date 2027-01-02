@@ -171,6 +171,9 @@ public final class GeoGround {
 		/** When it was last drawn, how long it has been drawn and how long this frame is (ticks). */
 		double last = Double.NaN;
 		float age, passed;
+		/** How high its middle was then, and how far it has come down since (blocks): what's on the ground already may stay there. */
+		double wasY = Double.NaN;
+		float fall;
 		/** How much is to be done. */
 		float share;
 		/** How high the ground is at each spot around it, the first of them, how far apart they are, from where and when they were looked at, and whether there's any near. */
@@ -289,7 +292,7 @@ public final class GeoGround {
 				}
 			}
 			s.from[b.bones.length] = b.from[b.bones.length];
-			s.settle(this, share, fresh ? 9.0F : TURNS * passed, fresh ? 99.0F : LIFTS * passed);
+			s.settle(this, share, fresh ? 9.0F : TURNS * passed, fresh ? 99.0F : LIFTS * passed, fall);
 			fresh = false;
 			if (s.lift > 0.0F) {
 				// up in the world, as the model's own space has it
@@ -370,6 +373,8 @@ public final class GeoGround {
 		}
 		kept.passed = (float) Math.max(0.0, passed);
 		kept.age += kept.passed;
+		kept.fall = kept.passed > 0.0F ? (float) Math.max(0.0, kept.wasY - eye.y - middle.y) : 0.0F;
+		kept.wasY = eye.y + middle.y;
 		kept.share = kept.found ? far * who.ends * Math.min(1.0F, kept.age / COMES) : 0.0F;
 		info.addBoneUpdater((Kept) kept);
 	}

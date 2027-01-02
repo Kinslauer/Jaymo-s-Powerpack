@@ -103,9 +103,13 @@ public final class ReverentLayer<S extends HumanoidRenderState> extends RenderLa
 		PIECES.forEach((slot, pieces) -> this.worn.put(slot, worn(model, slot, pieces)));
 	}
 
-	/** One slot's pieces: of the leggings the waist is in parts that go with the legs, if it can be ({@link WaistDrape}). */
+	/** One slot's pieces: of the leggings the waist is in parts that go with the legs, if it can be ({@link WaistDrape}), a plate over the shoulder lags behind the arm ({@link ShoulderPlate}). */
 	private WornModel worn(BbModel model, EquipmentSlot slot, Map<String, String> pieces) {
 		WaistDrape waist = slot != EquipmentSlot.LEGS ? null : WAISTS.computeIfAbsent(this.set.model(), name -> java.util.Optional.ofNullable(WaistDrape.of(model, WAIST, HOLDER))).orElse(null);
+		List<ShoulderPlate> plates = slot != EquipmentSlot.CHEST ? List.of() : ShoulderPlate.of(model, "armorRightArm", "armorLeftArm");
+		if (!plates.isEmpty()) {
+			return new Hung(skeleton(model, pieces), this::getParentModel, null, plates);
+		}
 		if (waist == null) {
 			return new WornModel(skeleton(model, pieces), this::getParentModel);
 		}
@@ -113,16 +117,18 @@ public final class ReverentLayer<S extends HumanoidRenderState> extends RenderLa
 		hung.remove(HOLDER);
 		hung.remove(WAIST);
 		hung.put(BELT, "body");
-		return new Hung(skeleton(model, hung, name -> name.equals(BELT) ? waist.belt : model.find(name)), this::getParentModel, waist);
+		return new Hung(skeleton(model, hung, name -> name.equals(BELT) ? waist.belt : model.find(name)), this::getParentModel, waist, plates);
 	}
 
-	/** Leggings whose waist hangs by the legs. */
+	/** Leggings whose waist hangs by the legs, or a breastplate whose shoulder plates hang by the arms. */
 	static final class Hung extends WornModel {
-		private final WaistDrape waist;
+		private final @Nullable WaistDrape waist;
+		private final List<ShoulderPlate> plates;
 
-		private Hung(ModelPart root, java.util.function.Supplier<HumanoidModel<?>> wearer, WaistDrape waist) {
+		private Hung(ModelPart root, java.util.function.Supplier<HumanoidModel<?>> wearer, @Nullable WaistDrape waist, List<ShoulderPlate> plates) {
 			super(root, wearer);
 			this.waist = waist;
+			this.plates = plates;
 		}
 
 		@Override
@@ -133,7 +139,12 @@ public final class ReverentLayer<S extends HumanoidRenderState> extends RenderLa
 
 		/** Once as it's animated and again right before it's drawn, with every pose laid on it ({@link HeraldryLayer#hang}). */
 		void hang() {
-			this.waist.hang(this);
+			if (this.waist != null) {
+				this.waist.hang(this);
+			}
+			for (int i = 0; i < this.plates.size(); i++) {
+				this.plates.get(i).hang(this);
+			}
 		}
 	}
 

@@ -841,7 +841,7 @@ public final class MobRagdolls {
 			goesZ += ddz;
 		}
 		double rests = LyingTime.REST * body.rig.count;
-		limp.still = goesX * goesX + goesY * goesY + goesZ * goesZ > rests * rests ? 0 : limp.still + 1;
+		limp.still = LyingTime.still(body.rig, limp.still, goesX * goesX + goesY * goesY + goesZ * goesZ > rests * rests);
 		boolean asleep = body.asleep();
 		write(mob, limp);
 		watchFall(mob, limp);

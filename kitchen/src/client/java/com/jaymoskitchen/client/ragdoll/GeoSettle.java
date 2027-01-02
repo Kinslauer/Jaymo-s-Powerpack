@@ -79,9 +79,9 @@ final class GeoSettle {
 	/**
 	 * Finds {@link #lift} and {@link #turn} for that {@code ground}, {@code share} (0 to 1) of it; no bone turns further than {@code step}
 	 * (radians) from how it was the last time, and for what hangs the whole is lifted by no more than {@code rise} more or less than it was: a wing
-	 * that swings under it is in the ground for a moment, and doesn't throw the body up.
+	 * that swings under it is in the ground for a moment, and doesn't throw the body up. While the body comes down by {@code fall} (blocks) it may be held up by that much too.
 	 */
-	void settle(Ground ground, float share, float step, float rise) {
+	void settle(Ground ground, float share, float step, float rise, float fall) {
 		this.ground = ground;
 		want(share);
 		boolean any = false;
@@ -124,7 +124,7 @@ final class GeoSettle {
 		}
 		float up = share <= 0.0F || heavy == Float.MAX_VALUE ? 0.0F : Math.max(0.0F, -heavy);
 		float hung = share <= 0.0F || low == Float.MAX_VALUE ? 0.0F : Math.max(0.0F, -up - low);
-		extra += Math.clamp(hung * share - extra, -rise, rise);
+		extra += Math.clamp(hung * share - extra, -rise, rise + fall);
 		lift = up * share + extra;
 	}
 

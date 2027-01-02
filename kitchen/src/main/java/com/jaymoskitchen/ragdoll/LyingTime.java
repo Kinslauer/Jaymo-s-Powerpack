@@ -34,7 +34,10 @@ public final class LyingTime {
 		LIGHT_PEOPLE = {0, 12, 15, 17, 20, 38, 93, 128},
 		PEOPLE = {5, 12, 15, 18, 23, 46, 71, 119},
 		HEAVY_PEOPLE = {0, 13, 15, 18, 23, 48, 66, 116},
-		BOXES = {10, 11, 13, 18, 21, 25, 27, 131};
+		BOXES = {10, 11, 13, 18, 21, 25, 27, 29};
+
+	/** Likewise for a person's shape guessed from its size alone: it lies flat sooner than a measured one, and was up again sooner. */
+	private static final int[] GUESSED_PEOPLE = {10, 12, 15, 17, 20, 25, 38, 60};
 
 	/** The class of each measured body ({@link RagdollRig#measure}), a baby by its own; any other goes by its shape. */
 	private static final Map<String, int[]> CLASSES = new HashMap<>();
@@ -67,12 +70,20 @@ public final class LyingTime {
 		}
 	}
 
+	/**
+	 * How long (ticks) it has been at rest, {@code still} up to now and now {@code moving} or not. One whose shape is only guessed from its
+	 * size can rock on the spot on its stiff legs for seconds: that doesn't begin its rest over again, as it does for a measured one.
+	 */
+	public static int still(RagdollRig rig, int still, boolean moving) {
+		return moving ? rig.measure == null ? still : 0 : still + 1;
+	}
+
 	/** How long (ticks) a body of {@code rig} lies on at rest, for a {@code chance} from 0 to 1. */
 	public static int wait(RagdollRig rig, float chance) {
 		int[] times = rig.measure == null ? null : CLASSES.get(rig.measure);
 		if (times == null) {
 			times = switch (rig.shape) {
-				case HUMANOID -> LIGHT_PEOPLE;
+				case HUMANOID -> GUESSED_PEOPLE;
 				case QUADRUPED -> BEASTS;
 				case BOX, CHAIN -> BOXES;
 			};
