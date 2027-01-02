@@ -23,6 +23,11 @@ public final class FleshClock {
 		Util.setTimeSource(() -> Thread.currentThread() == drawing ? nanos + within : System.nanoTime() + ahead);
 	}
 
+	/** Whether it's filming. */
+	public static boolean runs() {
+		return nanos >= 0;
+	}
+
 	public static void step() {
 		if (nanos >= 0) {
 			nanos += 50_000_000L;

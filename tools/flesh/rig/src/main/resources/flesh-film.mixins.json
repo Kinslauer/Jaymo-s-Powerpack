@@ -30,6 +30,7 @@
 		"PartAccessor",
 		"PartMixin",
 		"TiltMixin",
+		"TimerMixin",
 		"ViewMixin"
 	],
 	"injectors": {
