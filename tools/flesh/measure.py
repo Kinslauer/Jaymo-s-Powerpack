@@ -60,6 +60,9 @@ T = {
     # Slip within one second of contact. One texel is the least a viewer can see against the floor's own texels.
     "slide_px": 1.0,
     "slide_window_s": 1.0,
+    "spin_deg": 90.0,  # so far round on one spot, a limp body isn't swinging to rest: it spins
+    "spin_window_s": 1.5,
+    "spin_move_px": 8.0,
     # A low foot going forwards clearly faster than the body is a swinging foot, not a planted one.
     "swing_ratio": 1.25,
     "swing_px": 0.5,
@@ -1364,7 +1367,7 @@ def grounding(case, rules, faults, rest_faults, notes):
         notes.append("no feet found: slide and float not measured")
         return
     step_root = np.diff(case.root[:, [0, 2]], axis=0) * PX
-    heights, rest_h = {}, {}
+    heights, rest_h, measured = {}, {}, {}
     full, box = case.straight()
     for name, cubes in feet.items():
         # A bent leg stands on its lower half, so that half is followed through the film, bent or not.
@@ -1380,7 +1383,13 @@ def grounding(case, rules, faults, rest_faults, notes):
         heights[name] = np.where(np.isfinite(h), h, np.inf).min(1)
         if src is case and not _nm.startswith("rest film"):  # its first still frame may already be a step
             rest_h[name] = min(rest_h[name], max(heights[name].min(), 0))
-        _slide(case, name, p, h, max(rest_h[name], 0), up, step_root, faults)
+        measured[name] = p, h
+    own = view[3] is case and not view[2].startswith("rest film")
+    for name, (p, h) in measured.items():
+        # A hurt leg held up in the film's own first picture doesn't stand on the height it's held at: its twin does.
+        twins = [rest_h[k] for k in feet if _mirrored(k, name)]
+        carried = own and twins and rest_h[name] > min(twins) + 1
+        _slide(case, name, p, h, max(min(twins) if carried else rest_h[name], 0), up, step_root, faults)
     _float(case, view, feet, heights, rest_h, up & base & ~hung, faults, rest_faults)
 
 
@@ -1475,6 +1484,29 @@ def undrawn(case, faults, notes):
             notes.append(f"{name} is not in the dump in frames {case.f[f]} to {case.f[e - 1]}: look whether it is on screen")
             for x in range(f, e):
                 faults.add("undrawn", "body", f"body:{name}", "", e - f, x)
+
+
+def spins(case, faults):
+    """A limp body that goes on turning round where it lies."""
+    body = (case.layer == "body") & ~case.skin
+    full, box = case.straight()
+    size = np.where(body & np.isfinite(full[:, :, 0, 0]).any(0), np.prod(box[:, 1] - box[:, 0], -1), 0)
+    if not size.any():
+        return
+    q = int(size.argmax())
+    R = rotation(full[:, q, :, :3])
+    at = (np.einsum("fij,j->fi", full[:, q, :, :3], box[q].mean(0)) + full[:, q, :, 3])[:, [0, 2]] * PX
+    d = R[1:] @ np.swapaxes(R[:-1], 1, 2)
+    limp = np.array([s == "limp" for s in case.state])
+    by = np.where(limp[1:] & limp[:-1], np.degrees(np.arctan2(d[:, 0, 2] - d[:, 2, 0], d[:, 0, 0] + d[:, 2, 2])), np.nan)
+    clock = np.concatenate([[0], np.cumsum(case.dt)])
+    for f in range(len(by)):
+        e = np.searchsorted(clock, clock[f] + T["spin_window_s"] - 1e-9)
+        if e > len(by):
+            break
+        round_ = abs(by[f:e].sum())
+        if round_ > T["spin_deg"] and np.linalg.norm(at[f:e + 1] - at[f], axis=1).max() < T["spin_move_px"]:
+            faults.add("spin", "body", "whole body", "", round_, e, case.root[e])
 
 
 def _slide(case, name, p, h, rest, up, step_root, faults):
@@ -1739,6 +1771,7 @@ def measure_case(case, rest=None):
     apart(case, rules, faults)
     grounding(case, rules, faults, rest_faults, notes)
     jumps(case, rules, faults)
+    spins(case, faults)
     undrawn(case, faults, notes)
     if case.bad:
         notes.append(f"{case.bad} squashed cubes skipped")

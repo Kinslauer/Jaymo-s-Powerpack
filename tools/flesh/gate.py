@@ -36,7 +36,7 @@ import measure as ms  # noqa: E402
 MARGIN = {"clip": (("clip_px",), 0.5), "armour_poke": (("clip_px",), 0.5), "ground": (("ground_px",), 0.5), "apart": (("apart_px",), 0.5),
           "slide": (("slide_px",), 1.0), "float": (("float_px",), 1.0), "jump_move": (("jump_move_px", "jump_joint_px"), 1.0), "jump_turn": (("jump_turn_deg", "jump_calm_deg"), 10.0)}
 REST_MARGIN = 1.0  # without a rest film the calmest frame is taken, and that is not always the same one
-ALWAYS = ("hang", "undrawn")  # new, they stop a change however small
+ALWAYS = ("hang", "spin", "undrawn")  # new, they stop a change however small
 LONGER, LONGER_BY = 2.0, 10  # times as many frames, and at least this many more
 UNCHECKED_MOST = 0.25  # of the cases, for a verdict at all
 UNSEEN = ms.UNSEEN
@@ -64,7 +64,7 @@ def spoken(name):
 SAYS = {
     "clip": "{a} goes {n} px into {b}", "armour_poke": "{a} and {b}: one comes {n} px out through the other", "apart": "{a} comes {n} px away from {b}",
     "ground": "{a} sinks {n} px into the ground", "slide": "{a} slides {n} px over the ground while it stands", "float": "{a} is {n} px above the ground while it stands",
-    "hang": "the whole body hangs {n} px above the ground", "undrawn": "{a} is missing from the film for {n} frames", "jump_turn": "{a} snaps {n} degrees in one frame",
+    "hang": "the whole body hangs {n} px above the ground", "spin": "a limp body turns {n} degrees round on the spot", "undrawn": "{a} is missing from the film for {n} frames", "jump_turn": "{a} snaps {n} degrees in one frame",
     "jump_move": "{a} jumps {n} px in one frame", "shove": "a shove ends on the floor ({a})"}
 
 

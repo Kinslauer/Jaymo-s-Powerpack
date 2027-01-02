@@ -785,6 +785,18 @@ class Commands(unittest.TestCase):
         self.assertEqual(code, 1, text)
         self.assertIn("not filmed", text)
 
+    def test_spinning_limp_body(self):
+        turned = lambda far: Film(beast=True, state=lambda f: "limp", frames=60, pose=lambda f: {"body": {"r": (0, far(f), 0)}})
+        self.assertIn("spin", kinds(measure(turned(lambda f: 5 * f))))
+        self.assertNotIn("spin", kinds(measure(turned(lambda f: 70 * smooth(f, 5, 20)))), "it swings to rest")
+        self.assertNotIn("spin", kinds(measure(Film(beast=True, frames=60, pose=lambda f: {"body": {"r": (0, 5 * f, 0)}}))), "it stands and turns")
+
+    def test_carried_foot(self):
+        leg = "body/hind_left_leg"
+        held = Film(beast=True, pose=lambda f: {leg: {"t": (0, 2.8, 3 * smooth(f, 8, 18))}})
+        self.assertNotIn("slide", kinds(measure(held, rest=False)))
+        self.assertIn("slide", kinds(measure(Film(beast=True, pose=lambda f: {leg: {"t": (0, 0, 3 * smooth(f, 8, 18))}}), rest=False)))
+
     def test_bad_input(self):
         empty = self.d / "empty"
         empty.mkdir()
