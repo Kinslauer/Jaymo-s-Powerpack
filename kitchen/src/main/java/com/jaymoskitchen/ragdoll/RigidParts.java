@@ -97,6 +97,8 @@ final class RigidParts {
 	private boolean afloat;
 	/** A person's trunk or head on something (not just the feet): down, the fall over. */
 	private boolean trunkDown;
+	/** A person's head lies on the ground or a block. */
+	private boolean headDown;
 	/** Being tipped over (see {@link #topple}): the speed it was given is its fall, not a knock. */
 	private boolean toppling;
 	/**
@@ -703,6 +705,7 @@ final class RigidParts {
 		grounded = false;
 		landed = false;
 		trunkDown = false;
+		headDown = false;
 		for (int i = 0; i < parts.length; i++) {
 			Body b = parts[i];
 			boolean on = false, onWorld = false;
@@ -716,6 +719,7 @@ final class RigidParts {
 			grounded |= on;
 			landed |= onWorld;
 			// (on the ground or a block, not on its own legs)
+			headDown |= onWorld && i == 1 && rig.shape == RagdollRig.Shape.HUMANOID;
 			trunkDown |= onWorld && (i == 0 || i == 1 && rig.shape == RagdollRig.Shape.HUMANOID);
 		}
 	}
@@ -852,6 +856,13 @@ final class RigidParts {
 				low = Math.min(low, parts[i].y - parts[i].halfHeight());
 			}
 		}
+		if (headDown && parts[1].y - parts[1].halfHeight() < low + 0.05) {
+			// its head lies on the same ground as its feet: it's down, its trunk only propped up between the two by a big
+			// head (a copper golem's, a baby piglin's). Tipped on over its head it came past the angle where this stops
+			// and dropped back, over and over, and never lay still
+			toppling = false;
+			return;
+		}
 		double edge = 0.0;
 		for (int i = 0; i < parts.length; i++) {
 			Body b = parts[i];
@@ -859,9 +870,10 @@ final class RigidParts {
 				edge = Math.max(edge, (b.x - t.x) * dx + (b.z - t.z) * dz);
 			}
 		}
-		if (rig.shape != RagdollRig.Shape.HUMANOID && Math.atan2(t.y - low, edge) - Math.acos(Math.min(1.0, m[4]))
+		if ((rig.shape != RagdollRig.Shape.HUMANOID || t.hy < Math.min(t.hx, t.hz)) && Math.atan2(t.y - low, edge) - Math.acos(Math.min(1.0, m[4]))
 			+ Math.acos(TOPPLE_UPRIGHT) < Math.PI * 0.5) {
-			// a beast too flat to go over from here (on its belly, its legs out) lies already: tipped as far as this goes,
+			// a beast (or a frog, flat though it's built as a person) too flat to go over from here (on its belly,
+			// its legs out) lies already: tipped as far as this goes,
 			// its weight is still short of the edge, and it would only drop back, over and over
 			toppling = false;
 			return;

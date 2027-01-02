@@ -70,8 +70,8 @@ public final class BeastBody {
 	private static final double OUTRUN = 0.7, OUTRUNS = 0.35;
 	/** Over so many ticks; till then its feet hang under it, this high (texels). */
 	private static final double SWEPT = 4.0, SKIMS = 2.0;
-	/** The latest a step is held back for its spot to come in reach, ticks. */
-	private static final int HELD = 3;
+	/** The latest a step is held back for its spot to come in reach, ticks; and for the foot to come near it, or it'd be thrown there in one. */
+	private static final int HELD = 3, NEARS = 5;
 
 	private final BeastBuild build;
 	private final long seed;
@@ -1087,7 +1087,7 @@ public final class BeastBody {
 		if (s >= 1.0) {
 			double ex = tx[i] - w[0], ez = tz[i] - w[2], far = Math.sqrt(ex * ex + ez * ez);
 			double rx = tx[i] - fx[i], rz = tz[i] - fz[i], rush = Math.sqrt(rx * rx + rz * rz);
-			if ((far > MOST * build.length[i] || rush > 0.45 * build.length[i]) && held[i] < HELD) {
+			if (far > MOST * build.length[i] && held[i] < HELD || rush > 0.45 * build.length[i] && held[i] < NEARS) {
 				// its spot isn't under it yet, or any more: a little longer in the air
 				held[i]++;
 				through[i]--;

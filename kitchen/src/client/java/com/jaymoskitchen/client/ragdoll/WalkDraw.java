@@ -36,6 +36,8 @@ final class WalkDraw {
 	private static final float FOLDS_ROBED = 0.5F;
 	/** No leg is ours that's further than this (radians) from where the game's walk has it. */
 	private static final float OFF = 0.03F;
+	/** A body may be drawn with its hips this much further out or in than its model was made (pixels: one grown strong, a goblin's), both alike. */
+	private static final float WIDER = 2.5F, ALIKE = 0.1F;
 	/** How much of it comes in, or goes out, in a tick as the body comes down on its feet or goes off them. */
 	private static final float COMES = 0.34F;
 
@@ -48,6 +50,10 @@ final class WalkDraw {
 		private boolean baby;
 		/** How long its model's legs are, half how thick, and how far its hips are from its middle (pixels), once it has been drawn. */
 		private float length, half, hip;
+		/** The same as its model was made, how much longer and thicker its legs are drawn than that, and how much bigger the whole of it is than the game would have it. */
+		private float made, thick, tall = 1.0F, wide = 1.0F, grown = 1.0F, scaled = 1.0F;
+		/** The model the body itself is drawn with in this frame: what's worn on it, and faces and hair, don't say whose its legs are. */
+		private @Nullable Model<?> body;
 		/** This frame's: each foot's way from under its hip on the model's own axes, its height (pixels) and its knee's fold; how much shows; and whether the legs are ours. */
 		private final float[] x = new float[2], z = new float[2], high = new float[2], fold = new float[2];
 		private float shows;
@@ -69,6 +75,25 @@ final class WalkDraw {
 			this.pixel = pixel;
 			this.swings = robed ? ROBED : SWINGS;
 			this.gait.legs(length * pixel, hip * pixel, robed ? REACHES_ROBED : REACHES, pixel);
+		}
+
+		/** The body as it's drawn now, if that isn't how it was: {@code state}'s own size, and its legs' places and thickness. */
+		private void fits(LivingEntityRenderState state, ModelPart right, ModelPart left) {
+			PartPose rest = right.getInitialPose();
+			float grown = Mth.clamp(state.scale / Math.max(0.01F, this.scaled), 0.5F, 2.0F), hip = (left.x - right.x) * 0.5F;
+			float tall = right.yScale / rest.yScale(), wide = right.zScale / rest.zScale();
+			if (Math.abs(grown - this.grown) < 0.002F && Math.abs(hip - this.hip) < 0.01F && Math.abs(tall - this.tall) < 0.002F && Math.abs(wide - this.wide) < 0.002F || tall < 0.1F || wide < 0.1F) {
+				return;
+			}
+			double pixel = this.pixel / this.grown * grown;
+			float more = hip - this.hip;
+			this.grown = grown;
+			this.tall = tall;
+			this.wide = wide;
+			this.legs(this.made * tall, this.thick * wide, hip, pixel, this.swings == ROBED);
+			this.x[0] += more;
+			this.x[1] -= more;
+			this.leans();
 		}
 
 		private boolean is(ModelPart leg, int i) {
@@ -100,6 +125,13 @@ final class WalkDraw {
 				this.high[i] = (float) (FOOT[2] / this.pixel);
 				this.fold[i] = (float) FOOT[3] * (this.swings == ROBED ? FOLDS_ROBED : 1.0F);
 			}
+			this.leans();
+			this.shows = Mth.lerp(partial, this.weightO, this.weight) * Mth.lerp(partial, this.mineO, this.mine);
+			this.ours = false;
+		}
+
+		/** How far each leg leans to its foot, and the body comes down for that. */
+		private void leans() {
 			this.sinks = 0.0F;
 			for (int i = 0; i < 2; i++) {
 				float off = Mth.sqrt(this.x[i] * this.x[i] + this.z[i] * this.z[i]);
@@ -109,8 +141,6 @@ final class WalkDraw {
 				// (one in the air has the body come down for it as it comes down itself)
 				this.sinks = Math.max(this.sinks, this.stands[i] * Math.max(0.0F, 1.0F - this.high[i]));
 			}
-			this.shows = Mth.lerp(partial, this.weightO, this.weight) * Mth.lerp(partial, this.mineO, this.mine);
-			this.ours = false;
 		}
 	}
 
@@ -139,6 +169,8 @@ final class WalkDraw {
 		if (walk == null) {
 			WALKS.put(entity, walk = new Walk());
 		}
+		walk.body = null;
+		walk.scaled = entity.getScale();
 		if (walk.tick != entity.tickCount) {
 			boolean on = entity.tickCount == walk.tick + 1;
 			walk.tick = entity.tickCount;
@@ -149,9 +181,10 @@ final class WalkDraw {
 					// (grown up, it has another model)
 					walk.baby = entity.isBaby();
 					walk.length = 0.0F;
+					walk.tall = walk.wide = walk.grown = 1.0F;
 				}
 				walk.swings = swings;
-				walk.pixel = swings == 0.0F ? 0.0 : BalanceDraw.whole(entity, entity.getDimensions(net.minecraft.world.entity.Pose.STANDING).height());
+				walk.pixel = swings == 0.0F ? 0.0 : BalanceDraw.whole(entity, entity.getDimensions(net.minecraft.world.entity.Pose.STANDING).height()) * walk.grown;
 				if (walk.length > 0.0F) {
 					walk.legs(walk.length, walk.half, walk.hip, walk.pixel, swings == ROBED);
 				}
@@ -201,8 +234,15 @@ final class WalkDraw {
 			return;
 		}
 		ModelPart root = model.root();
-		if (!root.hasChild("right_leg") || !root.hasChild("left_leg") || PackRig.of(model)) {
-			walk.swung = false;
+		if (!root.hasChild("right_leg") || !root.hasChild("left_leg") || model instanceof HumanoidModel<?> copy && PosedAlready.of(copy)) {
+			// (a face, hair, a horn; or a copy of the body's pose, which has our legs already)
+			return;
+		}
+		if (walk.body == null) {
+			walk.body = model;
+		}
+		if (PackRig.of(model)) {
+			walk.swung &= walk.body != model;
 			return;
 		}
 		ModelPart right = root.getChild("right_leg"), left = root.getChild("left_leg");
@@ -216,7 +256,12 @@ final class WalkDraw {
 			// (drawn again without having been animated again)
 			return;
 		}
-		walk.swung = swung(right, game) && swung(left, -game);
+		if (walk.body == model) {
+			walk.swung = swung(right, game) && swung(left, -game) && alike(right, left);
+			if (walk.swung) {
+				walk.fits(state, right, left);
+			}
+		}
 		if (walk.shows <= 0.0F) {
 			return;
 		}
@@ -233,7 +278,15 @@ final class WalkDraw {
 	private static boolean swung(ModelPart leg, float game) {
 		PartPose rest = leg.getInitialPose();
 		return Math.abs(leg.xRot - rest.xRot() - game) < OFF && Math.abs(leg.yRot - rest.yRot()) < OFF && Math.abs(leg.zRot - rest.zRot()) < OFF
-			&& leg.x == rest.x() && leg.y == rest.y() && Math.abs(leg.z - rest.z()) < 0.2F;
+			// (one drawn shorter hangs from lower down)
+			&& (leg.y == rest.y() || leg.yScale != rest.yScale()) && Math.abs(leg.z - rest.z()) < 0.2F;
+	}
+
+	/** Whether both legs hang where a body's do, as far out on the one side as on the other. */
+	private static boolean alike(ModelPart right, ModelPart left) {
+		PartPose rightRest = right.getInitialPose(), leftRest = left.getInitialPose();
+		float out = rightRest.x() - right.x, outLeft = left.x - leftRest.x();
+		return Math.abs(out - outLeft) < ALIKE && Math.abs(out) < WIDER && Math.abs(right.y - rightRest.y() - left.y + leftRest.y()) < ALIKE;
 	}
 
 	private static void measure(Walk walk, ModelPart leg) {
@@ -250,6 +303,8 @@ final class WalkDraw {
 			walk.known = Integer.MAX_VALUE;
 			return;
 		}
+		walk.made = box[2];
+		walk.thick = (box[1] - box[0]) * 0.5F;
 		walk.legs(box[2], (box[1] - box[0]) * 0.5F, Math.abs(leg.getInitialPose().x()), walk.pixel, walk.swings == ROBED);
 	}
 
@@ -261,7 +316,7 @@ final class WalkDraw {
 		float x = walk.x[i], z = walk.z[i], off = Mth.sqrt(x * x + z * z), length = walk.length, share = walk.shows;
 		float ahead = off < 1.0E-4F ? 0.0F : 1.0F / off, wayX = x * ahead, wayZ = z * ahead;
 		float turn = walk.turn[i];
-		float fold = LimbFolds.works() ? walk.fold[i] : 0.0F, knee = Math.min(LimbFolds.KNEE, length);
+		float fold = LimbFolds.works() ? walk.fold[i] : 0.0F, knee = Math.min(LimbFolds.KNEE * walk.tall, length);
 		float stands = walk.stands[i];
 		// how far down it comes: the thigh half the fold forward of that, the shin half of it back
 		float thigh = turn * -wayZ, lower;

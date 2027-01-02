@@ -63,6 +63,8 @@ public final class BalanceDraw {
 		/** How far the body is still from the way the game has it face, if that has turned it all at once (degrees). */
 		float lags;
 		boolean folded;
+		/** Whether the model last posed was drawn as a smaller body of another shape. */
+		boolean small;
 		/** What's still to go out of the elbows after the game put the arms to something else ({@link Held}; radians). */
 		final float[] bentBy = new float[2];
 		/** A blow's own snap of the head or an arm this pass ({@link #flinch}): the part, and its turn (radians). */
@@ -473,23 +475,24 @@ public final class BalanceDraw {
 		}
 		ModelPart root = model.root();
 		BalancePose pose = frame.pose;
+		frame.small = root.hasChild("right_leg") && reshaped(root.getChild("right_leg"));
 		// (arms at something, or those of one that only limps, stay folded)
 		frame.folded = Math.min(frame.arms[0], frame.arms[1]) < 1.0F && Tuck.opens(root, frame.track.tuck);
 		frame.track.folds |= frame.folded;
 		if (RagdollPose.pair(root) == null && root.hasChild("arms")) {
 			sway(root.getChild("arms"), frame);
 		}
-		if (root.hasChild("body")) {
+		if (root.hasChild("body") && !frame.small) {
 			// its own bend is the stack's now, but for the part of it a guard or a swing turns with
 			ModelPart body = root.getChild("body");
 			PartPose rest = body.getInitialPose();
-			set(body, Scratch.vec(rest.x(), rest.y(), rest.z()), Scratch.turn().rotationZYX(rest.zRot(), rest.yRot(), rest.xRot()),
+			set(body, home(body, false), Scratch.turn().rotationZYX(rest.zRot(), rest.yRot(), rest.xRot()),
 				frame.share * (1.0F - Math.max(frame.arms[0], frame.arms[1])));
 		}
 		if (root.hasChild("head") && !frame.head.put(root.getChild("head"))) {
 			// laid under the way it looks, so it goes on looking there
 			ModelPart head = root.getChild("head");
-			Vector3f at = at(head, pose, BalancePose.HEAD);
+			Vector3f at = at(head, pose, BalancePose.HEAD, frame.small);
 			Quaternionf turn = turn(pose, BalancePose.HEAD);
 			against(frame.whole, frame.wholeBy, at, turn);
 			if (frame.lags != 0.0F && renderState instanceof LivingEntityRenderState living) {
@@ -497,8 +500,7 @@ public final class BalanceDraw {
 				float looks = Mth.clamp(Mth.wrapDegrees(living.yRot + frame.lags), -NECK, NECK) - living.yRot;
 				turn(head, Scratch.turn().rotationY(looks * Mth.DEG_TO_RAD).mul(turn(head)));
 			}
-			PartPose rest = head.getInitialPose();
-			at.sub(rest.x(), rest.y(), rest.z()).mul(frame.share);
+			at.sub(home(head, frame.small)).mul(frame.share);
 			turn(head, Scratch.turn().slerp(turn, frame.share).mul(turn(head)));
 			head.x += at.x;
 			head.y += at.y;
@@ -771,6 +773,7 @@ public final class BalanceDraw {
 			return;
 		}
 		ModelPart arm = root.getChild(name);
+		Vector3f home = home(arm, frame.small);
 		if (frame.folded) {
 			// out of the fold, and back into it at the end
 			Vector3f from = Scratch.vec();
@@ -784,7 +787,7 @@ public final class BalanceDraw {
 		if (again.put(arm)) {
 			return;
 		}
-		Vector3f at = at(arm, frame.pose, part);
+		Vector3f at = home.add(frame.pose.x[part], frame.pose.y[part], frame.pose.z[part]);
 		Quaternionf turn = turn(frame.pose, part);
 		against(frame.whole, frame.wholeBy, at, turn);
 		set(arm, at, turn, free);
@@ -801,10 +804,9 @@ public final class BalanceDraw {
 		if (again.put(leg)) {
 			return;
 		}
-		PartPose rest = leg.getInitialPose();
 		Vector3f at = Scratch.vec(leg.x, leg.y, leg.z);
 		Quaternionf turn = turn(leg);
-		stepped(frame, part, Scratch.vec(rest.x(), rest.y(), rest.z()), at, turn);
+		stepped(frame, part, home(leg, frame.small), at, turn);
 		turn(leg, turn);
 		leg.x = at.x;
 		leg.y = at.y;
@@ -820,10 +822,26 @@ public final class BalanceDraw {
 		against(frame.turned, frame.turnedBy, at, turn);
 	}
 
-	private static Vector3f at(ModelPart part, BalancePose pose, int i) {
-		PartPose rest = part.getInitialPose();
-		return Scratch.vec(rest.x() + pose.x[i], rest.y() + pose.y[i], rest.z() + pose.z[i]);
+	private static Vector3f at(ModelPart part, BalancePose pose, int i, boolean small) {
+		return home(part, small).add(pose.x[i], pose.y[i], pose.z[i]);
 	}
+
+	/** Whether a body's leg is drawn longer or shorter than its model was made: the body is another's shape (a goblin's), its parts in other places. */
+	private static boolean reshaped(ModelPart leg) {
+		return Math.abs(leg.yScale - leg.getInitialPose().yScale()) > 0.01F;
+	}
+
+	/** Where a part's joint is on the body standing still: one drawn broader than its model was made (grown strong) has its limbs further out, a {@code small} one everything elsewhere. */
+	private static Vector3f home(ModelPart part, boolean small) {
+		PartPose rest = part.getInitialPose();
+		if (small) {
+			return Scratch.vec(part.x, part.y, part.z);
+		}
+		return Scratch.vec(part.xScale != rest.xScale() && Math.abs(part.x - rest.x()) < BROADER ? part.x : rest.x(), rest.y(), rest.z());
+	}
+
+	/** No body is broader than that (pixels to a side): an arm further off is swung there. */
+	private static final float BROADER = 2.0F;
 
 	private static Quaternionf turn(BalancePose pose, int i) {
 		return Scratch.turn().rotationZYX(pose.zRot[i], pose.yRot[i], pose.xRot[i]);
