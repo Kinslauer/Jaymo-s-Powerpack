@@ -125,6 +125,9 @@ public final class BalanceClient {
 
 		/** When its latest pose is the one to be drawn ({@link ClientRagdolls#clock}). */
 		double until;
+		/** What it's drawn from, the last few looks at it ({@link BalanceDraw#frame}). */
+		BalanceDraw.Frame[] frames;
+		int framed;
 
 		Track(LivingEntity entity, int seed) {
 			double height = entity.getDimensions(Pose.STANDING).height(), width = entity.getDimensions(Pose.STANDING).width();

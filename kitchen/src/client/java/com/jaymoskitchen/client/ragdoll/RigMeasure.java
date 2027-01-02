@@ -49,6 +49,8 @@ public final class RigMeasure {
 	}
 
 	private static final Set<String> TRIED = ConcurrentHashMap.newKeySet();
+	/** The kinds of mob there's nothing more to ask about: asked of every model drawn, every frame. */
+	private static final Set<EntityType<?>> SETTLED = ConcurrentHashMap.newKeySet();
 
 	public static void register() {
 		ClientPlayNetworking.registerGlobalReceiver(LearnedRigs.Rigs.TYPE, (payload, ctx) -> {
@@ -58,17 +60,22 @@ public final class RigMeasure {
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			TRIED.clear();
+			SETTLED.clear();
 			MeasuredRig.forgetLearned();
 		});
 	}
 
 	/** The id to measure a mob of this type by, and its shape; null when it needs no measuring. */
 	private static String wanted(EntityType<?> type, LivingEntityRenderState state) {
-		if (type == null || type == EntityTypes.PLAYER || state.isBaby) {
+		if (type == null || type == EntityTypes.PLAYER || state.isBaby || SETTLED.contains(type)) {
 			return null;
 		}
 		String id = BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
-		if (TRIED.contains(id) || MeasuredRig.known(id) || !ClientPlayNetworking.canSend(LearnedRigs.Measured.TYPE)) {
+		if (TRIED.contains(id) || MeasuredRig.known(id)) {
+			SETTLED.add(type);
+			return null;
+		}
+		if (!ClientPlayNetworking.canSend(LearnedRigs.Measured.TYPE)) {
 			return null;
 		}
 		RagdollRig.Shape shape = RagdollShapes.of(type, type.getWidth(), type.getHeight());

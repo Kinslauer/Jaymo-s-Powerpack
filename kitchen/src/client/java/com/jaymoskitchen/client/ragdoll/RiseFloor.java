@@ -50,7 +50,7 @@ final class RiseFloor {
 			part.xScale = part.yScale = part.zScale = 1.0F;
 			List<float[]> found = new ArrayList<>();
 			float deep = i == 5 ? TRUNK : Float.MAX_VALUE;
-			Vector3f v = new Vector3f();
+			Vector3f v = Scratch.vec();
 			part.visit(new PoseStack(), (pose, path, index, cube) -> {
 				float[] box = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
 				for (int c = 0; c < 8; c++) {
@@ -96,11 +96,11 @@ final class RiseFloor {
 		if (first <= 0.0F) {
 			return null;
 		}
-		Quaternionf own = new Quaternionf(turns[i]), raised = null, best = null;
+		Quaternionf own = Scratch.turn(turns[i]), raised = null, best = null;
 		float angle = 0.0F, least = Float.MAX_VALUE;
 		// the way it points, as it lies; and up, as the model has it (upside down off the stack)
-		Vector3f up = body.getNormalizedRotation(new Quaternionf()).transformInverse(new Vector3f(0.0F, 1.0F, 0.0F)).mul(-1.0F, -1.0F, 1.0F);
-		Vector3f axis = own.transform(new Vector3f(0.0F, i == 0 ? -1.0F : 1.0F, 0.0F)).cross(up);
+		Vector3f up = body.getNormalizedRotation(Scratch.turn()).transformInverse(Scratch.vec(0.0F, 1.0F, 0.0F)).mul(-1.0F, -1.0F, 1.0F);
+		Vector3f axis = own.transform(Scratch.vec(0.0F, i == 0 ? -1.0F : 1.0F, 0.0F)).cross(up);
 		float level = axis.length();
 		if (level < 0.01F) {
 			return null;
@@ -119,14 +119,14 @@ final class RiseFloor {
 			}
 			// (one that points near straight down could go up either way, and would flip from the one to the other: less and less)
 			angle = Math.clamp(angle + deep / LONG, 0.0F, most * Math.clamp(still ? level * level * 2.0F - 1.0F : level * level * 2.0F, 0.0F, 1.0F));
-			raised = new Quaternionf().rotationAxis(angle, axis);
+			raised = Scratch.turn().rotationAxis(angle, axis);
 			turns[i].set(raised).mul(own);
 		}
 		if (raised == null) {
 			turns[i].set(own);
 			return null;
 		}
-		raised = new Quaternionf().slerp(raised, share);
+		raised = Scratch.turn().slerp(raised, share);
 		turns[i].set(raised).mul(own);
 		return raised;
 	}

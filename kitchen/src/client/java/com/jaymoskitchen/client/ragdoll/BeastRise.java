@@ -99,7 +99,7 @@ final class BeastRise {
 		float from = frame.rise().yaw();
 		if (frame.lay() != null) {
 			// (its model faces along its own -z, turned half round: see RisePose#seen)
-			Vector3f way = frame.lay().body.transformDirection(new Vector3f(0.0F, 0.0F, 1.0F));
+			Vector3f way = frame.lay().body.transformDirection(Scratch.vec(0.0F, 0.0F, 1.0F));
 			if (way.x * way.x + way.z * way.z > 0.01F) {
 				from = (float) Math.atan2(-way.x, way.z) * Mth.RAD_TO_DEG;
 			}
@@ -119,15 +119,15 @@ final class BeastRise {
 		if (frame.steady() != null) {
 			// (the side that's up as it's drawn: on its belly its physics can't tell, and told otherwise it would roll right round)
 			side = frame.steady().side(frame.rise().start(), frame.lay() == null ? 0.0F
-				: frame.lay().body.transformDirection(new Vector3f(1.0F, 0.0F, 0.0F)).y * -1.0F, side);
+				: frame.lay().body.transformDirection(Scratch.vec(1.0F, 0.0F, 0.0F)).y * -1.0F, side);
 		}
 		BeastRise out = new BeastRise(build, pixel, 1.0F - RisePose.smooth((t - HAND_BACK) / (1.0F - HAND_BACK)));
-		Vector3f pivot = new Vector3f(0.0F, build.leg, build.mid);
+		Vector3f pivot = Scratch.vec(0.0F, build.leg, build.mid);
 
 		// how it lay, and its own first pose: on its side, its middle over the spot it gets up on
-		Quaternionf side0 = new Quaternionf().rotationZ(side * Mth.HALF_PI), lay = new Quaternionf(side0);
+		Quaternionf side0 = Scratch.turn().rotationZ(side * Mth.HALF_PI), lay = Scratch.turn(side0);
 		float high = (frame.height() / pixel * 0.5F - build.leg);
-		Vector3f layAt = new Vector3f(side * Math.max(0.0F, high), 0.0F, build.mid);
+		Vector3f layAt = Scratch.vec(side * Math.max(0.0F, high), 0.0F, build.mid);
 		layAt.y = -lowest(build.trunk, side0, layAt, pivot);
 		RagdollPose limp = frame.lay() != null && frame.lay().shape == RagdollRig.Shape.QUADRUPED ? frame.lay() : null;
 		if (limp != null) {
@@ -135,7 +135,7 @@ final class BeastRise {
 			Matrix4f seen = RisePose.seen(frame);
 			seen.getNormalizedRotation(lay);
 			out.lay.set(seen);
-			seen.transformPosition(new Vector3f(pivot).mul(pixel), layAt).div(pixel);
+			seen.transformPosition(Scratch.vec(pivot).mul(pixel), layAt).div(pixel);
 		}
 
 		// the trunk
@@ -144,10 +144,10 @@ final class BeastRise {
 		float first = Mth.cos(bent * (1.0F - RisePose.curve(FIRST_KEYS, FIRST, t))), last = Mth.cos(bent * (1.0F - RisePose.curve(LAST_KEYS, LAST, t)));
 		float front = build.leg * (hindFirst ? last : first), hind = build.leg * (hindFirst ? first : last);
 		float pitch = (float) Math.asin(Mth.clamp((front - hind) / build.spine, -0.7F, 0.7F));
-		Quaternionf turn = new Quaternionf().rotationZ(side * Mth.HALF_PI * RisePose.curve(ROLL_KEYS, ROLL, t)).rotateX(pitch);
+		Quaternionf turn = Scratch.turn().rotationZ(side * Mth.HALF_PI * RisePose.curve(ROLL_KEYS, ROLL, t)).rotateX(pitch);
 		turn = RisePose.out(turn, side0, lay, lies);
 		float over = RisePose.smooth((t - 0.14F) / 0.36F), clear = CLEAR * RisePose.smooth((t - 0.04F) / 0.14F);
-		Vector3f at = new Vector3f(layAt.x * (1.0F - over), 0.0F, Mth.lerp(over, layAt.z, build.mid));
+		Vector3f at = Scratch.vec(layAt.x * (1.0F - over), 0.0F, Mth.lerp(over, layAt.z, build.mid));
 		// it lies on the ground until its legs have it
 		float ground = -lowest(build.trunk, turn, at, pivot), laid = lowest(build.trunk, lay, layAt, pivot);
 		float carried = (front + hind) * 0.5F * RisePose.smooth((t - 0.20F) / 0.24F);
@@ -155,7 +155,7 @@ final class BeastRise {
 		out.body.translation(at.x * pixel, at.y * pixel, at.z * pixel).rotate(turn).translate(-pivot.x * pixel, -pivot.y * pixel, -pivot.z * pixel);
 
 		// the legs: each foot from where it lay to the spot it stands on
-		Vector3f joint = new Vector3f(), foot = new Vector3f(), down = new Vector3f(), aim = new Vector3f();
+		Vector3f joint = Scratch.vec(), foot = Scratch.vec(), down = Scratch.vec(), aim = Scratch.vec();
 		float other = 0.0F;
 		for (int k = 0; k < 4; k++) {
 			// (of each pair the one it lay on first)
@@ -163,12 +163,12 @@ final class BeastRise {
 			float in = RisePose.smooth((t - GOES[n]) / (DOWN[n] - GOES[n])), length = build.lengths[i], drawn = RisePose.smooth((t - 0.14F) / (FOLDED - 0.14F));
 			joint.set(build.joints[i][0], build.joints[i][1], build.joints[i][2]).sub(pivot);
 			turn.transform(joint).add(at);
-			Quaternionf lain = limp != null ? limp.turn(i + 1) : new Quaternionf().rotationX((i < 2 ? -1.0F : 1.0F) * (i % 2 == 0 ? 0.55F : 0.45F));
+			Quaternionf lain = limp != null ? limp.turn(i + 1) : Scratch.turn().rotationX((i < 2 ? -1.0F : 1.0F) * (i % 2 == 0 ? 0.55F : 0.45F));
 			lain.transform(aim.set(0.0F, 1.0F, 0.0F));
 			// what of its turn is about its own length, which the reach below doesn't know: it goes out with the way it lay
-			Quaternionf twist = reach(aim, length, length, i < 2, new float[1]).conjugate().mul(lain);
+			Quaternionf twist = reach(aim, length, length, i < 2, Scratch.floats(1)).conjugate().mul(lain);
 			// folded up under the trunk, then from there to its spot
-			new Quaternionf().rotationTo(0.0F, 1.0F, 0.0F, aim.x, aim.y, aim.z).slerp(new Quaternionf(), drawn).transform(aim.set(0.0F, length * Mth.cos(bent * drawn), 0.0F));
+			Scratch.turn().rotationTo(0.0F, 1.0F, 0.0F, aim.x, aim.y, aim.z).slerp(Scratch.turn(), drawn).transform(aim.set(0.0F, length * Mth.cos(bent * drawn), 0.0F));
 			turn.transform(foot.set(-aim.x, -aim.y, aim.z)).add(joint);
 			foot.lerp(down.set(build.joints[i][0], 0.0F, build.joints[i][2]), in);
 			float floor = clear * (1.0F - RisePose.smooth((in - 0.9F) / 0.1F));
@@ -178,7 +178,7 @@ final class BeastRise {
 			// one that's down isn't raised off its foot's edge any more: folding it for that leans its shin further, and it would stay so until the body pulled it straight all at once
 			float stood = RisePose.smooth((t - DOWN[n] + 0.20F) / 0.24F);
 			Quaternionf legs = null;
-			float[] fold = new float[1];
+			float[] fold = Scratch.floats(1);
 			// no nearer its joint than it can be folded: out to the side its belly is on, as it lay, and in under it as it comes up
 			float near = crouch * length * NEAR, drop = joint.y - floor - build.thick * 0.4F, off = near * near - drop * drop;
 			float wide = 1.0F - RisePose.smooth((t - 0.30F) / (DOWN[n] - 0.30F));
@@ -194,7 +194,7 @@ final class BeastRise {
 				turn.transformInverse(aim.set(foot).sub(joint));
 				float chord = Mth.clamp(aim.length(), SHORTEST * length, length);
 				aim.set(-aim.x, -aim.y, aim.z).normalize();
-				legs = reach(aim, chord, length, i < 2, fold).mul(new Quaternionf().slerp(twist, lies));
+				legs = reach(aim, chord, length, i < 2, fold).mul(Scratch.turn().slerp(twist, lies));
 				// a shin that leans stands on the edge of its foot, about so (just so, a straight leg would be taken for a bent one)
 				legs.transform(aim.set(0.0F, 1.0F, 0.0F).rotateX(fold[0]));
 				float up = turn.transform(aim.set(-aim.x, -aim.y, aim.z)).y, edge = 1.0F - up * up;
@@ -208,9 +208,9 @@ final class BeastRise {
 				float bends = frame.steady().fold(i, fold[0], Mth.lerp(RisePose.smooth((t - DOWN[n]) / 0.06F), OPENS, 1.0F), frame.now());
 				legs.rotateX((fold[0] - bends) * 0.5F);
 				fold[0] = bends;
-				frame.steady().stands[i].to(legs, new Quaternionf(legs), frame.now());
+				frame.steady().stands[i].to(legs, Scratch.turn(legs), frame.now());
 			}
-			out.legs[i] = legs;
+			out.legs[i] = new Quaternionf(legs);
 			out.folds[i] = fold[0];
 		}
 
@@ -227,7 +227,7 @@ final class BeastRise {
 	private static Quaternionf reach(Vector3f way, float chord, float length, boolean front, float[] fold) {
 		float bend = (front ? 2.0F : -2.0F) * (float) Math.acos(Mth.clamp(chord / length, 0.0F, 1.0F));
 		fold[0] = bend;
-		return new Quaternionf().rotationTo(0.0F, 1.0F, 0.0F, way.x, way.y, way.z).rotateX(-bend * 0.5F);
+		return Scratch.turn().rotationTo(0.0F, 1.0F, 0.0F, way.x, way.y, way.z).rotateX(-bend * 0.5F);
 	}
 
 	/** Lays the rise over a model that has just animated. */
@@ -247,7 +247,7 @@ final class BeastRise {
 		Map<ModelPart, Quaternionf> hung = lay == null ? Map.of() : lay.hung(root);
 		if (this.build.headName != null) {
 			ModelPart part = root.getChild(this.build.headName);
-			Quaternionf turn = new Quaternionf(this.head).mul(BalanceDraw.turn(part));
+			Quaternionf turn = Scratch.turn(this.head).mul(BalanceDraw.turn(part));
 			Quaternionf was = BalanceDraw.turn(part), lain = lay == null ? null : this.build.headName.equals("head") && lay.shape == RagdollRig.Shape.QUADRUPED ? lay.turn(0) : hung.getOrDefault(part, was);
 			float floor = 0.0F;
 			if (lain != null) {
@@ -261,11 +261,11 @@ final class BeastRise {
 					turn = seen.last();
 				} else {
 					// out of the trunk and off the ground
-					Matrix4f world = new Matrix4f(this.body).scale(this.pixel).translate(0.0F, ORIGIN, 0.0F).scale(-1.0F, -1.0F, 1.0F);
+					Matrix4f world = Scratch.mat(this.body).scale(this.pixel).translate(0.0F, ORIGIN, 0.0F).scale(-1.0F, -1.0F, 1.0F);
 					Quaternionf right = Sprawl.loose(new LooseParts.Lies(this.build.sprawl, null, this.pixel, new RagdollPose.Floor(floor * this.pixel, 0.0F, 0.0F), 1.0F, false),
-						"rise", part, new ModelPart[] {root}, new Vector3f(part.x, part.y, part.z), seen.from(turn, frame.now()), world);
+						"rise", part, new ModelPart[] {root}, Scratch.vec(part.x, part.y, part.z), seen.from(turn, frame.now()), world);
 					float mine = 1.0F - RisePose.smooth((frame.age() / frame.rise().ticks() - 0.64F) / 0.24F);
-					turn = seen.to(new Quaternionf(turn).slerp(right, mine), turn, frame.now());
+					turn = seen.to(Scratch.turn(turn).slerp(right, mine), turn, frame.now());
 				}
 			}
 			BalanceDraw.turn(part, turn);
@@ -280,7 +280,7 @@ final class BeastRise {
 	/** How low the head, {@code part} turned by {@code turn}, reaches on a trunk moved by {@code body} (pixels). */
 	private float low(ModelPart part, Quaternionf turn, Matrix4f body) {
 		float low = Float.MAX_VALUE;
-		Vector3f v = new Vector3f();
+		Vector3f v = Scratch.vec();
 		for (float[] b : this.build.head) {
 			for (int c = 0; c < 8; c++) {
 				turn.transform(v.set((c & 1) == 0 ? b[0] : b[3], (c & 2) == 0 ? b[1] : b[4], (c & 4) == 0 ? b[2] : b[5])).add(part.x, part.y, part.z);
@@ -292,14 +292,14 @@ final class BeastRise {
 
 	/** The head's {@code turn}, raised until none of it is under {@code floor}. */
 	private Quaternionf raise(ModelPart part, Quaternionf turn, float floor) {
-		Vector3f up = this.body.getNormalizedRotation(new Quaternionf()).transformInverse(new Vector3f(0.0F, 1.0F, 0.0F)).mul(-1.0F, -1.0F, 1.0F);
-		Vector3f axis = turn.transform(new Vector3f(this.build.headWay)).cross(up);
+		Vector3f up = this.body.getNormalizedRotation(Scratch.turn()).transformInverse(Scratch.vec(0.0F, 1.0F, 0.0F)).mul(-1.0F, -1.0F, 1.0F);
+		Vector3f axis = turn.transform(Scratch.vec(this.build.headWay)).cross(up);
 		float level = axis.length(), angle = 0.0F;
 		if (level < 0.05F) {
 			return turn;
 		}
 		axis.div(level);
-		Quaternionf out = new Quaternionf(turn);
+		Quaternionf out = Scratch.turn(turn);
 		for (int k = 0; k < 8; k++) {
 			float deep = floor - low(part, out, this.body);
 			if (k == 0 && deep <= 0.0F || Math.abs(deep) < 0.02F) {
@@ -416,7 +416,7 @@ final class BeastRise {
 			part.xScale = part.yScale = part.zScale = 1.0F;
 		}
 		List<float[]> found = new ArrayList<>();
-		Vector3f v = new Vector3f();
+		Vector3f v = Scratch.vec();
 		part.visit(new PoseStack(), (pose, path, index, cube) -> {
 			if (placed && !path.isEmpty()) {
 				// (a saddle, a chest, a tail: not what it lies on)
@@ -461,7 +461,7 @@ final class BeastRise {
 	/** How low the trunk reaches, turned by {@code turn} about {@code pivot} and that put at {@code at}. */
 	private static float lowest(float[][] boxes, Quaternionf turn, Vector3f at, Vector3f pivot) {
 		float low = Float.MAX_VALUE;
-		Vector3f v = new Vector3f();
+		Vector3f v = Scratch.vec();
 		for (float[] b : boxes) {
 			for (int c = 0; c < 8; c++) {
 				v.set(-((c & 1) == 0 ? b[0] : b[3]), ORIGIN - ((c & 2) == 0 ? b[1] : b[4]), (c & 4) == 0 ? b[2] : b[5]).sub(pivot);
@@ -474,8 +474,8 @@ final class BeastRise {
 	/** How low a leg reaches, turned by {@code leg} at {@code joint} on such a trunk and folded by {@code fold}, {@code knee} down it. */
 	private static float lowest(float[][] boxes, float knee, Quaternionf leg, float fold, float[] joint, Quaternionf turn, Vector3f at, Vector3f pivot) {
 		float low = Float.MAX_VALUE;
-		Vector3f v = new Vector3f();
-		Quaternionf shin = new Quaternionf().rotationX(fold);
+		Vector3f v = Scratch.vec();
+		Quaternionf shin = Scratch.turn().rotationX(fold);
 		for (float[] b : boxes) {
 			for (int half = 0; half < 2; half++) {
 				float top = half == 0 ? b[1] : Math.max(b[1], knee), end = half == 0 ? Math.min(b[4], knee) : b[4];

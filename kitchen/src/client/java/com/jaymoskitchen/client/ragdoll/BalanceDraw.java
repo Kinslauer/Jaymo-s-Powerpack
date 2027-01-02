@@ -48,9 +48,9 @@ public final class BalanceDraw {
 	public static final class Frame {
 		final BalancePose pose = new BalancePose();
 		final BalanceClient.Track track;
-		final float partial;
+		float partial;
 		/** A model pixel on the renderer's stack (blocks, before the entity's own scale). */
-		final float pixel;
+		float pixel;
 		/** How much of the pose shows (0 to 1). None until the stack is turned. */
 		float share;
 		/** The same of the arms' part of it: they ease back where the legs are simply let go. */
@@ -68,12 +68,89 @@ public final class BalanceDraw {
 		/** The trunk's turn as the stack has it, and the whole one; and where each moves the model's origin (pixels). */
 		final Quaternionf turned = new Quaternionf(), whole = new Quaternionf();
 		final Vector3f turnedBy = new Vector3f(), wholeBy = new Vector3f();
+		/** How the head, the arms and the legs of the last model came out. */
+		final Again head = new Again();
+		final Again[] limbs = {new Again(), new Again(), new Again(), new Again()};
+
+		private void afresh() {
+			head.known = false;
+			for (Again limb : limbs) {
+				limb.known = false;
+			}
+		}
 
 		Frame(BalanceClient.Track track, float partial, float pixel) {
 			this.track = track;
 			this.partial = partial;
 			this.pixel = pixel;
 		}
+	}
+
+	/**
+	 * Where a part was and where the balance put it. What a body wears is posed just as the body was, a model after another in
+	 * one frame: a part that comes the same as the last one goes the same, without working it out again.
+	 */
+	static final class Again {
+		private boolean known;
+		private float x, y, z, xRot, yRot, zRot, toX, toY, toZ, toXRot, toYRot, toZRot;
+		private PartPose rest = PartPose.ZERO;
+
+		/** True if {@code part} has been put where it goes; if not, {@link #put} is to be told once it is. */
+		boolean put(ModelPart part) {
+			PartPose rests = part.getInitialPose();
+			if (known && same(x, part.x) && same(y, part.y) && same(z, part.z) && same(xRot, part.xRot) && same(yRot, part.yRot) && same(zRot, part.zRot)
+				&& (rests == rest || rests.equals(rest))) {
+				part.setPos(toX, toY, toZ);
+				part.setRotation(toXRot, toYRot, toZRot);
+				return true;
+			}
+			known = false;
+			x = part.x;
+			y = part.y;
+			z = part.z;
+			xRot = part.xRot;
+			yRot = part.yRot;
+			zRot = part.zRot;
+			rest = rests;
+			return false;
+		}
+
+		void went(ModelPart part) {
+			known = true;
+			toX = part.x;
+			toY = part.y;
+			toZ = part.z;
+			toXRot = part.xRot;
+			toYRot = part.yRot;
+			toZRot = part.zRot;
+		}
+
+		private static boolean same(float a, float b) {
+			return Float.floatToRawIntBits(a) == Float.floatToRawIntBits(b);
+		}
+	}
+
+	/** A body may be looked at so often in one frame (again for its shadow, or in a screen) before the first look's {@link Frame} is used anew. */
+	static final int LOOKS = 4;
+
+	/** A {@link Frame} of {@code track}'s, nothing of it shown yet: each has a few that it goes round. */
+	static Frame frame(BalanceClient.Track track, float partial, float pixel) {
+		if (track.frames == null) {
+			track.frames = new Frame[LOOKS];
+		}
+		int i = track.framed++ & LOOKS - 1;
+		Frame frame = track.frames[i];
+		if (frame == null) {
+			return track.frames[i] = new Frame(track, partial, pixel);
+		}
+		frame.partial = partial;
+		frame.pixel = pixel;
+		frame.share = frame.thrown = frame.open = 0.0F;
+		frame.arms[0] = frame.arms[1] = frame.bentBy[0] = frame.bentBy[1] = 0.0F;
+		frame.folded = false;
+		frame.struck = 0;
+		frame.afresh();
+		return frame;
 	}
 
 	public static final RenderStateDataKey<Frame> KEY = RenderStateDataKey.create(() -> "jaymoskitchen:balance");
@@ -207,7 +284,7 @@ public final class BalanceDraw {
 				&& renderer.createRenderState(entity, 1.0F) instanceof LivingEntityRenderState state) {
 				PoseStack scale = new PoseStack();
 				((LivingEntityRendererInvoker) drawn).jaymoskitchen$scale(state, scale);
-				float size = scale.last().pose().getScale(new Vector3f()).y();
+				float size = scale.last().pose().getScale(Scratch.vec()).y();
 				if (size > 0.1F && size < 10.0F) {
 					return size * entity.getScale() / 16.0;
 				}
@@ -225,24 +302,28 @@ public final class BalanceDraw {
 			float runs = 4.0F * (float) Math.hypot(entity.getX() - entity.xo, entity.getZ() - entity.zo);
 			state.walkAnimationSpeed = Math.min(state.walkAnimationSpeed, runs);
 		}
+		// (nearly every body there is keeps its balance without us, every frame: that ends here)
 		BeastDraw.extract(entity, state, partialTicks);
 		BalanceClient.Track track = BalanceClient.get(entity);
-		Minecraft minecraft = Minecraft.getInstance();
-		if (entity == minecraft.getCameraEntity() && minecraft.options.getCameraType().isFirstPerson()) {
-			// (your own body in first person keeps still: the view doesn't sway with it)
-			state.setData(KEY, null);
-			return;
-		}
-		if (track == null) {
+		// (your own body in first person keeps still: the view doesn't sway with it)
+		boolean eyes = entity == Minecraft.getInstance().getCameraEntity() && Minecraft.getInstance().options.getCameraType().isFirstPerson();
+		if (track == null && !eyes) {
 			BalanceClient.seen(entity);
 		}
-		if (track == null || track.idle()) {
-			state.setData(KEY, null);
+		if (track == null || eyes || track.idle()) {
+			clear(state, KEY);
 			return;
 		}
-		Frame frame = new Frame(track, partialTicks, (float) (track.build.pixel() / Math.max(0.01F, entity.getScale())));
+		Frame frame = frame(track, partialTicks, (float) (track.build.pixel() / Math.max(0.01F, entity.getScale())));
 		track.body.sample(partialTicks, frame.pose);
 		state.setData(KEY, frame);
+	}
+
+	/** {@code key} gone from {@code state}. Of one that never had it nothing is written down: a state keeps a place for every key it's told of, even for nothing. */
+	public static void clear(EntityRenderState state, RenderStateDataKey<?> key) {
+		if (state.getData(key) != null) {
+			state.setData(key, null);
+		}
 	}
 
 	/** Whether {@code state}'s body is catching its balance: Entity Model Features is paused for it, as for our other poses. */
@@ -252,6 +333,18 @@ public final class BalanceDraw {
 
 	/** After a renderer has turned the body to face its way (the stack at its feet, facing -z, y up): the trunk's lean. */
 	public static void rotate(Model<?> model, LivingEntityRenderState state, PoseStack poseStack) {
+		if (!on(state)) {
+			return;
+		}
+		int used = Scratch.open();
+		try {
+			leans(model, state, poseStack);
+		} finally {
+			Scratch.close(used);
+		}
+	}
+
+	private static void leans(Model<?> model, LivingEntityRenderState state, PoseStack poseStack) {
 		if (BeastDraw.on(state)) {
 			BeastDraw.rotate(model, state, poseStack, posedOtherwise(state));
 			return;
@@ -268,7 +361,7 @@ public final class BalanceDraw {
 			return;
 		}
 		PartPose rest = root.getChild("body").getInitialPose();
-		lean(frame, state, poseStack, new Vector3f(rest.x(), rest.y(), rest.z()), frame.pixel, ORIGIN);
+		lean(frame, state, poseStack, Scratch.vec(rest.x(), rest.y(), rest.z()), frame.pixel, ORIGIN);
 	}
 
 	/**
@@ -276,6 +369,7 @@ public final class BalanceDraw {
 	 * stack, {@code origin}: how far over the soles the model's own origin is drawn (pixels).
 	 */
 	static void lean(Frame frame, LivingEntityRenderState state, PoseStack poseStack, Vector3f neck, float p, float origin) {
+		frame.afresh();
 		if (state.deathTime > 0.0F) {
 			frame.share = 0.0F;
 			return;
@@ -309,7 +403,7 @@ public final class BalanceDraw {
 		// the model hangs upside down off the stack: its x and y the other way, its origin over the feet
 		float up = origin * p;
 		poseStack.translate(-frame.turnedBy.x * p, up - frame.turnedBy.y * p, frame.turnedBy.z * p);
-		poseStack.rotate(new Quaternionf(-frame.turned.x, -frame.turned.y, frame.turned.z, frame.turned.w));
+		poseStack.rotate(Scratch.turn(-frame.turned.x, -frame.turned.y, frame.turned.z, frame.turned.w));
 		poseStack.translate(0.0F, -up, 0.0F);
 	}
 
@@ -318,6 +412,18 @@ public final class BalanceDraw {
 	 * leans. A model that took its pose over from another already posed (MCA's clothes and armour) is left as it is.
 	 */
 	public static void apply(Model<?> model, Object renderState) {
+		if (!(renderState instanceof EntityRenderState state) || !on(state)) {
+			return;
+		}
+		int used = Scratch.open();
+		try {
+			balanced(model, renderState);
+		} finally {
+			Scratch.close(used);
+		}
+	}
+
+	private static void balanced(Model<?> model, Object renderState) {
 		BeastDraw.apply(model, renderState);
 		Frame frame = frame(renderState);
 		int struck = frame == null ? 0 : frame.struck;
@@ -339,10 +445,10 @@ public final class BalanceDraw {
 			// its own bend is the stack's now, but for the part of it a guard or a swing turns with
 			ModelPart body = root.getChild("body");
 			PartPose rest = body.getInitialPose();
-			set(body, new Vector3f(rest.x(), rest.y(), rest.z()), new Quaternionf().rotationZYX(rest.zRot(), rest.yRot(), rest.xRot()),
+			set(body, Scratch.vec(rest.x(), rest.y(), rest.z()), Scratch.turn().rotationZYX(rest.zRot(), rest.yRot(), rest.xRot()),
 				frame.share * (1.0F - Math.max(frame.arms[0], frame.arms[1])));
 		}
-		if (root.hasChild("head")) {
+		if (root.hasChild("head") && !frame.head.put(root.getChild("head"))) {
 			// laid under the way it looks, so it goes on looking there
 			ModelPart head = root.getChild("head");
 			Vector3f at = at(head, pose, BalancePose.HEAD);
@@ -350,10 +456,11 @@ public final class BalanceDraw {
 			against(frame.whole, frame.wholeBy, at, turn);
 			PartPose rest = head.getInitialPose();
 			at.sub(rest.x(), rest.y(), rest.z()).mul(frame.share);
-			turn(head, new Quaternionf().slerp(turn, frame.share).mul(turn(head)));
+			turn(head, Scratch.turn().slerp(turn, frame.share).mul(turn(head)));
 			head.x += at.x;
 			head.y += at.y;
 			head.z += at.z;
+			frame.head.went(head);
 		}
 		arm(root, "right_arm", frame, BalancePose.R_ARM, true);
 		arm(root, "left_arm", frame, BalancePose.L_ARM, false);
@@ -486,7 +593,7 @@ public final class BalanceDraw {
 				held.bent[i] = held.bend[i] - bend;
 			}
 			if (left > 0.0F) {
-				turn.premul(new Quaternionf().slerp(held.off[i], left));
+				turn.premul(Scratch.turn().slerp(held.off[i], left));
 				turn(arm, turn);
 				arm.x += held.moved[i].x * left;
 				arm.y += held.moved[i].y * left;
@@ -558,7 +665,7 @@ public final class BalanceDraw {
 
 	/** How far an arm is from hanging along the trunk (radians). */
 	private static float thrown(Frame frame, int part) {
-		Vector3f down = turn(frame.pose, part).transform(new Vector3f(0.0F, 1.0F, 0.0F)), trunk = frame.whole.transform(new Vector3f(0.0F, 1.0F, 0.0F));
+		Vector3f down = turn(frame.pose, part).transform(Scratch.vec(0.0F, 1.0F, 0.0F)), trunk = frame.whole.transform(Scratch.vec(0.0F, 1.0F, 0.0F));
 		return (float) Math.acos(Mth.clamp(down.dot(trunk), -1.0F, 1.0F));
 	}
 
@@ -567,15 +674,27 @@ public final class BalanceDraw {
 	 * elbow with the forearm, so the thing stays in the fist. So it is with a body lying limp, or getting up.
 	 */
 	public static void hand(EntityRenderState state, boolean right, PoseStack poseStack) {
+		if (state.getData(KEY) == null && state.getData(RagdollPose.KEY) == null && state.getData(RisePose.KEY) == null) {
+			return;
+		}
+		int used = Scratch.open();
+		try {
+			carried(state, right, poseStack);
+		} finally {
+			Scratch.close(used);
+		}
+	}
+
+	private static void carried(EntityRenderState state, boolean right, PoseStack poseStack) {
 		RagdollPose limp = state.getData(RagdollPose.KEY);
 		float lies = limp != null ? limp.elbow(right) : RisePose.elbow(state, right);
 		if (lies != 0.0F) {
-			poseStack.rotateAround(new Quaternionf().rotationX(lies), 0.0F, LimbFolds.ELBOW / 16.0F, 0.0F);
+			poseStack.rotateAround(Scratch.turn().rotationX(lies), 0.0F, LimbFolds.ELBOW / 16.0F, 0.0F);
 			return;
 		}
 		Frame frame = frame(state);
 		if (frame != null && folds(frame, right) && LimbFolds.works()) {
-			poseStack.rotateAround(new Quaternionf().rotationX(elbow(frame, right)), 0.0F, LimbFolds.ELBOW / 16.0F, 0.0F);
+			poseStack.rotateAround(Scratch.turn().rotationX(elbow(frame, right)), 0.0F, LimbFolds.ELBOW / 16.0F, 0.0F);
 		}
 	}
 
@@ -604,17 +723,22 @@ public final class BalanceDraw {
 		ModelPart arm = root.getChild(name);
 		if (frame.folded) {
 			// out of the fold, and back into it at the end
-			Vector3f from = new Vector3f();
-			Quaternionf tucked = new Quaternionf();
+			Vector3f from = Scratch.vec();
+			Quaternionf tucked = Scratch.turn();
 			Tuck.of(root, right, frame.track.tuck, from, tucked);
 			arm.setPos(from.x, from.y, from.z);
 			turn(arm, tucked);
 			free = out(frame, right);
 		}
+		Again again = frame.limbs[right ? 0 : 1];
+		if (again.put(arm)) {
+			return;
+		}
 		Vector3f at = at(arm, frame.pose, part);
 		Quaternionf turn = turn(frame.pose, part);
 		against(frame.whole, frame.wholeBy, at, turn);
 		set(arm, at, turn, free);
+		again.went(arm);
 	}
 
 	/** A leg goes where the pose has it in the world, whatever the trunk over it does: the sole stays on its spot. */
@@ -623,14 +747,19 @@ public final class BalanceDraw {
 			return;
 		}
 		ModelPart leg = root.getChild(name);
+		Again again = frame.limbs[part == BalancePose.R_LEG ? 2 : 3];
+		if (again.put(leg)) {
+			return;
+		}
 		PartPose rest = leg.getInitialPose();
-		Vector3f at = new Vector3f(leg.x, leg.y, leg.z);
+		Vector3f at = Scratch.vec(leg.x, leg.y, leg.z);
 		Quaternionf turn = turn(leg);
-		stepped(frame, part, new Vector3f(rest.x(), rest.y(), rest.z()), at, turn);
+		stepped(frame, part, Scratch.vec(rest.x(), rest.y(), rest.z()), at, turn);
 		turn(leg, turn);
 		leg.x = at.x;
 		leg.y = at.y;
 		leg.z = at.z;
+		again.went(leg);
 	}
 
 	/** As {@link #leg} on a hip {@code at} and its {@code turn} (model space), one that stands at {@code rest}: both are changed. */
@@ -643,19 +772,19 @@ public final class BalanceDraw {
 
 	private static Vector3f at(ModelPart part, BalancePose pose, int i) {
 		PartPose rest = part.getInitialPose();
-		return new Vector3f(rest.x() + pose.x[i], rest.y() + pose.y[i], rest.z() + pose.z[i]);
+		return Scratch.vec(rest.x() + pose.x[i], rest.y() + pose.y[i], rest.z() + pose.z[i]);
 	}
 
 	private static Quaternionf turn(BalancePose pose, int i) {
-		return new Quaternionf().rotationZYX(pose.zRot[i], pose.yRot[i], pose.xRot[i]);
+		return Scratch.turn().rotationZYX(pose.zRot[i], pose.yRot[i], pose.xRot[i]);
 	}
 
 	static Quaternionf turn(ModelPart part) {
-		return new Quaternionf().rotationZYX(part.zRot, part.yRot, part.xRot);
+		return Scratch.turn().rotationZYX(part.zRot, part.yRot, part.xRot);
 	}
 
 	static void turn(ModelPart part, Quaternionf turn) {
-		Vector3f angles = turn.getEulerAnglesZYX(new Vector3f());
+		Vector3f angles = turn.getEulerAnglesZYX(Scratch.vec());
 		part.xRot = angles.x;
 		part.yRot = angles.y;
 		part.zRot = angles.z;
@@ -663,7 +792,7 @@ public final class BalanceDraw {
 
 	/** A place and turn in the standing model's space, as they are seen from a trunk turned {@code trunk} and moved {@code by}. */
 	static void against(Quaternionf trunk, Vector3f by, Vector3f at, Quaternionf turn) {
-		Quaternionf back = trunk.conjugate(new Quaternionf());
+		Quaternionf back = trunk.conjugate(Scratch.turn());
 		back.transform(at.sub(by));
 		turn.premul(back);
 	}

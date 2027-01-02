@@ -119,7 +119,8 @@ final class LimbSplitter {
 	 */
 	static Split split(ModelPart root, ModelPart limb) {
 		List<Split> known = BY_ROOT.computeIfAbsent(root, r -> new ArrayList<>());
-		for (Split split : known) {
+		for (int i = 0; i < known.size(); i++) {
+			Split split = known.get(i);
 			if (split.limb == limb) {
 				return split;
 			}
@@ -210,7 +211,8 @@ final class LimbSplitter {
 		split.lower.xRot = bend;
 		tilt(split.upper, bend);
 		tilt(split.lower, bend);
-		for (Overlay overlay : split.overlays) {
+		for (int i = 0; i < split.overlays.size(); i++) {
+			Overlay overlay = split.overlays.get(i);
 			tilt(overlay.upper, bend);
 			tilt(overlay.lower, bend);
 			// whether it shows at all is the game's to say (a player can turn each sleeve off)
@@ -224,8 +226,10 @@ final class LimbSplitter {
 	}
 
 	private static void tilt(ModelPart half, float bend) {
-		for (ModelPart.Cube cube : ((ModelPartAccessor) (Object) half).jaymoskitchen$cubes()) {
-			if (cube instanceof Half cut) {
+		List<ModelPart.Cube> cubes = ((ModelPartAccessor) (Object) half).jaymoskitchen$cubes();
+		// (counted, here and above: for every limb of every model of a limp body, every frame, each walker through a list would be made anew)
+		for (int i = 0; i < cubes.size(); i++) {
+			if (cubes.get(i) instanceof Half cut) {
 				cut.bend = bend;
 			}
 		}
@@ -240,7 +244,8 @@ final class LimbSplitter {
 		if (known == null) {
 			return;
 		}
-		for (Split split : known) {
+		for (int i = 0; i < known.size(); i++) {
+			Split split = known.get(i);
 			// (only what show hid: anything else hiding the limb for a draw puts it back itself)
 			if (split.hidByShow) {
 				split.limb.skipDraw = false;
@@ -248,7 +253,8 @@ final class LimbSplitter {
 			}
 			split.upper.visible = false;
 			split.lower.visible = false;
-			for (Overlay overlay : split.overlays) {
+			for (int o = 0; o < split.overlays.size(); o++) {
+				Overlay overlay = split.overlays.get(o);
 				if (overlay.hidByShow) {
 					overlay.whole.skipDraw = false;
 					overlay.hidByShow = false;

@@ -145,24 +145,34 @@ public final class LooseParts {
 
 	static void apply(ModelPart root, Matrix4f body, float scale, Motion motion, float time, boolean grounded,
 		Set<String> skip, Lies lies) {
+		int used = Scratch.open();
+		try {
+			hang(root, body, scale, motion, time, grounded, skip, lies);
+		} finally {
+			Scratch.close(used);
+		}
+	}
+
+	private static void hang(ModelPart root, Matrix4f body, float scale, Motion motion, float time, boolean grounded,
+		Set<String> skip, Lies lies) {
 		List<Node> nodes = PLANS.computeIfAbsent(root, LooseParts::plan);
 		if (nodes.isEmpty()) {
 			return;
 		}
 		RagdollPose.Floor floor = lies != null && lies.share > 0.5F ? lies.floor : grounded ? LEVEL : null;
 		// gravity in the model's space: back through the ragdoll's turn, then the model's flip (y and z)
-		Vector3f g = new Matrix3f(body).transpose().transform(new Vector3f(0.0F, -1.0F, 0.0F));
+		Vector3f g = new Matrix3f(body).transpose().transform(Scratch.vec(0.0F, -1.0F, 0.0F));
 		g.set(g.x, -g.y, -g.z).normalize();
 		// model space (pixels) to the placement's frame (blocks), as LivingEntityRenderer draws a standing model
-		Matrix4f toWorld = new Matrix4f(body).scale(scale).scale(1.0F, -1.0F, -1.0F).translate(0.0F, -1.501F, 0.0F)
+		Matrix4f toWorld = Scratch.mat(body).scale(scale).scale(1.0F, -1.0F, -1.0F).translate(0.0F, -1.501F, 0.0F)
 			.scale(1.0F / 16.0F);
 		if (lies != null) {
 			toWorld.set(body).scale(lies.pixel).scale(1.0F, -1.0F, -1.0F).translate(0.0F, -BalanceDraw.ORIGIN, 0.0F);
 		}
-		Matrix4f chainMat = new Matrix4f();
-		Quaternionf chainTurn = new Quaternionf();
-		Quaternionf partTurn = new Quaternionf();
-		Vector3f pivot = new Vector3f(), rest = new Vector3f(), target = new Vector3f(), tip = new Vector3f();
+		Matrix4f chainMat = Scratch.mat();
+		Quaternionf chainTurn = Scratch.turn();
+		Quaternionf partTurn = Scratch.turn();
+		Vector3f pivot = Scratch.vec(), rest = Scratch.vec(), target = Scratch.vec(), tip = Scratch.vec();
 		for (Node node : nodes) {
 			if (skip.contains(node.name) || !node.part.visible) {
 				continue;
@@ -189,8 +199,8 @@ public final class LooseParts {
 			}
 			ModelPart part = node.part;
 			chainMat.transformPosition(pivot.set(part.x, part.y, part.z));
-			Quaternionf own = new Quaternionf().rotationZYX(part.zRot, part.yRot, part.xRot);
-			Quaternionf standing = new Quaternionf(chainTurn).mul(own);
+			Quaternionf own = Scratch.turn().rotationZYX(part.zRot, part.yRot, part.xRot);
+			Quaternionf standing = Scratch.turn(chainTurn).mul(own);
 			standing.transform(rest.set(node.dirX, node.dirY, node.dirZ));
 			float limit = node.level == 0 ? LIMIT : CHILD_LIMIT;
 			float full = Math.min(angle(rest, g) * DROOP, limit);
@@ -214,7 +224,7 @@ public final class LooseParts {
 			}
 			turnToward(rest, g, swing, target);
 			float[] s = step(motion, node.path, rest, target, time);
-			Vector3f now = new Vector3f(s[0], s[1], s[2]);
+			Vector3f now = Scratch.vec(s[0], s[1], s[2]);
 			if (floor != null && now.dot(target) < 0.9999F && sinks(now, pivot, node.length, toWorld, floor, tip)) {
 				// swung down into the ground: it stops where it lies
 				now.set(target);
@@ -224,7 +234,7 @@ public final class LooseParts {
 				s[3] = s[4] = s[5] = 0.0F;
 			}
 			// the turn from standing to now, in model space, put into the part's own rotation
-			Quaternionf bend = new Quaternionf().rotationTo(rest, now);
+			Quaternionf bend = Scratch.turn().rotationTo(rest, now);
 			Quaternionf turned = bend.mul(standing);
 			SteadyLimbs.Seen seen = motion.seen.get(node.path);
 			if (seen != null && seen.drawn(time)) {
@@ -237,10 +247,10 @@ public final class LooseParts {
 					motion.seen.put(node.path, seen = new SteadyLimbs.Seen());
 				}
 				Quaternionf right = Sprawl.loose(lies, node.path, part, node.chain, pivot, seen.from(turned, time), toWorld);
-				turned = seen.to(new Quaternionf(turned).slerp(right, lies.share), turned, time);
+				turned = seen.to(Scratch.turn(turned).slerp(right, lies.share), turned, time);
 			}
-			Quaternionf local = new Quaternionf(chainTurn).conjugate().mul(turned);
-			Vector3f euler = local.getEulerAnglesZYX(new Vector3f());
+			Quaternionf local = Scratch.turn(chainTurn).conjugate().mul(turned);
+			Vector3f euler = local.getEulerAnglesZYX(Scratch.vec());
 			part.xRot = euler.x;
 			part.yRot = euler.y;
 			part.zRot = euler.z;
@@ -330,7 +340,7 @@ public final class LooseParts {
 
 	/** {@code from} turned {@code swing} radians toward {@code to} (away, if negative), into {@code out}. */
 	private static void turnToward(Vector3f from, Vector3f to, float swing, Vector3f out) {
-		Vector3f axis = new Vector3f(from).cross(to);
+		Vector3f axis = Scratch.vec(from).cross(to);
 		if (axis.lengthSquared() < 1.0E-8F) {
 			if (from.dot(to) > 0.0F) {
 				out.set(from);
@@ -340,7 +350,7 @@ public final class LooseParts {
 			axis.set(Math.abs(from.x) < 0.9F ? 1.0F : 0.0F, Math.abs(from.x) < 0.9F ? 0.0F : 1.0F, 0.0F).cross(from);
 		}
 		axis.normalize();
-		new Quaternionf().rotationAxis(swing, axis).transform(out.set(from));
+		Scratch.turn().rotationAxis(swing, axis).transform(out.set(from));
 	}
 
 	private static float angle(Vector3f a, Vector3f b) {

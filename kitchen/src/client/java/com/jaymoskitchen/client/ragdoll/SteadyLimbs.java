@@ -74,17 +74,17 @@ final class SteadyLimbs {
 		if (length < 1.0E-4F) {
 			return;
 		}
-		Vector3f way = new Vector3f(frame[0] * dx + frame[1] * dy + frame[2] * dz, frame[3] * dx + frame[4] * dy + frame[5] * dz,
+		Vector3f way = Scratch.vec(frame[0] * dx + frame[1] * dy + frame[2] * dz, frame[3] * dx + frame[4] * dy + frame[5] * dz,
 			frame[6] * dx + frame[7] * dy + frame[8] * dz).div(length);
 		Vector3f was = ways[l];
 		if (afresh || was == null) {
-			ways[l] = way;
+			ways[l] = new Vector3f(way);
 			turned[l] = 0.0F;
 			return;
 		}
 		float turns = was.angle(way), most = Math.min(MOST, STARTS + turned[l]);
 		if (turns > most) {
-			way = new Quaternionf().slerp(new Quaternionf().rotationTo(was, way), most / turns).transform(new Vector3f(was)).normalize();
+			way = Scratch.turn().slerp(Scratch.turn().rotationTo(was, way), most / turns).transform(Scratch.vec(was)).normalize();
 			turns = most;
 			int o = tip * 3;
 			now[o] = now[root * 3] + length * (frame[0] * way.x + frame[3] * way.y + frame[6] * way.z);
@@ -93,7 +93,7 @@ final class SteadyLimbs {
 			// (left behind by a body that strikes the ground, it isn't left in the ground)
 			now[o + 1] = Math.max(now[o + 1], lowest + rig.radius[tip]);
 		}
-		ways[l] = way;
+		was.set(way);
 		turned[l] = turns;
 	}
 
@@ -118,8 +118,8 @@ final class SteadyLimbs {
 				continue;
 			}
 			near(this.rights[l], rights[l], RIGHTS * Math.max(0.0F, passed));
-			near(this.seen[l], rights[l].mul(own[l], new Quaternionf()), WHOLE * Math.max(0.0F, passed));
-			this.rights[l].set(this.seen[l]).mul(new Quaternionf(own[l]).conjugate());
+			near(this.seen[l], rights[l].mul(own[l], Scratch.turn()), WHOLE * Math.max(0.0F, passed));
+			this.rights[l].set(this.seen[l]).mul(Scratch.turn(own[l]).conjugate());
 			rights[l].set(this.rights[l]);
 		}
 		if (passed > 0.0F || passed < -AFRESH) {
@@ -145,7 +145,10 @@ final class SteadyLimbs {
 			same = Math.abs(lay[i] - lies[i]) < LIES;
 		}
 		if (!same) {
-			lay = lies;
+			if (lay == null || lay.length != lies.length) {
+				lay = new float[lies.length];
+			}
+			System.arraycopy(lies, 0, lay, 0, lies.length);
 			lain = time;
 			answered = false;
 		}
@@ -210,7 +213,7 @@ final class SteadyLimbs {
 
 		/** How it was drawn the last time. */
 		Quaternionf last() {
-			return new Quaternionf(seen);
+			return Scratch.turn(seen);
 		}
 
 		private boolean afresh(double time) {
@@ -219,7 +222,7 @@ final class SteadyLimbs {
 
 		/** What it's set right from at {@code time}, {@code own} being its own turn. */
 		Quaternionf from(Quaternionf own, double time) {
-			return afresh(time) ? new Quaternionf(own) : new Quaternionf().slerp(right, (float) Math.pow(1.0F - GIVES, Math.max(0.0, time - when))).mul(own);
+			return afresh(time) ? Scratch.turn(own) : Scratch.turn().slerp(right, (float) Math.pow(1.0F - GIVES, Math.max(0.0, time - when))).mul(own);
 		}
 
 		/** Brings {@code turn}, what it should be turned at {@code time}, as near to that as it comes. */
@@ -227,16 +230,15 @@ final class SteadyLimbs {
 			float passed = (float) (time - when);
 			if (afresh(time)) {
 				goes = 0.0F;
-				seen = new Quaternionf(turn);
+				seen = seen == null ? new Quaternionf(turn) : seen.set(turn);
 			} else {
-				Quaternionf was = seen;
-				seen = new Quaternionf(was);
+				Quaternionf was = Scratch.turn(seen);
 				near(seen, turn, Math.min(MOST, STARTS + goes) * Math.max(0.0F, passed));
 				if (passed > 0.01F) {
 					goes = 2.0F * (float) Math.acos(Math.min(1.0F, Math.abs(was.dot(seen)))) / passed;
 				}
 			}
-			right = new Quaternionf(seen).mul(new Quaternionf(own).conjugate());
+			right = (right == null ? new Quaternionf() : right).set(seen).mul(Scratch.turn(own).conjugate());
 			when = time;
 			return turn.set(seen);
 		}
@@ -327,7 +329,11 @@ final class SteadyLimbs {
 
 	/** Every point between the last two ticks: x, y, z each. */
 	double[] points(float partialTicks) {
-		double[] out = new double[now.length];
+		return points(partialTicks, new double[now.length]);
+	}
+
+	/** As above, into {@code out}. */
+	double[] points(float partialTicks, double[] out) {
 		for (int i = 0; i < out.length; i++) {
 			out[i] = before[i] + (now[i] - before[i]) * partialTicks;
 		}

@@ -11,6 +11,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -109,6 +110,11 @@ public final class LevelRagdollWorld implements RagdollWorld {
 						continue;
 					}
 					double grip = grip(state), bounce = bounce(state);
+					if (shape == Shapes.block()) {
+						// (nearly every block: no list of boxes made for it)
+						out.add(bx, by, bz, bx + 1.0, by + 1.0, bz + 1.0, grip, bounce);
+						continue;
+					}
 					for (AABB box : shape.toAabbs()) {
 						out.add(bx + box.minX, by + box.minY, bz + box.minZ, bx + box.maxX, by + box.maxY, bz + box.maxZ, grip, bounce);
 					}

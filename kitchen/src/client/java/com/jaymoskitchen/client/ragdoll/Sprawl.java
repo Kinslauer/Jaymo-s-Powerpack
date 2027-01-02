@@ -379,10 +379,10 @@ final class Sprawl {
 		if (most >= (float) Math.PI) {
 			return;
 		}
-		Vector3f down = turns[l].transform(new Vector3f(0.0F, 1.0F, 0.0F));
+		Vector3f down = turns[l].transform(Scratch.vec(0.0F, 1.0F, 0.0F));
 		float far = (float) Math.acos(Math.max(-1.0F, Math.min(1.0F, down.y)));
 		if (far > most) {
-			Vector3f axis = new Vector3f(down).cross(0.0F, 1.0F, 0.0F);
+			Vector3f axis = Scratch.vec(down).cross(0.0F, 1.0F, 0.0F);
 			if (axis.length() < 1.0E-3F) {
 				axis.set(1.0F, 0.0F, 0.0F);
 			}

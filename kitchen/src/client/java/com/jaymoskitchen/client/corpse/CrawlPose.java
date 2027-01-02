@@ -40,7 +40,11 @@ public final class CrawlPose {
 	}
 
 	public static void extract(LivingEntityRenderState state, float amount) {
-		state.setData(KEY, amount > 0.0F ? amount : null);
+		if (amount > 0.0F) {
+			state.setData(KEY, amount);
+		} else {
+			com.jaymoskitchen.client.ragdoll.BalanceDraw.clear(state, KEY);
+		}
 	}
 
 	/** After the body's been turned to face its way: lay it down. */

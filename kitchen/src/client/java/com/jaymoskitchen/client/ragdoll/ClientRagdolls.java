@@ -101,6 +101,7 @@ public final class ClientRagdolls {
 			this.before = new double[rig.count * 3];
 			this.now = new double[rig.count * 3];
 			this.steady = new SteadyLimbs(rig);
+			this.looked = new double[rig.count * 3];
 		}
 
 		/** How much of arms folded on the chest was in it as it went limp (0 to 1), when that was ({@link #clock}), and how long it takes to go (ticks). */
@@ -135,12 +136,15 @@ public final class ClientRagdolls {
 
 		/** One on four legs, or another that's drawn on its side, as it's drawn this frame, about {@code (x, y, z)}. */
 		public RagdollPose laid(float partialTicks, double x, double y, double z, boolean onBack, boolean bird, float spin) {
-			return RagdollPose.of(rig, drawn(partialTicks), x, y, z, side(partialTicks), sideUp(), onBack, bird, spin, loose(partialTicks),
+			return RagdollPose.of(rig, drawn(partialTicks, looked), x, y, z, side(partialTicks), sideUp(), onBack, bird, spin, loose(partialTicks),
 				slope(partialTicks), onBack ? null : lay, partialTicks);
 		}
 
 		/** Its points as they're drawn. */
 		private SteadyLimbs steady;
+		/** Where this frame's points and bends are worked out. */
+		private final double[] looked;
+		private final float[] bendDrawn = new float[4];
 
 		/** Its knees and elbows bent (radians) a tick ago and now (see RagdollBody#bends), null for straight limbs. */
 		float[] bendBefore, bendNow;
@@ -174,10 +178,10 @@ public final class ClientRagdolls {
 		 * (radians: right arm, left arm, right leg, left leg), or null for limbs drawn straight.
 		 */
 		public float[] bends(float partialTicks) {
-			if (bendNow == null) {
-				return null;
-			}
-			float[] out = new float[bendNow.length];
+			return bendNow == null ? null : bends(partialTicks, new float[bendNow.length]);
+		}
+
+		private float[] bends(float partialTicks, float[] out) {
 			for (int i = 0; i < out.length; i++) {
 				float from = bendBefore != null && bendBefore.length == out.length ? bendBefore[i] : 0.0F;
 				out[i] = from + (bendNow[i] - from) * partialTicks;
@@ -303,7 +307,11 @@ public final class ClientRagdolls {
 
 		/** Every point as it's drawn: {@link SteadyLimbs}', out of the balance it fell from over its first moments. */
 		public double[] drawn(float partialTicks) {
-			double[] out = steady.points(partialTicks);
+			return drawn(partialTicks, new double[now.length]);
+		}
+
+		private double[] drawn(float partialTicks, double[] out) {
+			steady.points(partialTicks, out);
 			if (from != null && alone) {
 				double time = clock + partialTicks;
 				if (started < 0.0) {
@@ -369,13 +377,14 @@ public final class ClientRagdolls {
 			}
 		}
 
-		/** {@link #bends} as they're drawn, likewise. */
+		/** {@link #bends} as they're drawn, likewise. Good until it's asked for again. */
 		public float[] drawnBends(float partialTicks) {
-			float[] out = bends(partialTicks);
+			float[] out = bendNow != null && bendNow.length == bendDrawn.length ? bends(partialTicks, bendDrawn) : bends(partialTicks);
 			double left = handed(partialTicks);
 			if (left > 0.0 && rig.shape == RagdollRig.Shape.HUMANOID) {
 				if (out == null || out.length < 4) {
-					out = new float[4];
+					out = bendDrawn;
+					java.util.Arrays.fill(out, 0.0F);
 				}
 				for (int i = 0; i < 4; i++) {
 					out[i] += bentBy[i] * (float) left;

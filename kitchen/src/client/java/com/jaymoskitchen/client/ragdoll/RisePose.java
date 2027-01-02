@@ -222,7 +222,7 @@ public final class RisePose {
 			lay.loosen(LooseParts.motion(living), -1.0F, false, scale);
 		}
 		return new Frame(rise, age, Mth.clamp(height / 1.8F, 0.5F, 1.8F), bodyRot, width, height, living.tickCount + partialTicks,
-			scale, lay, lay == null ? 0.0F : lies, new Quaternionf[] {new Quaternionf(), new Quaternionf()}, new BeastRise[1],
+			scale, lay, lay == null ? 0.0F : lies, new Quaternionf[] {Scratch.turn(), Scratch.turn()}, new BeastRise[1],
 			ClientRagdolls.steady(living.getId()), ClientRagdolls.clock() + partialTicks);
 	}
 
@@ -282,7 +282,7 @@ public final class RisePose {
 		GetUp.Rise rise = entity instanceof LivingEntity ? of(entity) : null;
 		float age = rise == null ? 0.0F : age(rise, entity, partialTicks);
 		if (rise == null || age >= rise.ticks() || held(entity, age)) {
-			state.setData(KEY, null);
+			BalanceDraw.clear(state, KEY);
 			return;
 		}
 		state.setData(KEY, frame(rise, age, (LivingEntity) entity, partialTicks, state.x, state.y, state.z));
@@ -298,14 +298,24 @@ public final class RisePose {
 		if (frame == null) {
 			return;
 		}
-		poseStack.rotate(Axis.YP.rotationDegrees(bodyRot - yaw(frame)));
-		poseStack.mulPose(body(frame));
+		int used = Scratch.open();
+		try {
+			poseStack.rotate(Axis.YP.rotationDegrees(bodyRot - yaw(frame)));
+			poseStack.mulPose(body(frame));
+		} finally {
+			Scratch.close(used);
+		}
 	}
 
 	/** In place of a player renderer's whole turn (which would add the swimming tilt): the turn, then the rise. */
 	public static void place(Frame frame, PoseStack poseStack) {
-		poseStack.rotate(Axis.YP.rotationDegrees(180.0F - yaw(frame)));
-		poseStack.mulPose(body(frame));
+		int used = Scratch.open();
+		try {
+			poseStack.rotate(Axis.YP.rotationDegrees(180.0F - yaw(frame)));
+			poseStack.mulPose(body(frame));
+		} finally {
+			Scratch.close(used);
+		}
 	}
 
 	/** The way the body faces this frame (a Minecraft yaw): its head's, turning to its own as it stands. */
@@ -330,6 +340,15 @@ public final class RisePose {
 	 * that was to the ground.
 	 */
 	public static void ground(LivingEntityRenderer<?, ?, ?> renderer, LivingEntityRenderState state, Frame frame, PoseStack poseStack) {
+		int used = Scratch.open();
+		try {
+			grounded(renderer, state, frame, poseStack);
+		} finally {
+			Scratch.close(used);
+		}
+	}
+
+	private static void grounded(LivingEntityRenderer<?, ?, ?> renderer, LivingEntityRenderState state, Frame frame, PoseStack poseStack) {
 		Model<?> model = renderer.getModel();
 		if (frame.rise().chosen() || frame.rise().hoisted() || PackRig.of(model)) {
 			return;
@@ -346,15 +365,15 @@ public final class RisePose {
 		if (mine <= 0.0F) {
 			return;
 		}
-		float[] turns = new float[15], bends = new float[4];
+		float[] turns = Scratch.floats(15), bends = Scratch.floats(4);
 		limbs(frame, root, turns, bends);
 		boolean lay = frame.lay() != null && frame.lay().shape == com.jaymoskitchen.ragdoll.RagdollRig.Shape.HUMANOID;
 		if (lay) {
 			frame.lay().settle(root);
 		}
-		Quaternionf[] limbs = new Quaternionf[5], lain = new Quaternionf[5];
+		Quaternionf[] limbs = Scratch.five(), lain = Scratch.five();
 		float[] firsts = lay ? firsts(frame, root) : null;
-		float[] folds = new float[4];
+		float[] folds = Scratch.floats(4);
 		for (int i = 0; i < 5; i++) {
 			limbs[i] = turn(turns, i);
 			if (lay) {
@@ -381,7 +400,7 @@ public final class RisePose {
 	private static float pixel(LivingEntityRenderer<?, ?, ?> renderer, LivingEntityRenderState state, ModelPart root) {
 		PoseStack size = new PoseStack();
 		((LivingEntityRendererInvoker) renderer).jaymoskitchen$scale(state, size);
-		return size.last().pose().getScale(new Vector3f()).y() * root.getInitialPose().yScale() / 16.0F;
+		return size.last().pose().getScale(Scratch.vec()).y() * root.getInitialPose().yScale() / 16.0F;
 	}
 
 	/** An arm is raised out of the ground once it moves, and until the way it lay is nearly gone (a share of it), and no further than this (radians). */
@@ -389,11 +408,11 @@ public final class RisePose {
 
 	/** The arms ({@code limbs} 1 and 2) set right for this frame, and that kept in {@link Frame#raised}: out of the ground, then out of the head and the trunk. */
 	static void arms(ModelPart root, Frame frame, Matrix4f body, Quaternionf[] limbs, float[] bends, float pixel) {
-		Quaternionf right = new Quaternionf(limbs[1]).conjugate(), left = new Quaternionf(limbs[2]).conjugate();
+		Quaternionf right = Scratch.turn(limbs[1]).conjugate(), left = Scratch.turn(limbs[2]).conjugate();
 		if (frame.lay() != null && frame.lay().shape == com.jaymoskitchen.ragdoll.RagdollRig.Shape.HUMANOID) {
 			raise(root, frame, body, limbs, bends, pixel);
 		}
-		Vector3f up = body.getNormalizedRotation(new Quaternionf()).transformInverse(new Vector3f(0.0F, 1.0F, 0.0F)).mul(-1.0F, -1.0F, 1.0F);
+		Vector3f up = body.getNormalizedRotation(Scratch.turn()).transformInverse(Scratch.vec(0.0F, 1.0F, 0.0F)).mul(-1.0F, -1.0F, 1.0F);
 		Apart.push(root, limbs, bends, up, false);
 		for (int i = 1; i < 3 && frame.steady() != null && frame.rise().person(); i++) {
 			// (rolling over fast, one that lay under the body would be through it and out on the other side at once)
@@ -440,17 +459,41 @@ public final class RisePose {
 
 	/** How far the right or left elbow of a body getting up is drawn folded (radians), 0 if it isn't: what its hand holds goes with it. */
 	static float elbow(EntityRenderState state, boolean right) {
+		if (state.getData(KEY) == null) {
+			return 0.0F;
+		}
+		int used = Scratch.open();
+		try {
+			return folded(state, right);
+		} finally {
+			Scratch.close(used);
+		}
+	}
+
+	private static float folded(EntityRenderState state, boolean right) {
 		Frame frame = state.getData(KEY);
 		if (frame == null || !frame.rise().person()) {
 			return 0.0F;
 		}
 		// (the rise itself bends no elbow: see #limbs)
-		float bend = bend(frame, new float[4], right ? 0 : 1);
+		float bend = bend(frame, Scratch.floats(4), right ? 0 : 1);
 		return Math.abs(bend) < 0.01F ? 0.0F : LimbFolds.elbow(bend);
 	}
 
 	/** Right before the model is drawn: the knees as the rise folds them, and what's left of the way the limbs lay. */
 	public static void fold(Model<?> model, Object state) {
+		if (!(state instanceof EntityRenderState render) || render.getData(KEY) == null) {
+			return;
+		}
+		int used = Scratch.open();
+		try {
+			folds(model, state);
+		} finally {
+			Scratch.close(used);
+		}
+	}
+
+	private static void folds(Model<?> model, Object state) {
 		Frame frame = state instanceof EntityRenderState render ? render.getData(KEY) : null;
 		if (frame != null && frame.beast()[0] != null && !PackRig.of(model)) {
 			frame.beast()[0].fold(model.root());
@@ -459,9 +502,9 @@ public final class RisePose {
 		if (frame == null || !frame.rise().person() || PackRig.of(model)) {
 			return;
 		}
-		float[] bends = new float[4];
+		float[] bends = Scratch.floats(4);
 		if (!frame.rise().chosen() && !frame.rise().hoisted()) {
-			limbs(frame, model.root(), new float[15], bends);
+			limbs(frame, model.root(), Scratch.floats(15), bends);
 		}
 		ModelPart root = model.root();
 		for (int i = 0; i < 4; i++) {
@@ -485,7 +528,7 @@ public final class RisePose {
 	/** The body's move off the stood pose (at the feet, facing -z, y up), out of the way it lay. */
 	static Matrix4f body(Frame frame) {
 		BeastRise beast = frame.beast()[0];
-		return beast != null ? new Matrix4f(beast.body) : body(frame, frame.lies());
+		return beast != null ? Scratch.mat(beast.body) : body(frame, frame.lies());
 	}
 
 	/** As above, {@code lies} (0 to 1) of the way it lay still in it. */
@@ -496,20 +539,20 @@ public final class RisePose {
 		}
 		Matrix4f lay = seen(frame);
 		// from the one to the other about the hips
-		Vector3f hips = new Vector3f(0.0F, 0.72F * frame.size(), 0.0F);
-		Vector3f at = own.transformPosition(new Vector3f(hips)).lerp(lay.transformPosition(new Vector3f(hips)), lies);
-		Quaternionf way = out(own.getNormalizedRotation(new Quaternionf()), own(first(frame)).getNormalizedRotation(new Quaternionf()),
-			lay.getNormalizedRotation(new Quaternionf()), lies);
-		return new Matrix4f().translation(at).rotate(way).translate(-hips.x, -hips.y, -hips.z);
+		Vector3f hips = Scratch.vec(0.0F, 0.72F * frame.size(), 0.0F);
+		Vector3f at = own.transformPosition(Scratch.vec(hips)).lerp(lay.transformPosition(Scratch.vec(hips)), lies);
+		Quaternionf way = out(own.getNormalizedRotation(Scratch.turn()), own(first(frame)).getNormalizedRotation(Scratch.turn()),
+			lay.getNormalizedRotation(Scratch.turn()), lies);
+		return Scratch.mat().translation(at).rotate(way).translate(-hips.x, -hips.y, -hips.z);
 	}
 
 	/** How the ragdoll it rises from had the body, as {@link #body} has it: seen from the way the rise faces. */
 	static Matrix4f seen(Frame frame) {
 		float turn = (180.0F - yaw(frame)) * Mth.DEG_TO_RAD;
 		float scale = Math.max(frame.scale(), 0.01F);
-		Matrix4f lay = new Matrix4f(frame.lay().body);
+		Matrix4f lay = Scratch.mat(frame.lay().body);
 		lay.setTranslation(lay.m30() / scale, lay.m31() / scale, lay.m32() / scale);
-		return new Matrix4f().rotationY(-turn).mul(lay).rotateY(Mth.PI);
+		return Scratch.mat().rotationY(-turn).mul(lay).rotateY(Mth.PI);
 	}
 
 	/** The first frame of the rise {@code frame} is of. */
@@ -523,8 +566,8 @@ public final class RisePose {
 		if (!frame.rise().person() || frame.rise().chosen() || frame.rise().hoisted()) {
 			return null;
 		}
-		float[] turns = new float[15];
-		limbs(first(frame), root, turns, new float[4]);
+		float[] turns = Scratch.floats(15);
+		limbs(first(frame), root, turns, Scratch.floats(4));
 		return turns;
 	}
 
@@ -538,7 +581,7 @@ public final class RisePose {
 	}
 
 	private static Quaternionf turn(float[] turns, int i) {
-		return new Quaternionf().rotationZYX(turns[i * 3 + 2], turns[i * 3 + 1], turns[i * 3]);
+		return Scratch.turn().rotationZYX(turns[i * 3 + 2], turns[i * 3 + 1], turns[i * 3]);
 	}
 
 	/**
@@ -548,10 +591,10 @@ public final class RisePose {
 	 * swept there past the side too.
 	 */
 	private static Quaternionf arm(float side, float x, float z, float firstX, float firstZ, boolean faceUp, Quaternionf lay, float lies) {
-		Vector3f along = lay.transform(new Vector3f(0.0F, 1.0F, 0.0F));
+		Vector3f along = lay.transform(Scratch.vec(0.0F, 1.0F, 0.0F));
 		// how far out past the side it lay, how far off the ground, and its turn about its own length
 		float out = side * (float) Math.atan2(-along.x, along.y), off = (float) Math.asin(Mth.clamp(along.z, -1.0F, 1.0F));
-		float twist = (float) Math.atan2(-lay.transform(new Vector3f(1.0F, 0.0F, 0.0F)).z, lay.transform(new Vector3f(0.0F, 0.0F, 1.0F)).z);
+		float twist = (float) Math.atan2(-lay.transform(Scratch.vec(1.0F, 0.0F, 0.0F)).z, lay.transform(Scratch.vec(0.0F, 0.0F, 1.0F)).z);
 		if (out < ACROSS) {
 			out += Mth.TWO_PI;
 		}
@@ -559,7 +602,7 @@ public final class RisePose {
 		out -= side * firstZ + ahead;
 		off -= faceUp ? firstX : -Mth.PI - firstX;
 		twist = wrap(twist - ahead);
-		return new Quaternionf().rotationZ(side * (side * z + ahead + out * lies)).rotateX((faceUp ? x : -Mth.PI - x) + off * lies).rotateY(ahead + twist * lies);
+		return Scratch.turn().rotationZ(side * (side * z + ahead + out * lies)).rotateX((faceUp ? x : -Mth.PI - x) + off * lies).rotateY(ahead + twist * lies);
 	}
 
 	/** An arm that lay further across the chest than this (radians) went over the head. */
@@ -575,8 +618,8 @@ public final class RisePose {
 	 * round can change as the rise moves on, and an arm would flip over in one frame.
 	 */
 	static Quaternionf out(Quaternionf turn, Quaternionf first, Quaternionf lay, float lies) {
-		Quaternionf off = new Quaternionf(lay).mul(new Quaternionf(first).conjugate());
-		return new Quaternionf().slerp(off, lies).mul(turn);
+		Quaternionf off = Scratch.turn(lay).mul(Scratch.turn(first).conjugate());
+		return Scratch.turn().slerp(off, lies).mul(turn);
 	}
 
 	private static Matrix4f own(Frame frame) {
@@ -586,7 +629,7 @@ public final class RisePose {
 		if (frame.rise().hoisted()) {
 			return HoistPose.body(frame);
 		}
-		Matrix4f m = new Matrix4f();
+		Matrix4f m = Scratch.mat();
 		if (!frame.rise().person()) {
 			float up = curve(OTHER_KEYS, OTHER_UP, frame.age() / frame.rise().ticks());
 			float lying = 1.0F - up;
@@ -661,6 +704,15 @@ public final class RisePose {
 	}
 
 	static void apply(ModelPart root, Frame frame) {
+		int used = Scratch.open();
+		try {
+			applied(root, frame);
+		} finally {
+			Scratch.close(used);
+		}
+	}
+
+	private static void applied(ModelPart root, Frame frame) {
 		if (frame.beast()[0] != null) {
 			frame.beast()[0].apply(root, frame);
 			return;
@@ -681,7 +733,7 @@ public final class RisePose {
 			for (int i = 1; i < 3 && frame.lay() == null; i++) {
 				if (root.hasChild(LIMBS[i])) {
 					ModelPart arm = root.getChild(LIMBS[i]);
-					BalanceDraw.turn(arm, BalanceDraw.turn(arm).premul(new Quaternionf().slerp(frame.raised()[i - 1], mine(frame))));
+					BalanceDraw.turn(arm, BalanceDraw.turn(arm).premul(Scratch.turn().slerp(frame.raised()[i - 1], mine(frame))));
 				}
 			}
 		}
@@ -694,8 +746,8 @@ public final class RisePose {
 				return;
 			}
 			frame.lay().settle(root);
-			float[] turns = new float[15];
-			limbs(frame, root, turns, new float[4]);
+			float[] turns = Scratch.floats(15);
+			limbs(frame, root, turns, Scratch.floats(4));
 			for (int i = 0; i < 5; i++) {
 				if (root.hasChild(LIMBS[i])) {
 					Quaternionf turn = limb(frame, i, turns, firsts);
@@ -703,7 +755,7 @@ public final class RisePose {
 				}
 			}
 			if (frame.rise().person() && mine(frame) > 0.0F) {
-				Vector3f up = body(frame).getNormalizedRotation(new Quaternionf()).transformInverse(new Vector3f(0.0F, 1.0F, 0.0F)).mul(-1.0F, -1.0F, 1.0F);
+				Vector3f up = body(frame).getNormalizedRotation(Scratch.turn()).transformInverse(Scratch.vec(0.0F, 1.0F, 0.0F)).mul(-1.0F, -1.0F, 1.0F);
 				for (int i = 1; i < 3; i++) {
 					if (root.hasChild(LIMBS[i])) {
 						ModelPart arm = root.getChild(LIMBS[i]);
@@ -721,15 +773,15 @@ public final class RisePose {
 	/** The arms of one that folds them on its chest once it's up: they go there as the rise lets go of them. */
 	private static void fold(ModelPart root, Frame frame) {
 		float mine = mine(frame);
-		float[] turns = new float[15];
-		limbs(frame, root, turns, new float[4]);
+		float[] turns = Scratch.floats(15);
+		limbs(frame, root, turns, Scratch.floats(4));
 		for (int i = 1; i < 3; i++) {
 			ModelPart arm = root.getChild(LIMBS[i]);
 			var rest = arm.getInitialPose();
-			Vector3f at = new Vector3f();
-			Quaternionf turn = new Quaternionf();
+			Vector3f at = Scratch.vec();
+			Quaternionf turn = Scratch.turn();
 			Tuck.of(root, i == 1, tuck(frame), at, turn);
-			at.lerp(new Vector3f(rest.x(), rest.y(), rest.z()), mine);
+			at.lerp(Scratch.vec(rest.x(), rest.y(), rest.z()), mine);
 			arm.setPos(at.x, at.y, at.z);
 			BalanceDraw.turn(arm, turn.slerp(turn(turns, i), mine));
 		}
@@ -749,8 +801,8 @@ public final class RisePose {
 		if (legs <= 0.0F) {
 			return;
 		}
-		float[] turns = new float[15];
-		limbs(frame, root, turns, new float[4]);
+		float[] turns = Scratch.floats(15);
+		limbs(frame, root, turns, Scratch.floats(4));
 		set(root, "body", 0.0F, 0.0F, 0.0F, mine);
 		for (int i = 0; i < 5; i++) {
 			set(root, LIMBS[i], turns[i * 3], turns[i * 3 + 1], turns[i * 3 + 2], i < 3 ? mine : legs);
@@ -903,14 +955,14 @@ public final class RisePose {
 		Frame frame = frame(rise, age, player, partialTicks, at.x, at.y, at.z);
 		float eyeHeight = player.getEyeHeight(Pose.STANDING) / scale;
 		// the eyes a little in front of the face's middle, as the body moves them
-		Vector3f eye = body(frame).transformPosition(new Vector3f(0.0F, eyeHeight, -0.2F));
-		Vector3f stood = new Vector3f(0.0F, eyeHeight, -0.2F);
+		Vector3f eye = body(frame).transformPosition(Scratch.vec(0.0F, eyeHeight, -0.2F));
+		Vector3f stood = Scratch.vec(0.0F, eyeHeight, -0.2F);
 		Vector3f shift = eye.sub(stood).rotateY((180.0F - yaw(frame)) * Mth.DEG_TO_RAD).mul(scale);
 		// (Vanilla+ 2026-12-10, Andy: "the getup animation ... sink[s] the player into the ground") measured from the feet
 		// and a standing eye, not from the camera's own spot: that one still sits at a crawling or lying eye height (and
 		// eases up from it) as the rise begins, and the shift laid on it took the view under the ground
 		Vec3 feet = player.getPosition(partialTicks);
-		Vector3f shiftedEye = new Vector3f(stood).mul(scale);
+		Vector3f shiftedEye = Scratch.vec(stood).mul(scale);
 		return new Vec3(standing.x + shift.x(), feet.y + shiftedEye.y() + shift.y(), standing.z + shift.z());
 	}
 

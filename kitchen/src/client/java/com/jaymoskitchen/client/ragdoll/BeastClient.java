@@ -131,6 +131,9 @@ final class BeastClient {
 		final double pixel;
 		/** Nothing to draw it on: a model without four legs of its own. */
 		boolean useless;
+		/** What it's drawn from, the last few looks at it ({@link BalanceDraw#frame}). */
+		BeastDraw.Frame[] frames;
+		int framed;
 		private final RagdollGround ground;
 		private int tickCount, since = AHEAD, reel;
 		private boolean catching, hurt, hid;

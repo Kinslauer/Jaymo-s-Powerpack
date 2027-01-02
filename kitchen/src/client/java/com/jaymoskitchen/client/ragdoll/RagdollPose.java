@@ -230,12 +230,15 @@ public final class RagdollPose {
 
 		/** {@code side} of the way from rotation {@code a} to {@code b} (rows of 3x3 matrices), on round the way it went. */
 		private float[] blend(float[] a, float[] b, float side) {
-			Quaternionf from = matrix(a).getNormalizedRotation(new Quaternionf());
-			Quaternionf turn = matrix(b).getNormalizedRotation(new Quaternionf()).mul(new Quaternionf(from).conjugate());
+			Quaternionf from = matrix(a).getNormalizedRotation(Scratch.turn());
+			Quaternionf turn = matrix(b).getNormalizedRotation(Scratch.turn()).mul(Scratch.turn(from).conjugate());
 			if (off == null || side >= 1.0F ? turn.w < 0.0F : turn.dot(off) < 0.0F) {
 				turn.mul(-1.0F);
 			}
-			off = new Quaternionf(turn);
+			if (off == null) {
+				off = new Quaternionf();
+			}
+			off.set(turn);
 			float sin = (float) Math.sqrt(turn.x * turn.x + turn.y * turn.y + turn.z * turn.z);
 			if (sin > 1.0E-5F) {
 				float half = (float) Math.atan2(sin, turn.w) * side, k = (float) Math.sin(half) / sin;
@@ -254,14 +257,24 @@ public final class RagdollPose {
 	/** As above; {@code way}: how it has been drawn lying up to now ({@code partialTicks} into this tick), null if it's drawn once. */
 	static RagdollPose of(RagdollRig rig, double[] points, double ox, double oy, double oz, float side, int sideUp,
 		boolean onBack, boolean bird, float spin, float loose, float slope, Lay way, float partialTicks) {
+		int used = Scratch.open();
+		try {
+			return made(rig, points, ox, oy, oz, side, sideUp, onBack, bird, spin, loose, slope, way, partialTicks);
+		} finally {
+			Scratch.close(used);
+		}
+	}
+
+	private static RagdollPose made(RagdollRig rig, double[] points, double ox, double oy, double oz, float side, int sideUp,
+		boolean onBack, boolean bird, float spin, float loose, float slope, Lay way, float partialTicks) {
 		int n = rig.count;
-		float[] x = new float[n], y = new float[n], z = new float[n];
+		float[] x = Scratch.floats(n), y = Scratch.floats(n), z = Scratch.floats(n);
 		for (int i = 0; i < n; i++) {
 			x[i] = (float) (points[i * 3] - ox);
 			y[i] = (float) (points[i * 3 + 1] - oy);
 			z[i] = (float) (points[i * 3 + 2] - oz);
 		}
-		float[] now = new float[9], rest = new float[9];
+		float[] now = Scratch.floats(9), rest = Scratch.floats(9);
 		RagdollRig.frame(x, y, z, now);
 		rig.restFrame(rest);
 		float[] r = rotation(now, rest);
@@ -346,7 +359,7 @@ public final class RagdollPose {
 		};
 		float[] angles = new float[limbs.length * 3];
 		float[] dirs = new float[limbs.length * 3];
-		float[] out = new float[3];
+		float[] out = Scratch.floats(3);
 		// (a beast's leg points the way it does in the world, however its trunk is laid: by the trunk's own frame it went into the ground)
 		float[] from = limbs == QUADRUPED && spin == 0.0F && !onBack ? r : physical;
 		float laidOut = side * (1.0F - Math.max(0.0F, Math.min(1.0F, loose)));
@@ -364,7 +377,7 @@ public final class RagdollPose {
 				dirs[l * 3 + 2] = rz / rl;
 			}
 			if (limbs == HUMANOID && (l == 1 || l == 2) && rl > 1.0E-6F) {
-				Vector3f turned = armTo(l == 1 ? -1.0F : 1.0F, rx, -ry, -rz).getEulerAnglesZYX(new Vector3f());
+				Vector3f turned = armTo(l == 1 ? -1.0F : 1.0F, rx, -ry, -rz).getEulerAnglesZYX(Scratch.vec());
 				out[0] = turned.x;
 				out[1] = turned.y;
 				out[2] = turned.z;
@@ -424,6 +437,15 @@ public final class RagdollPose {
 	 * bent that far (see {@link LimbSplitter}).
 	 */
 	public RagdollPose bend(float[] radians) {
+		int used = Scratch.open();
+		try {
+			return bent(radians);
+		} finally {
+			Scratch.close(used);
+		}
+	}
+
+	private RagdollPose bent(float[] radians) {
 		if (radians == null || radians.length < 4 || limbs != HUMANOID) {
 			return this;
 		}
@@ -432,7 +454,7 @@ public final class RagdollPose {
 		for (int i = 0; i < 4; i++) {
 			int l = i + 1;
 			float bend = radians[i];
-			Vector3f along = new Vector3f(dirs[l * 3], dirs[l * 3 + 1], dirs[l * 3 + 2]);
+			Vector3f along = Scratch.vec(dirs[l * 3], dirs[l * 3 + 1], dirs[l * 3 + 2]);
 			if (bend == 0.0F || along.lengthSquared() == 0.0F) {
 				continue;
 			}
@@ -440,7 +462,7 @@ public final class RagdollPose {
 			// side (one hardly bent less so, or the limb would spin as it begins to bend)
 			float side = l % 2 == 1 ? -1.0F : 1.0F, much = Math.min(1.0F, Math.abs(bend) / BENT);
 			Quaternionf way = turn(l).rotateY(side * (l >= 3 ? -KNEE_OUT : ELBOW_OUT) * much * much * (3.0F - 2.0F * much));
-			bend = Math.copySign(Math.min(Math.abs(bend), most(along, way.transform(new Vector3f(0.0F, 0.0F, l >= 3 ? -1.0F : 1.0F)).mul(1.0F, -1.0F, -1.0F))), bend);
+			bend = Math.copySign(Math.min(Math.abs(bend), most(along, way.transform(Scratch.vec(0.0F, 0.0F, l >= 3 ? -1.0F : 1.0F)).mul(1.0F, -1.0F, -1.0F))), bend);
 			bends[l] = bend;
 			// two equal halves: the upper turns half the bend toward the knee or elbow, and the hand or foot stays where it is
 			turned(l, way.rotateX(-bend * 0.5F));
@@ -450,7 +472,7 @@ public final class RagdollPose {
 
 	/** Limb {@code l}'s turn set. */
 	private void turned(int l, Quaternionf turn) {
-		Vector3f turned = turn.getEulerAnglesZYX(new Vector3f());
+		Vector3f turned = turn.getEulerAnglesZYX(Scratch.vec());
 		angles[l * 3] = turned.x;
 		angles[l * 3 + 1] = turned.y;
 		angles[l * 3 + 2] = turned.z;
@@ -463,7 +485,7 @@ public final class RagdollPose {
 	 * straight in through the chest. (By the shortest turn from hanging, that was straight up over the head, where an arm often lies.)
 	 */
 	private static Quaternionf armTo(float side, float dx, float dy, float dz) {
-		return new Quaternionf().rotationTo(side, 0.0F, 0.0F, dx, dy, dz).rotateZ(-side * (float) Math.PI * 0.5F);
+		return Scratch.turn().rotationTo(side, 0.0F, 0.0F, dx, dy, dz).rotateZ(-side * (float) Math.PI * 0.5F);
 	}
 
 	/** A limb bent less than this (radians) isn't wholly turned to fold its own way yet: a straight one has none. */
@@ -481,7 +503,7 @@ public final class RagdollPose {
 	 * straighter where it lies on its elbow or knee, which is then hardly lower than the lower of the limb's two ends.
 	 */
 	private float most(Vector3f along, Vector3f juts) {
-		Vector3f up = new Vector3f(body.m01(), body.m11(), body.m21());
+		Vector3f up = Scratch.vec(body.m01(), body.m11(), body.m21());
 		float rises = Math.abs(up.dot(along)), down = -up.dot(juts), whole = (float) Math.sqrt(rises * rises + down * down);
 		return whole <= SAGS ? (float) Math.PI : 2.0F * (float) (Math.atan2(rises, down) + Math.asin(SAGS / whole));
 	}
@@ -543,8 +565,8 @@ public final class RagdollPose {
 			return false;
 		}
 		Limb part = limbs[limb];
-		org.joml.Vector3f way = new org.joml.Vector3f(part.restX(), part.restY(), part.restZ());
-		new Quaternionf().rotationZYX(angles[limb * 3 + 2], angles[limb * 3 + 1], angles[limb * 3]).transform(way);
+		org.joml.Vector3f way = Scratch.vec(part.restX(), part.restY(), part.restZ());
+		Scratch.turn().rotationZYX(angles[limb * 3 + 2], angles[limb * 3 + 1], angles[limb * 3]).transform(way);
 		// the model's space to the standing body's (y and z flipped)
 		out[0] = way.x;
 		out[1] = -way.y;
@@ -559,7 +581,7 @@ public final class RagdollPose {
 
 	/** R = now^T * rest (frames as rows): rest-world vectors to world vectors. Rows of a 3x3 matrix. */
 	private static float[] rotation(float[] now, float[] rest) {
-		float[] r = new float[9];
+		float[] r = Scratch.floats(9);
 		for (int row = 0; row < 3; row++) {
 			for (int col = 0; col < 3; col++) {
 				float sum = 0;
@@ -574,14 +596,14 @@ public final class RagdollPose {
 
 	/** (0.5.16) The turn {@code t} of the way from rotation {@code a} to {@code b} (rows of 3x3 matrices), the short way. */
 	private static float[] blend(float[] a, float[] b, float t) {
-		Quaternionf qa = matrix(a).getNormalizedRotation(new Quaternionf());
-		Quaternionf qb = matrix(b).getNormalizedRotation(new Quaternionf());
+		Quaternionf qa = matrix(a).getNormalizedRotation(Scratch.turn());
+		Quaternionf qb = matrix(b).getNormalizedRotation(Scratch.turn());
 		return rows(qa.slerp(qb, t));
 	}
 
 	private static float[] rows(Quaternionf turn) {
 		Matrix3f m = new Matrix3f().set(turn);
-		float[] out = new float[9];
+		float[] out = Scratch.floats(9);
 		for (int row = 0; row < 3; row++) {
 			for (int col = 0; col < 3; col++) {
 				out[row * 3 + col] = m.get(col, row);
@@ -736,7 +758,7 @@ public final class RagdollPose {
 
 	/** The turn of limb {@code l} ({@link #HUMANOID}'s order for a person). */
 	Quaternionf turn(int l) {
-		return new Quaternionf().rotationZYX(angles[l * 3 + 2], angles[l * 3 + 1], angles[l * 3]);
+		return Scratch.turn().rotationZYX(angles[l * 3 + 2], angles[l * 3 + 1], angles[l * 3]);
 	}
 
 	/** How far the arm is folded that's drawn in two halves, the right one or the left (radians): what its hand holds goes with it. */
@@ -833,6 +855,15 @@ public final class RagdollPose {
 	 * elbow would be in the ground. To be called before {@link #body} is used too, as that is set right as well.
 	 */
 	public void settle(ModelPart root) {
+		int used = Scratch.open();
+		try {
+			settled(root);
+		} finally {
+			Scratch.close(used);
+		}
+	}
+
+	private void settled(ModelPart root) {
 		sized(root);
 		if (settles <= 0.0F) {
 			return;
@@ -856,7 +887,7 @@ public final class RagdollPose {
 			beast(root);
 		} else {
 			person(root);
-			Vector3f up = new Vector3f(body.m01(), -body.m11(), -body.m21());
+			Vector3f up = Scratch.vec(body.m01(), -body.m11(), -body.m21());
 			for (int l = 1; l < 3 && pixel > 0.0F; l++) {
 				outs[l - 1] = Apart.out(root, l, turn(l), up) * settles;
 			}
@@ -879,7 +910,7 @@ public final class RagdollPose {
 
 	/** All that says how it lies, before it's settled. */
 	private float[] lies() {
-		float[] out = new float[angles.length + 26];
+		float[] out = Scratch.floats(angles.length + 26);
 		System.arraycopy(angles, 0, out, 0, angles.length);
 		int n = angles.length;
 		for (int i = 0; i < 4 && bends != null && i < bends.length - 1; i++) {
@@ -907,7 +938,7 @@ public final class RagdollPose {
 	/** {@link #settle} for a person. */
 	private void person(ModelPart root) {
 		Quaternionf head = turn(0);
-		Quaternionf[] turns = new Quaternionf[5], rights = new Quaternionf[5];
+		Quaternionf[] turns = Scratch.five(), rights = Scratch.five();
 		for (int l = 0; l < 5; l++) {
 			rights[l] = turn(l).conjugate();
 		}
@@ -915,18 +946,18 @@ public final class RagdollPose {
 		if (pixel <= 0.0F || lows == null || !root.hasChild("body")) {
 			return;
 		}
-		Matrix4f seen = new Matrix4f(body).rotateY((float) Math.PI);
+		Matrix4f seen = Scratch.mat(body).rotateY((float) Math.PI);
 		float size = pixel;
-		float[] folds = new float[4];
+		float[] folds = Scratch.floats(4);
 		for (int l = 0; l < 5; l++) {
 			turns[l] = turn(l);
 			if (l > 0) {
 				folds[l - 1] = fold(l);
 			}
 		}
-		Vector3f up = new Vector3f(body.m01(), -body.m11(), -body.m21());
+		Vector3f up = Scratch.vec(body.m01(), -body.m11(), -body.m21());
 		for (int n = 0; n < 2; n++) {
-			Quaternionf[] out = {turns[0], new Quaternionf(turns[1]), new Quaternionf(turns[2]), new Quaternionf(turns[3]), new Quaternionf(turns[4])};
+			Quaternionf[] out = {turns[0], Scratch.turn(turns[1]), Scratch.turn(turns[2]), Scratch.turn(turns[3]), Scratch.turn(turns[4])};
 			if (Apart.push(root, out, folds, up, true)) {
 				for (int l = 1; l < 5; l++) {
 					turns[l].slerp(out[l], settles);
@@ -945,7 +976,7 @@ public final class RagdollPose {
 			rights[l].premul(turns[l]);
 		}
 		if (steady != null) {
-			Quaternionf[] own = new Quaternionf[5];
+			Quaternionf[] own = Scratch.five();
 			for (int l = 0; l < 5; l++) {
 				own[l] = l == 0 ? head : turn(l);
 			}
@@ -966,7 +997,7 @@ public final class RagdollPose {
 
 	/** {@link #settle} for one on four legs. */
 	private void beast(ModelPart root) {
-		Matrix4f seen = new Matrix4f(body).rotateY((float) Math.PI);
+		Matrix4f seen = Scratch.mat(body).rotateY((float) Math.PI);
 		// a trunk on its side is wider than the balls the physics lies it on
 		float deep = BeastRise.under(root, seen, pixel, floor);
 		if (deep > 0.0F) {
@@ -978,14 +1009,14 @@ public final class RagdollPose {
 		if (shape == null || limbs != QUADRUPED) {
 			return;
 		}
-		Quaternionf[] turns = new Quaternionf[5], own = new Quaternionf[5];
+		Quaternionf[] turns = Scratch.five(), own = Scratch.five();
 		for (int l = 0; l < 5; l++) {
 			own[l] = turn(l);
 			turns[l] = steady == null ? turn(l) : steady.beast[l].from(own[l], time);
 		}
 		Sprawl.push(shape, turns, seen, pixel, lows);
 		for (int l = 0; l < 5; l++) {
-			turns[l] = new Quaternionf(own[l]).slerp(turns[l], settles);
+			turns[l] = Scratch.turn(own[l]).slerp(turns[l], settles);
 			if (steady != null) {
 				steady.beast[l].to(turns[l], own[l], time);
 			}
@@ -1011,11 +1042,11 @@ public final class RagdollPose {
 			return;
 		}
 		Quaternionf head = turn(0);
-		float down = -up(head.transform(new Vector3f(0.0F, 0.0F, -1.0F)));
+		float down = -up(head.transform(Scratch.vec(0.0F, 0.0F, -1.0F)));
 		if (down <= 0.0F) {
 			return;
 		}
-		float stands = up(head.transform(new Vector3f(0.0F, -1.0F, 0.0F)));
+		float stands = up(head.transform(Scratch.vec(0.0F, -1.0F, 0.0F)));
 		float over = (float) Math.asin(Math.min(1.0F, down)) * Math.max(0.0F, 1.0F - stands * stands);
 		turned(0, head.rotateY(over).rotateX(-CHIN * over / ((float) Math.PI * 0.5F)));
 	}
@@ -1029,6 +1060,15 @@ public final class RagdollPose {
 	}
 
 	private void pose(ModelPart root) {
+		int used = Scratch.open();
+		try {
+			posed(root);
+		} finally {
+			Scratch.close(used);
+		}
+	}
+
+	private void posed(ModelPart root) {
 		if (shape == RagdollRig.Shape.HUMANOID) {
 			tucks = Tuck.opens(root, tuck()) ? tucked : 0.0F;
 		}
@@ -1045,13 +1085,11 @@ public final class RagdollPose {
 		// (only on models without vanilla's legs: a horse's head inside its "head_parts" stays loose as before)
 		Stand[] stands = limbs == QUADRUPED && find(root, "right_front_leg") == null && find(root, "right_hind_leg") == null
 			? STANDS.computeIfAbsent(root, RagdollPose::stands) : null;
-		java.util.Set<String> driven = new java.util.HashSet<>();
 		for (int l = 0; l < limbs.length; l++) {
 			ModelPart part = find(root, limbs[l].part);
 			if (part == null) {
 				if (stands != null && stands[l] != null) {
 					stands[l].turn(angles[l * 3], angles[l * 3 + 1], angles[l * 3 + 2]);
-					driven.add(stands[l].name);
 				}
 				continue;
 			}
@@ -1069,13 +1107,13 @@ public final class RagdollPose {
 				if (armsOff[l - 1] == null) {
 					armsOff[l - 1] = new Quaternionf(turn).conjugate().mul(armsWere[l - 1]);
 				}
-				BalanceDraw.turn(part, turn.mul(new Quaternionf().slerp(armsOff[l - 1], rolls)));
+				BalanceDraw.turn(part, turn.mul(Scratch.turn().slerp(armsOff[l - 1], rolls)));
 			}
 			if (tucks > 0.0F && (l == 1 || l == 2)) {
-				Vector3f at = new Vector3f();
-				Quaternionf from = new Quaternionf();
+				Vector3f at = Scratch.vec();
+				Quaternionf from = Scratch.turn();
 				Tuck.of(root, l == 1, tuck(), at, from);
-				at.lerp(new Vector3f(part.x, part.y, part.z), 1.0F - tucks);
+				at.lerp(Scratch.vec(part.x, part.y, part.z), 1.0F - tucks);
 				part.setPos(at.x, at.y, at.z);
 				BalanceDraw.turn(part, from.slerp(BalanceDraw.turn(part), 1.0F - tucks));
 			}
@@ -1095,7 +1133,11 @@ public final class RagdollPose {
 			for (Limb limb : limbs) {
 				skip.add(limb.part);
 			}
-			skip.addAll(driven);
+			for (int l = 0; stands != null && l < limbs.length; l++) {
+				if (stands[l] != null && find(root, limbs[l].part) == null) {
+					skip.add(stands[l].name);
+				}
+			}
 			if (curl > 0.0F) {
 				java.util.Collections.addAll(skip, SPIDER_LEGS);
 			}
@@ -1105,7 +1147,7 @@ public final class RagdollPose {
 			Object shape = pixel > 0.0F && settles > 0.0F && floor != null && limbs == QUADRUPED ? BeastRise.sprawl(root) : null;
 			LooseParts.Lies lies = null;
 			if (shape != null) {
-				Quaternionf[] legs = new Quaternionf[5];
+				Quaternionf[] legs = Scratch.five();
 				for (int l = 0; l < 5; l++) {
 					legs[l] = turn(l);
 				}
@@ -1115,9 +1157,22 @@ public final class RagdollPose {
 		}
 		for (String[] overlay : OVERLAYS) {
 			if (root.hasChild(overlay[0]) && root.hasChild(overlay[1])) {
-				root.getChild(overlay[0]).loadPose(root.getChild(overlay[1]).storePose());
+				over(root.getChild(overlay[0]), root.getChild(overlay[1]));
 			}
 		}
+	}
+
+	/** {@code part} posed as {@code as} is. */
+	private static void over(ModelPart part, ModelPart as) {
+		part.x = as.x;
+		part.y = as.y;
+		part.z = as.z;
+		part.xRot = as.xRot;
+		part.yRot = as.yRot;
+		part.zRot = as.zRot;
+		part.xScale = as.xScale;
+		part.yScale = as.yScale;
+		part.zScale = as.zScale;
 	}
 
 	/** Each bent arm and leg drawn in two halves (see {@link #bend}); the rest of the model's limbs whole. */
@@ -1177,17 +1232,17 @@ public final class RagdollPose {
 		 * model's space), from however it stood, whatever its parents' turn.
 		 */
 		void turn(float x, float y, float z) {
-			Quaternionf standingChain = new Quaternionf(), nowChain = new Quaternionf(), q = new Quaternionf();
+			Quaternionf standingChain = Scratch.turn(), nowChain = Scratch.turn(), q = Scratch.turn();
 			for (ModelPart p : chain) {
 				PartPose rest = p.getInitialPose();
 				standingChain.mul(q.rotationZYX(rest.zRot(), rest.yRot(), rest.xRot()));
 				nowChain.mul(q.rotationZYX(p.zRot, p.yRot, p.xRot));
 			}
 			PartPose rest = part.getInitialPose();
-			Quaternionf standing = new Quaternionf(standingChain).mul(q.rotationZYX(rest.zRot(), rest.yRot(), rest.xRot()));
-			Quaternionf target = new Quaternionf().rotationZYX(z, y, x).mul(standing);
+			Quaternionf standing = Scratch.turn(standingChain).mul(q.rotationZYX(rest.zRot(), rest.yRot(), rest.xRot()));
+			Quaternionf target = Scratch.turn().rotationZYX(z, y, x).mul(standing);
 			Quaternionf local = nowChain.conjugate().mul(target);
-			org.joml.Vector3f euler = local.getEulerAnglesZYX(new org.joml.Vector3f());
+			org.joml.Vector3f euler = local.getEulerAnglesZYX(Scratch.vec());
 			part.xRot = euler.x;
 			part.yRot = euler.y;
 			part.zRot = euler.z;
@@ -1249,14 +1304,14 @@ public final class RagdollPose {
 
 	/** Where a part hinges, as the model stands (pixels, the model's space). */
 	private static float[] pivot(Stand stand) {
-		Matrix4f m = new Matrix4f();
-		Quaternionf q = new Quaternionf();
+		Matrix4f m = Scratch.mat();
+		Quaternionf q = Scratch.turn();
 		for (ModelPart p : stand.chain) {
 			PartPose rest = p.getInitialPose();
 			m.translate(rest.x(), rest.y(), rest.z()).rotate(q.rotationZYX(rest.zRot(), rest.yRot(), rest.xRot()));
 		}
 		PartPose rest = stand.part.getInitialPose();
-		org.joml.Vector3f at = m.transformPosition(new org.joml.Vector3f(rest.x(), rest.y(), rest.z()));
+		org.joml.Vector3f at = m.transformPosition(Scratch.vec(rest.x(), rest.y(), rest.z()));
 		return new float[] {at.x, at.y, at.z};
 	}
 

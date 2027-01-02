@@ -26,7 +26,7 @@ public final class SnowMeltPose {
 			state.deathTime = 0.0F;
 			state.hasRedOverlay = entity.hurtTime > 0 && entity.deathTime <= 1;
 		} else {
-			state.setData(KEY, null);
+			com.jaymoskitchen.client.ragdoll.BalanceDraw.clear(state, KEY);
 		}
 	}
 

@@ -36,7 +36,7 @@ public final class ReanimatePose {
 	public static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
 		Long since = entity.getAttached(Reanimation.RISING);
 		if (since == null) {
-			state.setData(KEY, null);
+			com.jaymoskitchen.client.ragdoll.BalanceDraw.clear(state, KEY);
 			return;
 		}
 		float t = (entity.level().getGameTime() - since + partialTicks) / Reanimation.TICKS;

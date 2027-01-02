@@ -83,7 +83,7 @@ public final class GnawPose {
 				return;
 			}
 		}
-		state.setData(KEY, null);
+		com.jaymoskitchen.client.ragdoll.BalanceDraw.clear(state, KEY);
 	}
 
 	public static void apply(Model<?> model, Object state) {

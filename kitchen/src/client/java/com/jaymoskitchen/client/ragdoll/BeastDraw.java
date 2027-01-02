@@ -31,9 +31,9 @@ final class BeastDraw {
 	static final class Frame {
 		final BeastPose pose = new BeastPose();
 		final BeastClient.Track track;
-		final float partial;
+		float partial;
 		/** A model pixel on the renderer's stack (blocks, before the entity's own scale), and in the world. */
-		final float pixel, world;
+		float pixel, world;
 		float share;
 		/** How much further round its head is turned than the game has it (degrees). */
 		float looks;
@@ -47,6 +47,23 @@ final class BeastDraw {
 			this.pixel = pixel;
 			this.world = world;
 		}
+	}
+
+	/** As {@link BalanceDraw#frame}. */
+	static Frame frame(BeastClient.Track track, float partial, float pixel, float world) {
+		if (track.frames == null) {
+			track.frames = new Frame[BalanceDraw.LOOKS];
+		}
+		int i = track.framed++ & BalanceDraw.LOOKS - 1;
+		Frame frame = track.frames[i];
+		if (frame == null) {
+			return track.frames[i] = new Frame(track, partial, pixel, world);
+		}
+		frame.partial = partial;
+		frame.pixel = pixel;
+		frame.world = world;
+		frame.share = frame.looks = 0.0F;
+		return frame;
 	}
 
 	/**
@@ -94,10 +111,10 @@ final class BeastDraw {
 			BeastClient.seen(entity);
 		}
 		if (track == null || track.idle()) {
-			state.setData(KEY, null);
+			BalanceDraw.clear(state, KEY);
 			return;
 		}
-		Frame frame = new Frame(track, partialTicks, (float) (track.pixel / Math.max(0.01F, entity.getScale())), (float) track.pixel);
+		Frame frame = frame(track, partialTicks, (float) (track.pixel / Math.max(0.01F, entity.getScale())), (float) track.pixel);
 		track.body.sample(partialTicks, frame.pose);
 		frame.looks = Mth.wrapDegrees(track.neck(partialTicks) - state.yRot);
 		state.setData(KEY, frame);
@@ -138,7 +155,7 @@ final class BeastDraw {
 		// the model hangs upside down off the stack: its x and y the other way, its origin over the feet
 		float p = frame.pixel, up = ORIGIN * p;
 		poseStack.translate(-frame.turnedBy.x * p, up - frame.turnedBy.y * p, frame.turnedBy.z * p);
-		poseStack.rotate(new Quaternionf(-frame.turned.x, -frame.turned.y, frame.turned.z, frame.turned.w));
+		poseStack.rotate(Scratch.turn(-frame.turned.x, -frame.turned.y, frame.turned.z, frame.turned.w));
 		poseStack.translate(0.0F, -up, 0.0F);
 	}
 
@@ -150,7 +167,7 @@ final class BeastDraw {
 			return;
 		}
 		float w = frame.world;
-		Vector3f pivot = new Vector3f(0.0F, ORIGIN - (float) pivotY / w, (float) -pivotZ / w);
+		Vector3f pivot = Scratch.vec(0.0F, ORIGIN - (float) pivotY / w, (float) -pivotZ / w);
 		frame.turned.identity().slerp(turn(pose.turn, 0), share);
 		// v is drawn at turn(v - pivot) + pivot + the pivot's move
 		frame.turned.transform(pivot, frame.turnedBy).negate().add(pivot)
@@ -178,9 +195,9 @@ final class BeastDraw {
 				// laid under the way it looks, so it goes on looking there
 				ModelPart head = root.getChild(name);
 				if (frame.looks != 0.0F) {
-					turn(head, new Quaternionf().rotationY(frame.looks * Mth.DEG_TO_RAD * frame.share).mul(turn(head)));
+					turn(head, Scratch.turn().rotationY(frame.looks * Mth.DEG_TO_RAD * frame.share).mul(turn(head)));
 				}
-				turn(head, new Quaternionf().slerp(turn(frame.pose.head, 0), frame.share).mul(turn(head)));
+				turn(head, Scratch.turn().slerp(turn(frame.pose.head, 0), frame.share).mul(turn(head)));
 				break;
 			}
 		}
@@ -198,12 +215,12 @@ final class BeastDraw {
 		var build = frame.track.build;
 		float w = frame.world;
 		// the engine's joint is over the middle of the leg, the model's own may be beside it
-		Vector3f joint = new Vector3f((float) build.legAt(i, 0) / w, ORIGIN - (float) build.legAt(i, 1) / w, (float) -build.legAt(i, 2) / w);
+		Vector3f joint = Scratch.vec((float) build.legAt(i, 0) / w, ORIGIN - (float) build.legAt(i, 1) / w, (float) -build.legAt(i, 2) / w);
 		Quaternionf turn = turn(pose.legTurn, i * 4);
-		Vector3f at = new Vector3f(rest.x(), rest.y(), rest.z()).sub(joint);
+		Vector3f at = Scratch.vec(rest.x(), rest.y(), rest.z()).sub(joint);
 		turn.transform(at).add(joint).add((float) pose.legX[i] / w, (float) -pose.legY[i] / w, (float) -pose.legZ[i] / w);
-		turn.mul(new Quaternionf().rotationZYX(rest.zRot(), rest.yRot(), rest.xRot()));
-		Vector3f now = new Vector3f(leg.x, leg.y, leg.z).lerp(at, frame.share);
+		turn.mul(Scratch.turn().rotationZYX(rest.zRot(), rest.yRot(), rest.xRot()));
+		Vector3f now = Scratch.vec(leg.x, leg.y, leg.z).lerp(at, frame.share);
 		Quaternionf to = turn(leg).slerp(turn, frame.share);
 		BalanceDraw.against(frame.turned, frame.turnedBy, now, to);
 		turn(leg, to);
@@ -252,7 +269,7 @@ final class BeastDraw {
 				if (root.hasChild(name)) {
 					// (one the ragdoll doesn't move: it hangs loose from however it's held)
 					ModelPart head = root.getChild(name);
-					turn(head, new Quaternionf().slerp(turn(leaves.turns, 20), share).mul(turn(head)));
+					turn(head, Scratch.turn().slerp(turn(leaves.turns, 20), share).mul(turn(head)));
 					break;
 				}
 			}
@@ -263,8 +280,8 @@ final class BeastDraw {
 			var build = leaves.build;
 			Quaternionf turn = turn(leg).slerp(turn(leaves.turns, i * 4), share);
 			turn(leg, turn);
-			Vector3f joint = new Vector3f((float) build.legAt(i, 0) / w, ORIGIN - (float) build.legAt(i, 1) / w, (float) -build.legAt(i, 2) / w);
-			Vector3f at = turn.transform(new Vector3f(rest.x(), rest.y(), rest.z()).sub(joint)).add(joint)
+			Vector3f joint = Scratch.vec((float) build.legAt(i, 0) / w, ORIGIN - (float) build.legAt(i, 1) / w, (float) -build.legAt(i, 2) / w);
+			Vector3f at = turn.transform(Scratch.vec(rest.x(), rest.y(), rest.z()).sub(joint)).add(joint)
 				.add((float) leaves.joints[i * 3] / w, (float) -leaves.joints[i * 3 + 1] / w, (float) -leaves.joints[i * 3 + 2] / w);
 			at.sub(leg.x, leg.y, leg.z).mul(share);
 			leg.x += at.x;
@@ -323,15 +340,15 @@ final class BeastDraw {
 
 	/** A turn of the engine's (body space) in the model's, whose y and z are the other way. */
 	private static Quaternionf turn(double[] q, int o) {
-		return new Quaternionf((float) q[o], (float) -q[o + 1], (float) -q[o + 2], (float) q[o + 3]);
+		return Scratch.turn((float) q[o], (float) -q[o + 1], (float) -q[o + 2], (float) q[o + 3]);
 	}
 
 	private static Quaternionf turn(ModelPart part) {
-		return new Quaternionf().rotationZYX(part.zRot, part.yRot, part.xRot);
+		return Scratch.turn().rotationZYX(part.zRot, part.yRot, part.xRot);
 	}
 
 	private static void turn(ModelPart part, Quaternionf turn) {
-		Vector3f angles = turn.getEulerAnglesZYX(new Vector3f());
+		Vector3f angles = turn.getEulerAnglesZYX(Scratch.vec());
 		part.xRot = angles.x;
 		part.yRot = angles.y;
 		part.zRot = angles.z;
