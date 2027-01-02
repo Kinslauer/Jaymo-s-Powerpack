@@ -33572,3 +33572,8 @@ it always was. With a full stomach nothing changes; with an empty one they start
 - They strike only at what comes close or strikes them, and the town's guards let them by until somebody does. Those still standing at dawn go back under.
 - New weapon, the Bosun's Anchor: slow, two-handed, and it puts people on their backs. Hold an attack to the full in combat mode, or hold use and let go, and it flies out on its chain and drags back whoever it bites. You hold the chain's end while it's out. The bosun throws it too, after a rattle of chain.
 - Checked with game tests and offline drawings. Not seen in game.
+
+## 0.28.78 (2027-01-02): Captains' hats are real hats (#4662)
+
+- Navy captains, pirate captains and ships' masters wear a cocked hat you can knock off and wear yourself. It was only painted on their clothes before.
+- A storm's gusts and tornadoes take hats off heads (with Jaymo's Powers).
