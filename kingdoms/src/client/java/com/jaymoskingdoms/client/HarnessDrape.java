@@ -26,8 +26,9 @@ import org.jspecify.annotations.Nullable;
  * <li><b>The skirts</b>: a tabard's, a giornea's and a robe's panels, a cuirass's tassets and the hem of every coat hang
  * below the waist on the body, and a leg kicked forward or back (walking, and most of all swimming) went through them.
  * Below the hips ({@link #HIP}) they are cut off, the front from the back, and each swings with the leg that goes
- * furthest its way once that leg would touch it ({@link #slack}: a tabard standing well off the legs hardly moves, a
- * tight skirt goes with the knee), and slides down that thigh as far as its top would else sink into the belly ({@link #hang}).</li>
+ * furthest its way once that leg would touch it ({@link #swing}: a tabard standing well off the legs hardly moves, a
+ * tight skirt goes with the knee), from the fold of the belly a little over the hips ({@link #hang}): crouching, the hips
+ * come up into the belly and out of its middle, and the thighs with them.</li>
  * </ul>
  * The cut pieces stay children of the body, so whatever fits the body ({@link HarnessFit}, {@link McaHarnessFit}) fits
  * them too, and standing still the piece is drawn exactly as it was made. The cloak's cape, which hangs from the
@@ -41,12 +42,22 @@ final class HarnessDrape {
 	 * {@link #SHOULDER_TOP} (a bevor's or a wrapper's sides go up round the chin, on the neck) and above {@link #SHOULDER_DEPTH}.
 	 */
 	static final float SHOULDER_REACH = 5.15F, SHOULDER_TOP = -1.5F, SHOULDER_DEPTH = 10.0F;
-	/** How far before and behind its bone a leg's front and back stand with hose on (pixels), and the most a skirt is swung (radians). */
-	static final float LEG_FRONT = 2.4F, SKIRT_MAX = 1.6F;
+	/** How far before or behind its bone a leg's face is with plate on (pixels), and the most a skirt is swung (radians). */
+	static final float LEG_FACE = 2.8F, SKIRT_MAX = 1.6F;
+	/** How far over the hips the belly folds, where a skirt swings from, and how much room it keeps from a leg (pixels). */
+	static final float FOLD = 4.0F, SKIRT_ROOM = 0.3F;
+	/** How far down a leg it's looked at, every so much (pixels): down to the knee, what's under it folds the other way. */
+	private static final float KNEE = 7.0F, EACH = 1.0F;
+	/** A leg this far past a skirt's hem no longer moves it, and it's less and less over so much before that (pixels). */
+	private static final float PAST_HEM = 4.0F, HEM_EASE = 3.0F;
+	/** Swung this far (radians) a skirt has gone all the way up into the fold. */
+	private static final float FOLDED = 0.5F;
 	/** Where the cloak's cape hangs from (the model's {@code cape} bone: pixels down and back), and how long it is. */
 	static final float CAPE_Y = 0.0F, CAPE_Z = 3.2F, CAPE_LENGTH = 21.0F;
 	/** How far behind its bone a leg's or an arm's back stands with clothes on (pixels), and the room kept from the cape. */
 	static final float LEG_BACK = 2.5F, ARM_BACK = 2.5F, CAPE_ROOM = 0.4F;
+	/** Half as wide as the cape is, and half a limb (pixels). */
+	private static final float CAPE_HALF = 5.5F;
 	/** The most the cape is lifted back (radians). */
 	static final float CAPE_MAX = 1.4F;
 	/** The bones the cut pieces hang from, by side. */
@@ -57,7 +68,7 @@ final class HarnessDrape {
 	private static final float EPS = 0.01F;
 
 	/** The parts of one piece that move on their own; any may be null (nothing of the piece there). */
-	record Parts(@Nullable ModelPart right, @Nullable ModelPart left, @Nullable ModelPart front, @Nullable ModelPart back, float frontSlack, float backSlack,
+	record Parts(@Nullable ModelPart right, @Nullable ModelPart left, @Nullable ModelPart front, @Nullable ModelPart back, float frontLong, float backLong,
 		float frontOut, float backOut) {
 		boolean any() {
 			return this.right != null || this.left != null || this.front != null || this.back != null;
@@ -148,7 +159,7 @@ final class HarnessDrape {
 		ModelPart cut = new ModelPart(BbModel.bake(keep), all);
 		cut.setInitialPose(made.getInitialPose());
 		cut.loadPose(made.getInitialPose());
-		return new Cut(cut, new Parts(r, l, f, b, slack(front, -1.0F), slack(back, 1.0F), out(front, -1.0F), out(back, 1.0F)));
+		return new Cut(cut, new Parts(r, l, f, b, length(front), length(back), out(front, -1.0F), out(back, 1.0F)));
 	}
 
 	/** Never mutate the shared source quads. Collar and hip stay at their original Z; the chest eases gently forward. */
@@ -170,23 +181,19 @@ final class HarnessDrape {
 	record Cut(ModelPart body, Parts parts) {
 	}
 
-	/**
-	 * How far (radians) a leg swings toward a skirt's {@code side} (-1 the front, 1 the back) before it touches it: the room
-	 * between the leg and the skirt's face, over the skirt's length below the hips.
-	 */
-	static float slack(List<float[]> quads, float side) {
+	/** How far a skirt's hem is under the hips (pixels). */
+	static float length(List<float[]> quads) {
 		float low = HIP;
 		for (float[] quad : quads) {
 			for (int v = 0; v < 4; v++) {
 				low = Math.max(low, quad[v * 5 + 1]);
 			}
 		}
-		float room = out(quads, side) - (side < 0.0F ? LEG_FRONT : LEG_BACK) - 0.4F;
-		return room <= 0.0F || low <= HIP ? 0.0F : (float)Math.atan2(room, low - HIP);
+		return low - HIP;
 	}
 
 	/** How far a skirt's face stands out on its {@code side} (-1 the front, 1 the back) of the body's middle (pixels). */
-	private static float out(List<float[]> quads, float side) {
+	static float out(List<float[]> quads, float side) {
 		float out = 0.0F;
 		for (float[] quad : quads) {
 			for (int v = 0; v < 4; v++) {
@@ -216,7 +223,7 @@ final class HarnessDrape {
 	}
 
 	/** {@code quads} (in the body's frame) as a part turning about ({@code x}, {@code y}, {@code z}) of the body; null for none. */
-	private static @Nullable ModelPart part(List<float[]> quads, float x, float y, float z) {
+	static @Nullable ModelPart part(List<float[]> quads, float x, float y, float z) {
 		if (quads.isEmpty()) {
 			return null;
 		}
@@ -316,31 +323,83 @@ final class HarnessDrape {
 		if (parts.left() != null) {
 			turnAs(parts.left(), piece.leftArm, unBody, euler);
 		}
-		float right = forth(piece.rightLeg, unBody, euler), left = forth(piece.leftLeg, unBody, euler);
-		if (parts.front() != null) {
-			// (a leg forward turns back on x: the front swings out with the furthest forward)
-			hang(parts.front(), Mth.clamp(Math.min(right, left) + parts.frontSlack(), -SKIRT_MAX, 0.0F), parts.frontOut());
+		skirts(piece, parts.front(), parts.back(), parts.frontLong(), parts.backLong(), parts.frontOut(), parts.backOut());
+	}
+
+	/** The skirts on {@code piece}'s body swung with its legs as they are now: the {@code front} and the {@code back}, null for none. */
+	static void skirts(HumanoidModel<?> piece, @Nullable ModelPart front, @Nullable ModelPart back, float frontLong, float backLong, float frontOut, float backOut) {
+		if (front != null) {
+			hang(front, Math.max(swing(piece.body, piece.rightLeg, -1.0F, frontOut, frontLong), swing(piece.body, piece.leftLeg, -1.0F, frontOut, frontLong)), -1.0F,
+				frontOut);
 		}
-		if (parts.back() != null) {
-			hang(parts.back(), Mth.clamp(Math.max(right, left) - parts.backSlack(), 0.0F, SKIRT_MAX), parts.backOut());
+		if (back != null) {
+			hang(back, Math.max(swing(piece.body, piece.rightLeg, 1.0F, backOut, backLong), swing(piece.body, piece.leftLeg, 1.0F, backOut, backLong)), 1.0F, backOut);
 		}
 	}
 
-	/** How far (radians) {@code leg} is swung forth (under 0) or back from the body, however far it's out to the side. */
-	private static float forth(ModelPart leg, Quaternionf unBody, Vector3f way) {
-		unBody.transform(new Quaternionf().rotationZYX(leg.zRot, leg.yRot, leg.xRot).transform(way.set(0.0F, 1.0F, 0.0F)));
-		return way.y * way.y + way.z * way.z < 1.0E-4F ? 0.0F : (float)Mth.atan2(way.z, way.y);
+	// (the render thread's own, used over and over)
+	private static final Quaternionf UN_BODY = new Quaternionf(), LEG = new Quaternionf();
+	private static final Vector3f AT = new Vector3f(), ALONG = new Vector3f(), FACE = new Vector3f();
+
+	/**
+	 * How far (radians) a skirt on {@code side} (-1 the front, 1 the back), its face {@code out} from the body's middle and {@code length} long
+	 * below the hips, swings out of {@code leg}'s way: none while the leg is behind its face, and no leap as it comes to it.
+	 */
+	static float swing(ModelPart body, ModelPart leg, float side, float out, float length) {
+		if (!leg.visible) {
+			return 0.0F;
+		}
+		set(body, leg);
+		LEG.transform(ALONG.set(0.0F, 1.0F, 0.0F));
+		// (one that hangs close has the leg's face on its own while it's straight: that doesn't swing it)
+		LEG.transform(FACE.set(0.0F, 0.0F, side * Math.min(LEG_FACE, out - SKIRT_ROOM)));
+		float most = 0.0F;
+		for (float down = 0.0F; down <= KNEE; down += EACH) {
+			float under = AT.y + FACE.y + ALONG.y * down - HIP + FOLD, past = (AT.z + FACE.z + ALONG.z * down) * side - out + SKIRT_ROOM;
+			if (past <= 0.0F || under <= -2.0F) {
+				continue;
+			}
+			float low = Math.max(under, 0.0F);
+			float turn = Math.min(SKIRT_MAX, (float)Mth.atan2(past, low + 0.25F));
+			turn *= Mth.clamp((length + FOLD + PAST_HEM - Mth.sqrt(low * low + past * past)) / HEM_EASE, 0.0F, 1.0F);
+			most = Math.max(most, turn * Mth.clamp((under + 2.0F) / 2.0F, 0.0F, 1.0F));
+		}
+		return most;
+	}
+
+	/** {@code part} (a child of the body) set as {@code leg} is, about the same spot. */
+	static void ride(ModelPart part, ModelPart body, ModelPart leg) {
+		part.visible = leg.visible;
+		set(body, leg);
+		LEG.getEulerAnglesZYX(FACE);
+		part.setPos(AT.x, AT.y, AT.z);
+		part.setRotation(FACE.x, FACE.y, FACE.z);
+		part.xScale = leg.xScale / scale(body.xScale);
+		part.yScale = leg.yScale / scale(body.yScale);
+		part.zScale = leg.zScale / scale(body.zScale);
+	}
+
+	/** Where {@code limb} is on the {@code body}, and how it's turned there, into {@link #AT} and {@link #LEG}. */
+	private static void set(ModelPart body, ModelPart limb) {
+		UN_BODY.rotationZYX(body.zRot, body.yRot, body.xRot).conjugate();
+		UN_BODY.transform(AT.set(limb.x - body.x, limb.y - body.y, limb.z - body.z)).div(scale(body.xScale), scale(body.yScale), scale(body.zScale));
+		LEG.rotationZYX(limb.zRot, limb.yRot, limb.xRot).premul(UN_BODY);
+	}
+
+	private static float scale(float scale) {
+		return Math.abs(scale) < 0.01F ? 1.0F : scale;
 	}
 
 	/**
-	 * A skirt swung {@code turn} about the hips. Turned there its face, {@code out} from the middle, would go up into the belly:
-	 * it comes down along the thigh to where it crosses the belly's own face.
+	 * A skirt swung out by {@code turn} on its {@code side}, from the fold of the belly, its face {@code out} from the middle. It starts at
+	 * the hips hanging straight, and goes up into the fold by degrees as it swings, so its top stays on the belly.
 	 */
-	private static void hang(ModelPart skirt, float turn, float out) {
-		float down = out * (float)Math.tan(Math.abs(turn) * 0.5F);
-		skirt.xRot = turn;
-		skirt.y = HIP + down * Mth.cos(turn);
-		skirt.z = down * Mth.sin(turn);
+	static void hang(ModelPart skirt, float turn, float side, float out) {
+		float in = Math.min(1.0F, turn / FOLDED), down = FOLD * (1.0F - in * in * (3.0F - 2.0F * in));
+		float cos = Mth.cos(turn), sin = Mth.sin(turn) * side;
+		skirt.xRot = turn * side;
+		skirt.y = HIP - FOLD + down * cos + side * out * sin;
+		skirt.z = side * out + down * sin - side * out * cos;
 	}
 
 	/** {@code part} (a child of the body) turned as {@code arm} is turned from the body ({@code unBody}: the body's turn undone). */
@@ -354,41 +413,31 @@ final class HarnessDrape {
 	/**
 	 * How far back (radians, as the cape's own turn) the cloak's cape must hang to clear the legs and arms of {@code piece}
 	 * swung back into it: never less than {@code now}. The cape hangs from {@link #CAPE_Y}, {@link #CAPE_Z} on the body,
-	 * {@link #CAPE_LENGTH} long; each limb's back is tried at a few points along it.
+	 * {@link #CAPE_LENGTH} long; each limb's back is tried at a few points along it, where it really is: an arm flung out to
+	 * the side is beside the cape, not behind it, and used to swing it into the ground under somebody lying on it.
 	 */
 	static float capeClear(HumanoidModel<?> piece, float now) {
-		ModelPart body = piece.body;
-		float need = now;
-		Quaternionf unBody = new Quaternionf().rotationZYX(body.zRot, body.yRot, body.xRot).conjugate();
-		Vector3f way = new Vector3f();
-		float leg = Math.max(forth(piece.rightLeg, unBody, way), forth(piece.leftLeg, unBody, way));
-		if (leg > 0.0F) {
-			for (float along = 2.0F; along <= 12.0F; along += 2.0F) {
-				need = Math.max(need, clear(HIP, leg, along, LEG_BACK));
-			}
-		}
-		for (ModelPart arm : new ModelPart[] {piece.rightArm, piece.leftArm}) {
-			float back = arm.xRot - body.xRot;
-			if (back > 0.0F) {
-				for (float along = 2.0F; along <= 10.0F; along += 2.0F) {
-					need = Math.max(need, clear(ARM_Y, back, along, ARM_BACK));
-				}
-			}
-		}
+		float need = Math.max(clear(piece.body, piece.rightLeg, 12.0F, LEG_BACK, now), clear(piece.body, piece.leftLeg, 12.0F, LEG_BACK, now));
+		need = Math.max(need, Math.max(clear(piece.body, piece.rightArm, 10.0F, ARM_BACK, now), clear(piece.body, piece.leftArm, 10.0F, ARM_BACK, now)));
 		return Math.min(need, Math.max(now, CAPE_MAX));
 	}
 
-	/**
-	 * The cape's turn that clears a point on the back of a limb hung at {@code pivotY} on the body, swung back {@code swing},
-	 * {@code along} its length and {@code depth} behind its middle; -infinity when the cape doesn't reach it.
-	 */
-	private static float clear(float pivotY, float swing, float along, float depth) {
-		float cos = Mth.cos(swing), sin = Mth.sin(swing);
-		float y = pivotY + along * cos - depth * sin - CAPE_Y;
-		float z = depth * cos + along * sin;
-		if (y <= 0.5F || y > CAPE_LENGTH) {
-			return Float.NEGATIVE_INFINITY;
+	/** The cape's turn that clears {@code limb}, {@code length} long and {@code depth} behind its middle thick; {@code now} if it's not in the cape's way. */
+	private static float clear(ModelPart body, ModelPart limb, float length, float depth, float now) {
+		if (!limb.visible) {
+			return now;
 		}
-		return (float)Math.atan2(z + CAPE_ROOM - CAPE_Z, y);
+		set(body, limb);
+		LEG.transform(ALONG.set(0.0F, 1.0F, 0.0F));
+		float back = depth * Mth.sqrt(Math.max(0.0F, 1.0F - ALONG.z * ALONG.z)), need = now;
+		for (float along = 0.0F; along <= length; along += 2.0F) {
+			float y = AT.y + ALONG.y * along - CAPE_Y, z = AT.z + ALONG.z * along + back + CAPE_ROOM - CAPE_Z;
+			// (less and less the further it's past the cape's side)
+			float beside = Mth.clamp(1.0F - (Math.abs(AT.x + ALONG.x * along) - CAPE_HALF) / 2.0F, 0.0F, 1.0F);
+			if (beside > 0.0F && z > 0.0F && y > 0.5F && y <= CAPE_LENGTH) {
+				need = Math.max(need, now + Math.max(0.0F, (float)Mth.atan2(z, y) - now) * beside);
+			}
+		}
+		return need;
 	}
 }

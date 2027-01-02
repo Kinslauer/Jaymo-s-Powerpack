@@ -1,4 +1,8 @@
 # Robes, tabards and capes hang by the legs as they are drawn
 - **Skirts of robes and tabards, shoulder cloth and the cloak's cape** hang by the wearer's legs and arms as they are in the end: also as they catch their balance, walk, lie limp or get up. They used to follow the game's own walk while the legs did something else.
 - **A raised thigh** has the skirt's top slide down along it, not up into the belly.
-- Only drawing. `HarnessDrape`, `HeraldryLayer`, `LeanKneeMixin`.
+- **Crouching and kneeling** the skirts swing from the fold of the belly and by where the legs really are, so raised thighs no longer come through them.
+- **The waist pieces of the plate sets** (Reverent, Heavenly, Kintsugi, Primal, the vigil plate, the Frontier sets) are cut for drawing: the belt stays on the body, the
+  hip plates ride with the legs, the front and the back swing with them. The artists' models are as they were. The breastplate's lower edge against a raised thigh stays.
+- **The cloak's cape** is no longer swung back, into the ground, by an arm flung out to the side.
+- Only drawing. `HarnessDrape`, `WaistDrape`, `ReverentLayer`, `HeraldryLayer`, `LeanKneeMixin`.

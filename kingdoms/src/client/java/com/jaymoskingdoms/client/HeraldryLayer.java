@@ -443,6 +443,8 @@ public final class HeraldryLayer<S extends HumanoidRenderState> extends RenderLa
 	public static void hang(Model<?> model) {
 		if (model instanceof Worn worn) {
 			worn.hang();
+		} else if (model instanceof ReverentLayer.Hung hung) {
+			hung.hang();
 		}
 	}
 

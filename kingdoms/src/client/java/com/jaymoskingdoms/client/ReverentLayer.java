@@ -70,7 +70,9 @@ public final class ReverentLayer<S extends HumanoidRenderState> extends RenderLa
 
 	private static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 	/** A skirt hung by its own name only in a model with no {@code bipedWaist} (in the others it's under that bone already). */
-	private static final String WAIST = "armorWaist";
+	private static final String WAIST = "armorWaist", HOLDER = "bipedWaist";
+	/** A waist in its parts ({@link WaistDrape}), as it hangs on the wearer. */
+	private static final String BELT = "jaymoskingdoms_belt";
 
 	/** Each slot's pieces: the model's bone, and the wearer's bone it hangs on. */
 	private static final Map<EquipmentSlot, Map<String, String>> PIECES = new EnumMap<>(EquipmentSlot.class);
@@ -86,6 +88,9 @@ public final class ReverentLayer<S extends HumanoidRenderState> extends RenderLa
 	/** The models, each read once: their pieces never move on their own, so every wearer's layer hangs the same ones. */
 	private static final Map<String, BbModel> MODELS = new java.util.HashMap<>();
 
+	/** Their waists in parts, likewise; empty for one that stays whole. */
+	private static final Map<String, java.util.Optional<WaistDrape>> WAISTS = new java.util.HashMap<>();
+
 	private final Set set;
 	private final Identifier texture;
 	private final Map<EquipmentSlot, WornModel> worn = new EnumMap<>(EquipmentSlot.class);
@@ -95,7 +100,41 @@ public final class ReverentLayer<S extends HumanoidRenderState> extends RenderLa
 		this.set = set;
 		this.texture = JaymosKingdoms.id("textures/entity/bb/" + set.texture() + ".png");
 		BbModel model = MODELS.computeIfAbsent(set.model(), name -> BbModel.load(JaymosKingdoms.MOD_ID, name));
-		PIECES.forEach((slot, pieces) -> this.worn.put(slot, new WornModel(skeleton(model, pieces), this::getParentModel)));
+		PIECES.forEach((slot, pieces) -> this.worn.put(slot, worn(model, slot, pieces)));
+	}
+
+	/** One slot's pieces: of the leggings the waist is in parts that go with the legs, if it can be ({@link WaistDrape}). */
+	private WornModel worn(BbModel model, EquipmentSlot slot, Map<String, String> pieces) {
+		WaistDrape waist = slot != EquipmentSlot.LEGS ? null : WAISTS.computeIfAbsent(this.set.model(), name -> java.util.Optional.ofNullable(WaistDrape.of(model, WAIST, HOLDER))).orElse(null);
+		if (waist == null) {
+			return new WornModel(skeleton(model, pieces), this::getParentModel);
+		}
+		Map<String, String> hung = new LinkedHashMap<>(pieces);
+		hung.remove(HOLDER);
+		hung.remove(WAIST);
+		hung.put(BELT, "body");
+		return new Hung(skeleton(model, hung, name -> name.equals(BELT) ? waist.belt : model.find(name)), this::getParentModel, waist);
+	}
+
+	/** Leggings whose waist hangs by the legs. */
+	static final class Hung extends WornModel {
+		private final WaistDrape waist;
+
+		private Hung(ModelPart root, java.util.function.Supplier<HumanoidModel<?>> wearer, WaistDrape waist) {
+			super(root, wearer);
+			this.waist = waist;
+		}
+
+		@Override
+		public void setupAnim(HumanoidRenderState state) {
+			super.setupAnim(state);
+			hang();
+		}
+
+		/** Once as it's animated and again right before it's drawn, with every pose laid on it ({@link HeraldryLayer#hang}). */
+		void hang() {
+			this.waist.hang(this);
+		}
 	}
 
 	/** The humanoid's bones at their usual places, with {@code pieces} hung on them. */

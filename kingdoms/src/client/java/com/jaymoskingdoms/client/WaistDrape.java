@@ -1,0 +1,150 @@
+package com.jaymoskingdoms.client;
+
+import com.jaymoskingdoms.client.bb.BbModel;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The waist of a set of plate ({@link ReverentLayer}), made in one stiff piece on the body: every step and every crouch had the thighs go
+ * through it. Its belt stays on the body, the plate on either hip goes with that leg, and what hangs down in front and behind is cut off at
+ * the hips and swings with the legs, as the harness's skirts do ({@link HarnessDrape}). Standing straight it's drawn as it was made, and the
+ * model it's read from isn't changed.
+ */
+final class WaistDrape {
+	/** A box not past the middle by more than this is a hip's own plate, if it goes further under the hips than {@link #UNDER}; one on both sides of the legs that doesn't is the belt (pixels). */
+	private static final float MIDDLE = 0.5F, UNDER = 1.5F;
+	/** The legs' bones on the body (pixels). */
+	private static final float LEG_X = 1.9F;
+	private static final float EPS = 0.01F;
+
+	/** What stays on the body, and hung from that what goes with each leg and what swings in front and behind; null for none. */
+	final ModelPart belt;
+	private final @Nullable ModelPart right, left, front, back;
+	private final float frontLong, backLong, frontOut, backOut;
+
+	private WaistDrape(List<float[]> belt, List<float[]> right, List<float[]> left, List<float[]> front, List<float[]> back) {
+		this.right = HarnessDrape.part(moved(right, LEG_X, -HarnessDrape.HIP, 0.0F), 0.0F, 0.0F, 0.0F);
+		this.left = HarnessDrape.part(moved(left, -LEG_X, -HarnessDrape.HIP, 0.0F), 0.0F, 0.0F, 0.0F);
+		this.front = HarnessDrape.part(front, 0.0F, HarnessDrape.HIP, 0.0F);
+		this.back = HarnessDrape.part(back, 0.0F, HarnessDrape.HIP, 0.0F);
+		this.frontLong = HarnessDrape.length(front);
+		this.backLong = HarnessDrape.length(back);
+		this.frontOut = HarnessDrape.out(front, -1.0F);
+		this.backOut = HarnessDrape.out(back, 1.0F);
+		Map<String, ModelPart> hung = new LinkedHashMap<>();
+		// (not hung on the legs' own bones: those are bent at the knee, and a plate that goes a little past it would be creased with them)
+		if (this.right != null) {
+			hung.put("jaymoskingdoms_hip_right", this.right);
+		}
+		if (this.left != null) {
+			hung.put("jaymoskingdoms_hip_left", this.left);
+		}
+		if (this.front != null) {
+			hung.put("jaymoskingdoms_skirt_front", this.front);
+		}
+		if (this.back != null) {
+			hung.put("jaymoskingdoms_skirt_back", this.back);
+		}
+		this.belt = new ModelPart(BbModel.bake(belt), hung);
+		this.belt.setInitialPose(PartPose.ZERO);
+	}
+
+	/** {@code model}'s waist ({@code waist}, on {@code holder} if it has one) in its parts; null if it has none, or it's made some way that can't be cut up. */
+	static @Nullable WaistDrape of(BbModel model, String waist, String holder) {
+		ModelPart made = model.find(waist), on = model.find(holder);
+		if (made == null || !model.children(waist).isEmpty() || turned(made) || on != null && (turned(on) || model.children(holder).size() != 1 || !model.quads(holder).isEmpty())) {
+			return null;
+		}
+		PartPose at = made.getInitialPose(), under = on == null ? PartPose.ZERO : on.getInitialPose();
+		List<float[]> quads = moved(model.quads(waist), at.x() + under.x(), at.y() + under.y(), at.z() + under.z());
+		List<float[]> belt = new ArrayList<>(), right = new ArrayList<>(), left = new ArrayList<>(), front = new ArrayList<>(), back = new ArrayList<>();
+		// (six faces to a box, as the model is read)
+		for (int start = 0; start < quads.size(); start += 6) {
+			List<float[]> box = quads.subList(start, Math.min(start + 6, quads.size()));
+			float lowest = most(box, 1, 1.0F), ahead = -most(box, 2, -1.0F), behind = most(box, 2, 1.0F);
+			if (lowest > HarnessDrape.HIP + UNDER && (most(box, 0, 1.0F) < MIDDLE || -most(box, 0, -1.0F) > -MIDDLE)) {
+				(most(box, 0, 1.0F) < MIDDLE ? right : left).addAll(box);
+			} else if (lowest <= HarnessDrape.HIP || ahead < 0.0F && behind > 0.0F && lowest <= HarnessDrape.HIP + UNDER || !square(box)) {
+				belt.addAll(box);
+			} else {
+				for (float[] quad : box) {
+					float[][] hip = HarnessDrape.split(quad, 1, HarnessDrape.HIP);
+					if (hip[0] != null) {
+						belt.add(hip[0]);
+					}
+					if (hip[1] != null) {
+						float[][] half = HarnessDrape.split(hip[1], 2, 0.0F);
+						if (half[0] != null) {
+							front.add(half[0]);
+						}
+						if (half[1] != null) {
+							back.add(half[1]);
+						}
+					}
+				}
+			}
+		}
+		return right.isEmpty() && left.isEmpty() && front.isEmpty() && back.isEmpty() ? null : new WaistDrape(belt, right, left, front, back);
+	}
+
+	/** What hangs from it set by {@code piece}'s legs as they are now. */
+	void hang(HumanoidModel<?> piece) {
+		if (this.right != null) {
+			HarnessDrape.ride(this.right, piece.body, piece.rightLeg);
+		}
+		if (this.left != null) {
+			HarnessDrape.ride(this.left, piece.body, piece.leftLeg);
+		}
+		HarnessDrape.skirts(piece, this.front, this.back, this.frontLong, this.backLong, this.frontOut, this.backOut);
+	}
+
+	private static boolean turned(ModelPart part) {
+		PartPose pose = part.getInitialPose();
+		return Math.abs(pose.xRot()) + Math.abs(pose.yRot()) + Math.abs(pose.zRot()) > EPS;
+	}
+
+	/** The furthest {@code quads} go along {@code axis} one way ({@code way} 1) or the other (-1), counted that way. */
+	private static float most(List<float[]> quads, int axis, float way) {
+		float most = -Float.MAX_VALUE;
+		for (float[] quad : quads) {
+			for (int v = 0; v < 4; v++) {
+				most = Math.max(most, quad[v * 5 + axis] * way);
+			}
+		}
+		return most;
+	}
+
+	/** Whether every face lies square to the body: only such a box is cut clean. */
+	private static boolean square(List<float[]> quads) {
+		for (float[] quad : quads) {
+			boolean flat = false;
+			for (int axis = 0; axis < 3 && !flat; axis++) {
+				flat = Math.abs(quad[axis] - quad[5 + axis]) < EPS && Math.abs(quad[axis] - quad[10 + axis]) < EPS && Math.abs(quad[axis] - quad[15 + axis]) < EPS;
+			}
+			if (!flat) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private static List<float[]> moved(List<float[]> quads, float x, float y, float z) {
+		List<float[]> out = new ArrayList<>();
+		for (float[] quad : quads) {
+			float[] to = quad.clone();
+			for (int v = 0; v < 4; v++) {
+				to[v * 5] += x;
+				to[v * 5 + 1] += y;
+				to[v * 5 + 2] += z;
+			}
+			out.add(to);
+		}
+		return out;
+	}
+}

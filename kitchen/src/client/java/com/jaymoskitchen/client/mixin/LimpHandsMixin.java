@@ -31,6 +31,7 @@ abstract class LimpHandsMixin {
 			return;
 		}
 		try {
+			LimpHands.body(model, pose);
 			original.call(armed, state, arm, pose);
 		} finally {
 			LimpHands.give(model);

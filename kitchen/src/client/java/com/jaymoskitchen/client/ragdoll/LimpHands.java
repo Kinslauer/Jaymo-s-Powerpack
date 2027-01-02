@@ -35,17 +35,19 @@ public final class LimpHands {
 	private static final float OVER = 0.01F, NEAR = 4.0F;
 	/** A thing that hangs straighter down than this (of its length, out to the side) is tipped away from the body. */
 	private static final float STRAIGHT = 0.3F;
-	private static final int TRIES = 8;
 	/**
-	 * A limp hand doesn't wield what's in it: on the ground that stays as it lies, however the arm twists over it. It comes round to how the hand
-	 * would have it by this much in a tick with the grip on the ground, and by this much with that so high over it (radians; blocks).
+	 * A limp hand doesn't hold a blade up. With the grip no higher than this over the ground (blocks) what's in it lies flat along the ground, the
+	 * tip down on it, and from there up to the second it comes round to how the hand has it.
 	 */
-	private static final float LYING = 0.05F, LIFTED = 0.52F, HIGH = 0.9F;
-	/** With the grip nearer to the ground than this (blocks) it falls flat, by so much in a tick at the most (radians). */
-	private static final float FALLS_FROM = 0.45F, FALLS = 0.15F;
-	/** What's no further from the grip than this, of its length, doesn't tip it: a pommel or a guard on the ground holds it up a little instead. And it's never turned by more than so much in a tick (radians). */
-	private static final float SHORT = 0.35F, GOES = 0.6F;
-	/** Its ends are what's further from the grip than this (of its length). */
+	private static final float LIES = 0.35F, HELD = 0.8F;
+	/** How much faster it falls with each tick, how fast at the most (radians a tick), and how much of what's left it goes in one. */
+	private static final float FALLS = 0.1F, FASTEST = 0.5F, LEFT = 0.6F;
+	/** The tip is no further down than this (radians). */
+	private static final float DIPS = 0.5F;
+	/** Ways it may lie (all round), how deep in the body it may be to stay as it lies (blocks), and what a turn of half round is worth of that. */
+	private static final int WAYS = 24;
+	private static final float TOUCHES = 0.03F, ROUND = 0.12F;
+	/** Its far end is what's further from the grip than this (of its length). */
 	private static final float ENDS = 0.8F;
 	/** Not drawn for this long (ticks), it's as the hand has it. */
 	private static final float FORGOTTEN = 5.0F;
@@ -54,9 +56,22 @@ public final class LimpHands {
 	private static final class Lain {
 		private final Quaternionf before = new Quaternionf(), now = new Quaternionf();
 		private float time = Float.NaN, since;
+		/** How fast it turned (radians a tick), a moment ago and now. */
+		private float went, goes;
+		/** Which way along the ground it lies (radians), NaN as long as the hand has it. */
+		private float way = Float.NaN;
+		/** From the grip to its far end, and across it where it's thinnest, as the hand has them; of a thing with so many corners and so long. */
+		private final Vector3f along = new Vector3f(), thin = new Vector3f();
+		private int corners = -1;
+		private float length;
 	}
 
 	private static final Map<SteadyLimbs, Lain[]> LAIN = new WeakHashMap<>();
+
+	/** The body it mustn't lie in, as it's drawn: for each of these a line (from and to, blocks, as the corners' own space has them) and how thick it is round that. */
+	private static final float[][] LINES = {{0, 0, -4, 0, 0, -4, 0, 4}, {1, -2, 1, 0, -2, 11, 0, 2}, {1, 2, 1, 0, 2, 11, 0, 2}, {4, 0, 1, 0, 0, 11, 0, 2}, {5, 0, 1, 0, 0, 11, 0, 2}};
+	static final float[] BODY = new float[LINES.length * 7];
+	static int lines;
 
 	/** The corners of what is held, from the grip (blocks). */
 	private static float[] corners = new float[3 * 64];
@@ -99,7 +114,40 @@ public final class LimpHands {
 			RagdollPose.apply(model, state);
 		}
 		RisePose.apply(model, state);
+		lines = 0;
 		return true;
+	}
+
+	/** After {@link #take}: where the body lies, {@code pose} being as its model is drawn. */
+	public static void body(Model<?> model, PoseStack pose) {
+		ModelPart root = model.root();
+		int used = Scratch.open();
+		try {
+			Matrix4f at = Scratch.mat(pose.last().pose()), part = Scratch.mat();
+			posed(at, root);
+			for (float[] line : LINES) {
+				ModelPart of = KEPT[(int) line[0]];
+				if (of == null || !of.visible) {
+					continue;
+				}
+				posed(part.set(at), of);
+				int n = lines * 7;
+				for (int i = 0; i < 2; i++) {
+					part.transformPosition(CORNER.set(line[1 + i * 3], line[2 + i * 3], line[3 + i * 3]).div(16.0F));
+					BODY[n + i * 3] = CORNER.x;
+					BODY[n + i * 3 + 1] = CORNER.y;
+					BODY[n + i * 3 + 2] = CORNER.z;
+				}
+				BODY[n + 6] = line[7] / 16.0F * part.getScale(CORNER).x();
+				lines++;
+			}
+		} finally {
+			Scratch.close(used);
+		}
+	}
+
+	private static void posed(Matrix4f at, ModelPart part) {
+		at.translate(part.x / 16.0F, part.y / 16.0F, part.z / 16.0F).rotateZYX(part.zRot, part.yRot, part.xRot).scale(part.xScale, part.yScale, part.zScale);
 	}
 
 	/** The body as it was before {@link #take}. */
@@ -138,10 +186,13 @@ public final class LimpHands {
 		float gone = state.ageInTicks - lain.time;
 		if (!(gone >= 0.0F && gone < FORGOTTEN)) {
 			lain.now.set(hand);
+			lain.goes = 0.0F;
+			lain.way = Float.NaN;
 			gone = 1.0F;
 		}
 		if (gone > 0.0F) {
 			lain.before.set(lain.now);
+			lain.went = lain.goes;
 			lain.since = gone;
 			lain.time = state.ageInTicks;
 		}
@@ -169,64 +220,45 @@ public final class LimpHands {
 		item.visitExtents(ADD);
 		int used = Scratch.open();
 		try {
-			Quaternionf turn = Scratch.turn(), by = Scratch.turn(), best = Scratch.turn(), hand = at.getNormalizedRotation(Scratch.turn());
+			Quaternionf turn = Scratch.turn(), hand = at.getNormalizedRotation(Scratch.turn()), by = Scratch.turn();
 			Lain lain = lain(state, limp, rise, right, hand);
-			float longest = longest(), goes = Float.MAX_VALUE;
-			if (lain != null) {
-				float high = Mth.clamp((y - floor) / HIGH, 0.0F, 1.0F), most = Mth.lerp(high * high * (3.0F - 2.0F * high), LYING, LIFTED) * lain.since;
-				float off = 2.0F * (float) Math.acos(Math.min(Math.abs(lain.before.dot(hand)), 1.0F));
-				if (off > most) {
-					turn.set(lain.before).slerp(hand, most / off).mul(by.set(hand).conjugate()).normalize();
-					turned(turn);
-				}
-				goes = Math.max(most, GOES * lain.since);
-			}
-			float over = -Float.MAX_VALUE;
-			float out = (float) Math.sqrt(outX * outX + outZ * outZ), low = 0.0F;
+			float longest = longest(), high = y - floor, out = (float) Math.sqrt(outX * outX + outZ * outZ);
 			outX = out > 1.0E-3F ? outX / out : 1.0F;
 			outZ = out > 1.0E-3F ? outZ / out : 0.0F;
-			float falls = lain == null ? 0.0F : FALLS * lain.since * (1.0F - BalanceDraw.smooth((y - floor) / FALLS_FROM));
-			int end = falls > 0.0F ? end(longest * ENDS, 1.0F) : -1;
-			if (end >= 0 && corners[end + 1] > 0.0F) {
-				tip(by, end, outX, outZ, -Math.min(falls, (float) Math.asin(Mth.clamp(corners[end + 1] / length(end), 0.0F, 1.0F))));
+			if (lain != null && longest > 1.0E-3F) {
+				float lies = 1.0F - BalanceDraw.smooth((high - LIES) / (HELD - LIES));
+				Quaternionf to = Scratch.turn(hand);
+				if (lies > 0.0F) {
+					flat(lain, hand, longest, x, y, z, high, outX, outZ, to);
+					by.set(hand).slerp(to, lies);
+					to.set(by);
+				} else {
+					lain.way = Float.NaN;
+				}
+				float off = 2.0F * (float) Math.acos(Math.min(Math.abs(lain.before.dot(to)), 1.0F));
+				float most = Math.min(Math.min(lain.went + FALLS * lain.since, FASTEST), Math.max(off / lain.since * LEFT, FALLS)) * lain.since;
+				if (off > most) {
+					by.set(lain.before).slerp(to, most / off);
+					to.set(by);
+				}
+				lain.goes = Math.min(off, most) / lain.since;
+				lain.now.set(to).normalize();
+				turn.set(to).mul(by.set(hand).conjugate()).normalize();
+				turned(turn);
+			}
+			// (its tip comes up out of the ground; what's nearer the hand lifts it a little off that, or a guard would hold the blade up)
+			int tip = end(longest * ENDS, -1.0F);
+			if (tip >= 0 && corners[tip + 1] < least) {
+				float length = length(tip);
+				tip(by, tip, outX, outZ, (float) (Math.asin(Mth.clamp(least / length, -1.0F, 1.0F)) - Math.asin(Mth.clamp(corners[tip + 1] / length, -1.0F, 1.0F))));
 				turn.premul(by);
 				turned(by);
-			}
-			for (int i = 0; i <= TRIES; i++) {
-				int lowest = end(longest * SHORT, -1.0F);
-				low = lowest < 0 ? 0.0F : corners[lowest + 1] - least;
-				if (low > over) {
-					over = low;
-					best.set(turn);
-				}
-				if (low >= -1.0E-4F || i == TRIES) {
-					break;
-				}
-				float length = length(lowest);
-				if (length < 1.0E-5F) {
-					break;
-				}
-				tip(by, lowest, outX, outZ, (float) (Math.asin(Mth.clamp(least / length, -1.0F, 1.0F)) - Math.asin(Mth.clamp(corners[lowest + 1] / length, -1.0F, 1.0F))));
-				turn.premul(by);
-				turned(by);
-			}
-			// (one that can't lie clear at both ends lies as well as it can, and only then a little over the hand)
-			turned(by.set(best).mul(turn.conjugate()));
-			turn.set(best);
-			if (lain != null) {
-				float off = 2.0F * (float) Math.acos(Math.min(Math.abs(by.set(turn).mul(hand).normalize().dot(lain.before)), 1.0F));
-				if (off > goes) {
-					// (that isn't all done in one go: it's lifted clear meanwhile)
-					best.set(lain.before).slerp(by, goes / off).mul(by.set(hand).conjugate()).normalize();
-					turned(by.set(best).mul(turn.conjugate()));
-					turn.set(best);
+				if (lain != null) {
+					lain.now.premul(by).normalize();
 				}
 			}
 			int lowest = end(0.0F, -1.0F);
-			low = lowest < 0 ? 0.0F : corners[lowest + 1] - least;
-			if (lain != null) {
-				lain.now.set(turn).mul(hand).normalize();
-			}
+			float low = lowest < 0 ? 0.0F : corners[lowest + 1] - least;
 			if (Math.abs(turn.w) < 1.0F || low < 0.0F) {
 				AT.translationRotate(x, y - Math.min(0.0F, low), z, turn).translate(-x, -y, -z).mul(at, at);
 				pose.last().normal().rotateLocal(turn);
@@ -234,6 +266,90 @@ public final class LimpHands {
 		} finally {
 			Scratch.close(used);
 		}
+	}
+
+	/** {@code to}: what the hand, turned {@code hand}, holds when that lies flat on the ground {@code high} under the grip, along {@link Lain#way}. */
+	private static void flat(Lain lain, Quaternionf hand, float longest, float x, float y, float z, float high, float outX, float outZ, Quaternionf to) {
+		if (lain.corners != count || Math.abs(lain.length - longest) > 0.01F * longest) {
+			shape(lain, hand, longest);
+		}
+		Vector3f along = lain.now.transform(Scratch.vec(lain.along));
+		if (Float.isNaN(lain.way)) {
+			// (one that stands on end falls away from the body)
+			float away = Math.max(0.0F, STRAIGHT - (float) Math.sqrt(along.x * along.x + along.z * along.z));
+			lain.way = (float) Math.atan2(along.z + outZ * away, along.x + outX * away);
+		}
+		float dips = (float) Math.asin(Mth.clamp(high / longest, -1.0F, 1.0F));
+		dips = Math.min(dips, DIPS);
+		if (in(lain.way, longest, x, y, z, dips) > TOUCHES) {
+			float best = Float.MAX_VALUE, from = lain.way;
+			for (int i = 0; i < WAYS; i++) {
+				float turn = (i + 1) / 2 * (i % 2 == 0 ? 1 : -1) * Mth.TWO_PI / WAYS, in = in(from + turn, longest, x, y, z, dips) + Math.abs(turn) / Mth.PI * ROUND;
+				if (in < best) {
+					best = in;
+					lain.way = from + turn;
+				}
+			}
+		}
+		float cos = (float) Math.cos(dips), sin = (float) Math.sin(dips), wayX = (float) Math.cos(lain.way), wayZ = (float) Math.sin(lain.way);
+		Vector3f down = Scratch.vec(wayX * cos, -sin, wayZ * cos), up = Scratch.vec(wayX * sin, cos, wayZ * sin);
+		// (from how it is now, the shortest way round to lie on the one or the other of its flat sides)
+		Quaternionf by = Scratch.turn().rotationTo(along, down);
+		Vector3f thin = by.transform(lain.now.transform(Scratch.vec(lain.thin)));
+		if (thin.dot(up) < 0.0F) {
+			up.negate();
+		}
+		float over = (float) Math.atan2(Scratch.vec(thin).cross(up).dot(down), thin.dot(up));
+		to.set(Scratch.turn().rotationAxis(over, down)).mul(by).mul(lain.now).normalize();
+	}
+
+	/** How deep in the body a thing so long lies {@code way} along the ground, all its length counted (blocks). */
+	private static float in(float way, float longest, float x, float y, float z, float dips) {
+		float cos = (float) Math.cos(dips), dx = (float) Math.cos(way) * cos * longest, dy = -(float) Math.sin(dips) * longest, dz = (float) Math.sin(way) * cos * longest, in = 0.0F;
+		for (int n = 0; n < lines * 7; n += 7) {
+			float ax = BODY[n], ay = BODY[n + 1], az = BODY[n + 2], bx = BODY[n + 3] - ax, by = BODY[n + 4] - ay, bz = BODY[n + 5] - az, long2 = Math.max(1.0E-6F, bx * bx + by * by + bz * bz);
+			for (int i = 2; i <= 8; i++) {
+				float px = x + dx * i / 8.0F - ax, py = y + dy * i / 8.0F - ay, pz = z + dz * i / 8.0F - az, t = Mth.clamp((px * bx + py * by + pz * bz) / long2, 0.0F, 1.0F);
+				px -= bx * t;
+				py -= by * t;
+				pz -= bz * t;
+				in += Math.max(0.0F, BODY[n + 6] - (float) Math.sqrt(px * px + py * py + pz * pz));
+			}
+		}
+		return in;
+	}
+
+	/** Finds which way the thing held is long and which way it's flat, once. */
+	private static void shape(Lain lain, Quaternionf hand, float longest) {
+		Vector3f along = lain.along.zero(), thin = lain.thin.zero();
+		int far = end(longest * 0.999F, 1.0F);
+		for (int c = 0; c < count; c += 3) {
+			if (length(c) >= longest * ENDS && corners[c] * corners[far] + corners[c + 1] * corners[far + 1] + corners[c + 2] * corners[far + 2] > 0.0F) {
+				along.add(corners[c], corners[c + 1], corners[c + 2]);
+			}
+		}
+		along.normalize();
+		Vector3f side = Math.abs(along.y) < 0.9F ? Scratch.vec(0.0F, 1.0F, 0.0F) : Scratch.vec(1.0F, 0.0F, 0.0F), across = Scratch.vec();
+		side.cross(along).normalize();
+		float least = Float.MAX_VALUE;
+		for (int i = 0; i < WAYS; i++) {
+			across.set(side).rotateAxis(Mth.PI * i / WAYS, along.x, along.y, along.z);
+			float from = Float.MAX_VALUE, to = -Float.MAX_VALUE;
+			for (int c = 0; c < count; c += 3) {
+				float at = corners[c] * across.x + corners[c + 1] * across.y + corners[c + 2] * across.z;
+				from = Math.min(from, at);
+				to = Math.max(to, at);
+			}
+			if (to - from < least) {
+				least = to - from;
+				thin.set(across);
+			}
+		}
+		Quaternionf back = Scratch.turn(hand).conjugate();
+		back.transform(along);
+		back.transform(thin);
+		lain.corners = count;
+		lain.length = longest;
 	}
 
 	private static void turned(Quaternionf by) {
