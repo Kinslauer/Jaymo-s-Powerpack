@@ -1,18 +1,20 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "77e5bee09a1d76bac3137d9e19472bcb2d18b3e6",
+ "new": "9d492c513b4acaffefa27faf83b58c0ff3c4f1ca",
  "cases": [
-  "g_crawl_bare",
-  "g_crawl_sword",
-  "g_crawl_spear",
-  "g_turn_spot",
-  "e_spear_level",
-  "e_spear_down",
-  "e_staff_level",
-  "e_staff_down",
-  "d_arms_spear",
-  "e_sneak_polearm"
+  "f_horse_side",
+  "f_cow_side",
+  "f_wolf_side",
+  "f_horse_stairs",
+  "c_shield_bash",
+  "a_kick_stairs",
+  "g_sneak_bare",
+  "g_bash_husk"
  ],
- "cases_per_job": 5
+ "cases_per_job": 4,
+ "time": {
+  "rounds": 3,
+  "machines": 2
+ }
 }
