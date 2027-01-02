@@ -531,9 +531,8 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 		state.move.set(0.0F, 0.0F, 0.0F);
 		state.lift[0] = 0.0F;
 		// (0.5.16) a dead animal settles onto its side, not propped belly down on its legs
-		RagdollPose pose = RagdollPose.of(track.rig, track.drawn(partialTicks), state.x, state.y, state.z,
-			track.side(partialTicks), track.sideUp(), false, com.jaymoskitchen.corpse.Corpses.isBird(corpse.sourceType()),
-			track.spin(partialTicks), track.loose(partialTicks), track.slope(partialTicks)).bend(track.drawnBends(partialTicks));
+		RagdollPose pose = track.laid(partialTicks, state.x, state.y, state.z, false, com.jaymoskitchen.corpse.Corpses.isBird(corpse.sourceType()),
+			track.spin(partialTicks)).bend(track.drawnBends(partialTicks));
 		state.pose = pose;
 		Entity look = corpse.isPlayerCorpse() && !CorpseDressing.plain(corpse) ? McaLooks.of(corpse.owner()) : null;
 		if (corpse.isPlayerCorpse() && look == null) {

@@ -159,6 +159,39 @@ public final class BalanceDraw {
 		}
 	}
 
+	/** The models of those with another for their young, which a renderer has in use only while it draws one. */
+	private static final java.lang.reflect.@Nullable Field GROWN = model("adultModel"), YOUNG = model("babyModel");
+
+	private static java.lang.reflect.@Nullable Field model(String name) {
+		try {
+			java.lang.reflect.Field field = net.minecraft.client.renderer.entity.AgeableMobRenderer.class.getDeclaredField(name);
+			field.setAccessible(true);
+			return field;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return null;
+		}
+	}
+
+	/** As {@link #pixel}, and the whole of its model as much bigger as some are made (a horse, a husk, a polar bear). */
+	static double whole(LivingEntity entity, double height) {
+		double pixel = pixel(entity, height);
+		if (GeoBalance.pixel(entity) > 0.0) {
+			return pixel;
+		}
+		try {
+			EntityRenderer<? super LivingEntity, ?> renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity);
+			if (renderer instanceof LivingEntityRenderer<?, ?, ?> drawn) {
+				java.lang.reflect.Field field = entity.isBaby() ? YOUNG : GROWN;
+				Object model = renderer instanceof net.minecraft.client.renderer.entity.AgeableMobRenderer<?, ?, ?> && field != null ? field.get(renderer) : drawn.getModel();
+				float size = model instanceof Model<?> made ? made.root().getInitialPose().yScale() : 1.0F;
+				return size > 0.1F && size < 10.0F ? pixel * size : pixel;
+			}
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			// (as above)
+		}
+		return pixel;
+	}
+
 	/**
 	 * A model pixel of {@code entity} as it's drawn (blocks): asked of its renderer, as some of the game's people are drawn
 	 * smaller than their height says (illagers, villagers, players). {@code height}: its own, which it's guessed from if that fails.
@@ -187,6 +220,11 @@ public final class BalanceDraw {
 
 	/** Once a body's render state is filled in: its balance this frame, if it's catching it. */
 	public static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
+		if (entity.hurtTime > 0 && entity.hurtTime >= entity.hurtDuration - 1 && entity.isAlive()) {
+			// (a blow has the game throw its legs, arms and tail out as if it ran, all in one frame, before it has moved at all)
+			float runs = 4.0F * (float) Math.hypot(entity.getX() - entity.xo, entity.getZ() - entity.zo);
+			state.walkAnimationSpeed = Math.min(state.walkAnimationSpeed, runs);
+		}
 		BeastDraw.extract(entity, state, partialTicks);
 		BalanceClient.Track track = BalanceClient.get(entity);
 		Minecraft minecraft = Minecraft.getInstance();
@@ -253,7 +291,7 @@ public final class BalanceDraw {
 		}
 		frame.share = shown(frame.track, frame.partial) * (1.0F - fallen);
 		frame.thrown = frame.track.thrown(frame.partial) * (MotionPrefs.reduced() ? REDUCED : 1.0F) * (1.0F - fallen);
-		frame.track.busy(busy(state, true), busy(state, false));
+		frame.track.busy(busy(state, true), busy(state, false), state instanceof IllagerRenderState illager && illager.armPose == AbstractIllager.IllagerArmPose.CROSSED);
 		frame.arms[0] = frame.track.arm(true, frame.partial);
 		frame.arms[1] = frame.track.arm(false, frame.partial);
 		frame.open = frame.track.open(frame.partial);
@@ -390,7 +428,7 @@ public final class BalanceDraw {
 
 	/** How much of an elbow's fold shows: all of it gone by the time the arm is half at something else, whose own fold then has it. */
 	private static float fold(Frame frame, boolean right) {
-		return frame.thrown * Math.max(0.0F, 1.0F - 2.0F * frame.arms[right ? 0 : 1]);
+		return smooth(frame.thrown) * Math.max(0.0F, 1.0F - 2.0F * frame.arms[right ? 0 : 1]);
 	}
 
 	/** Whether the balance has that elbow. */
@@ -466,6 +504,13 @@ public final class BalanceDraw {
 		return t * t * (3.0F - 2.0F * t);
 	}
 
+	/** How an arm of {@code track}'s body is turned against its trunk in its latest pose. */
+	static Quaternionf armWas(BalanceClient.Track track, boolean right) {
+		BalancePose pose = new BalancePose();
+		track.body.sample(1.0F, pose);
+		return turn(pose, BalancePose.BODY).conjugate().mul(turn(pose, right ? BalancePose.R_ARM : BalancePose.L_ARM));
+	}
+
 	/** The elbows of arms folded on the chest (radians). */
 	static final float TUCKED = -Mth.HALF_PI;
 	/** From the middle of an arm folded on the chest to the middle of the chest, and from an arm's joint to its own middle (pixels). */
@@ -537,7 +582,8 @@ public final class BalanceDraw {
 	}
 
 	private static void arm(ModelPart root, String name, Frame frame, int part, boolean right) {
-		float free = frame.thrown * (1.0F - frame.arms[right ? 0 : 1]);
+		// (without a jolt as it's let go of)
+		float free = smooth(frame.thrown) * (1.0F - frame.arms[right ? 0 : 1]);
 		if (!root.hasChild(name) || free <= 0.0F && !frame.folded) {
 			return;
 		}

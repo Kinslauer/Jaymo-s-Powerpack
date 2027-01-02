@@ -138,6 +138,10 @@ final class BeastClient {
 		private float weight, weightO, gate = 1.0F, gateO = 1.0F;
 		/** Which way its head is turned from the way the trunk is drawn (degrees). */
 		private float neck, neckO;
+		/** How fast the game would have it walking, without the start that it gives the walk of any body that's struck: its tail would fly round in one tick. */
+		private float walk, walkO;
+		/** That changes by no more than this in a tick, and the fastest that a body walks (one just struck says more). */
+		private static final float WALKS = 0.15F, WALK = 1.0F;
 		/** How far down the game has it looking (degrees). */
 		private float nods;
 		/** When its latest pose is the one to be drawn ({@link ClientRagdolls#clock}). */
@@ -149,7 +153,7 @@ final class BeastClient {
 
 		Track(LivingEntity entity, BeastBuild build, int seed) {
 			this.build = build;
-			this.pixel = BalanceDraw.pixel(entity, entity.getDimensions(Pose.STANDING).height());
+			this.pixel = BalanceDraw.whole(entity, entity.getDimensions(Pose.STANDING).height());
 			this.body = new BeastBody(build, seed);
 			this.id = entity.getId();
 			this.who = entity.getUUID();
@@ -160,6 +164,8 @@ final class BeastClient {
 			this.tickCount = entity.tickCount;
 			this.neck = this.neckO = Mth.wrapDegrees(entity.yHeadRot - entity.yBodyRot);
 			this.nods = entity.getXRot();
+			float speed = entity.walkAnimation.speed();
+			this.walk = this.walkO = speed > WALK ? 0.0F : speed;
 			at(entity);
 		}
 
@@ -213,6 +219,8 @@ final class BeastClient {
 			this.nods = entity.getXRot();
 			this.until = ClientRagdolls.clock() + 1.0;
 			hurt(entity);
+			this.walkO = this.walk;
+			this.walk += Mth.clamp((this.catching ? 0.0F : Math.min(WALK, entity.walkAnimation.speed())) - this.walk, -WALKS, WALKS);
 			this.body.tickFollowed(this.ground, this.x, this.y, this.z, entity.yBodyRot);
 			float lag = (float) (this.body.yaw() - entity.yBodyRot);
 			float looks = Mth.wrapDegrees(entity.yHeadRot - entity.yBodyRot), to = looks;
@@ -237,6 +245,11 @@ final class BeastClient {
 		/** How much of the pose shows this frame (0 to 1), when nothing else has the body. */
 		float share(float partial) {
 			return Mth.lerp(partial, this.weightO, this.weight) * Mth.lerp(partial, this.gateO, this.gate) * this.body.share(partial);
+		}
+
+		/** How fast it's drawn walking this frame, where the pose leaves that to the game. */
+		float walk(float partial) {
+			return Mth.lerp(partial, this.walkO, this.walk);
 		}
 
 		/** Which way its head is turned from the way the trunk is drawn this frame (degrees). */

@@ -114,6 +114,31 @@ public final class ClientRagdolls {
 			tuckedAt = clock;
 		}
 
+		/** How a balancing body's arms were turned against its trunk as it's taken over from, null if it's none; and how far the ragdoll's first were from that. */
+		private org.joml.Quaternionf[] armsWere, armsOff;
+		private double rolledAt;
+		/** How long (ticks) that takes to go out of them. */
+		private static final float ROLLS = 8.0F;
+
+		/**
+		 * The points say where an arm goes but not how it's rolled about its own length, which the balance and the ragdoll each
+		 * settle their own way: it goes from the one to the other little by little. {@code right} and {@code left}: as they were drawn.
+		 */
+		void armsWere(org.joml.Quaternionf right, org.joml.Quaternionf left) {
+			armsWere = new org.joml.Quaternionf[] {right, left};
+			armsOff = new org.joml.Quaternionf[2];
+			rolledAt = clock;
+		}
+
+		/** Which way it lies drawn on its side. */
+		private RagdollPose.Lay lay = new RagdollPose.Lay();
+
+		/** One on four legs, or another that's drawn on its side, as it's drawn this frame, about {@code (x, y, z)}. */
+		public RagdollPose laid(float partialTicks, double x, double y, double z, boolean onBack, boolean bird, float spin) {
+			return RagdollPose.of(rig, drawn(partialTicks), x, y, z, side(partialTicks), sideUp(), onBack, bird, spin, loose(partialTicks),
+				slope(partialTicks), onBack ? null : lay, partialTicks);
+		}
+
 		/** Its points as they're drawn. */
 		private SteadyLimbs steady;
 
@@ -324,6 +349,14 @@ public final class ClientRagdolls {
 		void steadies(RagdollPose pose, float partialTicks) {
 			pose.steady = steady;
 			pose.time = clock + partialTicks;
+			float rolls = armsWere == null ? 0.0F : 1.0F - BalanceDraw.smooth((float) (pose.time - rolledAt) / ROLLS);
+			if (rolls > 0.0F) {
+				pose.armsWere = armsWere;
+				pose.armsOff = armsOff;
+				pose.rolls = rolls;
+			} else {
+				armsWere = armsOff = null;
+			}
 			pose.tucked = tucked * (1.0F - BalanceDraw.smooth((float) (pose.time - tuckedAt) / UNTUCKS));
 		}
 
@@ -444,12 +477,17 @@ public final class ClientRagdolls {
 			if (rig.shape != RagdollRig.Shape.HUMANOID) {
 				pickSide();
 				side = sideBefore = 1.0F;
+				lay.tick(frameNow(), false);
 				if (rig.shape == RagdollRig.Shape.QUADRUPED && Math.abs(frameNow()[1]) >= PHYSICS_SIDE_ON) {
 					physicsOnSide = true;
 					loose = looseBefore = 1.0F;
 				}
 			}
 		}
+
+		private boolean begun;
+		/** So much of its other side up (the sine), it has rolled over. */
+		private static final float OTHER_SIDE = 0.5F;
 
 		/** It keeps lying on whichever side is already the higher. */
 		private void pickSide() {
@@ -497,6 +535,7 @@ public final class ClientRagdolls {
 				return;
 			}
 			loosen();
+			lay.tick(frameNow(), side > 0.0F);
 			if (spinTicks >= 0) {
 				// rolled over: drawn on its side all the way, turning over onto the other; then kept there while its physics
 				// is laid down on that side (a jump the drawing would otherwise read as moving)
@@ -524,12 +563,17 @@ public final class ClientRagdolls {
 				double dx = now[i * 3] - before[i * 3], dy = now[i * 3 + 1] - before[i * 3 + 1], dz = now[i * 3 + 2] - before[i * 3 + 2];
 				fastest = Math.max(fastest, dx * dx + dy * dy + dz * dz);
 			}
-			boolean still = !held && (Math.sqrt(fastest) < SIDE_SPEED || keelRest > 0);
+			// (one just begun hasn't been seen to move yet)
+			boolean still = !held && (begun || asleep) && Math.sqrt(fastest) < SIDE_SPEED || !held && keelRest > 0;
+			begun = true;
 			if (keelRest > 0) {
 				keelRest--;
 			}
 			if (still && sideUp == 0) {
 				pickSide();
+			} else if (still && keelRest == 0 && side < 1.0F && frameNow()[1] * sideUp < -OTHER_SIDE) {
+				// (come to rest again on its other side: it's let go of first, and then laid on that one)
+				still = false;
 			}
 			side = Math.max(0.0F, Math.min(1.0F, side + (still ? SIDE_EASE : -SIDE_EASE)));
 			if (side == 0.0F && !still) {
@@ -710,6 +754,18 @@ public final class ClientRagdolls {
 			track.steady = was.steady;
 			track.tucked = was.tucked;
 			track.tuckedAt = was.tuckedAt;
+			track.armsWere = was.armsWere;
+			track.armsOff = was.armsOff;
+			track.rolledAt = was.rolledAt;
+			track.lay = was.lay;
+			track.begun = was.begun;
+			track.side = was.side;
+			track.sideBefore = was.sideBefore;
+			track.sideUp = was.sideUp;
+			track.loose = was.loose;
+			track.looseBefore = was.looseBefore;
+			track.slope = was.slope;
+			track.slopeBefore = was.slopeBefore;
 			track.steady.take(track.now, false);
 			System.arraycopy(was.now, 0, track.before, 0, track.before.length);
 			track.bendBefore = was.bendNow;
@@ -753,6 +809,9 @@ public final class ClientRagdolls {
 			return;
 		}
 		track.tucks(1.0F - balance.opened());
+		if (BalanceDraw.shown(balance, 1.0F) > 0.0F) {
+			track.armsWere(BalanceDraw.armWas(balance, true), BalanceDraw.armWas(balance, false));
+		}
 		track.handOver(balance.body.handover(track.rig), BalanceDraw.shown(balance, 1.0F), balance.until, null);
 	}
 
@@ -770,8 +829,7 @@ public final class ClientRagdolls {
 		if (track == null || track.unseen > age + LAY_GAP) {
 			return null;
 		}
-		return RagdollPose.of(track.rig, track.drawn(partialTicks), x, y, z, track.side(partialTicks), track.sideUp(), false, false, 0.0F,
-			track.loose(partialTicks), track.slope(partialTicks)).bend(track.drawnBends(partialTicks)).sized(track.pixel, track.settles(partialTicks)).steadied(track, partialTicks);
+		return track.laid(partialTicks, x, y, z, false, false, 0.0F).bend(track.drawnBends(partialTicks)).sized(track.pixel, track.settles(partialTicks)).steadied(track, partialTicks);
 	}
 
 	/** How the limbs of body {@code id} have been drawn as a ragdoll, null if it was none. */

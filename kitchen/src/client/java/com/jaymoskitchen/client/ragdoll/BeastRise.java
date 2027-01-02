@@ -116,6 +116,11 @@ final class BeastRise {
 		}
 		float t = Mth.clamp(frame.age() / frame.rise().ticks(), 0.0F, 1.0F);
 		float side = frame.rise().faceUp() ? 1.0F : -1.0F, lies = frame.lies();
+		if (frame.steady() != null) {
+			// (the side that's up as it's drawn: on its belly its physics can't tell, and told otherwise it would roll right round)
+			side = frame.steady().side(frame.rise().start(), frame.lay() == null ? 0.0F
+				: frame.lay().body.transformDirection(new Vector3f(1.0F, 0.0F, 0.0F)).y * -1.0F, side);
+		}
 		BeastRise out = new BeastRise(build, pixel, 1.0F - RisePose.smooth((t - HAND_BACK) / (1.0F - HAND_BACK)));
 		Vector3f pivot = new Vector3f(0.0F, build.leg, build.mid);
 

@@ -161,7 +161,8 @@ final class Sprawl {
 			made.boxes(own);
 			Matrix4f at = new Matrix4f();
 			Quaternionf rests = new Quaternionf();
-			for (int c = 0; c <= chain.length; c++) {
+			// (the first is the model's own root)
+			for (int c = 1; c <= chain.length; c++) {
 				PartPose rest = (c < chain.length ? chain[c] : part).getInitialPose();
 				Quaternionf own1 = new Quaternionf().rotationZYX(rest.zRot(), rest.yRot(), rest.xRot());
 				at.translate(rest.x(), rest.y(), rest.z()).rotate(own1);

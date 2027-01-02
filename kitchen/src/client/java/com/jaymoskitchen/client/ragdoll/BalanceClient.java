@@ -14,7 +14,6 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
-import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
@@ -56,8 +55,8 @@ public final class BalanceClient {
 	private static final double NEAR = 32.0;
 	/** How much of the pose comes in, and goes out, a tick; and how fast it comes back after another pose had the body. */
 	private static final float IN = 0.5F, OUT = 1.0F / 6.0F, BACK = 0.34F;
-	/** How fast the arms go to, and from, a guard or a swing, a tick. */
-	private static final float ARMS = 0.25F;
+	/** How fast the arms go to, and from, a guard or a swing, a tick; and how much faster or slower that gets in one. */
+	private static final float ARMS = 0.24F, ARMS_START = 0.08F;
 	/** The same for arms folded on the chest, which have further to go; and how fast they come out of the fold, a tick. */
 	private static final float FOLDED_ARMS = 1.0F / 6.0F, OPENS = 1.0F / 6.0F;
 	/** It's over once it has stood steady this long (ticks), and at the latest this long after the reel was to end. */
@@ -115,8 +114,8 @@ public final class BalanceClient {
 		private double x, y, z, pace, paceFrom;
 		private float weight, weightO, gate = 1.0F, gateO = 1.0F, open, openO, thrown, thrownO;
 		/** The right arm and the left: how far each is left to what it's at, now and a tick ago, and how far it's to be. */
-		private final float[] arms = new float[2], armsO = new float[2], armsTo = new float[2];
-		private boolean hid, armsSeen;
+		private final float[] arms = new float[2], armsO = new float[2], armsTo = new float[2], armsGo = new float[2];
+		private boolean hid, armsSeen, fresh;
 		/** How its arms were last drawn, if it's one that folds them. */
 		final BalanceDraw.Held held = new BalanceDraw.Held();
 		/** Its model folds its arms on its chest. */
@@ -127,7 +126,7 @@ public final class BalanceClient {
 
 		Track(LivingEntity entity, int seed) {
 			double height = entity.getDimensions(Pose.STANDING).height(), width = entity.getDimensions(Pose.STANDING).width();
-			this.build = Build.of(height, width).pixel(BalanceDraw.pixel(entity, height));
+			this.build = Build.of(height, width).pixel(BalanceDraw.whole(entity, height));
 			this.body = new BalanceBody(this.build, seed);
 			this.id = entity.getId();
 			this.who = entity.getUUID();
@@ -158,12 +157,8 @@ public final class BalanceClient {
 				float stride = stride(entity);
 				this.body.met(stride, -stride);
 				this.weight = this.weightO = 1.0F;
-				if (Math.abs(stride) > 0.1F) {
-					// (its arms swing with them, and have to come from there)
-					this.armsSeen = true;
-					Arrays.fill(this.arms, 1.0F);
-					Arrays.fill(this.armsO, 1.0F);
-				}
+				// (its arms have to come from there too: see #busy)
+				this.fresh = true;
 			}
 			this.body.shove(vx, vy, vz, height);
 			if (ticks > 0) {
@@ -232,10 +227,17 @@ public final class BalanceClient {
 			this.gateO = this.gate;
 			this.gate = this.hid ? 0.0F : Math.min(1.0F, this.gate + BACK);
 			this.hid = false;
-			float step = this.folds ? FOLDED_ARMS : ARMS;
 			for (int i = 0; i < 2; i++) {
 				this.armsO[i] = this.arms[i];
-				this.arms[i] += Mth.clamp((this.quiet ? 1.0F : this.armsTo[i]) - this.arms[i], -step, step);
+				float far = (this.quiet ? 1.0F : this.armsTo[i]) - this.arms[i];
+				if (this.folds) {
+					this.arms[i] += Mth.clamp(far, -FOLDED_ARMS, FOLDED_ARMS);
+					continue;
+				}
+				// (it gets going, and slows down again as it comes there)
+				float way = Math.signum(far), most = Math.min(ARMS, Math.max(0.0F, this.armsGo[i] * way) + ARMS_START);
+				this.armsGo[i] = way * Math.min(Math.abs(far), Math.min(most, Mth.sqrt(2.0F * ARMS_START * Math.abs(far))));
+				this.arms[i] += this.armsGo[i];
 			}
 			// (the engine hands the legs back the moment it stands at rest, as they're then where the game has them: the arms aren't)
 			this.thrownO = this.thrown;
@@ -271,12 +273,15 @@ public final class BalanceClient {
 			this.gate = this.gateO = this.thrown = this.thrownO = 0.0F;
 		}
 
-		/** How far (0 to 1) the right arm and the left are at something this frame: a guard, a swing, a weapon held up. */
-		void busy(float right, float left) {
+		/**
+		 * How far (0 to 1) the right arm and the left are at something this frame: a guard, a swing, a weapon held up. {@code folded}:
+		 * they're on its chest, and come out of there by themselves ({@link #open}); any others start from how the game has them.
+		 */
+		void busy(float right, float left, boolean folded) {
 			this.armsTo[0] = right;
 			this.armsTo[1] = left;
 			for (int i = 0; i < 2 && !this.armsSeen; i++) {
-				this.arms[i] = this.armsO[i] = this.quiet ? 1.0F : this.armsTo[i];
+				this.arms[i] = this.armsO[i] = this.quiet || this.fresh && !folded ? 1.0F : this.armsTo[i];
 			}
 			this.armsSeen = true;
 		}

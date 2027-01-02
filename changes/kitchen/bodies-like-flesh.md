@@ -14,6 +14,7 @@
 - **Getting up** starts from the way the body lies, with the feet planted once they're under it; arms and noses stay out of the ground.
 - **Animals getting up** start from the way they lie, fold their legs under and heave up one end at a time, cattle and sheep the hind end first.
 - **Lying down**, limp, dead or getting up, arms and legs keep out of the trunk, the head and each other, and elbows and knees fold without one half going into the other.
+- **Limp horses**, donkeys and mules that come down on their rump tip over to the side instead of sitting there upright.
 - **Animals lying limp** keep their legs, heads, tails and manes out of their trunks, each other and the ground.
 - **Broken posture**: one who reels from a blow is seen to step after it, and no longer slides with still feet.
 - **Held things**: an elbow bends with a weapon or a shield in the hand, and it stays in the fist, limp or getting up too.

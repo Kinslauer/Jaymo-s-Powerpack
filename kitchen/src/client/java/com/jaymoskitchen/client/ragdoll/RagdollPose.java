@@ -195,9 +195,65 @@ public final class RagdollPose {
 	/** Ground that rises less than this (a block along the body) is taken for level. */
 	private static final double LEVEL = 0.1;
 
+	/**
+	 * Which way a body drawn on its side lies, from tick to tick. The way its head points says nothing once it stands on end, and
+	 * can turn right round there in one tick: it then goes on lying the way it did, and comes round no faster than {@link #TURNS}.
+	 * And the turn from how its physics has it onto its side goes on round the way it went, or a body that has rolled over
+	 * meanwhile would be drawn flipping over when the other way becomes the shorter.
+	 */
+	static final class Lay {
+		/** The most it comes round in a tick (radians), and a head less level than this says less and less of its way. */
+		private static final float TURNS = 0.2F, LEVEL_HEAD = 0.35F;
+		private float before, now;
+		private Quaternionf off;
+
+		/** A tick on, its torso's {@code frame} (RagdollRig#frame). {@code drawn}: it's drawn on its side at all. */
+		void tick(float[] frame, boolean drawn) {
+			float level = (float) Math.sqrt(frame[3] * frame[3] + frame[5] * frame[5]);
+			// (stood on end, it will come down on its belly for all anyone knows)
+			float belly = Math.max(0.0F, LEVEL_HEAD - level) * Math.signum(frame[4]);
+			float way = (float) Math.atan2(frame[5] + belly * frame[8], frame[3] + belly * frame[6]);
+			before = now;
+			if (!drawn) {
+				before = now = way;
+				off = null;
+				return;
+			}
+			float turns = way - now;
+			turns -= (float) (Math.PI * 2.0) * Math.round(turns / (float) (Math.PI * 2.0));
+			now += Math.max(-TURNS, Math.min(TURNS, turns));
+		}
+
+		private float way(float partialTicks) {
+			return before + (now - before) * partialTicks;
+		}
+
+		/** {@code side} of the way from rotation {@code a} to {@code b} (rows of 3x3 matrices), on round the way it went. */
+		private float[] blend(float[] a, float[] b, float side) {
+			Quaternionf from = matrix(a).getNormalizedRotation(new Quaternionf());
+			Quaternionf turn = matrix(b).getNormalizedRotation(new Quaternionf()).mul(new Quaternionf(from).conjugate());
+			if (off == null || side >= 1.0F ? turn.w < 0.0F : turn.dot(off) < 0.0F) {
+				turn.mul(-1.0F);
+			}
+			off = new Quaternionf(turn);
+			float sin = (float) Math.sqrt(turn.x * turn.x + turn.y * turn.y + turn.z * turn.z);
+			if (sin > 1.0E-5F) {
+				float half = (float) Math.atan2(sin, turn.w) * side, k = (float) Math.sin(half) / sin;
+				turn.set(turn.x * k, turn.y * k, turn.z * k, (float) Math.cos(half));
+			}
+			return rows(turn.mul(from));
+		}
+	}
+
 	/** As above; {@code slope}: how the ground rises toward its head ({@link #slope}), which a body drawn on its side lies along. */
 	public static RagdollPose of(RagdollRig rig, double[] points, double ox, double oy, double oz, float side, int sideUp,
 		boolean onBack, boolean bird, float spin, float loose, float slope) {
+		return of(rig, points, ox, oy, oz, side, sideUp, onBack, bird, spin, loose, slope, null, 1.0F);
+	}
+
+	/** As above; {@code way}: how it has been drawn lying up to now ({@code partialTicks} into this tick), null if it's drawn once. */
+	static RagdollPose of(RagdollRig rig, double[] points, double ox, double oy, double oz, float side, int sideUp,
+		boolean onBack, boolean bird, float spin, float loose, float slope, Lay way, float partialTicks) {
 		int n = rig.count;
 		float[] x = new float[n], y = new float[n], z = new float[n];
 		for (int i = 0; i < n; i++) {
@@ -216,7 +272,10 @@ public final class RagdollPose {
 		if (onSide) {
 			// level along where the head points (or the belly, sat bolt upright), one side to the sky
 			float lx = now[3], lz = now[5];
-			if (lx * lx + lz * lz < 0.04F) {
+			if (way != null) {
+				lx = (float) Math.cos(way.way(partialTicks));
+				lz = (float) Math.sin(way.way(partialTicks));
+			} else if (lx * lx + lz * lz < 0.04F) {
 				lx = now[6];
 				lz = now[8];
 			}
@@ -240,7 +299,7 @@ public final class RagdollPose {
 				// rolled over: each of its axes turned about the way it lies (its head's), its back to the ground halfway
 				spin(lying, lx, lz, spin);
 			}
-			r = blend(r, rotation(lying, rest), side);
+			r = way != null && spin == 0.0F ? way.blend(r, rotation(lying, rest), side) : blend(r, rotation(lying, rest), side);
 		}
 		// the torso's middle now and standing
 		float mx = (x[0] + x[1] + x[2] + x[3]) * 0.25F, my = (y[0] + y[1] + y[2] + y[3]) * 0.25F,
@@ -517,7 +576,11 @@ public final class RagdollPose {
 	private static float[] blend(float[] a, float[] b, float t) {
 		Quaternionf qa = matrix(a).getNormalizedRotation(new Quaternionf());
 		Quaternionf qb = matrix(b).getNormalizedRotation(new Quaternionf());
-		Matrix3f m = new Matrix3f().set(qa.slerp(qb, t));
+		return rows(qa.slerp(qb, t));
+	}
+
+	private static float[] rows(Quaternionf turn) {
+		Matrix3f m = new Matrix3f().set(turn);
 		float[] out = new float[9];
 		for (int row = 0; row < 3; row++) {
 			for (int col = 0; col < 3; col++) {
@@ -688,6 +751,10 @@ public final class RagdollPose {
 	float tucked;
 	private float tucks;
 
+	/** The arms as the balance it fell out of had them, how far the first ones here were from that, and how much of it is left: see {@link ClientRagdolls.Track#armsWere}. */
+	Quaternionf[] armsWere, armsOff;
+	float rolls;
+
 	/** As {@link #fold}, with what's left of {@link #tucked} in it. */
 	private float drawn(int l) {
 		return l < 3 ? fold(l) + (BalanceDraw.TUCKED - fold(l)) * tucks : fold(l);
@@ -737,6 +804,16 @@ public final class RagdollPose {
 		return this;
 	}
 
+	private boolean whole;
+
+	/** Some models are made bigger than they're drawn up (a horse, a husk): a pixel of what hangs on {@code root} is that much bigger too. */
+	private void sized(ModelPart root) {
+		if (!whole) {
+			whole = true;
+			pixel *= root.getInitialPose().yScale();
+		}
+	}
+
 	/** It's a frame of {@code track}'s body: see {@link SteadyLimbs#right}. */
 	public RagdollPose steadied(ClientRagdolls.Track track, float partialTicks) {
 		track.steadies(this, partialTicks);
@@ -749,6 +826,7 @@ public final class RagdollPose {
 	 * elbow would be in the ground. To be called before {@link #body} is used too, as that is set right as well.
 	 */
 	public void settle(ModelPart root) {
+		sized(root);
 		if (settles <= 0.0F) {
 			return;
 		}
@@ -979,6 +1057,13 @@ public final class RagdollPose {
 			part.xRot = angles[l * 3];
 			part.yRot = angles[l * 3 + 1];
 			part.zRot = angles[l * 3 + 2];
+			if (armsWere != null && shape == RagdollRig.Shape.HUMANOID && (l == 1 || l == 2)) {
+				Quaternionf turn = BalanceDraw.turn(part);
+				if (armsOff[l - 1] == null) {
+					armsOff[l - 1] = new Quaternionf(turn).conjugate().mul(armsWere[l - 1]);
+				}
+				BalanceDraw.turn(part, turn.mul(new Quaternionf().slerp(armsOff[l - 1], rolls)));
+			}
 			if (tucks > 0.0F && (l == 1 || l == 2)) {
 				Vector3f at = new Vector3f();
 				Quaternionf from = new Quaternionf();

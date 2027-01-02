@@ -26,6 +26,8 @@ final class SteadyLimbs {
 	private final Vector3f[] ways = new Vector3f[TIPS.length];
 	private final float[] turned = new float[TIPS.length];
 	private final float[] x, y, z, frame = new float[9];
+	/** How low the physics' own points come. */
+	private double lowest;
 
 	SteadyLimbs(RagdollRig rig) {
 		this.rig = rig;
@@ -49,6 +51,10 @@ final class SteadyLimbs {
 				z[i] = (float) (points[i * 3 + 2] - points[2]);
 			}
 			RagdollRig.frame(x, y, z, frame);
+			lowest = Double.MAX_VALUE;
+			for (int i = 0; i < rig.count; i++) {
+				lowest = Math.min(lowest, points[i * 3 + 1] - rig.radius[i]);
+			}
 			for (int l = 0; l < TIPS.length; l++) {
 				limb(l, afresh);
 			}
@@ -82,6 +88,8 @@ final class SteadyLimbs {
 			now[o] = now[root * 3] + length * (frame[0] * way.x + frame[3] * way.y + frame[6] * way.z);
 			now[o + 1] = now[root * 3 + 1] + length * (frame[1] * way.x + frame[4] * way.y + frame[7] * way.z);
 			now[o + 2] = now[root * 3 + 2] + length * (frame[2] * way.x + frame[5] * way.y + frame[8] * way.z);
+			// (left behind by a body that strikes the ground, it isn't left in the ground)
+			now[o + 1] = Math.max(now[o + 1], lowest + rig.radius[tip]);
 		}
 		ways[l] = way;
 		turned[l] = turns;
@@ -186,6 +194,10 @@ final class SteadyLimbs {
 			return seen != null && when == time;
 		}
 
+		boolean known() {
+			return seen != null;
+		}
+
 		/** It's drawn at {@code time} as it was the last time. */
 		void stays(double time) {
 			if (seen != null) {
@@ -266,6 +278,21 @@ final class SteadyLimbs {
 		}
 		folding[i] = goes / passed;
 		return folds[i] += goes;
+	}
+
+	private long rose = Long.MIN_VALUE;
+	private float up;
+
+	/**
+	 * Which side of a beast is up (1 its right, -1 its left) in the rise that began at {@code start}: {@code lies}, how far up (the
+	 * sine) its right was as it was drawn lying, if that says it, or as the rise was told ({@code told}). The same to its end.
+	 */
+	float side(long start, float lies, float told) {
+		if (rose != start) {
+			rose = start;
+			up = Math.abs(lies) > 0.2F ? Math.signum(lies) : told;
+		}
+		return up;
 	}
 
 	/** The arms of a body getting up ({@link RisePose}), when each was last seen, and how far one goes in a tick (radians). */

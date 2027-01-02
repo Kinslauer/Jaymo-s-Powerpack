@@ -101,6 +101,7 @@ final class BeastDraw {
 		track.body.sample(partialTicks, frame.pose);
 		frame.looks = Mth.wrapDegrees(track.neck(partialTicks) - state.yRot);
 		state.setData(KEY, frame);
+		state.walkAnimationSpeed = Math.min(state.walkAnimationSpeed, track.walk(partialTicks));
 	}
 
 	/** How much of a body's pose shows while nothing else has it. */

@@ -177,6 +177,13 @@ public final class LooseParts {
 			chainMat.identity();
 			chainTurn.identity();
 			for (ModelPart p : node.chain) {
+				if (p == root) {
+					// (a model made bigger as a whole: what it's laid by knows its parts as they are on their root, and how big a pixel of them is)
+					if (lies == null) {
+						chainMat.translate(p.x, p.y, p.z).scale(p.xScale, p.yScale, p.zScale);
+					}
+					continue;
+				}
 				chainMat.translate(p.x, p.y, p.z).rotate(partTurn.rotationZYX(p.zRot, p.yRot, p.xRot));
 				chainTurn.mul(partTurn);
 			}
@@ -221,6 +228,9 @@ public final class LooseParts {
 			Quaternionf turned = bend.mul(standing);
 			SteadyLimbs.Seen seen = motion.seen.get(node.path);
 			if (seen != null && seen.drawn(time)) {
+				turned = seen.last();
+			} else if (time < 0.0F && seen != null && seen.known()) {
+				// (as it was last drawn, out of the ground and the trunk)
 				turned = seen.last();
 			} else if (lies != null) {
 				if (seen == null) {
