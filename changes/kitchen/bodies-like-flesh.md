@@ -11,6 +11,7 @@
 - **Animals** that go limp while catching themselves do the same, and nobody hops up by a foot's thickness as they go limp.
 - **Getting up** starts from the way the body lies, with the feet planted once they're under it; arms and noses stay out of the ground.
 - **Animals getting up** start from the way they lie, fold their legs under and heave up one end at a time, cattle and sheep the hind end first.
+- **Lying down**, limp, dead or getting up, arms and legs keep out of the trunk, the head and each other, and elbows and knees fold without one half going into the other.
 - **Held things**: an elbow bends with a weapon or a shield in the hand, and it stays in the fist.
 - **Hurt legs and shields**: with Jaymo's Powers, a mob with a badly hurt leg limps on planted feet. Anyone standing behind a
   raised shield sets their legs. With Entity Model Features installed, the game's own mobs are left as they were.

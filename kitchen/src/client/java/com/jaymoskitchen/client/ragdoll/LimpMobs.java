@@ -39,7 +39,7 @@ public final class LimpMobs {
 			track.sideUp(), false, false, 0.0F, track.loose(partialTicks)).bend(track.drawnBends(partialTicks));
 		track.leaves(pose, partialTicks);
 		if (entity instanceof LivingEntity living) {
-			pose.sized(track.pixel(living), track.settles(partialTicks));
+			pose.sized(track.pixel(living), track.settles(partialTicks)).steadied(track, partialTicks);
 		}
 		if (track.rig.shape != RagdollRig.Shape.HUMANOID) {
 			float scale = state instanceof LivingEntityRenderState living ? living.scale : 1.0F;

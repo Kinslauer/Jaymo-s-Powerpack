@@ -15,6 +15,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import java.util.Iterator;
+import java.util.List;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -97,6 +98,7 @@ public final class BalanceClient {
 	static final class Track {
 		final BalanceBody body;
 		final Build build;
+		final int id;
 		/** Goes on over a scene's pose: a film asked for it. */
 		boolean overScene;
 		/** Nothing to draw it on: a model with no legs we know. Gone at the next tick. */
@@ -116,6 +118,7 @@ public final class BalanceClient {
 			double height = entity.getDimensions(Pose.STANDING).height(), width = entity.getDimensions(Pose.STANDING).width();
 			this.build = Build.of(height, width).pixel(BalanceDraw.pixel(entity, height));
 			this.body = new BalanceBody(this.build, seed);
+			this.id = entity.getId();
 			this.body.place(entity.getX(), entity.getY(), entity.getZ(), entity.yBodyRot);
 			// who falls is the server's say
 			this.body.mayFall(false);
@@ -268,8 +271,11 @@ public final class BalanceClient {
 		ClientTickEvents.END_CLIENT_TICK.register(BeastClient::tick);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> clear());
 		ClientEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
-			TRACKS.remove(entity.getId());
-			LEFT.remove(entity.getId());
+			// (one that died: its corpse may take over from it)
+			Track gone = TRACKS.remove(entity.getId());
+			if (gone != null) {
+				LEFT.put(entity.getId(), gone);
+			}
 			BeastClient.forget(entity.getId());
 		});
 	}
@@ -322,6 +328,32 @@ public final class BalanceClient {
 		Track track = TRACKS.remove(id);
 		Track left = LEFT.remove(id);
 		return track != null ? track : left;
+	}
+
+	/** As {@link #leaving}, for the corpse of a body that died catching its balance: the nearest one gone from about there. */
+	static @Nullable Track died(double x, double y, double z) {
+		Track found = null;
+		double nearest = ABOUT * ABOUT;
+		for (Int2ObjectMap<Track> tracks : List.of(LEFT, TRACKS)) {
+			for (Track track : tracks.values()) {
+				double d = (track.x - x) * (track.x - x) + (track.z - z) * (track.z - z);
+				if (d < nearest && Math.abs(track.y - y) < 2.0 * ABOUT && (d < THERE * THERE || !alive(track.id))) {
+					nearest = d;
+					found = track;
+				}
+			}
+		}
+		return found == null ? null : leaving(found.id);
+	}
+
+	/** A corpse is no further from where its body stood (blocks). */
+	static final double ABOUT = 1.5;
+	/** Nearer than this it's the same body even if the word of its death hasn't come yet: two can't stand in one spot. */
+	static final double THERE = 0.2;
+
+	static boolean alive(int id) {
+		Minecraft minecraft = Minecraft.getInstance();
+		return minecraft.level != null && minecraft.level.getEntity(id) instanceof LivingEntity entity && !entity.isDeadOrDying();
 	}
 
 	private static void clear() {
@@ -391,7 +423,7 @@ public final class BalanceClient {
 			if (!(minecraft.level.getEntity(e.getIntKey()) instanceof LivingEntity entity)) {
 				all.remove();
 			} else if (!BalanceShoves.onFeet(entity)) {
-				if (MobRagdolls.isLimp(entity) || LivingRagdolls.isLimp(entity)) {
+				if (entity.isDeadOrDying() || MobRagdolls.isLimp(entity) || LivingRagdolls.isLimp(entity)) {
 					LEFT.put(e.getIntKey(), e.getValue());
 				}
 				all.remove();

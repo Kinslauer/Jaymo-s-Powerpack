@@ -68,8 +68,14 @@ public final class ClientRagdolls {
 		/** A pixel of its model as it's drawn (blocks); 0 until it's been asked for ({@link #pixel}). */
 		private double pixel;
 
-		/** That, of a person's model (0 for anything else): asked of its renderer once. */
-		public double pixel(net.minecraft.world.entity.LivingEntity entity) {
+		private static final double PLAYER_PIXEL = 0.9375 / 16.0;
+
+		/** That, of a person's model (0 for anything else): asked of its renderer once. {@code entity}: whose, null for a player. */
+		public double pixel(net.minecraft.world.entity.@Nullable LivingEntity entity) {
+			if (entity == null) {
+				// (a dead player, as players are drawn)
+				return rig.shape == RagdollRig.Shape.HUMANOID ? PLAYER_PIXEL : 0.0;
+			}
 			if (pixel == 0.0 && rig.shape == RagdollRig.Shape.HUMANOID) {
 				// (asking draws up a state of it, which comes by here again)
 				pixel = 1.0E-9;
@@ -91,7 +97,11 @@ public final class ClientRagdolls {
 			this.id = id;
 			this.before = new double[rig.count * 3];
 			this.now = new double[rig.count * 3];
+			this.steady = new SteadyLimbs(rig);
 		}
+
+		/** Its points as they're drawn. */
+		private SteadyLimbs steady;
 
 		/** Its knees and elbows bent (radians) a tick ago and now (see RagdollBody#bends), null for straight limbs. */
 		float[] bendBefore, bendNow;
@@ -99,7 +109,25 @@ public final class ClientRagdolls {
 		/** Takes in this tick's bends: {@code jump} starts there rather than easing from the last. */
 		void bend(float[] bends, boolean jump) {
 			bendBefore = jump ? bends : bendNow;
-			bendNow = bends;
+			bendNow = jump ? bends : eased(bendNow, bends);
+		}
+
+		/** A knee or elbow bends and straightens by no more than this a tick (radians). */
+		private static final float BENDS = 0.25F;
+
+		/**
+		 * {@code to}, as near to it as the limbs bent {@code from} come in a tick: on the ticks a body strikes the ground the physics
+		 * bends one right over or straight at once. Its hand or foot is where it is however far it's bent (RagdollPose#bend).
+		 */
+		static float[] eased(float[] from, float[] to) {
+			if (from == null || to == null || from.length != to.length) {
+				return to;
+			}
+			float[] out = new float[to.length];
+			for (int i = 0; i < out.length; i++) {
+				out[i] = from[i] + Math.max(-BENDS, Math.min(BENDS, to[i] - from[i]));
+			}
+			return out;
 		}
 
 		/**
@@ -215,8 +243,8 @@ public final class ClientRagdolls {
 		private void met(float partialTicks) {
 			double time = clock + partialTicks, on = coasted(time);
 			for (int i = 0; i < from.length; i++) {
-				double moves = now[i] - before[i];
-				from[i] += origin[i] + going[i] * on - before[i] - moves * partialTicks;
+				double moves = steady.now[i] - steady.before[i];
+				from[i] += origin[i] + going[i] * on - steady.before[i] - moves * partialTicks;
 				going[i] -= moves;
 			}
 			over = Math.max(over - Math.max(0.0, on), 3.0);
@@ -234,9 +262,9 @@ public final class ClientRagdolls {
 		/** The longest it goes on by itself, its ragdoll not heard of again (ticks). */
 		private static final double COASTS = 2.0;
 
-		/** Every point as it's drawn: {@link #points}, out of the balance it fell from over its first moments. */
+		/** Every point as it's drawn: {@link SteadyLimbs}', out of the balance it fell from over its first moments. */
 		public double[] drawn(float partialTicks) {
-			double[] out = points(partialTicks);
+			double[] out = steady.points(partialTicks);
 			if (from != null && alone) {
 				double time = clock + partialTicks;
 				if (started < 0.0) {
@@ -262,6 +290,12 @@ public final class ClientRagdolls {
 		/** How far its limbs are settled onto its points ({@link RagdollPose#settle}): not yet as it takes over from a balance. */
 		public float settles(float partialTicks) {
 			return 1.0F - (float) handed(partialTicks);
+		}
+
+		/** {@code pose} of it is the one for this frame: it's set right from how the last one was. */
+		void steadies(RagdollPose pose, float partialTicks) {
+			pose.steady = steady;
+			pose.time = clock + partialTicks;
 		}
 
 		/** What is left of the rest of the balance's pose, for a body on four legs. */
@@ -557,19 +591,24 @@ public final class ClientRagdolls {
 			fill(track.now, snapshot);
 			System.arraycopy(track.now, 0, track.before, 0, track.now.length);
 			track.bend(snapshot.bendRadians(), true);
+			track.steady.take(track.now, true);
 			if (snapshot.asleep()) {
 				track.onSide();
 			}
-			handOver(id, track);
+			if (!goesOn(track)) {
+				handOver(id, track);
+			}
 		} else if (track.unseen > GAP_TICKS) {
 			// silent a while (carried, asleep): it starts where it is now rather than sliding from where it was
 			fill(track.now, snapshot);
 			System.arraycopy(track.now, 0, track.before, 0, track.now.length);
+			track.steady.take(track.now, true);
 			track.bend(snapshot.bendRadians(), true);
 			handOver(id, track);
 		} else {
 			System.arraycopy(track.now, 0, track.before, 0, track.now.length);
 			fill(track.now, snapshot);
+			track.steady.take(track.now, false);
 			track.moved = true;
 			track.bend(snapshot.bendRadians(), false);
 		}
@@ -586,11 +625,13 @@ public final class ClientRagdolls {
 			TRACKS.put(id, track);
 			copy(track.now, body);
 			System.arraycopy(track.now, 0, track.before, 0, track.now.length);
+			track.steady.take(track.now, true);
 			track.bend(body.bends(), true);
 			handOver(id, track);
 		} else {
 			System.arraycopy(track.now, 0, track.before, 0, track.now.length);
 			copy(track.now, body);
+			track.steady.take(track.now, false);
 			track.moved = true;
 			track.bend(body.bends(), false);
 		}
@@ -599,10 +640,48 @@ public final class ClientRagdolls {
 		track.asleep = body.asleep();
 	}
 
+	/** No point of the same body is further than this from where it was the tick before (blocks). */
+	private static final double SAME = 0.7;
+
+	/** A corpse of a body that died lying limp: it's drawn on from how that one was. False if {@code track} isn't one. */
+	private static boolean goesOn(Track track) {
+		Minecraft minecraft = Minecraft.getInstance();
+		if (minecraft.level == null || !(minecraft.level.getEntity(track.id) instanceof CorpseEntity)) {
+			return false;
+		}
+		for (Track was : TRACKS.values()) {
+			if (was == track || was.unseen > GAP_TICKS || was.rig.shape != track.rig.shape || was.rig.count != track.rig.count
+				|| minecraft.level.getEntity(was.id) instanceof net.minecraft.world.entity.LivingEntity living && !living.isDeadOrDying()
+				|| minecraft.level.getEntity(was.id) instanceof CorpseEntity || !near(was.now, track.now)) {
+				continue;
+			}
+			track.steady = was.steady;
+			track.steady.take(track.now, false);
+			System.arraycopy(was.now, 0, track.before, 0, track.before.length);
+			track.bendBefore = was.bendNow;
+			track.bendNow = Track.eased(was.bendNow, track.bendNow);
+			return true;
+		}
+		return false;
+	}
+
+	private static boolean near(double[] a, double[] b) {
+		for (int i = 0; i < a.length; i += 3) {
+			double x = a[i] - b[i], y = a[i + 1] - b[i + 1], z = a[i + 2] - b[i + 2];
+			if (x * x + y * y + z * z > SAME * SAME) {
+				return false;
+			}
+		}
+		return true;
+	}
+
 	/** A ragdoll beginning: if its body was catching its balance as it went, it's drawn falling out of that pose. */
 	private static void handOver(int id, Track track) {
 		if (track.rig.shape == RagdollRig.Shape.QUADRUPED) {
 			BeastClient.Track beast = BeastClient.leaving(id);
+			if (beast == null && corpse(id)) {
+				beast = BeastClient.died(track.now[0], track.now[1], track.now[2]);
+			}
 			if (beast != null && !beast.useless) {
 				float share = BeastDraw.shown(beast, 1.0F);
 				track.handOver(beast.handover(track.rig), share, beast.until, beast.leaves(share));
@@ -610,13 +689,21 @@ public final class ClientRagdolls {
 			return;
 		}
 		BalanceClient.Track balance = track.rig.shape == RagdollRig.Shape.HUMANOID ? BalanceClient.leaving(id) : null;
+		if (balance == null && track.rig.shape == RagdollRig.Shape.HUMANOID && corpse(id)) {
+			balance = BalanceClient.died(track.now[0], track.now[1], track.now[2]);
+		}
 		Minecraft minecraft = Minecraft.getInstance();
-		if (balance == null || minecraft.getCameraEntity() != null && minecraft.getCameraEntity().getId() == id
+		if (balance == null || minecraft.getCameraEntity() != null && minecraft.getCameraEntity().getId() == balance.id
 			&& minecraft.options.getCameraType().isFirstPerson()) {
 			// (your own body in first person wasn't drawn with it)
 			return;
 		}
 		track.handOver(balance.body.handover(track.rig), BalanceDraw.shown(balance, 1.0F), balance.until, null);
+	}
+
+	private static boolean corpse(int id) {
+		Minecraft minecraft = Minecraft.getInstance();
+		return minecraft.level != null && minecraft.level.getEntity(id) instanceof CorpseEntity;
 	}
 
 	/**
@@ -629,7 +716,13 @@ public final class ClientRagdolls {
 			return null;
 		}
 		return RagdollPose.of(track.rig, track.drawn(partialTicks), x, y, z, track.side(partialTicks), track.sideUp(), false, false, 0.0F,
-			track.loose(partialTicks)).bend(track.drawnBends(partialTicks)).sized(track.pixel, track.settles(partialTicks));
+			track.loose(partialTicks)).bend(track.drawnBends(partialTicks)).sized(track.pixel, track.settles(partialTicks)).steadied(track, partialTicks);
+	}
+
+	/** How the limbs of body {@code id} have been drawn as a ragdoll, null if it was none. */
+	static @Nullable SteadyLimbs steady(int id) {
+		Track track = TRACKS.get(id);
+		return track == null ? null : track.steady;
 	}
 
 	/** A ragdoll that went quiet this long (ticks) before a rise isn't what it rises from. */
@@ -722,6 +815,7 @@ public final class ClientRagdolls {
 				entity instanceof CorpseEntity corpse && corpse.keeling());
 			if (!track.fresh) {
 				System.arraycopy(track.now, 0, track.before, 0, track.now.length);
+				track.steady.take(track.now, false);
 				if (++track.unseen > FORGET_TICKS && minecraft.level.getEntity(entry.getIntKey()) == null) {
 					it.remove();
 				}

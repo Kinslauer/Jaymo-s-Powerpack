@@ -19,7 +19,7 @@ import org.jspecify.annotations.Nullable;
  */
 final class RiseFloor {
 	/** The parts that count, and those of them that fold, with how far down (pixels). */
-	private static final String[] PARTS = {"head", "right_arm", "left_arm", "right_leg", "left_leg", "body"};
+	static final String[] PARTS = {"head", "right_arm", "left_arm", "right_leg", "left_leg", "body"};
 	private static final float[] FOLDS = {0.0F, LimbFolds.ELBOW, LimbFolds.ELBOW, LimbFolds.KNEE, LimbFolds.KNEE, 0.0F};
 	/** A robe's box goes on below where its cloth is painted: a trunk counts this far down from the neck (pixels). */
 	private static final float TRUNK = 13.0F;
@@ -27,6 +27,11 @@ final class RiseFloor {
 	private static final Map<ModelPart, float[][][]> BOXES = new WeakHashMap<>();
 
 	private RiseFloor() {
+	}
+
+	/** The boxes of the model under {@code root}: for each of {@link #PARTS}, min and max x y z (pixels, from the part's pivot). */
+	static float[][][] boxesOf(ModelPart root) {
+		return BOXES.computeIfAbsent(root, RiseFloor::boxes);
 	}
 
 	private static float[][][] boxes(ModelPart root) {
@@ -129,7 +134,7 @@ final class RiseFloor {
 
 	/** As above, of parts {@code from} up to {@code to} only (0 the head, 1 and 2 the arms, 3 and 4 the legs, 5 the trunk). */
 	static float lowest(ModelPart root, Matrix4f body, Quaternionf[] turns, float[] bends, float pixel, float origin, int from, int to) {
-		float[][][] boxes = BOXES.computeIfAbsent(root, RiseFloor::boxes);
+		float[][][] boxes = boxesOf(root);
 		float low = Float.MAX_VALUE;
 		Vector3f v = new Vector3f();
 		Quaternionf fold = new Quaternionf();

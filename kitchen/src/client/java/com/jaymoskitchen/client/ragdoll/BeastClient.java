@@ -22,6 +22,7 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.util.Iterator;
+import java.util.List;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
@@ -140,6 +141,7 @@ final class BeastClient {
 		private float nods;
 		/** When its latest pose is the one to be drawn ({@link ClientRagdolls#clock}). */
 		double until;
+		final int id;
 		/** How long ago it went limp (ticks). */
 		private int left;
 
@@ -147,6 +149,7 @@ final class BeastClient {
 			this.build = build;
 			this.pixel = BalanceDraw.pixel(entity, entity.getDimensions(Pose.STANDING).height());
 			this.body = new BeastBody(build, seed);
+			this.id = entity.getId();
 			this.body.place(entity.getX(), entity.getY(), entity.getZ(), entity.yBodyRot);
 			// who falls is the server's say
 			this.body.mayFall(false);
@@ -340,9 +343,28 @@ final class BeastClient {
 		}
 	}
 
+	/** The body is gone; if it died, its corpse may take over from it ({@link #died}). */
 	static void forget(int id) {
-		TRACKS.remove(id);
-		LEFT.remove(id);
+		Track gone = TRACKS.remove(id);
+		if (gone != null) {
+			LEFT.put(id, gone);
+		}
+	}
+
+	/** As {@link BalanceClient#died}, for one on four legs. */
+	static @Nullable Track died(double x, double y, double z) {
+		Track found = null;
+		double nearest = BalanceClient.ABOUT * BalanceClient.ABOUT;
+		for (Int2ObjectMap<Track> tracks : List.of(LEFT, TRACKS)) {
+			for (Track track : tracks.values()) {
+				double d = (track.x - x) * (track.x - x) + (track.z - z) * (track.z - z);
+				if (d < nearest && Math.abs(track.y - y) < 2.0 * BalanceClient.ABOUT && (d < BalanceClient.THERE * BalanceClient.THERE || !BalanceClient.alive(track.id))) {
+					nearest = d;
+					found = track;
+				}
+			}
+		}
+		return found == null ? null : leaving(found.id);
 	}
 
 	/** As {@link BalanceClient#leaving}, for one on four legs. */
@@ -406,7 +428,7 @@ final class BeastClient {
 			if (!(minecraft.level.getEntity(e.getIntKey()) instanceof LivingEntity entity)) {
 				all.remove();
 			} else if (!onFours(entity)) {
-				if (MobRagdolls.isLimp(entity) || LivingRagdolls.isLimp(entity)) {
+				if (entity.isDeadOrDying() || MobRagdolls.isLimp(entity) || LivingRagdolls.isLimp(entity)) {
 					LEFT.put(e.getIntKey(), e.getValue());
 				}
 				all.remove();

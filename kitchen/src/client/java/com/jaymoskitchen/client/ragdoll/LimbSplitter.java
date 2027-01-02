@@ -30,8 +30,9 @@ import org.joml.Vector3f;
  * hidden and the two halves shown. A second skin on the limb (a player's sleeve or trouser leg) is cut with it, and so
  * is anything drawn by a model of the same build (armour), since each model's limbs are split the same way.
  * <p>
- * The lower half turns about the outer edge of the bend, the front of a knee or the back of an elbow, as in a person:
- * the two halves stay joined along that edge and only overlap on the inner side, so no gap opens.
+ * The lower half turns about the middle of the limb, and the cut itself is tilted halfway between the two, so that they
+ * meet in one slanted face: nothing of the one is inside the other, and no gap opens. {@code KneeBend} folds a standing
+ * body's limbs the same way, so a limb doesn't change its shape as its body gets up.
  */
 final class LimbSplitter {
 	static final String UPPER = "jaymoskitchen_upper";
@@ -40,12 +41,13 @@ final class LimbSplitter {
 	private static final float EDGE = 1.0E-3F;
 	/** Limbs shorter than this many pixels, or not clearly longer than they are thick, are left whole. */
 	private static final float MIN_LENGTH = 6.0F;
-	/** The lower half is a hair narrower: where the halves overlap at a bend, their sides would otherwise flicker. */
+	/** The lower half is a hair narrower: past the deepest tilt of the cut the halves overlap, and their sides would flicker. */
 	private static final float LOWER_WIDTH = 0.985F;
+	/** The cut tilts at most this far (radians), as KneeBend's, so a very deep bend doesn't stretch it out of shape. */
+	private static final float MOST_TILT = 0.8F;
 
 	/**
-	 * A limb that has halves: the limb, its halves, how thick it is front to back (pixels), and the second skins on it cut
-	 * with it.
+	 * A limb that has halves: the limb, its halves, and the second skins on it cut with it.
 	 * <p>
 	 * Andy (2026-12-23): "the zombies are shambling at me and floating, they DONT have any limbs, they are torsos". Each
 	 * split used to keep whether the limb's cubes were hidden when it was made, and put that back every time the model was
@@ -56,16 +58,14 @@ final class LimbSplitter {
 	 */
 	static final class Split {
 		final ModelPart limb, upper, lower;
-		final float thickness;
 		final List<Overlay> overlays;
 		/** Whether {@link #show} hid the limb's own cubes (they were drawn till then), for {@link #rest} to show them again. */
 		boolean hidByShow;
 
-		Split(ModelPart limb, ModelPart upper, ModelPart lower, float thickness, List<Overlay> overlays) {
+		Split(ModelPart limb, ModelPart upper, ModelPart lower, List<Overlay> overlays) {
 			this.limb = limb;
 			this.upper = upper;
 			this.lower = lower;
-			this.thickness = thickness;
 			this.overlays = overlays;
 		}
 	}
@@ -115,10 +115,9 @@ final class LimbSplitter {
 
 	/**
 	 * The limb's two halves, made on first use ({@code root}: the model it belongs to, so they can be hidden again when
-	 * that model is drawn for a living mob; {@code knee}: a leg, which bends at its front edge, else an arm, at its back).
-	 * Null when the limb stays whole.
+	 * that model is drawn for a living mob). Null when the limb stays whole.
 	 */
-	static Split split(ModelPart root, ModelPart limb, boolean knee) {
+	static Split split(ModelPart root, ModelPart limb) {
 		List<Split> known = BY_ROOT.computeIfAbsent(root, r -> new ArrayList<>());
 		for (Split split : known) {
 			if (split.limb == limb) {
@@ -128,7 +127,7 @@ final class LimbSplitter {
 		if (WHOLE.containsKey(limb)) {
 			return null;
 		}
-		Split made = make(limb, knee);
+		Split made = make(limb);
 		if (made == null) {
 			WHOLE.put(limb, Boolean.TRUE);
 			return null;
@@ -137,7 +136,7 @@ final class LimbSplitter {
 		return made;
 	}
 
-	private static Split make(ModelPart limb, boolean knee) {
+	private static Split make(ModelPart limb) {
 		float plane = planeOf(limb);
 		if (Float.isNaN(plane)) {
 			return null;
@@ -151,8 +150,7 @@ final class LimbSplitter {
 			maxX = Math.max(maxX, cube.maxX);
 			maxZ = Math.max(maxZ, cube.maxZ);
 		}
-		// a model faces toward minus z, so that side of the limb is its front
-		float pivotX = (minX + maxX) * 0.5F, pivotZ = knee ? minZ : maxZ;
+		float pivotX = (minX + maxX) * 0.5F, pivotZ = (minZ + maxZ) * 0.5F;
 		List<ModelPart.Cube> upper = new ArrayList<>();
 		List<ModelPart.Cube> lower = new ArrayList<>();
 		for (ModelPart.Cube cube : cubes) {
@@ -194,7 +192,7 @@ final class LimbSplitter {
 		children.put(UPPER, upperPart);
 		children.put(LOWER, lowerPart);
 		access.jaymoskitchen$setChildren(children);
-		return new Split(limb, upperPart, lowerPart, maxZ - minZ, overlays);
+		return new Split(limb, upperPart, lowerPart, overlays);
 	}
 
 	/**
@@ -210,19 +208,25 @@ final class LimbSplitter {
 		split.lower.visible = true;
 		split.lower.resetPose();
 		split.lower.xRot = bend;
-		// past a right angle the far corner of the lower half's cut end would come out through the upper half: it slides
-		// out along its own length
-		float cos = (float) Math.cos(bend);
-		float slide = cos >= 0.0F ? 0.0F : split.thickness * -cos / Math.max(Math.abs((float) Math.sin(bend)), 0.1F);
-		split.lower.y += slide * cos;
-		split.lower.z += slide * (float) Math.sin(bend);
+		tilt(split.upper, bend);
+		tilt(split.lower, bend);
 		for (Overlay overlay : split.overlays) {
+			tilt(overlay.upper, bend);
+			tilt(overlay.lower, bend);
 			// whether it shows at all is the game's to say (a player can turn each sleeve off)
 			overlay.upper.visible = overlay.whole.visible;
 			overlay.lower.visible = overlay.whole.visible;
 			if (!overlay.whole.skipDraw) {
 				overlay.whole.skipDraw = true;
 				overlay.hidByShow = true;
+			}
+		}
+	}
+
+	private static void tilt(ModelPart half, float bend) {
+		for (ModelPart.Cube cube : ((ModelPartAccessor) (Object) half).jaymoskitchen$cubes()) {
+			if (cube instanceof Half cut) {
+				cut.bend = bend;
 			}
 		}
 	}
@@ -287,7 +291,7 @@ final class LimbSplitter {
 		}
 		if (!up.isEmpty()) {
 			ModelPart.Cube made = cube(cube.minX, cube.minY, cube.minZ, cube.maxX, Math.min(cube.maxY, plane), cube.maxZ, up, 0.0F, 0.0F, 0.0F,
-				1.0F);
+				1.0F, plane, pivotZ, false);
 			if (made == null) {
 				return false;
 			}
@@ -295,7 +299,7 @@ final class LimbSplitter {
 		}
 		if (!low.isEmpty()) {
 			ModelPart.Cube made = cube(cube.minX, Math.max(cube.minY, plane), cube.minZ, cube.maxX, cube.maxY, cube.maxZ, low, pivotX, plane,
-				pivotZ, LOWER_WIDTH);
+				pivotZ, LOWER_WIDTH, 0.0F, 0.0F, true);
 			if (made == null) {
 				return false;
 			}
@@ -306,10 +310,10 @@ final class LimbSplitter {
 
 	/**
 	 * A cube with the given faces, moved by minus the offset. The game only builds cubes from a texture layout, so one is
-	 * built with the right number of faces and its faces are then replaced.
+	 * built with the right number of faces and its faces are then replaced. {@code cut}, {@code middle}, {@code below}: see {@link Half}.
 	 */
 	private static ModelPart.Cube cube(float minX, float minY, float minZ, float maxX, float maxY, float maxZ, List<ModelPart.Polygon> faces,
-		float offsetX, float offsetY, float offsetZ, float widthX) {
+		float offsetX, float offsetY, float offsetZ, float widthX, float cut, float middle, boolean below) {
 		Direction[] directions = Direction.values();
 		if (faces.size() > directions.length) {
 			return null;
@@ -318,7 +322,7 @@ final class LimbSplitter {
 		for (int i = 0; i < faces.size(); i++) {
 			sides.add(directions[i]);
 		}
-		ModelPart.Cube cube = new Half(minX - offsetX, minY - offsetY, minZ - offsetZ, maxX - minX, maxY - minY, maxZ - minZ, sides);
+		ModelPart.Cube cube = new Half(minX - offsetX, minY - offsetY, minZ - offsetZ, maxX - minX, maxY - minY, maxZ - minZ, sides, cut, middle, below);
 		if (cube.polygons.length != faces.size()) {
 			return null;
 		}
@@ -340,19 +344,37 @@ final class LimbSplitter {
 	 * of the skin (Andy, 2026-12-10: Vanilla+ corpses with gingham arms and legs, his bandana's checks).
 	 */
 	private static final class Half extends ModelPart.Cube {
-		Half(float x, float y, float z, float width, float height, float depth, Set<Direction> sides) {
+		/** Where the limb was cut (this half's own y), the limb's middle there (z), and whether this is the half below the cut. */
+		private final float cut, middle;
+		private final boolean below;
+		/** How far the limb is bent now (radians). */
+		float bend;
+
+		Half(float x, float y, float z, float width, float height, float depth, Set<Direction> sides, float cut, float middle, boolean below) {
 			super(0, 0, x, y, z, width, height, depth, 0.0F, 0.0F, 0.0F, false, 64.0F, 64.0F, sides);
+			this.cut = cut;
+			this.middle = middle;
+			this.below = below;
 		}
 
 		@Override
 		public void compile(PoseStack.Pose pose, VertexConsumer buffer, int light, int overlay, int color) {
 			Matrix4f matrix = pose.pose();
 			Vector3f scratch = new Vector3f();
+			float tilt = (float) Math.tan(Math.max(-MOST_TILT, Math.min(MOST_TILT, this.bend * 0.5F)));
+			float sin = (float) Math.sin(this.bend), cos = (float) Math.cos(this.bend);
 			for (ModelPart.Polygon polygon : this.polygons) {
 				Vector3f normal = pose.transformNormal(polygon.normal(), scratch);
 				float nx = normal.x(), ny = normal.y(), nz = normal.z();
 				for (ModelPart.Vertex vertex : polygon.vertices()) {
-					Vector3f at = matrix.transformPosition(vertex.worldX(), vertex.worldY(), vertex.worldZ(), scratch);
+					float y = vertex.y(), z = vertex.z();
+					if (Math.abs(y - this.cut) < EDGE) {
+						// on the cut, tilted halfway; the lower half has the same corner, seen from how it's turned
+						float deep = z - this.middle, down = -deep * tilt;
+						y = this.cut + (this.below ? down * cos + deep * sin : down);
+						z = this.middle + (this.below ? deep * cos - down * sin : deep);
+					}
+					Vector3f at = matrix.transformPosition(vertex.worldX(), y / 16.0F, z / 16.0F, scratch);
 					buffer.addVertex(at.x(), at.y(), at.z(), color, vertex.u(), vertex.v(), overlay, light, nx, ny, nz);
 				}
 			}

@@ -32,7 +32,7 @@ abstract class RagdollAvatarRendererMixin {
 		ClientRagdolls.Track track = LivingRagdolls.isLimp(entity) ? ClientRagdolls.get(entity.getId()) : null;
 		state.setData(RagdollPose.KEY, track == null ? null
 			: RagdollPose.of(track.rig, track.drawn(partialTicks), state.x, state.y, state.z).bend(track.drawnBends(partialTicks))
-				.sized(track.pixel(entity), track.settles(partialTicks)));
+				.sized(track.pixel(entity), track.settles(partialTicks)).steadied(track, partialTicks));
 	}
 
 	@Inject(

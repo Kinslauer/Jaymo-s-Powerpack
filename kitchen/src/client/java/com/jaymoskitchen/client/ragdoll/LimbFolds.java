@@ -10,8 +10,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * A living body's knees and elbows, folded for the one draw by {@code KneeBend}: Jaymo's Powers' where it's installed, else
  * Kitchen's copy of it, whichever one unfolds them again once the model is drawn. {@link LimbSplitter} isn't used here: it
- * folds at the limb's edge, which carries a planted sole off its spot, and it cuts its halves from the limb's own boxes,
- * which another pose may have swapped for folded ones by then.
+ * cuts its halves from the limb's own boxes, which another pose may have swapped for folded ones by then.
  */
 final class LimbFolds {
 	/** How far down the limb the joint is (pixels). */
