@@ -22,11 +22,12 @@ import net.minecraft.world.phys.Vec3;
  * Test-only: whether a filmed case is what it says it is. Its people must stand whole, upright and with the right things in hand
  * before the first picture, and each thing they're told to do must be seen to happen soon after. A case of its own may ask for more:
  * "expect": [{"from": tick, "to": tick, "clip": a pattern of the fighter's clip, "guard": "body" or "me", "state": a pattern of the
- * body's state, "has": "Type.FIELD" (an attachment the player has)}]. Anything that doesn't come makes the whole film invalid.
+ * body's state, "has": "Type.FIELD" (an attachment the player has), "moved": blocks it has come from where it began, "risen": the same
+ * upward, "turned": degrees from the way it began, "always": in every one of those ticks, not once}]. Anything that doesn't come makes the whole film invalid.
  */
 final class FleshCheck {
 	/** What one tick showed: the body, and the player (the same one when the case films the player). */
-	record Seen(String state, Vec3 at, boolean guards, String myState, Vec3 myPlace, boolean myGuard, boolean crouching, boolean using, float height, String clip, int hurt) {
+	record Seen(String state, Vec3 at, boolean guards, String myState, Vec3 myPlace, boolean myGuard, boolean crouching, boolean using, float height, String clip, int hurt, float yaw) {
 	}
 
 	private static final class Due {
@@ -47,7 +48,9 @@ final class FleshCheck {
 	private final List<Due> due = new ArrayList<>();
 	private final Set<String> strokes = new HashSet<>();
 	private int struck;
-	private Seen last;
+	private Seen last, first;
+	/** What must hold in every tick of its time. */
+	private final List<Due> always = new ArrayList<>();
 
 	// ---- before the first picture (server thread)
 
@@ -133,8 +136,10 @@ final class FleshCheck {
 			final JsonObject e = each.getAsJsonObject();
 			final Pattern clip = e.has("clip") ? Pattern.compile(e.get("clip").getAsString()) : null, state = e.has("state") ? Pattern.compile(e.get("state").getAsString()) : null;
 			final String guard = e.has("guard") ? e.get("guard").getAsString() : "", has = e.has("has") ? e.get("has").getAsString() : "";
-			this.due.add(new Due(e.get("from").getAsInt(), e.get("to").getAsInt(), e.toString(), s -> (clip == null || clip.matcher(s.clip).find())
+			final double moved = FleshShots.number(e, "moved", 0.0), risen = FleshShots.number(e, "risen", 0.0), turned = FleshShots.number(e, "turned", 0.0);
+			(e.has("always") && e.get("always").getAsBoolean() ? this.always : this.due).add(new Due(e.get("from").getAsInt(), e.get("to").getAsInt(), e.toString(), s -> (clip == null || clip.matcher(s.clip).find())
 				&& (state == null || state.matcher(s.state).find()) && (guard.isEmpty() || (guard.equals("me") ? s.myGuard : s.guards))
+				&& s.at.distanceTo(this.first.at) >= moved && s.at.y - this.first.at.y >= risen && Math.abs(net.minecraft.util.Mth.wrapDegrees(s.yaw - this.first.yaw)) >= turned
 				&& (has.isEmpty() || Mods.attached(net.minecraft.client.Minecraft.getInstance().player, has))));
 		}
 	}
@@ -155,6 +160,24 @@ final class FleshCheck {
 			}
 			case "finisher" -> this.due(tick, 50, "the finisher finishes nobody", s -> s.state.matches("dead|limp"));
 			case "struck" -> this.due(tick, 4, "the blow never shows", s -> s.hurt > 0);
+			case "dragon" -> {
+				final String does = move.get("do").getAsString();
+				switch (does) {
+					case "takeoff" -> {
+						this.due(tick, 20, "it doesn't spread its wings to fly", s -> s.clip.contains("FLYING"));
+						this.due(tick, until - tick, "it doesn't get up into the air", s -> s.state.equals("airborne") && s.at.y - was.at.y > 3.0);
+					}
+					case "land" -> this.due(tick, until - tick, "it never lands", s -> s.clip.contains("LANDING") && !s.state.equals("airborne"));
+					case "sweep", "claw" -> {
+						final Pattern shows = Pattern.compile(move.get("shows").getAsString());
+						this.due(tick, 10, "no " + does + " is seen", s -> shows.matcher(s.clip).find());
+					}
+					case "stun" -> this.due(tick, 30, "it isn't stunned", s -> s.clip.contains("STUNNED"));
+					case "sit" -> this.due(tick, 30, "it doesn't sit", s -> s.clip.contains("SITTING"));
+					case "face" -> this.due(tick, move.get("ticks").getAsInt() + 3, "it doesn't turn round", s -> Math.abs(net.minecraft.util.Mth.wrapDegrees(s.yaw - was.yaw)) > 60.0F);
+					default -> { }
+				}
+			}
 			case "walk" -> this.due(tick, 30, "it doesn't walk", s -> s.at.distanceTo(was.at) > 0.3);
 			case "mob_guard" -> {
 				if (!move.has("up") || move.get("up").getAsInt() > 0) {
@@ -203,6 +226,14 @@ final class FleshCheck {
 			this.struck++;
 		}
 		this.last = now;
+		this.first = this.first == null ? now : this.first;
+		this.always.removeIf(each -> {
+			if (tick >= each.from && tick <= each.to && !each.comes.test(now)) {
+				this.wrong.add("at tick " + tick + " not: " + each.what + " (" + now.clip + ")");
+				return true;
+			}
+			return false;
+		});
 		this.due.removeIf(each -> tick >= each.from && tick <= each.to && each.comes.test(now));
 		this.due.removeIf(each -> {
 			if (tick > each.to) {

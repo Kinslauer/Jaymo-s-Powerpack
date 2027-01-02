@@ -184,7 +184,7 @@ final class FleshProof {
 	}
 
 	@SuppressWarnings("unchecked")
-	private static Map<String, AnimationController<?>> controllers(final Minecraft client, final int id) {
+	static Map<String, AnimationController<?>> controllers(final Minecraft client, final int id) {
 		return (Map<String, AnimationController<?>>) Mods.get(((GeoAnimatable) client.level.getEntity(id)).getAnimatableInstanceCache().getManagerForId(id), "animationControllers");
 	}
 

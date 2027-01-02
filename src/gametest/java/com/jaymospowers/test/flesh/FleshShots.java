@@ -177,7 +177,7 @@ public class FleshShots implements FabricClientGameTest {
 			this.server.runCommand(command);
 		}
 		final FleshCheck check = new FleshCheck();
-		this.strokes = this.strokeWait = 0;
+		this.strokes = this.strokeWait = this.turns = this.faces = 0;
 		this.server.runOnServer(s -> {
 			FleshBodies.undress(player(s));
 			FleshBodies.heal(player(s));
@@ -237,6 +237,9 @@ public class FleshShots implements FabricClientGameTest {
 			found.snapTo(stand.x, stand.y, stand.z, 0.0F, 0.0F);
 			found.setYBodyRot(0.0F);
 			found.setYHeadRot(0.0F);
+			if (one.has("perched")) {
+				FleshDragons.perch(found);
+			}
 			return found.getId();
 		});
 		if (shover != null) {
@@ -293,6 +296,9 @@ public class FleshShots implements FabricClientGameTest {
 			Recorder.SKIPPED.clear();
 			Recorder.SHOWN.clear();
 			client.player.setYBodyRot(client.player.getYRot());
+			if (FleshDragons.is(client.level.getEntity(watched))) {
+				FleshDragons.still(client.level.getEntity(watched));
+			}
 			aim(views[0], look, distance, one);
 		});
 		this.context.waitTicks(20);
@@ -314,6 +320,16 @@ public class FleshShots implements FabricClientGameTest {
 			}
 		});
 		check.expect(one);
+		// ("follow": the cameras go along with the body, and a film that cuts any of it off is none)
+		final boolean follow = one.has("follow") && one.get("follow").getAsBoolean();
+		final Vec3 above = look.subtract(stand);
+		final double[] fills = new double[views.length];
+		if (one.has("before")) {
+			this.before(one.getAsJsonObject("before"), me[0], watched, stand, held, check, client -> {
+				aim(views[0], follow ? client.level.getEntity(watched).getPosition(1.0F).add(above) : look, distance, one);
+				Film.draw(client);
+			});
+		}
 		// (pictures a tick: more than one shows what happens between two ticks)
 		final int subs = Math.max(1, (int) number(one, "fps", 20) / 20);
 		final int ticks = (int) number(one, "ticks", 80);
@@ -356,7 +372,12 @@ public class FleshShots implements FabricClientGameTest {
 							until = at2 > tick && !"look".equals(text(next.getAsJsonObject(), "act", "")) ? Math.min(until, at2) : until;
 						}
 						check.told(move, tick, until);
-						this.act(move, me[0], watched, held);
+						if ("dragon".equals(text(move, "act", ""))) {
+							this.server.runOnServer(s -> FleshDragons.act(move, me[0], (LivingEntity) me[0].level().getEntity(watched), stand));
+							this.faces = "face".equals(text(move, "do", "")) ? (int) number(move, "ticks", 20) : this.faces;
+						} else {
+							this.act(move, me[0], watched, held);
+						}
 					}
 					if (move.has("for") && (int) (number(move, "at", 0) + number(move, "for", 0)) == tick) {
 						this.letGo(text(move, "key", ""), held);
@@ -367,6 +388,10 @@ public class FleshShots implements FabricClientGameTest {
 					this.context.runOnClient(client -> {
 						client.player.setYRot(client.player.getYRot() + this.turnBy);
 					});
+				}
+				if (this.faces > 0) {
+					this.faces--;
+					this.server.runOnServer(s -> FleshDragons.face((LivingEntity) me[0].level().getEntity(watched), me[0]));
 				}
 				this.nextStroke(me[0]);
 				this.context.waitTicks(1);
@@ -387,7 +412,7 @@ public class FleshShots implements FabricClientGameTest {
 				final FleshCheck.Seen there = this.server.computeOnServer(s -> {
 					final LivingEntity it = me[0].level().getEntity(now[0]) instanceof LivingEntity living ? living : null;
 					return new FleshCheck.Seen(state, it == null ? Vec3.ZERO : it.position(), it != null && FleshCheck.guards(it), Mods.state(me[0]), me[0].position(), FleshCheck.guards(me[0]),
-						me[0].isShiftKeyDown(), me[0].isUsingItem(), me[0].getBbHeight(), "", 0);
+						me[0].isShiftKeyDown(), me[0].isUsingItem(), me[0].getBbHeight(), "", 0, it == null ? 0.0F : it.yBodyRot);
 				});
 				final StringBuilder line = new StringBuilder(), otherLine = new StringBuilder(), between = new StringBuilder(), looks = new StringBuilder(), proof = new StringBuilder();
 				this.context.runOnClient(client -> {
@@ -401,15 +426,25 @@ public class FleshShots implements FabricClientGameTest {
 							this.clip = clip;
 						}
 					} else {
-						this.clip = "";
+						final Entity it = client.level.getEntity(now[0]);
+						final String clip = FleshDragons.is(it) ? FleshDragons.shows(client, it) : "";
+						if (!clip.equals(this.clip)) {
+							System.out.println("[flesh] " + id + " tick " + f + ": " + clip);
+							this.clip = clip;
+						}
 					}
+					// (the player is only there for the game's sake, unless they ride it)
+					final boolean unseen = !isPlayer && other < 0 && !client.player.isPassenger();
 					check.saw(f, new FleshCheck.Seen(there.state(), there.at(), there.guards(), there.myState(), there.myPlace(), there.myGuard(), there.crouching(), there.using(), there.height(),
-						this.clip, client.level.getEntity(now[0]) instanceof LivingEntity living ? living.hurtTime : 0));
+						this.clip, client.level.getEntity(now[0]) instanceof LivingEntity living ? living.hurtTime : 0, there.yaw()));
 					for (int sub = 1; sub < subs; sub++) {
 						final float part = sub / (float) subs;
 						FleshClock.part(part);
 						for (int v = 0; v < views.length; v++) {
-							aim(views[v], look, distance, one);
+							aim(views[v], follow && client.level.getEntity(now[0]) != null ? client.level.getEntity(now[0]).getPosition(part).add(above) : look, distance, one);
+							if (unseen) {
+								Recorder.HIDDEN.add(client.player.getId());
+							}
 							if (v == 0) {
 								Recorder.begin();
 							}
@@ -425,7 +460,10 @@ public class FleshShots implements FabricClientGameTest {
 						FleshClock.part(1.0);
 					}
 					for (int v = 0; v < views.length; v++) {
-						aim(views[v], look, distance, one);
+						aim(views[v], follow && client.level.getEntity(now[0]) != null ? client.level.getEntity(now[0]).getPosition(1.0F).add(above) : look, distance, one);
+						if (unseen) {
+							Recorder.HIDDEN.add(client.player.getId());
+						}
 						// one who'd stand between this camera and the body is left out of its picture
 						final boolean blocked = other >= 0 && number(shover, "from", 0) == VIEWS.get(views[v])[0];
 						if (blocked) {
@@ -445,6 +483,7 @@ public class FleshShots implements FabricClientGameTest {
 								frame(otherLine, f, otherState, grounds[1], client.level.getEntity(other), other);
 							}
 						}
+						fills[v] = Math.max(fills[v], follow ? fills(now[0]) : 0.0);
 						looks.append("{\"f\":").append(f).append(",\"view\":\"").append(views[v]).append("\",\"without_shover\":").append(blocked).append(",\"camera\":[")
 							.append(Recorder.camera.x).append(',').append(Recorder.camera.y).append(',').append(Recorder.camera.z).append("],\"vp\":[");
 						for (int r = 0; r < 4; r++) {
@@ -504,6 +543,12 @@ public class FleshShots implements FabricClientGameTest {
 			throw new IllegalStateException("Pictures lost");
 		}
 		check.over();
+		for (int v = 0; follow && v < views.length; v++) {
+			System.out.println("[flesh] " + id + " " + views[v] + ": at most " + Math.round(fills[v] * 100.0) + " % of the way to the picture's edge");
+			if (fills[v] > 1.0) {
+				check.wrong.add("the " + views[v] + " camera cuts some of it off (" + Math.round(fills[v] * 100.0) + " %)");
+			}
+		}
 		if (!check.wrong.isEmpty()) {
 			this.leaveOut(id, String.join("; ", check.wrong));
 			throw new IllegalStateException("not what it says it is: " + check.wrong);
@@ -549,6 +594,66 @@ public class FleshShots implements FabricClientGameTest {
 	}
 
 	// ---- what happens
+
+	/** What goes on unfilmed first: {"do": [things, one after the other], "until": a pattern of what the body shows, "near": blocks from its stand, "least" and "most": ticks}. */
+	private void before(final JsonObject first, final ServerPlayer me, final int body, final Vec3 stand, final List<KeyMapping> held, final FleshCheck check,
+		final java.util.function.Consumer<Minecraft> draw) {
+		final JsonArray moves = first.has("do") ? first.getAsJsonArray("do") : new JsonArray();
+		final java.util.regex.Pattern until = java.util.regex.Pattern.compile(text(first, "until", ""));
+		final double near = number(first, "near", Double.MAX_VALUE);
+		final int most = (int) number(first, "most", 400);
+		int last = (int) number(first, "least", 0);
+		for (JsonElement each : moves) {
+			last = Math.max(last, (int) number(each.getAsJsonObject(), "at", 0));
+		}
+		String shows = "";
+		for (int tick = 0; tick < most; tick++) {
+			for (JsonElement each : moves) {
+				final JsonObject move = each.getAsJsonObject();
+				if ((int) number(move, "at", 0) == tick) {
+					if ("dragon".equals(text(move, "act", ""))) {
+						this.server.runOnServer(s -> FleshDragons.act(move, me, (LivingEntity) me.level().getEntity(body), stand));
+					} else {
+						this.act(move, me, body, held);
+					}
+				}
+				if (move.has("for") && (int) (number(move, "at", 0) + number(move, "for", 0)) == tick) {
+					this.letGo(text(move, "key", ""), held);
+				}
+			}
+			this.context.waitTicks(1);
+			shows = this.context.computeOnClient(client -> {
+				tidy(client);
+				draw.accept(client);
+				return client.level.getEntity(body) instanceof Entity it && it.position().subtract(stand).horizontalDistance() <= near
+					? FleshDragons.is(it) ? FleshDragons.shows(client, it) : "there" : null;
+			});
+			if (tick > last && shows != null && until.matcher(shows).find()) {
+				System.out.println("[flesh] filmed from tick " + tick + ": " + shows);
+				return;
+			}
+		}
+		check.wrong.add("it never came to what is filmed: " + first + " (" + shows + ")");
+	}
+
+	/** How far towards the edge of the picture just drawn the body goes (1: to it), by the painted part of its boxes. */
+	private static double fills(final int id) {
+		double most = 0.0;
+		for (Box box : Recorder.BOXES) {
+			if (box.entity() != id) {
+				continue;
+			}
+			final float[] b = box.shown() == null ? box.bounds() : box.shown();
+			final double[] m = box.matrix();
+			for (int corner = 0; corner < 8; corner++) {
+				final double x = b[(corner & 1) * 3], y = b[1 + (corner >> 1 & 1) * 3], z = b[2 + (corner >> 2) * 3];
+				final org.joml.Vector4f at = Recorder.view.transform(new org.joml.Vector4f((float) (m[0] * x + m[1] * y + m[2] * z + m[3] - Recorder.camera.x),
+					(float) (m[4] * x + m[5] * y + m[6] * z + m[7] - Recorder.camera.y), (float) (m[8] * x + m[9] * y + m[10] * z + m[11] - Recorder.camera.z), 1.0F));
+				most = Math.max(most, at.w <= 0.0F ? 99.0 : Math.max(Math.abs(at.x), Math.abs(at.y)) / at.w);
+			}
+		}
+		return most;
+	}
 
 	private void act(final JsonObject move, final ServerPlayer me, final int body, final List<KeyMapping> held) {
 		final String what = text(move, "act", "");
@@ -691,6 +796,8 @@ public class FleshShots implements FabricClientGameTest {
 	/** Ticks still to turn on the spot, and the degrees of each. */
 	private int turns;
 	private float turnBy;
+	/** Ticks a dragon still turns to the player. */
+	private int faces;
 	private String clip = "";
 
 	private void nextStroke(final ServerPlayer me) {
