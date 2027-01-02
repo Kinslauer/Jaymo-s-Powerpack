@@ -88,7 +88,7 @@ public final class ReaperGifts {
 		RISEN = "risen", GIANT = "giant", HOUR = "hour", PEACE = "peace", TERROR = "terror";
 
 	/** A move: what it costs (mana), how long it waits (ticks), whether it's one you do, and whose death wins it. */
-	private record Gift(float mana, int wait, boolean use, Predicate<LivingEntity> from) {
+	private record Gift(float mana, int rest, boolean use, Predicate<LivingEntity> from) {
 	}
 
 	/** Every move that is won by a kill, in the order of Andy's picks. */
@@ -288,7 +288,7 @@ public final class ReaperGifts {
 			return;
 		}
 		Mana.pay(player, g.mana(), Mana.HARM);
-		ready.put(gift, now + g.wait());
+		ready.put(gift, now + g.rest());
 		Reaper.acted(player);
 		ReaperStand.art(player);
 	}
