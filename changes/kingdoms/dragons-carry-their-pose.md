@@ -28,6 +28,10 @@
 - **Short legs** that run are carried over evenly instead of lagging and whipping through (young dragons), and take longer, calmer steps.
 - **The Wyvern** walks by swinging its legs and wrists in its own animation again, exactly as it used to once it's under way: its short legs
   snapped at the knee when they stepped. As it stands and turns, its feet and wrists are still set on the ground they're on (`PartDragonFeet`, `WyvernModel`, `GrownWings`).
+- **The Wyvern setting off and stopping**: its feet are let go, or taken, one after the other and picked up for it, and the leg on its way forward bends at the knee.
+  Both used to be dragged along under the body.
+- **Taking off**: a dragon's feet let go of the ground once the legs no longer reach it. They kept reaching for it until it was five blocks up, and then
+  the legs were flung round into the flying pose at once. The same as it comes down.
 - **Once down, feet stay down**: as a dragon goes from its landing, or any other move, into standing, the feet on the ground stay on their spots
   instead of being dragged to where it stands, and Ignivorus's knee straightens by degrees.
 - **Turning** starts and stops gently instead of in steps of the body, so a turning dragon's legs are swung round less at once (`TurnEase`).

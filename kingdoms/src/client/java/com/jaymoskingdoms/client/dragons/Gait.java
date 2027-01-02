@@ -94,6 +94,9 @@ final class Gait {
 	float since;
 	/** How far its animation swings the whole body round over its feet, as last drawn (radians), and where that leaves the spot it turns about (model blocks): its feet step round after it. */
 	float round, aside, along;
+	/** How high it was over the ground as it was last drawn flying, and whether it's climbing away from it. */
+	float over;
+	boolean climbs;
 	/** Its animation is about to swing it round too fast to step, or is at it: its feet are off the ground till it slows. */
 	boolean whirls;
 	/** An animation that swings it right round is playing: only then is it followed round. */

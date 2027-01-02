@@ -54,6 +54,10 @@ public final class EnderBody {
 	private static final float WALK_FULL = 0.3F;
 	/** The legs: where the knee is from the hip and the ankle from the knee (down, behind), and where the ankle rests from the hip (behind; down from the body's height, its foot flat on the ground). */
 	private static final float[] FORE_BONES = {20.0F, -1.0F, 23.0F, 0.0F}, HIND_BONES = {32.0F, -4.0F, 31.0F, 4.0F};
+	/** How far the body rises and falls in a round of a bound (pixels). */
+	private static final float BOUND_BOB = 1.5F;
+	/** A foot lifted more than so much (pixels) holds its toes up off the ground, by this at the most (radians): hanging, they dragged. */
+	private static final float TOES = 0.15F, TOES_FROM = 3.0F;
 	private static final float FORE_REST = -3.0F, HIND_REST = 12.0F, FORE_ANKLE = -4.0F, HIND_ANKLE = -2.0F;
 	/** Each leg's ({@link WyrmSteps}' order): where its ankle rests, how high it lifts its foot in a step; and, falling, where it reaches down to and how far short of standing. */
 	private static final float[] REST = {FORE_REST, FORE_REST, HIND_REST, HIND_REST}, LIFT = {9.0F, 9.0F, 10.0F, 10.0F}, FALL = {-10.0F, -10.0F, 9.0F, 9.0F},
@@ -297,9 +301,9 @@ public final class EnderBody {
 	private void pose(Now now, XenoMotion.Read m, float middle, float tilt, float yaw, float pitch, float bite, float crouch) {
 		float fly = now.fly, walk = now.walk, step = now.cycle * TWO_PI, slow = now.age * TWO_PI / 80.0F;
 
-		// ---- the body: over its feet, bobbing twice a step, or on the wings' beat ----
+		// ---- the body: over its feet, bobbing twice a step or once a bound, or on the wings' beat ----
 		float ground = 24.0F - crouch * CROUCH_SINK;
-		float high = STAND + 0.8F * now.breath - CROUCH * crouch - LAND * m.land() + walk * (1.2F * Mth.cos(2.0F * step) - WALK_LOW - RUN_LOW * this.feet.run)
+		float high = STAND + 0.8F * now.breath - CROUCH * crouch - LAND * m.land() + walk * (1.2F * Mth.cos(2.0F * step) * (1.0F - this.feet.run) - WALK_LOW - RUN_LOW * this.feet.run) + BOUND_BOB * this.feet.leap * (1.0F - fly)
 			- BEAT_BOB * Mth.cos(now.beat + 0.4F) * fly * (1.0F - 0.7F * now.glide);
 		float up = ground - K * high - middle, behind = K * BACK, cos = Mth.cos(tilt), sin = Mth.sin(tilt);
 		float level = Mth.lerp(now.glide, -0.06F, 0.02F) * fly;
@@ -315,7 +319,7 @@ public final class EnderBody {
 			boolean fore = i < 2, left = (i & 1) == 1;
 			float raised = this.feet.high[i];
 			ModelPart[] leg = this.legs[i];
-			reach(leg, this.feet.along[i], high + (fore ? FORE_ANKLE : HIND_ANKLE) - raised, fore, Math.min(1.0F, raised / LIFT[i]) * 0.28F);
+			reach(leg, this.feet.along[i], high + (fore ? FORE_ANKLE : HIND_ANKLE) - raised, fore, -TOES * XenoformFlightPose.smooth(Mth.clamp((raised - TOES_FROM) / (LIFT[i] - TOES_FROM), 0.0F, 1.0F)));
 			if (fly > 0.0F) {
 				float swing = 0.06F * Mth.sin(now.beat - 0.8F + (left ? 0.0F : 0.4F));
 				int at = fore ? 0 : 3;

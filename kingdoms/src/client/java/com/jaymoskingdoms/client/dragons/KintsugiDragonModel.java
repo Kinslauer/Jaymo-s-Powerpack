@@ -205,7 +205,7 @@ final class KintsugiDragonModel extends EntityModel<WindDragonRenderer.State> im
 			PartDragonFeet.Now feet = s.feet;
 			this.top.y += feet.gait().sink * 16.0F * own;
 			Matrix4f body = this.bodyNow();
-			PartDragonFeet.legs(body, this.legs, this.soles, FLAT, feet.gait(), own);
+			PartDragonFeet.legs(body, this.legs, this.soles, FLAT, feet.gait(), own, 1.0F);
 			PartFeet.lift(body, this.tailChain, this.tailCorners, feet.behind(), ground);
 		}
 

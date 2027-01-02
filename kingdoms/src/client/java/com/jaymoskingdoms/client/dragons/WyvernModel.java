@@ -24,6 +24,8 @@ import org.jspecify.annotations.Nullable;
 final class WyvernModel extends EntityModel<WindDragonRenderer.State> implements PartDragonFeet.Walker {
 	private static final float RAD = 57.29578F;
 	/** How far a leg swings in its stride, and how far it steps to turn (radians), how far it bobs against its stroke (pixels), and how much of its climb's pitch it tips by. */
+	/** How far the knee bends for a foot to clear the ground on its way forward (radians). */
+	private static final float KNEE = 0.8F;
 	private static final float LEG_SWING = 0.8F, LEG_STEP = 0.5F, BOB = 1.0F, PITCHED = 0.6F;
 	/** The sole of its foot, and its middle toe's claw, in the foot's own space (pixels). */
 	private static final float SOLE = 2.0F, HEEL = 1.0F, CLAW_Y = 2.5F, CLAW_Z = -7.0F;
@@ -226,7 +228,7 @@ final class WyvernModel extends EntityModel<WindDragonRenderer.State> implements
 			float own = (1.0F - ease(state.fly)) * (1.0F - ease(state.sit));
 			this.top.y += feet.gait().sink * 16.0F * own;
 			Matrix4f body = PartFeet.in(new Matrix4f(), this.top);
-			PartDragonFeet.legs(body, this.legs, this.soles, this.levels, feet.gait(), own * feet.held());
+			PartDragonFeet.legs(body, this.legs, this.soles, this.levels, feet.gait(), own, feet.held());
 			PartFeet.lift(PartFeet.in(body, this.Tail), this.tailChain, this.tailCorners, feet.behind(), 1.0F - state.fly);
 		}
 		if (state.isBaby) {
@@ -326,8 +328,10 @@ final class WyvernModel extends EntityModel<WindDragonRenderer.State> implements
 			this.tailChain[i].yRot = 0.15F * Mth.sin(0.45F * s.walkAnimationPos - 0.6F * i);
 		}
 
-		leg(swing, air, sit, this.leftupleg, this.leftmidleg, this.leftlowleg, this.leftfoot, this.lefttoe1, this.lefttoe2, this.lefttoe3);
-		leg(-swing, air, sit, this.rightupleg, this.rightmidleg, this.rightlowleg, this.rightfoot, this.righttoe1, this.righttoe2, this.righttoe3);
+		// the leg on its way forward is bent at the knee, so its foot is off the ground
+		float beat = Mth.sin(s.walkAnimationPos * WindDragonRenderer.STRIDE), bent = (s.feet != null ? 1.0F - s.feet.held() : 1.0F) * Math.min(s.step * 4.0F, 1.0F) * KNEE;
+		leg(swing, bent * Mth.sqrt(Math.max(beat, 0.0F)), air, sit, this.leftupleg, this.leftmidleg, this.leftlowleg, this.leftfoot, this.lefttoe1, this.lefttoe2, this.lefttoe3);
+		leg(-swing, bent * Mth.sqrt(Math.max(-beat, 0.0F)), air, sit, this.rightupleg, this.rightmidleg, this.rightlowleg, this.rightfoot, this.righttoe1, this.righttoe2, this.righttoe3);
 
 		float gape = Mth.cos((s.breath * 28.0F - 14.0F) * 0.11F) * 0.8F * ease(Mth.clamp(s.breath * 4.0F, 0.0F, 1.0F));
 		this.Jaw.xRot = -10.0F / RAD + gape;
@@ -335,12 +339,12 @@ final class WyvernModel extends EntityModel<WindDragonRenderer.State> implements
 		this.rightearskin.yRot = -gape;
 	}
 
-	/** One leg swung so in its stride; drawn up and back against its belly in the air; folded under it sat. */
-	private static void leg(float swing, float air, float sit, ModelPart thigh, ModelPart hock, ModelPart shin, ModelPart foot, ModelPart... toes) {
-		thigh.xRot = Mth.lerp(air, Mth.lerp(sit, -25.0F / RAD, 45.0F / RAD) + swing, 0.5F);
+	/** One leg swung and bent at the knee so in its stride; drawn up and back against its belly in the air; folded under it sat. */
+	private static void leg(float swing, float bent, float air, float sit, ModelPart thigh, ModelPart hock, ModelPart shin, ModelPart foot, ModelPart... toes) {
+		thigh.xRot = Mth.lerp(air, Mth.lerp(sit, -25.0F / RAD, 45.0F / RAD) + swing + bent * 0.5F * (1.0F - sit), 0.5F);
 		hock.xRot = Mth.lerp(air, sit * SAT_KNEE, 0.5F);
-		shin.xRot = 0.0F;
-		foot.xRot = 25.0F / RAD - swing * (1.0F - air);
+		shin.xRot = -bent * (1.0F - sit) * (1.0F - air);
+		foot.xRot = 25.0F / RAD + (bent * 0.5F * (1.0F - sit) - swing) * (1.0F - air);
 		for (ModelPart toe : toes) {
 			toe.xRot = Mth.lerp(air, swing, 0.5F);
 		}

@@ -40,6 +40,6 @@ abstract class LimpHandsMixin {
 	@Inject(method = "submitArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V"))
 	private void jaymoskitchen$onTheGround(ArmedEntityRenderState state, ItemStackRenderState item, ItemStack stack, HumanoidArm arm, PoseStack pose,
 		SubmitNodeCollector collector, int light, CallbackInfo ci) {
-		LimpHands.lay(state, item, stack, pose);
+		LimpHands.lay(state, item, stack, arm == HumanoidArm.RIGHT, pose);
 	}
 }

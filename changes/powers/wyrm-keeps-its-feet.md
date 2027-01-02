@@ -2,9 +2,11 @@
 - **Walking, running and landing**: a foot that's down stays on its spot while the body goes over it, and the others swing forward to the next
   step. Before, the legs turned over at a rate of their own, so the feet slid, most of all as it came down from a leap at a sprint.
 - **Landing**: the two feet that touch first take the landing where they are, and the hind feet no longer go into the ground.
-- **Running**: from about the speed of a run it bounds, both fore feet and then both hind ones, clear of the ground: no leg could keep up with it,
-  so they slid and whipped, the more the faster it went.
+- **Running**: from a little under its walking speed it bounds: both fore feet touch down and push off, then both hind ones, with the feet lifted clear
+  in between and the body rising and falling once a round. No leg could step quickly enough, so they slid and whipped, the more the faster it went.
+- **Setting off and stopping**: feet are picked up and come down by degrees, and it goes straight on bounding after a fast landing. Lifted feet hold their toes up;
+  they hung down and dragged over the ground.
 - It carries its body a little lower at a run, so its legs reach. The Elder Wyrm moves the same way.
 - Only drawing: no hitbox, speed or timing changed.
 - `WyrmSteps` (new), `EnderBody`, `XenoMotion`, `UltimateElderWyrm`, `XenoFormModels`.
-- Measured by replaying a filmed leap and made-up walks outside the game. Not built and not played.
+- Measured by replaying filmed walks, leaps and sprints, and made-up ones, outside the game. Not built and not played.

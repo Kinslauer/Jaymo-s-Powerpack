@@ -53,6 +53,8 @@ final class PartDragonFeet {
 
 	/** Walking harder than this (of its full step) a dragon that swings its legs is off its set feet. */
 	private static final float WALKS = 0.1F;
+	/** One foot is let go of in this share of the time both take; and how high it's picked up meanwhile (blocks). */
+	private static final float LETS_GO = 0.85F, PICKED_UP = 0.15F;
 	/** How wide a foot is looked for ground under, of the leg's height; and how long it takes its neck to come to a rider's hand (ticks). */
 	private static final float WIDE = 0.08F, TAKEN = 8.0F;
 
@@ -130,17 +132,23 @@ final class PartDragonFeet {
 	/**
 	 * Sets both legs of a body posed as {@code body} where its feet are, {@code amount} of the way; {@code soles} and
 	 * {@code levels} are each foot's middle and its turn as it stands. Keeps how far the body has to settle to reach.
+	 * {@code held}: how much of them is the gait's ({@link Now#held}); between all and nothing they're let go (or taken) one after the other, each
+	 * picked up for it, or both would be dragged along under the body.
 	 */
-	static void legs(Matrix4f body, PartFeet.Leg[] legs, Vector3f[] soles, Quaternionf[] levels, Gait gait, float amount) {
+	static void legs(Matrix4f body, PartFeet.Leg[] legs, Vector3f[] soles, Quaternionf[] levels, Gait gait, float own, float held) {
 		float need = -Float.MAX_VALUE;
 		for (int i = 0; i < 2; i++) {
-			float shy = PartFeet.set(body, legs[i], soles[i], levels[i], gait, i + 2, amount) / 16.0F;
-			if (!gait.up[i + 2]) {
+			float amount = Mth.clamp(i == 0 ? (held - 1.0F + LETS_GO) / LETS_GO : held / LETS_GO, 0.0F, 1.0F), y = gait.y[i + 2], up = Mth.sin(amount * Mth.PI);
+			amount *= amount * (3.0F - 2.0F * amount);
+			gait.y[i + 2] += PICKED_UP * up / Math.max(amount, 0.25F);
+			float shy = PartFeet.set(body, legs[i], soles[i], levels[i], gait, i + 2, own * amount) / 16.0F;
+			gait.y[i + 2] = y;
+			if (!gait.up[i + 2] && amount > 0.5F) {
 				need = Math.max(need, shy);
 			}
 		}
 		if (need > -Float.MAX_VALUE) {
-			gait.need = amount > 0.0F ? Math.max(gait.sink + need, 0.0F) : 0.0F;
+			gait.need = own * held > 0.0F ? Math.max(gait.sink + need, 0.0F) : 0.0F;
 		}
 	}
 }

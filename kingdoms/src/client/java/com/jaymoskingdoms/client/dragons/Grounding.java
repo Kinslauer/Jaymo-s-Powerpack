@@ -81,6 +81,8 @@ final class Grounding {
 	/** How often in a frame a wing is brought out of what it's furthest into, the most a joint turns each time (radians), and what's too little to mind (model blocks). */
 	static final int HOLDS = 3;
 	static final float HOLD_MOST = 0.25F, SLIGHT = 0.1F / 16.0F;
+	/** A foot this far under where it stands, of the leg's height, is out of its reach as the body climbs; and how fast that climbs away at the least (model blocks a tick). */
+	private static final float LEAVES = 0.6F, RISING = 0.02F;
 	/** How often in a frame a heel is lifted that would be under the ground its foot stands on, and the most it's turned each time (radians). */
 	static final int HEELS = 3;
 	static final float HEEL_MOST = 0.35F;
@@ -699,13 +701,20 @@ final class Grounding {
 		gait.follow();
 		if (amount < 1.0F && over > 0.0F) {
 			float ground = (low[TAIL] + low[HEAD] + low[LEFT] + low[RIGHT]) * 0.25F;
-			for (int i = 0; i < this.homes.length; i++) {
-				ready(i, ground, 1.0F - amount / over, over);
+			gait.climbs = gait.since > 0.0F ? -ground > gait.over + RISING * gait.since : gait.climbs && gait.since == 0.0F;
+			if (gait.since != 0.0F) {
+				gait.over = -ground;
 			}
+			for (int i = 0; i < this.homes.length; i++) {
+				ready(i, ground, 1.0F - amount * reaches(i, gait) / over, over);
+			}
+		} else {
+			gait.over = 0.0F;
+			gait.climbs = false;
 		}
 		float need = -Float.MAX_VALUE;
 		for (int i = 0; i < this.homes.length; i++) {
-			need = Math.max(need, leg(i, gait, acting, amount));
+			need = Math.max(need, leg(i, gait, acting, amount < over ? amount * reaches(i, gait) : amount));
 		}
 		if (need > -Float.MAX_VALUE) {
 			gait.need = Math.max(gait.sink + need, 0.0F);
@@ -754,7 +763,7 @@ final class Grounding {
 				float part;
 				if (i >= this.lifted) {
 					// (one that's still on its own steps keeps up with its foot, whatever the body does)
-					part = Mth.lerp(acts * (1.0F - this.held[this.legOf[i]]), 1.0F, soon);
+					part = gait.climbs ? soon : Mth.lerp(acts * (1.0F - this.held[this.legOf[i]]), 1.0F, soon);
 				} else {
 					float off = 2.0F * (float) Math.acos(Math.min(Math.abs(gait.moved[i].dot(to)), 1.0F));
 					part = Math.min(i >= this.winged ? wing : soon, (i >= this.winged ? WING_SWIFT : SWIFT) * gait.since / Math.max(off, 1.0E-4F));
@@ -796,6 +805,12 @@ final class Grounding {
 			gait.aside = (at.x - this.trunkAt.x * c - this.trunkAt.z * s) * much;
 			gait.along = (at.z + this.trunkAt.x * s - this.trunkAt.z * c) * much;
 		}
+	}
+
+	/** How much of a foot is still the ground's as the body climbs off it or comes down to it (0 to 1): none once it's further down than the leg goes, or it would be stretched after it and then flung back. */
+	private float reaches(int i, Gait gait) {
+		float near = Mth.clamp(1.0F + gait.y[i] / (this.homes[i].tall() * LEAVES), 0.0F, 1.0F);
+		return near * near * (3.0F - 2.0F * near);
 	}
 
 	/** Sets one leg, and says how far it falls short of the ground (less than nothing where it has some to spare). */
