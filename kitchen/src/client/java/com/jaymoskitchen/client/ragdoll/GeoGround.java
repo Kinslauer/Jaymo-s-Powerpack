@@ -46,6 +46,8 @@ public final class GeoGround {
 	private static final float TURNS = 0.21F, LIFTS = 0.1F;
 	/** How long it takes to come in on a body seen to go down (ticks), and after how long out of sight it's simply there. */
 	private static final float COMES = 5.0F, AWAY = 3.0F;
+	/** How fast a bone turns at the most as the body gets up, and how much faster from one tick to the next (radians a tick): its rise begins in another pose than it lay in. */
+	private static final float PACE = 0.52F, GATHERS = 0.21F;
 	/** From how far over its middle the ground is looked for, and how far under it (blocks). */
 	private static final double OVER = 1.0, DOWN = 6.0;
 	/** At how many spots each way, how far apart (blocks), and how often under one that lies still (ticks). */
@@ -151,6 +153,8 @@ public final class GeoGround {
 	/** A body drawn so, by who it is: how much of its rise is left to do this for (1 to 0), and its {@link Kept} once it has been drawn. */
 	private static final class Who {
 		float ends;
+		/** It's getting up; it doesn't hover of itself. */
+		boolean rises, falls;
 		/** It lies dead: a corpse's own stand-in, which isn't in the world. */
 		boolean dead;
 		@Nullable Kept<?> kept;
@@ -165,6 +169,9 @@ public final class GeoGround {
 		final Matrix4f[] stands;
 		final Quaternionf[] faces;
 		final boolean[] lost;
+		/** How each bone was last drawn on what it hangs on, but for what's done for the ground, and how fast it turned (radians a tick). */
+		final Quaternionf[] drawn;
+		final float[] pace;
 		final Matrix4f up = new Matrix4f();
 		final Quaternionf q = new Quaternionf(), to = new Quaternionf();
 		final Vector3f v = new Vector3f();
@@ -176,6 +183,9 @@ public final class GeoGround {
 		float fall;
 		/** How much is to be done. */
 		float share;
+		boolean lies, rises;
+		/** How much of its rise is left. */
+		float ends;
 		/** How high the ground is at each spot around it, the first of them, how far apart they are, from where and when they were looked at, and whether there's any near. */
 		final double[] heights = new double[SPOTS * SPOTS];
 		int atX, atZ;
@@ -194,8 +204,11 @@ public final class GeoGround {
 			this.stands = new Matrix4f[body.bones.length];
 			this.faces = new Quaternionf[body.bones.length];
 			this.lost = new boolean[body.bones.length];
+			this.drawn = new Quaternionf[body.bones.length];
+			this.pace = new float[body.bones.length];
 			Arrays.setAll(stands, i -> new Matrix4f());
 			Arrays.setAll(faces, i -> new Quaternionf());
+			Arrays.setAll(drawn, i -> new Quaternionf());
 			settle.room(body.bones.length, body.points.length / 3);
 		}
 
@@ -271,6 +284,10 @@ public final class GeoGround {
 				int on = b.parent[i];
 				Matrix4f stand = stands[i].set(on < 0 ? model : stands[on]);
 				stand.getUnnormalizedRotation(faces[i]);
+				if (on >= 0) {
+					// (the trunk itself goes where the rise has it: turned another way there it would hang over the ground)
+					pace(i, bone, is);
+				}
 				float x = bone.pivotX() / 16.0F, y = bone.pivotY() / 16.0F, z = bone.pivotZ() / 16.0F;
 				stand.translate(x - is.getTranslateX() / 16.0F, y + is.getTranslateY() / 16.0F, z + is.getTranslateZ() / 16.0F);
 				s.joint[i * 3] = stand.m30();
@@ -292,16 +309,16 @@ public final class GeoGround {
 				}
 			}
 			s.from[b.bones.length] = b.from[b.bones.length];
-			s.settle(this, share, fresh ? 9.0F : TURNS * passed, fresh ? 99.0F : LIFTS * passed, fall);
+			s.settle(this, share, fresh ? 9.0F : TURNS * passed, fresh ? 99.0F : LIFTS * passed, fall, lies);
 			fresh = false;
-			if (s.lift > 0.0F) {
+			if (s.lift != 0.0F) {
 				// up in the world, as the model's own space has it
 				model.invert(up).transformDirection(v.set(0.0F, s.lift * 16.0F, 0.0F));
 			}
 			for (int i = 0; i < b.bones.length; i++) {
 				int on = b.parent[i];
 				BoneSnapshot is = bones.get(b.bones[i]);
-				if (on < 0 && s.lift > 0.0F) {
+				if (on < 0 && s.lift != 0.0F) {
 					is.setTranslation(is.getTranslateX() - v.x, is.getTranslateY() + v.y, is.getTranslateZ() + v.z);
 				}
 				if (Math.abs(s.turn[i].w) < 0.9999999F && !lost[i]) {
@@ -317,6 +334,36 @@ public final class GeoGround {
 					is.setRotation(angles.x - bone.baseRotX(), angles.y - bone.baseRotY(), angles.z - bone.baseRotZ());
 				}
 			}
+		}
+
+		/** Getting up, bone {@code i} gathers way and turns no faster than it can be followed ({@link #PACE}), from how it was last drawn. */
+		private void pace(int i, GeoBone bone, BoneSnapshot is) {
+			to.rotationZYX(bone.baseRotZ() + is.getRotZ(), bone.baseRotY() + is.getRotY(), bone.baseRotX() + is.getRotX());
+			if (!to.isFinite()) {
+				return;
+			}
+			if (fresh) {
+				pace[i] = 0.0F;
+				drawn[i].set(to);
+				return;
+			}
+			float off = apart(to, drawn[i]), turns = rises && ends > 0.0F ? Math.min(PACE, pace[i] + GATHERS * passed) * passed / ends : Float.MAX_VALUE;
+			if (off > turns) {
+				drawn[i].slerp(to, turns / off);
+				to.set(drawn[i]);
+				to.getEulerAnglesZYX(angles);
+				is.setRotation(angles.x - bone.baseRotX(), angles.y - bone.baseRotY(), angles.z - bone.baseRotZ());
+				off = turns;
+			} else {
+				drawn[i].set(to);
+			}
+			if (passed > 0.0F) {
+				pace[i] = Math.min(PACE, off / passed);
+			}
+		}
+
+		private static float apart(Quaternionf a, Quaternionf b) {
+			return 2.0F * (float) Math.acos(Math.min(1.0F, Math.abs(a.dot(b))));
 		}
 
 		private final Vector3f angles = new Vector3f();
@@ -339,6 +386,8 @@ public final class GeoGround {
 		float done = limp || dead ? 0.0F : Mth.clamp((rise.up() - UP_FROM) / (1.0F - UP_FROM), 0.0F, 1.0F);
 		who.ends = 1.0F - done * done * (3.0F - 2.0F * done);
 		who.dead = dead;
+		who.rises = !limp && !dead;
+		who.falls = !entity.isNoGravity();
 		state.setData(KEY, who);
 	}
 
@@ -376,6 +425,9 @@ public final class GeoGround {
 		kept.fall = kept.passed > 0.0F ? (float) Math.max(0.0, kept.wasY - eye.y - middle.y) : 0.0F;
 		kept.wasY = eye.y + middle.y;
 		kept.share = kept.found ? far * who.ends * Math.min(1.0F, kept.age / COMES) : 0.0F;
+		kept.lies = who.falls;
+		kept.rises = who.rises;
+		kept.ends = who.ends;
 		info.addBoneUpdater((Kept) kept);
 	}
 }

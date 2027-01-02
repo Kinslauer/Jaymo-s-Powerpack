@@ -18,6 +18,10 @@ final class GeoSettle {
 	/** How far one is turned up at the most (radians), in how many goes, and how near is near enough (blocks). */
 	private static final float MOST = 1.4F, NEAR = 0.01F / 16.0F;
 	private static final int TRIES = 6;
+	/** What hangs deep in the ground is lifted out sooner, and let down again: by this share of the way for every block that it may be moved anyway. */
+	private static final float SOONER = 2.5F;
+	/** How far one that stops short of the ground is let down at the most, and from how far over it that's less and less, as it's then in the air (blocks). */
+	private static final float LOWERS = 6.0F / 16.0F, IN_AIR = 12.0F / 16.0F;
 
 	/** How high the ground is under a spot. */
 	interface Ground {
@@ -35,12 +39,14 @@ final class GeoSettle {
 	/** Not drawn. */
 	boolean[] hidden = new boolean[0];
 
-	/** Found: how far it's all lifted; how far each bone is turned on top of what those over it are; and all that together. */
+	/** Found: how far it's all lifted (less than nothing: let down); how far each bone is turned on top of what those over it are; and all that together. */
 	float lift;
 	Quaternionf[] turn = new Quaternionf[0], whole = new Quaternionf[0];
 
 	/** How much of the lift is for what hangs; how far over the ground the lowest of what doesn't is. */
 	private float extra, heavy;
+	/** How far it's let down. */
+	private float lower;
 	private Ground ground;
 	private float[] at = new float[0], hinge = new float[0], under = new float[0];
 	private Quaternionf[] wants = new Quaternionf[0];
@@ -80,8 +86,9 @@ final class GeoSettle {
 	 * Finds {@link #lift} and {@link #turn} for that {@code ground}, {@code share} (0 to 1) of it; no bone turns further than {@code step}
 	 * (radians) from how it was the last time, and for what hangs the whole is lifted by no more than {@code rise} more or less than it was: a wing
 	 * that swings under it is in the ground for a moment, and doesn't throw the body up. While the body comes down by {@code fall} (blocks) it may be held up by that much too.
+	 * One that stops a little short of the ground is let down on it, if it {@code lies} and doesn't hover.
 	 */
-	void settle(Ground ground, float share, float step, float rise, float fall) {
+	void settle(Ground ground, float share, float step, float rise, float fall, boolean lies) {
 		this.ground = ground;
 		want(share);
 		boolean any = false;
@@ -124,8 +131,14 @@ final class GeoSettle {
 		}
 		float up = share <= 0.0F || heavy == Float.MAX_VALUE ? 0.0F : Math.max(0.0F, -heavy);
 		float hung = share <= 0.0F || low == Float.MAX_VALUE ? 0.0F : Math.max(0.0F, -up - low);
-		extra += Math.clamp(hung * share - extra, -rise, rise + fall);
-		lift = up * share + extra;
+		float more = hung * share - extra, far = Math.abs(more) * Math.min(1.0F, rise * SOONER);
+		// (the further it is to go, the sooner)
+		extra += Math.clamp(more, -rise - far, rise + fall + far);
+		float over = lies && up <= 0.0F && hung <= 0.0F && low != Float.MAX_VALUE ? Math.max(0.0F, low) : 0.0F;
+		lower += Math.clamp(Math.min(over, LOWERS) * Math.clamp((IN_AIR - over) / LOWERS, 0.0F, 1.0F) * share - lower, -rise, rise);
+		// (never into the ground)
+		lower = Math.min(lower, over);
+		lift = up * share + extra - lower;
 	}
 
 	/** How each bone would be turned ({@link #wants}) if it could be at once. */

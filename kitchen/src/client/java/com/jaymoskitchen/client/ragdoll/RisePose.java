@@ -2,6 +2,7 @@ package com.jaymoskitchen.client.ragdoll;
 
 import com.jaymoskitchen.client.mixin.LivingEntityRendererInvoker;
 import com.jaymoskitchen.ragdoll.GetUp;
+import com.jaymoskitchen.ragdoll.RagdollRig;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.Map;
@@ -634,7 +635,7 @@ public final class RisePose {
 	/** The first frame of the rise {@code frame} is of. */
 	private static Frame first(Frame frame) {
 		return new Frame(frame.rise(), 0.0F, frame.size(), frame.bodyRot(), frame.width(), frame.height(), frame.ageInTicks() - frame.age(), frame.scale(),
-			frame.lay(), frame.lies(), frame.raised());
+			frame.lay(), frame.lies(), frame.raised(), new BeastRise[1], frame.rise().person() ? null : frame.steady(), 0.0);
 	}
 
 	/** The turns a plain rise has its limbs in in its first frame, as {@link #limbs} gives them; null for any other rise. */
@@ -708,8 +709,14 @@ public final class RisePose {
 		Matrix4f m = Scratch.mat();
 		if (!frame.rise().person()) {
 			float up = curve(OTHER_KEYS, OTHER_UP, frame.age() / frame.rise().ticks());
-			float lying = 1.0F - up;
+			// (a flat one lay on its belly: it doesn't come up off its side)
+			float lying = RagdollRig.flat(frame.width(), frame.height()) ? 0.0F : 1.0F - up;
 			float side = frame.rise().faceUp() ? 1.0F : -1.0F;
+			if (frame.steady() != null) {
+				// (the side that's up as it's drawn: told the other, it would roll right round)
+				side = frame.steady().side(frame.rise().start(), frame.lay() == null ? 0.0F
+					: frame.lay().body.transformDirection(Scratch.vec(1.0F, 0.0F, 0.0F)).y * -1.0F, side);
+			}
 			// on its side about its length, its middle raised clear of the ground, coming up over onto its feet
 			m.translate(side * frame.height() * 0.5F * Math.max(0.0F, lying), frame.width() * 0.45F * Math.max(0.0F, lying), 0.0F);
 			m.rotateZ(side * 90.0F * lying * Mth.DEG_TO_RAD);

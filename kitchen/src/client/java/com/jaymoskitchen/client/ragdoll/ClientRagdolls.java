@@ -492,7 +492,7 @@ public final class ClientRagdolls {
 
 		/** Already lying still when first seen (come into view): drawn on its side from the start. */
 		void onSide() {
-			if (rig.shape != RagdollRig.Shape.HUMANOID) {
+			if (rig.shape != RagdollRig.Shape.HUMANOID && !RagdollRig.flat(rig.width, rig.height)) {
 				pickSide();
 				side = sideBefore = 1.0F;
 				lay.tick(frameNow(), false);
@@ -549,7 +549,7 @@ public final class ClientRagdolls {
 			sideBefore = side;
 			slopeBefore = slope;
 			slope += Math.max(-SLOPES, Math.min(SLOPES, RagdollPose.slope(rig, now) - slope));
-			if (rig.shape == RagdollRig.Shape.HUMANOID) {
+			if (rig.shape == RagdollRig.Shape.HUMANOID || RagdollRig.flat(rig.width, rig.height)) {
 				return;
 			}
 			loosen();
