@@ -180,7 +180,7 @@ Crescent and the dome changed a lot (#4664): Crescent winds up for half a second
 
 ### Refilming (2027-01-01 evening, done)
 
-**The newest cut is `Hinds Men - real v4.mp4`** (1:35, with sound): v3 with shot 5 filmed again, every other picture and time the same. **v3 is `Hinds Men - real v3.mp4`**, on Andy's PC in `Videos/Clips/Modpack Cinema/The Hinds Men`; the new takes are in its `New shots` folder at film speed, without sound. On the Deck they are `game/film/hinds-men-v3.mp4` and `hinds-men-v4.mp4`; build v4 with `build-cut-v4.py` and `sound-v4/`. v2 stays as it was. The side-by-side page has copies of both that step picture by picture (`hinds-men-v3-seek.mp4`, `hinds-men-v4-seek.mp4`).
+**The newest cut is `Hinds Men - real v4.mp4`** (1:35, with sound): v3 with shot 5 filmed again, every other picture and time the same. **v3 is `Hinds Men - real v3.mp4`**, on Andy's PC in `Videos/Clips/Modpack Cinema/The Hinds Men`; the new takes are in its `New shots` folder at film speed, without sound. On the Deck they are `game/film/hinds-men-v3.mp4` and `hinds-men-v4.mp4`; build v4 with `build-cut-v4.py` and `sound-v4/`. v2 stays as it was. The side-by-side page plays v4 (`hinds-men-v4-seek.mp4`, a copy with a whole picture every 10, so it steps well).
 
 Build in the film game: Powers 0.42.46, Kingdoms 0.28.87, Kitchen 0.10.62. The mods and world from before are in `keep-hind-0.42.40/` on the Deck. In `keep-hind-0.42.39/`, `film1` is the clean world without the lighthouse. Seen fixed in the game: the shade's white outline is gone with the shader on and off, the lighthouse beam is soft and fades, and he comes out of the charged cut's pose by himself.
 
@@ -200,6 +200,20 @@ Page numbers and film files. All takes are `game/film/hind-NAME-tN.mp4`, filmed 
 
 - **Old takes, with the white outline, by Andy's choice:** L10c (the end of 15) and L13 (19). Asked whether to refilm them, he chose "No, leave them as they are" (2027-01-01, 9:41 PM). Don't refilm them.
 - **L08 (page 11) is left out of v3:** it has him alive again after he died in 9. Andy was told and hasn't said either way.
+
+**Shot 5 in v4:** `N05-t14` from 0.666 s to 9.1327 s of the take, 127 pictures, none left out, gamma 1.4. In the film it runs 23.133 to 27.367: parry 24.000, quick cut 25.200, charged cut 26.100, flat on the ground 26.833. The sound of the fall moved to 3.62 s into the shot. Takes on the Deck: t13 is good too, but the captain lies half out of the picture; t14 has the camera ease back. t11 and t12 failed (below). At film speed on the PC: `New shots/Hinds Men - new shot 5, the captain knocked down.mp4`.
+
+Known faults in v4, seen by going through the pictures (nobody has listened to the sound):
+- **5:** after the quick cut the captain hops straight up. His sword stands upright in his hand while he lies there. He lies there only about half a second before 6 (drawn: about 1.7 s). The quick cut's arc doesn't visibly reach him.
+- **2:** the men are already at the surface on the first picture.
+- **4:** one man looks stuck on top of the wall at the right. The lighthouse is dark here and in 9.
+- **7:** nobody is on screen for 1.8 s, and the pool looks like a flat black disc.
+- **9:** he vanishes into ink in one picture as the harpoon hits, and the view jolts. Nearly still for the last 2.6 s.
+- **13:** a black half circle with a hard white rim at the dome's foot for 0.9 s.
+- **15:** the bell doesn't visibly swing. Stroke 4 has no visible effect. Dark ink bars flicker across the view from above (worst 60.10 to 60.47).
+- **16:** the dome vanishes in one picture.
+- **17:** looks washed out. The dead are gone again in 19.
+- **21:** the bell is small and barely moves. The film stops without a fade.
 
 What made takes fail, and the cure (all in the N files and orders):
 - **The captain died in 5.** `FightHind parry 5 set 1.95 14,26,0`: a last number of 0 leaves his health alone, and as the charged cut lands the game's own knock-down (`Tripped.lay`, 200 ticks) puts him on his back.
