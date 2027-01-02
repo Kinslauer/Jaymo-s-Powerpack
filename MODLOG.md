@@ -23228,3 +23228,7 @@ What Jaymo's Kingdoms' weapon forms ask of Powers, brought onto the new fight wi
 ## 0.42.40 (2027-01-02): A Lean gesture (#4666)
 
 - A Lean gesture on the ] wheel: you walk to the nearest wall, post, fence or ledge and lean on it.
+
+## 0.42.41 (2027-01-02): Planks made from planks are allowed (#4663)
+
+- The no-craftable-planks rule (a log is split with an axe) no longer takes recipes that make planks out of planks: Kingdoms' red and black lacquered planks and its six stained woods (`Uncraftable.STAINED`). Before, the lacquered planks could never be made.
