@@ -36,6 +36,8 @@ final class Gait {
 	static final float DOWN = 0.62F, DOWN_LEAST = 0.22F;
 	/** A stride's longest and shortest time for a leg one block tall; they go with the root of its height. */
 	static final float SLOWEST = 26.0F, QUICKEST = 8.0F;
+	/** A stride quicker than this (ticks) is too quick to follow by eye. */
+	static final float CALM = 12.0F;
 	/** How long a standing foot takes to step back under, for a leg one block tall. */
 	static final float SETTLE = 6.0F;
 	/** Further off its place than this, of the leg's height, it takes longer. */
@@ -44,6 +46,8 @@ final class Gait {
 	static final float SPARE = 0.45F;
 	/** Four legs that trot and whose feet are down for less of a stride than this gallop: too fast for the order its animation steps in. */
 	static final float GALLOP = 0.42F;
+	/** Going faster than this (leg heights a tick; two legs, then four) its legs would be thrown about by its animation's long steps; slower than {@link #EASY} of that it takes them up again. */
+	static final float FAST = 0.18F, FAST_FOUR = 0.22F, EASY = 0.87F;
 	/** The furthest round a foot is put down ahead of a body that's swinging round (radians); it gets there by the time the body has turned that far. */
 	static final float AHEAD = 1.2F;
 	/** Swung round faster than this (radians a tick) it goes round in a leap: no foot could be set down and lifted in time. */
@@ -75,10 +79,16 @@ final class Gait {
 	float round, aside, along;
 	/** Its animation is about to swing it round too fast to step, or is at it: its feet are off the ground till it slows. */
 	boolean whirls;
+	/** An animation that swings it right round is playing: only then is it followed round. */
+	boolean swings;
+	/** It goes too fast for the steps of its animation. */
+	private boolean hurries;
 	private boolean whirled;
 	Quaternionf @Nullable [] moved;
 	/** Whether each foot is in the air. */
 	final boolean[] up;
+	/** Whether each foot is where it was set down as it stood, and hasn't stepped off since. */
+	private final boolean[] stood;
 
 	private final double[] atX, atY, atZ, fromX, fromY, fromZ, to;
 	private final float[] atTurn, fromTurn, swing, pace, drawn, looked, led;
@@ -104,6 +114,7 @@ final class Gait {
 		this.swing = new float[legs];
 		this.pace = new float[legs];
 		this.up = new boolean[legs];
+		this.stood = new boolean[legs];
 		this.drawn = new float[legs];
 		this.looked = new float[legs];
 		this.led = new float[legs];
@@ -141,6 +152,11 @@ final class Gait {
 			}
 		}
 		return best / (float) one;
+	}
+
+	/** The steps of an animation, or null if they aren't to be had at this pace: it takes its own then. */
+	@Nullable Way suits(@Nullable Way way) {
+		return this.hurries ? null : way;
 	}
 
 	/** How far it is through the animation it walks in (0 to 1). */
@@ -210,6 +226,7 @@ final class Gait {
 		if (fresh || this.weight <= 0.0F) {
 			for (int i = 0; i < this.legs; i++) {
 				this.up[i] = false;
+				this.stood[i] = true;
 				this.atX[i] = px + (homes[i].x * cos + homes[i].z * sin) * scale;
 				this.atZ[i] = pz + (-homes[i].x * sin + homes[i].z * cos) * scale;
 				this.atTurn[i] = angle;
@@ -257,6 +274,7 @@ final class Gait {
 			tall = Math.max(tall, home.tall * scale);
 			reach = Math.min(reach, home.reach * scale);
 		}
+		this.hurries = fastest > (this.legs < 4 ? FAST : FAST_FOUR) * (this.hurries ? EASY : 1.0F) * tall;
 		float most = DOWN;
 		if (way != null) {
 			// its animation's own steps, longer if it must to keep up; two legs take them no longer than they reach, unless they must
@@ -266,7 +284,9 @@ final class Gait {
 		}
 		float size = Mth.sqrt(tall);
 		boolean moving = fastest > STILL;
-		float stride = Mth.clamp(2.0F * reach / (Math.max(fastest, STILL) * most), QUICKEST * size, SLOWEST * size);
+		// short legs would only flicker at their own quickest: they bound instead, as far as that doesn't leave a bigger body in the air
+		float calm = Math.min(CALM, 2.0F * reach / (Math.max(fastest, STILL) * Mth.clamp(tall * 0.55F, 0.17F, 0.5F))), quickest = tall < 1.0F ? Math.max(QUICKEST * size, calm) : QUICKEST * size;
+		float stride = Mth.clamp(2.0F * reach / (Math.max(fastest, STILL) * most), quickest, Math.max(SLOWEST * size, quickest));
 		float down = Mth.clamp(2.0F * reach / (Math.max(fastest, STILL) * stride), DOWN_LEAST, most);
 		// how much of its steps it takes: at a crawl they're shorter, and nearer where it stands
 		float full = Math.min(fastest * down * stride * 0.5F / reach, 1.0F);
@@ -304,13 +324,19 @@ final class Gait {
 			if (!this.up[i]) {
 				float on = moving ? ahead(home, way, i, reach / scale) * scale * full : 0.0F;
 				double off = Math.hypot(this.atX[i] - hx + sin * on, this.atZ[i] - hz + cos * on);
+				this.stood[i] |= !moving;
+				if (this.stood[i]) {
+					// (one that's still where it stood hasn't been left behind)
+					off = Math.min(off, Math.hypot(this.atX[i] - hx, this.atZ[i] - hz));
+				}
+				boolean behind = this.legs < 4 || (hx - sin * on - this.atX[i]) * mx + (hz - cos * on - this.atZ[i]) * mz > 0.0;
 				float turn = turnOf(i, way, down), mine = (this.phase + turn) % 1.0F, was = (before + turn) % 1.0F;
 				boolean lift;
 				if (moving) {
 					// its turn has come, or it's been left behind
-					lift = mine >= down && (was < down || was > mine || off > reach * 0.5F) || off > reach * 1.3F;
+					lift = mine >= down && (was < down || was > mine || behind && off > reach * 0.5F) || off > reach * 1.3F;
 					// at a walk the last one down waits for another, as far as it can reach
-					lift &= standing > 1 || down < 0.5F || off > reach * 1.3F;
+					lift &= way == null || standing > 1 || down < 0.5F || off > reach * 1.3F;
 					this.pace[i] = Math.max(1.0F / Math.max((1.0F - down) * stride, 2.0F), Math.min(Math.abs(this.spin) / AHEAD, 0.4F));
 				} else {
 					// standing: one foot (or a pair across from each other) at a time goes back under it
@@ -322,6 +348,7 @@ final class Gait {
 					continue;
 				}
 				this.up[i] = true;
+				this.stood[i] = false;
 				standing--;
 				busy = i;
 				this.swing[i] = 0.0F;
@@ -349,15 +376,15 @@ final class Gait {
 			float ahead = this.led[i];
 			double tx = hx - sin * ahead + mx * (left + lead), tz = hz - cos * ahead + mz * (left + lead);
 			float on = this.spin * (left + lead);
-			if (Math.abs(on) > 0.4F) {
-				// it's set down round the middle, not off along a straight line
+			if (Math.abs(on) > 0.4F && (this.round != 0.0F || this.whirls)) {
+				// its animation swings it round: it's set down round the middle, not off along a straight line
 				on = Mth.clamp(on, -AHEAD, AHEAD);
 				float a = Mth.cos(on), b = Mth.sin(on);
 				tx = px + this.vx * (left + lead) + ox * a + oz * b;
 				tz = pz + this.vz * (left + lead) - ox * b + oz * a;
 			}
-			// the spot is let go of as the foot comes down, so it doesn't swerve at the end
-			double hold = this.swing[i] < 0.05F || whirls ? 1.0 : Math.min(1.0, dt * this.pace[i] * 3.0 / Math.max(1.0F - this.swing[i], 0.05F));
+			// the spot is followed gently, so a foot on its way doesn't swerve as the body sets off
+			double hold = this.swing[i] < 0.05F || whirls ? 1.0 : Math.min(1.0, dt * this.pace[i] * 4.0);
 			this.atX[i] += (tx - this.atX[i]) * hold;
 			this.atZ[i] += (tz - this.atZ[i]) * hold;
 			this.atTurn[i] += wrap(angle + on - this.atTurn[i]) * (float) hold;

@@ -9,8 +9,13 @@
   Its head is lifted clear of the ground by degrees.
 - **Running, stairs and carrying a rider**: the last foot down waits for another before it's lifted, legs that swung together take
   turns, and steps lengthen before they hurry. A foot is set by its sole, so fewer hang over the edge of a block.
+- **Setting off and short legs**: feet no longer swing out all at once as a dragon sets off, and a young Notus bounds in longer
+  strides instead of flickering its legs. Very fast, a dragon goes by its own steps again; Zephyrus always does.
+- **Tails** bow up off the ground along their whole length, and a broad fin at the tip is measured as it's really drawn. Aetherion
+  carries its feet lower, so its thighs go less far into its belly.
+- **Cheaper**: laying a dragon on the ground takes about a quarter less time and hardly any memory (under 1.2 KB a frame, from 25 to 39).
 - Walking animations are worked out once a frame, on the walk's own clock; carrying the pose over allocates nothing.
 - Drawing only: hitboxes, when and where a blow lands, flight and speed are as they were. Further than 96 blocks off a dragon is drawn as before.
-- Classes: `PoseCarry` (new), `Gait`, `Grounding`, `DragonFeet`, `PartDragonFeet`, `WingFan`; hooks in `SaintsDragonRenderer`,
+- Classes: `PoseCarry` (new), `Gait`, `Grounding`, `DragonFeet`, `PartDragonFeet`, `WingFan`, `WingBoards`; hooks in `SaintsDragonRenderer`,
   `AetherDragonRenderer`, `AetherionDragonRenderer`, `FireDragonRenderer`.
 - Measured by replaying filmed cases on the real models and animations outside the game. Not built and not played.

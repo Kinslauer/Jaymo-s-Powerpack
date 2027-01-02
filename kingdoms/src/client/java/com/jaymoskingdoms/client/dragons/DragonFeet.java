@@ -98,6 +98,7 @@ final class DragonFeet<T extends WindDragon & GeoEntity> {
 		Kept mine = this.kept.computeIfAbsent(dragon, d -> new Kept());
 		if (mine.gait == null || mine.gait.legs != body.homes.length) {
 			mine.gait = new Gait(body.homes.length);
+			mine.gait.lift = body.lift();
 		}
 		float s = scale * state.scale;
 		double now = dragon.tickCount + partialTick, dt = now - mine.time;
@@ -105,7 +106,7 @@ final class DragonFeet<T extends WindDragon & GeoEntity> {
 		mine.time = now;
 		Animation plays = null;
 		boolean moved = false;
-		mine.gait.whirls = false;
+		mine.gait.whirls = mine.gait.swings = false;
 		AnimationController<?> move = null;
 		for (AnimationController<?> controller : dragon.getAnimatableInstanceCache().getManagerForId(dragon.getId()).getAnimationControllers().values()) {
 			AnimationPoint point = controller.getCurrentAnimationPoint();
@@ -120,11 +121,13 @@ final class DragonFeet<T extends WindDragon & GeoEntity> {
 				boolean on = controller.getPlayState() != PlayState.STOP;
 				moved |= on && body.steps(point.animation());
 				mine.gait.whirls |= on && body.whirls(point.animation(), point.animTime());
+				mine.gait.swings |= on && body.swings(point.animation());
 			}
 		}
-		Gait.Way way = plays == null ? null : body.ways.computeIfAbsent(plays, a -> Optional.ofNullable(WALKS.matcher(a.name()).matches() ? round(body, state, a) : null)).orElse(null);
+		Gait.Way walk = plays == null ? null : body.ways.computeIfAbsent(plays, a -> Optional.ofNullable(WALKS.matcher(a.name()).matches() ? round(body, state, a) : null)).orElse(null);
+		Gait.Way way = body.keeps() ? mine.gait.suits(walk) : null;
 		// (a stretch it plays as it walks leaves its feet to its walk)
-		boolean busy = shifting || moved && way == null || dragon.actionSeen != 0 || dragon.landAnim > 0.0F || dragon.sitAnim > 0.0F || dragon.crashAnim > 0.0F;
+		boolean busy = shifting || moved && walk == null || dragon.actionSeen != 0 || dragon.landAnim > 0.0F || dragon.sitAnim > 0.0F || dragon.crashAnim > 0.0F;
 		mine.acting = fresh ? busy ? 1.0F : 0.0F : Mth.approach(mine.acting, busy ? 1.0F : 0.0F, (float) dt / (busy ? TAKE : GIVE));
 		Level level = dragon.level();
 		mine.gait.update(now, state.x, state.y, state.z, state.bodyRot, s, body.homes, way, fly < 0.5F && swim < 0.5F, dragon.isVehicle(),
