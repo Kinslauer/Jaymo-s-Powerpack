@@ -1,20 +1,19 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "8229a86df5f34cebd2188493cbc3f0aca24314b2",
+ "new": "69cee89070c8f55027392d00ccf7c0aac63b0c9c",
  "cases": [
-  "y_fall_reef_drake",
-  "y_fall_void_ray",
-  "y_fall_soulmass",
-  "y_fall_raevyx_dragon",
-  "y_stairs_raevyx_dragon",
+  "w_sanguine_low",
+  "w_hedge_low",
+  "w_kintsugi_guard",
+  "w_primal_spear",
   "y_fall_nehemoth",
-  "x_walk_guard",
-  "x_walk_piglin",
-  "x_walk_zombie",
-  "x_fall_warden",
-  "f_horse_side",
-  "f_wolf_side"
+  "y_fall_lantern_moth",
+  "y_fall_raevyx_dragon",
+  "y_fall_reef_drake",
+  "w_harness_sneak",
+  "w_robe_run",
+  "w_fulgurite_run"
  ],
  "cases_per_job": 3
 }
