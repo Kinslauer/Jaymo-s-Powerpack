@@ -1486,6 +1486,12 @@ def undrawn(case, faults, notes):
     halves = defaultdict(list)
     for c, whole in case.limb.items():
         halves[whole].append(c)
+    for half in SPLIT:  # (a limb folded by Kitchen: two parts of their own, under the limb's name)
+        for c, k in enumerate(case.keys):
+            if k[1].endswith(half):
+                for q in body:
+                    if case.keys[q][:2] == (k[0], k[1][:-len(half)]):
+                        halves[q].append(c)
     for name in dict.fromkeys(case.keys[q][1] for q in body):
         own = [q for q in body if case.keys[q][1] == name]
         # Bent, a limb is two boxes and straight it's one: either is the limb.
