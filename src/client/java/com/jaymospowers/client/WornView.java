@@ -51,6 +51,11 @@ public final class WornView extends HumanoidModel<HumanoidRenderState> implement
 		private int next;
 		private boolean unfit;
 		private final ModelPart[] bare = new ModelPart[1];
+		/** The same for a coat that hangs over the thighs, used in turn like the views; null until it's known to be one. */
+		private @Nullable List<HungCoat> coats;
+		private final ModelPart[] coat = new ModelPart[1];
+		private boolean stiff;
+		private int nextCoat;
 	}
 
 	/** Where they're kept: on the model's root. */
@@ -61,6 +66,7 @@ public final class WornView extends HumanoidModel<HumanoidRenderState> implement
 	}
 
 	private static long picture;
+	private static final float[] KNEES = new float[6], STRAIGHT = new float[6];
 
 	private final ModelPart parts;
 	private Model<Object> worn;
@@ -121,6 +127,36 @@ public final class WornView extends HumanoidModel<HumanoidRenderState> implement
 		bare.visible = part.visible;
 		bare.skipDraw = part.skipDraw;
 		return views.bare;
+	}
+
+	/** As {@link #bare}, on the trunk of {@code body}: a coat that hangs down over the legs hangs over them. */
+	public static ModelPart[] worn(ModelPart part, @Nullable HumanoidModel<?> body, @Nullable HumanoidRenderState state) {
+		ModelPart[] bare = bare(part);
+		Views views = views(part);
+		if (body == null || state == null || views.stiff) {
+			return bare;
+		}
+		if (views.coats == null) {
+			if (!HungCoat.is(part)) {
+				views.stiff = true;
+				return bare;
+			}
+			views.coats = new ArrayList<>();
+		}
+		int count = views.coats.size(), next = views.nextCoat < count ? views.nextCoat : 0;
+		HungCoat coat = count == 0 ? null : views.coats.get(next);
+		if (coat == null || picture - coat.used < WAITS && count < MOST) {
+			next = Math.min(views.nextCoat, count);
+			views.coats.add(next, coat = HungCoat.of(part));
+		}
+		views.nextCoat = next + 1;
+		coat.used = picture;
+		coat.hang(body.body, body.rightLeg, body.leftLeg, WornFolds.stiffLegs(state) ? STRAIGHT : LimbBends.legs(body, state, KNEES),
+			!state.legsEquipment.isEmpty() || !state.feetEquipment.isEmpty());
+		coat.part.visible = part.visible;
+		coat.part.skipDraw = part.skipDraw;
+		views.coat[0] = coat.part;
+		return views.coat;
 	}
 
 	private static Views views(ModelPart part) {

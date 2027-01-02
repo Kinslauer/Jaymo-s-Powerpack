@@ -87,6 +87,7 @@ public final class PoseGuard {
 		final HeldArms.Track arms = new HeldArms.Track();
 		final StepClear.Track steps = new StepClear.Track();
 		final FootHold.Track feet = new FootHold.Track();
+		final HeadClear.Track chin = new HeadClear.Track();
 		final Grasp[] grasps = {new Grasp(), new Grasp()};
 		/** Of each part that was changed last: how it was turned before (x, y and z), and what came of it. */
 		final float[] turns = new float[6 * PoseEase.PARTS];
@@ -144,6 +145,7 @@ public final class PoseGuard {
 	private static final Vector3f[] HIPS = {new Vector3f(), new Vector3f()};
 	private static final Quaternionf[] LEGS = {new Quaternionf(), new Quaternionf()};
 	private static final FootHold FEET = new FootHold();
+	private static final HeadClear CHIN = new HeadClear();
 	/** Slower than this (the walk's own speed) a body stands. */
 	private static final float STANDS = 0.05F;
 	/** The ground of a body that has none to stand on, far under it (pixels). */
@@ -401,6 +403,11 @@ public final class PoseGuard {
 			HeldArms.turn(track.arms, NOW, posed, state.ageInTicks, chest, head);
 		}
 		PoseEase.drawn(track.ease, NOW, state.ageInTicks);
+		if (clear && posed != null) {
+			CHIN.arm(0, right, NOW.at[RIGHT], NOW.turn[RIGHT], BENT[0]);
+			CHIN.arm(1, leftArm, NOW.at[LEFT], NOW.turn[LEFT], BENT[1]);
+			CHIN.raise(track.chin, head, NOW.at[0], NOW.turn[0], NOW.turn[1], state.ageInTicks);
+		}
 		StepClear.Near steps = clear && !state.isPassenger ? StepClear.near(track.steps, state, poseStack, camera) : null;
 		float passed = state.ageInTicks - track.steps.seen;
 		track.steps.seen = state.ageInTicks;

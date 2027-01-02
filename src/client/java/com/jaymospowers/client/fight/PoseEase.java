@@ -8,14 +8,16 @@ import org.joml.Vector3f;
  * No body jumps from one pose into another. Each pose moves smoothly by itself, but where one leaves the body and the next
  * takes it, head and limbs were somewhere else from one frame to the next. Whenever that happens, how far the new pose is from
  * the last one drawn is kept, and let go over {@link #TICKS}: the new pose runs at its own pace from the start, and the
- * difference fades away over it. While one pose has the body nothing is changed, so no blow is softened. Only the sums are
+ * difference fades away over it, and what was turning turns on a little first: stopped short, it would halt and set off again. While one pose has the body nothing is changed, so no blow is softened. Only the sums are
  * here; whose pose it is, {@link PoseGuard} says.
  */
 final class PoseEase {
 	/** How long a change of pose takes (ticks). */
 	static final float TICKS = 4.0F;
 	/** Not seen for this long (ticks), a body starts afresh. */
-	private static final float LOST = 3.0F;
+	static final float LOST = 3.0F;
+	/** How much of its last step a part turns on by as the pose changes. */
+	static final float ON = 0.75F;
 	/** The head, body, right and left arm, right and left leg; of which the limbs bend. */
 	static final int PARTS = 6, LIMBS = 4;
 
@@ -42,9 +44,11 @@ final class PoseEase {
 	/** One body: whose pose it had, how it was drawn last, and how far that was from the pose after. */
 	static final class Track {
 		private long owner;
-		private float seen = Float.NaN, since;
+		private float seen = Float.NaN, since, took;
 		private boolean easing;
 		private final Parts drawn = new Parts(), off = new Parts();
+		/** How far each part turned in the last step it was drawn with, which took {@link #took} (ticks). */
+		private final Quaternionf[] step = new Quaternionf[PARTS];
 		/** The elbows and knees the same way: the angle, the joint and 1 for a sideways one (as {@code KneeBend} has them). */
 		private final float[][] bent = new float[LIMBS][3], bendOff = new float[LIMBS][3];
 		/** Only the head eases: the hands or feet of the pose that has come are at one spot. */
@@ -53,6 +57,12 @@ final class PoseEase {
 		private boolean bends;
 		/** The pose has changed this frame. */
 		boolean changed;
+
+		Track() {
+			for (int i = 0; i < PARTS; i++) {
+				this.step[i] = new Quaternionf();
+			}
+		}
 	}
 
 	private static final Quaternionf EASED = new Quaternionf();
@@ -83,13 +93,14 @@ final class PoseEase {
 			track.easing = !pinned || head;
 			track.bends = !pinned;
 			track.pinned = pinned;
-			track.since = track.seen;
+			track.since = now;
 			for (int i = 0; i < LIMBS && pinned; i++) {
 				track.bendOff[i][0] = 0.0F;
 			}
 			for (int i = 0; i < PARTS && !pinned || i == 0; i++) {
 				track.drawn.at[i].sub(parts.at[i], track.off.at[i]);
 				track.off.turn[i].set(parts.turn[i]).conjugate().premul(track.drawn.turn[i]);
+				on(track.off.turn[i], track.step[i], passed, track.took);
 			}
 		}
 		float left = 0.0F;
@@ -102,6 +113,13 @@ final class PoseEase {
 			}
 		}
 		return left;
+	}
+
+	/** {@code turn}, turned on as far as {@link #ON} says by now: {@code passed} ticks after a {@code step} that took {@code took}, or 0 if that isn't known. */
+	static void on(Quaternionf turn, Quaternionf step, float passed, float took) {
+		if (took > 0.0F && passed > 0.0F) {
+			turn.premul(EASED.identity().slerp(step, ON * Math.min(1.0F, passed / took))).normalize();
+		}
 	}
 
 	/** Whether the change that is going on still will be at {@code now}, with no new one: {@link #step} then eases every part. */
@@ -119,6 +137,11 @@ final class PoseEase {
 	/** Once {@code parts} is as it will be drawn. */
 	static void drawn(Track track, Parts parts, float now) {
 		if (now != track.seen) {
+			float passed = now - track.seen;
+			track.took = passed > 0.0F && passed <= LOST ? passed : 0.0F;
+			for (int i = 0; i < PARTS; i++) {
+				track.step[i].set(track.drawn.turn[i]).conjugate().premul(parts.turn[i]);
+			}
 			track.drawn.set(parts);
 			track.seen = now;
 		}

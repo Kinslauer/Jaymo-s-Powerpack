@@ -148,6 +148,9 @@ public final class SwingPose {
 			return; // (the blade is sliding home: the clip has the whole body)
 		}
 		boolean own = player == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson();
+		if (!own && anim.state == 0 && anim.guard == null && com.jaymospowers.client.ProneTransition.rising(player, partialTicks)) {
+			return; // (still on the ground, getting up: the weapon comes up with the body, unless it strikes)
+		}
 		anim.ownView = own;
 		boolean shielding = anim.shieldGuard && anim.guard != null && com.jaymospowers.fight.Shields.hand(player) != null;
 		if (own && shielding && com.jaymospowers.fight.Shields.vanillaLook(com.jaymospowers.fight.Shields.held(player))) {

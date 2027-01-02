@@ -360,6 +360,13 @@ public final class ProneTransition {
 		return HALF_LEG * Mth.cos(angle) + Math.max(0.0F, SOLE * Mth.abs(Mth.sin(angle)) - UNDER);
 	}
 
+	/** Whether {@code player} is getting up and has the arms on the ground still: no weapon is raised into a stance yet. */
+	public static boolean rising(Player player, float partialTicks) {
+		Move move = MOVES.get(player.getId());
+		Float down = move == null || move.down() ? null : progress(player, partialTicks);
+		return down != null && tip(down, false) > OUT[0];
+	}
+
 	/** How far {@code state}'s arms have gone over to the crawl's on the way down (0 to 1; 0 with no move under way). */
 	static float lain(AvatarRenderState state) {
 		Float down = state.getData(KEY);

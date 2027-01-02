@@ -104,7 +104,9 @@ final class HeldArms {
 	private static final class Blade {
 		final Vector3f at = new Vector3f(), atOff = new Vector3f();
 		final Quaternionf turn = new Quaternionf(), turnOff = new Quaternionf();
-		private float seen = Float.NaN;
+		/** How far it turned in the last step it was drawn with, and how long that took (ticks; 0 for unknown). */
+		private final Quaternionf step = new Quaternionf();
+		private float seen = Float.NaN, took;
 		/** Whether it was drawn so before the change of pose going on. */
 		boolean eased;
 
@@ -112,10 +114,14 @@ final class HeldArms {
 			this.eased = same && Math.abs(age - this.seen) <= LOST;
 			this.at.sub(grip, this.atOff);
 			this.turnOff.set(blade).conjugate().premul(this.turn);
+			PoseEase.on(this.turnOff, this.step, age - this.seen, this.took);
 		}
 
 		void drawn(Vector3f grip, Quaternionf blade, float age) {
 			this.at.set(grip);
+			this.step.set(this.turn).conjugate().premul(blade);
+			float passed = age - this.seen;
+			this.took = passed > 0.0F && passed <= LOST ? passed : 0.0F;
 			this.turn.set(blade);
 			this.seen = age;
 		}

@@ -24,9 +24,9 @@ final class ShaftClear {
 	/** So far it's turned easily (degrees), and in a blow; past that each degree costs so many: a thrust still points where it goes. */
 	private static final float EASY = 24.0F, BLOW = 18.0F, HARD = 8.0F;
 	/** How long it takes to most of a new turn (ticks). */
-	private static final float FOLLOW = 0.45F;
+	private static final float FOLLOW = 0.3F;
 	/** How fast it's turned (degrees a tick) and moved (pixels a tick) at the most: a blow is never thrown aside. */
-	private static final float TURNS = 9.0F, MOVES = 2.5F;
+	private static final float TURNS = 12.0F, MOVES = 3.5F;
 	/** It isn't looked for anew until this long after the last time (ticks): looking is most of the work. */
 	private static final float OFTEN = 0.9F;
 	/** Nor while nothing has gone further than this since (pixels). */

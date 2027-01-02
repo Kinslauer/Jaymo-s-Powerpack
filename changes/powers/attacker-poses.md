@@ -23,7 +23,9 @@
 - **Fantasy Armor** takes its wearer's pose (fighting, crawling, downed); it walked on inside it. Nanite suits keep to the corrected arms too.
 - **Going down to crawl or swim**: the arms no longer swing half round through the ground. The game's own swimming stroke turned them over under the pose.
 - **Crawling with something in hand, or in stiff armour**: the straight arms go out to the side, clear of the head, and stay up off a flat floor. A
-  weapon points on along the arm, flat; it stood in the ground.
+  weapon points on along the body and lies on its flat, in the fist; it stood in the ground, and a spear's shaft went through the trunk.
+  The head is held a little up off the back, and getting up in the middle of a stroke goes on with it: a forearm turned 50 degrees in a frame.
+  No weapon is raised into a stance while the arms are still on the ground, unless it strikes or guards.
 - **Going down to crawl and getting up**: arms, chest, head and weapon go over to the lying pose on the way, not when it's over; the arms and the
   blade went through the ground first. The knees give as the body sinks, a little at first. At rest the forearms
   lie beside the face, not in it. A second hand lets go of a long weapon plainly and lies flat. Each foot goes out behind, or comes back under the
@@ -50,6 +52,11 @@
 - **Small steps** of a standing fighter no longer snap the knee: the hip gives a little as the foot lifts.
   Only on a straight leg: in a crouch it pushed the thigh into the trunk, so a folded leg folds further instead, and steps a little slower. A step no longer
   folds and unfolds the knee as fast as it can go.
+- **Two hands on a long weapon** are further apart and may hold it a little to the side, so the forearms cross less. The weapon is out of the body sooner,
+  and a landed plunge, like any change of pose, goes on with the turn it was in and slows down, where it stopped and set off again.
+- **Looking down over folded arms**: the head is raised on its neck until the chin lies on the arm (2.6 pixels at most, and no further than it's tipped). It went into the arm.
+- **Epic Knights' surcoats** hang over the thighs: below the belt each half, in front and behind, is taken along by the leg that comes against it. The coat was
+  one stiff board that every step and crouch went through. The model itself isn't changed.
 - **Legs stay out of a stair or block** beside the body: a wide stance's foot is drawn in under its hip.
 - **Armour that poses itself** (Epic Knights, Knight Armor Weapons) now stands, fights, crouches and lies as the body in it does, and bends at the elbow and the knee
   where its plates allow. Surcoats and plumes stay on their own wearer.
@@ -60,7 +67,8 @@
 - `PoseGuard`, `PoseEase`, `ArmClear`, `HeldArms`, `TwoHands`, `ShaftClear`, `StepClear`, `FootHold`, `WornFolds`, `WornFoldsHumanoidArmorLayerMixin`, `WornFoldsSubmitNodeCollectionMixin`, `Extent`, `HeldKinds`, `HeldLine`, `KneeBend`, `TurnedBox`, `SwingAnim`, `MobSwingPose`, `ShieldDraw`, `SwingPose`, `SwingItemInHandLayerMixin`, `ItemLayerAccessor`,
   `HitReactionsClient`, `HitPoseModelFeatureRendererMixin`, `PoseLayersLivingEntityRendererMixin`, `ModelPoses`, `BodyAnim`, `NpcHolsterClient`, `ModelPartCubesAccessor`, `GeoArmorPoseMixin`, `NanoLook`, `LimbBends`, `CrawlPose`, `ProneTransition`,
   `PoseBlend`, `PoseTakeover`, `CrouchPose`, `FantasyCapeMixin`, `ItemStateLayersAccessor`,
-  `StateDataMixin`, `StateChanges`, `ModelPartFoldedMixin`, `ComponentPatchAccessor`, `WornView`, `DecorationLayerBodyMixin`, `ImmersiveCapeMixin`.
+  `StateDataMixin`, `StateChanges`, `ModelPartFoldedMixin`, `ComponentPatchAccessor`, `WornView`, `DecorationLayerBodyMixin`, `ImmersiveCapeMixin`,
+  `HeadClear`, `HungCoat`, `LongGunItemInHandLayerMixin`, `DownedPose`.
 - The blade and the handle are measured against the game's own shield shape only; other shields just get the smooth turn.
 - Compiled and checked by numbers on the clips and filmed poses; not built as a mod, and not played. Worn models (Fantasy Armor, nanites,
   wrist gear) were only read and compiled. Elytra still hang straight behind a turned body.

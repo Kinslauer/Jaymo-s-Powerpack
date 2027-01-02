@@ -29,10 +29,10 @@ final class TwoHands {
 	/** Nearer its shoulder than this (pixels), a hand has the shoulder give way: an arm folded double turns too fast. */
 	private static final float NEAR = 8.0F;
 	/** How far apart hands stay on a haft, how far one slides, how finely that's looked for, and how far off the body its middle is free (pixels). */
-	static final float APART = 4.0F;
+	static final float APART = 5.5F;
 	private static final float SLIDE = 4.0F, LOOK = 0.25F, FREE = 2.6F;
-	/** What a pixel of sliding is worth in pixels of a hand in the body. */
-	private static final float KEEP = 0.15F;
+	/** What a pixel of sliding is worth in pixels of a hand in the body, and what one is that a hand is nearer its own shoulder than so far: an arm folded up altogether has no side for its elbow. */
+	private static final float KEEP = 0.15F, CLOSE = 0.5F, FOLDED = 7.0F;
 	/** A stiff sleeve's shoulder is this far out from where the arm has it (pixels), and comes in this much less of the way than it's drawn. */
 	private static final float ASIDE = 1.2F, IN = 0.5F;
 	/** The furthest the weapon is brought ahead (pixels): as far as the shoulders go. */
@@ -48,8 +48,8 @@ final class TwoHands {
 	private static final float SLIDES = 2.0F, GOES = 3.0F, COMES = 1.5F, TURNS = 0.6F, BENDS = 0.33F, GIVE = 1.2F;
 	/** Not laid for this long (ticks), a pair of arms starts afresh. */
 	private static final float LOST = 3.0F;
-	/** How far a hand is held to a side of the weapon's middle (still round it), how fast it goes there (pixels a tick), what it costs to change, how long until it's looked for again (ticks) and how far a hand or a shoulder has to have gone by then (pixels), and half a shaft's width (pixels). */
-	private static final float BESIDE = 0.8F, ASTRIDE = 0.8F, STAY = 0.15F, HELD = 1.0F, OFTEN = 0.9F, STILL = 0.4F, THICK = 0.6F;
+	/** How far a hand is held to a side of the weapon's middle (still round it), and how far if that leaves the arms this deep in each other or in anything else, how fast it goes there (pixels a tick), what it costs to change, how long until it's looked for again (ticks) and how far a hand or a shoulder has to have gone by then (pixels), and half a shaft's width (pixels). */
+	private static final float BESIDE = 0.8F, WIDE = 1.6F, CROSSED = 0.5F, ASTRIDE = 1.2F, STAY = 0.15F, HELD = 1.6F, OFTEN = 0.9F, STILL = 0.4F, THICK = 0.6F;
 	private static final int WAYS = 8;
 
 	/** One body's arms from frame to frame: nothing here goes from one place to another at once. */
@@ -176,11 +176,11 @@ final class TwoHands {
 		}
 		float room = on - at - APART;
 		if (room > 0.0F) {
-			float slid = freed(clear, this.main.hand, line, Math.min(SLIDE, room));
+			float slid = freed(clear, this.main, line, Math.min(SLIDE, room));
 			track.slid = slid = anew ? slid : toward(track.slid, slid, SLIDES * passed);
 			this.main.hand.fma(slid, line);
 			room -= slid;
-			float back = freed(clear, this.other.hand, this.point.set(line).negate(), Math.min(SLIDE, room));
+			float back = freed(clear, this.other, this.point.set(line).negate(), Math.min(SLIDE, room));
 			this.other.hand.fma(-back, line);
 			// (from where its shoulder will be)
 			Vector3f aside = chest.transform(this.last.set(two.side * ASIDE_BY, DOWN_BY, 0.0F).mul(this.plated && !anew ? track.out[1] : 0.0F));
@@ -353,9 +353,9 @@ final class TwoHands {
 			this.held.set(this.box, grip.x + way.x * by, grip.y + way.y * by, grip.z + way.z * by, blade);
 		}
 		Vector3f best = this.best.zero(), to = this.to, step = this.step;
-		for (int i = -1; i < WAYS; i++) {
+		for (int i = -1; i < 2 * WAYS && (i < WAYS || least > CROSSED); i++) {
 			float round = i * Mth.TWO_PI / WAYS;
-			to.set(Mth.cos(round), Mth.sin(round), 0.0F).mul(i < 0 ? 0.0F : BESIDE);
+			to.set(Mth.cos(round), Mth.sin(round), 0.0F).mul(i < 0 ? 0.0F : i < WAYS ? BESIDE : WIDE);
 			blade.transform(step.set(to).sub(track.beside));
 			float cost = to.distance(track.to) * STAY, off = to.length();
 			if (cost >= least) {
@@ -422,11 +422,12 @@ final class TwoHands {
 		arm.limb.turn.transform(arm.was.set(0.0F, 0.0F, 1.0F)).rotate(this.back.set(this.chest).conjugate());
 	}
 
-	/** How far along {@code way} (at most {@code most}) a hand is best off: out of the body, and else near its place. */
-	private float freed(ArmClear clear, Vector3f hand, Vector3f way, float most) {
-		float best = 0.0F, least = Math.max(0.0F, FREE - clear.from(hand));
-		for (float by = LOOK; by <= most && least > by * KEEP; by += LOOK) {
-			float cost = Math.max(0.0F, FREE - clear.from(this.side.set(hand).fma(by, way))) + by * KEEP;
+	/** How far along {@code way} (at most {@code most}) an arm's hand is best off: out of the body, not at its own shoulder, and else near its place. */
+	private float freed(ArmClear clear, Arm arm, Vector3f way, float most) {
+		float best = 0.0F, least = Float.MAX_VALUE;
+		for (float by = 0.0F; by <= most && least > by * KEEP; by += LOOK) {
+			this.side.set(arm.hand).fma(by, way);
+			float cost = Math.max(0.0F, FREE - clear.from(this.side)) + CLOSE * Math.max(0.0F, FOLDED - this.side.distance(arm.shoulder)) + by * KEEP;
 			if (cost < least) {
 				least = cost;
 				best = by;
