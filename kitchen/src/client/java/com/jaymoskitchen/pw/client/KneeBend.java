@@ -88,6 +88,14 @@ public final class KneeBend {
 		if (Math.abs(angle) < EPS) {
 			return;
 		}
+		float scythe = ScytheBend.angle(leg);
+		if (scythe != 0.0F) {
+			// (the Dark Scythe's own bend: the deeper of the two is the limb's)
+			ScytheBend.off(leg, scythe);
+			if (!sideways && Math.abs(scythe) > Math.abs(angle)) {
+				angle = scythe;
+			}
+		}
 		List<ModelPart> parts = all(leg);
 		for (int p = 0; p < parts.size(); p++) {
 			ModelPart part = parts.get(p);
@@ -144,6 +152,10 @@ public final class KneeBend {
 			out[at] = b.angle;
 			out[at + 1] = b.joint;
 			out[at + 2] = b.sideways ? 1.0F : 0.0F;
+		} else if (ScytheBend.angle(part) != 0.0F) {
+			out[at] = ScytheBend.angle(part);
+			out[at + 1] = ScytheBend.joint(part);
+			out[at + 2] = 0.0F;
 		}
 	}
 
@@ -156,6 +168,7 @@ public final class KneeBend {
 			folded.plain = List.of();
 		}
 		SWAPPED.clear();
+		ScytheBend.back();
 	}
 
 	/** A box drawn bent at the knee. */

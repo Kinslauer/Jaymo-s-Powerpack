@@ -82,3 +82,5 @@
 - The blade and the handle are measured against the game's own shield shape only; other shields just get the smooth turn.
 - Compiled and checked by numbers on the clips and filmed poses; not built as a mod, and not played. Worn models (Fantasy Armor, nanites,
   wrist gear) were only read and compiled. Elytra still hang straight behind a turned body.
+- **With the Dark Scythe in hand or its suit on**, legs no longer vanish as you walk, run, crouch, climb or strike: both mods bent the same knee,
+  and then neither drew it. (`ScytheBend`, `KneeBend`)

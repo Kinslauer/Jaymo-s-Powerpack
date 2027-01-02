@@ -5,3 +5,4 @@
 - Only the drawing changed, and nothing in the scythe's own mod.
 - `ScytheLimbs`, `LimbFolds`, `ScytheLimbsMixin`, `ScytheLimbsFoldMixin`, `ScytheLimbsLayersMixin`, `ScytheSuitMixin`, `ScytheBendMixin`.
 - Compiled only; not yet seen in the game.
+- **Walking, running and striking** with it too: legs both mods bent went missing. (`ScytheBend`, `KneeBend`)
