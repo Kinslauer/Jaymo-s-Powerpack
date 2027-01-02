@@ -23232,3 +23232,47 @@ What Jaymo's Kingdoms' weapon forms ask of Powers, brought onto the new fight wi
 ## 0.42.41 (2027-01-02): Planks made from planks are allowed (#4663)
 
 - The no-craftable-planks rule (a log is split with an axe) no longer takes recipes that make planks out of planks: Kingdoms' red and black lacquered planks and its six stained woods (`Uncraftable.STAINED`). Before, the lacquered planks could never be made.
+
+## 0.42.42 (2027-01-02): Dark Scythe in the pack - froud228567's scythe, suit, risen and giant, ported (#4661)
+
+- **Dark Scythe (Suit of Death)** by froud228567, ported to 26.3 in `ports/dark-scythe` with their permission and built into
+  the pack: the scythe and its four powers, the Suit of Death, the risen and the giant. Not craftable.
+- **Own view rebuilt:** your legs and hands are seen in the kick, flying kick, double jump and slide.
+- While the scythe is out, or your hands are empty in the suit, combat mode stands aside (`DarkScytheFight`).
+- Built and started once by the PR check; not played.
+
+## 0.42.43 (2027-01-02): The Crescent test reads the health its player has (#4667)
+
+Nothing changes in the game. The check that only a heavy blow stops the Crescent windup now deals blows by share of health, so a hungry test player no longer fails it.
+
+## 0.42.44 (2027-01-02): the ] wheel has the moves the Reaper takes from the dead (#4665)
+
+- The Powers ring offers each of the Reaper's won moves (Kingdoms' `ReaperGifts`): Grave Rush, Thrown Scythe, Shade, Bone
+  Hands, the Risen, the Giant and the Last Hour.
+- The Dark Scythe mod lends its powers to somebody without the scythe (`Lent`).
+- Built; not played.
+
+## 0.42.45 (2027-01-02): The long-range charged cut ends (#4668)
+
+Darktide with a katana: letting go of a charged attack on the blade's glint cuts someone far off. The body then stayed frozen with the blade raised for up to half a minute. Now the blade comes down with the cut.
+
+## 0.42.46 (2027-01-02): No white outline round a shade (#4671)
+
+A Darktide user walking as their own shade was drawn with pale lines along every edge of the body, which read as a white outline. The dark crystal plates stay; the lines are gone.
+
+## 0.42.47 (2027-01-02): The night crew's second run: flying without a kick, a boulder on the palms, a guard that builds a flail's blow up (#4660)
+
+- **Nobody is thrown off the server as their flight ends.** The game counts how long somebody has hung in the air, and went on counting while a power's flight held them up; the moment it ended, the count was far over and they were kicked for "flying". The count starts again while a flight holds (`ServerGamePacketListenerImplMixin`).
+- **A boulder lies on the hands that hold it**, whatever the body's height: it hung up to half a block over a tall one (`DrawnHeight`, `BlockClusterRenderer`).
+- **A flail's blow builds up behind a guard again**, as its tooltip says: two seconds of F or a raised shield, the chain rattles, and the next blow is half again to twice as hard. Nothing had called it, and the F guard didn't count. With it a Morning Star's plain blow is the weaker one it was meant to be, half to three quarters of its damage (`FlailBuildUp`, `Lash`).
+- **Nobody man-sized is "too strong" to grab again.** Strong builds make most of the walking dead up to a quarter taller, and that height was counted as bulk, so F and attack got "too strong" on nearly all of them. Height from Might no longer counts for a grab; it still does when they wrestle you (`Wrestle`, with a game test).
+- **The server no longer stops to make land while it looks for something**: the Aether Flux round a player, and the Z-Fighters' shrines and the tower (51 seconds on a slow machine), now wait till the land is there (`Flux`, `ZFighterSites`).
+- **Launches throw the player again.** A player's own game moves them, and it has to be told; many moves told everyone else and not them, so they stayed on the ground. Ruinblade's Sword Leap is one (its blast went off at their feet at once); others are leaping off a mount, riding Polestar's boulder, Gravitas' dash and lift, the way out of the Kaiju Buster and the Heavy Frame, a dive's plunge, the Clinging Coil's lift, a friend thrown into somebody, the Reef King's draw, and the pull of a big fish on a metal rod (`BossArms`, `SoulsFall`, `MountLeap`, `Polestar`, `GravitasActs`, `KaijuBuster`, `RigHeavyFrame`, `Dives`, `ClingingCoil`, `FriendThrow`, `ReefKing`, `FishingReal`, `NanoServer`, `BlastGore`, `GroundFx`, `Currents`, `RiverIce`, `RigTalk`, `KnightArms`, `Tug`).
+- **Someone you take up with Grab and Carry lies in both your arms.** Every grown person was held over your head, as only a bear or a troll should be (`GravityWeight.outsizesAPerson`, `Carry`). Gravity's own lift is as it was.
+- **Kindling tucked into a cold campfire can be seen.** Another mod in the pack skips drawing a campfire with no food on it, so the bundle never showed (`KindledCampfireShownMixin`, `KindledCampfireRenderer`).
+- Found by AI players filming the pack. The kick and the stops were seen in their runs; the fixes are built, and what was played again is said in the pull request.
+
+## 0.42.48 (2027-01-02): The minimap is smaller (#4660)
+
+- **Smaller map in the top-left corner.** It was a fifth of the screen's width and over a third of its height; it is now a bit under two thirds of that size, and the badges under it move up with it. A size you picked yourself in Ember's Atlas's settings stays as it is, and there you can set it from 64 to 256 (`EmbersAtlasPreset.SIZE`).
+- Not tested yet: on the Deck's own screen.

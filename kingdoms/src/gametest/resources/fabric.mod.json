@@ -11,6 +11,7 @@
 		"fabric-gametest": [
 			"com.jaymoskingdoms.whaling.StormHarpoonTests",
 			"com.jaymoskingdoms.ShutSkyTests",
+			"com.jaymoskingdoms.ReaperGiftsTests",
 			"com.jaymoskingdoms.BodyRotTests",
 			"com.jaymoskingdoms.AshTests",
 			"com.jaymoskingdoms.FordTests",
@@ -143,6 +144,7 @@
 			"com.jaymoskingdoms.TowerWatchTests",
 			"com.jaymoskingdoms.MatchlockMenTests",
 			"com.jaymoskingdoms.fight.tactics.MatchlockLineTests",
+			"com.jaymoskingdoms.fight.tactics.FindAWayTests",
 			"com.jaymoskingdoms.HouseBladesTests",
 			"com.jaymoskingdoms.MoonFestivalTests",
 			"com.jaymoskingdoms.HouseCrestsTests",

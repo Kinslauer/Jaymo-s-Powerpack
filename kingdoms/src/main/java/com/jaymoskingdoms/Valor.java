@@ -1397,8 +1397,9 @@ public final class Valor {
 		if (level.getRandom().nextBoolean()) {
 			side = side.scale(-1.0);
 		}
-		sp.setDeltaMovement(sp.getDeltaMovement().add(side.scale(SIDESTEP)).add(0.0, 0.1, 0.0));
+		sp.setDeltaMovement(sp.getKnownMovement().add(side.scale(SIDESTEP)).add(0.0, 0.1, 0.0));
 		sp.needsSync = true;
+		sp.syncVelocity = true;
 		level.playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE, SoundSource.PLAYERS, 0.9F, 1.4F);
 		level.sendParticles(ParticleTypes.CLOUD, sp.getX(), sp.getY(0.3), sp.getZ(), 6, 0.2, 0.1, 0.2, 0.02);
 		return false;

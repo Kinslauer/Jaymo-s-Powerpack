@@ -23,8 +23,8 @@ import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
  * <p>
  * Written before Ember's Atlas reads its files, into its pack defaults ({@code config/embersatlas/client-defaults.json},
  * the file it keeps for a modpack: a player's own {@code client.json} only holds what they changed from these). Only
- * {@link #LOOK}'s keys are set; anything else in the file is kept. The player can still move it or pick another style in
- * its settings.
+ * {@link #LOOK}'s keys, {@link #SIZE} and {@link #IMPORTS} are set; anything else in the file is kept. The player
+ * can still move it, size it or pick another style in its settings.
  * <p>
  * Once per install ({@link #MARKER}) a place or style already saved in {@code client.json} is dropped, so a player who had
  * it elsewhere gets the new corner and style too; after that their own changes are kept.
@@ -34,6 +34,11 @@ public final class EmbersAtlasPreset implements PreLaunchEntrypoint {
 	static final String MARKER = "jaymospowers-embersatlas-look-v1";
 	/** The pack's defaults: the corner, its own 8 px from the edges, and the ink-drawn style. */
 	static final Map<String, String> LOOK = Map.of("anchor", "TOP_LEFT", "theme", "embersatlas:antique");
+	/**
+	 * How wide and high the map is, in GUI pixels (Andy: "the minimap is too large"). Its own 128 took a fifth of the
+	 * screen's width and over a third of its height; it takes 64 to 256. A size the player picked is kept.
+	 */
+	static final int SIZE = 80;
 	/**
 	 * Off in the pack's defaults: copying Xaero's Minimap waypoints and Xaero's World Map land into a server's map the first
 	 * time it opens (Andy, 2026-12-23: "Stop copying them (Xaero is out of the pack)"). Xaero kept one map for every world a
@@ -63,6 +68,11 @@ public final class EmbersAtlasPreset implements PreLaunchEntrypoint {
 					pack.addProperty(e.getKey(), e.getValue());
 					changed = true;
 				}
+			}
+			JsonElement size = pack.get("size");
+			if (size == null || !size.isJsonPrimitive() || !size.getAsString().equals(String.valueOf(SIZE))) {
+				pack.addProperty("size", SIZE);
+				changed = true;
 			}
 			for (Map.Entry<String, Boolean> e : IMPORTS.entrySet()) {
 				JsonElement now = pack.get(e.getKey());

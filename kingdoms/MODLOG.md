@@ -33614,3 +33614,41 @@ it always was. With a full stomach nothing changes; with an empty one they start
 - The first shoji, sliding door and tansu stay as they were. Every tansu opens under the name Tansu.
 - **Fix:** the red and black lacquered planks can be made again. Powers' rule that no planks are made in the grid took them too (see Powers' note).
 - Left out: Feudal's torn and aged paper, open and covered frames, trapdoors, double and triple doors, checkered and striped doors, and its trees.
+
+## 0.28.85 (2027-01-02): the Reaper takes moves from what you kill, and Death's Raiment (#4665)
+
+- **Eleven moves, each won by a kill** (Andy's picks, from froud228567's Dark Scythe): land the killing blow yourself, with the
+  Reaper or with one of your risen, and your Reaper keeps that enemy's move. It only counts while you carry a Reaper, and it
+  takes one grown to its Reach to use them. Grave Rush: the small Reapers. Thrown Scythe: the Harvest Lich. Withering Sweep: a
+  wither skeleton. Death's Mark: the Headless Rider. Shade: the Frenzied Shade, or anyone with the Smoke power. A Soul for
+  Yours: Halvard the Hollow. Bone Hands: a ghoul. The Risen: the Skeleton Lord. The Giant: the Unburied. The Last Hour: the
+  Raid-King. Monsters Hold Back: the Corrupted Champion (`ReaperGifts`).
+- They are on the Skill Bar page and the ] wheel (Powers). The mark kills people outright, never players or bosses.
+- **Villagers run** from a Reaper at its Reach and won't trade, and the bell rings. In the work stance it lets them be.
+- **Death's Raiment**, death's fifth art: the Suit of Death and the Dark Scythe for three minutes, then your own things back. On
+  a Death Sorcerer's bar at level 15, or from its scroll for others with death magic (`DeathsRaiment`).
+- `/kingdom reaper gift <move|all|none>` for trying them.
+- Built and tested by game tests; not played.
+
+## 0.28.86 (2027-01-02): Lighthouses no longer heap up the sea (#4669)
+
+When a lighthouse rose on its rock, the sea it pushed aside piled up round the tower in a tall hill of water, with the rowing boat on top. Now the water stays level. A lighthouse that is already standing in a world keeps its hill until somebody clears it.
+
+## 0.28.87 (2027-01-02): Lighthouse beams stay soft with shaders on (#4671)
+
+With Complementary on, a lighthouse's beam was drawn as two solid pale tubes: the shader took its dim colours for a lightning bolt. The beam now fades the way that shader expects. The light shafts under the sea and the Solmeri flight rings faded the same way and are changed too. With shaders off nothing looks different.
+
+## 0.28.88 (2027-01-02): The night crew's second run: no four-minute stop as somebody new is put down, flight without a kick (#4660)
+
+- **Putting a new player down no longer stops the server.** Looking for a mild spot made every bit of land it asked about: over four minutes in one run. The climate is worked out without making the land (`HarshLands`).
+- **The Mad Tinkerer's tower waits for its land** instead of holding the server while it's made (`TinkererTower`), and **Country Roads asks only land that is there** whether somebody stands on a road: a long teleport held the server for 40 seconds (`RoadSpeedLoadedMixin`).
+- **Nobody is thrown off the server as a Valor, Opaline, Solmeri or Thessaly flight ends** (`ValorFlightMixin`).
+- **Moves that throw the player do so again**, and so do shoves: a player's own game moves them, and these told everyone but them. Pounce, Seven Claws, Ground Stomp, Falling Fist, the scythe's walk, the charge, a druid's tiger leap and rhino rush, climbing and lava in beast form, Valor's sidestep, a comrade's leg-up or toss; a guard's, a runner's or a talker's shove, an ogre's shield, a mob's parry, the Aether Giant's gust and pull, the Tide Titan's whirl, the Warped Clam, the tug of a log or a captor's lead, a falling tree's wave. Ground Stomp waits a little longer for the hop, for friends far from the server (`Tug`, `ClawForms`, `FistForms`, `ScytheForms`, `CombatArts`, `ShapeMoves`, `BeastForms`, `Valor`, `LegUps`, `Hails`, `CrimeWord`, `HavenGates`, `RoadParleys`, `SitDownTalks`, `Hearings`, `LogCarry`, `TideTitan`, `AetherGiant`, `WarpedClam`, `Ogre`, `MobParry` and others).
+- **The loom takes our banner patterns.** The Court, Field, Town and Pilgrim patterns (crown, key, chequer, lion, boar, oak, tower, bridge, ship, sun, star, shell) and the old age's owl, horseman and legion chevron could be bought and found but not put in a loom: the game only takes pattern items from its own list, and ours weren't on it (`tags/item/loom_patterns.json`).
+- **Trolls and ogres walk up to the wall you hide behind, and break it.** They were told to stand still each time they looked for a wall to smash, also with none in reach, so they froze blocks away from it (`FindAWay.smash`).
+- **One that digs or smashes its way to you keeps at it till it's through.** A monster gives up on somebody it can't see after three to five seconds, and two blocks of cobblestone take a digger eight, so a thin wall always saved you. While it's at work it keeps after you for up to twenty seconds (ten with Slip the Net); the rest give up as before (`FindAWay.working`, `WorkingTargetMixin`, `Senses`, with a game test).
+- **The schoolhouse and the temple keep their bells.** The school's stood on a fence post and the temple's on nothing, so they dropped off; both hang from the wall now (`JobHalls.schoolhouse`, `StyleBuildings.temple`).
+- **An outlaw lord stands his ground while you draw.** He's meant to hold still, sword up, for two and a half seconds before he comes on, but walked right up to you as he did, so his first blow came the moment the wait was over (`OutlawLords`, `BetterCombatBridge.stance`).
+- **Guards and encounter fighters keep their weapon in hand when you walk up to them.** Idle villagers show a player their trades and empty their hand to do it, and armed ones did too: now and then one put his sword away just before a fight and came at you with bare hands (`ShowTradesWeaponMixin`, `BetterCombatBridge.keepsWeapon`). Both are checked by the game test `heLetsYouDraw`, which the old code fails every time.
+- **The full moon festival keeps its people.** Everybody out under the sky at night is sent indoors, and that took dancers off the ring and kept others from coming: somebody called out of bed three times while they were "going in" was left asleep all night. People at the festival stay till it's over, those only on their way in for the night come along, and one with no bed isn't sent off to the tavern meanwhile (`TakeCover`, `MoonFestival`, `HomelessNights`, with a game test).
+- Found by AI players filming the pack. Built; what was played again is said in the pull request.

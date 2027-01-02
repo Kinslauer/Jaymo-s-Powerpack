@@ -65,6 +65,7 @@
 		{ "config": "jaymospowers.xaero.client.mixins.json", "environment": "client" },
 		{ "config": "jaymospowers.trinkets.client.mixins.json", "environment": "client" },
 		{ "config": "jaymospowers.trashslot.client.mixins.json", "environment": "client" },
+		{ "config": "jaymospowers.obe.client.mixins.json", "environment": "client" },
 		"jaymospowers.butterfingers.mixins.json",
 		"jaymospowers.jade.mixins.json",
 		"jaymospowers.smoke.mixins.json",

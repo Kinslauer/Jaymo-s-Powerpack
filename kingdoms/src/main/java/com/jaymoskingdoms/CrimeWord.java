@@ -424,6 +424,7 @@ public final class CrimeWord {
 			side = side.lengthSqr() < 1.0E-3 ? new net.minecraft.world.phys.Vec3(-way.z, 0.0, way.x) : side.normalize();
 			p.knockback(SHOVE_STRENGTH, -side.x, -side.z, r.level.damageSources().mobAttack(r.who), 0.0F);
 			p.needsSync = true;
+			p.syncVelocity = true;
 			r.who.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 			r.level.playSound(null, p.getX(), p.getY(), p.getZ(), net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_WEAK, net.minecraft.sounds.SoundSource.PLAYERS, 0.6F, 0.9F);
 			if (now - r.saidAt >= SHOVE_SAY_GAP) {

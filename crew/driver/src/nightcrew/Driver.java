@@ -46,7 +46,8 @@ public class Driver implements ClientModInitializer {
 			on(s, "/shot", q -> shot(new File(q.get("file"))));
 			on(s, "/film", q -> film(q));
 			on(s, "/cut", q -> { filming = false; JsonObject o = ok(); o.addProperty("frames", frame); return o; });
-			on(s, "/close", q -> game(() -> { mc().gui.setScreen(null); return ok(); }));
+			// (as Esc does it: the screen tells the server it is shut, or whoever you talked to goes on standing there)
+			on(s, "/close", q -> game(() -> { Screen open = mc().gui.screen(); if (open != null) open.onClose(); mc().gui.setScreen(null); return ok(); }));
 			on(s, "/hud", q -> game(() -> { if (q.containsKey("show") && Boolean.parseBoolean(q.get("show")) == mc().gui.hud.isHidden()) mc().gui.hud.toggle(); JsonObject o = ok(); o.addProperty("shown", !mc().gui.hud.isHidden()); return o; }));
 			on(s, "/camera", q -> game(() -> { JsonObject o = ok(); o.addProperty("camera", mc().options.getCameraType().name()); return o; }));
 			on(s, "/peek", q -> game(() -> { JsonObject o = ok(); o.addProperty("value", Peek.read(q.get("class"), q.get("field"))); return o; }));
@@ -102,10 +103,16 @@ public class Driver implements ClientModInitializer {
 		if (k.getValue() <= 0) throw new IllegalArgumentException(n + " has no key");
 		int v = k.getValue(); String a = q.getOrDefault("action", "tap");
 		if (!a.equals("up")) game(() -> { press(v, 1); return ok(); });
-		if (a.equals("tap")) Thread.sleep((long) d(q, "ms", 80));
-		if (!a.equals("down")) game(() -> { press(v, 0); return ok(); });
+		if (a.equals("tap")) { Thread.sleep((long) d(q, "ms", 80)); ticked(); }
+		if (!a.equals("down")) { game(() -> { press(v, 0); return ok(); }); ticked(); }
 		JsonObject o = ok(); o.addProperty("key", k.getName()); return o;
 	}
+	/** Until the game has run a tick of its own, so that what is held now was held in one: at 3 frames a second a short tap, or the gap between two, fell between two ticks and never was. */
+	static void ticked() throws Exception {
+		int was = age(); long end = System.currentTimeMillis() + 1500;
+		while (age() == was && System.currentTimeMillis() < end) Thread.sleep(10);
+	}
+	static int age() { LocalPlayer p = mc().player; return p == null ? -1 : p.tickCount; }
 	static JsonElement mouse(Map<String, String> q) throws Exception {
 		String b = q.getOrDefault("button", "left");
 		int v = switch (b) { case "left" -> InputConstants.MOUSE_BUTTON_LEFT; case "right" -> InputConstants.MOUSE_BUTTON_RIGHT; case "middle" -> InputConstants.MOUSE_BUTTON_MIDDLE; default -> Integer.parseInt(b); };

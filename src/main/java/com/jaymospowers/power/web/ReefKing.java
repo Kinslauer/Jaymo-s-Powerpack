@@ -876,8 +876,7 @@ public final class ReefKing {
 			Vec3 in = king.position().subtract(e.position()).multiply(1.0, 0.0, 1.0);
 			if (in.lengthSqr() > DRAW_RADIUS * DRAW_RADIUS * 0.25 && in.lengthSqr() <= DRAW_REACH * DRAW_REACH) {
 				Vec3 pull = in.normalize().scale(DRAW_PULL * 0.25);
-				e.push(pull.x, 0.02, pull.z);
-				e.needsSync = true;
+				com.jaymospowers.core.Tug.draw(e, new Vec3(pull.x, 0.02, pull.z));
 			}
 		}
 	}

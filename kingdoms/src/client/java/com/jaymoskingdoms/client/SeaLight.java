@@ -191,8 +191,9 @@ public final class SeaLight {
 				sz *= half;
 				// nearer than a couple of blocks it would wash the screen: fade it as the camera comes into it
 				float near = Mth.clamp((Mth.sqrt(mx * mx + mz * mz) - 1.0F) / 3.0F, 0.0F, 1.0F);
-				int top = ARGB.colorFromFloat(1.0F, RED * bright * near, GREEN * bright * near, BLUE * bright * near);
-				int bottom = ARGB.colorFromFloat(1.0F, 0.0F, 0.0F, 0.0F);
+				// (faded by alpha, not by a darker colour: Complementary takes a dark one for a lightning bolt and paints it solid)
+				int top = ARGB.colorFromFloat(Math.min(bright * near, 1.0F), RED, GREEN, BLUE);
+				int bottom = ARGB.colorFromFloat(0.0F, RED, GREEN, BLUE);
 				vertex(buffer, pose, x0 - sx, y0 - sy, z0 - sz, top);
 				vertex(buffer, pose, x1 - sx, y1 - sy, z1 - sz, bottom);
 				vertex(buffer, pose, x1 + sx, y1 + sy, z1 + sz, bottom);

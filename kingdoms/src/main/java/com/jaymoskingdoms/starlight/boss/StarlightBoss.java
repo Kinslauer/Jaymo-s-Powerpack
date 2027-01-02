@@ -284,6 +284,7 @@ public abstract class StarlightBoss extends Monster {
 	public static void shove(Entity e, Vec3 by) {
 		e.addDeltaMovement(by);
 		e.needsSync = true;
+		e.syncVelocity = true;
 	}
 
 	@Override

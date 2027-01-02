@@ -131,8 +131,8 @@ public final class MohkneeAnimalTests {
 		// (a village's own folk come to it in time, and would drive the boar off)
 		helper.onEachTick(() -> level.getEntitiesOfClass(Villager.class, new AABB(mid).inflate(12.0)).forEach(Villager::discard));
 		helper.setBlock(new BlockPos(3, 3, 3), Blocks.LANTERN);
-		helper.startSequence().thenExecuteAfter(5, () -> {
-			check(helper, Paddies.nearest(level, mid, 3) == null, "a lamp over it keeps it");
+		// (the light is worked out beside the server's own thread, and gets there when it gets there)
+		helper.startSequence().thenWaitUntil(() -> check(helper, Paddies.nearest(level, mid, 3) == null, "a lamp over it keeps it")).thenExecute(() -> {
 			helper.setBlock(new BlockPos(3, 3, 3), Blocks.AIR);
 		}).thenExecuteAfter(5, () -> {
 			final WildBoar boar = (WildBoar)helper.spawn(Beasts.WILD_BOAR, new BlockPos(5, 2, 5));

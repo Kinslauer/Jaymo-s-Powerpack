@@ -567,6 +567,7 @@ public class KaijuBuster extends PathfinderMob implements PlayerRideableJumping 
 		pilot.stopRiding();
 		pilot.setDeltaMovement(pilot.getDeltaMovement().x, 1.2, pilot.getDeltaMovement().z);
 		pilot.needsSync = true;
+		pilot.syncVelocity = true;
 		pilot.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 20 * 12, 0, false, false, true));
 	}
 

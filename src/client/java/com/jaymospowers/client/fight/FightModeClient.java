@@ -131,7 +131,7 @@ public final class FightModeClient {
 	}
 
 	private static void update(LocalPlayer player) {
-		on = !player.isSpectator() && (engaged || ChronoFlow.on(player));
+		on = !player.isSpectator() && (engaged || ChronoFlow.on(player)) && !DarkScytheFight.fights(player);
 		if (on != sent && ClientPlayNetworking.canSend(FightMode.Mode.TYPE)) {
 			sent = on;
 			ClientPlayNetworking.send(new FightMode.Mode(on));

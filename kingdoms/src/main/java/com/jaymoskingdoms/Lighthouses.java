@@ -467,9 +467,12 @@ public final class Lighthouses {
 	static House raise(ServerLevel level, int realm, BlockPos sea, Direction town) {
 		RandomSource random = RandomSource.create(sea.asLong());
 		BlockPos floor = sea.above(2);
-		rock(level, sea, random);
-		tower(level, floor, town);
-		jetty(level, sea, town);
+		// (or Flowing Fluids heaps the sea they replace up round them, in a hill)
+		StillWater.hold(() -> {
+			rock(level, sea, random);
+			tower(level, floor, town);
+			jetty(level, sea, town);
+		});
 		LivingEntity keeper = keeper(level, floor, town, random.nextBoolean(), random.nextInt(3) != 0);
 		House h = new House(floor, town, Optional.ofNullable(keeper).map(Entity::getUUID));
 		put(level, Integer.toString(realm), h);

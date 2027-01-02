@@ -338,6 +338,7 @@ public class RigHeavyFrame extends PathfinderMob implements GeoEntity, MechLook 
 		pilot.stopRiding();
 		pilot.setDeltaMovement(pilot.getDeltaMovement().x, EJECT_UP, pilot.getDeltaMovement().z);
 		pilot.needsSync = true;
+		pilot.syncVelocity = true;
 		pilot.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, EJECT_FLOAT, 0, false, false, true));
 		pilot.level().playSound(null, pilot.getX(), pilot.getY(), pilot.getZ(), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 1.0F, 0.7F);
 	}

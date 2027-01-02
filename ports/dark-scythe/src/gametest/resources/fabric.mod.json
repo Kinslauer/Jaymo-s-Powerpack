@@ -1,0 +1,16 @@
+{
+	"schemaVersion": 1,
+	"id": "darkscythe-test",
+	"version": "1.0.0",
+	"name": "Dark Scythe port: pictures of it in the game",
+	"environment": "client",
+	"entrypoints": {
+		"fabric-client-gametest": [
+			"com.wope.darkscythe.test.ScytheShots",
+			"com.wope.darkscythe.test.LentShots"
+		]
+	},
+	"depends": {
+		"darkscythe": "*"
+	}
+}

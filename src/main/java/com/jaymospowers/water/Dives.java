@@ -260,9 +260,10 @@ public final class Dives {
 			}
 			case DIVE -> {
 				level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_SPLASH, SoundSource.PLAYERS, 0.6F, 1.5F);
-				Vec3 v = player.getDeltaMovement();
+				Vec3 v = player.getKnownMovement();
 				player.setDeltaMovement(v.x, Math.min(v.y, 0.0) - DIVE_PUSH, v.z);
 				player.needsSync = true;
+				player.syncVelocity = true;
 			}
 			case FLOP -> {
 				level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, SoundSource.PLAYERS, 1.0F, 0.9F);

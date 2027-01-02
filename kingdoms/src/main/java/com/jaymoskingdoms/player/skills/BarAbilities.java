@@ -40,6 +40,7 @@ import com.jaymoskingdoms.fight.combat.CombatArts;
 import com.jaymoskingdoms.fight.combat.ShieldThrow;
 import com.jaymoskingdoms.fight.combat.Shoves;
 import com.jaymoskingdoms.night.undead.Reaper;
+import com.jaymoskingdoms.night.undead.ReaperGifts;
 import com.jaymoskingdoms.night.vampires.NightGifts;
 import com.jaymoskingdoms.night.werewolves.Lycans;
 import com.jaymoskingdoms.night.werewolves.WerewolfPlayers;
@@ -535,6 +536,11 @@ public final class BarAbilities {
 		letGo("reaper_hand", reaper, (player, held) -> Spirits.bar(player, Spirits.SUMMON, held, false));
 		press("reaper_harvest", reaper, player -> Spirits.bar(player, Spirits.SUMMON, 0, true));
 		press("reaper_ground", ReaperStand::groundOffered, player -> Spirits.bar(player, Spirits.GROUND, 0, false));
+		// what it has taken from the dead
+		for (String gift : List.of(ReaperGifts.RUSH, ReaperGifts.THROW, ReaperGifts.SHADE, ReaperGifts.RISEN, ReaperGifts.GIANT, ReaperGifts.HOUR)) {
+			press("reaper_" + gift, player -> ReaperGifts.offered(player, gift), player -> ReaperGifts.use(player, gift));
+		}
+		hold("reaper_hands", player -> ReaperGifts.offered(player, ReaperGifts.HANDS), ReaperGifts::hands);
 	}
 
 	// ---- the rest: each with a key of its own today, or only a screen ------------------------------------------------------------------

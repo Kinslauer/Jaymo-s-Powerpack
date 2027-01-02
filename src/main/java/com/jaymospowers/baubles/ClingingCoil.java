@@ -81,6 +81,7 @@ public final class ClingingCoil extends BaubleItem {
 			player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, REGEN_TICKS, 1));
 			player.setDeltaMovement(player.getDeltaMovement().multiply(0.2, 0.0, 0.2).add(0.0, LIFT, 0.0));
 			player.needsSync = true;
+			player.syncVelocity = true;
 			level.sendParticles(ParticleTypes.BUBBLE_COLUMN_UP, player.getX(), player.getY() + 0.9, player.getZ(), 60, 0.4, 0.8, 0.4, 0.2);
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE, SoundSource.PLAYERS, 1.2F, 0.7F);
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.clinging_coil.let_go"));

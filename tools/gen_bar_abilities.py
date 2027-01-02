@@ -175,6 +175,14 @@ TABLE = {
     "reaper_hand": ("Grave Hand", "Drags in the foe you look at, or reaps the downed. At nothing it sweeps, and held it sweeps all round you.", "hand", SOUL),
     "reaper_harvest": ("Harvest", "Drinks the corpse you look at. With none in sight, raises every body near, once the Reaper has grown that far.", "skull", SOUL),
     "reaper_ground": ("Death's Ground", "A ring of grave-mist where you look.", "ring", SOUL),
+    # (won by kills: ReaperGifts)
+    "reaper_rush": ("Grave Rush", "You dash five blocks ahead through whoever is in the way, and the Reaper cuts each of them.", "scythe", SOUL),
+    "reaper_throw": ("Thrown Scythe", "The Reaper's scythe flies out and comes back, cutting both ways. Whoever it cuts on the way back is dragged to your feet.", "scythe", SOUL),
+    "reaper_shade": ("Shade", "You turn to black smoke for two and a half seconds: twice as fast, and nothing can hurt you. Strike, or press it again, to end it with a cut all round.", "wind", SOUL),
+    "reaper_hands": ("Bone Hands", "Hold it to aim and let go: hands come up out of the ground there, hold everyone and squeeze.", "hand", SOUL),
+    "reaper_risen": ("The Risen", "Four skeletons climb out of the ground where you look and fight for you for 40 seconds.", "skull", SOUL),
+    "reaper_giant": ("The Giant", "A giant of bone lifts you to his shoulder for 45 seconds. Click to have him strike. He takes the blows meant for you.", "skull", SOUL),
+    "reaper_hour": ("The Last Hour", "Your Giant stops everything near him and sweeps all the way round. It is the last thing he does.", "clock", SOUL),
     # the rest
     "werewolf_change": ("Werewolf Change", "Turns you into the wolf, or back.", "paw", HERITAGE),
     "werewolf_leap": ("Werewolf Leap", "The wolf's leap, as its own key does it.", "up", HERITAGE),
@@ -252,6 +260,7 @@ MOVE_MARKS = [("spear", "up"), ("glaive", "scythe"), ("blade", "sword"), ("execu
     ("step|road|vault|lunge|uplift|transposition|ride", "wind"), ("sense|mark|unlock", "eye"), ("still|petrify|lay_low|silent|unseen|shroud|cloak|quiet|rest", "ghost"),
     ("voice|talk", "talk"), ("mirror|echo|as_one", "ring"), ("earthfall|bombard|volley", "rock"), ("riposte", "sword"), ("", "star")]
 
+SCYTHE_ART = {"reaper_throw": "scythe_throw", "reaper_shade": "shade", "reaper_risen": "graves"}
 TEMPLATE = json.loads((SPELL / "key_class.json").read_text())
 
 
@@ -273,7 +282,7 @@ def spells():
         out.append(re.search(r'String SPELL = "(\w+)"', java(cls + ".java")).group(1))
     # the elements' arts: every one of their ids is a constant beside the others
     named = lang("kingdoms/src/main/resources/assets/jaymoskingdoms/lang/parts")
-    for path in ("ElementArts", "SevenArts", "AvatarArts", "EarthAvatarArts", "RainOfFire"):
+    for path in ("ElementArts", "SevenArts", "AvatarArts", "EarthAvatarArts", "RainOfFire", "DeathsRaiment"):
         out += [i for i in constants(java(path + ".java")).values() if "class.jaymoskingdoms.option." + i + ".desc" in named]
     element = java("ElementSpells.java")
     named = constants(element)
@@ -324,7 +333,9 @@ def main():
         entries[key] = (name, words, mark, colour, copy)
 
     for key, row in TABLE.items():
-        add(key, *row)
+        # (Dark Scythe's own pictures for its moves: froud228567's, used with permission)
+        drawn = SCYTHE_ART.get(key)
+        add(key, *row, copy=ROOT / f"ports/dark-scythe/src/main/resources/assets/darkscythe/textures/gui/skill/{drawn}.png" if drawn else None)
     for touch, mark in (("ember_touch", "flame"), ("frost_touch", "snow")):
         base = "magic.jaymoskingdoms.cantrip." + touch
         add(touch, kingdoms[base], kingdoms[base + ".desc"], mark, HERITAGE)

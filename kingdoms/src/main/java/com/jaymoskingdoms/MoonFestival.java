@@ -446,6 +446,10 @@ public final class MoonFestival {
 					}
 					v.stopSleeping();
 				}
+				if (Frights.covering(v.getUUID()) != null) {
+					// (only on the way in for the night, and frightened of nothing: they come here instead)
+					Frights.calm(v.getUUID());
+				}
 				if (free(level, v)) {
 					join(level, night, v, now);
 				}

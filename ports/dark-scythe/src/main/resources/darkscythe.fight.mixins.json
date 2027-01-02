@@ -1,0 +1,31 @@
+{
+  "required": true,
+  "package": "com.wope.armorrebalance.core.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "LivingEntityAccess",
+    "LivingEntityMixin",
+    "LostHealthMixin",
+    "MobMixin",
+    "PlayerMixin"
+  ],
+  "client": [
+    "client.AvatarRendererMixin",
+    "client.CameraMixin",
+    "client.FirstPersonMixin",
+    "client.HumanoidModelMixin",
+    "client.ItemInHandLayerMixin",
+    "client.KeyboardInputMixin",
+    "client.LivingEntityRendererMixin",
+    "client.MinecraftMixin",
+    "client.ModelPartMixin",
+    "client.PartAccess",
+    "client.PlayerAccess",
+    "client.PlayerModelMixin",
+    "client.ViewMixin",
+    "client.WholeBodyMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

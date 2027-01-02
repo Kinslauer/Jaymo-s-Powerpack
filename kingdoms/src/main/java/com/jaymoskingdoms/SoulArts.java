@@ -195,6 +195,11 @@ public final class SoulArts {
 		return Mth.clamp(souls(player) / (float) SOULS_FULL, 0.0F, 1.0F);
 	}
 
+	/** {@code souls} of a keeper's leave their tier. */
+	public static void spend(ServerPlayer keeper, int souls) {
+		keeper.setAttached(SOULS, Math.max(0, keeper.getAttachedOrElse(SOULS, 0) - souls));
+	}
+
 	private static void bank(ServerPlayer keeper, int souls) {
 		int now = Math.min(SOULS_FULL, keeper.getAttachedOrElse(SOULS, 0) + souls);
 		keeper.setAttached(SOULS, now);

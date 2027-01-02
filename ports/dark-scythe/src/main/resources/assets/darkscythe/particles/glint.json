@@ -1,0 +1,29 @@
+{
+  "textures": [
+    "darkscythe:rune_0",
+    "darkscythe:rune_1",
+    "darkscythe:rune_2",
+    "darkscythe:rune_3",
+    "darkscythe:rune_4",
+    "darkscythe:rune_5",
+    "darkscythe:rune_6",
+    "darkscythe:rune_7",
+    "darkscythe:splinter_0",
+    "darkscythe:splinter_1",
+    "darkscythe:splinter_2",
+    "darkscythe:leaf_0",
+    "darkscythe:leaf_1",
+    "darkscythe:spark_0",
+    "darkscythe:spark_1",
+    "darkscythe:spark_2",
+    "darkscythe:flake_0",
+    "darkscythe:flake_1",
+    "darkscythe:star_0",
+    "darkscythe:star_1",
+    "darkscythe:drop_0",
+    "darkscythe:drop_1",
+    "darkscythe:puff_0",
+    "darkscythe:puff_1",
+    "darkscythe:puff_2"
+  ]
+}

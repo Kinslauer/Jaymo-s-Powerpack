@@ -273,6 +273,9 @@ public final class ElementArts {
 
 	/** The key's (or the bar's) cast of {@code spell} for a Sorcerer: its wait, its mana, then the spell at their strength. */
 	static boolean castKey(ServerPlayer player, ServerLevel level, String spell) {
+		if (spell.equals(DeathsRaiment.ID) && DeathsRaiment.off(player)) {
+			return true;
+		}
 		Map<UUID, Long> ready = READY.computeIfAbsent(spell, s -> new HashMap<>());
 		long now = level.getGameTime();
 		if (ready.getOrDefault(player.getUUID(), 0L) > now) {
@@ -328,6 +331,9 @@ public final class ElementArts {
 		if (!Spellcraft.staffCaster(player)) {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.element_arts.not_yours"));
 			return false;
+		}
+		if (spell.equals(DeathsRaiment.ID) && DeathsRaiment.off(player)) {
+			return true;
 		}
 		Map<UUID, Long> ready = READY.computeIfAbsent(spell, s -> new HashMap<>());
 		long now = level.getGameTime();

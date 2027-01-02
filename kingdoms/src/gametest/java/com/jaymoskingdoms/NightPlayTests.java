@@ -101,7 +101,7 @@ public final class NightPlayTests {
 		});
 	}
 
-	@GameTest(maxTicks = 700)
+	@GameTest(environment = "jaymoskingdoms-test:night_watch_light", maxTicks = 700)
 	public void whoCarriesALightIsLetBy(final GameTestHelper helper) {
 		final ServerPlayer you = keeping(helper);
 		you.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.LANTERN));
@@ -186,7 +186,8 @@ public final class NightPlayTests {
 	}
 
 	/** The lamp goes out with another burning by it, which doesn't do instead: whoever knocked opens the door, comes in, and lights it again. */
-	@GameTest(maxTicks = 700)
+	// (by itself, as the other watches are: among fifty others the watcher was sometimes moved away from the lamp, and the watch never began)
+	@GameTest(environment = "jaymoskingdoms-test:night_watch_knock", maxTicks = 700)
 	public void whoeverKnockedLightsItAgain(final GameTestHelper helper) {
 		for (int x = 0; x < 8; x++) {
 			for (int z = 0; z < 8; z++) {
