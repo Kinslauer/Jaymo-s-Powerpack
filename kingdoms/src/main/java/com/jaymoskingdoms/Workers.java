@@ -118,6 +118,10 @@ public final class Workers {
 	 */
 	public static boolean step(ServerLevel level, Worker w) {
 		boolean working = workInsteadOfBrain(level, w);
+		if (working) {
+			// (a job comes before standing about against a wall)
+			WallLean.called(w.mob());
+		}
 		// Take the swing before MCA can forget a player assigned by the hunt, escort or party.
 		// Leave scripted fights and movement that replace the brain in charge of their own blows.
 		if (!working && McaCompat.LOADED && Comrades.target(w.mob()) instanceof ServerPlayer player) {
@@ -164,6 +168,10 @@ public final class Workers {
 		}
 		if (DangerSense.brainStep(mob)) {
 			// out of fire or lava, to water, or out of the water after a fight: its brain waits
+			return true;
+		}
+		if (Lighthouses.brainStep(mob)) {
+			// a lighthouse's keeper on their way up to the lamp, at it through the night, or coming down: their brain waits
 			return true;
 		}
 		if (mob instanceof net.minecraft.world.entity.npc.villager.Villager v && FightPit.brainStep(v)) {

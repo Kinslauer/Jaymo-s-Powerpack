@@ -29,5 +29,6 @@ abstract class LivingLeanMixin {
 		at = @At("TAIL"))
 	private void jaymoskingdoms$leanTilt(LivingEntityRenderState state, PoseStack poseStack, float bodyRot, float entityScale, CallbackInfo ci) {
 		LeanClient.rotate(state, poseStack);
+		com.jaymoskingdoms.client.WallLeanPose.rotate(state, poseStack);
 	}
 }
