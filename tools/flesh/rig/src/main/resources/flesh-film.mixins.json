@@ -32,6 +32,7 @@
 		"ScytheBendMixin",
 		"ScytheSuitMixin",
 		"ScytheWeaponMixin",
+		"SectionMixin",
 		"TiltMixin",
 		"TimerMixin",
 		"ViewMixin"
