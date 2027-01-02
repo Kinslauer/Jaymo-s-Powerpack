@@ -1,19 +1,15 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "aad7e272f9f8a1d7ff66c36ef3b2ea3bc24ba70b",
+ "new": "e08339e87fbcf935199db1cede21005024b723f1",
  "cases": [
-  "e_ledge_greatsword",
-  "l_polearm",
-  "l_finisher_polearm",
-  "l_kick",
-  "w_kintsugi_guard",
-  "w_harness_sneak",
-  "w_reverent_greatsword",
-  "w_robe_run",
-  "g_walk_stop",
-  "r_finisher_greatsword",
-  "k_finisher_sword"
+  "g_limp_sword",
+  "w_cloak_limp",
+  "w_backpack_limp",
+  "y_suit_limp",
+  "g_wyrm_fast",
+  "g_wyrm_sprint",
+  "m_epic_greatsword_limp"
  ],
  "cases_per_job": 3
 }
