@@ -1,14 +1,13 @@
 package com.jaymospowers.power.nanite.mixin;
 
 import com.jaymospowers.power.nanite.form.ChameleonRules;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * A blended-in chameleon is stealth cover (Andy's nanite pick G4), as the Rig's cloak is: the share of a mob's sight range
@@ -20,10 +19,11 @@ abstract class ChameleonVisibilityMixin {
 	/** The share of sight a blended-in body is seen at. */
 	private static final double BLENDED = 0.3;
 
-	@Inject(method = "getVisibilityPercent", at = @At("RETURN"), cancellable = true)
-	private void nanotech$chameleonCover(final ServerLevel level, final Entity targeting, final CallbackInfoReturnable<Double> cir) {
+	@ModifyReturnValue(method = "getVisibilityPercent", at = @At("RETURN"))
+	private double nanotech$chameleonCover(double seen, ServerLevel level, Entity targeting) {
 		if ((Object) this instanceof Player player && ChameleonRules.blending(player)) {
-			cir.setReturnValue(cir.getReturnValue() * BLENDED);
+			return seen * BLENDED;
 		}
+		return seen;
 	}
 }

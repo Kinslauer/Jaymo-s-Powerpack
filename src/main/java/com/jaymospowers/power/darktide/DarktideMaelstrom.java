@@ -28,10 +28,11 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * C held (ascended): the Maelstrom, Darktide's ultimate. A dome of dark water {@link #RADIUS} blocks across stands where
- * it was called for {@link #TICKS}. Its caster swims through it as through the sea (free flight while inside) with Flow
- * held full; everyone else in it is slowed, can't see out (players are blinded), can't get out (the skin pulls them
- * back), hangs in the water and drowns at {@link #DROWN_DAMAGE} every {@link #DROWN_EVERY} ticks. When it ends, or its
- * caster lets it go by holding C again, the water comes down: {@link #CRASH_DAMAGE} to everyone in it.
+ * it was called for {@link #TICKS}, and it is water ({@link DarktideWater}): its caster swims through it as fast as through
+ * the sea with Flow held full; everyone else swims at a crawl ({@link #DRAG}), runs out of breath {@link #GASP} times as fast
+ * and then drowns as anyone does, and can't get out (the skin pulls them back). The drowned and the sea's own creatures are
+ * at home in it: they breathe, and swim at whoever they're after. A bell rung in it is for the drowned ({@link DarktideBells}).
+ * When it ends, or its caster lets it go by holding C again, the water comes down: {@link #CRASH_DAMAGE} to everyone in it.
  * <p>
  * <b>Maelstrom mode</b> (stylish combat patch 5; Andy: "an ascended mode for an extendable time after using the C
  * ultimate, where it summons a trident with all enchants and applies ink marks on hit"): as the dome ends, its caster
@@ -41,15 +42,18 @@ import net.minecraft.world.phys.Vec3;
  * Riptide III, out of it Loyalty III and Channeling ({@link #trident}). When the mode ends it dissolves, wherever it is,
  * and the hands hold what they held before.
  */
-final class DarktideMaelstrom {
+public final class DarktideMaelstrom {
 	/** C held this long is the Maelstrom; let go sooner, it's the tap (raising a shadow). */
 	static final int HOLD_TICKS = 12;
 	static final double RADIUS = 12.0;
 	static final int TICKS = 200, COOLDOWN = 2400, SWELL_TICKS = 16, FILM_TICKS = 40;
-	static final float DROWN_DAMAGE = 2.0F, CRASH_DAMAGE = 16.0F;
-	static final int DROWN_EVERY = 20;
-	/** How fast its caster swims in it (the flight speed; a walking player's is 0.05). */
-	static final float SWIM_SPEED = 0.06F, NORMAL_FLY_SPEED = 0.05F;
+	static final float CRASH_DAMAGE = 16.0F;
+	/** What's left each tick of the way on someone it was called on (they swim at about half a swimmer's pace). */
+	public static final double DRAG = 0.82;
+	/** How many breaths go for each one, and how often its caster is reminded of who's in it (ticks). */
+	static final int GASP = 7, TOLD_EVERY = 20;
+	/** How fast the sea's own swim at whoever they're after in it (blocks a tick, added each tick), and how near they stop. */
+	static final double HOMING = 0.035, NEAR = 1.4;
 	static final int COLOR = 0x12356E, FOAM = 0xCFE8FF;
 	/** Maelstrom mode: how long it lasts, how much each hit adds, and how far ahead it can run at most (ticks). */
 	static final int MODE_TICKS = 400, MODE_PER_HIT = 60, MODE_MOST = 1200;
@@ -67,6 +71,9 @@ final class DarktideMaelstrom {
 		final long start;
 		final long until;
 		boolean swimming;
+		/** When a bell was last answered in it, and the drowned cured in it, asleep till it falls. */
+		long rung = Long.MIN_VALUE / 2;
+		final List<net.minecraft.world.entity.Mob> asleep = new ArrayList<>();
 
 		Dome(ServerPlayer owner, Vec3 center, long start) {
 			this.owner = owner;
@@ -103,6 +110,7 @@ final class DarktideMaelstrom {
 		Dome dome = new Dome(player, center, level.getGameTime());
 		live.maelstrom = dome;
 		DOMES.add(dome);
+		player.setAttached(DarktideWater.BALL, new DarktideWater.Ball(center, (float) AbilityPower.size(player, RADIUS), dome.start));
 		DarktideGuard.drop(player);
 		com.jaymospowers.core.UltimateFilm.play(player, com.jaymospowers.core.UltimateFilm.CRANE, FILM_TICKS, center, null, AbilityPower.size(player, RADIUS) * 2.0);
 		DarktideMove.play(player, DarktideMove.CAST, DarktideMove.CAST_TICKS, 2);
@@ -116,7 +124,8 @@ final class DarktideMaelstrom {
 		level.playSound(null, center.x, center.y, center.z, SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 2.0F, 0.4F);
 		level.playSound(null, center.x, center.y, center.z, SoundEvents.CONDUIT_ACTIVATE, SoundSource.PLAYERS, 1.2F, 0.6F);
 		com.jaymospowers.core.Shakes.heavy(player, center, AbilityPower.size(player, RADIUS) * 2.0, 1.0F);
-		player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.maelstrom").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
+		player.sendOverlayMessage(Component.translatable(DarktideBells.drowned(dome).isEmpty() ? "message.jaymospowers.darktide.maelstrom"
+			: "message.jaymospowers.darktide.bell_hint").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
 		DarktidePower.cooldown(player, DarktideState.MAELSTROM, COOLDOWN);
 	}
 
@@ -191,11 +200,14 @@ final class DarktideMaelstrom {
 		}
 	}
 
-	private static boolean inside(Dome dome, Vec3 at) {
+	static List<Dome> domes() {
+		return List.copyOf(DOMES);
+	}
+
+	static boolean inside(Dome dome, Vec3 at) {
 		return at.distanceToSqr(dome.center) <= AbilityPower.size(dome.owner, RADIUS) * AbilityPower.size(dome.owner, RADIUS) && at.y >= dome.center.y - 1.5;
 	}
 
-	/** The caster's own tick: Flow held full, and the swim (flight) for as long as they're in the water. */
 	// ---- Maelstrom mode ------------------------------------------------------------------------------------------------
 
 	private static void startMode(ServerPlayer player, DarktideLive live) {
@@ -292,6 +304,7 @@ final class DarktideMaelstrom {
 		}
 	}
 
+	/** The caster's own tick: Flow held full for as long as the dome stands. */
 	static void tick(ServerPlayer player, DarktideLive live) {
 		tickMode(player, live);
 		Dome dome = live.maelstrom;
@@ -304,26 +317,7 @@ final class DarktideMaelstrom {
 		}
 		live.flow = DarktideFlow.MAX;
 		boolean in = inside(dome, player.position().add(0.0, player.getBbHeight() / 2.0, 0.0));
-		if (in != dome.swimming) {
-			dome.swimming = in;
-			swim(player, in);
-		}
-	}
-
-	private static void swim(ServerPlayer player, boolean on) {
-		if (on) {
-			player.getAbilities().mayfly = true;
-			player.getAbilities().flying = true;
-			player.getAbilities().setFlyingSpeed(SWIM_SPEED);
-		} else {
-			player.getAbilities().setFlyingSpeed(NORMAL_FLY_SPEED);
-			// creative and spectator keep their own flight
-			if (!player.isCreative() && !player.isSpectator()) {
-				player.getAbilities().mayfly = false;
-				player.getAbilities().flying = false;
-			}
-		}
-		player.onUpdateAbilities();
+		dome.swimming = in;
 	}
 
 	/** Ends {@code player}'s Maelstrom, if one stands: with {@code crash}, the water comes down on everyone in it. */
@@ -335,14 +329,19 @@ final class DarktideMaelstrom {
 		}
 		live.maelstrom = null;
 		DOMES.remove(dome);
+		player.removeAttached(DarktideWater.BALL);
+		DarktideBells.wake(dome);
 		if (crash && player.isAlive() && DarktidePower.mastered(player)) {
 			// (it came down, let go or run out: not a power lost or a world left)
 			startMode(player, live);
 		}
 		if (dome.swimming) {
-			swim(player, false);
 			// set down gently: the water's own fall is not the caster's
 			player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 60, 0, true, false, false));
+		}
+		for (LivingEntity friend : dome.level.getEntitiesOfClass(LivingEntity.class, new AABB(dome.center, dome.center).inflate(AbilityPower.size(player, RADIUS)),
+			e -> e != player && e.isAlive() && DarktideMoves.friendly(player, e) && inside(dome, e.position().add(0.0, e.getBbHeight() / 2.0, 0.0)))) {
+			friend.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 60, 0, true, false, false));
 		}
 		if (crash) {
 			crash(dome);
@@ -374,11 +373,31 @@ final class DarktideMaelstrom {
 
 	private static List<LivingEntity> victims(Dome dome) {
 		return dome.level.getEntitiesOfClass(LivingEntity.class, new AABB(dome.center, dome.center).inflate(AbilityPower.size(dome.owner, RADIUS) + 1.0),
-			e -> e.isAlive() && !e.isSpectator() && !DarktideMoves.friendly(dome.owner, e)
+			e -> e.isAlive() && !e.isSpectator() && !DarktideMoves.friendly(dome.owner, e) && !dome.asleep.contains(e)
 				&& inside(dome, e.position().add(0.0, e.getBbHeight() / 2.0, 0.0)));
 	}
 
+	/** Whether the water's where {@code body} lives: the drowned, the sea's own creatures, and another master of the tide. */
+	private static boolean home(LivingEntity body) {
+		return body instanceof net.minecraft.world.entity.monster.zombie.Drowned || body.is(net.minecraft.tags.EntityTypeTags.AQUATIC)
+			|| body instanceof Player player && DarktidePower.has(player);
+	}
+
+	/** One of the sea's own swims at whoever it's after: there's no block of water here for it to find a way through. */
+	private static void hunt(LivingEntity body) {
+		LivingEntity prey = body instanceof net.minecraft.world.entity.Mob mob && !mob.isNoAi() ? mob.getTarget() : null;
+		if (prey == null || !prey.isAlive()) {
+			return;
+		}
+		Vec3 to = prey.getBoundingBox().getCenter().subtract(body.getBoundingBox().getCenter());
+		((net.minecraft.world.entity.Mob) body).getLookControl().setLookAt(prey);
+		if (to.length() > NEAR) {
+			body.setDeltaMovement(body.getDeltaMovement().add(to.normalize().scale(HOMING)));
+		}
+	}
+
 	static void tickWorld(MinecraftServer server) {
+		DarktideWater.gather(server.getAllLevels(), false);
 		FALLEN.removeIf(fallen -> {
 			if (fallen.level.getGameTime() < fallen.at) {
 				return false;
@@ -414,6 +433,7 @@ final class DarktideMaelstrom {
 				level.sendParticles(MagicFx.miasma(0x0C2450, 1.8F), dome.center.x + Math.cos(a) * r, dome.center.y + y, dome.center.z + Math.sin(a) * r,
 					1, 0.2, 0.2, 0.2, 0.0);
 			}
+			DarktideBells.drift(dome, now);
 			for (LivingEntity victim : victims(dome)) {
 				Vec3 off = victim.position().add(0.0, victim.getBbHeight() / 2.0, 0.0).subtract(dome.center);
 				double d = off.length();
@@ -421,29 +441,26 @@ final class DarktideMaelstrom {
 					// can't swim out: pulled back from the skin
 					Vec3 back = off.normalize().scale(-0.3);
 					victim.setDeltaMovement(back.x, Math.min(back.y, 0.05), back.z);
-				} else {
-					// hanging in the water: no footing, a slow rise
-					Vec3 v = victim.getDeltaMovement();
-					victim.setDeltaMovement(v.x * 0.6, Math.min(0.06, v.y * 0.6 + 0.03), v.z * 0.6);
+					victim.syncVelocity = true;
 				}
-				victim.syncVelocity = true;
-				victim.resetFallDistance();
-				victim.clearFire();
-				victim.setAirSupply(Math.max(-19, victim.getAirSupply() - 6));
-				victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20, 2), dome.owner);
-				if (victim instanceof Player) {
-					victim.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 30, 0, true, false, false), dome.owner);
-				}
-				if (now % DROWN_EVERY == 0) {
-					victim.damageCooldownTime = 0;
-					victim.hurtServer(level, level.damageSources().drown(), DROWN_DAMAGE);
+				if (now % TOLD_EVERY == 0) {
 					DarktideTide.enemy(dome.owner, victim);
 				}
+				if (home(victim)) {
+					hunt(victim);
+					continue;
+				}
+				// (the game itself takes one breath a tick, and drowns whoever has none left)
+				if (victim.getAirSupply() > 0 && DarktideWater.under(victim)) {
+					victim.setAirSupply(Math.max(0, victim.getAirSupply() - (GASP - 1)));
+				}
+				victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20, 2), dome.owner);
 			}
 		}
 	}
 
 	static void clear() {
+		DarktideWater.clear();
 		DOMES.clear();
 		FALLEN.clear();
 	}

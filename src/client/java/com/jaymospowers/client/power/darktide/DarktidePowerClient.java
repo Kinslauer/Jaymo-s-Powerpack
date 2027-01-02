@@ -60,6 +60,8 @@ public final class DarktidePowerClient implements PowerClient {
 		ClientTickEvents.END_CLIENT_TICK.register(DarktideFx::tick);
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(DarktideFx::renderWorld);
 		DarktideMirrorClient.init();
+		DarktideUnderClient.init();
+		DarktideWaterClient.init();
 		DarktideEyes.register();
 	}
 
@@ -108,7 +110,7 @@ public final class DarktidePowerClient implements PowerClient {
 		}
 		DarktideState.Move move = DarktideMove.current(player);
 		return move != null && (move.kind() == DarktideMove.STANCE || move.kind() == DarktideMove.STILLWATER || move.kind() == DarktideMove.FLURRY
-			|| move.kind() == DarktideMove.RISE || move.kind() == DarktideMove.ABSORB);
+			|| move.kind() == DarktideMove.GO_UNDER || move.kind() == DarktideMove.RISE || move.kind() == DarktideMove.ABSORB);
 	}
 
 	@Override

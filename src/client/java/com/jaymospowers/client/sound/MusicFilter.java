@@ -123,10 +123,12 @@ public final class MusicFilter {
 
 	/**
 	 * Lying downed ({@code DownFeel}, each tick): every sound but the music, the menus and the heartbeat loses its high end by
-	 * {@code dull} (0-1). Laid again every few ticks, as new sounds start; taken off once, when it's over. Costs nothing
+	 * {@code down} (0-1). Laid again every few ticks, as new sounds start; taken off once, when it's over. Costs nothing
 	 * while nobody's down; down, one pass over the sounds playing every {@code WORLD_EVERY} ticks.
 	 */
-	public static void world(Minecraft minecraft, float dull) {
+	public static void world(Minecraft minecraft, float down) {
+		// (under the Maelstrom's water everything's heard through it)
+		float dull = Math.max(down, com.jaymospowers.client.power.darktide.DarktideWaterClient.dull(minecraft));
 		if (dull <= 0.0F && worldDull <= 0.0F || filter < 0) {
 			return;
 		}

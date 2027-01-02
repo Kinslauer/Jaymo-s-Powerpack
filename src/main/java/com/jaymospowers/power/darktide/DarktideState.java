@@ -181,6 +181,13 @@ public final class DarktideState {
 	public static final AttachmentType<Boolean> SHADE = AttachmentRegistry.create(JaymosPowers.id("darktide_shade"),
 		builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
 
+	/** When someone went under with Undertow held ({@link DarktideUnder}): sinking, then a pool on the ground. Synced to everyone. */
+	public static final AttachmentType<Long> UNDER = AttachmentRegistry.create(JaymosPowers.id("darktide_under"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
+	/** Dragged under by someone, or in someone's bucket ({@link DarktideUnder.Held}). Synced to everyone. */
+	public static final AttachmentType<DarktideUnder.Held> HELD = AttachmentRegistry.create(JaymosPowers.id("darktide_held"),
+		builder -> builder.syncWith(DarktideUnder.Held.STREAM_CODEC, AttachmentSyncPredicate.all()));
+
 	private DarktideState() {
 	}
 

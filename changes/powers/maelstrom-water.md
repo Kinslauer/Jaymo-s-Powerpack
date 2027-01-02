@@ -1,0 +1,4 @@
+# The Maelstrom is water, and bells wake the drowned
+- **The Maelstrom is water now.** Its caster swims through it, fast, in place of flying. Everyone else swims at a crawl and runs out of breath, then drowns as anyone does. Drowned and sea creatures breathe in it and swim straight at whoever they're after. Things float, fires go out, you see it as you see under water, and everything's heard muffled. No water blocks are placed.
+- It no longer blinds players or hurts everyone in it once a second: being out of breath does that.
+- **Bells in the Maelstrom.** Each stroke of a bell inside the dome, whoever rings it, is for one drowned, the nearest. On the light road he sleeps in the water until it falls and wakes as an ordinary person. On the dark road he's yours as a shadow. Your own blade counts too: sneak and attack to strike it, or land a blow on somebody's shield.
