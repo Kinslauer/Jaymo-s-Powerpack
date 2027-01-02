@@ -261,6 +261,10 @@ public class FleshShots implements FabricClientGameTest {
 				mob.setNoAi(true);
 			}
 			found.snapTo(stand.x, stand.y, stand.z, 0.0F, 0.0F);
+			if (found instanceof Mob mob && mob.isNoAi()) {
+				// (without a mind it isn't moved, and so never finds the ground it stands on)
+				mob.setOnGround(true);
+			}
 			found.setYBodyRot(0.0F);
 			found.setYHeadRot(0.0F);
 			if (one.has("perched")) {
