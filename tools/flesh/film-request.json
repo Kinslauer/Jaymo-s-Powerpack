@@ -1,25 +1,33 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "10b04bf0ee5e027c3697ad5cf379d8cbdcc7cf79",
+ "new": "1f50816b8ef67c01e7bf1075edac636985cd0517",
  "cases": [
-  "g_bash_pillager_armour",
-  "a_guard_side",
-  "a_guard_stairs",
-  "c_shield_bash",
+  "g_walk_stop",
+  "g_turn_spot",
+  "g_sneak_bare",
+  "g_sneak_fantasy",
+  "g_crawl_bare",
+  "g_crawl_sword",
+  "e_spear_level",
   "e_staff_level",
-  "h_aether_spin",
-  "h_ignivorus_walk",
-  "h_ignivorus_spin",
-  "h_zephyrus_walk",
-  "h_zephyrus_rise",
-  "h_raevyx_land",
-  "h_raevyx_glide",
-  "h_notus_young"
+  "e_hammer_level",
+  "e_fantasy_sword",
+  "e_fantasy_greatsword",
+  "k_gorgetick_walk",
+  "k_duskstrider_walk",
+  "k_shardback_walk",
+  "k_shard_skitterer_walk",
+  "k_cyclops_walk",
+  "k_bogre_walk",
+  "k_fog_wight_walk",
+  "k_grave_brute_walk",
+  "k_bone_burrower_walk",
+  "k_android_mech_walk",
+  "k_cyclops_blow",
+  "k_minotaur_blow",
+  "k_grave_brute_blow",
+  "k_nehemoth_blow"
  ],
- "cases_per_job": 4,
- "time": {
-  "rounds": 3,
-  "machines": 2
- }
+ "cases_per_job": 3
 }
