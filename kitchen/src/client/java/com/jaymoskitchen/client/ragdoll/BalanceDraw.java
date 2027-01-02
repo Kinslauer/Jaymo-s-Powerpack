@@ -329,6 +329,8 @@ public final class BalanceDraw {
 		}
 		ModelPart root = model.root();
 		BalancePose pose = frame.pose;
+		// (until a model with a pair says otherwise: the armour over an illager has none)
+		frame.folded = false;
 		boolean paired = root.hasChild("arms");
 		if (paired && root.hasChild("right_arm")) {
 			// (arms at something, or those of one that only limps, stay folded)
