@@ -23251,3 +23251,7 @@ Nothing changes in the game. The check that only a heavy blow stops the Crescent
   Hands, the Risen, the Giant and the Last Hour.
 - The Dark Scythe mod lends its powers to somebody without the scythe (`Lent`).
 - Built; not played.
+
+## 0.42.45 (2027-01-02): The long-range charged cut ends (#4668)
+
+Darktide with a katana: letting go of a charged attack on the blade's glint cuts someone far off. The body then stayed frozen with the blade raised for up to half a minute. Now the blade comes down with the cut.
