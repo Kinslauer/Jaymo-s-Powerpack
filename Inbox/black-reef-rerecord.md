@@ -26,3 +26,4 @@ suggested_owns:
 
 ## Notes
 - Xanu's wings now push out of his back and sink back into it over about half a second, so the 5:11 opening can be filmed as it plays.
+- 2027-01-02: Andy asked for the drawn film first ("Not in game yet."). It's redrawn as v3, see [[Film handoff - Black Reef drawn v3]]; match that one when this starts. Still on hold.
