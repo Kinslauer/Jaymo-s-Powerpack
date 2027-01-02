@@ -1053,11 +1053,6 @@ public final class RagdollPose {
 		}
 	}
 
-	/** What it wears, for {@link RiseFloor#worn}; null if that isn't known. */
-	WornBulk.Body worn() {
-		return worn;
-	}
-
 	/** {@link #settle} for one on four legs. */
 	private void beast(ModelPart root) {
 		Matrix4f seen = Scratch.mat(body).rotateY((float) Math.PI);

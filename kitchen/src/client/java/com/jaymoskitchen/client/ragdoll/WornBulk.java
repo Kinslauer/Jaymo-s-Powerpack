@@ -41,7 +41,7 @@ public final class WornBulk {
 	/** How far down from the neck a trunk counts ({@link RiseFloor}), and how far off a limb a thing does (pixels): a banner's pole isn't lain on. */
 	private static final float TRUNK = 13.0F, MOST = 8.0F;
 	/** A trunk and its legs lie no higher than this for what's on them (pixels): a pack or a tail of cloth gives under them. */
-	private static final float GIVES = 3.0F;
+	static final float GIVES = 3.0F;
 	/** What's no thicker than this is a skin (pixels). */
 	private static final float SKIN = 0.3F;
 	/** A person's limbs as the game makes them, in {@link RiseFloor#PARTS}' order: min and max x y z from the joint (pixels). */

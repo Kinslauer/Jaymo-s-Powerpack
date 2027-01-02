@@ -371,7 +371,6 @@ public final class RisePose {
 		boolean lay = frame.lay() != null && frame.lay().shape == com.jaymoskitchen.ragdoll.RagdollRig.Shape.HUMANOID;
 		if (lay) {
 			frame.lay().settle(root);
-			RiseFloor.worn = frame.lay().worn();
 		}
 		Quaternionf[] limbs = Scratch.five(), lain = Scratch.five();
 		float[] firsts = lay ? firsts(frame, root) : null;
@@ -389,13 +388,37 @@ public final class RisePose {
 		}
 		// (some people are drawn smaller by their renderer, others by their model's own root)
 		float pixel = pixel(renderer, state, root);
+		// (what it wears is under it for as long as it's low, not only while it still comes out of how it lay)
+		WornBulk.Body worn = frame.steady() == null ? null : WornBulk.of(frame.steady(), null, frame.now(), true, root);
+		float plated = plated(frame.up());
+		RiseFloor.worn = plated > 0.0F ? worn : null;
 		Matrix4f body = body(frame);
 		arms(root, frame, body, limbs, bends, pixel);
-		float low = RiseFloor.lowest(root, body, limbs, bends, pixel, BalanceDraw.ORIGIN);
-		float was = lay ? RiseFloor.lowest(root, body(first(frame), 1.0F), lain, folds, pixel, BalanceDraw.ORIGIN) * frame.lies() : 0.0F;
+		float low = lowest(root, body, limbs, bends, pixel, worn, plated);
+		float was = lay ? lowest(root, body(first(frame), 1.0F), lain, folds, pixel, worn, plated) * frame.lies() : 0.0F;
 		if (low < 10.0F) {
 			poseStack.translate(0.0F, (was - low) * mine, 0.0F);
 		}
+	}
+
+	/** From the foot planted to the other one down beside it (shares of the rise) a body comes off what it wears: standing, it's on its bare soles. */
+	static final float PLATE_FROM = 0.73F, PLATE_TO = 0.895F;
+
+	/** {@link RiseFloor#lowest} with {@code plated} of what's {@code worn}, and no lower for that than {@link WornBulk#GIVES}: a wide sleeve doesn't hold a body up. */
+	static float lowest(ModelPart root, Matrix4f body, Quaternionf[] limbs, float[] bends, float pixel, WornBulk.@Nullable Body worn, float plated) {
+		RiseFloor.worn = null;
+		float bare = RiseFloor.lowest(root, body, limbs, bends, pixel, BalanceDraw.ORIGIN);
+		if (worn == null || plated <= 0.0F) {
+			return bare;
+		}
+		RiseFloor.worn = worn;
+		float low = RiseFloor.lowest(root, body, limbs, bends, pixel, BalanceDraw.ORIGIN);
+		return bare - Math.min(bare - low, WornBulk.GIVES * pixel) * plated;
+	}
+
+	/** How much of what it wears is under a body that's {@code up} that far (1 all of it). */
+	static float plated(float up) {
+		return 1.0F - smooth((up - PLATE_FROM) / (PLATE_TO - PLATE_FROM));
 	}
 
 	/** A pixel of the model under {@code root} as {@code renderer} draws it (blocks, before the entity's own scale). */
