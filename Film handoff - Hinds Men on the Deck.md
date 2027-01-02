@@ -163,6 +163,21 @@ Before a real take:
 - The captain's and bosun's weapons here are the old ones, and the harpooner is bare-handed. Andy wants L04's drowned in various seafaring MCA outfits. Not tried.
 - I checked still pictures and positions, not the moving clip by eye.
 
+### Refilm list (2027-01-02, from Andy's notes on the side-by-side page)
+
+Only with the server off. First put a build with these in the film game: PRs #4654, #4656, #4662, #4664 and #4666 (Powers, Kingdoms and Kitchen all changed), and check the film world still opens. New takes go beside the old ones; the finished films stay as they are. Shot numbers are the drawn film's.
+
+| Shot | What to film | New in the game since the last take |
+|---|---|---|
+| 2 | The drowned through the gateway and past the lens, with the walking test's gateway line | The crew wear sailors', fishers', whalers' and pirates' clothes, wet and weedy. The bosun carries his own anchor, the harpooner the new whaling harpoon |
+| 4 | The drowned up out of the water, with the walking test's beach line | The same clothes and weapons. They also come up out of the sea by themselves now (#4656), so try one take without `HindHunt` |
+| 5 | The captain's blow is a charged attack or the R slash, so it reads before the parry. The parry and riposte stay quick | The water katana is the new model |
+| 9 | He dies for real, and the shade comes by itself. Don't pose it | The shade rises out of the pool in the drawn film's way (#4653). Nobody notices it past 3 blocks at night, so the men may lose him: that's right |
+| 17 | The bodies fall with the game's own ragdolls, nobody laid in rows | Hats come off and roll (#4662): leave them in |
+| Weapon shots | L06, L09, L10a, L10b, L12, where the harpooner shows | New harpoon, new katana |
+
+Crescent and the dome changed a lot (#4664): Crescent winds up for half a second and its wave grows while held, and the dome is water to swim in. Any order file that times them needs its timings looked at again. Ask Andy before refilming shots that aren't in the table.
+
 ### Faults, one at a time
 
 | Fault | Why | Changed |
