@@ -62,12 +62,12 @@ final class FleshCheck {
 			return;
 		}
 		this.alone = body == me;
-		this.upright("the body", body);
+		this.upright("the body", body, one.has("starts") ? one.get("starts").getAsString() : "standing");
 		if (Mods.POWERS && (this.alone || fights) && !"none".equals(FleshShots.text(one, "fight", "on")) && !Boolean.TRUE.equals(Mods.call("com.jaymospowers.fight.FightMode", "on", me))) {
 			this.wrong.add("the server doesn't have the player in combat mode");
 		}
 		if (body != me && fights) {
-			this.upright("whoever shoves", me);
+			this.upright("whoever shoves", me, "standing");
 		}
 		if (one.has("items")) {
 			for (Map.Entry<String, JsonElement> each : one.getAsJsonObject("items").entrySet()) {
@@ -111,9 +111,9 @@ final class FleshCheck {
 			(net.fabricmc.fabric.api.attachment.v1.AttachmentType<?>) Mods.field("com.jaymospowers.core.wounds.Wounds", "PARTS")) : null;
 	}
 
-	private void upright(final String who, final LivingEntity it) {
+	private void upright(final String who, final LivingEntity it, final String starts) {
 		final String state = Mods.state(it);
-		if (!state.equals("standing")) {
+		if (!state.equals(starts)) {
 			this.wrong.add(who + " is " + state + " at the start");
 		}
 		if (it.getPose() != Pose.STANDING || it.isPassenger()) {

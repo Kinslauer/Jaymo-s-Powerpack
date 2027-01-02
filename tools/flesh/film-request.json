@@ -1,24 +1,20 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "2f09df68205d17aeb0fa35ed878a6ef4221f854d",
+ "new": "8229a86df5f34cebd2188493cbc3f0aca24314b2",
  "cases": [
-  "r_finisher_greatsword_iron",
-  "r_finisher_hammer_plate",
-  "k_finisher_axe",
-  "r_finisher_spear",
-  "k_finisher_sword",
-  "r_finisher_sword",
-  "r_finisher_greatsword",
-  "r_finisher_hammer",
-  "l_finisher_polearm",
-  "r_execution_greatsword",
-  "r_execution_staff",
-  "e_grab_head",
-  "r_grab",
-  "g_sprint_bare",
-  "w_sanguine_low",
-  "w_ranger_low"
+  "y_fall_reef_drake",
+  "y_fall_void_ray",
+  "y_fall_soulmass",
+  "y_fall_raevyx_dragon",
+  "y_stairs_raevyx_dragon",
+  "y_fall_nehemoth",
+  "x_walk_guard",
+  "x_walk_piglin",
+  "x_walk_zombie",
+  "x_fall_warden",
+  "f_horse_side",
+  "f_wolf_side"
  ],
  "cases_per_job": 3
 }
