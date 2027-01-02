@@ -867,6 +867,11 @@ public class FleshShots implements FabricClientGameTest {
 				final Mob mob = (Mob) me.level().getEntity(body);
 				mob.getNavigation().moveTo(mob.getX() + number(move, "x", 0), mob.getY(), mob.getZ() + number(move, "z", 0), number(move, "speed", 1.0));
 			});
+			case "strafe" -> this.server.runOnServer(s -> {
+				// (a mob fighting with a bow or a spear goes so: for one tick, so it's told each tick)
+				final Mob mob = (Mob) me.level().getEntity(body);
+				mob.getMoveControl().strafe((float) number(move, "ahead", 0), (float) number(move, "side", 0.5));
+			});
 			case "swing" -> this.server.runOnServer(s -> {
 				final Mob mob = (Mob) me.level().getEntity(body);
 				mob.setAggressive(true);
