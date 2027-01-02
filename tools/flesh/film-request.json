@@ -1,14 +1,12 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "00b4c008795a05b8cb79e104097ac36b612292e5",
+ "new": "e90ebde1340a97da7fd42bfca9847ce5797db84f",
  "cases": [
-  "g_folk_stays_up",
-  "g_child_stays_up",
-  "g_guard_stays_up",
-  "g_folk_shove",
-  "g_guard_shove",
-  "g_folk_limp"
+  "r_finisher",
+  "r_grab",
+  "d_look_down",
+  "e_greatsword_down"
  ],
- "cases_per_job": 3
+ "cases_per_job": 2
 }
