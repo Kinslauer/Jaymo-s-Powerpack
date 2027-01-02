@@ -8,8 +8,12 @@ import com.wope.armorrebalance.core.skill.Skills;
 import com.wope.darkscythe.core.Core;
 import com.wope.darkscythe.world.DeathWorld;
 import com.wope.darkscythe.world.Risen;
-import java.util.List;
 import java.util.function.BiPredicate;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.ObjectShare;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -21,30 +25,43 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * What the scythe and the suit do, lent to somebody who has neither in hand nor on: the Reaper of Jaymo's Kingdoms takes these one
- * by one from what its keeper kills. Kingdoms sets {@link #has} and {@link Foes#spares} and calls the rest by name
- * ({@code ScytheCompat}), so neither mod needs the other. What a use costs and how long it waits is Kingdoms' business.
+ * by one from what its keeper kills. The two talk through Fabric's object share ({@link #shares}), so neither needs the other. What a
+ * use costs and how long it waits is Kingdoms' business.
  */
+@SuppressWarnings("unchecked")
 public final class Lent {
    public static final String RUSH = "rush", THROW = "throw", MARK = "mark", SHADE = "shade", HANDS = "hands", RISEN = "risen", GIANT = "giant",
       HOUR = "hour", PEACE = "peace", TERROR = "terror";
-   /** What can be used. The others are there all the time. */
-   public static final List<String> USES = List.of(RUSH, THROW, SHADE, HANDS, RISEN, GIANT, HOUR);
    /** The rush's cut. The scythe's own goes by what its holder's blows do. */
    private static final double RUSH_CUT = 8.0;
    /** How far off the hands and the risen come up. */
    private static final double PLACE = 14.0;
-   /** Whether somebody has been lent something. Asked on both sides. */
-   public static volatile BiPredicate<LivingEntity, String> has = (e, gift) -> false;
+   /** Kingdoms' share: whether somebody has been lent something (asked on both sides), and whom a keeper's blows pass by. */
+   private static final String HAS = "jaymoskingdoms:reaper_has", SPARES = "jaymoskingdoms:reaper_spares";
+   private static BiPredicate<LivingEntity, String> has;
 
    private Lent() {
    }
 
+   /** What Kingdoms calls. */
+   static void shares() {
+      ObjectShare share = FabricLoader.getInstance().getObjectShare();
+      share.put("darkscythe:use", (BiPredicate<ServerPlayer, String>)Lent::use);
+      share.put("darkscythe:aims", (Function<ServerPlayer, Vec3>)Lent::aims);
+      share.put("darkscythe:giant", (Predicate<Player>)p -> DeathWorld.giant(p) != null);
+      share.put("darkscythe:shade", (Predicate<Player>)Shade::is);
+      share.put("darkscythe:marked", (BiPredicate<Player, LivingEntity>)Lent::marked);
+      share.put("darkscythe:taken", (Consumer<LivingEntity>)Reaping::comesDown);
+      share.whenAvailable(HAS, (key, value) -> has = (BiPredicate<LivingEntity, String>)value);
+      share.whenAvailable(SPARES, (key, value) -> Foes.spares = (BiPredicate<Player, LivingEntity>)value);
+   }
+
    static boolean to(Entity e, String gift) {
-      return e instanceof Player p && has.test(p, gift);
+      return has != null && e instanceof Player p && has.test(p, gift);
    }
 
    /** Does {@code gift} for {@code p}. False: it couldn't be done here and now. */
-   public static boolean use(ServerPlayer p, String gift) {
+   static boolean use(ServerPlayer p, String gift) {
       if (!p.isAlive() || p.isSpectator()) {
          return false;
       }
@@ -96,22 +113,12 @@ public final class Lent {
    }
 
    /** Where the hands and the risen would come up now. */
-   public static Vec3 aims(ServerPlayer p) {
+   static Vec3 aims(ServerPlayer p) {
       return Cast.spot(p, p.getLookAngle(), PLACE);
    }
 
-   /** Whether {@code p}'s giant stands. */
-   public static boolean giant(Player p) {
-      return DeathWorld.giant(p) != null;
-   }
-
-   /** What a taken life looks like: the mark comes down on {@code x}. */
-   public static void taken(LivingEntity x) {
-      Reaping.comesDown(x);
-   }
-
    /** Whether the skull burns over {@code e} for {@code p}, who has been lent the mark. A third of its life or less; never over players or bosses. */
-   public static boolean marked(Player p, LivingEntity e) {
+   static boolean marked(Player p, LivingEntity e) {
       return Foes.may(p, e) && e.getHealth() > 0.0F && e.getHealth() <= e.getMaxHealth() * Reaping.BAR && Reaping.takeable(e);
    }
 }
