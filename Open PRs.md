@@ -1,9 +1,9 @@
 ---
-updated: 2027-01-02 07:15
+updated: 2027-01-02 07:32
 ---
 # Open PRs
 
-3 open, as of 2027-01-02 07:15. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+5 open, as of 2027-01-02 07:32. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4642](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4642) The old fight features are back: lunge, circling, stepping back, punishing, flinching, losing heart (draft)
@@ -19,6 +19,16 @@ Andy merges only on "merge", one at a time.
 ## [#4673](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4673) Night crew: a helmet on the ground no longer closes the game, hills don't fill with warrens, and smaller fixes (draft)
 - **Branch:** `claude/big-bets-q042ba` · **Updated:** 2027-01-02 (today)
 - **Checks:** ✅ 11 passed
+- **Agent:** no agent note
+
+## [#4674](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4674) Songbirds in the blossom (fc-birds) (draft)
+- **Branch:** `claude/blossom-songbirds` · **Updated:** 2027-01-02 (today)
+- **Checks:** ✅ 11 passed
+- **Agent:** no agent note
+
+## [#4675](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4675) Chrono: rewind somebody else (as-rewind) (draft)
+- **Branch:** `claude/take-back` · **Updated:** 2027-01-02 (today)
+- **Checks:** ⏳ 7 of 9 running
 - **Agent:** no agent note
 
 ## Work with no PR
