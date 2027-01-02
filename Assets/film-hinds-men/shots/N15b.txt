@@ -10,6 +10,7 @@ cmd weather clear 1000000
 java Press Not now
 java Press Done
 java HindUp
+java HindCast
 cmd clear @p jaymoskingdoms:lore_codex
 java Wipe
 cmd effect give @p minecraft:resistance infinite 2 true
@@ -55,6 +56,7 @@ key key.jaymospowers.skip_cinematic tap
 wait 34
 cam {2.00,7.60,-1.30} {1.90,0.50,-1.60}
 # --- roll
+java HindFx
 cmd tick rate 10
 wait 2
 rec @TAKE@

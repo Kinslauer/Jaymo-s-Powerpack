@@ -11,20 +11,19 @@ HERE = pathlib.Path(__file__).resolve().parent
 FILM = HERE.parent.parent / 'game' / 'film'
 SHOTS = [
     ('L01', 't6', 2.3, 11.96, 1.3, []),                                # starts once his speech line is gone
-    ('N02L', 't2', 3.6, 17.0, 1.25, []),                               # after the camera has settled
+    ('N02B', 't1', 2.4, 15.8, 1.25, []),                               # the lighthouse's own beam lit; N02L t2 is the same shot dark
     ('N04', 't2', 0, 15.2, 1.3, []),                                   # out before a body fills the lens
     ('L03', 't3', 0, 8, 1.3, []),
-    ('N05', 't9', 0.6, 9.4, 1.4, [(3.367, 3.467)]),                    # the yellow pick-up box on the dropped sword
+    ('N05', 't10', 0.6, 9.4, 1.4, [(3.367, 3.5)]),                     # the yellow pick-up box on the dropped sword
     ('L05', 't6', 0, 8.2, 1.3, [(1.133, 1.233)]),                      # the gold outline of the interact key round a fallen man
     ('N07', 't2', 0.8, 9.6, 1.2, []),
     ('L07', 't2', 0, 10.2, 1.3, [(1.333, 1.4)]),                       # a cut head fills the lens
-    ('N09', 't9', 0.6, 13.0, 1.5, []),
-    ('L08', 't2', 1.5, 14, 1.35, []),
+    ('N09', 't13', 0.6, 13.0, 1.5, []),                                # L08 is left out: it has him alive again after this
     ('N13', 't6', 0.6, 13.2, 1.3, []),                                 # out before the dome blinks
-    ('N15a', 't3', 1.0, 13.2, 1.4, []),                                # out before the Lore Codex screen opens
-    ('N15b', 't4', 0.2, 10.6, 1.9, [(0.7, 0.734), (0.834, 0.867), (1.1, 1.134), (1.834, 1.867), (2.967, 3.0), (3.367, 3.4), (4.167, 4.2)]),   # ink covers the lens
+    ('N15a', 't4', 1.0, 14.4, 1.4, []),
+    ('N15b', 't6', 0.2, 10.2, 1.9, [(0.167, 0.3), (0.734, 0.734), (2.234, 2.234), (3.034, 3.034), (3.767, 3.767)]),   # ink covers the lens
     ('L10c', 't2', 0, 8.4, 1.25, []), ('L11', 't1', 0, 8.4, 1.2, []),
-    ('N17', 't9', 0, 15.0, 1.6, []),
+    ('N17', 't12', 0, 13.9, 1.6, []),
     ('L13', 't1', 0, 12, 1.25, []), ('L14', 't2', 0, 18, 1.05, []),
 ]
 FPS = 30

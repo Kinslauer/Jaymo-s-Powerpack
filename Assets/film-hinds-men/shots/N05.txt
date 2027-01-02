@@ -8,6 +8,7 @@ cmd fill -1541 72 -2244 -1522 75 -2220 minecraft:air replace minecraft:water
 cmd weather clear 1000000
 cmd weather clear 1000000
 java HindUp
+java HindCast
 cmd item replace entity @p armor.head with jaymoskingdoms:straw_hat
 cmd tick rate 20
 java HindForm off
@@ -40,6 +41,7 @@ cmd effect clear @p
 hud off
 wait 20
 # --- roll
+java HindFx
 cmd tick rate 10
 wait 2
 java HindLog 130 3

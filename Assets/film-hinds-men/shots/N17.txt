@@ -6,6 +6,7 @@ java HindMan
 cmd kingdom disaster clear
 cmd weather clear 1000000
 java HindUp
+java HindCast
 cmd item replace entity @p armor.head with minecraft:air
 cmd tick rate 20
 java HindForm off
@@ -91,6 +92,7 @@ wait 4
 face {0.3,1.5,-12}
 wait 20
 # --- roll
+java HindFx
 cmd tick rate 10
 wait 2
 rec @TAKE@

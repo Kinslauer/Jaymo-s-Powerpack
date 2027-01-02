@@ -1,0 +1,3 @@
+import net.minecraft.client.Minecraft; import net.minecraft.server.level.*;
+/** Prints, before a take, whether the keeper is invisible and every effect on him. */
+public class HindFx { public static void run(Minecraft mc, String[] a) { var s = mc.getSingleplayerServer(); var u = mc.player.getUUID(); s.execute(() -> { try { ServerPlayer p = s.getPlayerList().getPlayer(u); StringBuilder b = new StringBuilder(); for (var e : p.getActiveEffects()) b.append(e.getDescriptionId()).append(' '); rig.Rig.say("FXCHECK invisible " + p.isInvisible() + " client " + mc.player.isInvisible() + " effects [" + b.toString().trim() + "]"); } catch (Throwable e) { rig.Rig.say("fx err " + e); } }); } }

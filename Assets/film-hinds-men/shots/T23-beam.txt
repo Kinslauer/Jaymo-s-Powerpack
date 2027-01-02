@@ -1,0 +1,28 @@
+java Stop
+java HindMan
+cmd kingdom disaster clear
+java Press Not now
+java HindUp
+java HindClear
+java HindShader on
+cmd tick rate 20
+java HindBeam on
+cmd tp @p {-7,0,8}
+cmd time set 6000
+wait 160
+java HindLight look
+cmd time set 13500
+wait 260
+java HindLight look
+cmd time set 18000
+wait 4
+fov 62
+cam {3.3,2.2,-20.7} {13,8.5,-60}
+hud off
+wait 30
+java HindLight look
+rec @TAKE@
+wait 130
+stop
+camoff
+hud on

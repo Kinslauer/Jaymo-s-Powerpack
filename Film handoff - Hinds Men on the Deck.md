@@ -7,7 +7,7 @@ updated: 2027-01-01
 
 A Darktide cutscene. The drawn version is finished and Andy has it ("Looks great thanks", 2027-01-01). This is the same scene, ready to film in the real game.
 
-**Where the films are (2027-01-01):** the drawn film (`Hinds Men - drawn.mp4`, 2:21.8) and both real cuts are on Andy's PC in `Videos\Clips\Modpack Cinema`, not in the vault. Drawn and real play side by side, shot by shot, at https://claude.ai/artifact/6wKqAmRKkAiZUC7WAa12Xq (private to Andy), where Andy marks what to fix in the game and what to refilm.
+**Where the films are (2027-01-01):** the newest real cut, `Hinds Men - real v3.mp4`, is in `Videos\Clips\Modpack Cinema\The Hinds Men`. The drawn film (`Hinds Men - drawn.mp4`, 2:21.8) and both real cuts are on Andy's PC in `Videos\Clips\Modpack Cinema`, not in the vault. Drawn and real play side by side, shot by shot, at https://claude.ai/artifact/6wKqAmRKkAiZUC7WAa12Xq (private to Andy), where Andy marks what to fix in the game and what to refilm.
 
 **Andy's ask (2027-01-01, 7:31 AM):** "put the rest on the vault so the session that can see the deck can grab it".
 
@@ -178,30 +178,40 @@ Only with the server off. First put a build with these in the film game: PRs #46
 
 Crescent and the dome changed a lot (#4664): Crescent winds up for half a second and its wave grows while held, and the dome is water to swim in. Any order file that times them needs its timings looked at again. Ask Andy before refilming shots that aren't in the table.
 
-### Refilming (2027-01-01 evening)
+### Refilming (2027-01-01 evening, done)
 
-Build in the film game: Powers 0.42.40, Kingdoms 0.28.83, Kitchen 0.10.62. The mods and world from before are in `keep-hind-0.42.39/` on the Deck (`film1` there is the clean world without the lighthouse). The shade's lit edges and the solid lighthouse beam are fixed in Powers 0.42.46 and Kingdoms 0.28.87; those aren't in the film game, and need Andy's yes to download.
+**The new cut is `Hinds Men - real v3.mp4`** (1:35, with sound), on Andy's PC in `Videos/Clips/Modpack Cinema/The Hinds Men`; the new takes are in its `New shots` folder at film speed, without sound. On the Deck it is `game/film/hinds-men-v3.mp4`. v2 stays as it was. The side-by-side page still shows v2.
+
+Build in the film game: Powers 0.42.46, Kingdoms 0.28.87, Kitchen 0.10.62. The mods and world from before are in `keep-hind-0.42.40/` on the Deck. In `keep-hind-0.42.39/`, `film1` is the clean world without the lighthouse. Seen fixed in the game: the shade's white outline is gone with the shader on and off, the lighthouse beam is soft and fades, and he comes out of the charged cut's pose by himself.
 
 Page numbers and film files. All takes are `game/film/hind-NAME-tN.mp4`, filmed at half speed:
 
 | Page | File | State |
 |---|---|---|
-| 2 | `N02L-t2` | Done. Lighthouse behind the men, its beam switched off (`HindBeam off`). Use 3.6 s on |
-| 4 | `N04-t2` | Done. A body fills the lens from about 15 s |
-| 7 (L06) | `N07-t2` | Done |
-| 13 (L09) | `N13-t6` | Done, under stars. Stop at 13.2 s, the dome blinks after that |
-| 5 | `N05-t9` | Both cuts land. He holds a stiff pose after the charged cut. Redo on the new build |
-| 9 | `N09-t9` | He dies, the shade rises, eyes lit. Redo on the new build |
-| 15 (L10a) | `N15a-t3` | Lore Codex screen from 13.4 s. Redo on the new build |
-| 15 (L10b) | `N15b-t4` | Ink strips cross the lens. Redo on the new build |
-| 17 (L12) | `N17-t9` | The game stalled from 7.5 to 10 s. Redo. `t10` stutters all through |
+| 2 | `N02B-t1` | In v3. The lighthouse lit, its beam turning behind the men (Andy: "Yes, with the beam lit"). `N02L-t2` is the dark one, kept |
+| 4 | `N04-t2` | In v3. A body fills the lens from about 15 s |
+| 5 | `N05-t10` | In v3. Yellow pick-up box at 7.3 to 7.6 s, left out of the cut |
+| 7 (L06) | `N07-t2` | In v3 |
+| 9 | `N09-t13` | In v3. The harpoon kills him, the shade rises by itself |
+| 13 (L09) | `N13-t6` | In v3, under stars. Stop at 13.2 s, the dome blinks after that |
+| 15 (L10a) | `N15a-t4` | In v3 |
+| 15 (L10b) | `N15b-t6` | In v3. Ink strips still cross near the lens; the worst nine pictures are left out |
+| 17 (L12) | `N17-t12` | In v3. No stall |
 
-The four done ones are in `Modpack Cinema` as `Hinds Men - new shot ...`. A trial cut with all of them is `game/film/hinds-men-v3.mp4` (`build-cut-v3.py`, `sound-v3/`). It is a trial only: L08 straight after new shot 9 shows him alive again after he died, so L08 should come out.
+- **Old takes, with the white outline, by Andy's choice:** L10c (the end of 15) and L13 (19). Asked whether to refilm them, he chose "No, leave them as they are" (2027-01-01, 9:41 PM). Don't refilm them.
+- **L08 (page 11) is left out of v3:** it has him alive again after he died in 9. Andy was told and hasn't said either way.
+
+What made takes fail, and the cure (all in the N files and orders):
+- **He survived the harpoon in 9** (t8, t10, t11). Powers' last hold (`LastHold`): the first killing blow leaves him on one health, then no attack lands for 60 ticks, and it comes back after 600 ticks without damage. `HindThrow` marks it as spent before the throw.
+- **A hunter stood in the lens in 17** (t11). `HindCast` keeps strangers out of the yard, but it goes off at every restart. Every N file now turns it on.
+- **Spectator mode makes him invisible**, and `join.sh` leaves him in it: `gamemode survival` first. `HindFx` prints `FXCHECK` with his invisibility and effects just before each take.
+- **He walked off sideways in 9** (t12), the first take after a restart: the shoulder camera was still on and nudged him. He is faced again after `HindView`.
+- **The beam stays hidden after `HindBeam off`** until the lamp next changes: `HindBeam on`, time 6000, 160 ticks, time 13500, 260 ticks, then 18000.
 
 Changes to the film world: steps in the beach, a lighthouse by the game's own builder at x -1518 z -2297, four firefly bushes by the yard removed. Andy hasn't confirmed the lighthouse.
 
 Before every take (the N files do this):
-- `effect clear @p` last, just before `hud off`. Invisibility of unknown source fades him and puts out the shade's eyes. Lasting resistance from another shot stops him dying in 9.
+- `effect clear @p` last, just before `hud off`. Invisibility fades him and puts out the shade's eyes. Lasting resistance from another shot stops him dying in 9.
 - `kingdom disaster clear`. Kingdoms moves its own storms, and `weather clear` does nothing to them.
 - Clear stray water off the path in 5. In two takes without it the captain hit him unparried; the next take with it worked. Not proved to be the cause.
 - After a restart: `chunky cancel` and `confirm`, `HindBeam off`, then wait for the map to settle. Straight after a restart a take had 39 real pictures out of 408.

@@ -8,6 +8,8 @@ java HindMan
 cmd kingdom disaster clear
 cmd weather clear 1000000
 java HindUp
+java HindCast
+cmd clear @p jaymoskingdoms:lore_codex
 java Wipe
 cmd effect give @p minecraft:resistance infinite 2 true
 cmd item replace entity @p armor.head with minecraft:air
@@ -56,6 +58,7 @@ key key.jaymospowers.skip_cinematic tap
 wait 34
 cam {4.70,1.75,5.20} {2.30,2.35,1.80}
 # --- roll
+java HindFx
 cmd tick rate 10
 wait 2
 rec @TAKE@

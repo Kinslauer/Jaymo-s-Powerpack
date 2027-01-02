@@ -7,6 +7,7 @@ cmd kingdom disaster clear
 cmd weather clear 1000000
 cmd weather clear 1000000
 java HindUp
+java HindCast
 cmd effect give @p minecraft:resistance infinite 2 true
 cmd item replace entity @p armor.head with jaymoskingdoms:straw_hat
 cmd tick rate 20
@@ -40,9 +41,11 @@ java HindView
 fov 42
 cam {-2.9,1.45,8.3} {-0.1,1.0,1.2}
 cmd effect clear @p
+face {-0.5,1.5,12}
 hud off
 wait 20
 # --- roll
+java HindFx
 cmd tick rate 10
 wait 2
 java HindLog 200 3

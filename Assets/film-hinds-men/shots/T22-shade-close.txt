@@ -1,0 +1,40 @@
+java Stop
+java HindBeam off
+cmd gamemode survival @p
+java HindMan
+cmd kingdom disaster clear
+java Press Not now
+java Press Done
+java HindUp
+cmd clear @p jaymoskingdoms:lore_codex
+java HindClear
+java HindShader on
+cmd item replace entity @p armor.head with minecraft:air
+cmd tick rate 20
+cmd time set 18000
+cmd tp @p {1.15,0,-0.55} 180 0
+wait 4
+view third
+java HindView
+fov 50
+cam {1.15,1.25,-3.25} {1.15,1.0,-0.55}
+face {1.15,1.5,-12}
+cmd powerdebug darktide shade
+wait 64
+cmd effect clear @p
+hud off
+wait 10
+java HindFx
+rec @TAKE@
+wait 30
+stop
+java HindShader off
+wait 60
+rec @TAKE@off
+wait 30
+stop
+java HindShader on
+wait 40
+camoff
+hud on
+java HindMan
