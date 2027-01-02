@@ -1,18 +1,10 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "24a53c0c1690894bd201759fa5ffcf58c6ea2cb0",
+ "new": "9d492c513b4acaffefa27faf83b58c0ff3c4f1ca",
  "cases": [
-  "a_bash_front",
-  "a_push_side",
-  "a_bash_stairs",
-  "f_cow_side",
-  "g_bash_then_blow",
-  "f_turtle_limp",
-  "f_axolotl_limp",
-  "b_corpse",
-  "g_sneak_bare",
-  "e_spear_level"
+  "h_zephyrus_walk",
+  "h_atroxiia_walk"
  ],
- "cases_per_job": 5
+ "cases_per_job": 3
 }
