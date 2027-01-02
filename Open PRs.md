@@ -1,9 +1,9 @@
 ---
-updated: 2027-01-01 20:23
+updated: 2027-01-01 20:27
 ---
 # Open PRs
 
-4 open, as of 2027-01-01 20:23. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+5 open, as of 2027-01-01 20:27. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4642](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4642) The old fight features are back: lunge, circling, stepping back, punishing, flinching, losing heart (draft)
@@ -23,7 +23,12 @@ Andy merges only on "merge", one at a time.
 
 ## [#4665](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4665) The Reaper takes moves from what you kill, and Death's Raiment (draft)
 - **Branch:** `claude/reaper-scythe-moves` · **Updated:** 2027-01-02 (today)
-- **Checks:** ⏳ 5 of 11 running
+- **Checks:** ⏳ 1 of 11 running
+- **Agent:** no agent note
+
+## [#4668](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4668) The long-range charged cut ends instead of freezing the pose
+- **Branch:** `claude/project-thread-urvjvf` · **Updated:** 2027-01-02 (today)
+- **Checks:** ⏳ 2 of 9 running
 - **Agent:** no agent note
 
 ## Work with no PR
