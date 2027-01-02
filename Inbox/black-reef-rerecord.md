@@ -20,7 +20,7 @@ suggested_owns:
 1. Xanu's new wings are merged (PR #4602, or the PR that takes it over; see [[claude-wing-spines]]).
 2. Xanu's new hair is merged (Codex has it; see [[Wing and Xanu model handoff]]).
 
-**Where to start:** [[Film handoff]] for how fights are filmed in the real game and what Andy wants from one. The film to match is `C:/Users/toopo/Videos/Clips/Modpack Cinema/Black Reef v2 - full film (720p).mp4` on Andy's PC. Xanu shows at the rooftop (3:40, hair), the ember (5:02) and where the wings open (5:11). The fight shots were drawn, see [[Film handoff - drawn scenes]].
+**Where to start:** [[Film handoff]] for how fights are filmed in the real game and what Andy wants from one. The film to match is `C:/Users/toopo/Videos/Clips/Modpack Cinema/Black Reef/Black Reef v2 - full film (720p).mp4` on Andy's PC. Xanu shows at the rooftop (3:40, hair), the ember (5:02) and where the wings open (5:11). The fight shots were drawn, see [[Film handoff - drawn scenes]].
 
 **Done when:** Andy has watched the new cut and said it's good.
 

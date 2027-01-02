@@ -1,0 +1,43 @@
+Modpack Cinema, 2027-01-01: each film moved into its own folder (Andy asked). To undo, move "new" back to "old".
+size in bytes | old path | new path
+384957573 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Black Reef v2 - full film (720p).mp4 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Black Reef\Black Reef v2 - full film (720p).mp4
+178633743 | C:\Users\toopo\Videos\Clips\Modpack Cinema\black-reef-v1-720p.mp4 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Black Reef\Old takes\black-reef-v1-720p.mp4
+343200966 | C:\Users\toopo\Videos\Clips\Modpack Cinema\farwatch-teaser-v10-720p.mp4 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Farwatch\Old takes\farwatch-teaser-v10-720p.mp4
+416875901 | C:\Users\toopo\Videos\Clips\Modpack Cinema\farwatch-teaser-v11-720p.mp4 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Farwatch\farwatch-teaser-v11-720p.mp4
+207417607 | C:\Users\toopo\Videos\Clips\Modpack Cinema\farwatch-teaser-v4-720p.mp4 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Farwatch\Old takes\farwatch-teaser-v4-720p.mp4
+4670 | C:\Users\toopo\Videos\Clips\Modpack Cinema\HANDOFF-RAGDOLL.md | C:\Users\toopo\Videos\Clips\Modpack Cinema\Black Reef\Tests and checks\HANDOFF-RAGDOLL.md
+15729 | C:\Users\toopo\Videos\Clips\Modpack Cinema\HANDOFF-REAL-FOOTAGE.md | C:\Users\toopo\Videos\Clips\Modpack Cinema\The Retaking\HANDOFF-REAL-FOOTAGE.md
+249352 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Hinds Men - check, lighthouse beam at night.png | C:\Users\toopo\Videos\Clips\Modpack Cinema\The Hinds Men\Tests and checks\Hinds Men - check, lighthouse beam at night.png
+568792 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Hinds Men - check, shade without outline, shader off.png | C:\Users\toopo\Videos\Clips\Modpack Cinema\The Hinds Men\Tests and checks\Hinds Men - check, shade without outline, shader off.png
+340906 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Hinds Men - check, shade without outline, shader on.png | C:\Users\toopo\Videos\Clips\Modpack Cinema\The Hinds Men\Tests and checks\Hinds Men - check, shade without outline, shader on.png
+28756892 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Hinds Men - drawn.mp4 | C:\Users\toopo\Videos\Clips\Modpack Cinema\The Hinds Men\Hinds Men - drawn.mp4
+2112189 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Hinds Men - new shot 13, the dome.mp4 | C:\Users\toopo\Videos\Clips\Modpack Cinema\The Hinds Men\New shots\Hinds Men - new shot 13, the dome.mp4
+1421022 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Hinds Men - new shot 2, out of the sea.mp4 | C:\Users\toopo\Videos\Clips\Modpack Cinema\The Hinds Men\New shots\Hinds Men - new shot 2, out of the sea.mp4
+2367115 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Hinds Men - new shot 4, through the gate.mp4 | C:\Users\toopo\Videos\Clips\Modpack Cinema\The Hinds Men\New shots\Hinds Men - new shot 4, through the gate.mp4
+727326 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Hinds Men - new shot 7, Undertow.mp4 | C:\Users\toopo\Videos\Clips\Modpack Cinema\The Hinds Men\New shots\Hinds Men - new shot 7, Undertow.mp4
+24292079 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Hinds Men - real v1, rough (no sound).mp4 | C:\Users\toopo\Videos\Clips\Modpack Cinema\The Hinds Men\Old takes\Hinds Men - real v1, rough (no sound).mp4
+25726198 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Hinds Men - real v2.mp4 | C:\Users\toopo\Videos\Clips\Modpack Cinema\The Hinds Men\Hinds Men - real v2.mp4
+5861867 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Hinds Men - TEST drowned walk past the camera.mp4 | C:\Users\toopo\Videos\Clips\Modpack Cinema\The Hinds Men\Tests and checks\Hinds Men - TEST drowned walk past the camera.mp4
+24099724 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Long Defence - replay.mp4 | C:\Users\toopo\Videos\Clips\Modpack Cinema\The Long Defence\Long Defence - replay.mp4
+27761466 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Reason teaser - opening.mp4 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Reason Teaser\Reason teaser - opening.mp4
+20996424 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Retaking - first person fight, cut 1.mp4 | C:\Users\toopo\Videos\Clips\Modpack Cinema\The Retaking\Retaking - first person fight, cut 1.mp4
+25985650 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Retaking - first person fight, cut 2.mp4 | C:\Users\toopo\Videos\Clips\Modpack Cinema\The Retaking\Retaking - first person fight, cut 2.mp4
+25545408 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Retaking - first person fight, cut 3.mp4 | C:\Users\toopo\Videos\Clips\Modpack Cinema\The Retaking\Retaking - first person fight, cut 3.mp4
+22189427 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Retaking - keep and ford.mp4 | C:\Users\toopo\Videos\Clips\Modpack Cinema\The Retaking\Retaking - keep and ford.mp4
+236888 | C:\Users\toopo\Videos\Clips\Modpack Cinema\test.mp4 | (stays)
+28756892 | C:\Users\toopo\Videos\Clips\Modpack Cinema\The Hind's Men.mp4 | C:\Users\toopo\Videos\Clips\Modpack Cinema\The Hinds Men\The Hind's Men.mp4
+27025264 | C:\Users\toopo\Videos\Clips\Modpack Cinema\The Hinds Men\Hinds Men - real v3.mp4 | (stays)
+3515691 | C:\Users\toopo\Videos\Clips\Modpack Cinema\The Hinds Men\New shots\Hinds Men - new shot 15a, four bell strokes.mp4 | (stays)
+2519011 | C:\Users\toopo\Videos\Clips\Modpack Cinema\The Hinds Men\New shots\Hinds Men - new shot 15b, from above.mp4 | (stays)
+3455121 | C:\Users\toopo\Videos\Clips\Modpack Cinema\The Hinds Men\New shots\Hinds Men - new shot 17, first light.mp4 | (stays)
+1471142 | C:\Users\toopo\Videos\Clips\Modpack Cinema\The Hinds Men\New shots\Hinds Men - new shot 2, out of the sea, lighthouse lit.mp4 | (stays)
+1958061 | C:\Users\toopo\Videos\Clips\Modpack Cinema\The Hinds Men\New shots\Hinds Men - new shot 5, the captain.mp4 | (stays)
+2044448 | C:\Users\toopo\Videos\Clips\Modpack Cinema\The Hinds Men\New shots\Hinds Men - new shot 9, the shade rises.mp4 | (stays)
+637196 | C:\Users\toopo\Videos\Clips\Modpack Cinema\vampire-film-scenes.zip | (stays)
+102887239 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Web film - part 1 (motion test, no sound).mp4 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Black Reef\Old takes\Web film - part 1 (motion test, no sound).mp4
+105536924 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Web film - part 1, second pass (no sound).mp4 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Black Reef\Old takes\Web film - part 1, second pass (no sound).mp4
+104416714 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Web film - part 1, third pass (no sound).mp4 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Black Reef\Old takes\Web film - part 1, third pass (no sound).mp4
+34758118 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Web film - part 2, first pass (no sound).mp4 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Black Reef\Old takes\Web film - part 2, first pass (no sound).mp4
+66458331 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Web film - part 2, wild symbiote and Too hard (no sound).mp4 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Black Reef\Old takes\Web film - part 2, wild symbiote and Too hard (no sound).mp4
+55168456 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Web film - part 2, with the slingshot (no sound).mp4 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Black Reef\Old takes\Web film - part 2, with the slingshot (no sound).mp4
+14324381 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Web Slinger - village fight (no sound).mp4 | C:\Users\toopo\Videos\Clips\Modpack Cinema\Web Slinger Village Fight\Web Slinger - village fight (no sound).mp4

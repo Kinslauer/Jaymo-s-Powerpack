@@ -62,7 +62,7 @@ How #4602 looks now, to compare against:
 ![[Assets/wing-rework/xanu_now.png]]
 
 ## References (on Andy's PC)
-- Film: `C:/Users/toopo/Videos/Clips/Modpack Cinema/Black Reef v2 - full film (720p).mp4`. Rooftop hair at 3:40, ember at 5:02, wings open at 5:11.
+- Film: `C:/Users/toopo/Videos/Clips/Modpack Cinema/Black Reef/Black Reef v2 - full film (720p).mp4`. Rooftop hair at 3:40, ember at 5:02, wings open at 5:11.
 - The film's own Xanu: `C:/Users/toopo/farwatch-film/teaser/src/king2.py`.
 - Earlier checks and renders: `C:/Users/toopo/BioBuilt-Visual-QA/`.
 

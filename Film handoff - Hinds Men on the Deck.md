@@ -7,7 +7,7 @@ updated: 2027-01-01
 
 A Darktide cutscene. The drawn version is finished and Andy has it ("Looks great thanks", 2027-01-01). This is the same scene, ready to film in the real game.
 
-**Where the films are (2027-01-01):** the newest real cut, `Hinds Men - real v3.mp4`, is in `Videos\Clips\Modpack Cinema\The Hinds Men`. The drawn film (`Hinds Men - drawn.mp4`, 2:21.8) and both real cuts are on Andy's PC in `Videos\Clips\Modpack Cinema`, not in the vault. Drawn and real play side by side, shot by shot, at https://claude.ai/artifact/6wKqAmRKkAiZUC7WAa12Xq (private to Andy), where Andy marks what to fix in the game and what to refilm.
+**Where the films are (2027-01-01):** the newest real cut, `Hinds Men - real v3.mp4`, is in `Videos\Clips\Modpack Cinema\The Hinds Men`. The drawn film (`Hinds Men - drawn.mp4`, 2:21.8) and v2 are in the same folder, v1 is in its `Old takes`; none are in the vault. Each film in `Modpack Cinema` has its own folder since 2027-01-01 (every old and new path: `Assets/film-hinds-men/modpack-cinema-moves-2027-01-01.txt`). New takes go in `The Hinds Men/New shots`. Drawn and real play side by side, shot by shot, at https://claude.ai/artifact/6wKqAmRKkAiZUC7WAa12Xq (private to Andy), where Andy marks what to fix in the game and what to refilm.
 
 **Andy's ask (2027-01-01, 7:31 AM):** "put the rest on the vault so the session that can see the deck can grab it".
 
@@ -132,7 +132,7 @@ Spot: `-1532 72 -2232` in `film1`. `shots/` and `orders/` here are the corrected
 
 ### Walking test for page shots 2 (the beach) and 4 (the gateway, film shot L02) (2027-01-01, a test, not a take)
 
-Andy's idea works: put something the drowned hunt behind the camera, and they walk up to the lens and past it. Seen in the game, in `film1`, at night. Clip: `Modpack Cinema/Hinds Men - TEST drowned walk past the camera.mp4` on Andy's PC (beach, then gateway, 22 s, no sound). Raw takes on the Deck: `game/film/walk-i.mp4` and `walk-l.mp4`.
+Andy's idea works: put something the drowned hunt behind the camera, and they walk up to the lens and past it. Seen in the game, in `film1`, at night. Clip: `Modpack Cinema/The Hinds Men/Tests and checks/Hinds Men - TEST drowned walk past the camera.mp4` on Andy's PC (beach, then gateway, 22 s, no sound). Raw takes on the Deck: `game/film/walk-i.mp4` and `walk-l.mp4`.
 
 With the film game up and the ready orders run (`placed/01-get-ready.txt`), on the Deck in `~/farwatch-film/rig/hind`:
 
