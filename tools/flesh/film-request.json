@@ -1,29 +1,13 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "f0ccae54464ccfae2769e81c57f305a5627089a7",
+ "new": "99d52edcb93ab7316015277c4e53c27fcf17cf81",
  "cases": [
-  "r_finisher",
-  "r_finisher_bow",
-  "r_finisher_drop",
-  "r_finisher_greatsword",
-  "r_finisher_hammer",
-  "r_finisher_sword",
-  "k_finisher_sword",
-  "k_finisher_stomp",
-  "k_finisher_knee",
-  "k_finisher_off",
-  "r_grab",
-  "e_grab_head",
-  "g_sprint_bare",
-  "g_sprint_sword",
-  "g_walk_stop",
+  "y_suit_limp",
+  "w_cloak_limp",
+  "w_backpack_limp",
   "w_coat_epic",
-  "w_two_epic",
-  "p_eyes_bash",
-  "p_eyes_finisher",
-  "r_execution_greatsword",
-  "r_execution_staff"
+  "g_limp_sword"
  ],
  "cases_per_job": 3
 }
