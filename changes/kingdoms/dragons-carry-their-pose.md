@@ -24,8 +24,9 @@
   it no longer runs off its end and throws the whole body round (`TouchDown`).
 - **Spinning and turning**: feet in the air go round with a body that whirls, even when it's drawn twice in one moment. A dragon turning on the spot
   sets its feet down round its middle and only a little ahead, so it doesn't stand with its hind legs crossed when it stops short.
-- **Short legs** that run are carried over evenly instead of lagging and whipping through (young dragons), and take longer, calmer steps
-  (the Wyvern, whose knees snapped at a walk).
+- **Short legs** that run are carried over evenly instead of lagging and whipping through (young dragons), and take longer, calmer steps.
+- **The Wyvern** walks by swinging its legs and wrists in its own animation again: its short legs snapped at the knee when they stepped. As it
+  stands and turns, its feet and wrists are still set on the ground they're on (`PartDragonFeet`, `WyvernModel`, `GrownWings`).
 - **Ignivorus's heels** are stood up when its foot would be pressed through the ground.
 - **Cheaper**: laying a dragon on the ground takes about a quarter less time and hardly any memory (under 1.2 KB a frame, from 25 to 39).
 - Walking animations are worked out once a frame, on the walk's own clock; carrying the pose over allocates nothing.

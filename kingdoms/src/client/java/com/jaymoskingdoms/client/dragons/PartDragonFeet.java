@@ -25,6 +25,11 @@ final class PartDragonFeet {
 		/** How far its legs swing in a stride (radians). */
 		float swing();
 
+		/** Whether it walks by swinging its legs in its own animation, its feet only set where they are as it stands and turns. */
+		default boolean swings() {
+			return false;
+		}
+
 		/** How high it lifts its feet, of its legs' height. */
 		float lift();
 
@@ -32,12 +37,11 @@ final class PartDragonFeet {
 		float tail();
 	}
 
-	/** What a dragon drawn now stands on: its feet (wrists first), and the ground behind it over its own (model blocks). */
-	record Now(Gait gait, float behind) {
-		/** The spots its wrists are on, or null for one in the air. */
-		Vec3[] wrists() {
-			return new Vec3[] {new Vec3(this.gait.x[0], this.gait.y[0], this.gait.z[0]), new Vec3(this.gait.x[1], this.gait.y[1], this.gait.z[1])};
-		}
+	/**
+	 * What a dragon drawn now stands on: its feet (wrists first), how much of them is its gait's and not its own animation's (0 to 1),
+	 * the spots its wrists are on, and the ground behind it over its own (model blocks).
+	 */
+	record Now(Gait gait, float held, Vec3[] wrists, float behind) {
 	}
 
 	private static final class Kept {
@@ -47,6 +51,8 @@ final class PartDragonFeet {
 		int looked = -1;
 	}
 
+	/** Walking harder than this (of its full step) a dragon that swings its legs is off its set feet. */
+	private static final float WALKS = 0.1F;
 	/** How wide a foot is looked for ground under, of the leg's height; and how long it takes its neck to come to a rider's hand (ticks). */
 	private static final float WIDE = 0.08F, TAKEN = 8.0F;
 
@@ -83,7 +89,9 @@ final class PartDragonFeet {
 		float s = scale * state.scale;
 		mine.gait.lift = model.lift();
 		Level level = dragon.level();
-		mine.gait.update(now, state.x, state.y, state.z, state.bodyRot, s, homes(this.stood, this.bearer, model, wings, state.wings), null, state.fly < 0.5F && state.swim < 0.5F, state.ridden,
+		boolean swings = model.swings();
+		Gait.Home[] homes = homes(this.stood, this.bearer, model, wings, state.wings);
+		mine.gait.update(now, state.x, state.y, state.z, state.bodyRot, s, homes, null, state.fly < 0.5F && state.swim < 0.5F && !(swings && state.step > WALKS), state.ridden,
 			(x, y, z, wide) -> DragonFeet.top(level, dragon, x, y, z, wide, DragonFeet.UP, DragonFeet.DOWN));
 		if (fresh || mine.looked != dragon.tickCount) {
 			mine.looked = dragon.tickCount;
@@ -92,7 +100,15 @@ final class PartDragonFeet {
 			mine.seen = Double.isNaN(top) ? (float) -DragonFeet.DOWN : (float) (top - state.y);
 		}
 		mine.behind += (mine.seen / s - mine.behind) * (fresh ? 1.0F : 1.0F - (float) Math.exp(-dt / 3.0));
-		state.feet = new Now(mine.gait, mine.behind);
+		float held = swings ? mine.gait.weight : 1.0F;
+		Vec3[] wrists = new Vec3[2];
+		for (int i = 0; i < 2; i++) {
+			wrists[i] = new Vec3(mine.gait.x[i], mine.gait.y[i], mine.gait.z[i]);
+			if (held < 1.0F) {
+				wrists[i] = wings.stepped(new Vec3(homes[i].x(), 0.0, homes[i].z()), i == 1, state.stride, state.step).lerp(wrists[i], held);
+			}
+		}
+		state.feet = new Now(mine.gait, held, wrists, mine.behind);
 	}
 
 	static Gait.Home[] homes(PartFeet.Stood[] stood, Matrix4f bearer, Walker model, GrownWings wings, WingBoards.Stance stance) {

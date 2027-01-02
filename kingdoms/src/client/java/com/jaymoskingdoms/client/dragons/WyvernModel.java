@@ -18,7 +18,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The wyvern, from {@code MoCModelWyvern} of DrZhark's Mo' Creatures (GPL-3, see {@code licenses/mocreatures}), ported to 26.3:
  * its boxes as they were, but for its wings, which are grown ones now ({@link GrownWings}, {@code wings/wyvern.json}) hung where
- * its left one was. It leans and walks on their wrists on the ground, its feet always set on it, and beats them in the air; its
+ * its left one was. It leans and walks on their wrists on the ground, its feet set on it as it stands and turns, and beats them in the air; its
  * neck is straight under a rider. Its original's armour and saddle bag are left out.
  */
 final class WyvernModel extends EntityModel<WindDragonRenderer.State> implements PartDragonFeet.Walker {
@@ -225,7 +225,7 @@ final class WyvernModel extends EntityModel<WindDragonRenderer.State> implements
 			float own = (1.0F - ease(state.fly)) * (1.0F - ease(state.sit));
 			this.top.y += feet.gait().sink * 16.0F * own;
 			Matrix4f body = PartFeet.in(new Matrix4f(), this.top);
-			PartDragonFeet.legs(body, this.legs, this.soles, this.levels, feet.gait(), own);
+			PartDragonFeet.legs(body, this.legs, this.soles, this.levels, feet.gait(), own * feet.held());
 			PartFeet.lift(PartFeet.in(body, this.Tail), this.tailChain, this.tailCorners, feet.behind(), 1.0F - state.fly);
 		}
 		if (state.isBaby) {
@@ -278,6 +278,11 @@ final class WyvernModel extends EntityModel<WindDragonRenderer.State> implements
 	}
 
 	@Override
+	public boolean swings() {
+		return true;
+	}
+
+	@Override
 	public float lift() {
 		return Gait.LIFT;
 	}
@@ -294,8 +299,8 @@ final class WyvernModel extends EntityModel<WindDragonRenderer.State> implements
 	/** Its original's pose, each part of it come to by degrees: standing, walking, sitting, in the air, and with a rider's hand on its neck. */
 	private void rig(WindDragonRenderer.State s) {
 		float air = ease(s.fly), sit = ease(s.sit) * (1.0F - air), held = ease(s.taken);
-		// its feet are its own gait's where it has one
-		float swing = s.feet != null ? 0.0F : Mth.sin(s.walkAnimationPos * WindDragonRenderer.STRIDE) * LEG_SWING * s.step;
+		// standing and turning, its feet are where they were set; walking, they swing
+		float swing = (s.feet != null ? 1.0F - s.feet.held() : 1.0F) * Mth.sin(s.walkAnimationPos * WindDragonRenderer.STRIDE) * LEG_SWING * s.step;
 		float yaw = Mth.clamp(Mth.wrapDegrees(s.yRot), -60.0F, 60.0F) / RAD, pitch = s.xRot / RAD;
 
 		// it looks about till it's ridden; then its neck is straight in the air

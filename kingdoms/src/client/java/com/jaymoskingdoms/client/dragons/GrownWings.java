@@ -450,6 +450,16 @@ public final class GrownWings {
 		return this.shape.lean.stride / 16.0;
 	}
 
+	/** A wrist that stands {@code at}, {@code walk} of the way into its step when it's {@code stride} (radians) into its stride. */
+	Vec3 stepped(Vec3 at, boolean right, double stride, double walk) {
+		return stepped(this.shape.lean, at, right, stride, walk);
+	}
+
+	private static Vec3 stepped(Lean l, Vec3 at, boolean right, double stride, double walk) {
+		double step = stride + (right ? 0.0 : Math.PI), go = Math.cos(step) * l.stride * walk, lift = Math.max(0.0, -Math.sin(step)) * l.lift * walk;
+		return at.add(0.0, lift / 16.0, go / 16.0);
+	}
+
 	/** The wrist set on the ground beside it, and swung forward a step at a time as it walks. */
 	private static Chain leaning(Shape s, Matrix4f bone, boolean up, int side, Moment now) {
 		Lean l = s.lean;
@@ -458,8 +468,7 @@ public final class GrownWings {
 		if (now.wrists != null) {
 			to = now.wrists[out > 0.0 ? 1 : 0];
 		} else {
-			double step = now.stride + (out > 0.0 ? 0.0 : Math.PI), go = Math.cos(step) * l.stride * now.walk, lift = Math.max(0.0, -Math.sin(step)) * l.lift * now.walk;
-			to = wrist(s, bone, up, side, now.stance).add(0.0, lift / 16.0, go / 16.0);
+			to = stepped(l, wrist(s, bone, up, side, now.stance), out > 0.0, now.stride, now.walk);
 		}
 		Chain arm = reach(s, body(bone, up, side, s.mid, to.add(0.0, s.thick * 1.1 / 16.0, 0.0)),
 			vec(l.pole));
