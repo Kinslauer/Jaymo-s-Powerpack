@@ -1,10 +1,17 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "9a4b62fb9cd7c781fcbbe9c6e32249becdf6bba4",
+ "new": "077ce524c0017212f035e160f8975ea270712e05",
  "cases": [
-  "e_fantasy_sword",
-  "e_fantasy_greatsword"
+  "f_cow_stairs",
+  "f_wolf_stairs",
+  "f_horse_stairs",
+  "f_goat_stairs",
+  "f_pig_stairs",
+  "f_sheep_stairs",
+  "b_corpse",
+  "b_shove_limp_back",
+  "d_posture_kitchen"
  ],
- "cases_per_job": 1
+ "cases_per_job": 2
 }
