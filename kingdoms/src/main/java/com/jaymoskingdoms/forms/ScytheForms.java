@@ -226,8 +226,9 @@ final class ScytheForms {
 			return;
 		}
 		if (player.onGround()) {
-			player.setDeltaMovement(player.getDeltaMovement().add(look.x * WALK_STEP, 0.0, look.z * WALK_STEP));
+			player.setDeltaMovement(player.getKnownMovement().add(look.x * WALK_STEP, 0.0, look.z * WALK_STEP));
 			player.needsSync = true;
+			player.syncVelocity = true;
 		}
 		player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		double reach = Forms.reach(WALK_REACH, walk.rank);

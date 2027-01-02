@@ -169,10 +169,11 @@ public class WarpedClam extends PathfinderMob implements GeoEntity {
 		AABB top = new AABB(shell.minX, shell.maxY - 0.05, shell.minZ, shell.maxX, shell.maxY + 0.35, shell.maxZ);
 		boolean threw = false;
 		for (LivingEntity on : level.getEntitiesOfClass(LivingEntity.class, top, e -> e != this && e.isAlive() && !e.isSpectator()
-			&& e.getBoundingBox().minY >= shell.maxY - 0.1 && e.getDeltaMovement().y <= 0.05)) {
-			Vec3 motion = on.getDeltaMovement();
+			&& e.getBoundingBox().minY >= shell.maxY - 0.1 && e.getKnownMovement().y <= 0.05)) {
+			Vec3 motion = on.getKnownMovement();
 			on.setDeltaMovement(motion.x, LAUNCH, motion.z);
 			on.needsSync = true;
+			on.syncVelocity = true;
 			on.resetFallDistance();
 			threw = true;
 		}

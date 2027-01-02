@@ -175,8 +175,9 @@ final class ClawForms {
 			if (d > SEVEN_NEAR) {
 				// each cut closes on the foe
 				Vec3 step = to.multiply(1.0, 0.0, 1.0).normalize().scale(Math.min(SEVEN_CLOSE, d - SEVEN_NEAR));
-				player.setDeltaMovement(step.x, player.getDeltaMovement().y, step.z);
+				player.setDeltaMovement(step.x, player.getKnownMovement().y, step.z);
 				player.needsSync = true;
+				player.syncVelocity = true;
 			}
 			if (d <= SEVEN_NEAR + SEVEN_CLOSE + foe.getBbWidth() / 2.0 + 0.6) {
 				CombatArts.strike(level, player, foe, Forms.damage(player, last ? SEVEN_LAST : SEVEN_CUT, seven.rank()));
@@ -273,6 +274,7 @@ final class ClawForms {
 		dir = dir.normalize();
 		player.setDeltaMovement(dir.x * POUNCE_SPEED, dir.y * POUNCE_SPEED + POUNCE_LIFT, dir.z * POUNCE_SPEED);
 		player.needsSync = true;
+		player.syncVelocity = true;
 		// (the fall so far is kept: fall damage always applies)
 		POUNCES.put(player.getUUID(), new Pounce(best == null ? null : best.getUUID(), level.getGameTime() + POUNCE_TICKS, rank));
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.9F, 1.3F);
@@ -335,8 +337,9 @@ final class ClawForms {
 			foe.needsSync = true;
 		}
 		// the leap ends on the foe
-		player.setDeltaMovement(player.getDeltaMovement().scale(0.2));
+		player.setDeltaMovement(player.getKnownMovement().scale(0.2));
 		player.needsSync = true;
+		player.syncVelocity = true;
 		level.sendParticles(ParticleTypes.CRIT, foe.getX(), foe.getY(0.7), foe.getZ(), 14, 0.3, 0.3, 0.3, 0.3);
 		level.playSound(null, foe.getX(), foe.getY(), foe.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.0F, 0.8F);
 		PowersCompat.shake(player, POUNCE_SHAKE);

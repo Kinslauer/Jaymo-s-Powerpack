@@ -384,9 +384,10 @@ public final class SpiderKinds {
 			if (!who.isAlive() || who.level().getGameTime() > entry.getValue()) {
 				it.remove();
 			} else if (who.isInWater()) {
-				Vec3 v = who.getDeltaMovement();
+				Vec3 v = who instanceof net.minecraft.server.level.ServerPlayer player ? com.jaymoskingdoms.Tug.motion(player) : who.getDeltaMovement();
 				who.setDeltaMovement(v.x, Math.min(v.y, 0.0) - BOGGED_PULL, v.z);
 				who.needsSync = true;
+				who.syncVelocity = true;
 			}
 		}
 		// spat cobwebs fall apart

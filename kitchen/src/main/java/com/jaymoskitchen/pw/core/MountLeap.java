@@ -142,6 +142,7 @@ public final class MountLeap {
 		Vec3 v = carried.scale(LEAP_KEEP).add(side.scale(LEAP_SIDE)).add(0.0, LEAP_UP, 0.0);
 		player.setDeltaMovement(v);
 		player.needsSync = true;
+		player.syncVelocity = true;
 		int ticks = Math.max(1, Mth.ceil(MountClimb.seconds(MountClimb.Kind.OFF_LEAP, player) * 20.0F));
 		MountClimb.send(player, new MountClimb.Start(player.getId(), ride.mountId, (byte)MountClimb.Kind.OFF_LEAP.ordinal(), (short)ticks));
 		Vec3 way = carried.lengthSqr() > 1.0E-4 ? carried.normalize() : side;

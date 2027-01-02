@@ -75,12 +75,14 @@ def step(kind, s, texts):
     elif kind == "LifeStoryScreen":
         # "Who are you?" has two cards to click; then "On second thought...", and everything left to fate
         # (nor is fate offered again once a page of it has opened: then the first card shown will do, and on)
-        t = has(texts, "Live this life", "Leave it all to fate") or has(texts, "On second thought") or has(texts, "Next")
+        t = has(texts, "Let it go", "Live this life", "Leave it all to fate") or has(texts, "On second thought") or has(texts, "Next")
         if t:
             crew.press(t)
         else:
             w, h = s["size"]
-            crew.call("mouse", x=w * .75, y=h * .45)
+            # (the big pair of cards, or the first of a page of small ones such as "Which realm?")
+            crew.call("mouse", x=w * .75, y=h * .45); time.sleep(1)
+            crew.call("mouse", x=w * .42, y=h * .19)
     elif kind != "none" and has(texts, "Done", "Close", "Continue"):       # a page to read, such as "Who You Are"
         crew.press(has(texts, "Done", "Close", "Continue"))
     elif kind not in ("none", "ConnectScreen", "LevelLoadingScreen", "ReceivingLevelScreen", "GenericMessageScreen", "ProgressScreen"):

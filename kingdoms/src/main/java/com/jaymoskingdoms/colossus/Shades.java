@@ -335,6 +335,7 @@ public final class Shades {
 			Vec3 push = flat(sp.position().subtract(s.position()));
 			sp.push(push.x * 0.8, 0.35, push.z * 0.8);
 			sp.needsSync = true;
+			sp.syncVelocity = true;
 			sound(sp, SoundEvents.ENDERMAN_SCREAM, s.position(), 1.0F, 0.5F);
 			sp.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 40, 0, false, false, true));
 			s.leave();

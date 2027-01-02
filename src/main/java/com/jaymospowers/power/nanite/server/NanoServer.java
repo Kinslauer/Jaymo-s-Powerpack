@@ -535,9 +535,10 @@ public final class NanoServer {
 						spend(player, EnergyRules.THRUST_START);
 						if (player.onGround()) {
 							// (still standing, in a shape that can't hop: the jets lift you, so they don't just land)
-							final Vec3 motion = player.getDeltaMovement();
+							final Vec3 motion = player.getKnownMovement();
 							player.setDeltaMovement(motion.x, Math.max(motion.y, 0.42), motion.z);
 							player.needsSync = true;
+							player.syncVelocity = true;
 						}
 					}
 				}
@@ -1425,6 +1426,7 @@ public final class NanoServer {
 					player.stopFallFlying();
 					player.setDeltaMovement(Vec3.ZERO);
 					player.needsSync = true;
+					player.syncVelocity = true;
 					counters.climbPush = 0;
 					counters.flightCount = 0;
 					NaniteBody.event("[nanotech] {} glided into a wall and caught hold", player.getName().getString());

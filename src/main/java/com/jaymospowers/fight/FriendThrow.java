@@ -139,6 +139,7 @@ public final class FriendThrow {
 			// they hit and drop: the flight is over
 			friend.setDeltaMovement(friend.getDeltaMovement().scale(0.2));
 			friend.needsSync = true;
+			friend.syncVelocity = true;
 			it.remove();
 		}
 		if (server.getTickCount() % 200 == 0) {

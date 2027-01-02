@@ -450,15 +450,17 @@ public final class BeastForms {
 			}
 			Set<Trait> traits = traits(form);
 			if (traits.contains(Trait.WALLCLIMB) && player.horizontalCollision && !player.isShiftKeyDown()) {
-				Vec3 v = player.getDeltaMovement();
+				Vec3 v = Tug.motion(player);
 				player.setDeltaMovement(v.x, Math.max(v.y, CLIMB_SPEED), v.z);
 				player.needsSync = true;
+				player.syncVelocity = true;
 				player.fallDistance = 0.0;
 			}
 			if (traits.contains(Trait.LAVA) && player.isInLava()) {
-				Vec3 v = player.getDeltaMovement();
+				Vec3 v = Tug.motion(player);
 				player.setDeltaMovement(v.x, Math.max(v.y, LAVA_RISE), v.z);
 				player.needsSync = true;
+				player.syncVelocity = true;
 			}
 			Tail tail = TAILS.get(player.getUUID());
 			if (tail != null) {

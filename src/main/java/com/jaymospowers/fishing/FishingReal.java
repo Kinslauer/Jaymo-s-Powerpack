@@ -629,7 +629,7 @@ public final class FishingReal {
     private static void pullPlayer(ServerPlayer player, LivingEntity fish, double force) {
         Vec3 pull = new Vec3(fish.getX() - player.getX(), 0.0D, fish.getZ() - player.getZ());
         if (pull.lengthSqr() > 1.0E-6D) {
-            player.addDeltaMovement(pull.normalize().scale(force));
+            com.jaymospowers.core.Tug.draw(player, pull.normalize().scale(force));
         }
     }
 

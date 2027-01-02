@@ -144,6 +144,7 @@
 			"com.jaymoskingdoms.TowerWatchTests",
 			"com.jaymoskingdoms.MatchlockMenTests",
 			"com.jaymoskingdoms.fight.tactics.MatchlockLineTests",
+			"com.jaymoskingdoms.fight.tactics.FindAWayTests",
 			"com.jaymoskingdoms.HouseBladesTests",
 			"com.jaymoskingdoms.MoonFestivalTests",
 			"com.jaymoskingdoms.HouseCrestsTests",

@@ -233,6 +233,7 @@ public final class GuardForms {
 			Vec3 back = toward.normalize().scale(-POINT_PUSH);
 			foe.setDeltaMovement(back.x, foe.getDeltaMovement().y, back.z);
 			foe.needsSync = true;
+			foe.syncVelocity = true;
 			mob.getNavigation().stop();
 			level.playSound(null, foe.getX(), foe.getEyeY(), foe.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE, player.getSoundSource(), 0.7F, 1.4F);
 		}

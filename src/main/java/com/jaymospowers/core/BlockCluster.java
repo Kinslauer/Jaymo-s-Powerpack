@@ -161,12 +161,17 @@ public class BlockCluster extends Entity {
 
 	/** Where the entity of a chunk {@code tall} blocks high has to be, over {@code holder}'s feet, for the chunk to lie on their palms. */
 	public static double aloft(net.minecraft.world.entity.LivingEntity holder, double tall) {
+		return aloft(holder, tall, 1.0);
+	}
+
+	/** {@link #aloft(net.minecraft.world.entity.LivingEntity, double)} for a body drawn {@code drawn} times as tall as its box says (a client's: MCA's genes). */
+	public static double aloft(net.minecraft.world.entity.LivingEntity holder, double tall, double drawn) {
 		double palms = switch (holder.getPose()) {
 			case STANDING -> PALMS * holder.getScale();
 			case CROUCHING -> PALMS_CROUCHED * holder.getScale();
 			default -> holder.getBbHeight() + 0.1;
 		};
-		return palms + tall * 0.5 - MIDDLE;
+		return palms * drawn + tall * 0.5 - MIDDLE;
 	}
 
 	/** How many can sit on one earthboard at once (its rider stands, and isn't one of them). */

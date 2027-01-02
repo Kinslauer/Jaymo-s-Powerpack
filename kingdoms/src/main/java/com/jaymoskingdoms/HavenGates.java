@@ -226,6 +226,7 @@ public final class HavenGates {
 			}
 			player.push(out.x * SHOVE, 0.3, out.z * SHOVE);
 			player.needsSync = true;
+			player.syncVelocity = true;
 			player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SHOVE_SLOW_TICKS, 1), g);
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.HOSTILE, 0.8F, 0.9F);
 			say(level, g, player, "shove", SHOVE_LINES);

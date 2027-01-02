@@ -293,6 +293,7 @@ public final class KnightArms {
 		away = away.lengthSqr() < 1.0E-4 ? Vec3.ZERO : away.normalize().scale(strength * 0.5);
 		target.push(away.x, Math.min(0.4, 0.1 + strength * 0.2), away.z);
 		target.needsSync = true;
+		target.syncVelocity = true;
 	}
 
 	/** Lightbringer: in hand, darkness and blindness don't hold you; shaking one off brings Night Vision, Speed and Strength. */

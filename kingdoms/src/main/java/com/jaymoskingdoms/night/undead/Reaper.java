@@ -772,6 +772,7 @@ public final class Reaper {
 				Vec3 v = pull.normalize().scale(Math.min(PULL, far * 0.25));
 				target.setDeltaMovement(v.x, Math.max(0.3, v.y + 0.25), v.z);
 				target.needsSync = true;
+				target.syncVelocity = true;
 			}
 			// (spirit-stands r4) the haul ends in the scythe's butt, and the living are left winded
 			com.jaymoskingdoms.spirits.ReaperStand.haul(player, target);

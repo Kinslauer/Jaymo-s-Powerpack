@@ -228,14 +228,14 @@ public final class ZFighterSites {
 			if (now >= data.restUntil()) {
 				for (int i = 0; i < ORBS; i++) {
 					BlockPos spot = data.shrines().get(i);
-					if (!changed.isBuilt(i) && near(player, spot, BUILD_NEAR)) {
+					if (!changed.isBuilt(i) && near(player, spot, BUILD_NEAR) && made(overworld, spot, 16)) {
 						buildShrine(overworld, spot, i);
 						changed = new Data(changed.shrines(), changed.built() | 1 << i, changed.restUntil(), changed.tower(), changed.towerBuilt());
 					}
 				}
 			}
 			BlockPos tower = data.tower().orElseThrow();
-			if (!changed.towerBuilt() && near(player, tower, TOWER_NEAR)) {
+			if (!changed.towerBuilt() && near(player, tower, TOWER_NEAR) && made(overworld, tower, 32)) {
 				buildTower(overworld, tower);
 				changed = new Data(changed.shrines(), changed.built(), changed.restUntil(), changed.tower(), true);
 			}
@@ -279,6 +279,11 @@ public final class ZFighterSites {
 
 	private static void set(ServerLevel level, BlockPos pos, BlockState state) {
 		level.setBlock(pos, state, Block.UPDATE_CLIENTS);
+	}
+
+	/** The land this far round {@code spot} is there to build on: as the player comes nearer it is, and making it here instead held the server still for most of a minute. */
+	private static boolean made(ServerLevel level, BlockPos spot, int round) {
+		return com.jaymospowers.core.Loaded.made(level, spot.getX() - round, spot.getZ() - round, spot.getX() + round, spot.getZ() + round);
 	}
 
 	private static int surface(ServerLevel level, int x, int z) {
@@ -340,12 +345,6 @@ public final class ZFighterSites {
 	private static void buildTower(ServerLevel level, BlockPos spot) {
 		int cx = spot.getX();
 		int cz = spot.getZ();
-		// make sure the ground round it exists
-		for (int dx = -2; dx <= 2; dx++) {
-			for (int dz = -2; dz <= 2; dz++) {
-				level.getChunk((cx >> 4) + dx, (cz >> 4) + dz);
-			}
-		}
 		int ground = Integer.MAX_VALUE;
 		for (int dx = -TOWER_RADIUS; dx <= TOWER_RADIUS; dx++) {
 			for (int dz = -TOWER_RADIUS; dz <= TOWER_RADIUS; dz++) {

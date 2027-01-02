@@ -37,6 +37,11 @@ def attached(c, name):
     return out.split("entity data:", 1)[1].strip() if "entity data:" in out else ""
 
 
+def worn(c):
+    """What he wears in the bauble slots, as text. (Saved by Trinkets; the pack's own copy is for his screen only)"""
+    return c.op("data get entity @s trinkets")
+
+
 def count(c, selector):
     m = re.search(r"[Cc]ount: (\d+)", c.op(f"execute if entity {selector}"))
     return int(m[1]) if m else 0
@@ -89,10 +94,18 @@ def turn(c, yaw, pitch=0):
     return c.until(lambda: abs((c.state()["look"][0] - yaw + 180) % 360 - 180) < 4, 4, .1)
 
 
+def take_off(c):
+    """Nothing in the bauble slots: /clear leaves what is worn there."""
+    for slot in re.findall(r'"([a-z]+/[a-z]+)": \{', worn(c)):
+        for n in (0, 1):
+            c.op(f"trinkets @s {slot} set {n} minecraft:air")
+
+
 def clean(c):
     """No power, forms, effects or things; feet on the floor, first person."""
     for cmd in ("powerdebug web symbiote reject", "power clear @s", "forms forget @s", "effect clear @s", "clear @s"):
         c.op(cmd)
+    take_off(c)
     combat(c, False)
     c.view("first"); c.look(0, 0)
 
@@ -189,7 +202,8 @@ def solmeri_boulder(c):
 def solmeri_grabs(c):
     c.stage(); clean(c); c.hearts()
     x, y, z = c.centre
-    c.op("summon mca:female_villager ~ ~ ~2")
+    # (stood still: left to herself she is twenty blocks off before he gets to her)
+    c.op("summon mca:female_villager ~ ~ ~2 {NoAI:1b}")
     who = c.until(lambda: (c.near("villager", 6) or [None])[0], 12)
     if not c.check("a woman of the town stands by him", who):
         return
@@ -234,7 +248,7 @@ def solmeri_grabs(c):
     c.view("first")
     c.look(90, -15); time.sleep(.3)
     far = lambda: gone()["dist"]
-    c.film("the husk is thrown where he looks, and lands some way off", 3, lambda c: c.key(G), every=60)
+    c.film("the husk is thrown where he looks, and lands some way off", 4, lambda c: [grab() for _ in range(3) if not c.until(lambda: far() > 2, 1, .2)], every=60)
     c.check("the key again threw it", far() > 3.5, gone())
     c.hud(True)
 
@@ -428,14 +442,14 @@ def armour(c):
 @scene("wreath-suit-mask-and-bolt", prs=[4496, 4359], needs="A sigil wreath put on: its suit and mask come by themselves, sneaking takes the mask off, and its light bolts strike a foe")
 def wreath_suit(c):
     c.stage(); clean(c)
-    c.op("crewforget jaymospowers:wreath_bare jaymospowers:baubles")
+    c.op("crewforget jaymospowers:wreath_bare")
     bare, x = armour(c), c.centre[0]
     try:
         give(c, "jaymospowers:verdant_resolve")
         c.hud(False); c.look(0, 0); c.view("front")
         c.film("seen from the front: he puts a green wreath on, and over two seconds dark green armour plates with glowing trim close over his body, then arms, then legs, and last a mask over his face. "
                "Broken: no suit, blocks of plain light, plates hanging off the body, purple and black squares, or a bare face", 6, lambda c: (time.sleep(.6), c.use()), every=60)
-        c.check("the wreath is worn", "verdant_resolve" in attached(c, "jaymospowers:baubles"), attached(c, "jaymospowers:baubles")[:200])
+        c.check("the wreath is worn", c.until(lambda: "verdant_resolve" in worn(c), 5), worn(c)[-200:])
         c.check("the suit closed by itself and protects him", c.until(lambda: armour(c) >= bare + 4, 6), (bare, armour(c)))
         c.view("behind")
         c.film("the same suit from behind as he walks: it bends with his arms and legs", 3, lambda c: c.key("key.forward", 1200))
@@ -459,7 +473,7 @@ def wreath_suit(c):
             now = again(c, him)
             c.check("the light bolts hurt the husk", now and now["hp"] < him["hp"], now)
     finally:
-        c.op("crewforget jaymospowers:wreath_bare jaymospowers:baubles jaymospowers:bonds")
+        c.op("crewforget jaymospowers:wreath_bare jaymospowers:bonds"); take_off(c)
         c.hud(True)
 
 
@@ -469,12 +483,12 @@ def wreath_flight(c):
     c.stage(time_of_day="midnight"); clean(c); c.hearts()
     x, y, z = c.centre
     gear = lambda: int(peek("com.jaymospowers.client.wreaths.WreathFlightClient", "gear") or -1)
-    c.op("crewforget jaymospowers:baubles jaymospowers:bonds")
+    c.op("crewforget jaymospowers:bonds")
     try:
         c.op("gamemode survival @s")
         give(c, "jaymospowers:azure_hope")
         c.look(0, -40); c.use()
-        c.check("the wreath is worn", c.until(lambda: "azure_hope" in attached(c, "jaymospowers:baubles"), 5), attached(c, "jaymospowers:baubles")[:200])
+        c.check("the wreath is worn", c.until(lambda: "azure_hope" in worn(c), 5), worn(c)[-200:])
         c.op(f"setblock {x} {y + 1} {z + 3} minecraft:red_bed[facing=south,part=head]")
         c.op(f"setblock {x} {y + 1} {z + 2} minecraft:red_bed[facing=south,part=foot]")
         c.look_at((x + .5, y + 1.4, z + 2.5)); time.sleep(.4)
@@ -526,7 +540,7 @@ def wreath_flight(c):
         for name in (JUMP, "key.sprint"):
             c.let_go(name)
         c.op("gamemode creative @s")
-        c.op("crewforget jaymospowers:baubles jaymospowers:bonds")
+        c.op("crewforget jaymospowers:bonds"); take_off(c)
         c.hud(True)
 
 
@@ -555,9 +569,16 @@ def costume_table(c):
             c.check(f"the table offers {want}", any(want in w for w in words()), [w for w in words() if label in w])
         c.shot("the Costume Table with the long coat and the wide-brimmed hat on the figure at the left; every button's words fit inside it")
         c.press("Sew")
+        c.check("the costume is in his pack", c.until(lambda: "costume" in str(c.state().get("bag")), 5), c.state().get("bag"))
+        c.close()
+        slot = next((int(b.split(":")[0]) for b in c.state().get("bag", []) if "costume" in b), None)
+        if slot is not None:
+            (c.op(f"item replace entity @s hotbar.1 from entity @s container.{slot}"), c.op(f"item replace entity @s container.{slot} with minecraft:air")) if slot != 1 else None
+            c.key("key.hotbar.2"); time.sleep(.4); c.look(0, -30); c.use(); time.sleep(.6)
         c.check("he wears them", c.until(lambda: "long_coat" in attached(c, "jaymospowers:worn_costume") and "wide_brim" in attached(c, "jaymospowers:worn_costume"), 6),
                 attached(c, "jaymospowers:worn_costume")[:300])
         before = attached(c, "jaymospowers:web_shooters")
+        table()
         c.press("Web shooters")
         if c.check("the web shooters' page opens", c.until(lambda: "WebShooterLookScreen" in c.screen()["screen"], 5), c.screen().get("screen")):
             c.press("Twin Barrels"); time.sleep(.5)
@@ -592,11 +613,13 @@ def costume_table(c):
 
 
 @scene("four-found-relics", prs=[4384], needs="Storm compass, gaze lens, rift shard and tide diadem each do what they say, once, and then rest")
+@in_survival
 def found_relics(c):
     c.stage(); clean(c)
     x, y, z = c.centre
     fresh = lambda: c.op("crewforget jaymospowers:relics_ready")
     fresh()
+    c.op("gamemode creative @s")
     try:
         # the compass drinks a bolt, then lets it go
         give(c, "jaymospowers:storm_compass")
@@ -628,6 +651,7 @@ def found_relics(c):
             now = again(c, him)
             c.check("the lens burnt the husk", not now or now["hp"] < him["hp"] - 6, (him, now))
         # the shard steps him over the floor
+        c.op("gamemode survival @s")                         # (in creative every relic is always ready)
         c.op("kill @e[type=minecraft:husk,distance=..60]")
         give(c, "jaymospowers:void_rift_shard")
         c.op(f"tp @s {x + .5} {y + 1} {z - 8.5} 0 8"); time.sleep(.5)
@@ -652,7 +676,7 @@ def found_relics(c):
     finally:
         crew.call("mouse", button="right", action="up")
         fresh()
-        c.op("crewforget jaymospowers:baubles")
+        take_off(c)
 
 
 @scene("web-bomb-caught-and-swing-bends", prs=[4492, 4527, 4486], needs="Yank catches lit TNT and throws it back, dry web shooters load themselves, and a swing web bends round an edge and clears the floor")
@@ -762,8 +786,12 @@ def nanites(c, name, see=None):
         there = slots(c)
         if name in there:
             w, h = c.screen()["size"]
-            a = 2 * math.pi * there.index(name) / len(there)
-            crew.call("cursor", x=w / 2 + 60 * math.sin(a), y=h / 2 - 60 * math.cos(a)); time.sleep(.5)
+            # (the list as read is cut short, so how many picks there are isn't known: turn until the wheel points at this one)
+            for a in range(0, 360, 8):
+                crew.call("cursor", x=w / 2 + 60 * math.sin(math.radians(a)), y=h / 2 - 60 * math.cos(math.radians(a)))
+                if c.until(lambda: peek("net.minecraft.client.Minecraft", SCREEN + "hovered") == str(there.index(name)), .4, .1):
+                    break
+            time.sleep(.3)
             if see:
                 c.shot(see)
             crew.call("mouse", button="left")
@@ -959,7 +987,7 @@ def unbound(c):
 
 
 # ---- getting about, and throwing things
-@scene("bullet-jump-and-out-of-the-water", prs=[3424, 4419, 3170], needs="Jump and Jump again shoots off low and fast, wind's flight starts in the water, and a swimmer pulls up onto a jetty")
+@scene("bullet-jump-and-out-of-the-water", prs=[3424, 4419, 3170], needs="Sneak and Jump shoots off low and fast, wind's flight starts in the water, and a swimmer pulls up onto a jetty")
 @in_survival
 def bullet(c):
     c.stage(size=40); clean(c); c.hearts()
@@ -968,12 +996,14 @@ def bullet(c):
     c.op("gamemode survival @s")
     c.op("effect give @s minecraft:resistance 200 4 true"); c.op("effect give @s minecraft:saturation 200 0 true")
 
-    def leap(twice):
+    def leap(bullet):
         """How far on he comes down, and how soon."""
         c.op(f"tp @s {x + .5} {y + 1} {z - 15.5} 0 0"); time.sleep(.8)
-        c.key(JUMP, 60)
-        if twice:
-            time.sleep(.06); c.key(JUMP, 60)
+        if bullet:
+            c.hold(SNEAK); time.sleep(.25)
+        c.key(JUMP, 100)
+        if bullet:
+            c.let_go(SNEAK)
         far = []
         end = time.time() + 2.5
         while time.time() < end:
@@ -984,9 +1014,9 @@ def bullet(c):
     c.view("behind"); c.hud(False)
     plain = leap(False)
     shot = []
-    c.film("from behind, standing still: one jump, and Jump again at once; he shoots off low along his look like a dart, arms swept back, and lands in a crouch. Broken: a plain double jump straight up", 4,
+    c.film("from behind, standing still: Sneak held and Jump; he shoots off low along his look like a dart, arms swept back, and lands in a crouch. Broken: a plain jump straight up", 4,
            lambda c: shot.extend(leap(True)), every=50)
-    c.check("the second press shot him forward", shot and max(p[0] for p in shot) > 6 and max(p[0] for p in plain) < 2, (plain[-1:], shot[::4]))
+    c.check("Sneak and Jump shot him forward", shot and max(p[0] for p in shot) > 6 and max(p[0] for p in plain) < 2, (plain[-1:], shot[::4]))
     c.check("and low, not up", shot and max(p[1] for p in shot) < 4, max(p[1] for p in shot) if shot else None)
     # a pool four deep, a jetty a block over the water at its far side
     c.op(f"fill {x - 5} {y - 4} {z - 3} {x + 5} {y} {z + 9} minecraft:smooth_stone")
@@ -1044,11 +1074,12 @@ def ladders(c):
     c.check("Sprint is faster and Sneak is slower", pace["sprint"] > pace["plain"] * 1.2 and pace["sneak"] < pace["plain"] * .85, pace)
     # the bare bricks beside it, from the air
     moves = lambda: peek("net.minecraft.client.Minecraft", "instance.player.deltaMovement")
-    c.op(f"tp @s {x + 2.5} {y + 12} {z + 2.4} 0 0")
     held = []
 
     def grab(c):
+        # (Jump already down as he starts to fall: a wall rushing by faster than half a block a tick can't be caught)
         c.hold(JUMP)
+        c.op(f"tp @s {x + 2.5} {y + 12} {z + 2.4} 0 0")
         end = time.time() + 2.5
         while time.time() < end:
             held.append(round(c.state()["pos"][1] - y, 1))
@@ -1065,10 +1096,11 @@ def ladders(c):
 def throws(c):
     c.stage(); clean(c); c.hearts()
     c.op("gamemode survival @s"); c.op("effect give @s minecraft:resistance 200 4 true")
-    him = foe(c, 0, 7, hp=100, still=True)
+    him = foe(c, 0, 7, hp=100, still=True, speed=.23)        # (with no speed of its own nothing could slow it)
     if not c.check("a husk to throw at", him):
         return
     body = "@e[type=minecraft:husk,name=foe,limit=1,sort=nearest]"
+    c.op(f"data merge entity {body} {{NoAI:1b}}")
     quick = lambda: float((re.search(r"is ([\d.]+)", c.op(f"attribute {body} minecraft:movement_speed get")) or [0, "0"])[1])
     had = quick()
     slow = []
@@ -1297,7 +1329,13 @@ def visit(c, command, world, label):
     if not c.check(f"{command}: he is there", c.until(lambda: in_world(c, world), 25), c.state()["world"]):
         return
     c.calm()
-    c.check("he comes down on ground of its own", c.until(lambda: c.state()["ground"], 20), (c.state()["pos"], c.state().get("biome")))
+    # (new land can take a slow machine longer to make than the game waits for it, and then he falls through where it will be: sent again)
+    firm = lambda: c.state()["ground"] and c.state().get("biome") != "minecraft:plains"
+    for _ in range(4):
+        if c.until(firm, 20):
+            break
+        c.op(command)
+    c.check("he comes down on ground of its own", firm(), (c.state()["pos"], c.state().get("biome")))
     time.sleep(2)
     c.op("effect give @s minecraft:resistance 60 4 true")
 
@@ -1378,12 +1416,14 @@ def rubber(c):
             while time.time() < end and not c.state()["ground"]:
                 falls.append((round(time.time(), 2), c.state()["pos"][1])); time.sleep(.15)
             c.let_go(JUMP)
+        was = health(c)                                      # (what the landing of the shot before cost isn't the canopy's)
+        c.hearts(); time.sleep(.5); full = health(c)
         c.op(f"tp @s {x + .5} {y + 21} {z - 12.5} 0 10")
         c.film("falling, his body is stretched flat and wide into a canopy and he drifts slowly down and on. Broken: he drops like a stone, or the shape is torn", 11, chute, every=80)
         late = falls[len(falls) // 3:]
         speed = (late[0][1] - late[-1][1]) / max(late[-1][0] - late[0][0], .1) if len(late) > 2 else 99
         c.check("he came down slowly, about three blocks a second", speed < 4.5, (round(speed, 1), falls[::6]))
-        c.check("and lands unhurt", c.until(lambda: c.state()["ground"], 8) and health(c) >= 20, c.state().get("health"))
+        c.check("and lands unhurt", c.until(lambda: c.state()["ground"], 8) and health(c) >= full - .5, (was, full, c.state().get("health")))
     finally:
         c.let_go(JUMP); c.let_go(SNEAK)
         c.hud(True); c.op("gamemode creative @s")
