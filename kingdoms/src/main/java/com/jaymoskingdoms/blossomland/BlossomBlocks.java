@@ -80,6 +80,7 @@ public final class BlossomBlocks {
 			.ignitedByLava().noOcclusion().noCollision()), PAPER_BURN, PAPER_SPREAD);
 		PoiHelper.register(JaymosKingdoms.id("ward_rope"), 0, 1, WARD_ROPE);
 		BlossomFurnishings.register();
+		BlossomWoods.register();
 		BlossomDress.register();
 		BlossomWilds.register();
 		BlossomAnimals.register();

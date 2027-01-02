@@ -1,0 +1,7 @@
+{
+  "parent": "jaymoskingdoms:block/woods/shoji_frame/template_shoji_frame_side_alt",
+  "textures": {
+    "edge": "jaymoskingdoms:block/woods/weeping_willow_planks",
+    "pane": "jaymoskingdoms:block/woods/shoji_frame/weeping_willow_checkered_shoji_frame"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "jaymoskingdoms:block/woods/shoji_frame/template_shoji_frame_side_alt",
+  "textures": {
+    "edge": "jaymoskingdoms:block/woods/kiso_planks",
+    "pane": "jaymoskingdoms:block/woods/shoji_frame/kiso_shoji_frame"
+  }
+}

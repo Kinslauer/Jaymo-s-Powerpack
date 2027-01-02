@@ -277,7 +277,8 @@ final class VillageStyleSet {
 	/**
 	 * V6. Where: a warm coast (savanna, desert or badlands land) with open sea in reach, within 700 blocks of a realm. Why:
 	 * ships need ports, and a realm's trade goes out by sea. The gate faces the water and the town steps up the shore in
-	 * whitewashed houses under terracotta-red roofs, with a quay, a lighthouse and a harbour office.
+	 * whitewashed houses under terracotta-red roofs, with a quay and a harbour office; its lighthouse stands off the shore
+	 * ({@link Lighthouses}).
 	 */
 	private static Style harbour() {
 		Style s = new Style("harbour_town", "warm coasts on a realm's sea trade: ships need ports");
@@ -299,7 +300,6 @@ final class VillageStyleSet {
 		}
 		s.piece(Role.HALL, -11, -12, 0, c -> new House("harbour_office", 9, 7, 3).roof(Roof.GABLE_X).fit(trade(Blocks.LECTERN, Blocks.CARTOGRAPHY_TABLE, Blocks.BARREL)).build(harbourLook()));
 		s.piece(Role.HALL, 11, -12, 0, c -> new House("warehouse", 9, 7, 4).roof(Roof.GABLE_X).fit(trade(Blocks.BARREL, Blocks.BARREL, Blocks.BARREL, Blocks.BARREL)).build(harbourLook()));
-		s.piece(Role.DECOR, 21, -8, 0, c -> StyleBuildings.lighthouse(harbourLook()));
 		s.piece(Role.DECOR, -6, -5, 0, c -> StyleBuildings.stall(harbourLook(), "white", "blue"));
 		s.piece(Role.DECOR, 6, -5, 0, c -> StyleBuildings.stall(harbourLook(), "white", "light_blue"));
 		s.extra = (c, bell, gate, homes) -> PirateCoves.jetty(c.level(), bell.relative(gate, 18), gate, gate.getClockWise());

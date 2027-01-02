@@ -123,6 +123,12 @@ public final class DarktidePose {
 			float height = state.boundingBoxHeight / Math.max(0.01F, state.scale);
 			poseStack.translate(0.0F, -(height + RISE_UNDER) * (1.0F - risenTo(pose.p)), 0.0F);
 		}
+		// Undertow held: down through the pool, slow and then all at once, and back up out of it in a bound
+		if (pose != null && (pose.kind == DarktideMove.GO_UNDER || pose.kind == DarktideMove.RISE_CUT) && state.deathTime <= 0.0F) {
+			float height = state.boundingBoxHeight / Math.max(0.01F, state.scale);
+			float up = pose.kind == DarktideMove.GO_UNDER ? 1.0F - pose.p * pose.p : 1.0F - (1.0F - seg(pose.p, 0.0F, 0.45F)) * (1.0F - seg(pose.p, 0.0F, 0.45F));
+			poseStack.translate(0.0F, -(height + RISE_UNDER) * (1.0F - up), 0.0F);
+		}
 	}
 
 	/** How much of the blade of dark water has formed (0-1): all of it, but while it's being drawn. */
@@ -287,6 +293,17 @@ public final class DarktidePose {
 					set(h.leftLeg, 0.3F, 0.0F, 0.0F, up);
 				}
 			}
+			case DarktideMove.CRESCENT_WINDUP -> {
+				// coiled to the left where the cut starts, the blade upright by the left shoulder in both hands, sinking into the legs as it fills
+				float in = smooth(seg(pose.ticks, 0.0F, 7.0F));
+				float full = seg(pose.ticks, DarktideMove.CRESCENT_TAP_TICKS, DarktideMove.CRESCENT_FULL_TICKS);
+				float shake = full >= 1.0F ? 0.025F * Mth.sin(pose.ticks * 2.5F) : 0.0F;
+				set(h.rightArm, -1.45F + 0.2F * full + shake, -1.2F - 0.1F * full, 0.0F, in);
+				set(h.leftArm, -1.35F + 0.2F * full + shake, -0.35F, 0.0F, in);
+				h.body.yRot = (-0.7F - 0.15F * full) * in;
+				set(h.rightLeg, -0.35F - 0.15F * full, 0.0F, 0.05F, in);
+				set(h.leftLeg, 0.4F + 0.15F * full, 0.0F, -0.05F, in);
+			}
 			case DarktideMove.CRESCENT -> {
 				float sweep = smooth(seg(p, 0.05F, 0.6F));
 				float hold = 1.0F - seg(p, 0.75F, 1.0F);
@@ -320,6 +337,32 @@ public final class DarktidePose {
 				} else {
 					sink(h);
 				}
+			}
+			case DarktideMove.GO_UNDER -> {
+				// straight down, feet together, chin on the chest, the blade held in close across the body
+				float in = smooth(seg(p, 0.0F, 0.35F));
+				set(h.rightArm, -0.75F, -0.55F, 0.0F, in);
+				set(h.leftArm, -0.55F, 0.45F, 0.0F, in);
+				set(h.rightLeg, 0.05F, 0.0F, 0.03F, in);
+				set(h.leftLeg, -0.05F, 0.0F, -0.03F, in);
+				h.head.xRot = Mth.lerp(in, h.head.xRot, 0.45F);
+			}
+			case DarktideMove.RISE_CUT -> {
+				float hold = 1.0F - smooth(seg(p, 0.78F, 1.0F));
+				if (pose.variant == 1) {
+					// poured out of a bucket: arms flung out for balance, settling
+					set(h.rightArm, -0.3F, 0.0F, 1.0F, hold);
+					set(h.leftArm, -0.3F, 0.0F, -1.0F, hold);
+				} else {
+					// the blade comes up from the left hip, across and over the right shoulder, the body unwinding after it
+					float cut = smooth(seg(p, 0.1F, 0.55F));
+					set(h.rightArm, Mth.lerp(cut, -0.55F, -2.75F), Mth.lerp(cut, -0.95F, 0.25F), Mth.lerp(cut, 0.0F, 0.3F), hold);
+					set(h.leftArm, Mth.lerp(cut, -0.6F, 0.45F), 0.0F, Mth.lerp(cut, 0.35F, -0.45F), hold);
+					h.body.yRot = Mth.lerp(cut, -0.55F, 0.35F) * hold;
+					h.head.xRot = Mth.lerp(hold, h.head.xRot, Mth.lerp(cut, 0.3F, -0.35F));
+				}
+				set(h.rightLeg, 0.25F, 0.0F, 0.06F, hold);
+				set(h.leftLeg, -0.45F, 0.0F, -0.06F, hold);
 			}
 			case DarktideMove.STILLWATER -> sink(h);
 			case DarktideMove.POUNCE_AIM -> {

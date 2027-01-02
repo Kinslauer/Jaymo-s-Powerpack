@@ -292,6 +292,7 @@ public final class Dismember {
 
 	public static void init() {
 		SeveredPart.register();
+		com.jaymospowers.core.hats.Hats.init();
 		// (0.18.82) wooden and iron limbs
 		Prosthetics.init();
 		Fractures.init();

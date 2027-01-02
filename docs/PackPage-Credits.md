@@ -111,6 +111,8 @@ picked its own art with credit (2026-12-29). The licence and the list of picture
 
 > **The family blade's look is the Blade of the Kensei from Feudal Chronicles by Tanner Staheli**, used with permission.
 > **The studded clubs are Feudal Chronicles' kanabo by Tanner Staheli**: its model and art, used with permission.
+> **The seven named weapons and the family blade's shape are Feudal Chronicles' Kensei weapons by Tanner Staheli**: their models and art, used with permission.
+> **The paper walls, sliding doors and tansu in every wood, and the planks of black pine, keyaki, kiso cypress, red maple, dark cedar and weeping willow, are Feudal Chronicles' shoji, tansu and woods by Tanner Staheli**: their models and art, used with permission.
 
 Why: the mod is All Rights Reserved. Andy said on 2026-12-31 "we have permission to ship everything"
 (`licenses/feudal-chronicles/PERMISSION.md`). Who gave it still has to be written there.

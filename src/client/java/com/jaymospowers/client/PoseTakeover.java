@@ -347,7 +347,7 @@ public final class PoseTakeover {
 			|| s.getData(com.jaymospowers.client.finisher.FinisherPose.KEY) != null || com.jaymospowers.client.finisher.ScenePose.on(s)
 			|| s.getData(com.jaymospowers.client.wounds.VictimPose.KEY) != null
 			|| s.getData(com.jaymospowers.client.armory.RockThrowPose.KEY) != null
-			|| com.jaymospowers.client.wounds.TrippedPose.tripped(s)
+			|| com.jaymospowers.client.wounds.TrippedPose.tripped(s) || com.jaymospowers.client.hats.HatPickupPose.on(s)
 			|| s.getData(CarryPose.CARRIER_KEY) != null || s.getData(CarryPose.HELD_KEY) != null || s.getData(CarryPose.THROWN_KEY) != null
 			|| WindPose.posed(s)
 			|| s.getData(GravityWalkPose.KEY) != null || s.getData(GravityBoardPose.KEY) != null || s.getData(GravityKneelPose.KEY) != null

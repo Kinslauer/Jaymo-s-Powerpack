@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class CarryPlayerMixin {
 	@Inject(method = "isPickable", at = @At("RETURN"), cancellable = true)
 	private void jaymospowers$carriedNotPickable(CallbackInfoReturnable<Boolean> cir) {
-		if (cir.getReturnValueZ() && Carry.isCarried((Entity)(Object)this)) {
+		if (cir.getReturnValueZ() && (Carry.isCarried((Entity)(Object)this) || com.jaymospowers.power.darktide.DarktideUnder.held((Entity)(Object)this))) {
 			cir.setReturnValue(false);
 		}
 	}

@@ -1,0 +1,14 @@
+{
+  "parent": "jaymoskingdoms:item/legends/odachi",
+  "textures": {
+    "0": "jaymoskingdoms:item/legends/odachi_of_the_shugodai"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "minecraft:blocking": 1
+      },
+      "model": "feudal_chronicles:item/odachi_of_the_shugodai_blocking"
+    }
+  ]
+}

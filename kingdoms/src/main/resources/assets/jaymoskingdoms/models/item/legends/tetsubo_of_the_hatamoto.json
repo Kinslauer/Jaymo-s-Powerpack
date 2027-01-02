@@ -1,0 +1,14 @@
+{
+  "parent": "jaymoskingdoms:item/legends/tetsubo",
+  "textures": {
+    "1": "jaymoskingdoms:item/legends/tetsubo_of_the_hatamoto"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "minecraft:blocking": 1
+      },
+      "model": "feudal_chronicles:item/tetsubo_of_the_hatamoto_blocking"
+    }
+  ]
+}

@@ -168,7 +168,7 @@ public final class BellRunner {
 		LivingEntity best = null;
 		double bestD = Double.MAX_VALUE;
 		for (Mob m : level.getEntitiesOfClass(Mob.class, new AABB(center).inflate(SPOT_RANGE, 10.0, SPOT_RANGE),
-			m -> m.isAlive() && (m instanceof Enemy || Raids.isRaider(m)) && AlarmBells.aboveGround(level, center, m))) {
+			m -> m.isAlive() && (m instanceof Enemy || Raids.isRaider(m)) && !HindsMen.quiet(m) && AlarmBells.aboveGround(level, center, m))) {
 			double d = m.distanceToSqr(Vec3.atCenterOf(center));
 			if (d < bestD) {
 				bestD = d;

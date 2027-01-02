@@ -39,6 +39,11 @@ public final class DarktideMove {
 	public static final int RISE = 17, DRAW = 18, ABSORB = 19;
 	public static final int RISE_TICKS = 44, DRAW_TICKS = 16, ABSORB_TICKS = 46;
 
+	/** V held: straight down into the water at the feet; and back up out of it, blade first (variant 1: poured out of a bucket, no cut). */
+	public static final int GO_UNDER = 20, RISE_CUT = 21;
+	/** G with a katana: the blade drawn back, the water gathering along it ({@code DarktideCrescent}). */
+	public static final int CRESCENT_WINDUP = 22, CRESCENT_TAP_TICKS = 10, CRESCENT_FULL_TICKS = 30;
+
 	/** The four kamae, in the order a Gedan parry steps through them. */
 	public static final int GEDAN = 0, CHUDAN = 1, JODAN = 2, HASSO = 3;
 

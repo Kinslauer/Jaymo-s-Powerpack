@@ -154,6 +154,8 @@ public final class Buildings {
 		StormCellars.registerCatalogue();
 		// a speakeasy's woodshed, staked only for a den with nowhere else to hide its way in ({@link DenWays})
 		DenWays.registerCatalogue();
+		// a ringer's bell in its frame, for a player who orders one; graveyards and temples have their own ({@link RingersBell})
+		RingersBell.registerCatalogue();
 		// a bathhouse, where you pay to wash, be mended and rest ({@link Bathhouses}, Andy's Kingdom Come pick w2)
 		Bathhouses.registerCatalogue();
 		// a wealthy kingdom's great hall, where its court feasts of an evening ({@link Modules#greatHall}, {@link CourtLife}, {@link Planner#eligible})

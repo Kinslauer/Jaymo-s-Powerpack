@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "P  ",
+    "PP ",
+    "PPP"
+  ],
+  "key": {
+    "P": "jaymoskingdoms:dark_cedar_planks"
+  },
+  "result": {
+    "count": 4,
+    "id": "jaymoskingdoms:dark_cedar_stairs"
+  }
+}
