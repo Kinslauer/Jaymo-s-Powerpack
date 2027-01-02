@@ -13,8 +13,18 @@ import net.minecraft.world.phys.AABB;
 /** Test-only: the ground a case is played on, a checkered floor so a sliding foot shows, and its solid boxes. */
 final class Stages {
 	private static final int OUT = 13;
+	/** How far grass goes round a set that is up in the air. */
+	private static final int FIELD = 64;
 
 	private Stages() {
+	}
+
+	static void field(final ServerLevel level, final BlockPos at) {
+		for (BlockPos p : BlockPos.betweenClosed(at.offset(-FIELD, -1, -FIELD), at.offset(FIELD, -1, FIELD))) {
+			if (level.getBlockState(p).isAir()) {
+				level.setBlock(p, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+			}
+		}
 	}
 
 	static void build(final ServerLevel level, final BlockPos at, final String kind) {

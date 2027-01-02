@@ -95,7 +95,11 @@ public class FleshShots implements FabricClientGameTest {
 			if (KINGDOMS) {
 				this.story();
 			}
-			this.floor = this.server.computeOnServer(s -> player(s).getBlockY());
+			// (Kingdoms' towns stand in this world whatever it was made with: well above their roofs then)
+			this.floor = KINGDOMS ? HIGH : this.server.computeOnServer(s -> player(s).getBlockY());
+			if (KINGDOMS) {
+				this.server.runOnServer(s -> Stages.field(player(s).level(), new BlockPos(0, HIGH, 0)));
+			}
 			this.server.runOnServer(s -> FleshBodies.remember(player(s)));
 			context.runOnClient(client -> {
 				if (!client.gui.hud.isHidden()) {
@@ -151,6 +155,9 @@ public class FleshShots implements FabricClientGameTest {
 
 	private static final boolean KINGDOMS = Mods.has("com.jaymoskingdoms.LifeStory");
 
+	/** How high a set stands in a world with Kingdoms' towns. */
+	private static final int HIGH = 150;
+
 	/** (Kingdoms) a new character hangs over the world till their life's story is told: it's told here, and they're let down. */
 	private void story() {
 		this.server.runOnServer(s -> Mods.attach(player(s), "com.jaymoskingdoms.LifeStory", "STORY", List.of("", "", "", "", "", "wild")));
@@ -198,6 +205,9 @@ public class FleshShots implements FabricClientGameTest {
 			me[0].teleportTo(at.getX() + 0.5, at.getY() + 12, at.getZ() - 12.5);
 		});
 		this.context.waitTicks(10);
+		if (KINGDOMS) {
+			this.server.runOnServer(s -> Stages.field(me[0].level(), at));
+		}
 		this.server.runOnServer(s -> Stages.build(me[0].level(), at, text(one, "ground", "flat")));
 		final double top = this.server.computeOnServer(s -> Stages.top(me[0].level(), at.getX() + 0.5, at.getZ() + 0.5, at.getY() + 8));
 		final Vec3 stand = new Vec3(at.getX() + 0.5, top, at.getZ() + 0.5);
