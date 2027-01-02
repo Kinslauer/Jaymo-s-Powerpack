@@ -92,6 +92,8 @@ class Cast:
         x, y, z = at or (-120 + 80 * (n % 4), 200, -120 + 80 * (n // 4))
         self.centre = (x, y, z)
         crew.op(f"gamemode creative {self.me}")
+        # (a cell or a chain from an earlier one pulls him back from wherever he's put)
+        self.op("crewforget jaymoskingdoms:jailed jaymoskingdoms:captive jaymoskingdoms:captive_tether jaymoskingdoms:captive_outing jaymoskingdoms:story_shackle")
         # (a player left starving by an earlier scene has no strength, no sprint and one air hop, and faints: its clicks do nothing)
         crew.op(f"effect give {self.me} minecraft:saturation 2 20 true"); crew.op(f"wounds heal {self.me}")
         crew.op(f"execute in minecraft:overworld run kill @e[type=!minecraft:player,x={x - 40},y={y - 20},z={z - 40},dx=80,dy=80,dz=80]")
@@ -107,6 +109,9 @@ class Cast:
         deep = max(1, min(12, 32768 // (side * side)))
         for low in range(1, 13, deep):
             crew.op(f"execute in minecraft:overworld run fill {x - size} {y + low} {z - size} {x + size} {y + min(12, low + deep - 1)} {z + size} minecraft:air")
+        # (two towns at war near by send their soldiers over the floor, and they cut down whoever stands on it)
+        for side in re.findall(r"(\w+) against \w+:", crew.op("kingdom war status")):
+            crew.op(f"kingdom war end {side}")
         # (the first day's midnight has a full moon, and one born with a tail turns into a Great Ape under it)
         crew.op("time set " + {"midnight": "90000"}.get(time_of_day, time_of_day))
         # (held still by a scene that was cut short, the rain would never ease)
@@ -161,6 +166,8 @@ class Cast:
         self.op("crewforget jaymospowers:lodged jaymospowers:lodged_spots jaymospowers:blood_coat jaymospowers:stink")
         self.op("crewforget jaymoskingdoms:vampire_bitten jaymoskingdoms:illager_wanted jaymoskingdoms:marked jaymoskingdoms:exposure")
         # (the spirit has to be asked twice to go, and then leaves him ill; arrows stand in him until pulled out)
+        # (wanted for what an earlier scene had him do, the guards set on him whatever this one is about, and crows follow him)
+        self.op("crewforget jaymoskingdoms:reputation jaymoskingdoms:wanted jaymoskingdoms:charge_sheet jaymoskingdoms:held_for_hearing jaymoskingdoms:karma")
         self.op("crewforget jaymoskingdoms:spirit jaymoskingdoms:spirit_stance jaymoskingdoms:vampire jaymoskitchen:stuck_arrows jaymoskitchen:stuck_arrow_items")
         # (reset gives the starter suit back, still on him: armour, and other moves on Sneak and Jump, in every film after)
         self.op("nanites reset @s")

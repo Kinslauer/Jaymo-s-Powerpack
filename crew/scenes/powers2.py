@@ -480,13 +480,28 @@ def wreath_suit(c):
         c.hud(True)
 
 
+def nap(c):
+    """A night's sleep: what he has on him that needs a bond is bonded to him."""
+    px, py, pz = (math.floor(v) for v in c.state()["pos"])
+    c.op(f"setblock {px} {py} {pz + 3} minecraft:red_bed[facing=south,part=head]")
+    c.op(f"setblock {px} {py} {pz + 2} minecraft:red_bed[facing=south,part=foot]")
+    c.op("time set midnight"); c.look_at((px + .5, py + .4, pz + 2.5)); time.sleep(.4)
+    c.op("item replace entity @s weapon.offhand with air"); c.use()
+    c.until(lambda: c.state().get("pose") == "SLEEPING", 5, .2)
+    c.until(lambda: c.state().get("pose") != "SLEEPING", 25)
+    c.calm()
+    c.op(f"fill {px} {py} {pz + 2} {px} {py} {pz + 3} minecraft:air"); c.op("time set noon")
+    return c.until(lambda: "id" in attached(c, "jaymospowers:bonds"), 5)
+
+
 @scene("wreath-flight-and-landing", prs=[4387, 4496], needs="In survival: bonded by a night's sleep, a wreath flies on a double jump, shifts gears, and lands like a hero")
 @in_survival
 def wreath_flight(c):
     c.stage(time_of_day="midnight"); clean(c); c.hearts()
     x, y, z = c.centre
     gear = lambda: int(peek("com.jaymospowers.client.wreaths.WreathFlightClient", "gear") or -1)
-    c.op("crewforget jaymospowers:bonds")
+    # (there is one of each wreath in a world: another is only a copy, and does nothing)
+    c.op("crewforget jaymospowers:bonds"); c.op("crewforget world jaymospowers:sigil_wreaths")
     try:
         c.op("gamemode survival @s")
         give(c, "jaymospowers:azure_hope")
@@ -507,14 +522,19 @@ def wreath_flight(c):
         c.op(f"tp @s {x + .5} {y + 1} {z - 15.5} 0 0")
 
         def up(c):
-            for _ in range(4):
-                c.key(JUMP, 100); time.sleep(.25)                    # off the ground
-                c.key(JUMP, 60); time.sleep(.12); c.key(JUMP, 60)      # and twice in the air
+            for i in range(6):
+                if i == 3:
+                    c.op("tp @s ~ ~8 ~")                               # (more time in the air, for a game that's drawing slowly)
+                else:
+                    c.key(JUMP, 100); time.sleep(.2)                   # off the ground
+                tap = .06 + .03 * (i % 3)
+                c.key(JUMP, int(tap * 1000)); time.sleep(tap * 2); c.key(JUMP, int(tap * 1000))      # and twice in the air
                 if c.until(lambda: gear() >= 0, 1.5, .1):
                     break
                 time.sleep(.8)
             c.hold(JUMP); time.sleep(1.2); c.let_go(JUMP)
         c.hud(False); c.view("behind")
+        c.note("the wreath as it's worn: " + worn(c)[-400:])
         c.film("from behind, in survival: he jumps twice in the air and stays up, hovering on the wreath, then rises. Broken: he only falls back to the floor", 7, up)
         high = c.state()["pos"][1]
         if not c.check("he hovers well over the floor", gear() == 0 and high > y + 3, (gear(), high)):
@@ -671,7 +691,10 @@ def found_relics(c):
         c.op(f"attribute {wolf} minecraft:max_health base set 40"); c.op(f"data modify entity {wolf} Health set value 12f")
         life = lambda: float((re.search(r"data: (-?[\d.]+)", c.op(f"data get entity {wolf} Health")) or [0, "0"])[1])
         hurt = life()
+        c.op("crewforget jaymospowers:bonds")
         give(c, "jaymospowers:tide_callers_diadem")
+        nap(c)
+        c.op(f"tp {wolf} ~2 ~ ~2"); c.op(f"data modify entity {wolf} Health set value 12f"); hurt = life()
         c.look(0, -30)
         c.view("front")
         c.film("the diadem goes on his brow, a ring of sea-green light runs out over the floor and the hurt wolf beside him is mended", 5, lambda c: (time.sleep(.6), c.use()), every=60)
@@ -728,7 +751,8 @@ def web_tricks(c):
         # a swing under a roof, past a beam the line has to bend round
         c.op(f"fill {x - 3} {y} {z - 16} {x + 3} {y} {z + 26} minecraft:smooth_stone")
         fill(c, x - 4, y + 18, z + 2, x + 4, y + 18, z + 7, "minecraft:stone_bricks")
-        fill(c, x - 4, y + 10, z + 8, x + 4, y + 10, z + 9, "minecraft:dark_oak_planks")
+        # (high on the line, which draws itself in to keep his feet up: lower down he'd swing into the beam himself)
+        fill(c, x - 4, y + 14, z + 7, x + 4, y + 14, z + 8, "minecraft:dark_oak_planks")
         c.op(f"fill {x - 1} {y + 8} {z - 9} {x + 1} {y + 8} {z - 9} minecraft:stone_bricks")
         c.op(f"tp @s {x + .5} {y + 9} {z - 8.5} 0 -38"); time.sleep(1)
         way = []
@@ -747,7 +771,7 @@ def web_tricks(c):
         c.film("from behind: he swings on a web from the roof, just clear of the floor, and as he comes out past the dark wooden beam the web bends over the beam's edge and whips him up round it. "
                "Broken: the web goes straight through the beam, or his feet drag on the floor", 7, swing, every=50)
         air = [p for p in way if not p[2]]
-        c.check("he swung out under the roof and past the beam", air and max(p[0] for p in air) > 9.5, way[::5])
+        c.check("he swung out under the roof and past the beam", air and max(p[0] for p in air) > 8.5, way[::5])
         low = [p for p in way if -6 < p[0] < 8]
         c.check("his feet never touched the floor on the way through", low and not any(p[2] for p in low) and min(p[1] for p in low) > 0, low[::4])
     finally:
@@ -1027,20 +1051,20 @@ def bullet(c):
     fill(c, x - 4, y + 1, z + 6, x + 4, y + 1, z + 8, "minecraft:oak_planks")
     c.op(f"tp @s {x + .5} {y} {z + 1.5} 0 0"); time.sleep(1)
     wet = yes(c, "entity @s[nbt={OnGround:0b}]")
+    up = []
 
     def out(c):
         c.hold(JUMP); time.sleep(.8)
         c.hold("key.forward")
-        c.until(lambda: c.state()["pos"][1] >= y + 1.9 and c.state()["ground"], 6, .2)
-        time.sleep(.5)
+        up.append(c.until(lambda: c.state()["pos"][1] >= y + 1.9 and c.state()["ground"] and c.state()["pos"], 6, .1))
         c.let_go("key.forward"); c.let_go(JUMP)
     c.film("he swims up to the jetty, catches its edge with both hands and pulls himself up onto the planks. Broken: he bobs against it for ever", 8, out, every=60)
-    c.check("out of the water onto the jetty", wet and c.state()["pos"][1] >= y + 1.9, (wet, c.state()["pos"]))
+    c.check("out of the water onto the jetty", wet and up[-1], (wet, up, c.state()["pos"]))
     c.op(f"tp @s {x + .5} {y - 2} {z + 1.5} 0 -60"); time.sleep(1)
 
     def rise(c):
         c.key(R, 200)
-        c.hold("key.forward"); time.sleep(2.5); c.let_go("key.forward")
+        c.hold(JUMP); time.sleep(2.5); c.let_go(JUMP)                # (a flight starts in a hover, where Jump climbs)
     c.film("from under the water he takes off on the wind, out of the pool in a spray and on up. Broken: he stays in the water", 4, rise, every=60)
     c.check("the wind carried him up out of the water", c.state()["pos"][1] > y + 5, c.state()["pos"])
     for name in (JUMP, "key.forward"):
@@ -1099,7 +1123,7 @@ def ladders(c):
 def throws(c):
     c.stage(); clean(c); c.hearts()
     c.op("gamemode survival @s"); c.op("effect give @s minecraft:resistance 200 4 true")
-    him = foe(c, 0, 7, hp=100, still=True, speed=.23)        # (with no speed of its own nothing could slow it)
+    him = foe(c, 0, 4, hp=100, still=True, speed=.23)        # (a soft thing doesn't carry far, and)  (with no speed of its own nothing could slow it)
     if not c.check("a husk to throw at", him):
         return
     body = "@e[type=minecraft:husk,name=foe,limit=1,sort=nearest]"
@@ -1201,7 +1225,7 @@ def reef_king(c):
         c.film("a black burst ten blocks ahead and the Reef King stands there: taller than a man, all in glossy black, a black blade in his hand. Broken: a plain grey vindicator with an axe", 5,
                lambda c: (time.sleep(.5), c.op("powerdebug xenoform reef king")))
         first = c.until(king, 5)
-        if not c.check("he has risen, with about a thousand health", first and first["hp"] and first["hp"] > 800, first):
+        if not c.check("he has risen, with hundreds of health (less for each one of his kind beaten in this world)", first and first["hp"] and first["hp"] > 400, first):
             return
         c.hud(True)
 

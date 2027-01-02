@@ -1509,6 +1509,7 @@ def knife(c):
                 s = stranger()
                 if s:
                     c.look_at(s[0])
+                words.append(held(BUBBLES, "LAST_HEARD"))              # (his next words take the place of these)
                 return hp(c) < before - .5
             c.until(struck, 24, .3)
             # (it works for eight seconds only)

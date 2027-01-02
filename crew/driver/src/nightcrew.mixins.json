@@ -1,1 +1,1 @@
-{"required":true,"package":"nightcrew.mixin","compatibilityLevel":"JAVA_25","client":["InputMixin","WindowMixin"],"injectors":{"defaultRequire":1}}
+{"required":true,"package":"nightcrew.mixin","compatibilityLevel":"JAVA_25","mixins":["HealthMixin"],"client":["InputMixin","WindowMixin"],"injectors":{"defaultRequire":1}}
