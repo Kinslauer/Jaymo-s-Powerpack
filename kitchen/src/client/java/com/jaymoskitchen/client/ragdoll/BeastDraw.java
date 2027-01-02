@@ -119,6 +119,22 @@ final class BeastDraw {
 		/** And how much of each leg the balance has given over to that walk: so much of it shows at least. */
 		private final float[] over = new float[4];
 		private boolean baby;
+		/** When a horse began to swish its tail (its age, ticks), or under 0 if it doesn't. */
+		private float swishes = -1.0F;
+
+		/** How much of a swish a horse's tail is in at {@code age}: the game has all of it from one tick to the next, and takes it away so. */
+		private float swish(float age) {
+			if (swishes < 0.0F || age < swishes) {
+				swishes = (float) Math.floor(age);
+			}
+			float in = age - swishes;
+			return smooth(in / SWISHED) * smooth((SWISH - in) / SWISHED);
+		}
+
+		private static float smooth(float t) {
+			t = Mth.clamp(t, 0.0F, 1.0F);
+			return t * t * (3.0F - 2.0F * t);
+		}
 
 		/** One tick. */
 		private void tick() {
@@ -134,6 +150,9 @@ final class BeastDraw {
 		}
 	}
 
+	/** How long a horse swishes its tail (ticks), and how much of that it takes to begin and to end. */
+	private static final float SWISH = 8.0F, SWISHED = 3.0F;
+	private static final RenderStateDataKey<Pace> TAIL = RenderStateDataKey.create(() -> "jaymoskitchen:beast_tail");
 	private static final Map<LivingEntity, Pace> PACES = new WeakHashMap<>();
 	private static final RenderStateDataKey<Pace> PACE = RenderStateDataKey.create(() -> "jaymoskitchen:beast_pace");
 	/** Of the way to how fast it goes now, in a tick. And no leg is ours that's further than this (radians) from where the game's walk has it. */
@@ -185,6 +204,9 @@ final class BeastDraw {
 	static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
 		BalanceDraw.clear(state, INWARDS);
 		Pace pace = pace(entity);
+		if (state instanceof EquineRenderState) {
+			state.setData(TAIL, pace);
+		}
 		if (pace.front != 0.0F && (state.walkAnimationSpeed >= 0.01F || !pace.gait.closed())) {
 			pace.before = partialTicks - 1.0F;
 			pace.speed = Math.min(1.0F, state.walkAnimationSpeed);
@@ -279,12 +301,28 @@ final class BeastDraw {
 			.add((float) pose.x / w * share, (float) -pose.y / w * share, (float) -pose.z / w * share);
 	}
 
+	/** A horse's tail goes into its swish and out of it again, and isn't all at once at one end of it. */
+	private static void swishes(ModelPart root, EquineRenderState horse) {
+		Pace pace = horse.getData(TAIL);
+		if (pace == null) {
+			return;
+		}
+		if (!horse.animateTail) {
+			pace.swishes = -1.0F;
+		} else if (root.hasChild("body") && root.getChild("body").hasChild("tail")) {
+			root.getChild("body").getChild("tail").yRot *= pace.swish(horse.ageInTicks);
+		}
+	}
+
 	/**
 	 * The game's walk swings a leg as far back as forward, and at a run the front and the hind foot of a side into the same spot: each
 	 * goes no further towards the other than half way ({@link BeastBuild#keeps}), where the two would meet at all. Whatever walks on four
 	 * legs, each time its model has been animated. And where we know the game's walk, it gets one whose feet don't slide ({@link BeastGait}).
 	 */
 	static void walks(Model<?> model, EntityRenderState renderState) {
+		if (renderState instanceof EquineRenderState horse) {
+			swishes(model.root(), horse);
+		}
 		if (!(renderState instanceof LivingEntityRenderState state) || state.deathTime > 0.0F || state.walkAnimationSpeed < 0.01F && state.getData(PACE) == null
 			|| state.getData(RagdollPose.KEY) != null || state.getData(RisePose.KEY) != null) {
 			return;

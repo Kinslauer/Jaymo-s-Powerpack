@@ -172,7 +172,24 @@ public final class BalanceDraw {
 	private static final @Nullable RenderStateDataKey<?> FALL = powersKey("com.jaymospowers.client.FreefallPose");
 	private static final @Nullable MethodHandle FALLEN = fallen("strength", float.class), DIVES = fallen("dive", boolean.class);
 
+	/**
+	 * Poses that have only a mob's arms, which Powers counts as having its whole body: a spell's gesture (Jaymo's Kingdoms)
+	 * and a weapon drawn or put away. One shoved in the middle of them catches its balance under them all the same.
+	 */
+	private static final @Nullable RenderStateDataKey<?> CASTS = key("com.jaymoskingdoms.client.CastPose"),
+		DRAWS = key("com.jaymospowers.client.armory.NpcHolsterClient");
+
 	private BalanceDraw() {
+	}
+
+	private static @Nullable RenderStateDataKey<?> key(String pose) {
+		try {
+			java.lang.reflect.Field field = Class.forName(pose).getDeclaredField("KEY");
+			field.setAccessible(true);
+			return (RenderStateDataKey<?>) field.get(null);
+		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+			return null;
+		}
 	}
 
 	private static @Nullable MethodHandle powers(String name, Class<?> state) {
@@ -841,8 +858,39 @@ public final class BalanceDraw {
 		turn(part, turn(part).slerp(turn, share));
 	}
 
-	/** Whether a scene, or another pose that wants the whole body, is on it. */
+	/** Whether a scene, or another pose that wants the whole body, is on it: one that has only its arms ({@link #CASTS}) isn't. */
+	@SuppressWarnings("unchecked")
 	private static boolean posedOtherwise(LivingEntityRenderState state) {
+		if (!posed(state)) {
+			return false;
+		}
+		if (state instanceof AvatarRenderState) {
+			return true;
+		}
+		RenderStateDataKey<Object> casts = (RenderStateDataKey<Object>) CASTS, draws = (RenderStateDataKey<Object>) DRAWS;
+		Object cast = casts == null ? null : state.getData(casts), drawn = draws == null ? null : state.getData(draws);
+		if (cast == null && drawn == null) {
+			return true;
+		}
+		try {
+			if (cast != null) {
+				state.setData(casts, null);
+			}
+			if (drawn != null) {
+				state.setData(draws, null);
+			}
+			return posed(state);
+		} finally {
+			if (cast != null) {
+				state.setData(casts, cast);
+			}
+			if (drawn != null) {
+				state.setData(draws, drawn);
+			}
+		}
+	}
+
+	private static boolean posed(LivingEntityRenderState state) {
 		if (POWERS) {
 			MethodHandle posed = state instanceof AvatarRenderState ? PLAYER_POSED : MOB_POSED;
 			if (posed == null) {
@@ -899,7 +947,7 @@ public final class BalanceDraw {
 				}
 			}
 		}
-		if (SWING != null && state.getData(SWING) != null) {
+		if (SWING != null && state.getData(SWING) != null || CASTS != null && state.getData(CASTS) != null || DRAWS != null && state.getData(DRAWS) != null) {
 			return true;
 		}
 		return KitchenFreerun.enabled() && (state.getData(com.jaymoskitchen.pw.client.combat.ParryPose.KEY) != null

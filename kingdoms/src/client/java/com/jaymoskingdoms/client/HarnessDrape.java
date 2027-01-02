@@ -27,7 +27,7 @@ import org.jspecify.annotations.Nullable;
  * below the waist on the body, and a leg kicked forward or back (walking, and most of all swimming) went through them.
  * Below the hips ({@link #HIP}) they are cut off, the front from the back, and each swings with the leg that goes
  * furthest its way once that leg would touch it ({@link #slack}: a tabard standing well off the legs hardly moves, a
- * tight skirt goes with the knee).</li>
+ * tight skirt goes with the knee), and slides down that thigh as far as its top would else sink into the belly ({@link #hang}).</li>
  * </ul>
  * The cut pieces stay children of the body, so whatever fits the body ({@link HarnessFit}, {@link McaHarnessFit}) fits
  * them too, and standing still the piece is drawn exactly as it was made. The cloak's cape, which hangs from the
@@ -57,7 +57,8 @@ final class HarnessDrape {
 	private static final float EPS = 0.01F;
 
 	/** The parts of one piece that move on their own; any may be null (nothing of the piece there). */
-	record Parts(@Nullable ModelPart right, @Nullable ModelPart left, @Nullable ModelPart front, @Nullable ModelPart back, float frontSlack, float backSlack) {
+	record Parts(@Nullable ModelPart right, @Nullable ModelPart left, @Nullable ModelPart front, @Nullable ModelPart back, float frontSlack, float backSlack,
+		float frontOut, float backOut) {
 		boolean any() {
 			return this.right != null || this.left != null || this.front != null || this.back != null;
 		}
@@ -147,7 +148,7 @@ final class HarnessDrape {
 		ModelPart cut = new ModelPart(BbModel.bake(keep), all);
 		cut.setInitialPose(made.getInitialPose());
 		cut.loadPose(made.getInitialPose());
-		return new Cut(cut, new Parts(r, l, f, b, slack(front, -1.0F), slack(back, 1.0F)));
+		return new Cut(cut, new Parts(r, l, f, b, slack(front, -1.0F), slack(back, 1.0F), out(front, -1.0F), out(back, 1.0F)));
 	}
 
 	/** Never mutate the shared source quads. Collar and hip stay at their original Z; the chest eases gently forward. */
@@ -174,15 +175,25 @@ final class HarnessDrape {
 	 * between the leg and the skirt's face, over the skirt's length below the hips.
 	 */
 	static float slack(List<float[]> quads, float side) {
-		float out = 0.0F, low = HIP;
+		float low = HIP;
 		for (float[] quad : quads) {
 			for (int v = 0; v < 4; v++) {
-				out = Math.max(out, quad[v * 5 + 2] * side);
 				low = Math.max(low, quad[v * 5 + 1]);
 			}
 		}
-		float room = out - (side < 0.0F ? LEG_FRONT : LEG_BACK) - 0.4F;
+		float room = out(quads, side) - (side < 0.0F ? LEG_FRONT : LEG_BACK) - 0.4F;
 		return room <= 0.0F || low <= HIP ? 0.0F : (float)Math.atan2(room, low - HIP);
+	}
+
+	/** How far a skirt's face stands out on its {@code side} (-1 the front, 1 the back) of the body's middle (pixels). */
+	private static float out(List<float[]> quads, float side) {
+		float out = 0.0F;
+		for (float[] quad : quads) {
+			for (int v = 0; v < 4; v++) {
+				out = Math.max(out, quad[v * 5 + 2] * side);
+			}
+		}
+		return out;
 	}
 
 	/** Whether a cube's quads are cloth over the shoulders: reaching past the body's sides out over the arms, above the waist. */
@@ -292,7 +303,8 @@ final class HarnessDrape {
 
 	/**
 	 * Poses one piece's cut parts on {@code piece} (posed as the wearer): the shoulders' cloth turned as the arms are turned
-	 * from the body, the skirts swung with the legs.
+	 * from the body, the skirts swung with the legs. Once as it's animated and again right before it's drawn: the poses laid
+	 * over a body (catching its balance, walking a shove off, lying limp) turn its legs after the first time.
 	 */
 	static void pose(HumanoidModel<?> piece, Parts parts) {
 		ModelPart body = piece.body;
@@ -304,14 +316,31 @@ final class HarnessDrape {
 		if (parts.left() != null) {
 			turnAs(parts.left(), piece.leftArm, unBody, euler);
 		}
-		float right = piece.rightLeg.xRot - body.xRot, left = piece.leftLeg.xRot - body.xRot;
+		float right = forth(piece.rightLeg, unBody, euler), left = forth(piece.leftLeg, unBody, euler);
 		if (parts.front() != null) {
 			// (a leg forward turns back on x: the front swings out with the furthest forward)
-			parts.front().xRot = Mth.clamp(Math.min(0.0F, Math.min(right, left) + parts.frontSlack()), -SKIRT_MAX, 0.0F);
+			hang(parts.front(), Mth.clamp(Math.min(right, left) + parts.frontSlack(), -SKIRT_MAX, 0.0F), parts.frontOut());
 		}
 		if (parts.back() != null) {
-			parts.back().xRot = Mth.clamp(Math.max(0.0F, Math.max(right, left) - parts.backSlack()), 0.0F, SKIRT_MAX);
+			hang(parts.back(), Mth.clamp(Math.max(right, left) - parts.backSlack(), 0.0F, SKIRT_MAX), parts.backOut());
 		}
+	}
+
+	/** How far (radians) {@code leg} is swung forth (under 0) or back from the body, however far it's out to the side. */
+	private static float forth(ModelPart leg, Quaternionf unBody, Vector3f way) {
+		unBody.transform(new Quaternionf().rotationZYX(leg.zRot, leg.yRot, leg.xRot).transform(way.set(0.0F, 1.0F, 0.0F)));
+		return way.y * way.y + way.z * way.z < 1.0E-4F ? 0.0F : (float)Mth.atan2(way.z, way.y);
+	}
+
+	/**
+	 * A skirt swung {@code turn} about the hips. Turned there its face, {@code out} from the middle, would go up into the belly:
+	 * it comes down along the thigh to where it crosses the belly's own face.
+	 */
+	private static void hang(ModelPart skirt, float turn, float out) {
+		float down = out * (float)Math.tan(Math.abs(turn) * 0.5F);
+		skirt.xRot = turn;
+		skirt.y = HIP + down * Mth.cos(turn);
+		skirt.z = down * Mth.sin(turn);
 	}
 
 	/** {@code part} (a child of the body) turned as {@code arm} is turned from the body ({@code unBody}: the body's turn undone). */
@@ -330,7 +359,9 @@ final class HarnessDrape {
 	static float capeClear(HumanoidModel<?> piece, float now) {
 		ModelPart body = piece.body;
 		float need = now;
-		float leg = Math.max(piece.rightLeg.xRot, piece.leftLeg.xRot) - body.xRot;
+		Quaternionf unBody = new Quaternionf().rotationZYX(body.zRot, body.yRot, body.xRot).conjugate();
+		Vector3f way = new Vector3f();
+		float leg = Math.max(forth(piece.rightLeg, unBody, way), forth(piece.leftLeg, unBody, way));
 		if (leg > 0.0F) {
 			for (float along = 2.0F; along <= 12.0F; along += 2.0F) {
 				need = Math.max(need, clear(HIP, leg, along, LEG_BACK));

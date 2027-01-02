@@ -31,6 +31,10 @@ public final class BeastGait {
 	 * other in a tick: it only touches the ground, for so long (ticks), and is in the air for the rest.
 	 */
 	private static final double FLINGS = 0.6, TOUCHES = 0.9;
+	/** But so short that none is on the ground at the end of two ticks running: the ground goes by under it faster than it can go. */
+	private static final double TAPS = 0.5;
+	/** Off from a stand faster than this (legs in the first tick) it leaps: the feet that would push off would be flung back. */
+	private static final double LEAPS = 0.35;
 	/** Stopped, a foot that isn't under its joint (texels) still steps there, in rounds of so many ticks. */
 	private static final double CLOSED = 0.3, CLOSES = 6.0;
 	/** A tick is gone through in so many parts. */
@@ -103,7 +107,7 @@ public final class BeastGait {
 				since[i] = 1.0;
 			}
 			steps = Math.min(steps, back * TOUCHES);
-			down = TOUCHES / QUICK;
+			down = TAPS / QUICK;
 			eases = FLIES;
 		} else if (round < QUICK) {
 			by = 1.0 / QUICK;
@@ -117,6 +121,9 @@ public final class BeastGait {
 			// it sets off in the middle of a step, two feet on the ground and the other two picked up, and the same way each time
 			at = since[0] = since[3] = down * 0.5;
 			since[1] = since[2] = down;
+			if (went > LEAPS * leg) {
+				since[0] = since[3] = down;
+			}
 			rested = false;
 		}
 		for (int i = 0; i < 4; i++) {
