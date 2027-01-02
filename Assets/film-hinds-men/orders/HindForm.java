@@ -1,0 +1,11 @@
+import net.minecraft.client.Minecraft; import net.minecraft.core.BlockPos; import net.minecraft.server.level.*; import net.minecraft.world.entity.*; import java.lang.reflect.*; import java.util.*;
+/** Brings the nine up out of the sea by the game's own code (Kingdoms' HindsMen.form), and lets that walk them. args: GROUND x y z (where they're bound), SEA x y z (where they stand on the floor). "off" takes them away. */
+public class HindForm { static Object crew;
+	static Class<?> c(String n) throws Exception { return Class.forName(n, true, rig.Rig.class.getClassLoader()); }
+	static Field f(Class<?> k, String n) throws Exception { Field q = k.getDeclaredField(n); q.setAccessible(true); return q; }
+	public static void run(Minecraft mc, String[] a) { var s = mc.getSingleplayerServer(); var u = mc.player.getUUID(); s.execute(() -> { try { ServerLevel w = (ServerLevel) s.getPlayerList().getPlayer(u).level(); Class<?> h = c("com.jaymoskingdoms.HindsMen");
+		for (Object o : new ArrayList<>(((Map<?, ?>) f(h, "CREWS").get(null)).values())) { Method m = h.getDeclaredMethod("clear", ServerLevel.class, o.getClass()); m.setAccessible(true); m.invoke(null, w, o); rig.Rig.say("a crew taken away"); }
+		if (a.length < 6) return; int[] n = new int[6]; for (int i = 0; i < 6; i++) n[i] = (int) Math.floor(Double.parseDouble(a[i]));
+		Method form = h.getDeclaredMethod("form", ServerLevel.class, int.class, BlockPos.class, BlockPos.class); form.setAccessible(true); Object k = form.invoke(null, w, -77, new BlockPos(n[0], n[1], n[2]), new BlockPos(n[3], n[4], n[5]));
+		f(k.getClass(), "told").set(k, true); f(k.getClass(), "noDawn").set(k, true); int i = 0; for (Object id : (List<?>) f(k.getClass(), "men").get(k)) { Entity e = w.getEntity((UUID) id); String t = i == 0 ? "cap" : i == 1 ? "bos" : i == 2 ? "har" : "h" + (i - 3); i++; if (e != null) { HindDress.one((net.minecraft.world.entity.monster.zombie.Drowned) e, i - 1); for (String x : new String[] {"hind", t, "jaymoskingdoms.rival_rolled", "jaymoskingdoms.tale_book_rolled"}) e.addTag(x); rig.Rig.say(t + String.format(" %.1f %.1f %.1f", e.getX(), e.getY(), e.getZ())); } }
+	} catch (Throwable e) { rig.Rig.say("form err " + e + " " + e.getCause()); } }); } }
