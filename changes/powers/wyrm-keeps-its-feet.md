@@ -10,4 +10,4 @@
 - It carries its body a little lower at a run, so its legs reach. The Elder Wyrm moves the same way.
 - Only drawing: no hitbox, speed or timing changed.
 - `WyrmSteps` (new), `EnderBody`, `XenoMotion`, `UltimateElderWyrm`, `XenoFormModels`.
-- Measured by replaying filmed walks, leaps and sprints, and made-up ones, outside the game. Not built and not played.
+- Measured by replaying filmed walks, leaps and sprints, and made-up ones, outside the game, and filmed in it. Not played by people.

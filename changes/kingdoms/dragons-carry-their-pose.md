@@ -41,4 +41,4 @@
 - Drawing only: hitboxes, when and where a blow lands, flight and speed are as they were. Further than 96 blocks off a dragon is drawn as before.
 - Classes: `PoseCarry`, `TouchDown`, `TurnEase` (new), `Gait`, `Grounding`, `DragonFeet`, `PartDragonFeet`, `WyvernModel`, `WingFan`, `WingBoards`; hooks in `SaintsDragonRenderer`,
   `AetherDragonRenderer`, `AetherionDragonRenderer`, `FireDragonRenderer`, `WindDragonRenderer`.
-- Measured by replaying filmed cases on the real models and animations outside the game. Not built and not played.
+- Measured by replaying filmed cases on the real models and animations outside the game, and filmed in it. Not played by people.

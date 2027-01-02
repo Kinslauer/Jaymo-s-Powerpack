@@ -48,5 +48,5 @@
 - `FinisherPose`, `KneelWalk`, `KneelLegs`, `PoseTakeover`, `BashPose`, `TrunkLean`, `PoseEase`, `ArmClear`, `StepClear`, `StepStance`, `FootHold`, `RunPose`, `WornView`, `HungCoat`, `DrawnPoses`, `ArmedPose`, `DecorationLayerBodyMixin`, `ImmersiveCapeMixin`, `ModelPartViewsMixin`, `GeoArmorPoseMixin`, `FantasyCapeMixin`, `WornFolds`, `KneeBend`, `ModelPartCubesAccessor`, `TurnedBox`, `CombatPoses`, `HitStopClient`, `HitPoseModelFeatureRendererMixin`,
   `PoseLayersLivingEntityRendererMixin`, `WornFoldsHumanoidArmorLayerMixin`, `WornFoldsSubmitNodeCollectionMixin`, `FieryAnimations`,
   `FieryCombatClient`.
-- Compiled and checked by numbers on filmed poses; not built as a mod, and not played. The charge and its step
+- Compiled and checked by numbers on filmed poses; partly filmed in the game, not played by people. The charge and its step
   were replayed outside the game; the worn models were only compiled; mobs were not checked at all, left-handers only by reading and by numbers.

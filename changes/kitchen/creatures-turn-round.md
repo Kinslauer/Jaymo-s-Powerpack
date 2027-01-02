@@ -14,4 +14,4 @@
 - Drawing only: where a creature faces and where its blows land are as they were. The smooth creatures button in Video Settings turns the
   turning off.
 - Classes: `GeoTurn`, `GeoTurnMixin`, `GeoEarlyKeyMixin`, `GeoTime`, `GeoTimeMixin` (new), `GeoPace`.
-- Checked on the real animations and on filmed turns outside the game. Not built and not played.
+- Checked on the real animations and on filmed turns outside the game, and filmed in it. Not played by people.

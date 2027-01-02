@@ -81,7 +81,7 @@
   `StateDataMixin`, `StateChanges`, `ModelPartFoldedMixin`, `ComponentPatchAccessor`, `WornView`, `DecorationLayerBodyMixin`, `ImmersiveCapeMixin`,
   `SwingTrails`, `RunPose`, `HeadClear`, `HungCoat`, `LongGunItemInHandLayerMixin`, `DownedPose`.
 - The blade and the handle are measured against the game's own shield shape only; other shields just get the smooth turn.
-- Compiled and checked by numbers on the clips and filmed poses; not built as a mod, and not played. Worn models (Fantasy Armor, nanites,
+- Compiled and checked by numbers on the clips and filmed poses; partly filmed in the game, not played by people. Worn models (Fantasy Armor, nanites,
   wrist gear) were only read and compiled. Elytra still hang straight behind a turned body.
 - **A long weapon's tip stays out of the ground** when you strike or plunge looking down, however fast it comes: the last bit is tipped up, and a
   weapon that stands nearly upright keeps to the side it leant to. Where and when the blow lands is as it was. (`ShaftClear`)

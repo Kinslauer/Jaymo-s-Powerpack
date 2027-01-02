@@ -10,4 +10,4 @@
 - Drawing only: hitboxes, reach, riders' seats and flight are as they were. Further than 96 blocks off a dragon is drawn as before.
 - Classes: `Gait`, `Grounding`, `DragonFeet`, `PartFeet`, `PartDragonFeet`; hooks in the five dragon renderers, `WingLayer`,
   `GrownWings`, `KintsugiDragonModel`, `WyvernModel`.
-- Measured on the real models and animations outside the game. Not built and not played.
+- Measured on the real models and animations outside the game, and filmed in it. Not played by people.
