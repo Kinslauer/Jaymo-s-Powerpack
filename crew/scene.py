@@ -167,6 +167,8 @@ class Cast:
         self.op("crewforget jaymoskingdoms:hollow_blight")           # (a husk's bite turns him, a while later)
         self.op("kingdom heritage set @s earthling")      # (a wood elf's blood takes some holds of the left button)
         self.op("title @s clear")
+        # (a troll gets up again from any death but fire)
+        self.op("execute as @e[type=jaymoskingdoms:troll,distance=..200] run damage @s 500 minecraft:on_fire")
         self.op("execute if dimension minecraft:overworld run kill @e[type=!minecraft:player,distance=..70]")      # (a tame beast would follow him into the next film)
         self.hearts()
         self.upright()

@@ -410,6 +410,8 @@ def outer_town(c):
             a, b, d = n["pos"]
             c.op("tag @e[tag=crew_asked] remove crew_asked")
             c.op(f"execute positioned {a} {b} {d} run tag @e[type=jaymospowers:outer_folk,sort=nearest,limit=1] add crew_asked")
+            # (held there, or they walk home before they are asked)
+            c.op("data merge entity @e[tag=crew_asked,limit=1] {NoAI:1b}")
             c.op("execute at @s rotated ~ 0 run tp @e[tag=crew_asked,limit=1] ^ ^ ^2.2 facing entity @s")
             time.sleep(.7)
             return lambda: c.look_at(next(m for m in c.near(kind, 12) if m["id"] == n["id"]))
@@ -615,7 +617,7 @@ def tinkerer_lab(c):
     c.op("effect give @s minecraft:resistance 300 3 true")
     try:
         # (the first time it is asked for, it is looked for and cut)
-        got = c.until(lambda: c.op("tinkerer lab") is not None and gap(c.state()["pos"], spot) > 100, 90, 4)
+        got = c.until(lambda: c.op("tinkerer lab") is not None and gap(c.state()["pos"], spot) > 100, 240, 4)
         if not c.check("there is a lab to go to", got, c.op("tinkerer lab")):
             return
         # (the player is put down beside his bench, a block off the hall's middle each way)
@@ -657,14 +659,18 @@ def spared(c):
     c.calm()
     try:
         door = c.op("otherworld spared")
+        a, b, d = c.state()["pos"]
 
         def through(c):
-            time.sleep(1)
-            c.hold("key.forward")
-            try:
-                c.until(lambda: c.state().get("world") == there, 20)
-            finally:
-                c.let_go("key.forward")
+            # (nothing takes him till the land on the far side is ready: back before the door, and in again)
+            def walks():
+                c.op(f"tp @s {a} {b} {d} ~ ~"); time.sleep(.5)
+                c.hold("key.forward")
+                try:
+                    return c.until(lambda: c.state().get("world") == there, 2.5, .2)
+                finally:
+                    c.let_go("key.forward")
+            time.sleep(1); c.until(walks, 45, .2)
         c.film("a door stands open in the air in front of the player; he walks through and is under another sky", 8, through)
         if not c.check("the door leads to the Spared", c.state().get("world") == there, door):
             return
@@ -792,7 +798,7 @@ def find_a_way(c):
         c.check("the troll broke a hole big enough for itself", left[0] <= stone - 4, f"{stone} cobblestone, then {left[0]}")
     finally:
         c.op("kill @e[tag=crew_climber]")
-        c.op("damage @e[tag=crew_troll,limit=1] 500 minecraft:lava")
+        c.op("damage @e[tag=crew_troll,limit=1] 500 minecraft:on_fire")
 
 
 @scene("starlight-door", prs=[3415],
@@ -1022,6 +1028,13 @@ def king(c):
         tp(c, a + .5, b, d + .5, 0, 0)
         c.op("time set 1100")
         cushion = "@e[tag=jaymoskingdoms_ground_seat,sort=nearest,limit=1]"
+        # (the keep is built down on the land, and the list only tells where the town's bell is)
+        throne = lambda: re.search(r"\[(-?[\d.]+)d?, (-?[\d.]+)d?, (-?[\d.]+)d?\]", c.op(f"execute positioned {a} {b} {d} run data get entity {cushion} Pos"))
+        found = c.until(throne, 45, 1)
+        if not c.check("somebody of theirs sits somewhere", found):
+            return
+        a, b, d = (math.floor(float(v)) for v in found.groups())
+        tp(c, a + .5, b + 2, d + .5, 0, 0)
 
         def sits():
             # (whoever sits nearest the throne, and how he is turned)
@@ -1347,7 +1360,7 @@ def ring(c):
                     return
                 c.look_at((foe[0]["pos"][0], foe[0]["pos"][1] + 1.6, foe[0]["pos"][2]))
                 c.key("key.sneak", 200)
-                if c.until(lambda: "You bow" in words(), .8, .2):
+                if c.until(lambda: "bowed" in words() or "You bow" in words(), .8, .2):
                     bowed.append(1)
                     break
             time.sleep(3)
@@ -1529,3 +1542,18 @@ def knife(c):
         c.op("effect clear @s")
         c.op("wounds heal @s")
         c.op("gamemode creative @s")
+
+
+@scene("helmet-on-the-ground", prs=[4662],
+       needs="A helmet and a hat knocked off lie on the ground before the player, and the game goes on")
+def helmet_lies(c):
+    c.stage()
+    x, y, z = c.centre
+    hats = "type=jaymospowers:loose_hat"
+    for i, what in enumerate(("minecraft:iron_helmet", "minecraft:golden_helmet", "minecraft:turtle_helmet")):
+        c.op(f'summon jaymospowers:loose_hat {x + i * 1.5 - 1} {y + 1.5} {z + 3.5} {{Hat:{{id:"{what}",count:1}}}}')
+    if not c.check("three helmets lie there", c.until(lambda: many(c, hats) == 3, 5), many(c, hats)):
+        return
+    c.look_at((x + .5, y + 1.1, z + 3.5))
+    c.film("three helmets, one of iron, one of gold, one of turtle shell, lie on the ground. Broken: the game closes", 5)
+    c.check("the game goes on", c.state().get("pos"))
