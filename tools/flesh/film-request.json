@@ -1,20 +1,22 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "734f2958be56432d23942432a12efdc2b5c28bfb",
+ "new": "dad41a041d1f77e48661c59a0c6af183f5f71390",
  "cases": [
-  "g_folk_stays_up",
-  "g_folk_shove",
-  "g_folk_limp",
-  "g_guard_shove",
-  "g_guard_stays_up",
-  "f_cow_run",
-  "f_calf_run",
-  "f_pig_run",
-  "f_wolf_run",
-  "f_horse_run",
-  "f_wolf_side",
-  "f_horse_side"
+  "r_finisher",
+  "r_finisher_sword",
+  "r_finisher_greatsword",
+  "r_finisher_hammer",
+  "r_finisher_bow",
+  "r_finisher_drop",
+  "r_grab",
+  "e_grab_head",
+  "e_greatsword_down",
+  "e_spear_down",
+  "e_spear_level",
+  "e_staff_level",
+  "e_staff_down",
+  "g_sneak_fantasy"
  ],
  "cases_per_job": 3
 }
