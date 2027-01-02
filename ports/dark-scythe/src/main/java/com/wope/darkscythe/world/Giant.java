@@ -10,6 +10,7 @@ import com.wope.armorrebalance.core.skill.Look;
 import com.wope.armorrebalance.core.skill.Skills;
 import com.wope.armorrebalance.world.Foe;
 import com.wope.armorrebalance.world.Move;
+import com.wope.darkscythe.Lent;
 import com.wope.darkscythe.Deeds;
 import com.wope.darkscythe.Souls;
 import com.wope.darkscythe.core.Core;
@@ -860,6 +861,11 @@ public final class Giant extends Servant {
             this.life = 0;
          }
       }
+   }
+
+   @Override
+   String gift() {
+      return Lent.GIANT;
    }
 
    @Override

@@ -6,6 +6,7 @@ import com.wope.armorrebalance.core.skill.Fx;
 import com.wope.armorrebalance.core.skill.Later;
 import com.wope.armorrebalance.core.skill.Look;
 import com.wope.armorrebalance.world.Move;
+import com.wope.darkscythe.Lent;
 import com.wope.darkscythe.Souls;
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -269,6 +270,11 @@ public final class Risen extends Servant {
          this.earth(8, 0.3);
          this.discard();
       }
+   }
+
+   @Override
+   String gift() {
+      return Lent.RISEN;
    }
 
    @Override

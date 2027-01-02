@@ -56,7 +56,7 @@ public final class Lent {
       share.whenAvailable(SPARES, (key, value) -> Foes.spares = (BiPredicate<Player, LivingEntity>)value);
    }
 
-   static boolean to(Entity e, String gift) {
+   public static boolean to(Entity e, String gift) {
       return has != null && e instanceof Player p && has.test(p, gift);
    }
 
