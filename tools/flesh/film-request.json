@@ -1,9 +1,15 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "850849e17525c4d6268ea798ed2ea44bba8f1ba3",
+ "new": "0318a21455735c80e9dc606220c8b34d8b4a5941",
  "cases": [
-  "z_fall_*"
+  "x_kill_*",
+  "x_fall_*",
+  "y_fall_frost_titan",
+  "y_fall_tide_titan",
+  "y_fall_cyclops",
+  "y_fall_duskstrider",
+  "y_fall_nehemoth"
  ],
- "cases_per_job": 6
+ "cases_per_job": 5
 }
