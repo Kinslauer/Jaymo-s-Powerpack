@@ -33629,3 +33629,7 @@ it always was. With a full stomach nothing changes; with an empty one they start
   a Death Sorcerer's bar at level 15, or from its scroll for others with death magic (`DeathsRaiment`).
 - `/kingdom reaper gift <move|all|none>` for trying them.
 - Built and tested by game tests; not played.
+
+## 0.28.86 (2027-01-02): Lighthouses no longer heap up the sea (#4669)
+
+When a lighthouse rose on its rock, the sea it pushed aside piled up round the tower in a tall hill of water, with the rowing boat on top. Now the water stays level. A lighthouse that is already standing in a world keeps its hill until somebody clears it.
