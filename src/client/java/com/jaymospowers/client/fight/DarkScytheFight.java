@@ -7,7 +7,8 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * The Dark Scythe (ports/dark-scythe) has blows of its own, and so do bare hands in the Suit of Death: while either is
- * out, combat mode stands aside, as both would answer the same click. Told by item name, so nothing is needed of it.
+ * out, combat mode stands aside, as both would answer the same click. So it does on the giant's shoulder, whatever is
+ * in hand: a click is his. Told by name, so nothing is needed of the mod.
  */
 public final class DarkScytheFight {
 	private static final String MOD = "darkscythe";
@@ -16,8 +17,11 @@ public final class DarkScytheFight {
 	private DarkScytheFight() {
 	}
 
-	/** Whether the next blow of {@code player} is the scythe's own, or the suit's. */
+	/** Whether the next blow of {@code player} is the scythe's own, the suit's, or the giant's. */
 	public static boolean fights(Player player) {
+		if (player.getVehicle() != null && BuiltInRegistries.ENTITY_TYPE.getKey(player.getVehicle().getType()).getNamespace().equals(MOD)) {
+			return true;
+		}
 		ItemStack main = player.getMainHandItem();
 		if (!main.isEmpty()) {
 			return ours(main);
