@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PP",
+    "PP",
+    "WW"
+  ],
+  "key": {
+    "W": "minecraft:birch_planks",
+    "P": "minecraft:paper"
+  },
+  "result": {
+    "count": 3,
+    "id": "jaymoskingdoms:birch_sliding_door"
+  }
+}

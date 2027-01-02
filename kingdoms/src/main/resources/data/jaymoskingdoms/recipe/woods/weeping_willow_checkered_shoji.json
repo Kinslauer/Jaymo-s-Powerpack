@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "jaymoskingdoms:weeping_willow_shoji",
+    "minecraft:stick"
+  ],
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:weeping_willow_checkered_shoji"
+  }
+}

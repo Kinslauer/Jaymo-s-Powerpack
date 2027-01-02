@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "jaymoskingdoms:block/woods/dark_cedar_slab"
+    },
+    "type=top": {
+      "model": "jaymoskingdoms:block/woods/dark_cedar_slab_top"
+    },
+    "type=double": {
+      "model": "jaymoskingdoms:block/woods/dark_cedar_planks"
+    }
+  }
+}

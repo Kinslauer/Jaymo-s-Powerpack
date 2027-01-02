@@ -1,0 +1,9 @@
+{
+  "parent": "jaymoskingdoms:block/woods/shoji_door_bottom_slide",
+  "textures": {
+    "2": "minecraft:block/mangrove_planks",
+    "3": "jaymoskingdoms:block/woods/opendoor_bottom",
+    "particle": "jaymoskingdoms:block/woods/mangrove_door_bottom",
+    "bottom": "jaymoskingdoms:block/woods/mangrove_door_bottom"
+  }
+}

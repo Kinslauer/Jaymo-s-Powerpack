@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "WPW",
+    "WPW"
+  ],
+  "key": {
+    "W": "jaymoskingdoms:weeping_willow_planks",
+    "P": "minecraft:paper"
+  },
+  "result": {
+    "count": 6,
+    "id": "jaymoskingdoms:weeping_willow_shoji"
+  }
+}

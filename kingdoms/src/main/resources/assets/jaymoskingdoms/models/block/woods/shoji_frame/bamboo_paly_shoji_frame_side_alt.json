@@ -1,0 +1,7 @@
+{
+  "parent": "jaymoskingdoms:block/woods/shoji_frame/template_shoji_frame_side_alt",
+  "textures": {
+    "edge": "minecraft:block/bamboo_planks",
+    "pane": "jaymoskingdoms:block/woods/shoji_frame/bamboo_paly_shoji_frame"
+  }
+}

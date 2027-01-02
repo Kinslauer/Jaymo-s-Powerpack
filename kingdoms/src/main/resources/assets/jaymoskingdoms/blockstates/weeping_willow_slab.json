@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "jaymoskingdoms:block/woods/weeping_willow_slab"
+    },
+    "type=top": {
+      "model": "jaymoskingdoms:block/woods/weeping_willow_slab_top"
+    },
+    "type=double": {
+      "model": "jaymoskingdoms:block/woods/weeping_willow_planks"
+    }
+  }
+}
