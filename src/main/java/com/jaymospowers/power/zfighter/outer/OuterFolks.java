@@ -115,6 +115,12 @@ public final class OuterFolks {
 		}
 	}
 
+	/** Which of their people has the {@code nth} place of a town ("world.cx.cz.n"), {@code before} others having had it: each name once round the houses. */
+	static int who(String place, int nth, int before) {
+		// (by the town, not the place: a place's number is the end of its name, and came out of the sum again)
+		return Math.floorMod(place.substring(0, place.lastIndexOf('.')).hashCode(), 8) + before * 3 + nth;
+	}
+
 	private static boolean comes(ServerLevel level, OuterPeople people, OuterTowns.Spot spot, String place, int nth) {
 		if (!level.isLoaded(spot.at()) || !level.areEntitiesLoaded(ChunkPos.containing(spot.at()).pack())) {
 			return false;
@@ -136,7 +142,7 @@ public final class OuterFolks {
 			return false;
 		}
 		// (the same one every time, till somebody else has the place)
-		int who = Math.floorMod(place.hashCode() * 31, 8) + level.getAttachedOrElse(BEFORE, Map.of()).getOrDefault(place, 0) * 3 + nth;
+		int who = who(place, nth, level.getAttachedOrElse(BEFORE, Map.of()).getOrDefault(place, 0));
 		folk.be(people, who, spot.does(), place, Component.literal(people.name(who)));
 		folk.snapTo(Vec3.atBottomCenterOf(spot.at()), level.getRandom().nextFloat() * 360.0F, 0.0F);
 		folk.setHomeTo(spot.at(), STRAYS);

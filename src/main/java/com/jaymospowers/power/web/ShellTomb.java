@@ -57,7 +57,7 @@ final class ShellTomb implements ShellThings.Thing {
 	private static final double HEALTH = 110.0, MORE = 14.0, BLOW = 9.0, PACE = 0.27, TALL = 0.45;
 	/** The threads: how far they reach, how often they pull (ticks), what they take and how much of that he keeps, and what's left somebody at the least. */
 	static final double REACH = 13.0;
-	private static final int PULLS = 12;
+	private static final int PULLS = 12, THREADS = 3;
 	private static final float TAKES = 1.0F, KEEPS = 1.5F, LEAVES = 4.0F;
 	/** This much light on him breaks them, for this long (ticks); and how much more a blow does then. */
 	private static final int BRIGHT = 12;
@@ -243,7 +243,7 @@ final class ShellTomb implements ShellThings.Thing {
 		boolean any = false;
 		for (LivingEntity body : level.getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(REACH), body -> drinkable(mob, body))) {
 			Vec3 at = body.position().add(0.0, body.getBbHeight() * 0.6, 0.0);
-			MagicFx.stroke(level, at, chest, new Vec3(0.0, 0.6, 0.0), 0.18F, RED, PULLS + 4);
+			threads(level, at, chest);
 			body.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, PULLS * 3, 2, false, false), mob);
 			if (body.getHealth() > LEAVES) {
 				// (it's drawn out of them, not struck: armour's no help, and it doesn't kill)
@@ -258,6 +258,17 @@ final class ShellTomb implements ShellThings.Thing {
 			mob.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, PULLS + 6, 2, false, false));
 			mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, PULLS + 2, 3, false, false));
 			level.playSound(null, chest.x, chest.y, chest.z, SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 1.6F, 0.6F);
+		}
+	}
+
+	/** The life drawn out of somebody at {@code from}: thin red threads, each with a sag or a bow of its own. */
+	private static void threads(ServerLevel level, Vec3 from, Vec3 to) {
+		Vec3 way = to.subtract(from).normalize(), side = new Vec3(-way.z, 0.0, way.x);
+		for (int i = 0; i < THREADS; i++) {
+			double off = i - (THREADS - 1) / 2.0;
+			// (from just before them, or the one drunk from has it across their whole view)
+			Vec3 at = from.add(way.scale(0.7)).add(side.scale(off * 0.16)).add(0.0, off * off * -0.08, 0.0);
+			MagicFx.stroke(level, at, to, side.scale(off * 0.5).add(0.0, 0.5 - 0.35 * i, 0.0), 0.05F, RED, PULLS + 4);
 		}
 	}
 
