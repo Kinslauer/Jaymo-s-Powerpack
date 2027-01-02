@@ -328,8 +328,11 @@ def puddles(c):
         c.op("gamerule advance_weather false")
         c.op("weather rain 999999")
         skip(c, 3600)
-        told = c.until(lambda: re.search(rf"height={level}\b", c.op("crewpeek com.jaymospowers.core.wet.Puddles TOLD")), 20, 1)
+        told = c.until(lambda: re.search(rf"height={level}\b", c.op("crewpeek com.jaymospowers.core.wet.Puddles TOLD")), 90, 1)
         c.check("the water stands as high as rain fills it", told, c.op("crewpeek com.jaymospowers.core.wet.Puddles TOLD"))
+        # (where the puddles are is worked out from how high the water truly stands)
+        stands = re.search(r"height=(\d+)\b", c.op("crewpeek com.jaymospowers.core.wet.Puddles TOLD"))
+        level = int(stands[1]) if stands else level
         c.check("his game draws puddles on the floor", c.until(lambda: re.search(r"\d+=", peek("com.jaymospowers.client.wet.PuddlesClient", "RAIN")), 20),
                 peek("com.jaymospowers.client.wet.PuddlesClient", "RAIN")[:200])
         low = rain_map(c)

@@ -1494,7 +1494,7 @@ def knife(c):
     c.op("effect give @s minecraft:resistance 120 1 true")
     c.op("gamemode survival @s")
     c.key("key.forward", 200)
-    words = []
+    words, sick = [], []
     stranger = lambda: [v for v in c.near("villager", 48) if v["name"] in ("Stranger", "Assassin")]
     off = lambda: [gap(p, (x, y, z)) for p in where(c, "tag=crew_folk")]
     try:
@@ -1511,13 +1511,16 @@ def knife(c):
                     c.look_at(s[0])
                 return hp(c) < before - .5
             c.until(struck, 24, .3)
+            # (it works for eight seconds only)
+            sick.append(c.op("data get entity @s active_effects"))
             for _ in range(8):
                 words.append(held(BUBBLES, "LAST_HEARD")); time.sleep(.3)
         c.hud(True)
         c.film("a stranger with empty hands walks up through the people; at arm's length he is all at once in black leathers with a blade out, a word over his head, and stabs. "
                "The people behind scream and run. Broken: he only stands there, or it is all lines in the chat", 27, comes)
+        c.note("about him: " + str([(v["kind"].split(":")[-1], v["name"], v["dist"]) for v in c.near("", 24)][:14]))
         c.check("the knife goes in", hp(c) < before - .5, f"health {before} to {hp(c)}")
-        c.check("the blade is poisoned", "poison" in c.op("data get entity @s active_effects"))
+        c.check("the blade is poisoned", "poison" in "".join(sick), sick)
         c.check("his cloak is off", any(v["name"] == "Assassin" for v in stranger()), [v["name"] for v in stranger()])
         c.check("he says a word to his mark", any(w in " ".join(words) for w in ("assassin.jaymoskingdoms.hiss", "Nothing personal", "Someone wants you dead", "good coin")), words[-1][:300] if words else "")
         ran = off()

@@ -109,6 +109,8 @@ class Cast:
             crew.op(f"execute in minecraft:overworld run fill {x - size} {y + low} {z - size} {x + size} {y + min(12, low + deep - 1)} {z + size} minecraft:air")
         # (the first day's midnight has a full moon, and one born with a tail turns into a Great Ape under it)
         crew.op("time set " + {"midnight": "90000"}.get(time_of_day, time_of_day))
+        # (held still by a scene that was cut short, the rain would never ease)
+        crew.op("gamerule advance_weather true")
         crew.op("weather clear 999999")
         crew.op(f"execute in minecraft:overworld run tp {self.me} {x} {y + 1} {z} 0 0")
         self.calm()
