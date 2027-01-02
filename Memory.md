@@ -2214,3 +2214,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2027-01-01 black-reef-rerecord: The film source is located on Andy's PC at the specified path.
 - 2027-01-01 black-reef-rerecord: Xanu appears at the rooftop, the ember glows, and the wings open at specific timestamps.
 - 2027-01-01 black-reef-rerecord: Drawn fight shots are referenced for further review.
+- 2027-01-01 black-reef-rerecord: Andy requested the drawn film first as it was not yet in the game.
+- 2027-01-01 black-reef-rerecord: The film was redrawn as version 3 and is now on hold.
+- 2027-01-01 black-reef-rerecord: The team must match this new version when the recording task starts.
