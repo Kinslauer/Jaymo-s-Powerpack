@@ -1,28 +1,17 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "72b7853d9f9deec66ba9158594a9cdc53ad82449",
+ "new": "d25a5d4f54709bb4cf764bf4ff7f2ea6facbc20e",
  "cases": [
-  "x_fall_golem",
-  "x_fall_frog",
-  "x_fall_piglet",
-  "x_fall_warden",
-  "x_fall_mud_golem",
-  "x_fall_villager",
-  "x_walk_woman",
-  "x_walk_guard",
-  "x_walk_goblin",
-  "x_walk_zombie",
-  "x_walk_skeleton",
-  "x_walk_villager",
-  "x_walk_witch",
-  "x_walk_piglin",
-  "k_finisher_stomp",
-  "k_finisher_off",
-  "k_finisher_sword",
-  "g_limp_sword",
-  "w_cloak_limp",
-  "w_backpack_limp"
+  "y_fall_reef_drake",
+  "y_fall_void_ray",
+  "y_fall_nehemoth",
+  "y_fall_froglin",
+  "y_fall_soulmass",
+  "y_fall_lantern_moth",
+  "y_fall_raevyx_dragon",
+  "y_stairs_froglin",
+  "y_stairs_raevyx_dragon"
  ],
  "cases_per_job": 3
 }
