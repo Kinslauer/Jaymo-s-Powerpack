@@ -49,6 +49,8 @@ public final class BeastBody {
 	private static final double GOES = 0.15, HASTES = 1.5, ALONE = 1.6;
 	/** In a hurry a foot goes nowhere for this much of its first tick and of its last. */
 	private static final double SETS = 0.5;
+	/** How far ahead a leg reaches for the ground as the body comes down (its own share). */
+	private static final double AHEAD = 0.4;
 	/** How much further a leg is drawn up in the air a tick (its own share). */
 	private static final double TUCKS = 0.045;
 	/** How far it turns in a tick (degrees): the game can spin a body that runs off right round in two or three. */
@@ -565,6 +567,14 @@ public final class BeastBody {
 				hang(i, under);
 			}
 		}
+		// (kept off each other once all of them have been carried along: until then the one beside it is still where it was)
+		for (int i = 0; i < 4; i++) {
+			if (airborne) {
+				apart(i);
+				sx[i] = fx[i];
+				sz[i] = fz[i];
+			}
+		}
 		if (!airborne) {
 			step();
 		}
@@ -728,6 +738,13 @@ public final class BeastBody {
 		// left behind a little, by the way it goes
 		double back = bound((vz * Quat.cos(a) - vx * Quat.sin(a)) * 0.02, 0.16 * l);
 		double ax = w[0] + Quat.sin(a) * back, az = w[2] - Quat.cos(a) * back;
+		double pace = Math.sqrt(vx * vx + vz * vz);
+		if (vy < 0.0 && far < l && pace * TICK > 0.02 * l) {
+			// coming down it reaches out for the ground ahead of it, the way it goes, for the body to come over it from there
+			double ahead = Math.min(AHEAD * l, pace * TICK * 0.9);
+			ax = w[0] + vx / pace * ahead;
+			az = w[2] + vz / pace * ahead;
+		}
 		// (carried along with the body, and brought under it a part of the way each tick)
 		double bx = fx[i] + vx * TICK, bz = fz[i] + vz * TICK;
 		fx[i] = bx + (ax - bx) * 0.45;
@@ -735,9 +752,6 @@ public final class BeastBody {
 		fy[i] = ry + tuck;
 		fyaw[i] = yaw + Figure.wrap(fyaw[i] - yaw) * 0.5;
 		within(i, MOST * 0.8);
-		apart(i);
-		sx[i] = fx[i];
-		sz[i] = fz[i];
 		landing = true;
 	}
 

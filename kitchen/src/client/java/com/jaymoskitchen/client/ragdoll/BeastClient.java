@@ -61,6 +61,8 @@ final class BeastClient {
 	private static final float IN = 0.5F, OUT = 1.0F / 6.0F, BACK = 0.34F;
 	/** The word of a shove comes ahead of the shove itself as it's seen (ticks); and the longest it goes on after its reel. */
 	private static final int AHEAD = 10, LATEST = 80;
+	/** A horse no further up than this was standing when it was struck. */
+	private static final float DOWN = 0.1F;
 	/** Moved further than this in a tick (blocks), it was put there. */
 	private static final double PUT = 3.0;
 	/** How badly a leg is hurt, as far as a client is told: only that it's under half. The other of the two is stood on, but shorter. */
@@ -141,6 +143,11 @@ final class BeastClient {
 		private final RagdollGround ground;
 		private int tickCount, since = AHEAD, reel;
 		private boolean catching, hurt, hid;
+		/**
+		 * The game has a horse rear when it's struck, half the way up in the first tick, and slide off on its hind hooves as it is
+		 * knocked along: one that catches its balance isn't drawn rearing.
+		 */
+		boolean keepsDown;
 		private double x, y, z;
 		private float weight, weightO, gate = 1.0F, gateO = 1.0F;
 		/** Which way its head is turned from the way the trunk is drawn (degrees). */
@@ -209,7 +216,19 @@ final class BeastClient {
 			}
 			this.reel = Math.max(this.reel - this.since, ticks);
 			this.since = 0;
-			this.catching = true;
+			this.catching = this.keepsDown = true;
+		}
+
+		private int unseen;
+		private boolean asleep;
+
+		/** As BalanceClient's. */
+		void look(LivingEntity entity) {
+			this.unseen = 0;
+			if (this.asleep) {
+				this.asleep = false;
+				this.body.place(entity.getX(), entity.getY(), entity.getZ(), entity.yBodyRot);
+			}
 		}
 
 		/** One tick along the way the game moved it. False once it's over. */
@@ -226,8 +245,16 @@ final class BeastClient {
 			this.nods = entity.getXRot();
 			this.until = ClientRagdolls.clock() + 1.0;
 			hurt(entity);
+			if (BalanceClient.drew && ++this.unseen > BalanceClient.UNSEEN) {
+				this.asleep = true;
+				this.catching = this.keepsDown = false;
+				return this.hurt;
+			}
 			this.walkO = this.walk;
 			gait(entity);
+			if (this.body.resting()) {
+				this.ground.forget();
+			}
 			this.body.tickFollowed(this.ground, this.x, this.y, this.z, entity.yBodyRot);
 			// (its legs go over to the game's walk while that goes on, so that is under way by then)
 			this.walk += Mth.clamp((this.catching && !this.body.walksOn() ? 0.0F : Math.min(WALK, entity.walkAnimation.speed())) - this.walk, -WALKS, WALKS);
@@ -242,7 +269,9 @@ final class BeastClient {
 			if (this.body.resting() && this.since > AHEAD || this.since > this.reel + LATEST) {
 				this.catching = false;
 			}
-			boolean over = !this.catching && !this.hurt;
+			// (it would go up all at once if this let go of it before the game does)
+			this.keepsDown &= this.catching || reared(entity, 1.0F) > 0.0F;
+			boolean over = !this.catching && !this.hurt && !this.keepsDown;
 			this.weightO = this.weight;
 			this.weight = Mth.clamp(this.weight + (over ? -OUT : IN), 0.0F, 1.0F);
 			this.gateO = this.gate;
@@ -325,9 +354,19 @@ final class BeastClient {
 
 	/** Whether {@code body} is one on four legs, standing free on them. */
 	static boolean onFours(LivingEntity body) {
+		return !(body instanceof AbstractHorse horse && horse.isStanding()) && free(body);
+	}
+
+	/** How far up on its hind legs the game has a horse (0 to 1). */
+	private static float reared(LivingEntity body, float partial) {
+		return body instanceof AbstractHorse horse ? horse.getStandAnim(partial) : 0.0F;
+	}
+
+	/** As {@link #onFours}, whether it rears or not. */
+	private static boolean free(LivingEntity body) {
 		if (!body.isAlive() || body.isSpectator() || body.isBaby() || body.isPassenger() || body.isVehicle() || body.isSleeping()
 			|| body.isInWater() || body.isInLava() || body.getPose() != Pose.STANDING && body.getPose() != Pose.CROUCHING
-			|| body instanceof TamableAnimal tame && tame.isInSittingPose() || body instanceof AbstractHorse horse && horse.isStanding()
+			|| body instanceof TamableAnimal tame && tame.isInSittingPose()
 			|| LivingRagdolls.isLimp(body) || MobRagdolls.isLimp(body) || GetUp.rising(body)) {
 			return false;
 		}
@@ -337,7 +376,7 @@ final class BeastClient {
 	/** Whether {@code body}'s kind goes on four legs at all. */
 	static boolean shaped(LivingEntity body) {
 		EntityDimensions size = body.getDimensions(Pose.STANDING);
-		return RagdollShapes.rig(body.getType(), size.width(), size.height()).shape == RagdollRig.Shape.QUADRUPED;
+		return RagdollShapes.of(body.getType(), size.width(), size.height()) == RagdollRig.Shape.QUADRUPED;
 	}
 
 	/** Its true proportions, or null if nobody has measured them. */
@@ -350,10 +389,11 @@ final class BeastClient {
 
 	/** As {@link BalanceClient#shove}. */
 	static boolean shove(LivingEntity entity, double vx, double vy, double vz, double height, float strength, int ticks, int seed) {
-		if (!onFours(entity)) {
+		Track track = TRACKS.get(entity.getId());
+		// (the blow itself has a horse rear, and the word of that comes first: only one that was up already is left to it)
+		if (!free(entity) || reared(entity, 0.0F) > DOWN && (track == null || !track.keepsDown)) {
 			return false;
 		}
-		Track track = TRACKS.get(entity.getId());
 		if (track == null) {
 			track = track(entity, seed, true);
 			if (track == null) {
@@ -472,7 +512,7 @@ final class BeastClient {
 			Int2ObjectMap.Entry<Track> e = all.next();
 			if (!(minecraft.level.getEntity(e.getIntKey()) instanceof LivingEntity entity)) {
 				all.remove();
-			} else if (!onFours(entity)) {
+			} else if (!(e.getValue().keepsDown ? free(entity) : onFours(entity))) {
 				if (entity.isDeadOrDying() || MobRagdolls.isLimp(entity) || LivingRagdolls.isLimp(entity)) {
 					LEFT.put(e.getIntKey(), e.getValue());
 				}

@@ -21,6 +21,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -85,6 +86,12 @@ public final class BalanceClient {
 	/** So long after its last hurt leg (ticks) a body is a sound one: the engine eases out of a limp in less. */
 	private static final int MENDED = 12;
 
+	/** A body nobody has looked at for this long (ticks) is left standing until someone does. */
+	static final int UNSEEN = 10;
+	/** Frames drawn since the last tick, and whether there were any before that one: a game that draws none has no one looking away. */
+	private static int frames;
+	static boolean drew;
+
 	private static final Int2ObjectMap<Track> TRACKS = new Int2ObjectOpenHashMap<>();
 	/** Bodies that went limp while they were catching their balance, till their ragdoll takes over from them. */
 	private static final Int2ObjectMap<Track> LEFT = new Int2ObjectOpenHashMap<>();
@@ -118,6 +125,9 @@ public final class BalanceClient {
 		final Tuck tuck = new Tuck();
 		private final float[] arms = new float[2], armsO = new float[2], armsTo = new float[2], armsGo = new float[2];
 		private boolean hid, armsSeen, fresh;
+		/** Ticks since it was last drawn; and it's been left standing since. */
+		private int unseen;
+		private boolean asleep;
 		/** How its arms were last drawn, if it's one that folds them. */
 		final BalanceDraw.Held held = new BalanceDraw.Held();
 		/** Its model folds its arms on its chest. */
@@ -176,6 +186,24 @@ public final class BalanceClient {
 			this.quiet = false;
 		}
 
+		/** It's drawn this frame. */
+		void look(LivingEntity entity) {
+			this.unseen = 0;
+			if (this.asleep) {
+				this.asleep = false;
+				this.body.place(entity.getX(), entity.getY(), entity.getZ(), entity.yBodyRot);
+			}
+		}
+
+		/** Nobody looks: a limp or a guard waits, and a stagger is over and done with. False if nothing's left to wait for. */
+		private boolean sleeps(LivingEntity entity) {
+			at(entity);
+			this.asleep = true;
+			this.catching = this.shownCatching = false;
+			boolean hurt = BodySigns.hurtLeg(entity, true) > 0.0F || BodySigns.hurtLeg(entity, false) > 0.0F;
+			return this.quiet && BodySigns.mayStand(entity) && (hurt && BalanceBody.WALKS_HURT || BodySigns.shieldUp(entity));
+		}
+
 		/** One tick along the way the game moved it. False once it's over. */
 		private boolean tick(LivingEntity entity) {
 			if (entity.tickCount == this.tickCount) {
@@ -186,6 +214,9 @@ public final class BalanceClient {
 			this.until = ClientRagdolls.clock() + 1.0;
 			if (this.useless || entity.distanceToSqr(this.x, this.y, this.z) > PUT * PUT) {
 				return false;
+			}
+			if (drew && !this.overScene && ++this.unseen > UNSEEN) {
+				return sleeps(entity);
 			}
 			double pace = Math.hypot(entity.getX() - this.x, entity.getZ() - this.z);
 			this.stood = pace < STANDS ? this.stood + 1 : 0;
@@ -205,6 +236,9 @@ public final class BalanceClient {
 				// set against what would push it straight back; walking, its steps are the game's
 				float yaw = entity.yBodyRot * Mth.DEG_TO_RAD;
 				this.body.brace(Mth.sin(yaw), -Mth.cos(yaw), BRACED, BRACE_TICKS);
+			}
+			if (this.body.resting()) {
+				this.ground.forget();
 			}
 			BalanceBody.State state = this.body.tickFollowed(this.ground, this.x, this.y, this.z, entity.yBodyRot);
 			this.since++;
@@ -328,6 +362,7 @@ public final class BalanceClient {
 		});
 		// (after the entities' own tick: where they stand now is where they're drawn at its end)
 		ClientTickEvents.END_CLIENT_TICK.register(BalanceClient::tick);
+		LevelRenderEvents.COLLECT_SUBMITS.register(context -> frames++);
 		ClientTickEvents.END_CLIENT_TICK.register(BeastClient::tick);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> clear());
 		ClientEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
@@ -456,6 +491,8 @@ public final class BalanceClient {
 	}
 
 	private static void tick(Minecraft minecraft) {
+		drew = frames > 0;
+		frames = 0;
 		if (TRACKS.isEmpty() && LEFT.isEmpty() && SEEN.isEmpty()) {
 			return;
 		}

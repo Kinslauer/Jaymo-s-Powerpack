@@ -203,7 +203,7 @@ public final class MobRagdolls {
 	/** Whether {@code entity} is built like a person (its ragdoll is a humanoid's): an NPC, for the floor rules. */
 	public static boolean humanoid(LivingEntity entity) {
 		EntityDimensions size = entity.getDimensions(Pose.STANDING);
-		return RagdollShapes.rig(entity.getType(), size.width(), size.height()).shape == RagdollRig.Shape.HUMANOID;
+		return RagdollShapes.of(entity.getType(), size.width(), size.height()) == RagdollRig.Shape.HUMANOID;
 	}
 
 	/** A fall that hurt this much (or took this share of its health) knocks a mob limp, as it does a player. */

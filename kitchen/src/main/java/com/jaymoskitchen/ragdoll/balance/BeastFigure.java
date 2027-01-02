@@ -5,8 +5,14 @@ package com.jaymoskitchen.ragdoll.balance;
  * time between ticks and only then are the legs worked out, so a foot that stands on a spot is on it in every frame.
  */
 final class BeastFigure {
-	/** How far a leg may be drawn up into its socket before its knee folds (texels). */
-	private static final double SLIDES = 0.8, STUBBY = 1.0;
+	/**
+	 * How far a leg may be drawn up into its socket (texels), and at the most this share of itself. A knee bends by sixty degrees for
+	 * the first texel that its foot comes up and by little for the next: so the socket takes most of the first, and the knee bends
+	 * evenly with the height instead ({@link #drawn}).
+	 */
+	private static final double SLIDES = 1.6, SLIDES_OF = 0.14, STUBBY = 1.0;
+	/** The furthest that a knee bends evenly, radians (the half of it is what the leg's upper part turns). */
+	private static final double EVENLY = 1.3;
 	/** How far a tipped sole's edge may be in the ground before the leg is lifted for it (texels): less than can be seen. */
 	private static final double EDGE = 0.35;
 	/** The most the lower half of a leg turns against the way from its joint to its sole, radians. */
@@ -150,12 +156,16 @@ final class BeastFigure {
 		across = out;
 		thigh = shin = lying = along;
 		drawnUp = 0.0;
-		double d = Math.sqrt(down * down + soleZ * soleZ), slide = (b.stubby ? STUBBY : SLIDES) * b.pixel;
-		if (d >= l - slide || b.stubby) {
+		double d = Math.sqrt(down * down + soleZ * soleZ);
+		if (b.stubby) {
 			// (hardly longer than it's thick, a leg has no knee to fold: that is all it gives)
-			drawnUp = Math.max(0.0, Math.min(slide, l - d));
+			drawnUp = Math.max(0.0, Math.min(STUBBY * b.pixel, l - d));
 			return;
 		}
+		if (l - d < 1.0E-4) {
+			return;
+		}
+		double slide = drawn(l, l - d, Math.min(SLIDES * b.pixel, SLIDES_OF * l));
 		// the joint drawn up, the lower half tipped till the upper half just reaches it
 		drawnUp = slide;
 		double bendsTo = i < 2 ? -1.0 : 1.0;
@@ -172,6 +182,12 @@ final class BeastFigure {
 		shin = along + bendsTo * (low + high) * 0.5;
 		reach(b, i, px, py, pz, shin, half, jy, jz);
 		thigh = StrictMath.atan2(kneeZ, kneeDown);
+	}
+
+	/** How much of it a leg {@code l} long that has to be {@code shorter} is drawn up, {@code most} at the most: what its evenly bending knee leaves. */
+	private static double drawn(double l, double shorter, double most) {
+		double bends = Math.min(EVENLY, shorter * Math.sqrt(2.0 / (l * most)));
+		return Math.max(0.0, Math.min(most, shorter - l * (1.0 - Quat.cos(bends * 0.5))));
 	}
 
 	private double kneeZ, kneeDown;

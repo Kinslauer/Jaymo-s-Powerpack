@@ -71,7 +71,7 @@ public final class BalanceShoves {
 		EntityDimensions size = body.getDimensions(Pose.STANDING);
 		return body.isAlive() && !body.isBaby() && !body.isPassenger() && !body.isVehicle() && !body.isSleeping() && !body.isInWater()
 			&& !body.isInLava() && !LivingRagdolls.isLimp(body) && !MobRagdolls.isLimp(body) && !GetUp.rising(body)
-			&& RagdollShapes.rig(body.getType(), size.width(), size.height()).shape == RagdollRig.Shape.QUADRUPED;
+			&& RagdollShapes.of(body.getType(), size.width(), size.height()) == RagdollRig.Shape.QUADRUPED;
 	}
 
 	private static double cut(double speed) {

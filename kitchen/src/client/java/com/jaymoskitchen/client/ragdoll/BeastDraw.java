@@ -15,6 +15,7 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.EquineRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -112,6 +113,8 @@ final class BeastDraw {
 		BeastClient.Track track = BeastClient.get(entity);
 		if (track == null) {
 			BeastClient.seen(entity);
+		} else {
+			track.look(entity);
 		}
 		if (track == null || track.idle()) {
 			BalanceDraw.clear(state, KEY);
@@ -142,6 +145,10 @@ final class BeastDraw {
 		Frame frame = state.getData(KEY);
 		if (frame == null) {
 			return;
+		}
+		if (frame.track.keepsDown && state instanceof EquineRenderState horse) {
+			// (here: its own renderer fills that in after the others have had their look at it)
+			horse.standAnimation = 0.0F;
 		}
 		if (state.deathTime > 0.0F || PackRig.of(model) || !legs(model.root())) {
 			frame.share = 0.0F;

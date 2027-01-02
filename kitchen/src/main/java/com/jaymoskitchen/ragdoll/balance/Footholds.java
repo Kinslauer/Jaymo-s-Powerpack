@@ -5,6 +5,8 @@ final class Footholds {
 	static final double NONE = Double.NEGATIVE_INFINITY;
 
 	private final Ground.Solids solids = new Ground.Solids();
+	/** The same with every stack of blocks as one box: that's all {@link #top} has to know of them. */
+	private final Ground.Solids tops = new Ground.Solids();
 	/** Half the side of a sole, blocks. */
 	private final double half;
 	private final double size;
@@ -28,13 +30,32 @@ final class Footholds {
 		solids.clear();
 		double r = 1.9 * size, down = 2.4 * size, up = 2.2 * size;
 		ground.solids(cx - r, cy - down, cz - r, cx + r, cy + up, cz + r, solids);
+		stacks();
+	}
+
+	/**
+	 * Joins each box to the one of the same width right on top of it. What {@link #top} finds stays the same: the topmost
+	 * of a stack is the one stood on, and a stack that goes up past there fills the space whichever of its boxes does.
+	 */
+	private void stacks() {
+		tops.clear();
+		double[] d = solids.at;
+		for (int i = 0, o = 0; i < solids.count; i++, o += 6) {
+			double[] t = tops.at;
+			int last = (tops.count - 1) * 6;
+			if (last >= 0 && t[last] == d[o] && t[last + 2] == d[o + 2] && t[last + 3] == d[o + 3] && t[last + 5] == d[o + 5] && t[last + 4] == d[o + 1]) {
+				t[last + 4] = d[o + 4];
+			} else {
+				tops.add(d[o], d[o + 1], d[o + 2], d[o + 3], d[o + 4], d[o + 5]);
+			}
+		}
 	}
 
 	/** The highest top at or below {@code most} under a point; NaN if something solid fills the space just above {@code most}. */
 	private double top(double px, double pz, double most) {
 		double best = NONE;
-		double[] d = solids.at;
-		for (int i = 0, o = 0; i < solids.count; i++, o += 6) {
+		double[] d = tops.at;
+		for (int i = 0, o = 0; i < tops.count; i++, o += 6) {
 			if (px <= d[o] || px >= d[o + 3] || pz <= d[o + 2] || pz >= d[o + 5]) {
 				continue;
 			}

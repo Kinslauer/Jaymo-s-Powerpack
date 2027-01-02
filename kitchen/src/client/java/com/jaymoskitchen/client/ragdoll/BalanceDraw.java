@@ -307,7 +307,9 @@ public final class BalanceDraw {
 		BalanceClient.Track track = BalanceClient.get(entity);
 		// (your own body in first person keeps still: the view doesn't sway with it)
 		boolean eyes = entity == Minecraft.getInstance().getCameraEntity() && Minecraft.getInstance().options.getCameraType().isFirstPerson();
-		if (track == null && !eyes) {
+		if (track != null) {
+			track.look(entity);
+		} else if (!eyes) {
 			BalanceClient.seen(entity);
 		}
 		if (track == null || eyes || track.idle()) {
