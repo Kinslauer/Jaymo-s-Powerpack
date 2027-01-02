@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "count=1": {
+      "model": "jaymoskingdoms:block/shore/basket"
+    },
+    "count=2": {
+      "model": "jaymoskingdoms:block/shore/basket2"
+    },
+    "count=3": {
+      "model": "jaymoskingdoms:block/shore/basket3"
+    },
+    "count=4": {
+      "model": "jaymoskingdoms:block/shore/basket4"
+    }
+  }
+}

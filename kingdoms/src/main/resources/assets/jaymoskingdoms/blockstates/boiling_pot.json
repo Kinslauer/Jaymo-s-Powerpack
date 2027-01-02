@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "jaymoskingdoms:block/shore/boiling_pot"
+    },
+    "hanging=true": {
+      "model": "jaymoskingdoms:block/shore/boiling_pot_hanging"
+    }
+  }
+}

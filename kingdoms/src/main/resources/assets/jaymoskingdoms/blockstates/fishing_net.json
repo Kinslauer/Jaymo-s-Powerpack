@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,upper=false": {
+      "model": "jaymoskingdoms:block/shore/fishing_net",
+      "y": 90
+    },
+    "facing=east,upper=false": {
+      "model": "jaymoskingdoms:block/shore/fishing_net"
+    },
+    "facing=south,upper=false": {
+      "model": "jaymoskingdoms:block/shore/fishing_net",
+      "y": 270
+    },
+    "facing=west,upper=false": {
+      "model": "jaymoskingdoms:block/shore/fishing_net",
+      "y": 180
+    },
+    "facing=north,upper=true": {
+      "model": "jaymoskingdoms:block/shore/fishing_net",
+      "y": 90
+    },
+    "facing=east,upper=true": {
+      "model": "jaymoskingdoms:block/shore/fishing_net"
+    },
+    "facing=south,upper=true": {
+      "model": "jaymoskingdoms:block/shore/fishing_net",
+      "y": 270
+    },
+    "facing=west,upper=true": {
+      "model": "jaymoskingdoms:block/shore/fishing_net",
+      "y": 180
+    }
+  }
+}
