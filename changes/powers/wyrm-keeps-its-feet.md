@@ -6,6 +6,7 @@
   in between and the body rising and falling once a round. No leg could step quickly enough, so they slid and whipped, the more the faster it went.
 - **Setting off and stopping**: feet are picked up and come down by degrees, and it goes straight on bounding after a fast landing. Lifted feet hold their toes up;
   they hung down and dragged over the ground.
+- **Off at full speed from standing**: it springs off all four feet into its bounds, where it used to leave its feet behind and snatch them after it.
 - It carries its body a little lower at a run, so its legs reach. The Elder Wyrm moves the same way.
 - Only drawing: no hitbox, speed or timing changed.
 - `WyrmSteps` (new), `EnderBody`, `XenoMotion`, `UltimateElderWyrm`, `XenoFormModels`.

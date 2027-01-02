@@ -41,6 +41,12 @@ public final class LimpHands {
 	 * would have it by this much in a tick with the grip on the ground, and by this much with that so high over it (radians; blocks).
 	 */
 	private static final float LYING = 0.05F, LIFTED = 0.52F, HIGH = 0.9F;
+	/** With the grip nearer to the ground than this (blocks) it falls flat, by so much in a tick at the most (radians). */
+	private static final float FALLS_FROM = 0.45F, FALLS = 0.15F;
+	/** What's no further from the grip than this, of its length, doesn't tip it: a pommel or a guard on the ground holds it up a little instead. And it's never turned by more than so much in a tick (radians). */
+	private static final float SHORT = 0.35F, GOES = 0.6F;
+	/** Its ends are what's further from the grip than this (of its length). */
+	private static final float ENDS = 0.8F;
 	/** Not drawn for this long (ticks), it's as the hand has it. */
 	private static final float FORGOTTEN = 5.0F;
 
@@ -165,6 +171,7 @@ public final class LimpHands {
 		try {
 			Quaternionf turn = Scratch.turn(), by = Scratch.turn(), best = Scratch.turn(), hand = at.getNormalizedRotation(Scratch.turn());
 			Lain lain = lain(state, limp, rise, right, hand);
+			float longest = longest(), goes = Float.MAX_VALUE;
 			if (lain != null) {
 				float high = Mth.clamp((y - floor) / HIGH, 0.0F, 1.0F), most = Mth.lerp(high * high * (3.0F - 2.0F * high), LYING, LIFTED) * lain.since;
 				float off = 2.0F * (float) Math.acos(Math.min(Math.abs(lain.before.dot(hand)), 1.0F));
@@ -172,13 +179,21 @@ public final class LimpHands {
 					turn.set(lain.before).slerp(hand, most / off).mul(by.set(hand).conjugate()).normalize();
 					turned(turn);
 				}
+				goes = Math.max(most, GOES * lain.since);
 			}
 			float over = -Float.MAX_VALUE;
 			float out = (float) Math.sqrt(outX * outX + outZ * outZ), low = 0.0F;
 			outX = out > 1.0E-3F ? outX / out : 1.0F;
 			outZ = out > 1.0E-3F ? outZ / out : 0.0F;
+			float falls = lain == null ? 0.0F : FALLS * lain.since * (1.0F - BalanceDraw.smooth((y - floor) / FALLS_FROM));
+			int end = falls > 0.0F ? end(longest * ENDS, 1.0F) : -1;
+			if (end >= 0 && corners[end + 1] > 0.0F) {
+				tip(by, end, outX, outZ, -Math.min(falls, (float) Math.asin(Mth.clamp(corners[end + 1] / length(end), 0.0F, 1.0F))));
+				turn.premul(by);
+				turned(by);
+			}
 			for (int i = 0; i <= TRIES; i++) {
-				int lowest = lowest();
+				int lowest = end(longest * SHORT, -1.0F);
 				low = lowest < 0 ? 0.0F : corners[lowest + 1] - least;
 				if (low > over) {
 					over = low;
@@ -187,20 +202,28 @@ public final class LimpHands {
 				if (low >= -1.0E-4F || i == TRIES) {
 					break;
 				}
-				float cx = corners[lowest], cy = corners[lowest + 1], cz = corners[lowest + 2], flat = (float) Math.sqrt(cx * cx + cz * cz);
-				float length = (float) Math.sqrt(flat * flat + cy * cy), away = Math.max(0.0F, STRAIGHT * length - flat);
-				float fx = cx + outX * away, fz = cz + outZ * away, f = (float) Math.sqrt(fx * fx + fz * fz);
-				if (f < 1.0E-5F) {
+				float length = length(lowest);
+				if (length < 1.0E-5F) {
 					break;
 				}
-				double raised = Math.asin(Mth.clamp(least / length, -1.0F, 1.0F)) - Math.asin(Mth.clamp(cy / length, -1.0F, 1.0F));
-				by.rotationAxis((float) raised, -fz / f, 0.0F, fx / f);
+				tip(by, lowest, outX, outZ, (float) (Math.asin(Mth.clamp(least / length, -1.0F, 1.0F)) - Math.asin(Mth.clamp(corners[lowest + 1] / length, -1.0F, 1.0F))));
 				turn.premul(by);
 				turned(by);
 			}
 			// (one that can't lie clear at both ends lies as well as it can, and only then a little over the hand)
+			turned(by.set(best).mul(turn.conjugate()));
 			turn.set(best);
-			low = over;
+			if (lain != null) {
+				float off = 2.0F * (float) Math.acos(Math.min(Math.abs(by.set(turn).mul(hand).normalize().dot(lain.before)), 1.0F));
+				if (off > goes) {
+					// (that isn't all done in one go: it's lifted clear meanwhile)
+					best.set(lain.before).slerp(by, goes / off).mul(by.set(hand).conjugate()).normalize();
+					turned(by.set(best).mul(turn.conjugate()));
+					turn.set(best);
+				}
+			}
+			int lowest = end(0.0F, -1.0F);
+			low = lowest < 0 ? 0.0F : corners[lowest + 1] - least;
 			if (lain != null) {
 				lain.now.set(turn).mul(hand).normalize();
 			}
@@ -232,10 +255,36 @@ public final class LimpHands {
 		corners[count++] = CORNER.z;
 	}
 
-	private static int lowest() {
+	/** The turn that lifts (or, less than nothing, lowers) corner {@code c} by {@code angle}, out to the side if it's straight over or under the grip. */
+	private static void tip(Quaternionf by, int c, float outX, float outZ, float angle) {
+		float cx = corners[c], cz = corners[c + 2], away = Math.max(0.0F, STRAIGHT * length(c) - (float) Math.sqrt(cx * cx + cz * cz));
+		float fx = cx + outX * away, fz = cz + outZ * away, f = (float) Math.sqrt(fx * fx + fz * fz);
+		if (f < 1.0E-5F) {
+			by.identity();
+		} else {
+			by.rotationAxis(angle, -fz / f, 0.0F, fx / f);
+		}
+	}
+
+	/** How far corner {@code c} is from the grip (blocks). */
+	private static float length(int c) {
+		return (float) Math.sqrt(corners[c] * corners[c] + corners[c + 1] * corners[c + 1] + corners[c + 2] * corners[c + 2]);
+	}
+
+	/** How far its furthest corner is. */
+	private static float longest() {
+		float most = 0.0F;
+		for (int c = 0; c < count; c += 3) {
+			most = Math.max(most, length(c));
+		}
+		return most;
+	}
+
+	/** Of the corners at least so {@code far} from the grip, the highest ({@code way} 1) or the lowest (-1); -1 for none. */
+	private static int end(float far, float way) {
 		int at = -1;
 		for (int c = 0; c < count; c += 3) {
-			if (at < 0 || corners[c + 1] < corners[at + 1]) {
+			if ((at < 0 || corners[c + 1] * way > corners[at + 1] * way) && length(c) >= far) {
 				at = c;
 			}
 		}

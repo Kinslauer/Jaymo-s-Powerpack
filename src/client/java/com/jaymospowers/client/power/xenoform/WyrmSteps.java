@@ -22,7 +22,9 @@ final class WyrmSteps {
 	 * Faster than this (pixels a tick) no leg steps quickly enough: it bounds, its feet clear of the ground by so much but for a touch each round, until
 	 * it's slower than the next again. A round takes so many ticks, with so much of a stride to each side, and it goes over to that in so many.
 	 */
-	private static final float BOUNDS = 11F, BOUNDED = 9.5F, CLEAR = 5F, ROUND = 11F, BOUND_HALF = 18.0F, TAKES_OFF = 4.5F;
+	private static final float BOUNDS = 11F, BOUNDED = 9.5F, CLEAR = 5F, ROUND = 11F, BOUND_HALF = 22.0F, TAKES_OFF = 4.5F;
+	/** Faster than this (pixels a tick) straight from standing it springs off all four feet, and goes on at a bound for at least as long as that takes, unless it's slower than the next. */
+	private static final float SPRINGS = BOUNDED, SPENT = 4F;
 	/** In the air the feet get this much nearer to where they reach down to in a tick. */
 	private static final float LETS_GO = 0.3F;
 	/** Farther than this in one go (pixels) it was put there. */
@@ -54,7 +56,7 @@ final class WyrmSteps {
 	float leap;
 	private float pace, age = Float.NaN;
 	private double x, z;
-	private boolean ground = true;
+	private boolean ground = true, springs;
 	/** How far it has gone over to bounding (0 to 1), or under 0 when it doesn't. */
 	private float bounds = -1.0F;
 
@@ -68,6 +70,7 @@ final class WyrmSteps {
 		}
 		this.cycle = this.run = this.pace = this.leap = 0.0F;
 		this.bounds = -1.0F;
+		this.springs = false;
 		this.ground = true;
 	}
 
@@ -92,6 +95,11 @@ final class WyrmSteps {
 		}
 		// (going sideways it steps as if ahead: its legs only swing along it)
 		float gone = ahead < -0.3F * far ? -far : far, most = (float) Math.pow(0.5F, dt);
+		if (ground && this.ground && this.pace < STILL && Math.abs(gone) > SPRINGS * dt) {
+			// (stood where they are, its feet would be left behind in one go)
+			this.pace = Math.abs(gone) / dt;
+			this.springs = true;
+		}
 		this.pace = Math.abs(gone) / dt + (this.pace - Math.abs(gone) / dt) * most;
 		float fast = Math.max(0.0F, Math.min(1.0F, (this.pace - RUNS_FROM) / (RUNS - RUNS_FROM)));
 		this.run = fast * fast * (3.0F - 2.0F * fast);
@@ -108,7 +116,7 @@ final class WyrmSteps {
 				this.swing[i] = 0.0F;
 			}
 			this.cycle = wrap(this.cycle + goes * 0.3F);
-			this.ground = false;
+			this.ground = this.springs = false;
 			this.bounds = -1.0F;
 			return;
 		}
@@ -120,7 +128,8 @@ final class WyrmSteps {
 				return;
 			}
 		}
-		if (this.pace > (this.bounds < 0.0F ? BOUNDS : BOUNDED)) {
+		this.springs &= this.bounds < 1.0F && this.pace > SPENT;
+		if (this.springs || this.pace > (this.bounds < 0.0F ? BOUNDS : BOUNDED)) {
 			bound(dt, pace, gone < 0.0F, rest, lift);
 			return;
 		}
