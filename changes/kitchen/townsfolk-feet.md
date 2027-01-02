@@ -6,3 +6,6 @@
 - **Animals**: knees turn back and whip less as they catch a side shove, and running feet are picked up and set down more briskly, so they slide less.
   (`BeastBody`, `BeastFigure`, `BeastGait`)
 - **Illagers limp or getting up**: the coat rides up on a raised thigh instead of letting it through. (`Apart`)
+- **Broad townsfolk and players stand with straight legs** again in a stance: their floor was taken to be up at their ankles. (`StepClear`, in both mods)
+- **Running animals**: each foot keeps its own place on the ground until it's picked up. (`BeastGait`, `BeastDraw`)
+- **Someone shoved right round** comes about over a few ticks with their head still looking ahead, not in one. (`BalanceBody`, `BalanceDraw`)

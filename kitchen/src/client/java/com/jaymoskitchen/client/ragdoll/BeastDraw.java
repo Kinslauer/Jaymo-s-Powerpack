@@ -111,30 +111,24 @@ final class BeastDraw {
 		private double pixel;
 		private int tick = Integer.MIN_VALUE, known;
 		/** How far it goes in a tick (blocks), evened out a little. */
-		private double goes;
+		private double goes, went;
 		/** Its model's legs, as {@link #ROOMS} has them, once it has been drawn. */
 		private float @Nullable [] legs;
 		/** This frame's: how far before the last tick it is, and how much of its walk the game has it in. */
 		private float before, speed;
-		/** How much of its walk is ours and not the game's own, at this tick and the one before, and this frame. */
-		private float ours = 1.0F, oursO = 1.0F, shown;
 		private boolean baby;
 
 		/** One tick. */
 		private void tick() {
 			float[] l = legs;
 			gait.legs(l[2] * pixel, l[3] * pixel, l[4] * pixel, l[5] * pixel, l[0], l[1], pixel);
-			gait.tick(goes);
-			// racing on short legs they'd only flicker. The game's own walk throws them out wide, and thin ones hardly touch the ground then
-			boolean thin = l[3] + l[5] < THIN * (l[2] + l[4]);
-			boolean races = thin && goes > (ours < 1.0F ? RACES * 0.9 : RACES) * (l[2] + l[4]) * 0.5 * pixel;
-			oursO = ours;
-			ours = Mth.clamp(ours + (races ? -GIVES : GIVES), 0.0F, 1.0F);
+			gait.off(l[6] * pixel, l[7] * pixel);
+			gait.tick(goes, went);
 		}
 
 		/** Whether its walk is ours. */
 		boolean walks() {
-			return front != 0.0F && legs != null && ours > 0.5F;
+			return front != 0.0F && legs != null;
 		}
 	}
 
@@ -142,9 +136,6 @@ final class BeastDraw {
 	private static final RenderStateDataKey<Pace> PACE = RenderStateDataKey.create(() -> "jaymoskitchen:beast_pace");
 	/** Of the way to how fast it goes now, in a tick. And no leg is ours that's further than this (radians) from where the game's walk has it. */
 	private static final double EVENS = 0.7, OFF = 0.03;
-	/** From so fast (legs a tick) one whose legs are no thicker than this (half of it, of their length) races, as the game has it; and how much of that it takes on in a tick. */
-	private static final double RACES = 0.72, THIN = 0.14;
-	private static final float GIVES = 0.5F;
 
 	/** {@code entity}'s pace at this tick. */
 	static Pace pace(LivingEntity entity) {
@@ -152,6 +143,7 @@ final class BeastDraw {
 		if (pace.tick != entity.tickCount) {
 			double goes = Math.hypot(entity.getX() - entity.xo, entity.getZ() - entity.zo);
 			pace.goes = entity.tickCount == pace.tick + 1 ? pace.goes + (goes - pace.goes) * EVENS : goes;
+			pace.went = goes;
 			pace.tick = entity.tickCount;
 			if (--pace.known < 0) {
 				pace.known = 20;
@@ -191,9 +183,8 @@ final class BeastDraw {
 	static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
 		BalanceDraw.clear(state, INWARDS);
 		Pace pace = pace(entity);
-		if (pace.front != 0.0F && state.walkAnimationSpeed >= 0.01F) {
+		if (pace.front != 0.0F && (state.walkAnimationSpeed >= 0.01F || !pace.gait.closed())) {
 			pace.before = partialTicks - 1.0F;
-			pace.shown = pace.oursO + (pace.ours - pace.oursO) * partialTicks;
 			pace.speed = Math.min(1.0F, state.walkAnimationSpeed);
 			state.setData(PACE, pace);
 		} else {
@@ -286,7 +277,7 @@ final class BeastDraw {
 	 * legs, each time its model has been animated. And where we know the game's walk, it gets one whose feet don't slide ({@link BeastGait}).
 	 */
 	static void walks(Model<?> model, EntityRenderState renderState) {
-		if (!(renderState instanceof LivingEntityRenderState state) || state.deathTime > 0.0F || state.walkAnimationSpeed < 0.01F
+		if (!(renderState instanceof LivingEntityRenderState state) || state.deathTime > 0.0F || state.walkAnimationSpeed < 0.01F && state.getData(PACE) == null
 			|| state.getData(RagdollPose.KEY) != null || state.getData(RisePose.KEY) != null) {
 			return;
 		}
@@ -315,13 +306,13 @@ final class BeastDraw {
 			float rest = leg.getInitialPose().xRot(), swing = leg.xRot - rest;
 			// (forward is under 0)
 			float kept = (float) (i < 2 ? BeastBuild.keeps(swing, most[0]) : -BeastBuild.keeps(-swing, most[1]));
-			if (pace != null && pace.shown > 0.0F) {
-				float shows = Math.min(1.0F, state.walkAnimationSpeed), share = Math.min(1.0F, shows / Math.max(0.01F, pace.speed));
+			if (pace != null) {
+				float shows = Math.min(1.0F, state.walkAnimationSpeed), share = pace.speed < 0.01F ? 1.0F : Math.min(1.0F, shows / pace.speed);
 				float game = (i < 2 ? pace.front : pace.hind) * (i == 0 || i == 3 ? -shows : shows) * Mth.cos(state.walkAnimationPos * BeastClient.ROUND);
 				if (Math.abs(swing - game) < OFF) {
 					double turn = pace.gait.turn(i, pace.before);
-					leg.xRot = rest + Mth.lerp(pace.shown, kept, (float) turn * share);
-					leg.y += (float) (pace.gait.lower(i, pace.before, turn) / pace.pixel) * share * pace.shown;
+					leg.xRot = rest + (float) turn * share;
+					leg.y += (float) (pace.gait.lower(i, pace.before, turn) / pace.pixel) * share;
 					continue;
 				}
 			}
@@ -358,7 +349,8 @@ final class BeastDraw {
 		float between = Math.min(middle[2] - middle[0], middle[3] - middle[1]);
 		double[] most = between <= half[0] + half[2] ? null : BeastBuild.inwards(between, length[0], half[0], length[2], half[2], 1.0);
 		float none = Float.POSITIVE_INFINITY;
-		return new float[] {most == null ? none : (float) most[0], most == null ? none : (float) most[1], length[0], half[0], length[2], half[2]};
+		return new float[] {most == null ? none : (float) most[0], most == null ? none : (float) most[1], length[0], half[0], length[2], half[2],
+			middle[0] - root.getChild(LEGS[0]).getInitialPose().z(), middle[2] - root.getChild(LEGS[2]).getInitialPose().z()};
 	}
 
 	/** After the model has animated and every other pose has been set: the head, and the legs against the trunk's lean. */

@@ -745,8 +745,9 @@ public final class BeastSimCheck {
 				gait.legs(b.build);
 				went = true;
 			}
-			goes += (Math.hypot(nx - x, nz - z) - goes) * 0.7;
-			gait.tick(goes);
+			double real = Math.hypot(nx - x, nz - z);
+			goes += (real - goes) * 0.7;
+			gait.tick(goes, real);
 			body.gait(gait);
 		}
 

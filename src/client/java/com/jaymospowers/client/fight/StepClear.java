@@ -194,7 +194,8 @@ final class StepClear {
 
 	/** The level {@code y} (seen from the eye) as a model at {@code at} has it; good until it's asked again. */
 	static Vector4f floor(float y, Matrix4f at) {
-		float pixel = (float) Math.cbrt(Math.abs(at.determinant3x3())) / 16.0F;
+		// (up and down: a body can be wider than it's tall, and by the mean of the two its floor was up at its ankles)
+		float pixel = (float) Math.sqrt(at.m01() * at.m01() + at.m11() * at.m11() + at.m21() * at.m21()) / 16.0F;
 		Vector3f down = BACK.set(at).invert().getNormalizedRotation(ROUND).transform(DOWN.set(0.0F, -1.0F, 0.0F));
 		return LEVEL.set(down, (at.m31() - y) / pixel);
 	}

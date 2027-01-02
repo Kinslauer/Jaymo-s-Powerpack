@@ -133,7 +133,8 @@ final class StepClear {
 		if (Double.isNaN(track.floor)) {
 			return null;
 		}
-		float pixel = (float) Math.cbrt(Math.abs(at.determinant3x3())) / 16.0F;
+		// (up and down: broad townsfolk are wider than they are tall, and by the mean of the two their floor was up at their ankles)
+		float pixel = (float) Math.sqrt(at.m01() * at.m01() + at.m11() * at.m11() + at.m21() * at.m21()) / 16.0F;
 		Vector3f down = BACK.set(at).invert().getNormalizedRotation(ROUND).transform(ALONG.set(0.0F, -1.0F, 0.0F));
 		return GROUND.set(down, (at.m31() - (float) (track.floor - eye.y)) / pixel);
 	}

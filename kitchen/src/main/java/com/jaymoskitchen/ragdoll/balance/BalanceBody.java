@@ -324,6 +324,9 @@ public final class BalanceBody {
 		return state;
 	}
 
+	/** How far it turns in a tick (degrees): the game can turn one it shoves right round in a single one, with its feet still on their spots. */
+	private static final double PIVOTS = 30.0;
+
 	/** One tick of following the game: where it is drawn at the end of this tick, and its body yaw in degrees. */
 	public State tickFollowed(Ground ground, double x, double y, double z, float yaw) {
 		free = false;
@@ -331,6 +334,11 @@ public final class BalanceBody {
 		if (dx * dx + dy * dy + dz * dz > 9.0 * size * size) {
 			place(x, y, z, yaw);
 			return state;
+		}
+		if (!resting && Math.abs(dyaw) > PIVOTS) {
+			// (still coming round to the way the game has it: its walk can't have it back yet)
+			dyaw = Math.copySign(PIVOTS, dyaw);
+			evenly = 0;
 		}
 		double nvx = dx / TICK, nvz = dz / TICK;
 		double was = Math.sqrt(rvx * rvx + rvz * rvz), is = Math.sqrt(nvx * nvx + nvz * nvz);

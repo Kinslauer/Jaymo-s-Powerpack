@@ -5,6 +5,7 @@ import com.jaymoskitchen.client.mixin.LivingEntityRendererInvoker;
 import com.jaymoskitchen.freerun.KitchenFreerun;
 import com.jaymoskitchen.ragdoll.balance.BalancePose;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -59,6 +60,8 @@ public final class BalanceDraw {
 		final float[] arms = new float[2];
 		/** How far arms that were folded on the chest are out of the fold (0 to 1), and whether the model last posed had them so. */
 		float open;
+		/** How far the body is still from the way the game has it face, if that has turned it all at once (degrees). */
+		float lags;
 		boolean folded;
 		/** What's still to go out of the elbows after the game put the arms to something else ({@link Held}; radians). */
 		final float[] bentBy = new float[2];
@@ -145,7 +148,7 @@ public final class BalanceDraw {
 		}
 		frame.partial = partial;
 		frame.pixel = pixel;
-		frame.share = frame.thrown = frame.open = 0.0F;
+		frame.share = frame.thrown = frame.open = frame.lags = 0.0F;
 		frame.arms[0] = frame.arms[1] = frame.bentBy[0] = frame.bentBy[1] = 0.0F;
 		frame.folded = false;
 		frame.struck = 0;
@@ -395,6 +398,11 @@ public final class BalanceDraw {
 			return;
 		}
 		BalancePose pose = frame.pose;
+		float lags = Mth.wrapDegrees(state.bodyRot - pose.yaw);
+		if (Math.abs(lags) > LAGS) {
+			frame.lags = lags * frame.share;
+			poseStack.rotate(Axis.YP.rotationDegrees(frame.lags));
+		}
 		int b = BalancePose.BODY;
 		frame.whole.rotationZYX(pose.zRot[b], pose.yRot[b], pose.xRot[b]);
 		frame.turned.identity().slerp(frame.whole, frame.share);
@@ -460,6 +468,11 @@ public final class BalanceDraw {
 			Vector3f at = at(head, pose, BalancePose.HEAD);
 			Quaternionf turn = turn(pose, BalancePose.HEAD);
 			against(frame.whole, frame.wholeBy, at, turn);
+			if (frame.lags != 0.0F && renderState instanceof LivingEntityRenderState living) {
+				// (it goes on looking there, as far as a neck turns, while the body comes round)
+				float looks = Mth.clamp(Mth.wrapDegrees(living.yRot + frame.lags), -NECK, NECK) - living.yRot;
+				turn(head, Scratch.turn().rotationY(looks * Mth.DEG_TO_RAD).mul(turn(head)));
+			}
 			PartPose rest = head.getInitialPose();
 			at.sub(rest.x(), rest.y(), rest.z()).mul(frame.share);
 			turn(head, Scratch.turn().slerp(turn, frame.share).mul(turn(head)));
@@ -483,6 +496,9 @@ public final class BalanceDraw {
 			part.zRot += frame.snapZ;
 		}
 	}
+
+	/** A body less than this off the way the game has it face is there; and no neck turns further than this (degrees). */
+	private static final float LAGS = 0.5F, NECK = 75.0F;
 
 	/** The parts {@link #flinch} knows. */
 	public static final int HEAD = 1, RIGHT_ARM = 2, LEFT_ARM = 3;
