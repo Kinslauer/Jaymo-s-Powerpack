@@ -1,22 +1,23 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "dad41a041d1f77e48661c59a0c6af183f5f71390",
+ "new": "c0ec882fdbfd13fa7b6880aeb2df18b4cf39b649",
  "cases": [
-  "r_finisher",
-  "r_finisher_sword",
-  "r_finisher_greatsword",
-  "r_finisher_hammer",
-  "r_finisher_bow",
-  "r_finisher_drop",
-  "r_grab",
-  "e_grab_head",
-  "e_greatsword_down",
-  "e_spear_down",
-  "e_spear_level",
-  "e_staff_level",
-  "e_staff_down",
-  "g_sneak_fantasy"
+  "g_wyrm_leap",
+  "g_wyrm_walk",
+  "g_limp_sword",
+  "h_wyvern_walk",
+  "h_wyvern_turn",
+  "h_ignivorus_land",
+  "h_raevyx_land",
+  "h_boreas_turn",
+  "k_bogre_walk",
+  "k_gorgetick_walk",
+  "k_duskstrider_walk",
+  "y_suit_walk",
+  "y_suit_run",
+  "y_suit_limp",
+  "y_suit_jab_hook"
  ],
  "cases_per_job": 3
 }
