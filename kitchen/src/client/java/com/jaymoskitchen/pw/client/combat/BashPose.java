@@ -63,6 +63,8 @@ public final class BashPose {
 	private static final float SETTLED = 16.0F;
 	/** How much of the lean the head is spared, to go on looking ahead. */
 	private static final float LOOK = 0.7F;
+	/** A swing begun within so long of a strike (ticks) is the strike's own. */
+	private static final float WITH_IT = 4.0F;
 	private static final int MOST = 128;
 
 	/** A move under way as it's drawn: its own clock runs slower in a hit-stop. */
@@ -173,6 +175,20 @@ public final class BashPose {
 	static boolean striking(LivingEntity entity) {
 		Bash.Move move = entity.getAttached(Bash.MOVE);
 		return move != null && !move.charging() && entity.level().getGameTime() - move.start() < move.ticks();
+	}
+
+	/**
+	 * Whether the swing of {@code entity}'s hand now is the one that goes with a strike of ours: it can last a little longer than the
+	 * strike does (a good deal longer with mining fatigue), and is no blow of its weapon to its very end.
+	 */
+	static boolean swinging(LivingEntity entity) {
+		if (striking(entity)) {
+			return true;
+		}
+		Course course = COURSES.get(entity.getId());
+		LivingEntity.SwingDescription swing = course == null ? null : entity.getCurrentSwing();
+		// (a blow after it can't begin before half of the strike's own swing is over)
+		return swing != null && entity.level().getGameTime() - course.start - entity.getSwingAnimation(1.0F) * swing.durationTicks() < WITH_IT;
 	}
 
 	/** How far the right foot (or the left) of a step under way is off the ground (pixels). */

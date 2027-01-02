@@ -5,6 +5,7 @@
 - **No jumps**: between a stance, a swing, a parry and a bash, arms and legs go over in a fifth of a second.
 - **A bash, push or shove is thrown from the stance** and ends in it. It was taken for a blow of the weapon, whose wind-up it then played for
   three ticks: the arm turned half round in one tick as that ended, and again into the recovery after.
+  The swing of the hand that goes with it lasts a tick longer than the strike, more with mining fatigue, and now counts as the strike's to its end.
 - **One clip into the next** (a guard raised, a swing, a parry) goes on from the pose the body had, arms and held item alike; it used to start from
   the plain standing body. Going down to sneak, and up again, no longer drops or lifts the body at once.
 - **Feet stay put** while a fighter stands: through a sneak, a charge and a changing stance each foot stays where it was put down, on the

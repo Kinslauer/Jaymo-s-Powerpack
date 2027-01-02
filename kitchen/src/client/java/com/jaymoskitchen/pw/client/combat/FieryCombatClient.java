@@ -130,7 +130,7 @@ public final class FieryCombatClient {
 		if (entity instanceof Player player) {
 			Clip swing = swing(player);
 			// (a bash or a shove is thrown from the stance, which stays under it)
-			boolean swinging = swing != null || CombatAnimCompat.attack(player) != null || player.isSwinging() && !BashPose.striking(player);
+			boolean swinging = swing != null || CombatAnimCompat.attack(player) != null || player.isSwinging() && !BashPose.swinging(player);
 			// (2026-12-12) when a blow starts and ends, for the stance's windup and recovery (StanceMotion)
 			String inStance = weapon != null && CombatStance.fighting(player) ? stance(player, weapon) : null;
 			// (2026-12-15) a blow thrown from a long or hanging guard held lowered starts from the pose (Andy's pick)
