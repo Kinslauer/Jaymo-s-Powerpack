@@ -381,8 +381,7 @@ public class FleshShots implements FabricClientGameTest {
 		final Vec3 look = off == null ? stand.add(0, 1, 0) : stand.add(off.get(0).getAsDouble(), off.get(1).getAsDouble(), off.get(2).getAsDouble());
 		if (one.has("bond")) {
 			// (Powers) bonded with a symbiote, calm and fed, its parts out by WebSymbioteState's numbers (1: the suit, 2: Living Armor, 32: the tendrils)
-			this.server.runOnServer(s -> Mods.attach(me[0], "com.jaymospowers.power.web.WebSymbiote", "STATE",
-				Mods.make("com.jaymospowers.power.web.WebSymbioteState", true, 100, 0, 0, (int) number(one, "bond", 1), 0, 100, 0)));
+			this.server.runOnServer(s -> bond(me[0], (int) number(one, "bond", 1)));
 		}
 		if (one.has("mayfly")) {
 			// (Powers) whoever can fly may strike on in the air
@@ -803,6 +802,8 @@ public class FleshShots implements FabricClientGameTest {
 				Mods.must("com.jaymoskitchen.pw.combat.Poise", "guardBroken", it, me);
 				Mods.must("com.jaymoskitchen.pw.combat.Poise", "holdBroken", it, (int) number(move, "ticks", 60));
 			});
+			// (Powers) the bond made only now: a symbiote that's there from the start goes for whoever lies beside it, on its own
+			case "bond" -> this.server.runOnServer(s -> bond(me, (int) number(move, "parts", 1)));
 			// (Powers) a symbiote's execution with empty hands: needs "bond"
 			case "execution" -> this.server.runOnServer(s -> Mods.must("com.jaymospowers.power.web.WebExecutions", "begin", me.level(), me, me.level().getEntity(body),
 				Mods.constant("com.jaymospowers.power.web.WebExecutions$Move", text(move, "kind", ""))));
@@ -954,6 +955,12 @@ public class FleshShots implements FabricClientGameTest {
 			this.strokes--;
 			this.strokeWait = 3;
 		}
+	}
+
+	/** (Powers) Bonded with a symbiote, calm and fed, {@code parts} of it out (WebSymbioteState's numbers). */
+	private static void bond(final ServerPlayer player, final int parts) {
+		Mods.attach(player, "com.jaymospowers.power.web.WebSymbiote", "STATE",
+			Mods.make("com.jaymospowers.power.web.WebSymbioteState", true, 100, 0, 0, parts, 0, 100, 0));
 	}
 
 	/** Whether the player is drawn in the middle of a bash with their guard up, which is no clip of its own. */
