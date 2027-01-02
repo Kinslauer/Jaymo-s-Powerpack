@@ -155,7 +155,7 @@ public final class WornArtifacts {
 		@Override
 		public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, AvatarRenderState state, float yRot, float xRot) {
 			List<Identifier> looks = state.getData(com.jaymospowers.client.baubles.WornLooks.WORN);
-			if (looks == null || state.isInvisible) {
+			if (looks == null || com.jaymospowers.client.hats.LooseHatRenderer.unseen(state)) {
 				return;
 			}
 			for (Identifier id : looks) {

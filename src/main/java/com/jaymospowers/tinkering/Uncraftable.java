@@ -134,12 +134,21 @@ public final class Uncraftable {
 
 	/**
 	 * (0.16.3) Andy: no craftable planks (RLCraft's start, ground/FirstTools): a log is set down and split with an axe.
-	 * Every crafting recipe named for planks goes, vanilla's, the Aether's and other mods' alike.
+	 * Every crafting recipe named for planks goes, vanilla's, the Aether's and other mods' alike, but for {@link #STAINED}.
 	 */
 	static boolean planks(Holder.Reference<Recipe<?>> recipe) {
 		String path = recipe.key().identifier().getPath();
-		return recipe.value().getType() == RecipeType.CRAFTING && (path.endsWith("_planks") || path.contains("_planks_from_"));
+		return recipe.value().getType() == RecipeType.CRAFTING && (path.endsWith("_planks") || path.contains("_planks_from_"))
+			&& !STAINED.contains(recipe.key().identifier().toString());
 	}
+
+	/**
+	 * Planks made from planks already split, stained or lacquered (Kingdoms' lacquered planks, and its woods of Feudal
+	 * Chronicles' stained with a dye): no log is cut in the grid, so they stay. By id, as tags aren't in yet here.
+	 */
+	static final Set<String> STAINED = Set.of("jaymoskingdoms:red_lacquered_planks", "jaymoskingdoms:black_lacquered_planks",
+		"jaymoskingdoms:woods/black_pine_planks", "jaymoskingdoms:woods/keyaki_planks", "jaymoskingdoms:woods/kiso_planks",
+		"jaymoskingdoms:woods/red_maple_planks", "jaymoskingdoms:woods/dark_cedar_planks", "jaymoskingdoms:woods/weeping_willow_planks");
 
 	/** What a grid recipe makes, or null for any other recipe (Tinker Station builds drop the grid recipes of what they make). */
 	static @Nullable String result(Recipe<?> recipe) {

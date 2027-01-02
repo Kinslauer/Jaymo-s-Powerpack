@@ -601,6 +601,10 @@ public final class Spellcraft {
 		if (player.isSpectator() || !player.isAlive() || !(player.level() instanceof ServerLevel level) || !barSpells(player).contains(spell)) {
 			return;
 		}
+		if (spell.equals(DeathsRaiment.ID) && DeathsRaiment.off(player)) {
+			// (the staff it was cast from waits with the rest, so it ends without one in hand)
+			return;
+		}
 		if (ElementSpells.known(player).contains(spell)) {
 			ElementSpells.castKnown(player, level, spell);
 			return;

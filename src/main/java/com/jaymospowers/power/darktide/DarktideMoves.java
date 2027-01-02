@@ -87,11 +87,6 @@ final class DarktideMoves {
 	/** Spring tide: foes this near are dragged under and come up with you. */
 	static final double UNDERTOW_DRAG_RADIUS = 3.5;
 	// ---- G: Crescent (katana) ----
-	static final double CRESCENT_RANGE = 4.0, CRESCENT_ARC = 120.0;
-	static final int CRESCENT_TARGETS = 5;
-	static final float CRESCENT_BONUS = 8.0F, CRESCENT_FLOW = 15.0F;
-	static final int CRESCENT_COOLDOWN = 20;
-	static final int CRESCENT_COLOR = 0x10285A;
 	// ---- G: Ink Cross (knife) ----
 	static final double INK_CROSS_RANGE = 3.0;
 	static final float INK_CROSS_FACTOR = 1.5F, INK_CROSS_FLOW = 10.0F;
@@ -321,6 +316,8 @@ final class DarktideMoves {
 					DarktideLooks.ink(level, at, 16, 0.5);
 					level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.0F, 1.4F + count * 0.15F);
 					level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9F, 1.5F + count * 0.1F);
+					// the blade comes down here as in the cut up close, or the charge's pose would be held to the end of its time
+					DarktideMove.play(player, DarktideMove.STRIKE, DarktideMove.STRIKE_TICKS, 2);
 					swing(player);
 					com.jaymospowers.combat.Flourish.note(player, "darktide:sheath_cut_" + count, 10);
 					DarktidePower.cooldown(player, DarktideState.STRIKE, count >= 3 ? STRIKE_COOLDOWN : 4);
@@ -384,63 +381,7 @@ final class DarktideMoves {
 		}
 	}
 
-	// ---- G: Crescent / Ink Cross --------------------------------------------------------------------------------------
-
-	static void crescent(ServerPlayer player) {
-		if (!readyOrSilent(player, DarktideState.CRESCENT)) {
-			return;
-		}
-		// spring tide: the cut goes all the way round, and takes everyone in it
-		boolean spring = DarktidePower.springTide(player);
-		double range = DarktideFlow.reach(player, CRESCENT_RANGE);
-		if (!DarktidePower.spend(player, CRESCENT_FLOW)) {
-			return;
-		}
-		ServerLevel level = player.level();
-		Vec3 look = Vec3.directionFromRotation(0.0F, player.getYRot());
-		double arc = spring ? 360.0 : CRESCENT_ARC;
-		double cos = Math.cos(Math.toRadians(arc / 2.0));
-		List<LivingEntity> targets = around(player, player.getBoundingBox().inflate(range, 1.0, range));
-		targets.removeIf(e -> {
-			Vec3 to = e.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
-			return to.length() > range + e.getBbWidth() / 2.0 || !spring && to.lengthSqr() > 0.01 && to.normalize().dot(look) < cos;
-		});
-		targets.sort(Comparator.comparingDouble(e -> e.distanceToSqr(player)));
-		float damage = weapon(player) + CRESCENT_BONUS;
-		for (int i = 0; i < Math.min(spring ? targets.size() : CRESCENT_TARGETS, targets.size()); i++) {
-			// blockable: a defending player's guard in front of it stops the cut cleanly (the guard lines come back with the new guard)
-			LivingEntity target = targets.get(i);
-			int part = Dismember.aimedPart(player, target);
-			boolean legs = part == Dismember.RIGHT_LEG || part == Dismember.LEFT_LEG;
-			boolean dirBlocked = target instanceof ServerPlayer def
-				&& (def.isBlocking() || DarktideGuard.guarding(def))
-				&& DarktideGuard.inFront(def, player.position());
-			if (dirBlocked) {
-				level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 0.9F, 1.15F);
-				DarktideLooks.ink(level, target.getBoundingBox().getCenter(), 5, 0.18);
-				continue;
-			}
-			Dismember.cut(player, target, part, Dismember.KATANA_CHANCE, () -> {
-				if (legs) {
-					hitLegs(player, target, damage);
-					com.jaymospowers.core.trials.PowerTrials.count(player, "darktide.crescent", 1);
-				} else {
-					hit(player, target, damage);
-					com.jaymospowers.core.trials.PowerTrials.count(player, "darktide.crescent", 1);
-				}
-			});
-		}
-		DarktideMove.play(player, DarktideMove.CRESCENT, DarktideMove.CRESCENT_TICKS, 0);
-		swing(player);
-		// the arc trail, at the height it's aimed
-		double aimed = Mth.clamp(player.getLookAngle().y * 2.6, -player.getBbHeight() * 0.55, player.getBbHeight() * 0.45);
-		Vec3 center = player.position().add(0.0, player.getBbHeight() * 0.6 + aimed, 0.0);
-		// one stroke of the brush round the arc (the whole circle at spring tide)
-		MagicFx.swing(level, center, look, new Vec3(-look.z, 0.0, look.x), range * 0.8, arc, DarktideLooks.HEAVY_STROKE, CRESCENT_COLOR,
-			DarktideLooks.CUT_TICKS + 2);
-		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.0F, 0.75F);
-		DarktidePower.cooldown(player, DarktideState.CRESCENT, CRESCENT_COOLDOWN);
-	}
+	// ---- G: Ink Cross (Crescent: DarktideCrescent) --------------------------------------------------------------------------------------
 
 	static void inkCross(ServerPlayer player) {
 		if (!readyOrSilent(player, DarktideState.INK_CROSS)) {
@@ -1015,6 +956,8 @@ final class DarktideMoves {
 	static void tick(ServerPlayer player, DarktideLive live) {
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
+		DarktideUnder.tick(player, live);
+		DarktideCrescent.tick(player, live);
 		if (live.undertow != null && now >= live.undertow.at) {
 			DarktideLive.Undertow undertow = live.undertow;
 			live.undertow = null;
@@ -1040,6 +983,7 @@ final class DarktideMoves {
 	}
 
 	static void tickWorld(MinecraftServer server) {
+		DarktideCrescent.tickWorld();
 		// a lethal hit inside tickWave can cancel (remove) waves, so tick a copy and skip ones already cancelled
 		for (Wave wave : new ArrayList<>(WAVES)) {
 			if (WAVES.contains(wave) && tickWave(wave)) {
@@ -1064,6 +1008,9 @@ final class DarktideMoves {
 		if (live == null) {
 			return;
 		}
+		DarktideUnder.cancel(player, live);
+		DarktideCrescent.stop(player, live);
+		DarktideCrescent.forget(player);
 		live.undertow = null;
 		live.strikeStart = -1L;
 		live.pounce = null;
@@ -1075,10 +1022,11 @@ final class DarktideMoves {
 	}
 
 	static boolean moving(DarktideLive live) {
-		return live.dash != null || live.pounce != null && live.pounce.launched >= 0 || live.undertow != null;
+		return live.dash != null || live.pounce != null && live.pounce.launched >= 0 || live.undertow != null || live.under != null;
 	}
 
 	static void clear() {
+		DarktideCrescent.clear();
 		WAVES.clear();
 		PUDDLES.clear();
 	}

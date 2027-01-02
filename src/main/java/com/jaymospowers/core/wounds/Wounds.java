@@ -887,6 +887,10 @@ public final class Wounds {
 			}
 			return;
 		}
+		// a hat off its head, and a helmet if the blow is a heavy one (before the head itself might go)
+		if (!blocked) {
+			com.jaymospowers.core.hats.Hats.onHit(victim, source, landed, loss, max);
+		}
 		// (0.20.61) a zombie cut in half at the waist by a heavy chop crawls on as its upper half
 		if (!blocked && Dismember.zombie(victim) && Dismember.halve(victim, source, loss, landed == BodyPart.BODY)) {
 			return;

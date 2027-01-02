@@ -122,6 +122,10 @@ public final class Armed {
 		if (Armory.FANG_GAUNTLETS != null && stack.is(Armory.FANG_GAUNTLETS) || BoxingGear.wornIndex(stack) >= 0) {
 			return null;
 		}
+		if (BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals("darkscythe")) {
+			// (ports/dark-scythe: it's held and swung its own way)
+			return null;
+		}
 		String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().toLowerCase(Locale.ROOT);
 		for (String word : path.split("[_./]")) {
 			if (POLE_WORDS.contains(word)) {

@@ -1,0 +1,8 @@
+{
+	"values": [
+		"jaymospowers:rig_helm",
+		"jaymospowers:sealed_helm",
+		"jaymospowers:void_crown",
+		{"id": "alexscaves:diving_helmet", "required": false}
+	]
+}

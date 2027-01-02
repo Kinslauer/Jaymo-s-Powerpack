@@ -96,25 +96,25 @@ public final class DarktidePower implements Power {
 		ServerPlayNetworking.registerGlobalReceiver(DarktideNet.NightKey.TYPE, (payload, ctx) -> {
 			ServerPlayer player = ctx.player();
 			// only when the core doesn't forward C itself (so it never arrives twice)
-			if (has(player) && player.isAlive() && !player.isSpectator() && !coreRoutesUltimate(player) && (corrupted(player) || !payload.down())) {
+			if (has(player) && player.isAlive() && (!payload.down() || !DarktideUnder.away(player)) && !player.isSpectator() && !coreRoutesUltimate(player) && (corrupted(player) || !payload.down())) {
 				DarktideTide.ultimateKey(player, payload.down());
 			}
 		});
 		ServerPlayNetworking.registerGlobalReceiver(DarktideNet.Form.TYPE, (payload, ctx) -> {
 			ServerPlayer player = ctx.player();
-			if (has(player) && player.isAlive() && !player.isSpectator()) {
+			if (has(player) && player.isAlive() && !DarktideUnder.away(player) && !player.isSpectator()) {
 				DarktideTide.selectForm(player, payload.form());
 			}
 		});
 		ServerPlayNetworking.registerGlobalReceiver(DarktideNet.Strong.TYPE, (payload, ctx) -> {
 			ServerPlayer player = ctx.player();
-			if (has(player) && player.isAlive() && !player.isSpectator()) {
+			if (has(player) && player.isAlive() && (!payload.down() || !DarktideUnder.away(player)) && !player.isSpectator()) {
 				onStrong(player, payload.down());
 			}
 		});
 		ServerPlayNetworking.registerGlobalReceiver(DarktideNet.Detonate.TYPE, (payload, ctx) -> {
 			ServerPlayer player = ctx.player();
-			if (has(player) && player.isAlive() && !player.isSpectator() && DarktideGuard.guarding(player)) {
+			if (has(player) && player.isAlive() && !DarktideUnder.away(player) && !player.isSpectator() && DarktideGuard.guarding(player)) {
 				DarktideMarks.sheathe(player);
 			}
 		});
@@ -128,7 +128,7 @@ public final class DarktidePower implements Power {
 		});
 		ServerPlayNetworking.registerGlobalReceiver(DarktideNet.Surf.TYPE, (payload, ctx) -> {
 			ServerPlayer player = ctx.player();
-			if (has(player) && player.isAlive() && !player.isSpectator() && Mastery.isUnlocked(player, PowerKey.ABILITY_2)) {
+			if (has(player) && player.isAlive() && (!payload.on() || !DarktideUnder.away(player)) && !player.isSpectator() && Mastery.isUnlocked(player, PowerKey.ABILITY_2)) {
 				DarktideSurf.set(player, payload.on());
 			}
 		});
@@ -136,6 +136,7 @@ public final class DarktidePower implements Power {
 		// never drowns (the air never runs out either: DarktideAirMixin)
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
 			!(entity instanceof Player player && source.is(DamageTypes.DROWN) && has(player)));
+		DarktideUnder.init();
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(DarktideShade::allowDamage);
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(DarktideGuard::allowDamage);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(DarktideGuard::afterDamage);
@@ -194,6 +195,7 @@ public final class DarktidePower implements Power {
 			DarktideTide.clear();
 			DarktideMaelstrom.clear();
 			DarktidePit.clear();
+			DarktideUnseen.clear();
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> DarktideDebugCommand.register(dispatcher));
 	}
@@ -452,6 +454,13 @@ public final class DarktidePower implements Power {
 
 	@Override
 	public void onKey(ServerPlayer player, PowerKey key, boolean down) {
+		if (DarktideUnder.away(player)) {
+			// under the water or in a bucket: only V answers, to come out again
+			if (key == PowerKey.ABILITY_1) {
+				DarktideUnder.key(player, down);
+			}
+			return;
+		}
 		// Shift + R Geyser, Shift + V Strangling Lift, Shift + B Devouring Pit (off Sprint so sprinting never misfires)
 		if (down && player.isShiftKeyDown() && Mastery.isUnlocked(player, key)) {
 			switch (key) {
@@ -478,17 +487,14 @@ public final class DarktidePower implements Power {
 		DarktideWeapons.Kit kit = DarktideWeapons.kit(player);
 		boolean knives = kit == DarktideWeapons.Kit.KNIFE;
 		switch (key) {
-			case ABILITY_1 -> {
-				if (down) {
-					DarktideMoves.undertow(player);
-				}
-			}
+			case ABILITY_1 -> DarktideUnder.key(player, down);
 			case ABILITY_2 -> {
 				if (knives && mastered(player)) {
 					DarktideMoves.barrage(player, down);
-				} else if (down) {
+				} else if (kit == DarktideWeapons.Kit.KATANA || !down) {
+					DarktideCrescent.key(player, down);
+				} else {
 					switch (kit) {
-						case KATANA -> DarktideMoves.crescent(player);
 						case KNIFE -> DarktideMoves.inkCross(player);
 						default -> player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.blade_only").withStyle(ChatFormatting.GRAY));
 					}
@@ -519,6 +525,9 @@ public final class DarktidePower implements Power {
 	public void onMode(ServerPlayer player, boolean down) {
 		if (!down) {
 			DarktideTide.modeKey(player, false);
+			return;
+		}
+		if (DarktideUnder.away(player)) {
 			return;
 		}
 		// Sneak + Z: the soul menu; Sprint + Z while Mirror Shade is up: cycle the shade's beat
@@ -555,6 +564,9 @@ public final class DarktidePower implements Power {
 
 	@Override
 	public void onUltimate(ServerPlayer player, boolean down) {
+		if (down && DarktideUnder.away(player)) {
+			return;
+		}
 		DarktideTide.ultimateKey(player, down);
 	}
 
@@ -669,6 +681,7 @@ public final class DarktidePower implements Power {
 			player.setAttached(DarktideState.EYES, player.level().getGameTime() + EYES_EVERY * 3L);
 		}
 		DarktideShade.tick(player, live);
+		DarktideUnseen.tick(player);
 		if (!player.isAlive()) {
 			// the sun burned the shade away
 			return;
@@ -760,10 +773,14 @@ public final class DarktidePower implements Power {
 		}
 	}
 
-	/** How far a veiled player can be seen from (for the targeting mixin): the range, or -1 when not veiled. */
-	public static double veilRange(Player player) {
+	/** How far a veiled player, or a shade, can be seen from by somebody who sees {@code follow} blocks (for the targeting mixin): the range, or -1 when they're neither. */
+	public static double veilRange(Player player, double follow) {
+		double under = DarktideUnder.noticed(player);
+		if (under >= 0.0) {
+			return under;
+		}
 		if (player.getAttached(DarktideState.VEIL) == null) {
-			return -1.0;
+			return DarktideUnseen.noticed(player, follow);
 		}
 		return DarktideFlow.dark(player.level(), player.blockPosition().above()) ? VEIL_DARK_RANGE : VEIL_LIGHT_RANGE;
 	}

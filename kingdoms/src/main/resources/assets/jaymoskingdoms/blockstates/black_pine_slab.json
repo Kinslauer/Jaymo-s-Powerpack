@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "jaymoskingdoms:block/woods/black_pine_slab"
+    },
+    "type=top": {
+      "model": "jaymoskingdoms:block/woods/black_pine_slab_top"
+    },
+    "type=double": {
+      "model": "jaymoskingdoms:block/woods/black_pine_planks"
+    }
+  }
+}

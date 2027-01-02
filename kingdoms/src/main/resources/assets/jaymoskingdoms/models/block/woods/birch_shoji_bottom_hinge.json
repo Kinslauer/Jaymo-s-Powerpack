@@ -1,0 +1,8 @@
+{
+  "parent": "jaymoskingdoms:block/woods/shoji_door_bottom_hinge",
+  "textures": {
+    "2": "minecraft:block/birch_planks",
+    "particle": "jaymoskingdoms:block/woods/birch_door_bottom",
+    "bottom": "jaymoskingdoms:block/woods/birch_door_bottom"
+  }
+}

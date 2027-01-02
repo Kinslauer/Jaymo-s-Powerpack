@@ -284,7 +284,7 @@ public final class Swing {
 
 	/** Whether {@code player} may swing on the new core now. */
 	public static boolean ready(Player player) {
-		return FightModules.SWINGS && !Stagger.reeling(player) && player.isAlive() && !player.isSpectator() && FightMode.on(player) && armed(player)
+		return FightModules.SWINGS && !Stagger.reeling(player) && !com.jaymospowers.power.darktide.DarktideUnder.away(player) && player.isAlive() && !player.isSpectator() && FightMode.on(player) && armed(player)
 			&& !player.isUsingItem() && !player.isSleeping();
 	}
 
@@ -400,7 +400,7 @@ public final class Swing {
 
 	/** {@code hand}: whose button it was, for a weapon in each hand. */
 	static void press(ServerPlayer player, int direction, byte hand) {
-		if (BladeBind.push(player) || BowStance.press(player, direction) || Guard.attack(player) || !ready(player) || Ripostes.locked(player)
+		if (com.jaymospowers.power.darktide.DarktideBells.press(player) || BladeBind.push(player) || BowStance.press(player, direction) || Guard.attack(player) || !ready(player) || Ripostes.locked(player)
 			|| Hampered.dazed(player)) {
 			return;
 		}

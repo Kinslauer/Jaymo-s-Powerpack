@@ -23186,3 +23186,72 @@ What Jaymo's Kingdoms' weapon forms ask of Powers, brought onto the new fight wi
 ## 0.42.34 (2027-01-01): The bosun's anchor reaches as far as it looks (#4656)
 
 - Kingdoms' new Bosun's Anchor is measured for combat, so its blows land where its flukes are drawn.
+
+## 0.42.35 (2027-01-02): Hats come off (#4662)
+
+- A hat flies off when its wearer is hit in the head, knocked down or thrown, dies, is out in a storm's gusts or a tornado, or an arrow or a bullet passes just over them. Yours too. A heavy blow to the head knocks a helmet off.
+- It flips through the air, bounces, rolls on its brim and settles, and a hard wind sends it on across the ground.
+- Right-click a hat on the ground to put it on in one move: down for it, up and onto your head, and a hand on the brim. Sneak and right-click to put it in your bag.
+- People go back for their own once the trouble is over. Your own hat never disappears; anyone else's is gone in five minutes.
+- Hoods, masks, coifs and crowns stay on, and so does anything cursed.
+- Checked with game tests and drawings of the move. Not seen in game.
+
+## 0.42.36 (2027-01-02): Crescent: a windup and a wave (#4664)
+
+- Darktide's Crescent draws the blade back for half a second before it cuts. Hold the key and it goes on growing for up to a second and a half.
+- You can see how big it will be: water runs in off the ground and piles along the blade, and the blade grows with it.
+- The cut is a wave that runs out from the blade. A tap reaches 4 blocks and cuts up to five, a full hold reaches 10, cuts up to twelve and hits harder. Walls stop it, and so does a guard facing it.
+- Only a heavy hit stops the windup. You walk slower while you hold it, and growing it drinks a little more Flow.
+- Checked with game tests and drawings. Not seen in game.
+
+## 0.42.37 (2027-01-02): The Maelstrom is water, and bells wake the drowned (#4664)
+
+- **The Maelstrom is water now.** Its caster swims through it, fast, in place of flying. Everyone else swims at a crawl and runs out of breath, then drowns as anyone does. Drowned and sea creatures breathe in it and swim straight at whoever they're after. Things float, fires go out, you see it as you see under water, and everything's heard muffled. No water blocks are placed.
+- It no longer blinds players or hurts everyone in it once a second: being out of breath does that.
+- **Bells in the Maelstrom.** Each stroke of a bell inside the dome, whoever rings it, is for one drowned, the nearest. On the light road he sleeps in the water until it falls and wakes as an ordinary person. On the dark road he's yours as a shadow. Your own blade counts too: sneak and attack to strike it, or land a blow on somebody's shield.
+
+## 0.42.38 (2027-01-02): The shadow slips by (#4664)
+
+- **The shadow slips by.** While you walk as your own shadow, nobody notices you at night or in the dark until you're within 3 blocks, and in daylight only within half as far as they'd normally see you. Hurting anyone gives you away to everyone around. Whoever's after you loses you once you've been out of their sight for 2 seconds.
+- Fixed: everything that makes you harder to notice now adds up. Your armour's weight used to be the only thing that counted, so Darktide's Veil, hiding spots, a quiet rig and the chameleon plating could all do nothing.
+
+## 0.42.39 (2027-01-02): Undertow: hold it and go under (#4664)
+
+- Darktide's Undertow still steps to where you look on a tap. Hold the key and you sink where you stand.
+- A hit that lands while you're sinking does nothing to you, and whoever threw it is dragged under with you. Bosses and anything too big to drag take the hurt and reel.
+- Under, you're a dark pool running along the ground, quicker than walking and up steps. Blows and arrows pass over you; fire, magic and blasts don't. Anything after you loses you unless it's within four blocks, where it can follow the pool.
+- Let go and you rise into a cut, with whoever you dragged thrown up in front of you.
+- It drains a full bar of Flow in about five seconds, and nothing in water or rain.
+- A player with an empty bucket can scoop you up while you're a pool and carry you as a Bucket of you. They pour you out where they like, and you can climb out with the same key.
+- Checked with game tests and a drawing of the moves. Not seen in game.
+
+## 0.42.40 (2027-01-02): A Lean gesture (#4666)
+
+- A Lean gesture on the ] wheel: you walk to the nearest wall, post, fence or ledge and lean on it.
+
+## 0.42.41 (2027-01-02): Planks made from planks are allowed (#4663)
+
+- The no-craftable-planks rule (a log is split with an axe) no longer takes recipes that make planks out of planks: Kingdoms' red and black lacquered planks and its six stained woods (`Uncraftable.STAINED`). Before, the lacquered planks could never be made.
+
+## 0.42.42 (2027-01-02): Dark Scythe in the pack - froud228567's scythe, suit, risen and giant, ported (#4661)
+
+- **Dark Scythe (Suit of Death)** by froud228567, ported to 26.3 in `ports/dark-scythe` with their permission and built into
+  the pack: the scythe and its four powers, the Suit of Death, the risen and the giant. Not craftable.
+- **Own view rebuilt:** your legs and hands are seen in the kick, flying kick, double jump and slide.
+- While the scythe is out, or your hands are empty in the suit, combat mode stands aside (`DarkScytheFight`).
+- Built and started once by the PR check; not played.
+
+## 0.42.43 (2027-01-02): The Crescent test reads the health its player has (#4667)
+
+Nothing changes in the game. The check that only a heavy blow stops the Crescent windup now deals blows by share of health, so a hungry test player no longer fails it.
+
+## 0.42.44 (2027-01-02): the ] wheel has the moves the Reaper takes from the dead (#4665)
+
+- The Powers ring offers each of the Reaper's won moves (Kingdoms' `ReaperGifts`): Grave Rush, Thrown Scythe, Shade, Bone
+  Hands, the Risen, the Giant and the Last Hour.
+- The Dark Scythe mod lends its powers to somebody without the scythe (`Lent`).
+- Built; not played.
+
+## 0.42.45 (2027-01-02): The long-range charged cut ends (#4668)
+
+Darktide with a katana: letting go of a charged attack on the blade's glint cuts someone far off. The body then stayed frozen with the blade raised for up to half a minute. Now the blade comes down with the cut.

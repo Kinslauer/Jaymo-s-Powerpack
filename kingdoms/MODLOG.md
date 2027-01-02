@@ -33572,3 +33572,60 @@ it always was. With a full stomach nothing changes; with an empty one they start
 - They strike only at what comes close or strikes them, and the town's guards let them by until somebody does. Those still standing at dawn go back under.
 - New weapon, the Bosun's Anchor: slow, two-handed, and it puts people on their backs. Hold an attack to the full in combat mode, or hold use and let go, and it flies out on its chain and drags back whoever it bites. You hold the chain's end while it's out. The bosun throws it too, after a rattle of chain.
 - Checked with game tests and offline drawings. Not seen in game.
+
+## 0.28.78 (2027-01-02): Captains' hats are real hats (#4662)
+
+- Navy captains, pirate captains and ships' masters wear a cocked hat you can knock off and wear yourself. It was only painted on their clothes before.
+- A storm's gusts and tornadoes take hats off heads (with Jaymo's Powers).
+
+## 0.28.79 (2027-01-02): Everything that hides you counts (#4664)
+
+- Fixed: how far off you're noticed now takes in everything that has a say (the light, sneaking, standing still, your hood, and Jaymo's Powers' armour, hiding spots and veils), where the first one asked could stop the others being heard.
+
+## 0.28.80 (2027-01-02): The drowned can be woken (#4664)
+
+- **The drowned can be given their lives back.** One cured by a bell in a Darktide user's Maelstrom wakes on the grass as an ordinary person, in the clothes of the trade he drowned at, with a word to say about it. A stroke that frees or takes one of the Hind's men counts as his.
+
+## 0.28.81 (2027-01-02): Lighthouses stand out at sea (#4666)
+
+- Towns and villages by the sea have a lighthouse, striped red and white, on a rock of its own off the shore, with a jetty and a rowing boat. Its keeper climbs up at dusk to light the lamp and puts it out at dawn, and the beam sweeps round all night, seen from far off.
+- If the keeper is killed the lamp stays dark until somebody lights it with flint and steel or a fire charge.
+- Harbour towns lose the small lighthouse that stood among their houses: theirs stands out at sea too.
+
+## 0.28.82 (2027-01-02): The ringer's bell (#4666)
+
+- **The ringer's bell:** a big bell in a roofed timber frame, rung by pulling its rope. It swings when it's rung, and it's heard 160 blocks off, five times as far as a small bell. Towns have one beside their graves, and one beside their temple, chapel or graveyard.
+- A town's builders will put one up for you: it's on the list with the houses.
+
+## 0.28.83 (2027-01-02): Lean on a wall (#4666)
+
+- **Leaning on walls:** stand still for 4 seconds with your back close to a wall, a post or a fence and you lean on it. Moving, fighting or using anything ends it at once. It's on the ] wheel's gestures too, and takes you to the nearest wall.
+- Townsfolk with nothing to do lean on walls as well.
+- There are five ways to lean: one foot up on the wall, arms folded, a shoulder against it, elbows back on a rail, and sitting on a ledge. Each person has one way they stand at a wall and one for something low.
+
+## 0.28.84 (2027-01-02): Paper walls, sliding doors and tansu in every wood (#4663)
+
+- **In eleven woods** (Feudal Chronicles' shoji and tansu, with their models and art, by permission): oak, birch, mangrove, bamboo and cherry, and Feudal's own black pine, keyaki, kiso cypress, red maple, dark cedar and weeping willow. Each wood has:
+  - a **paper wall** in three patterns (plain, checkered and striped): a pane, framed in that wood. 6 from planks and paper; a stick turns a plain one checkered, two sticks striped.
+  - a **sliding door**: 3 from 4 paper over 2 planks.
+  - a **tansu**, a chest of drawers that holds what a barrel does and stands level facing you: 3 from a chest ringed in planks.
+- **Six new woods' planks, stairs and slabs**: 8 of any planks round a dye (black, orange, brown, red, gray, cyan) give 8 planks of the wood. They count as planks, wooden stairs and wooden slabs everywhere.
+- The walls and doors of vanilla's woods are edged in vanilla's own planks, so a wall matches what it's built with.
+- The first shoji, sliding door and tansu stay as they were. Every tansu opens under the name Tansu.
+- **Fix:** the red and black lacquered planks can be made again. Powers' rule that no planks are made in the grid took them too (see Powers' note).
+- Left out: Feudal's torn and aged paper, open and covered frames, trapdoors, double and triple doors, checkered and striped doors, and its trees.
+
+## 0.28.85 (2027-01-02): the Reaper takes moves from what you kill, and Death's Raiment (#4665)
+
+- **Eleven moves, each won by a kill** (Andy's picks, from froud228567's Dark Scythe): land the killing blow yourself, with the
+  Reaper or with one of your risen, and your Reaper keeps that enemy's move. It only counts while you carry a Reaper, and it
+  takes one grown to its Reach to use them. Grave Rush: the small Reapers. Thrown Scythe: the Harvest Lich. Withering Sweep: a
+  wither skeleton. Death's Mark: the Headless Rider. Shade: the Frenzied Shade, or anyone with the Smoke power. A Soul for
+  Yours: Halvard the Hollow. Bone Hands: a ghoul. The Risen: the Skeleton Lord. The Giant: the Unburied. The Last Hour: the
+  Raid-King. Monsters Hold Back: the Corrupted Champion (`ReaperGifts`).
+- They are on the Skill Bar page and the ] wheel (Powers). The mark kills people outright, never players or bosses.
+- **Villagers run** from a Reaper at its Reach and won't trade, and the bell rings. In the work stance it lets them be.
+- **Death's Raiment**, death's fifth art: the Suit of Death and the Dark Scythe for three minutes, then your own things back. On
+  a Death Sorcerer's bar at level 15, or from its scroll for others with death magic (`DeathsRaiment`).
+- `/kingdom reaper gift <move|all|none>` for trying them.
+- Built and tested by game tests; not played.

@@ -383,6 +383,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		ValorClient.register();
 		GravitasClient.register();
 		SolmeriRings.register();
+		LighthouseBeams.register();
 		// (0.7.383) the Knife school's marked quarry and thrown bolas
 		com.jaymoskingdoms.client.forms.KnifeClient.register();
 		// the spell tomes left click (press and release go to the server)
@@ -399,6 +400,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		SorcererJumpClient.register();
 		MageMantleClient.register();
 		LeanClient.register();
+		WallLeanPose.register();
 		NightGiftsClient.register();
 		VampireBloodHud.register();
 		BloodVision.register();

@@ -118,7 +118,10 @@ public final class Workers {
 	 */
 	public static boolean step(ServerLevel level, Worker w) {
 		boolean working = workInsteadOfBrain(level, w);
-		if (!working && Comrades.target(w.mob()) != null) {
+		if (working) {
+			// (a job comes before standing about against a wall)
+			WallLean.called(w.mob());
+		} else if (Comrades.target(w.mob()) != null) {
 			com.jaymoskingdoms.bosses.Duellists.punish(w.mob(), Comrades.target(w.mob()));
 			com.jaymoskingdoms.bosses.Duellists.engaged(w.mob());
 		}
@@ -172,6 +175,10 @@ public final class Workers {
 		}
 		if (DangerSense.brainStep(mob)) {
 			// out of fire or lava, to water, or out of the water after a fight: its brain waits
+			return true;
+		}
+		if (Lighthouses.brainStep(mob)) {
+			// a lighthouse's keeper on their way up to the lamp, at it through the night, or coming down: their brain waits
 			return true;
 		}
 		if (mob instanceof net.minecraft.world.entity.npc.villager.Villager v && FightPit.brainStep(v)) {

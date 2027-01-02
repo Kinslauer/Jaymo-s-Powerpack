@@ -1168,6 +1168,19 @@ tasks.register("buildAncientRemnants", GradleBuild) {
 }
 def ancientRemnantsLibs = file(file("E:/").exists() ? "E:/ancient-remnants-port-build/libs" : "ports/ancient-remnants/build/libs")
 def ancientRemnantsJar = fileTree(ancientRemnantsLibs) { include "ancient-remnants-${ancientRemnantsProps.mod_version}.jar" }.builtBy("buildAncientRemnants")
+// Dark Scythe (Suit of Death) by froud228567 (WOPE): the scythe that reaps souls, its suit, the risen and the giant, with
+// the kick, somersault and slide of the same author's Armor Rebalance. All rights reserved; froud gave Andy their OK for
+// the code, the art and the animations, with credit (2027-01-01, licenses/dark-scythe/PERMISSION.md and
+// licenses/armor-rebalance/PERMISSION.md). Its newest build is Forge 1.20.1, so ports/dark-scythe is its 3.1.0 ported to
+// 26.3 Fabric (changes in ports/dark-scythe/PORT.md). Client and server.
+def darkScytheProps = new Properties()
+file("ports/dark-scythe/gradle.properties").withInputStream { darkScytheProps.load(it) }
+tasks.register("buildDarkScythe", GradleBuild) {
+	dir = file("ports/dark-scythe")
+	tasks = ["build"]
+}
+def darkScytheLibs = file(file("E:/").exists() ? "E:/dark-scythe-port-build/libs" : "ports/dark-scythe/build/libs")
+def darkScytheJar = fileTree(darkScytheLibs) { include "dark-scythe-${darkScytheProps.mod_version}.jar" }.builtBy("buildDarkScythe")
 // Jaymo's Tinkering (MIT; tinkering/, its own Gradle project): Tinkers' Construct 3 and Mantle, by SlimeKnights (Tinkers'
 // Construct was started by mDiyo), ported to 26.3 Fabric (changes in tinkering/PORT.md). Powers needs it: its tables,
 // smeltery, tools and materials are what our forging, crude tools and weapon heads work on, so Powers is compiled against
@@ -1445,6 +1458,7 @@ tasks.register("modpackMods", Sync) {
 	from dwJar
 	from tempestraJar
 	from ancientRemnantsJar
+	from darkScytheJar
 	from immersiveAircraftJar
 	from immersiveMachineryJar
 	from yungsJar
@@ -1476,7 +1490,7 @@ tasks.register("checkPackMods") {
 	def jars = configurations.packJars.plus(configurations.serverOnlyJars).plus(localPackJars).plus(mcaJar).plus(integratedVillagesJar).plus(superfortJar).plus(planeshiftJar)
 	def loaderJars = configurations.packCheckLoader
 	def own = ["src", "kingdoms/src", "kitchen/src", "tinkering/src", "ports/trmt/src", "ports/dynamicwaters/src", "ports/tempestra/src", "ports/tacz-overhaul/src",
-		"ports/ancient-remnants/fabric/src", "ports/immersive-aircraft/fabric/src", "ports/immersive-machinery/fabric/src",
+		"ports/ancient-remnants/fabric/src", "ports/dark-scythe/src", "ports/immersive-aircraft/fabric/src", "ports/immersive-machinery/fabric/src",
 		"ports/yungs/api/src", "ports/yungs/betterdungeons/src", "ports/yungs/betteroceanmonuments/src", "ports/yungs/yungsextras/src"]
 		.collect { file("$it/main/resources/fabric.mod.json") }.findAll { it.exists() }
 	def mcVersion = project.minecraft_version
@@ -1604,6 +1618,7 @@ tasks.register("curseforgePack", Zip) {
 		from dwJar
 		from tempestraJar
 		from ancientRemnantsJar
+		from darkScytheJar
 		from immersiveAircraftJar
 		from immersiveMachineryJar
 		from yungsJar
@@ -1628,7 +1643,7 @@ def notOnServer = ["sway-*.jar", "mc2-interactive-foliage-*.jar", "DistantHorizo
 // build/packwiz-list.json for tools/packwiz_pack.py, which .github/workflows/tester-pack.yml runs after each release.
 // Each mod's side comes from its fabric.mod.json "environment", so client-only mods stay off a packwiz server install.
 tasks.register("packwizList") {
-	dependsOn "jar", "buildKitchen", "buildTinkering", "buildKingdoms", "buildTrmt", "buildDynamicWaters", "buildTempestra", "buildAncientRemnants", "buildImmersiveAircraft", "buildImmersiveMachinery", "buildYungs", "buildTaczOverhaul"
+	dependsOn "jar", "buildKitchen", "buildTinkering", "buildKingdoms", "buildTrmt", "buildDynamicWaters", "buildTempestra", "buildAncientRemnants", "buildDarkScythe", "buildImmersiveAircraft", "buildImmersiveMachinery", "buildYungs", "buildTaczOverhaul"
 	def out = layout.buildDirectory.file("packwiz-list.json")
 	outputs.file out
 	outputs.upToDateWhen { false }
@@ -1659,7 +1674,7 @@ tasks.register("packwizList") {
 		fetched(configurations.serverOnlyJars, "server")
 		// ours and our ports: uploaded to the repo's tester-pack release
 		([tasks.named("jar").get().archiveFile.get().asFile] + kitchenShipJar.files + tinkeringJar.files + mcaJar.files + kingdomsJar.files +
-			trmtJar.files + dwJar.files + tempestraJar.files + ancientRemnantsJar.files + immersiveAircraftJar.files + immersiveMachineryJar.files + yungsJar.files + lukiJar.files + planeshiftJar.files + taczOverhaulJar.files + integratedVillagesJar.files + superfortJar.files).each { mods << [file: it.absolutePath, from: "release", side: side(it)] }
+			trmtJar.files + dwJar.files + tempestraJar.files + ancientRemnantsJar.files + darkScytheJar.files + immersiveAircraftJar.files + immersiveMachineryJar.files + yungsJar.files + lukiJar.files + planeshiftJar.files + taczOverhaulJar.files + integratedVillagesJar.files + superfortJar.files).each { mods << [file: it.absolutePath, from: "release", side: side(it)] }
 		// on CurseForge only: downloaded through CurseForge by its ids
 		localPackMods.each { mods << [file: file(it.file).absolutePath, from: "curseforge", cf: it.cf, side: side(file(it.file))] }
 		out.get().asFile.text = JsonOutput.prettyPrint(JsonOutput.toJson([
@@ -1706,6 +1721,7 @@ tasks.register("serverMods", Sync) {
 	from dwJar
 	from tempestraJar
 	from ancientRemnantsJar
+	from darkScytheJar
 	from immersiveAircraftJar
 	from immersiveMachineryJar
 	from yungsJar
@@ -1755,7 +1771,7 @@ tasks.register("prismCascades") {
 }
 tasks.register("profileMods") {
 	dependsOn cascades
-	dependsOn "jar", "buildKitchen", "buildTinkering", "buildKingdoms", "buildTrmt", "buildDynamicWaters", "buildTempestra", "buildAncientRemnants", "buildImmersiveAircraft", "buildImmersiveMachinery", "buildYungs", "buildTaczOverhaul"
+	dependsOn "jar", "buildKitchen", "buildTinkering", "buildKingdoms", "buildTrmt", "buildDynamicWaters", "buildTempestra", "buildAncientRemnants", "buildDarkScythe", "buildImmersiveAircraft", "buildImmersiveMachinery", "buildYungs", "buildTaczOverhaul"
 	onlyIf { profileMods.isDirectory() }
 	doLast {
 		def wanted = [[jar: tasks.named("jar").get().archiveFile.get().asFile, prefix: "jaymos-powers-"]]
@@ -1768,6 +1784,7 @@ tasks.register("profileMods") {
 		dwJar.files.each { wanted << [jar: it, prefix: "dynamicwaters-"] }
 		tempestraJar.files.each { wanted << [jar: it, prefix: "tempestra-"] }
 		ancientRemnantsJar.files.each { wanted << [jar: it, prefix: "ancient-remnants-"] }
+		darkScytheJar.files.each { wanted << [jar: it, prefix: "dark-scythe-"] }
 		immersiveAircraftJar.files.each { wanted << [jar: it, prefix: "immersive-aircraft-"] }
 		immersiveMachineryJar.files.each { wanted << [jar: it, prefix: "immersive-machinery-"] }
 		yungsJar.files.each { wanted << [jar: it, prefix: it.name.substring(0, it.name.indexOf('-') + 1)] }
@@ -1956,6 +1973,8 @@ dependencies {
 	}
 	// (so a test run loads the YUNG's port: its mixins and worldgen data fail the start if 26.3 changed under them)
 	gametestMods yungsJar
+	// (and the Dark Scythe port's)
+	gametestMods darkScytheJar
 	// (ConduitMonumentTests: our change to its monument's pillars)
 	gametestMods "maven.modrinth:earth-and-water:mjHxn13r"
 }

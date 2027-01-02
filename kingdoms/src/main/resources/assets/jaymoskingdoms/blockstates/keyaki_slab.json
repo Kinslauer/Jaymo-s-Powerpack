@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "jaymoskingdoms:block/woods/keyaki_slab"
+    },
+    "type=top": {
+      "model": "jaymoskingdoms:block/woods/keyaki_slab_top"
+    },
+    "type=double": {
+      "model": "jaymoskingdoms:block/woods/keyaki_planks"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "parent": "jaymoskingdoms:block/woods/shoji_door_top_hinge_slide",
+  "textures": {
+    "2": "jaymoskingdoms:block/woods/opendoor_top",
+    "particle": "jaymoskingdoms:block/woods/dark_cedar_door_top",
+    "top": "jaymoskingdoms:block/woods/dark_cedar_door_top",
+    "bottom": "jaymoskingdoms:block/woods/dark_cedar_planks"
+  }
+}

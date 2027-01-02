@@ -5764,3 +5764,18 @@ Andy's pick: big schools show as dark patches moving under the water.
   (`ArmourStands.where`), and a lock on an arm or leg of somebody without limb hitboxes aims at the right side
   (`LockOnRegions.sideOf`). All four had left and right swapped.
 - Game test `LimbSidesTests.kitchensBladesTakeTheLimbLookedAt`; not played.
+
+## 0.10.62 (2027-01-02): Everything that hides you counts (#4664)
+
+- Fixed: quiet hides, hiding spots and a feeding animal's dulled eyes now all count towards how far off you're noticed, where one could cut out the others.
+
+## 0.10.63 (2027-01-02): combat mode stands aside for the Dark Scythe (#4661)
+
+- With the Dark Scythe out, or empty hands in the Suit of Death, clicks are theirs: combat mode is off till it's put away
+  (`DarkScytheFight`), and the scythe isn't held as a polearm (`Armed`).
+- Built; not played.
+
+## 0.10.64 (2027-01-02): clicks are the giant's while you ride him (#4665)
+
+- On the Dark Scythe giant's shoulder (a move of the Reaper's now) combat mode is off, whatever is in your hand, so he strikes.
+- Built; not played.

@@ -93,6 +93,8 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 	static final String LIE_DOWN_USE = "jaymoskingdoms:floor_wheel_lie";
 	/** Kingdoms' share: whether the player is illager-born (a {@code Predicate<Player>}) and the arms-folded gesture (a {@code Runnable}). */
 	static final String FOLD_ARMS_HAS = "jaymoskingdoms:fold_arms_has", FOLD_ARMS_USE = "jaymoskingdoms:fold_arms_use";
+	/** Kingdoms' leaning on walls: whether the server has it (a {@code Predicate<Player>}), and the walk to the nearest one (a {@code Runnable}). */
+	static final String WALL_LEAN_HAS = "jaymoskingdoms:wall_lean_has", WALL_LEAN_USE = "jaymoskingdoms:wall_lean_use";
 	/** Kingdoms' share: whether the player is in a camp's shackle (a {@code Predicate<Player>}), and setting to work at it (a {@code Runnable}). */
 	static final String SLIP_SHACKLE_HAS = "jaymoskingdoms:slip_shackle_has", SLIP_SHACKLE_USE = "jaymoskingdoms:slip_shackle_use";
 	/**
@@ -166,7 +168,11 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 		// (Andy: "You can gain the ... world breaking/creating power by killing him") for whoever killed the Gatekeeper (WorldPower)
 		WORLD_BREAK = 66, WORLD_MAKE = 67,
 		// (Andy's divided land pick, 2026-12-29: "A last shot hidden on you") shown only while one is hidden on you (gear.LastShot)
-		LAST_SHOT = 68;
+		LAST_SHOT = 68,
+		// (Andy's Hind's men film pick: leaning on walls "should also be within gestures") Kingdoms' WallLean
+		WALL_LEAN = 69,
+		// (Andy, 2027-01-01) the moves the Reaper takes from what its keeper kills (Kingdoms' ReaperGifts), in this order in IDS too
+		REAPER_RUSH = 70, REAPER_THROW = 71, REAPER_SHADE = 72, REAPER_HANDS = 73, REAPER_RISEN = 74, REAPER_GIANT = 75, REAPER_HOUR = 76;
 	// (the Takedowns window's slot, 57, is gone: Andy, 2026-12-17, kill and spare are Shift + left and right click,
 	// client.finisher.TakedownsClient; a remembered 57 is read as nothing, and its place in IDS is only a gap)
 	private static final int TAKEDOWNS_GONE = 57;
@@ -176,7 +182,8 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 		"reaper_ground", "thessaly_thread", "spirit_work", "lie_down", "nanites", "fold_arms", "exec_camera", "tie_hair", "stances",
 		"toolbelt", "arsenal_stances", "tide_forms", "arsenal_travel", "arsenal_wing", "gravity_rocks", "web_moves", "symbiote",
 		"zfighter_forms", "zfighter_techniques", "soul_menu", "hold_wound", "magic", "go_within", "come_back", "sit_pose", "stand_up", "rig_menu",
-		"takedowns_gone", "meditate", "inspect", "hood", "slip_shackle", "reload", "tear_rag", "boxing_style", "knock", "world_break", "world_make", "last_shot"};
+		"takedowns_gone", "meditate", "inspect", "hood", "slip_shackle", "reload", "tear_rag", "boxing_style", "knock", "world_break", "world_make", "last_shot", "wall_lean",
+		"reaper_rush", "reaper_throw", "reaper_shade", "reaper_hands", "reaper_risen", "reaper_giant", "reaper_hour"};
 	/**
 	 * The Powers ring's key slots, numbered after the slots above (they're readied, not repeated by a tap): the four
 	 * abilities, Power Mode (Z), the ascended ability (C) and the special key (X), as {@link KeyGuide} names them.
@@ -219,13 +226,14 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 	private static final int[][] SECTION_SLOTS = {
 		// (Andy, 2026-12-10: strings and styles "only as a tab in the H character menu", so the String slot is gone)
 		{HERITAGE, CLASS_ABILITY, STRANGER_GIFT, COMBAT, GRIP, BOXING_STYLE, STANCES, EXEC_VIEW, HOLD_WOUND},
-		{SIT, LIE_DOWN, FOLD_ARMS, WAVE, KNOCK, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
+		{SIT, LIE_DOWN, WALL_LEAN, FOLD_ARMS, WAVE, KNOCK, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
 		// (Andy, 2026-12-12, of Tie hair: "put it in the utility section")
 		// (Andy's heritage wheel pick, 2026-12-13: Darkvision moves to the Heritage slice)
 		{MEDITATE, SLIP_SHACKLE, LAST_SHOT, RELOAD, TEAR_RAG, HORSE, DOG, SCOUTER, PULL_OUT, TIE_HAIR, HOOD, INSPECT, TOOLBELT, RIG_MENU, GO_WITHIN, COME_BACK, ARSENAL_STANCES, ARSENAL_TRAVEL, ARSENAL_WING, ARSENAL_PLACES,
 			TIDE_FORMS, SOUL_MENU, GRAVITY_ROCKS, WEB_MOVES, SYMBIOTE, ZFIGHTER_FORMS, ZFIGHTER_TECHNIQUES, NANITES}};
 	/** The Powers ring's menus (after its keys). */
-	private static final int[] POWER_MENUS = {NANITES, ARSENAL_PLACES, ARSENAL_MARK, ARSENAL_SURFACE, SPIRIT_COMMAND, SPIRIT_GUARD, SPIRIT_READY, SPIRIT_WORK, REAPER_GROUND, THESSALY_THREAD};
+	private static final int[] POWER_MENUS = {NANITES, ARSENAL_PLACES, ARSENAL_MARK, ARSENAL_SURFACE, SPIRIT_COMMAND, SPIRIT_GUARD, SPIRIT_READY, SPIRIT_WORK, REAPER_GROUND, THESSALY_THREAD,
+		REAPER_RUSH, REAPER_THROW, REAPER_SHADE, REAPER_HANDS, REAPER_RISEN, REAPER_GIANT, REAPER_HOUR};
 
 	/** The first ring's radius; a ring of slots' radius for many slots and for few ({@link #FEW} or less). */
 	private static final int MAIN_RADIUS = 80, RADIUS = 86, SMALL_RADIUS = 62, FEW = 8;
@@ -453,6 +461,9 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 			case FOLD_ARMS -> FabricLoader.getInstance().getObjectShare().get(FOLD_ARMS_HAS) instanceof java.util.function.Predicate<?> has
 				&& FabricLoader.getInstance().getObjectShare().get(FOLD_ARMS_USE) instanceof Runnable
 				&& ((java.util.function.Predicate<Object>) has).test(player);
+			case WALL_LEAN -> FabricLoader.getInstance().getObjectShare().get(WALL_LEAN_HAS) instanceof java.util.function.Predicate<?> has
+				&& FabricLoader.getInstance().getObjectShare().get(WALL_LEAN_USE) instanceof Runnable
+				&& ((java.util.function.Predicate<Object>) has).test(player);
 			case COMBAT -> true;
 			case GRIP -> com.jaymospowers.fight.FightModules.GRIPS && (com.jaymospowers.fight.Style.of(player.getMainHandItem()) != null
 				|| com.jaymospowers.fight.BowStance.bow(player.getMainHandItem()));
@@ -503,6 +514,8 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 				new Class<?>[] {Player.class}, false, player));
 			case THESSALY_THREAD -> Boolean.TRUE.equals(com.jaymospowers.compat.KingdomsCompat.call("client.spirits.SpiritKey", "threadOffered",
 				new Class<?>[0], false));
+			case REAPER_RUSH, REAPER_THROW, REAPER_SHADE, REAPER_HANDS, REAPER_RISEN, REAPER_GIANT, REAPER_HOUR -> Boolean.TRUE.equals(
+				com.jaymospowers.compat.KingdomsCompat.call("client.spirits.SpiritKey", "barOffered", new Class<?>[] {String.class}, false, IDS[slot]));
 			default -> true;
 		};
 	}
@@ -867,6 +880,7 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 			case STAND_UP -> Items.LEATHER_BOOTS;
 			case LIE_DOWN -> Items.CAMPFIRE;
 			case FOLD_ARMS -> Items.CROSSBOW;
+			case WALL_LEAN -> Items.BRICKS;
 			case SLIP_SHACKLE -> Items.IRON_CHAIN;
 			case TAUNT -> Items.GOAT_HORN;
 			case CLAP -> Items.NOTE_BLOCK;
@@ -901,6 +915,13 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 			case SPIRIT_WORK -> Items.IRON_PICKAXE;
 			case REAPER_GROUND -> Items.WITHER_ROSE;
 			case THESSALY_THREAD -> Items.STRING;
+			case REAPER_RUSH -> Items.FEATHER;
+			case REAPER_THROW -> Items.NETHERITE_HOE;
+			case REAPER_SHADE -> Items.INK_SAC;
+			case REAPER_HANDS -> Items.BONE;
+			case REAPER_RISEN -> Items.SKELETON_SKULL;
+			case REAPER_GIANT -> Items.BONE_BLOCK;
+			case REAPER_HOUR -> Items.CLOCK;
 			default -> Items.OAK_STAIRS;
 		};
 	}
@@ -1416,6 +1437,9 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 			case REAPER_GROUND -> com.jaymospowers.compat.KingdomsCompat.call("client.spirits.SpiritKey", "ground", new Class<?>[0], null);
 			// Thessaly's alarm thread where you look (Kingdoms' SpiritKey tells the server)
 			case THESSALY_THREAD -> com.jaymospowers.compat.KingdomsCompat.call("client.spirits.SpiritKey", "thread", new Class<?>[0], null);
+			// what the Reaper has taken from the dead, done as from the skill bar
+			case REAPER_RUSH, REAPER_THROW, REAPER_SHADE, REAPER_HANDS, REAPER_RISEN, REAPER_GIANT, REAPER_HOUR ->
+				com.jaymospowers.compat.KingdomsCompat.call("client.spirits.SpiritKey", "bar", new Class<?>[] {String.class}, null, IDS[slot]);
 			// (Andy, 2026-12-07: "remove the class ability button and put it on the wheel") a tap of J
 			case CLASS_ABILITY -> {
 				if (hasClass(player) && FabricLoader.getInstance().getObjectShare().get(CLASS_USE) instanceof Runnable press) {
@@ -1445,6 +1469,11 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 			case FOLD_ARMS -> {
 				if (FabricLoader.getInstance().getObjectShare().get(FOLD_ARMS_USE) instanceof Runnable fold) {
 					fold.run();
+				}
+			}
+			case WALL_LEAN -> {
+				if (FabricLoader.getInstance().getObjectShare().get(WALL_LEAN_USE) instanceof Runnable lean) {
+					lean.run();
 				}
 			}
 			case SLIP_SHACKLE -> {
