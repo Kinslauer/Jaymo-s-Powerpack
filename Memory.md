@@ -2208,3 +2208,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2027-01-01 gemini-five-mods-build: Merged #4659 and added fg-woods to draft #4663 with 10 green checks.
 - 2027-01-01 gemini-five-mods-build: Powers Uncraftable.STAINED now lets plank-derived blocks pass and fixes lacquered planks.
 - 2027-01-01 gemini-five-mods-build: Next task is fg-nets.
+- 2027-01-01 gemini-five-mods-build: ShoreThings basket, fishing net, and boiling pot were added to the fishery.
+- 2027-01-01 gemini-five-mods-build: Six tests passed locally while the Kingdoms game night play test failed but is being rerun.
+- 2027-01-01 gemini-five-mods-build: Lore entries for "A house in one wood" and "What the shore keeps" were added.
