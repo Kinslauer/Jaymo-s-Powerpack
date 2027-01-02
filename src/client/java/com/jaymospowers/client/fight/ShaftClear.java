@@ -14,9 +14,9 @@ import org.jspecify.annotations.Nullable;
 final class ShaftClear {
 	/** This deep (pixels) touches and no more. */
 	private static final float GRAZE = 0.3F;
-	/** The furthest it's turned and how finely that's looked for (degrees), to how many sides; the furthest it's moved, and how finely (pixels). */
+	/** The furthest it's turned and how finely that's looked for (degrees), to how many sides; the furthest it's moved (not at all in a blow), and how finely (pixels). */
 	private static final int ASIDE = 36, LOOK = 4, WAYS = 12;
-	private static final float MOVE = 4.5F, BLOWN = 1.5F, STEP = 1.5F;
+	private static final float MOVE = 4.5F, STEP = 1.5F;
 	/** What a pixel in something is worth in degrees of turning, a pixel of moving, and either to somewhere else than it was. */
 	private static final float DEEP = 40.0F, AWAY = 1.5F, OTHER = 0.4F;
 	/** So far it's turned easily (degrees), and in a blow; past that each degree costs so many: a thrust still points where it goes. */
@@ -25,6 +25,8 @@ final class ShaftClear {
 	private static final float FOLLOW = 0.45F;
 	/** How fast it's turned (degrees a tick) and moved (pixels a tick) at the most: a blow is never thrown aside. */
 	private static final float TURNS = 9.0F, MOVES = 2.0F;
+	/** It isn't looked for anew until this long after the last time (ticks): looking is most of the work. */
+	private static final float OFTEN = 0.9F;
 	/** Half as thick as a shaft is (pixels). */
 	private static final float THICK = 0.6F;
 	/** Not seen for this long (ticks), a weapon starts afresh. */
@@ -32,12 +34,13 @@ final class ShaftClear {
 
 	/** One weapon: how far it's turned and moved, and where that's going. */
 	static final class Track {
-		private float seen = Float.NaN;
+		private float seen = Float.NaN, looked = Float.NaN;
 		private final Quaternionf turned = new Quaternionf(), to = new Quaternionf();
 		private final Vector3f moved = new Vector3f(), by = new Vector3f();
 
 		void set(Track from) {
 			this.seen = from.seen;
+			this.looked = from.looked;
 			this.turned.set(from.turned);
 			this.to.set(from.to);
 			this.moved.set(from.moved);
@@ -73,8 +76,11 @@ final class ShaftClear {
 		if (anew || passed > 0.0F) {
 			this.arms = arms;
 			this.easy = blow ? BLOW : EASY;
-			this.most = blow ? BLOWN : MOVE;
-			look(track, anew, grip, blade, reach, body, floor);
+			this.most = blow ? 0.0F : MOVE;
+			if (anew || !(Math.abs(now - track.looked) < OFTEN)) {
+				look(track, anew, grip, blade, reach, body, floor);
+				track.looked = now;
+			}
 			float share = anew ? 1.0F : 1.0F - (float) Math.exp(-passed / FOLLOW);
 			float round = apart(track.turned, track.to) * share, far = track.moved.distance(track.by) * share;
 			float slow = anew ? 1.0F : Math.min(1.0F, Math.min(TURNS * passed / Math.max(round, 0.01F), MOVES * passed / Math.max(far, 0.01F)));

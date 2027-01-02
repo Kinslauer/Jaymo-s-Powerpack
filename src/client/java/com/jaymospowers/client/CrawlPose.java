@@ -102,6 +102,8 @@ public final class CrawlPose {
 	static final float SPENT_BREATH_DEPTH = 2.2F, SPENT_BREATH_RATE = 0.5F, ADRENALINE_BREATH_RATE = 1.5F;
 	/** (0.19.30) The arm: shoulder to elbow and elbow to fingertips (pixels), and the elbow this far down the arm's box. */
 	static final float UPPER_ARM = 4.0F, FOREARM = 6.0F, ELBOW = 4.0F;
+	/** A straight arm: shoulder to fingertips (pixels), and no nearer the head than this (radians out from straight ahead). */
+	static final float FIST = UPPER_ARM + FOREARM, STRAIGHT_OUT = 0.42F;
 	/** (0.19.30) The knee folds the shin back flat along the ground by this much of the thigh's drive (keeps the foot behind). */
 	static final float KNEE_FOLD = 1.15F;
 	/**
@@ -665,6 +667,7 @@ public final class CrawlPose {
 			f.set(PoseBlend.BODY + 1, 0.0F);
 			// (Andy, 2026-12-17) moving only as your keys twitch it (OutColdTwitch)
 			com.jaymospowers.client.wounds.OutColdTwitchClient.shake(f, crawl.id());
+			holdArms(track, crawl.broken());
 			lay(track, h, state, f, 0.6F);
 			return;
 		}
@@ -676,6 +679,14 @@ public final class CrawlPose {
 			return;
 		}
 		stroke(f, phase(crawl), moving(crawl), broken, crawl.downed() >= 0.0F, elbow(state, true), elbow(state, false), crawl.strength());
+		if (com.jaymospowers.client.fight.PoseGuard.stiff(state)) {
+			if (rightArm && !gunArm(state, true)) {
+				plateOut(f, PoseBlend.RIGHT_ARM, 1.0F);
+			}
+			if (leftArm && !gunArm(state, false)) {
+				plateOut(f, PoseBlend.LEFT_ARM, -1.0F);
+			}
+		}
 		if (crawl.downed() >= 0.0F) {
 			// (0.19.55) weakening, the arms tremble with the effort (still or crawling)
 			float tremble = SPENT_TREMBLE * (1.0F - crawl.strength()) * Mth.sin(crawl.age() * 2.1F);
@@ -751,6 +762,8 @@ public final class CrawlPose {
 			track.hold(PoseBlend.HEAD);
 			track.hold(PoseBlend.RIGHT_ARM);
 			track.hold(PoseBlend.LEFT_ARM);
+		} else {
+			holdArms(track, broken);
 		}
 		lay(track, h, state, f, crawl.downed() >= 0.0F ? 0.7F : 1.0F);
 		if (prop > 0.0F && com.jaymospowers.client.power.web.FirstPersonCompat.isCameraBody(state)) {
@@ -761,6 +774,19 @@ public final class CrawlPose {
 			if (!gunArm(state, false)) {
 				h.leftArm.xRot += PROP_ARMS * prop * track.amount();
 			}
+		}
+	}
+
+	/**
+	 * Going down, vanilla's swimming stroke turns the arms half round under the pose over half a second: left to lag behind that, they
+	 * hung straight down through the ground. Their springs are at the angles themselves (a broken arm's goes along with the model's).
+	 */
+	private static void holdArms(PoseBlend.Track track, int broken) {
+		if ((broken & Dismember.RIGHT_ARM) == 0) {
+			track.hold(PoseBlend.RIGHT_ARM);
+		}
+		if ((broken & Dismember.LEFT_ARM) == 0) {
+			track.hold(PoseBlend.LEFT_ARM);
 		}
 	}
 
@@ -995,12 +1021,59 @@ public final class CrawlPose {
 			&& crawl.roll() == null && !crawl.out() && crawl.rise() < 0.0F && state.getData(ProneTransition.KEY) == null ? state.getData(HOLD_KEY) : null;
 	}
 
-	/** Right after a held item is brought to {@code arm}'s hand: a long gun lying down goes on to the bent arm's, level with the look. */
+	/** Right after a held item is brought to {@code arm}'s hand: a long gun lying down goes on to the bent arm's, level with the look, any other weapon flat along the ground. */
 	public static void gunInHand(Object renderState, net.minecraft.world.entity.HumanoidArm arm, PoseStack pose) {
 		LongGunHold hold = hold(renderState);
 		if (hold != null && arm == ((AvatarRenderState) renderState).mainArm) {
 			pose.mulPose(hold.gun());
 		}
+		if (renderState instanceof AvatarRenderState state && hold == null) {
+			weaponFlat(state, arm, pose);
+		}
+	}
+
+	/** A weapon in a hand lying down is turned in the fist, up off the ground by this much over level (radians), at most so far past the arm's line. */
+	private static final float FLAT_UP = 0.06F, FLAT_MOST = 0.9F;
+
+	/** Whether {@code renderState} is down in the crawl, on its belly, with this arm straight along the ground: it's to be kept out of it ({@code PoseGuard}). */
+	public static boolean straightArm(Object renderState, boolean right) {
+		return renderState instanceof AvatarRenderState state && state.isVisuallySwimming && state.getData(KEY) instanceof State crawl && crawl.back() < 0.5F
+			&& crawl.rise() < 0.0F && crawl.roll() == null && (crawl.broken() & (right ? Dismember.RIGHT_ARM : Dismember.LEFT_ARM)) == 0
+			&& !elbow(state, right) && !gunArm(state, right) && state.getData(ProneTransition.KEY) == null
+			&& com.jaymospowers.client.wounds.WallSit.taken(state) <= 0.0F;
+	}
+
+	/** The same arm turned half round its own length, as if it had gone up in front and not out to the side: the plate on its shoulder stays outside and off the head. */
+	private static void plateOut(PoseBlend.Frame f, int arm, float side) {
+		f.set(arm, -Mth.PI - f.get(arm), f.get(arm + 1), f.get(arm + 2) - side * Mth.PI);
+		f.raw[arm] = -f.raw[arm];
+	}
+
+	/** Lying down, the blade points on along the arm, level: straight out of the fist, it stood in the ground. */
+	private static void weaponFlat(AvatarRenderState state, net.minecraft.world.entity.HumanoidArm arm, PoseStack pose) {
+		boolean right = arm == net.minecraft.world.entity.HumanoidArm.RIGHT;
+		net.minecraft.world.item.ItemStack stack = right ? state.rightHandItemStack : state.leftHandItemStack;
+		PoseBlend.Track track = BLEND.peek(state.id);
+		if (track == null || state.isUsingItem || gunArm(state, right) || com.jaymospowers.fight.Style.of(stack) == null) {
+			return;
+		}
+		State crawl = state.getData(KEY);
+		float w = Math.min(state.swimAmount, track.amount()) * (1.0F - com.jaymospowers.client.wounds.WallSit.taken(state));
+		if (crawl != null) {
+			w *= (1.0F - crawl.back()) * (1.0F - PoseBlend.seg(crawl.rise(), 0.0F, PUSH_SHARE * 0.6F));
+		}
+		if (w <= 0.0F) {
+			return;
+		}
+		// (up as the arm sees it: down the arm is +y, out of the back of the hand +z)
+		Vector3f up = pose.last().pose().getNormalizedRotation(new org.joml.Quaternionf()).conjugate().transform(new Vector3f(0.0F, 1.0F, 0.0F));
+		// (or out of its front, an arm turned over: {@link #plateOut})
+		float back = Mth.clamp(up.z * 3.0F, -1.0F, 1.0F);
+		float over = back * Mth.clamp((float) Math.atan2(-up.y, Math.max(Math.abs(up.z), 0.01F)) + FLAT_UP, 0.0F, FLAT_MOST);
+		float side = (right ? -1.0F : 1.0F) / 16.0F;
+		pose.translate(side, FIST / 16.0F, -2.0F / 16.0F);
+		pose.rotate(Axis.XP.rotation((Mth.HALF_PI + over) * w));
+		pose.translate(-side, -FIST / 16.0F, 2.0F / 16.0F);
 	}
 
 	/** Lying with a gun: how far its arm turns in; how far it follows the look (radians); over the raised knee; lost to a crawl. */
@@ -1029,7 +1102,7 @@ public final class CrawlPose {
 
 	/**
 	 * (0.19.30) As above; {@code rightElbow}/{@code leftElbow}: that arm's elbow is drawn bent ({@link #bendLimbs}), so its
-	 * hand is placed with the bend, otherwise the straight arm points at where the hand would be.
+	 * hand is placed with the bend, otherwise the straight arm goes out to its side ({@link #reach}).
 	 */
 	public static void stroke(PoseBlend.Frame f, float phase, float moving, int broken, boolean downed, boolean rightElbow,
 		boolean leftElbow) {
@@ -1139,7 +1212,7 @@ public final class CrawlPose {
 	/**
 	 * (0.19.30) The shoulder's sweep (zRot of a right arm: 0 down along the body toward the feet, PI ahead past the head) and
 	 * the elbow's fold that put the fingertips {@code out} to the side and {@code back} toward the feet (pixels), the elbow
-	 * out and behind; or, without an elbow, the straight arm pointing there.
+	 * out and behind; or, without an elbow, a straight arm with its fingertips as far ahead as that.
 	 */
 	static Arm reach(float out, float back, float lift, boolean elbow) {
 		float aim = (float) Mth.atan2(out, back);
@@ -1147,7 +1220,8 @@ public final class CrawlPose {
 			aim += Mth.TWO_PI;
 		}
 		if (!elbow) {
-			return new Arm(aim, 0.0F, lift);
+			// (a straight arm gets its hand as far ahead as it should be out to its side, clear of the head)
+			return new Arm(Mth.PI - Math.max(STRAIGHT_OUT, (float) Math.acos(Mth.clamp(-back / FIST, -1.0F, 1.0F))), 0.0F, lift);
 		}
 		float r = Mth.clamp(Mth.sqrt(out * out + back * back), FOREARM - UPPER_ARM + 0.05F, FOREARM + UPPER_ARM - 0.05F);
 		float cos = (r * r - UPPER_ARM * UPPER_ARM - FOREARM * FOREARM) / (2.0F * UPPER_ARM * FOREARM);
@@ -1210,9 +1284,10 @@ public final class CrawlPose {
 		return s * crawl.fwd() * moving(crawl);
 	}
 
-	/** (0.19.30) Whether this arm's elbow is bent in the crawl: an empty hand (one holding something keeps it straight, the item in it). */
+	/** (0.19.30) Whether this arm's elbow is bent in the crawl: an empty hand (one holding something keeps it straight, the item in it), no stiff armour round it. */
 	private static boolean elbow(AvatarRenderState state, boolean right) {
 		return (right ? state.rightArmPose : state.leftArmPose) == HumanoidModel.ArmPose.EMPTY && !gunArm(state, right)
+			&& !com.jaymospowers.client.fight.PoseGuard.stiff(state)
 			&& state.getData(LOADING_KEY) == null;
 	}
 

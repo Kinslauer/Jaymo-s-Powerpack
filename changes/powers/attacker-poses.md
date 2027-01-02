@@ -11,8 +11,8 @@
 - **Arms stay out of the chest and the head** in most fighting poses, and go in less deep in the rest (long weapons above all), while sneaking too. With a weapon, the arms and the weapon are drawn a little further
   ahead of the chest (at most 0.18 blocks, the blade still pointing the same way); what it hits is still the server's own sum.
 - **Long weapons** (greatsword, hammer, staff, spear, polearm) are held with bent elbows: both hands stay on the shaft, the rear
-  one slides along it out of the belly. Illagers and wearers of Fantasy Armor, Immersive Armors or nanites keep straight arms, which
-  clear the chest less well.
+  one slides along it out of the belly. Illagers and wearers of Fantasy Armor, Immersive Armors, Knight Armor or nanites keep straight arms: theirs
+  now reach the shaft too, the shoulders giving way, and stiff shoulder guards are held a little further from the helmet.
 - **Landing a plunge, and every other change of pose with a long weapon**: both hands stay on the shaft. They came up to 11 pixels off it for a
   quarter of a second, and the shaft turned with the wrist. The weapon itself now goes over from one pose to the next, in any hand, and the arms follow it.
 - **Staffs, spears and polearms** went through the trunk, the head or a leg nearly all the time, resting too. They're now turned and moved a little
@@ -20,12 +20,16 @@
   so a spear still goes into the chest in most of its blows, about half as deep as before. One-handed weapons are turned in the fist the same way.
 - **A flinch** no longer pushes an arm into the chest, and what's held or worn flinches along.
 - **Fantasy Armor** takes its wearer's pose (fighting, crawling, downed); it walked on inside it. Nanite suits keep to the corrected arms too.
+- **Going down to crawl or swim**: the arms no longer swing half round through the ground. The game's own swimming stroke turned them over under the pose.
+- **Crawling with something in hand, or in stiff armour**: the straight arms go out to the side, clear of the head, and stay up off a flat floor. A
+  weapon points on along the arm, flat; it stood in the ground.
+- **Cost**: a long weapon's way out of the body is looked for about once a tick, not every frame, and not at all more than 48 blocks away.
 - **Gauntlets, web shooters, the web shield and the xenoform band** go along with a bent elbow.
 - **Mobs with a shield** now hold it up in their guard, in the same stance as a player.
 - **Legs stay out of a stair or block** beside the body: a wide stance's foot is drawn in under its hip.
 - Only the drawing changed: `Shields`, `Guard` and `BodyRig` are as they were.
 - `PoseGuard`, `PoseEase`, `ArmClear`, `HeldArms`, `TwoHands`, `ShaftClear`, `StepClear`, `TurnedBox`, `MobSwingPose`, `ShieldDraw`, `SwingPose`, `SwingItemInHandLayerMixin`, `ItemLayerAccessor`,
-  `HitReactionsClient`, `HitPoseModelFeatureRendererMixin`, `PoseLayersLivingEntityRendererMixin`, `ModelPoses`, `GeoArmorPoseMixin`, `NanoLook`, `LimbBends`.
+  `HitReactionsClient`, `HitPoseModelFeatureRendererMixin`, `PoseLayersLivingEntityRendererMixin`, `ModelPoses`, `GeoArmorPoseMixin`, `NanoLook`, `LimbBends`, `CrawlPose`, `PoseBlend`.
 - The blade and the handle are measured against the game's own shield shape only; other shields just get the smooth turn.
 - Compiled and checked by numbers on the clips and filmed poses; not built as a mod, and not played. Worn models (Fantasy Armor, nanites,
   wrist gear) were only read and compiled. Immersive Armors' capes and elytra still hang straight behind a turned body.

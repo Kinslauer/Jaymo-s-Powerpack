@@ -122,6 +122,9 @@ public final class PoseGuard {
 	private static final PoseEase.Parts POSED = new PoseEase.Parts(), SOLVED = new PoseEase.Parts(), NOW = new PoseEase.Parts();
 
 	private static final float[] BENT = new float[2];
+	private static final float PLATE = 0.7F;
+	/** Further from the eye than this (blocks, for a body as big as a player), weapons aren't kept out of bodies and floors, nor legs out of steps. */
+	private static final float FAR = 48.0F;
 
 	private PoseGuard() {
 	}
@@ -168,8 +171,12 @@ public final class PoseGuard {
 
 	/** Whether the elbows of this body can fold, with what it wears. */
 	private static boolean folds(Model<?> model, HumanoidRenderState state) {
-		return model instanceof HumanoidModel<?> && !on(state, com.jaymospowers.client.power.nanite.cloud.CloudRegistry.CUBES)
-			&& (state.chestEquipment.isEmpty() || !STIFF.contains(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(state.chestEquipment.getItem()).getNamespace()));
+		return model instanceof HumanoidModel<?> && !on(state, com.jaymospowers.client.power.nanite.cloud.CloudRegistry.CUBES) && !stiff(state);
+	}
+
+	/** Whether the chest armour is of the kind whose arms can't fold. */
+	public static boolean stiff(HumanoidRenderState state) {
+		return !state.chestEquipment.isEmpty() && STIFF.contains(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(state.chestEquipment.getItem()).getNamespace());
 	}
 
 	/**
@@ -280,11 +287,16 @@ public final class PoseGuard {
 		float[] chest = box(parts[1], ArmClear.CHEST), head = box(parts[0], ArmClear.HEAD), right = box(parts[RIGHT], ArmClear.arm(-1, slim)),
 			leftArm = box(parts[LEFT], ArmClear.arm(1, slim));
 		track.arms.fold[0] = track.arms.fold[1] = 0.0F;
-		boolean armed = clear && held && posed.hold != com.jaymospowers.fight.anim.BodyRig.Grip.FISTS;
+		// (too far off for a blade in a sleeve to be seen: that work is left)
+		org.joml.Matrix4f at = poseStack.last().pose();
+		float far = FAR * (float) Math.cbrt(Math.abs(at.determinant3x3()));
+		boolean near = at.m30() * at.m30() + at.m31() * at.m31() + at.m32() * at.m32() < far * far;
+		boolean armed = near && clear && held && posed.hold != com.jaymospowers.fight.anim.BodyRig.Grip.FISTS;
 		HeldArms.about(armed ? SwingPose.reach(state, posed, false) : null, armed && posed.rig.second != null ? SwingPose.reach(state, posed, true) : null,
-			armed && !state.isPassenger ? StepClear.floor(track.steps, state, poseStack, camera) : null, armed && posed.blow);
+			armed && !state.isPassenger ? StepClear.floor(track.steps, state, poseStack, camera, false) : null, armed && posed.blow);
 		boolean folds = clear && folds(model, state);
 		if (clear) {
+			HeldArms.HANDS.plated = stiff(state);
 			HeldArms.solve(track.arms, NOW, held ? posed : null, posed, folds, state.ageInTicks, chest, head, right, leftArm);
 		}
 		SOLVED.set(NOW);
@@ -304,12 +316,18 @@ public final class PoseGuard {
 			HeldArms.turn(track.arms, NOW, posed, state.ageInTicks, chest, head);
 		}
 		PoseEase.drawn(track.ease, NOW, state.ageInTicks);
-		StepClear.Near near = clear && !state.isPassenger ? StepClear.near(track.steps, state, poseStack, camera) : null;
+		StepClear.Near steps = near && clear && !state.isPassenger ? StepClear.near(track.steps, state, poseStack, camera) : null;
 		float passed = state.ageInTicks - track.steps.seen;
 		track.steps.seen = state.ageInTicks;
 		for (int i = 0; i < 2; i++) {
 			float bend = posed == null ? 0.0F : i == 0 ? posed.rig.rightLeg.bend : posed.rig.leftLeg.bend;
-			StepClear.leg(track.steps, i, near, NOW.at[RIGHT + 2 + i], NOW.turn[RIGHT + 2 + i], bend, passed);
+			StepClear.leg(track.steps, i, steps, NOW.at[RIGHT + 2 + i], NOW.turn[RIGHT + 2 + i], bend, passed);
+		}
+		if (StepClear.lifts(track.steps, near && CrawlPose.straightArm(state, true), near && CrawlPose.straightArm(state, false), passed)) {
+			org.joml.Vector4f floor = StepClear.floor(track.steps, state, poseStack, camera, true);
+			for (int i = 0; i < 2 && floor != null; i++) {
+				StepClear.lift(track.steps, i, NOW.at[RIGHT + i], NOW.turn[RIGHT + i], plated(i == 0 ? right : leftArm, state), floor);
+			}
 		}
 
 		Laid laid = new Laid(track, model, left, folded && left > 0.0F);
@@ -400,6 +418,11 @@ public final class PoseGuard {
 			parts[i].yRot = crossed.yRot;
 			parts[i].zRot = crossed.zRot;
 		}
+	}
+
+	/** An arm's box as it is in what {@code state} wears: stiff plates stand off it by this much (pixels). */
+	private static float[] plated(float[] arm, HumanoidRenderState state) {
+		return stiff(state) ? new float[] {arm[0] - PLATE, arm[1], arm[2] - PLATE, arm[3] + PLATE, arm[4] + PLATE, arm[5] + PLATE} : arm;
 	}
 
 	/** A part's own (first) box, or the game's. */

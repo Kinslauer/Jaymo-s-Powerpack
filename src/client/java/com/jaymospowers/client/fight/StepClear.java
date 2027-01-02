@@ -33,12 +33,18 @@ final class StepClear {
 	private static final double FLOOR = 0.07, WIDE = 0.9, HIGH = 0.75;
 	/** How far about the middle and how far down the floor is looked for (blocks). */
 	private static final double UNDER = 0.3, BELOW = 2.5;
+	/** An arm this deep in the floor lies on it (pixels). */
+	private static final float TOUCH = 0.1F;
+	/** How long keeping it off takes to come in and go out (ticks). */
+	private static final float LIFT = 4.0F;
 	private static final float KNEE = 6.0F, LEG = 12.0F, LOST = 3.0F;
 	private static final float[] THIGH = {-2, 2, -2, 2, KNEE, 2}, SHIN = {-2, KNEE, -2, 2, LEG, 2};
 
 	/** A body: how far in each leg is, the right and the left, and the steps about it as they were last asked for. */
 	static final class Track {
 		final float[] in = new float[2];
+		/** How far each arm is kept up off the floor (0 to 1). */
+		private final float[] up = new float[2];
 		float seen = Float.NaN;
 		private int tick = Integer.MIN_VALUE;
 		private double x, y, z;
@@ -83,14 +89,16 @@ final class StepClear {
 
 	/**
 	 * The floor under {@code state} seen from its model: which way is down, and how far that way from the model's own middle it lies (pixels);
-	 * null if there's none near, or it isn't drawn where it stands. Taken for flat: what's beside it isn't asked.
+	 * null if there's none near, or it isn't drawn where it stands (or, {@code crawling}, lies). Taken for flat: what's beside it isn't asked.
 	 */
-	static @Nullable Vector4f floor(Track track, LivingEntityRenderState state, PoseStack poseStack, CameraRenderState camera) {
+	static @Nullable Vector4f floor(Track track, LivingEntityRenderState state, PoseStack poseStack, CameraRenderState camera, boolean crawling) {
 		ClientLevel level = Minecraft.getInstance().level;
 		Matrix4f at = poseStack.last().pose();
 		Vec3 eye = camera.pos;
-		if (level == null || eye == null || state.pose != Pose.STANDING && state.pose != Pose.CROUCHING || Math.abs(eye.x + at.m30() - state.x) > 1.0
-			|| Math.abs(eye.z + at.m32() - state.z) > 1.0 || Math.abs(eye.y + at.m31() - state.y) > 3.0 * Math.max(1.0F, state.scale)) {
+		// (a body along the ground is turned down about its feet: its neck is off to the side of where it is)
+		double off = crawling ? 2.0 * Math.max(1.0F, state.scale) : 1.0;
+		if (level == null || eye == null || !crawling && state.pose != Pose.STANDING && state.pose != Pose.CROUCHING || Math.abs(eye.x + at.m30() - state.x) > off
+			|| Math.abs(eye.z + at.m32() - state.z) > off || Math.abs(eye.y + at.m31() - state.y) > 3.0 * Math.max(1.0F, state.scale)) {
 			return null; // (lying, swimming, or drawn on a screen)
 		}
 		int tick = (int) state.ageInTicks;
@@ -107,6 +115,45 @@ final class StepClear {
 			}
 		}
 		return Double.isNaN(track.floor) ? null : floor((float) (track.floor - eye.y), at);
+	}
+
+	/** Whether either arm of a body is, or was just now, to be kept up off the floor; {@code passed}: since the last frame (ticks). */
+	static boolean lifts(Track track, boolean right, boolean left, float passed) {
+		for (int i = 0; i < 2; i++) {
+			float to = (i == 0 ? right : left) ? 1.0F : 0.0F;
+			track.up[i] = passed >= 0.0F && passed <= LOST ? Mth.clamp(to, track.up[i] - passed / LIFT, track.up[i] + passed / LIFT) : to;
+		}
+		return track.up[0] > 0.0F || track.up[1] > 0.0F;
+	}
+
+	/** Keeps arm {@code i} (0 the right) up off the {@code floor}, as far as that has come in ({@link #lifts}). */
+	static void lift(Track track, int i, Vector3f at, Quaternionf turn, float[] box, Vector4f floor) {
+		if (track.up[i] > 0.0F) {
+			Quaternionf up = new Quaternionf(turn);
+			up(at, up, box, floor);
+			turn.slerp(up, track.up[i]);
+		}
+	}
+
+	/** Turns an arm at {@code at} up about its shoulder until the lowest corner of its {@code box} is on the {@code floor}. */
+	static void up(Vector3f at, Quaternionf turn, float[] box, Vector4f floor) {
+		Vector3f down = new Vector3f(floor.x, floor.y, floor.z), corner = new Vector3f(), low = new Vector3f(), about = new Vector3f();
+		for (int n = 0; n < 4; n++) {
+			float deep = TOUCH;
+			for (int i = 0; i < 4; i++) {
+				turn.transform(corner.set(box[(i & 1) * 3], box[4], box[2 + (i >> 1) * 3]));
+				float under = corner.dot(down) + at.dot(down) - floor.w;
+				if (under > deep) {
+					deep = under;
+					low.set(corner);
+				}
+			}
+			turn.transform(corner.set(0.0F, 1.0F, 0.0F)).cross(down, about).negate();
+			if (deep <= TOUCH || about.lengthSquared() < 1.0E-3F) {
+				return; // (out of it, or straight down: no way up is nearer than another)
+			}
+			turn.premul(new Quaternionf().rotationAxis(Math.min(0.5F, deep / Math.max(4.0F, low.length())), about.normalize())).normalize();
+		}
 	}
 
 	/** The level {@code y} (seen from the eye) as a model at {@code at} has it. */

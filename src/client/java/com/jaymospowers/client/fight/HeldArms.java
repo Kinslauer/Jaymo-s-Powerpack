@@ -18,7 +18,7 @@ final class HeldArms {
 	// (the render thread's own, used over and over)
 	private static final ArmClear CLEAR = new ArmClear();
 	private static final ArmClear.Limb ONE = new ArmClear.Limb(), OTHER = new ArmClear.Limb();
-	private static final TwoHands HANDS = new TwoHands();
+	static final TwoHands HANDS = new TwoHands();
 
 	/** One body: its two-handed hold, and how far each elbow is folded for it (the right and the left, radians). */
 	static final class Track {
@@ -131,7 +131,9 @@ final class HeldArms {
 		limbs(now, fight, track, right, left);
 		track.before.set(track.hands);
 		track.shaftBefore.set(track.shaft);
-		track.laid = folds && held != null && both(held);
+		// (arms that can't fold are laid on it too, as near as they come)
+		track.laid = held != null && both(held);
+		HANDS.straight = !folds;
 		if (track.laid) {
 			onto(track, now, held, age, chest, head, 0.0F, null);
 		} else {
