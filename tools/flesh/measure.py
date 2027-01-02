@@ -381,6 +381,12 @@ def _side(path):
     return m[0].strip("_/").lower()[0] if m else ""
 
 
+def _limb(path):
+    """Which kind of part a bone's own name says it is: arm, leg, head or nothing of those."""
+    found = re.search(r"(arm|leg|head)(?!our|s\b)", path.replace(BENT, "").rsplit("/", 1)[-1], re.I)
+    return found[1].lower() if found else ""
+
+
 def _mirrored(a, b):
     swap = lambda s: re.sub(r"left|right", lambda m: "right" if m[0] == "left" else "left", s.lower())
     a, b = a.removesuffix(BENT), b.removesuffix(BENT)
@@ -698,6 +704,9 @@ class Rules:
             if any(k[0] in near_kin and not self._hangs(k[0], o[0]) for k, o in ((x, y), (y, x))) and not (self._hangs(x[0], y[0]) or self._hangs(y[0], x[0])):
                 continue
             if _mirrored(px, py) or (x, y) in self.joints or (y, x) in self.joints:
+                continue
+            # An arm that hangs against a leg, or a forearm on a face, touches it: nobody grows together there.
+            if not (self._hangs(x[0], y[0]) or self._hangs(y[0], x[0])) and {_limb(px), _limb(py)} in ({"arm"}, {"leg"}, {"arm", "leg"}, {"arm", "head"}):
                 continue
             if (x, y) not in bare and (x[0], "body") in big and (y[0], "body") in big and frozenset((x[0], y[0])) not in joined:
                 continue
