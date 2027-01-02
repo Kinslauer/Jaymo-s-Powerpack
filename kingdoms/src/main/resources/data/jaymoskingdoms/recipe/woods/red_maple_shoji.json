@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "WPW",
+    "WPW"
+  ],
+  "key": {
+    "W": "jaymoskingdoms:red_maple_planks",
+    "P": "minecraft:paper"
+  },
+  "result": {
+    "count": 6,
+    "id": "jaymoskingdoms:red_maple_shoji"
+  }
+}

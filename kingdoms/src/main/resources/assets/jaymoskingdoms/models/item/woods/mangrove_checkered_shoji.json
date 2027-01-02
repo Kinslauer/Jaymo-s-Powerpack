@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "jaymoskingdoms:block/woods/shoji_frame/mangrove_checkered_shoji_frame"
+  }
+}

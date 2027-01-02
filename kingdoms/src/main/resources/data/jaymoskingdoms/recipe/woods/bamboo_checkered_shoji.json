@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "jaymoskingdoms:bamboo_shoji",
+    "minecraft:stick"
+  ],
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:bamboo_checkered_shoji"
+  }
+}

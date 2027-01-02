@@ -1,0 +1,9 @@
+{
+  "parent": "jaymoskingdoms:block/woods/shoji_door_top_hinge_slide",
+  "textures": {
+    "2": "jaymoskingdoms:block/woods/opendoor_top",
+    "particle": "jaymoskingdoms:block/woods/mangrove_door_top",
+    "top": "jaymoskingdoms:block/woods/mangrove_door_top",
+    "bottom": "minecraft:block/mangrove_planks"
+  }
+}

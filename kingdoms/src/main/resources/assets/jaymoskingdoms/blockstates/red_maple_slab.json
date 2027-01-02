@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "jaymoskingdoms:block/woods/red_maple_slab"
+    },
+    "type=top": {
+      "model": "jaymoskingdoms:block/woods/red_maple_slab_top"
+    },
+    "type=double": {
+      "model": "jaymoskingdoms:block/woods/red_maple_planks"
+    }
+  }
+}

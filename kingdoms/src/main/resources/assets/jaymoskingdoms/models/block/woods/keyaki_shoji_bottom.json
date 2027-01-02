@@ -1,0 +1,8 @@
+{
+  "parent": "jaymoskingdoms:block/woods/shoji_door_bottom",
+  "textures": {
+    "top": "jaymoskingdoms:block/woods/keyaki_planks",
+    "particle": "jaymoskingdoms:block/woods/keyaki_door_bottom",
+    "bottom": "jaymoskingdoms:block/woods/keyaki_door_bottom"
+  }
+}

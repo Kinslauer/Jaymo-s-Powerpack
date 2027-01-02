@@ -1,0 +1,8 @@
+{
+  "parent": "jaymoskingdoms:block/woods/shoji_door_bottom",
+  "textures": {
+    "top": "jaymoskingdoms:block/woods/black_pine_planks",
+    "particle": "jaymoskingdoms:block/woods/black_pine_door_bottom",
+    "bottom": "jaymoskingdoms:block/woods/black_pine_door_bottom"
+  }
+}
