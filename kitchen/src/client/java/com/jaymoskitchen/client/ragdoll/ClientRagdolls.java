@@ -835,7 +835,7 @@ public final class ClientRagdolls {
 	 */
 	static @Nullable RagdollPose lay(int id, float age, float partialTicks, double x, double y, double z) {
 		Track track = TRACKS.get(id);
-		if (track == null || track.unseen > age + LAY_GAP) {
+		if (track == null || track.unseen > age + LAY_GAP && !(track.asleep && track.unseen <= age + ASLEEP_GAP && near(track, x, y, z))) {
 			return null;
 		}
 		return track.laid(partialTicks, x, y, z, false, false, 0.0F).bend(track.drawnBends(partialTicks)).sized(track.pixel, track.settles(partialTicks)).steadied(track, partialTicks);
@@ -849,6 +849,25 @@ public final class ClientRagdolls {
 
 	/** A ragdoll that went quiet this long (ticks) before a rise isn't what it rises from. */
 	private static final float LAY_GAP = 5.0F;
+	/** As {@link #LAY_GAP} for one at rest: the server sends those only every 40 ticks, and they lie as they lay. */
+	private static final float ASLEEP_GAP = 40.0F + LAY_GAP;
+	/** One at rest further than this (blocks) from where its mob rises was carried off since: it isn't risen from. */
+	private static final double ASLEEP_NEAR = 1.5;
+
+	/** Whether the middle of {@code track}'s points is still about {@code x}, {@code y}, {@code z}. */
+	private static boolean near(Track track, double x, double y, double z) {
+		double mx = 0.0, my = 0.0, mz = 0.0;
+		int n = track.rig.count;
+		for (int i = 0; i < n; i++) {
+			mx += track.now[i * 3];
+			my += track.now[i * 3 + 1];
+			mz += track.now[i * 3 + 2];
+		}
+		mx = mx / n - x;
+		my = my / n - y;
+		mz = mz / n - z;
+		return mx * mx + my * my + mz * mz < ASLEEP_NEAR * ASLEEP_NEAR;
+	}
 
 	/** How far the middle of a sent body's points is from {@code entity} (blocks). */
 	private static double middleFrom(RagdollSnapshot snapshot, Entity entity) {

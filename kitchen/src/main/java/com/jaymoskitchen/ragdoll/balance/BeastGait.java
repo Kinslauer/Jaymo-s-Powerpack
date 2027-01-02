@@ -22,6 +22,8 @@ public final class BeastGait {
 	private static final double GROWS = 1.0;
 	/** How high a foot is lifted (texels): walking, and at a run. */
 	private static final double LIFTS = 0.9, LIFTED = 1.1;
+	/** How briskly it's picked up and set down (the less the brisker): low over the ground it would be seen to slide as it goes forward. */
+	private static final double BRISK = 0.2;
 	/** How much of its speed back a foot keeps as it's picked up and before it's set down. */
 	private static final double EASES = 0.25;
 
@@ -97,7 +99,7 @@ public final class BeastGait {
 	/** How high that foot is lifted off the ground then (blocks). */
 	public double lift(int i, double ticks) {
 		double u = round(i, ticks);
-		return u < down ? 0.0 : lift * Math.sqrt(Quat.sin(Math.PI * (u - down) / (1.0 - down)));
+		return u < down ? 0.0 : lift * StrictMath.pow(Quat.sin(Math.PI * (u - down) / (1.0 - down)), BRISK);
 	}
 
 	/** Which way that leg hangs then (radians, back is over 0). */

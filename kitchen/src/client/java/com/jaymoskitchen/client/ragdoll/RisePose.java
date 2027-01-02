@@ -761,6 +761,9 @@ public final class RisePose {
 				}
 			}
 		}
+		if (frame.rise().person()) {
+			Apart.hem(root, legs(frame));
+		}
 		if (frame.rise().person() && mine(frame) > 0.0F) {
 			// (an arm that is set against the ground or held up before it has its shoulder in the trunk as much as one that lies there)
 			Vector3f up = body(frame).getNormalizedRotation(Scratch.turn()).transformInverse(Scratch.vec(0.0F, 1.0F, 0.0F)).mul(-1.0F, -1.0F, 1.0F);

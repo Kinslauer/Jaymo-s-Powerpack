@@ -44,11 +44,15 @@ public final class BeastBody {
 	 * until the last, has it, and at the least so high (texels): it folds a long way for a little height, and all of it in one tick
 	 * is seen as a jerk.
 	 */
-	private static final double FOLDS = 0.384, PICKS = 1.1;
+	private static final double FOLDS = 0.35, PICKS = 1.1;
 	/** What a foot clears once the body goes this share of a leg a tick, and the most it is lifted while no other stands (texels). */
 	private static final double GOES = 0.15, HASTES = 1.5, ALONE = 1.6;
+	/** The furthest a foot in the air goes in a tick, seen from the body (its leg's share): the spot it's going to can jump as the body is turned. */
+	private static final double WHIPS = 0.32;
 	/** In a hurry a foot goes nowhere for this much of its first tick and of its last. */
 	private static final double SETS = 0.5;
+	/** How much of the body's way in the tick it lands its feet have come along. */
+	private static final double COMES = 0.6;
 	/** How far ahead a leg reaches for the ground as the body comes down (its own share). */
 	private static final double AHEAD = 0.4;
 	/** How much further a leg is drawn up in the air a tick (its own share). */
@@ -365,6 +369,7 @@ public final class BeastBody {
 		rz = z;
 		double round = Figure.wrap(yaw - this.yaw);
 		this.yaw += resting ? round : bound(round, TURNS);
+		whirls(resting ? 0.0 : bound(round, TURNS));
 		if (!resting && Math.abs(round) > TURNS + 2.0) {
 			// (still coming round to the way the game has it: that one's walk can't have it back yet)
 			evenly = 0;
@@ -782,6 +787,30 @@ public final class BeastBody {
 	/** How far each foot is drawn up in the air (blocks). */
 	private final double[] tucked = new double[4];
 
+	/**
+	 * Turned round by so much in a tick (degrees): its feet in the air go round with it, or each leg would be whipped the other way.
+	 * One on the ground stays there, and steps after it.
+	 */
+	private void whirls(double by) {
+		for (int i = 0; i < 4; i++) {
+			if (!up[i] || i == lame || by == 0.0) {
+				continue;
+			}
+			double a = Math.toRadians(by), sn = Quat.sin(a), cs = Quat.cos(a);
+			round(fx, fz, i, sn, cs);
+			round(sx, sz, i, sn, cs);
+			round(tx, tz, i, sn, cs);
+			syaw[i] += by;
+			fyaw[i] += by;
+		}
+	}
+
+	private void round(double[] x, double[] z, int i, double sn, double cs) {
+		double dx = x[i] - rx, dz = z[i] - rz;
+		x[i] = rx + dx * cs - dz * sn;
+		z[i] = rz + dx * sn + dz * cs;
+	}
+
 	/** Keeps foot {@code i}, in the air, this near under its joint (share of the leg). */
 	private void within(int i, double far) {
 		home(i, 1.0, w);
@@ -838,6 +867,9 @@ public final class BeastBody {
 				if (i == lame) {
 					continue;
 				}
+				// (they came down with it, the most of the way: where they were the tick before it has left behind)
+				fx[i] += vx * TICK * COMES;
+				fz[i] += vz * TICK * COMES;
 				double on = feet.stand(fx[i], fz[i], ry + 0.35 * build.leg);
 				if (on != Footholds.NONE && on > ry - 0.35 * build.leg) {
 					plant(i, on);
@@ -1065,8 +1097,17 @@ public final class BeastBody {
 		// (with time for it, it's picked up before it goes anywhere, and is over its spot before it's put down)
 		boolean slow = takes[i] > (build.stubby ? SHORT : QUICK);
 		double over = slow ? smooth((through[i] - 1.0) / (takes[i] - 2.0)) : smooth((through[i] - SETS) / (takes[i] - 2.0 * SETS));
+		double wasX = fx[i] + vx * TICK, wasZ = fz[i] + vz * TICK;
 		fx[i] = sx[i] + (tx[i] - sx[i]) * over;
 		fz[i] = sz[i] + (tz[i] - sz[i]) * over;
+		// (a stubby leg hops there in so few that it has to)
+		if (s < 1.0 && !build.stubby) {
+			double goX = fx[i] - wasX, goZ = fz[i] - wasZ, goes = Math.sqrt(goX * goX + goZ * goZ), whips = WHIPS * build.length[i];
+			if (goes > whips) {
+				fx[i] = wasX + goX / goes * whips;
+				fz[i] = wasZ + goZ / goes * whips;
+			}
+		}
 		double ground = ty[i] > sy[i] ? sy[i] + (ty[i] - sy[i]) * Math.min(1.0, s * 2.4) : sy[i] + (ty[i] - sy[i]) * Math.max(0.0, s * 2.0 - 1.0);
 		// (clear of the ground from its first tick to its last)
 		double lift = s >= 1.0 ? 0.0 : build.stubby ? lifts[i]
@@ -1213,6 +1254,7 @@ public final class BeastBody {
 			f.fz[i] = fz[i];
 			f.fyaw[i] = fyaw[i];
 		}
+		f.knees(build, was);
 	}
 
 	/** Whether it is still catching itself, and whether the game's own pose may have it back. */

@@ -1155,6 +1155,9 @@ public final class RagdollPose {
 				BalanceDraw.turn(part, from.slerp(BalanceDraw.turn(part), 1.0F - tucks));
 			}
 		}
+		if (shape == RagdollRig.Shape.HUMANOID) {
+			Apart.hem(root, settles);
+		}
 		if (leaves != null) {
 			BeastDraw.leave(root, leaves, left);
 		}

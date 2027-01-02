@@ -254,6 +254,45 @@ final class Apart {
 	private static final float HIP = 2.6F;
 	private static final Vector3f DOWNWARD = new Vector3f(0.0F, 1.0F, 0.0F);
 
+	/**
+	 * A coat hangs down over the hips, and a thigh drawn up comes out through the front of it: here it rides up on the thigh, as cloth does,
+	 * as far as that needs ({@code share} of it). Once the legs are as they're drawn. Its trunk goes with it, and the thighs fill its place.
+	 */
+	static void hem(ModelPart root, float share) {
+		if (!root.hasChild("body")) {
+			return;
+		}
+		float[][][] boxes = RiseFloor.boxesOf(root);
+		float[] coat = null;
+		for (int i = 1; i < boxes[5].length && coat == null; i++) {
+			coat = boxes[5][i][0] <= boxes[5][0][0] - COAT ? boxes[5][i] : null;
+		}
+		if (coat == null) {
+			return;
+		}
+		ModelPart body = root.getChild("body");
+		float rides = 0.0F;
+		for (int l = 3; l < 5; l++) {
+			if (boxes[l].length == 0) {
+				continue;
+			}
+			ModelPart leg = root.getChild(RiseFloor.PARTS[l]);
+			Vector3f way = BalanceDraw.turn(leg).transform(Scratch.vec(0.0F, 1.0F, 0.0F));
+			float out = Math.abs(way.z), long_ = (float) Math.sqrt(out * out + way.y * way.y);
+			if (out < 0.1F * long_) {
+				continue;
+			}
+			// (where the upper side of the thigh comes through it)
+			float through = leg.y - body.y + ((way.z < 0.0F ? -coat[2] : coat[5]) * way.y - (boxes[l][0][5] - boxes[l][0][2]) * 0.5F * long_) / out;
+			rides = Math.max(rides, coat[4] - through);
+		}
+		if (rides > 0.0F) {
+			body.yScale *= 1.0F - Math.min(RIDES, rides) * share / coat[4];
+		}
+	}
+
+	/** That far up at the most (pixels). */
+	private static final float RIDES = 1.6F;
 	/** That far at the most: an arm held up past its shoulder has the whole of its thick top in the trunk. */
 	private static final float OUT = 3.2F;
 	/** An arm may be so far (pixels) in the coat over its own trunk: that's cloth, and has no gap under it then. */

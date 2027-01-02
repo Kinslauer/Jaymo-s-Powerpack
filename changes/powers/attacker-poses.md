@@ -92,3 +92,5 @@
 - **Drawing back for a grab** no longer snaps the arms out of the guard in one frame. (`GrapplePose`)
 - **With the Dark Scythe in hand or its suit on**, legs no longer vanish as you walk, run, crouch, climb or strike: both mods bent the same knee,
   and then neither drew it. (`ScytheBend`, `KneeBend`)
+- **Someone being finished on their feet** rocks on the edge of their feet instead of through the ground, their legs no longer swing as if they ran,
+  and each blow comes on over two ticks, not in one frame. (`VictimPose`)

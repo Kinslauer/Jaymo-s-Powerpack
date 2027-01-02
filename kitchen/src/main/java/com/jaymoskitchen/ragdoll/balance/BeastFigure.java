@@ -11,6 +11,11 @@ final class BeastFigure {
 	 * evenly with the height instead ({@link #drawn}).
 	 */
 	private static final double SLIDES = 0.8, SLIDES_OF = 0.14, STUBBY = 1.0;
+	/**
+	 * How far up it may go in passing (texels), where the knee would otherwise jump: the most that a knee's bend changes in a tick
+	 * (radians), and how much more than in the tick before.
+	 */
+	private static final double PASSES = 0.92, TURNS = 0.22, MORE = 0.1;
 	/** The furthest that a knee bends evenly, radians (the half of it is what the leg's upper part turns). */
 	private static final double EVENLY = 1.3;
 	/** How far a tipped sole's edge may be in the ground before the leg is lifted for it (texels): less than can be seen. */
@@ -28,6 +33,9 @@ final class BeastFigure {
 	final double[] turn = {0, 0, 0, 1}, head = {0, 0, 0, 1};
 	/** Each foot's sole on the ground (or the lowest point of it in the air), in the world, and the way it points (degrees). */
 	final double[] fx = new double[4], fy = new double[4], fz = new double[4], fyaw = new double[4];
+
+	/** How far each knee is bent, and by how much more than the tick before (radians). */
+	private final double[] folds = new double[4], turns = new double[4];
 
 	private final double[] v = new double[3], q = new double[4], r = new double[4];
 
@@ -47,6 +55,8 @@ final class BeastFigure {
 			fy[i] = f.fy[i];
 			fz[i] = f.fz[i];
 			fyaw[i] = f.fyaw[i];
+			folds[i] = f.folds[i];
+			turns[i] = f.turns[i];
 		}
 	}
 
@@ -66,6 +76,7 @@ final class BeastFigure {
 			fy[i] = a.fy[i] + (b.fy[i] - a.fy[i]) * t;
 			fz[i] = a.fz[i] + (b.fz[i] - a.fz[i]) * t;
 			fyaw[i] = a.fyaw[i] + Figure.wrap(b.fyaw[i] - a.fyaw[i]) * t;
+			folds[i] = a.folds[i] + (b.folds[i] - a.folds[i]) * t;
 		}
 	}
 
@@ -86,6 +97,43 @@ final class BeastFigure {
 		return Math.max(0.0, up - EDGE * b.pixel);
 	}
 
+	/** Where leg {@code i}'s foot is from its joint, the way the foot points, into {@code out}; the joint is left in {@link #v}. */
+	private void foot(BeastBuild b, int i, double sn, double cs, double[] out) {
+		hip(b, i, v);
+		double wx = fx[i] - rootX, wz = fz[i] - rootZ;
+		double bx = wx * cs + wz * sn - v[0], bz = wz * cs - wx * sn - v[2];
+		double own = -Math.toRadians(Figure.wrap(fyaw[i] - yaw)), so = Quat.sin(own), co = Quat.cos(own);
+		out[0] = bx * co - bz * so;
+		out[1] = Math.min(fy[i] - rootY - v[1], -NEAREST * b.length[i]);
+		out[2] = bx * so + bz * co;
+		out[3] = own;
+	}
+
+	private final double[] at = new double[4];
+
+	/** Once this tick's feet and trunk are known: how far its knees bend, from where they were at the last ({@code before}). */
+	void knees(BeastBuild b, BeastFigure before) {
+		double a = Math.toRadians(yaw), sn = Quat.sin(a), cs = Quat.cos(a);
+		for (int i = 0; i < 4; i++) {
+			if (rest || b.stubby) {
+				folds[i] = turns[i] = 0.0;
+				continue;
+			}
+			foot(b, i, sn, cs, at);
+			double l = b.length[i], shorter = Math.max(0.0, l - straight(b, i, at[0], at[1], at[2]));
+			double most = Math.min(SLIDES * b.pixel, SLIDES_OF * l), was = before.folds[i], turned = before.turns[i];
+			double by = bends(l, shorter - drawn(l, shorter, most)) - was;
+			by = Math.max(-TURNS, Math.min(TURNS, Math.max(Math.min(turned, 0.0) - MORE, Math.min(Math.max(turned, 0.0) + MORE, by))));
+			folds[i] = Math.max(bends(l, shorter - Math.min(PASSES * b.pixel, SLIDES_OF * l)), Math.min(bends(l, shorter), was + by));
+			turns[i] = folds[i] - was;
+		}
+	}
+
+	/** How far a knee is bent in a leg {@code l} long that is so much {@code shorter} by it. */
+	private static double bends(double l, double shorter) {
+		return shorter <= 0.0 ? 0.0 : 2.0 * StrictMath.acos(Math.max(0.0, 1.0 - shorter / l));
+	}
+
 	/** Works out the whole pose. */
 	void pose(BeastBuild b, BeastPose out) {
 		out.rootX = rootX;
@@ -103,14 +151,9 @@ final class BeastFigure {
 		Quat.copy(head, 0, out.head, 0);
 		double a = Math.toRadians(yaw), sn = Quat.sin(a), cs = Quat.cos(a);
 		for (int i = 0; i < 4; i++) {
-			hip(b, i, v);
-			double hx = v[0], hy = v[1], hz = v[2];
-			double wx = fx[i] - rootX, wz = fz[i] - rootZ;
-			// the foot, seen from the joint, the way the foot points
-			double bx = wx * cs + wz * sn - hx, bz = wz * cs - wx * sn - hz, by = Math.min(fy[i] - rootY - hy, -NEAREST * b.length[i]);
-			double own = -Math.toRadians(Figure.wrap(fyaw[i] - yaw)), so = Quat.sin(own), co = Quat.cos(own);
-			double px = bx * co - bz * so, pz = bx * so + bz * co;
-			leg(b, i, px, by, pz);
+			foot(b, i, sn, cs, at);
+			double hx = v[0], hy = v[1], hz = v[2], own = at[3];
+			leg(b, i, at[0], at[1], at[2]);
 			Quat.turn(0.0, own, 0.0, q, 0);
 			Quat.turn(0.0, 0.0, across, r, 0);
 			Quat.mul(q, 0, r, 0, q, 0);
@@ -142,9 +185,9 @@ final class BeastFigure {
 		soleY = py + raise(b, i, along, out);
 	}
 
-	private void leg(BeastBuild b, int i, double px, double py, double pz) {
-		double l = b.length[i], half = l * 0.5;
-		// straight, the lower edge of its sole on the contact
+	/** How far the joint is from the sole with the leg straight, the lower edge of the sole on the contact. */
+	private double straight(BeastBuild b, int i, double px, double py, double pz) {
+		double l = b.length[i];
 		double out = StrictMath.atan2(px, Math.max(1.0E-3, -py)), along = StrictMath.atan2(pz, Math.sqrt(px * px + py * py));
 		double down = l;
 		for (int k = 0; k < 5; k++) {
@@ -156,7 +199,11 @@ final class BeastFigure {
 		across = out;
 		thigh = shin = lying = along;
 		drawnUp = 0.0;
-		double d = Math.sqrt(down * down + soleZ * soleZ);
+		return Math.sqrt(down * down + soleZ * soleZ);
+	}
+
+	private void leg(BeastBuild b, int i, double px, double py, double pz) {
+		double l = b.length[i], half = l * 0.5, d = straight(b, i, px, py, pz), along = lying;
 		if (b.stubby) {
 			// (hardly longer than it's thick, a leg has no knee to fold: that is all it gives)
 			drawnUp = Math.max(0.0, Math.min(STUBBY * b.pixel, l - d));
@@ -165,7 +212,7 @@ final class BeastFigure {
 		if (l - d < 1.0E-4) {
 			return;
 		}
-		double slide = drawn(l, l - d, Math.min(SLIDES * b.pixel, SLIDES_OF * l));
+		double slide = Math.max(0.0, Math.min(l - d - l * (1.0 - Quat.cos(folds[i] * 0.5)), Math.min(PASSES * b.pixel, SLIDES_OF * l)));
 		// the joint drawn up, the lower half tipped till the upper half just reaches it
 		drawnUp = slide;
 		double bendsTo = i < 2 ? -1.0 : 1.0;
