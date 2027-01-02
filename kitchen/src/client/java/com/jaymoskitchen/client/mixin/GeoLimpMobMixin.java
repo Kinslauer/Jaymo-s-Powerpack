@@ -26,10 +26,12 @@ abstract class GeoLimpMobMixin {
 			// shoved, and catching its balance
 			com.jaymoskitchen.client.ragdoll.BalanceDraw.extract(body, living, partialTicks);
 		}
+		com.jaymoskitchen.client.footing.GeoFooting.extract((GeoEntityRenderer<?, ?>) (Object) this, entity, state);
 	}
 
 	@Inject(method = "adjustRenderPose(Lcom/geckolib/renderer/base/RenderPassInfo;)V", at = @At("TAIL"))
 	private void jaymoskitchen$limbs(RenderPassInfo<?> info, CallbackInfo ci) {
+		com.jaymoskitchen.client.footing.GeoFooting.apply(info);
 		com.jaymoskitchen.client.ragdoll.RigMeasure.geo((GeoEntityRenderer<?, ?>) (Object) this, info);
 		com.jaymoskitchen.client.ragdoll.RagdollPose.geo(info);
 		com.jaymoskitchen.client.ragdoll.GeoBalance.legs(info);

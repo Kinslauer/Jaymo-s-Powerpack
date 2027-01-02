@@ -123,7 +123,7 @@ for i, z in enumerate((-4, -1, 2, 5)):
     b.both("leg%d" % i, "body", (5, 8, z), (5, 7.4, z - 0.8, 7, 1.6, 1.6, "violet"), rot=(0, (30, 10, -12, -32)[i], 18))
     b.both("foot%d" % i, "leg%d_" % i, (12, 8.2, z), (11.2, -2.4, z - 0.8, 1.6, 11, 1.6, "facet"), rot=(0, 0, -20))
 b.anim("idle", 2.6, True, 8, body=(None, lambda t: (0, 0.5 * math.sin(2 * math.pi * t), 0)), fang_l=rx(wave(10, 0, 2)), fang_r=rx(wave(10, 0.2, 2)))
-b.anim("walk", 0.5, True, 8, **{"leg%d_%s" % (i, s): (lambda t, p=(i + (s == "l")) * 0.5, k=(1 if s == "l" else -1): (0, 20 * math.sin(2 * math.pi * (t + p)), k * 16 * max(0, math.cos(2 * math.pi * (t + p)))), None) for i in range(4) for s in "lr"})
+b.anim("walk", 0.5, True, 8, **{"leg%d_%s" % (i, s): (lambda t, p=(i + (s == "l")) * 0.5, k=(1 if s == "l" else -1): (0, 20 * math.sin(2 * math.pi * (t + p)), k * 16 * max(0, -k * math.cos(2 * math.pi * (t + p)))), None) for i in range(4) for s in "lr"})
 b.anim("attack", 0.5, False, 6, body=rx(keys((0, 0), (0.35, -24), (0.6, 14), (1, 0))), leg0_l=rx(keys((0, 0), (0.35, -50), (0.6, 20), (1, 0))), leg0_r=rx(keys((0, 0), (0.35, -50), (0.6, 20), (1, 0))))
 
 b = beast("rime_stalker", "Rime Stalker", (0.9, 2.7), ("DAEAF4", "3E5A76"))
@@ -137,7 +137,7 @@ b.both("claw", "fore_", (7, 11, 0), (5.2, 5, -1.8, 1, 6.6, 1, "glass"), (6.6, 4,
 b.both("leg", "body", (2.6, 23, 0), (1, 12, -1.6, 3.2, 12, 3.2, "rime"))
 b.both("shin", "leg_", (2.6, 12, 0), (1.4, 0, -1.2, 2.4, 12.4, 2.4, "blueskin"), (0.8, 0, -4, 3.6, 1.6, 5, "blueskin"))
 b.anim("idle", 4.0, True, 8, body=(None, lambda t: (0, 0.3 * math.sin(2 * math.pi * t), 0)), head=rz(wave(5)), arm_l=rx(wave(3)), arm_r=rx(wave(-3)))
-b.anim("walk", 1.0, True, 8, leg_l=rx(wave(34)), leg_r=rx(wave(34, 0.5)), shin_l=rx(lambda t: 26 * max(0.0, math.cos(2 * math.pi * t))), shin_r=rx(lambda t: 26 * max(0.0, -math.cos(2 * math.pi * t))), arm_l=rx(lambda t: -46 + 10 * math.sin(2 * math.pi * t)), arm_r=rx(lambda t: -46 - 10 * math.sin(2 * math.pi * t)), fore_l=rx(lambda t: -26), fore_r=rx(lambda t: -26), body=rx(lambda t: 12))
+b.anim("walk", 1.0, True, 8, leg_l=rx(wave(34)), leg_r=rx(wave(34, 0.5)), shin_l=rx(lambda t: 26 * max(0.0, -math.cos(2 * math.pi * t))), shin_r=rx(lambda t: 26 * max(0.0, math.cos(2 * math.pi * t))), arm_l=rx(lambda t: -46 + 10 * math.sin(2 * math.pi * t)), arm_r=rx(lambda t: -46 - 10 * math.sin(2 * math.pi * t)), fore_l=rx(lambda t: -26), fore_r=rx(lambda t: -26), body=rx(lambda t: 12))
 b.anim("special", 1.0, "hold_on_last_frame", 2, arm_l=rx(lambda t: -70), arm_r=rx(lambda t: -40), fore_l=rx(lambda t: -30), fore_r=rx(lambda t: -60), head=rz(lambda t: 14), leg_l=rx(lambda t: -16), leg_r=rx(lambda t: 14))
 b.anim("attack", 0.5, False, 6, arm_l=rx(keys((0, -40), (0.35, -150), (0.6, -20), (1, 0))), arm_r=rx(keys((0, -40), (0.45, -140), (0.7, -20), (1, 0))))
 
