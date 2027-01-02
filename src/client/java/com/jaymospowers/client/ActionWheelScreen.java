@@ -907,7 +907,7 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 			case SPIRIT_WORK -> Items.IRON_PICKAXE;
 			case REAPER_GROUND -> Items.WITHER_ROSE;
 			case THESSALY_THREAD -> Items.STRING;
-			case REAPER_RUSH -> Items.BLACK_DYE;
+			case REAPER_RUSH -> Items.FEATHER;
 			case REAPER_THROW -> Items.NETHERITE_HOE;
 			case REAPER_SHADE -> Items.INK_SAC;
 			case REAPER_HANDS -> Items.BONE;
