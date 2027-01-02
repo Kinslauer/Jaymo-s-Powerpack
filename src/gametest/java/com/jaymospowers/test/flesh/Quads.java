@@ -62,18 +62,61 @@ final class Quads {
 	}
 
 	private static Piece turned(final List<float[]> group) {
-		final float[] q = group.getFirst();
-		final Vector3f a = new Vector3f(q[3] - q[0], q[4] - q[1], q[5] - q[2]), b = new Vector3f(q[9] - q[0], q[10] - q[1], q[11] - q[2]);
-		final Matrix4f axes = new Matrix4f();
-		if (a.length() > 1.0E-5F && b.length() > 1.0E-5F) {
+		Matrix4f axes = axes(group.getFirst());
+		float[] box = null;
+		if (axes != null) {
+			box = bounds(group, axes);
+		} else {
+			// (triangles, drawn as quads with two corners in one place: of all their planes the one the whole is thinnest in)
+			float least = Float.MAX_VALUE;
+			for (int i = 1; i < Math.min(group.size(), 64); i++) {
+				final Matrix4f one = axes(group.get(i));
+				if (one != null) {
+					final float[] is = bounds(group, one);
+					if (is[5] - is[2] < least - 1.0E-4F) {
+						least = is[5] - is[2];
+						axes = one;
+						box = is;
+					}
+				}
+			}
+			if (axes == null) {
+				axes = new Matrix4f();
+				box = bounds(group, axes);
+			}
+		}
+		// its origin in its middle: far off, every turn of it would count as a long way moved
+		final float[] mid = {(box[0] + box[3]) * 0.5F, (box[1] + box[4]) * 0.5F, (box[2] + box[5]) * 0.5F};
+		for (int i = 0; i < 6; i++) {
+			box[i] -= mid[i % 3];
+		}
+		return new Piece(box, axes.translate(mid[0], mid[1], mid[2]));
+	}
+
+	/** Axes along a quad: its first edge, its plane and straight out of it; null if it has no plane. */
+	private static Matrix4f axes(final float[] q) {
+		for (int i = 0; i < 4; i++) {
+			final Vector3f a = edge(q, i, i + 1), b = edge(q, i, i + 3);
+			if (a.length() < 1.0E-5F || b.length() < 1.0E-5F) {
+				continue;
+			}
 			a.normalize();
 			b.sub(new Vector3f(a).mul(a.dot(b)));
 			if (b.length() > 1.0E-5F) {
 				b.normalize();
 				final Vector3f c = new Vector3f(a).cross(b);
-				axes.set(a.x, a.y, a.z, 0, b.x, b.y, b.z, 0, c.x, c.y, c.z, 0, 0, 0, 0, 1);
+				return new Matrix4f().set(a.x, a.y, a.z, 0, b.x, b.y, b.z, 0, c.x, c.y, c.z, 0, 0, 0, 0, 1);
 			}
 		}
+		return null;
+	}
+
+	private static Vector3f edge(final float[] q, final int from, final int to) {
+		final int i = from % 4 * 3, j = to % 4 * 3;
+		return new Vector3f(q[j] - q[i], q[j + 1] - q[i + 1], q[j + 2] - q[i + 2]);
+	}
+
+	private static float[] bounds(final List<float[]> group, final Matrix4f axes) {
 		final Matrix4f back = new Matrix4f(axes).transpose();
 		final float[] box = {1e9F, 1e9F, 1e9F, -1e9F, -1e9F, -1e9F};
 		final Vector3f at = new Vector3f();
@@ -83,7 +126,7 @@ final class Quads {
 				Recorder.grow(box, at.x, at.y, at.z);
 			}
 		}
-		return new Piece(box, axes);
+		return box;
 	}
 
 	/** One box for each row of a flat picture's pixels, or null if this isn't one. */
