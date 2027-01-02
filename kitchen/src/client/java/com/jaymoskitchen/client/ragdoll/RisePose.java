@@ -344,6 +344,7 @@ public final class RisePose {
 		try {
 			grounded(renderer, state, frame, poseStack);
 		} finally {
+			RiseFloor.worn = null;
 			Scratch.close(used);
 		}
 	}
@@ -370,6 +371,7 @@ public final class RisePose {
 		boolean lay = frame.lay() != null && frame.lay().shape == com.jaymoskitchen.ragdoll.RagdollRig.Shape.HUMANOID;
 		if (lay) {
 			frame.lay().settle(root);
+			RiseFloor.worn = frame.lay().worn();
 		}
 		Quaternionf[] limbs = Scratch.five(), lain = Scratch.five();
 		float[] firsts = lay ? firsts(frame, root) : null;

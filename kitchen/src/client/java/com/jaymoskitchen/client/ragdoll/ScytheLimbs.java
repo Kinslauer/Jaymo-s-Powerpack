@@ -5,9 +5,13 @@ import com.jaymoskitchen.pw.client.DrawnPoses;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
+import java.lang.reflect.Method;
+import java.util.List;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.world.item.ItemStack;
+import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -186,6 +190,52 @@ public final class ScytheLimbs {
 				set(limb, FOLDS[i], joint(i));
 			}
 		}
+	}
+
+	private static final String CLIENT = "com.wope.armorrebalance.core.client.";
+	private static @Nullable Method dress;
+	private static boolean shapeless;
+
+	/** Tells {@link WornBulk} how far {@code stack}'s piece of the suit stands off a limp body. */
+	public static void bulk(ItemStack stack, EntityRenderState state) {
+		if (!HERE || shapeless || !WornBulk.asks()) {
+			return;
+		}
+		try {
+			if (dress == null) {
+				dress = Class.forName(CLIENT + "Dress", false, ScytheLimbs.class.getClassLoader()).getMethod("of", ItemStack.class);
+			}
+			Object mesh = dress.invoke(null, stack);
+			if (mesh != null) {
+				WornBulk.other(mesh, state, () -> shape(mesh));
+			}
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			shapeless = true;
+		}
+	}
+
+	/** The corners of a piece's bones, for each of {@link RiseFloor#PARTS}: that mod has them as they stand, 24 pixels from the neck to the ground, the middle at 8. */
+	private static List<List<Vector3f>> shape(Object mesh) {
+		List<List<Vector3f>> all = WornBulk.none();
+		try {
+			for (Object bone : (List<?>) mesh.getClass().getField("bones").get(mesh)) {
+				String name = (String) bone.getClass().getField("name").get(bone);
+				if (name.equals("halo")) {
+					// (light)
+					continue;
+				}
+				int part = name.equals("head") ? 0 : name.equals("right_arm") ? 1 : name.equals("left_arm") ? 2 : name.equals("right_leg") ? 3 : name.equals("left_leg") ? 4 : 5;
+				float x = part == 0 || part == 5 ? 0.0F : (part < 3 ? 5.0F : 1.9F) * (part % 2 == 1 ? -1.0F : 1.0F), y = part == 0 || part == 5 ? 0.0F : part < 3 ? 2.0F : 12.0F;
+				for (Object quad : (List<?>) bone.getClass().getField("quads").get(bone)) {
+					for (Vector3f corner : (Vector3f[]) quad.getClass().getMethod("pos").invoke(quad)) {
+						all.get(part).add(new Vector3f(8.0F - corner.x - x, 24.0F - corner.y - y, corner.z - 8.0F));
+					}
+				}
+			}
+		} catch (ReflectiveOperationException | ClassCastException e) {
+			shapeless = true;
+		}
+		return all;
 	}
 
 	/** How the limbs of {@code body} will be folded once it's drawn: laid on it just as they are then, asked for, and taken off again. */

@@ -149,6 +149,9 @@ final class RiseFloor {
 
 	private static final Vector3f UP = new Vector3f();
 
+	/** What the body asked about wears, for as long as that is to count ({@link RagdollPose#settle}); null for its own boxes alone. */
+	static WornBulk.@Nullable Body worn;
+
 	private static float least(float up, float from, float to) {
 		return Math.min(up * from, up * to);
 	}
@@ -174,15 +177,17 @@ final class RiseFloor {
 				turns[i].transformInverse(up);
 			}
 			float cos = bend == 0.0F ? 1.0F : Mth.cos(bend), sin = bend == 0.0F ? 0.0F : Mth.sin(bend);
+			float own = Float.MAX_VALUE;
 			for (float[] b : boxes[i]) {
 				boolean folds = bend != 0.0F && b[1] < FOLDS[i] && b[4] > FOLDS[i];
-				low = Math.min(low, joint + least(up.x, b[0], b[3]) + least(up.y, b[1], folds ? FOLDS[i] : b[4]) + least(up.z, b[2], b[5]));
+				own = Math.min(own, joint + least(up.x, b[0], b[3]) + least(up.y, b[1], folds ? FOLDS[i] : b[4]) + least(up.z, b[2], b[5]));
 				if (folds) {
 					// (the half below the fold, turned about that)
-					low = Math.min(low, joint + up.y * FOLDS[i] + least(up.x, b[0], b[3]) + least(up.y * cos + up.z * sin, 0.0F, b[4] - FOLDS[i])
+					own = Math.min(own, joint + up.y * FOLDS[i] + least(up.x, b[0], b[3]) + least(up.y * cos + up.z * sin, 0.0F, b[4] - FOLDS[i])
 						+ least(up.z * cos - up.y * sin, b[2], b[5]));
 				}
 			}
+			low = Math.min(low, worn == null ? own : worn.low(i, own, joint, up, FOLDS[i], cos, sin, pixel));
 		}
 		return low;
 	}

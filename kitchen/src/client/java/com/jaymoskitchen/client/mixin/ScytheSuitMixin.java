@@ -21,6 +21,7 @@ abstract class ScytheSuitMixin {
 	private static void jaymoskitchen$wear(PoseStack pose, SubmitNodeCollector out, ItemStack stack, HumanoidRenderState state, EquipmentSlot slot, int light,
 		HumanoidModel<HumanoidRenderState> body, CallbackInfo ci) {
 		ScytheLimbs.wear(body, state);
+		ScytheLimbs.bulk(stack, state);
 	}
 
 	@Inject(method = "render", at = @At("RETURN"), require = 0)

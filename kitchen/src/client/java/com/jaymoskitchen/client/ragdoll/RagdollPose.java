@@ -827,6 +827,9 @@ public final class RagdollPose {
 	/** What a body being drawn from tick to tick was set right by before, and when this is (ticks); null for one drawn once. */
 	SteadyLimbs steady;
 	double time;
+	/** Who it is and what it wears, null if that isn't known. */
+	private java.util.UUID who;
+	private WornBulk.Body worn;
 
 	/** What {@link #settle} needs to know: {@code pixel}, a model pixel as it's drawn (blocks), and how much of it is to be done (0 to 1). */
 	public RagdollPose sized(double pixel, float share) {
@@ -848,6 +851,7 @@ public final class RagdollPose {
 	/** It's a frame of {@code track}'s body: see {@link SteadyLimbs#right}. */
 	public RagdollPose steadied(ClientRagdolls.Track track, float partialTicks) {
 		track.steadies(this, partialTicks);
+		who = track.who;
 		return this;
 	}
 
@@ -874,6 +878,9 @@ public final class RagdollPose {
 			return;
 		}
 		settled = true;
+		if (steady != null && floor == null && pixel > 0.0F) {
+			worn = WornBulk.of(steady, who, time, stands(), root);
+		}
 		if (steady != null && steady.still(lies(), time)) {
 			still = true;
 			for (int l = 0; l < 5 && (floor == null || limbs == QUADRUPED); l++) {
@@ -889,7 +896,12 @@ public final class RagdollPose {
 		if (floor != null && pixel > 0.0F) {
 			beast(root);
 		} else {
-			person(root);
+			RiseFloor.worn = worn;
+			try {
+				person(root);
+			} finally {
+				RiseFloor.worn = null;
+			}
 		}
 		if (steady != null) {
 			for (int l = 0; l < 5 && l < limbs.length; l++) {
@@ -924,7 +936,7 @@ public final class RagdollPose {
 
 	/** All that says how it lies, before it's settled. */
 	private float[] lies() {
-		float[] out = Scratch.floats(angles.length + 26);
+		float[] out = Scratch.floats(angles.length + 27);
 		System.arraycopy(angles, 0, out, 0, angles.length);
 		int n = angles.length;
 		for (int i = 0; i < 4 && bends != null && i < bends.length - 1; i++) {
@@ -946,11 +958,16 @@ public final class RagdollPose {
 		out[n + 21] = pixel;
 		out[n + 22] = settles;
 		out[n + 23] = lying;
+		out[n + 24] = worn == null ? 0.0F : worn.sum();
 		return out;
 	}
 
 	/** A trunk this far up (the cosine) still stands. */
 	private static final float UPRIGHT = 0.7F;
+
+	private boolean stands() {
+		return body.m11() > UPRIGHT * body.getScale(Scratch.vec(0.0F, 0.0F, 0.0F)).y;
+	}
 
 	/** {@link #settle} for a person. */
 	private void person(ModelPart root) {
@@ -1001,7 +1018,7 @@ public final class RagdollPose {
 			for (int l = 0; l < 5; l++) {
 				own[l] = l == 0 ? head : turn(l);
 			}
-			steady.right(rights, own, time, body.m11() > UPRIGHT * body.getScale(Scratch.vec(0.0F, 0.0F, 0.0F)).y);
+			steady.right(rights, own, time, stands());
 		}
 		for (int l = 0; l < 5; l++) {
 			// (each one's own turn, as it was before its head was laid on its cheek)
@@ -1010,7 +1027,13 @@ public final class RagdollPose {
 		}
 		// then the whole of it: on its side it lies on a shoulder that's bigger than its ball
 		float floor = Math.min(Math.min(lows[0], Math.min(lows[1], lows[2])), Math.min(lows[3], lows[4]));
+		RiseFloor.worn = null;
 		float deep = floor - RiseFloor.lowest(root, seen, turns, folds, size, BalanceDraw.ORIGIN);
+		if (worn != null) {
+			// (its arms and head have lifted themselves for what's on them)
+			RiseFloor.worn = worn;
+			deep = Math.max(deep, floor - RiseFloor.lowest(root, seen, turns, folds, size, BalanceDraw.ORIGIN, 3, 6));
+		}
 		for (int l = 1; l < 5; l++) {
 			// (its shoulders and hips are drawn out of the trunk: one that lies on an arm or sits on its legs is the higher for it)
 			outs[l - 1] = l < 3 ? Apart.out(root, l, turns[l], null, turns[0]) : Apart.down(root, l, turns[l]);
@@ -1019,6 +1042,7 @@ public final class RagdollPose {
 			}
 			float goes = outs[l - 1] * (l == 1 ? up.x : l == 2 ? -up.x : -up.y);
 			if (goes > 0.0F) {
+				RiseFloor.worn = l > 2 ? worn : null;
 				deep = Math.max(deep, floor - RiseFloor.lowest(root, seen, turns, folds, size, BalanceDraw.ORIGIN, l, l + 1) + goes * size);
 			}
 		}
@@ -1027,6 +1051,11 @@ public final class RagdollPose {
 		if (deep > 0.0F) {
 			body.m31(body.m31() + Math.min(deep, RAISED * size) * settles);
 		}
+	}
+
+	/** What it wears, for {@link RiseFloor#worn}; null if that isn't known. */
+	WornBulk.Body worn() {
+		return worn;
 	}
 
 	/** {@link #settle} for one on four legs. */
