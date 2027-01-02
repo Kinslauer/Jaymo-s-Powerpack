@@ -43,7 +43,7 @@ final class SaintsDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEn
 	static final float JAW_OPEN = 0.45F;
 
 	/** Ticks its wings take to open for a wing sweep, and to shut after it. */
-	static final float SWEEP_IN = 4.0F, SWEEP_OUT = 7.0F;
+	static final float SWEEP_IN = 7.0F, SWEEP_OUT = 7.0F;
 
 	static final DataTicket<DragonLook> LOOK = DataTicket.create("jaymoskingdoms_saints_look", DragonLook.class);
 	static final DataTicket<Boolean> SADDLED = DataTicket.create("jaymoskingdoms_saints_saddled", Boolean.class);
@@ -75,6 +75,7 @@ final class SaintsDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEn
 	@Override
 	public void addRenderData(T dragon, Void related, LivingEntityRenderState state, float partialTick) {
 		super.addRenderData(dragon, related, state, partialTick);
+		PoseCarry.extract(dragon, state);
 		DragonBoarding.extract(dragon, state, partialTick);
 		state.addGeckolibData(LOOK, dragon.look());
 		state.addGeckolibData(SADDLED, dragon.saddled());
@@ -138,6 +139,7 @@ final class SaintsDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEn
 	@Override
 	public void adjustModelBonesForRender(RenderPassInfo<LivingEntityRenderState> info, BoneSnapshots snapshots) {
 		super.adjustModelBonesForRender(info, snapshots);
+		PoseCarry.apply(info, snapshots);
 		SaintsArt.Species s = this.species;
 		DragonBoarding.apply(info, snapshots, s.neck(), s.head());
 		LivingEntityRenderState state = info.renderState();

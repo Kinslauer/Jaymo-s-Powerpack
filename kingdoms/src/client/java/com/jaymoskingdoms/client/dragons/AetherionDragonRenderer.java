@@ -60,6 +60,7 @@ final class AetherionDragonRenderer extends GeoEntityRenderer<AetherionDragon, L
 	@Override
 	public void addRenderData(AetherionDragon dragon, Void related, LivingEntityRenderState state, float partialTick) {
 		super.addRenderData(dragon, related, state, partialTick);
+		PoseCarry.extract(dragon, state);
 		DragonBoarding.extract(dragon, state, partialTick);
 		state.addGeckolibData(WINGS, DragonBoarding.stance(dragon, state, partialTick, 1.0F));
 		state.addGeckolibData(LOOK, dragon.look());
@@ -79,6 +80,7 @@ final class AetherionDragonRenderer extends GeoEntityRenderer<AetherionDragon, L
 	@Override
 	public void adjustModelBonesForRender(RenderPassInfo<LivingEntityRenderState> info, BoneSnapshots snapshots) {
 		super.adjustModelBonesForRender(info, snapshots);
+		PoseCarry.apply(info, snapshots);
 		DragonBoarding.apply(info, snapshots, new String[] {"neck0", "neck1", "neck2", "neck3"}, "head");
 		LivingEntityRenderState state = info.renderState();
 		float fly = info.getOrDefaultGeckolibData(FLY, 0.0F);

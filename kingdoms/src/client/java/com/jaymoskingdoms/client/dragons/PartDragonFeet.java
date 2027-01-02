@@ -83,7 +83,7 @@ final class PartDragonFeet {
 		float s = scale * state.scale;
 		mine.gait.lift = model.lift();
 		Level level = dragon.level();
-		mine.gait.update(now, state.x, state.y, state.z, state.bodyRot, s, homes(this.stood, this.bearer, model, wings, state.wings), state.fly < 0.5F && state.swim < 0.5F, state.ridden,
+		mine.gait.update(now, state.x, state.y, state.z, state.bodyRot, s, homes(this.stood, this.bearer, model, wings, state.wings), null, state.fly < 0.5F && state.swim < 0.5F, state.ridden,
 			(x, y, z, wide) -> DragonFeet.top(level, dragon, x, y, z, wide, DragonFeet.UP, DragonFeet.DOWN));
 		if (fresh || mine.looked != dragon.tickCount) {
 			mine.looked = dragon.tickCount;

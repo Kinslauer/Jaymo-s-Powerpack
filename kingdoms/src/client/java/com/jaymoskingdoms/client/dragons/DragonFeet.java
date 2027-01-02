@@ -1,11 +1,11 @@
 package com.jaymoskingdoms.client.dragons;
 
 import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.AnimationProcessor;
-import com.geckolib.animation.object.LoopType;
+import com.geckolib.animation.object.PlayState;
 import com.geckolib.animation.state.AnimationPoint;
 import com.geckolib.animation.state.BoneSnapshot;
-import com.geckolib.animation.state.ControllerState;
 import com.geckolib.cache.animation.Animation;
 import com.geckolib.cache.model.BakedGeoModel;
 import com.geckolib.constant.dataticket.DataTicket;
@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.WeakHashMap;
+import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.resources.Identifier;
@@ -40,8 +41,11 @@ import org.jspecify.annotations.Nullable;
  * Nothing here reaches the server: where the dragon is, its hitbox and its riders' seats are left alone.
  */
 final class DragonFeet<T extends WindDragon & GeoEntity> {
-	/** What's drawn this frame: the model's measure, its feet, how far a move has them, the ground about it, how much it's on the ground. */
-	record Now(Grounding body, Gait gait, float acting, float[] low, float amount) {
+	/**
+	 * What's drawn this frame: the model's measure, its feet, how far a move has them, the ground about it, how much it's on
+	 * the ground, and the animation it's walking in (null while it isn't) with how far through it its feet are (0 to 1).
+	 */
+	record Now(Grounding body, Gait gait, float acting, float[] low, float amount, @Nullable Animation going, float through) {
 	}
 
 	private static final class Kept {
@@ -55,9 +59,14 @@ final class DragonFeet<T extends WindDragon & GeoEntity> {
 	/** Further off than this (blocks) it's drawn as its animation has it. */
 	static final double FAR = 96.0;
 	/** Ticks a move takes its feet over in, and gives them back in. */
-	static final float TAKE = 3.0F, GIVE = 7.0F;
+	static final float TAKE = 6.0F, GIVE = 7.0F;
 	/** How far up and down the ground is looked for, for a tail, a head or a wing (blocks). */
 	static final double UP = 1.1, DOWN = 2.0;
+
+	/** The animations it walks in, by the end of their names. */
+	private static final Pattern WALKS = Pattern.compile("(.*\\.)?(walk|run|prowl)2?");
+	/** How many poses of one are looked at to see how it steps. */
+	private static final int ROUND = 24;
 
 	static final DataTicket<Now> NOW = DataTicket.create("jaymoskingdoms_dragon_feet", Now.class);
 
@@ -94,13 +103,52 @@ final class DragonFeet<T extends WindDragon & GeoEntity> {
 		double now = dragon.tickCount + partialTick, dt = now - mine.time;
 		boolean fresh = !(dt >= 0.0 && dt < Gait.LOST);
 		mine.time = now;
-		boolean busy = shifting || dragon.actionSeen != 0 || dragon.landAnim > 0.0F || dragon.sitAnim > 0.0F || dragon.crashAnim > 0.0F;
+		Animation plays = null;
+		boolean moved = false;
+		AnimationController<?> move = null;
+		for (AnimationController<?> controller : dragon.getAnimatableInstanceCache().getManagerForId(dragon.getId()).getAnimationControllers().values()) {
+			AnimationPoint point = controller.getCurrentAnimationPoint();
+			if (point == null || !controller.isAnimatingBones()) {
+				continue;
+			}
+			if (controller.getName().equals("move")) {
+				move = controller;
+				plays = point.animation();
+			} else {
+				// (a tail sweep or a claw comes with no action of ours, and may swing the whole body round)
+				moved |= controller.getPlayState() != PlayState.STOP && body.steps(point.animation());
+			}
+		}
+		Gait.Way way = plays == null ? null : body.ways.computeIfAbsent(plays, a -> Optional.ofNullable(WALKS.matcher(a.name()).matches() ? round(body, state, a) : null)).orElse(null);
+		// (a stretch it plays as it walks leaves its feet to its walk)
+		boolean busy = shifting || moved && way == null || dragon.actionSeen != 0 || dragon.landAnim > 0.0F || dragon.sitAnim > 0.0F || dragon.crashAnim > 0.0F;
 		mine.acting = fresh ? busy ? 1.0F : 0.0F : Mth.approach(mine.acting, busy ? 1.0F : 0.0F, (float) dt / (busy ? TAKE : GIVE));
 		Level level = dragon.level();
-		mine.gait.update(now, state.x, state.y, state.z, state.bodyRot, s, body.homes, fly < 0.5F && swim < 0.5F, dragon.isVehicle(),
+		mine.gait.update(now, state.x, state.y, state.z, state.bodyRot, s, body.homes, way, fly < 0.5F && swim < 0.5F, dragon.isVehicle(),
 			(x, y, z, wide) -> top(level, dragon, x, y, z, wide, UP, DOWN));
 		about(dragon, state, body, mine, s, fresh, fresh ? 0.0F : (float) dt, level);
-		state.addGeckolibData(NOW, new Now(body, mine.gait, mine.acting, mine.low, amount));
+		if (way != null) {
+			// its animation's own clock (and so the sounds in it) keeps about in step with its feet
+			float ahead = mine.gait.through(way) - (float) (move.getCurrentAnimationTime() / plays.length());
+			move.setAnimationSpeed(Mth.clamp(plays.length() * 20.0 * mine.gait.pace() / way.rounds() * (1.0F + 0.5F * Mth.sin(ahead * Mth.TWO_PI)), 0.2, 3.0));
+		}
+		state.addGeckolibData(NOW, new Now(body, mine.gait, mine.acting, mine.low, amount, way == null ? null : plays, way == null ? 0.0F : mine.gait.through(way)));
+	}
+
+	/** How an animation steps, from a round of its poses. */
+	private static Gait.@Nullable Way round(Grounding body, LivingEntityRenderState state, Animation walk) {
+		List<BoneSnapshot> made = new ArrayList<>();
+		try {
+			return body.way(ROUND, i -> {
+				made.forEach(BoneSnapshot::cleanup);
+				made.clear();
+				BoneSnapshots snapshots = BoneSnapshots.createForModel(body.model, made);
+				AnimationProcessor.createBoneSnapshots(PoseCarry.at(walk, walk.length() * i / ROUND, state, new Reference2DoubleOpenHashMap<>()), snapshots);
+				return snapshots;
+			});
+		} finally {
+			made.forEach(BoneSnapshot::cleanup);
+		}
 	}
 
 	/** Lays the body on the ground, over all that's been done to its bones this frame. */
@@ -164,8 +212,7 @@ final class DragonFeet<T extends WindDragon & GeoEntity> {
 		BoneSnapshots snapshots = BoneSnapshots.createForModel(model, made);
 		try (NativeImage skin = read(this.renderer.getTextureLocation(state))) {
 			Animation idle = this.renderer.getGeoModel().getBakedAnimation(dragon, standing);
-			AnimationPoint point = AnimationPoint.createFor(idle, null, LoopType.LOOP, 0.0);
-			AnimationProcessor.createBoneSnapshots(new ControllerState(point, null, -1.0, 0, false, null, state, new Reference2DoubleOpenHashMap<>()), snapshots);
+			AnimationProcessor.createBoneSnapshots(PoseCarry.at(idle, 0.0, state, new Reference2DoubleOpenHashMap<>()), snapshots);
 			return new Grounding(model, plan, snapshots, skin == null ? (u, v) -> true : (u, v) -> {
 				int x = Math.floorMod(Mth.floor(u * skin.getWidth()), skin.getWidth()), y = Math.floorMod(Mth.floor(v * skin.getHeight()), skin.getHeight());
 				return skin.getPixel(x, y) >>> 24 > 25;

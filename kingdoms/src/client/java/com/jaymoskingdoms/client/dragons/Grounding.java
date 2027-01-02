@@ -1,6 +1,8 @@
 package com.jaymoskingdoms.client.dragons;
 
 import com.geckolib.animation.state.BoneSnapshot;
+import com.geckolib.cache.animation.Animation;
+import com.geckolib.cache.animation.BoneAnimation;
 import com.geckolib.cache.model.BakedGeoModel;
 import com.geckolib.cache.model.GeoBone;
 import com.geckolib.cache.model.GeoQuad;
@@ -13,6 +15,8 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.function.IntFunction;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -52,8 +56,10 @@ final class Grounding {
 
 	/** Ticks it takes to come most of the way to what the ground asks. */
 	static final float SOON = 1.5F;
+	/** The most a tail, neck or wing joint is turned for the ground in a tick (radians): where the way up changes sides it goes over by degrees. */
+	static final float SWIFT = 0.25F;
 
-	private final BakedGeoModel model;
+	final BakedGeoModel model;
 	private final Map<String, GeoBone> bones;
 	private final Plan plan;
 	final Gait.Home[] homes;
@@ -81,6 +87,9 @@ final class Grounding {
 	private final List<GeoBone> joints = new ArrayList<>();
 	private final int lifted;
 
+	/** How each animation it has been seen in steps (empty for one it doesn't walk in). */
+	final Map<Animation, Optional<Gait.Way>> ways = new IdentityHashMap<>();
+	private final Map<Animation, Boolean> stepping = new IdentityHashMap<>();
 	private final Map<GeoBone, Matrix4f> laid = new IdentityHashMap<>();
 	private BoneSnapshots snapshots;
 
@@ -179,6 +188,70 @@ final class Grounding {
 			this.spots[LEFT + side] = plan.wings.size() < 2 ? new Vector3f() : lowPoint(plan.wings.get(side));
 		}
 		this.laid.clear();
+	}
+
+	/**
+	 * How an animation walks, from its poses in turn through one round of it; null for one whose feet hardly step. Its feet
+	 * then step as it means them to: as far, in the same order, in time with the body over them. {@code round} poses the
+	 * model as it is so many of {@code count} parts through.
+	 */
+	Gait.@Nullable Way way(int count, IntFunction<BoneSnapshots> round) {
+		int n = this.homes.length;
+		float[][] feet = new float[count][n];
+		for (int t = 0; t < count; t++) {
+			this.snapshots = round.apply(t);
+			this.laid.clear();
+			for (int i = 0; i < n; i++) {
+				feet[t][i] = joint(bone(this.plan.legs.get(i).foot)).z;
+			}
+		}
+		this.laid.clear();
+		// some go through two strides in one round
+		int half = count / 2, rounds = 2;
+		for (int i = 0; i < n; i++) {
+			for (int t = 0; t < half; t++) {
+				if (Math.abs(feet[t][i] - feet[t + half][i]) > this.homes[i].tall() * 0.1F) {
+					rounds = 1;
+				}
+			}
+		}
+		int one = count / rounds;
+		float[] swing = new float[n], middle = new float[n];
+		float reach = Float.MAX_VALUE, down = 0.0F;
+		for (int i = 0; i < n; i++) {
+			// it's on the ground from its furthest forward to its furthest back, and swings from there to its furthest forward again
+			int fore = 0, back = 0;
+			for (int t = 1; t < one; t++) {
+				fore = feet[t][i] < feet[fore][i] ? t : fore;
+				back = feet[t][i] > feet[back][i] ? t : back;
+			}
+			float far = (feet[back][i] - feet[fore][i]) * 0.5F, on = Math.floorMod(back - fore, one) / (float) one;
+			if (far < this.homes[i].tall() * 0.1F || !bends(this.plan.legs.get(i))) {
+				return null;
+			}
+			swing[i] = (back / (float) one + (1.0F - on) * 0.5F) % 1.0F;
+			middle[i] = (feet[back][i] + feet[fore][i]) * 0.5F;
+			down += on / n;
+			reach = Math.min(reach, far);
+		}
+		return new Gait.Way(feet, rounds, swing, middle, reach, Mth.clamp(down, 0.58F, 0.75F));
+	}
+
+	/** Whether an animation moves its legs, or the body over them. */
+	boolean steps(Animation animation) {
+		return this.stepping.computeIfAbsent(animation, a -> {
+			for (BoneAnimation moved : a.boneAnimations()) {
+				GeoBone bone = this.bones.get(moved.boneName());
+				for (Leg leg : this.plan.legs) {
+					for (GeoBone up = bone(leg.foot); bone != null && up != null; up = up.parent()) {
+						if (up == bone) {
+							return true;
+						}
+					}
+				}
+			}
+			return false;
+		});
 	}
 
 	/** How far a foot's drawn parts go out from its joint. */
@@ -373,7 +446,12 @@ final class Grounding {
 			if (fresh) {
 				gait.moved[i] = to;
 			} else {
-				Quaternionf now = gait.moved[i].slerp(to, i < this.lifted ? soon : legs).normalize();
+				float part = legs;
+				if (i < this.lifted) {
+					float off = 2.0F * (float) Math.acos(Math.min(Math.abs(gait.moved[i].dot(to)), 1.0F));
+					part = Math.min(soon, SWIFT * gait.since / Math.max(off, 1.0E-4F));
+				}
+				Quaternionf now = gait.moved[i].slerp(to, part).normalize();
 				WingBoards.set(bone, snap, new Quaternionf(now).mul(were[i]));
 			}
 		}
@@ -395,10 +473,15 @@ final class Grounding {
 			return -Float.MAX_VALUE;
 		}
 		if (weight > 0.0F) {
+			// (a walking leg bends from its animation's own step, which keeps time with its feet; its toes lie as it stands)
 			for (int t = 0; t < this.limb[i].length; t++) {
+				float stands = this.limb[i][t] == hip || this.limb[i][t] == knee || above(this.limb[i][t], foot) ? weight * (1.0F - gait.going) : weight;
+				if (stands <= 0.0F) {
+					continue;
+				}
 				BoneSnapshot snap = this.snapshots.get(this.limb[i][t]);
 				float[] to = this.limbTurns[i];
-				snap.setRotation(Mth.lerp(weight, snap.getRotX(), to[t * 3]), Mth.lerp(weight, snap.getRotY(), to[t * 3 + 1]), Mth.lerp(weight, snap.getRotZ(), to[t * 3 + 2]));
+				snap.setRotation(toward(stands, snap.getRotX(), to[t * 3]), toward(stands, snap.getRotY(), to[t * 3 + 1]), toward(stands, snap.getRotZ(), to[t * 3 + 2]));
 			}
 			this.laid.clear();
 		}
@@ -422,6 +505,26 @@ final class Grounding {
 			}
 		}
 		return spare;
+	}
+
+	private static boolean above(GeoBone bone, GeoBone foot) {
+		for (GeoBone up = foot.parent(); up != null; up = up.parent()) {
+			if (up == bone) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Whether it has a knee of its own. */
+	private static boolean bends(Leg leg) {
+		return !leg.hip.equals(leg.foot);
+	}
+
+	/** Part of the way from one angle to another, the short way round. */
+	private static float toward(float part, float from, float to) {
+		float by = to - from;
+		return from + part * (Math.abs(by) <= Mth.PI ? by : by - Mth.TWO_PI * Math.round(by / Mth.TWO_PI));
 	}
 
 	private float shortOf(GeoBone hip, GeoBone knee, GeoBone foot, Vector3f to) {
