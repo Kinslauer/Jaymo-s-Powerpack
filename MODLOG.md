@@ -23232,3 +23232,15 @@ What Jaymo's Kingdoms' weapon forms ask of Powers, brought onto the new fight wi
 ## 0.42.41 (2027-01-02): Planks made from planks are allowed (#4663)
 
 - The no-craftable-planks rule (a log is split with an axe) no longer takes recipes that make planks out of planks: Kingdoms' red and black lacquered planks and its six stained woods (`Uncraftable.STAINED`). Before, the lacquered planks could never be made.
+
+## 0.42.42 (2027-01-02): Dark Scythe in the pack - froud228567's scythe, suit, risen and giant, ported (#4661)
+
+- **Dark Scythe (Suit of Death)** by froud228567, ported to 26.3 in `ports/dark-scythe` with their permission and built into
+  the pack: the scythe and its four powers, the Suit of Death, the risen and the giant. Not craftable.
+- **Own view rebuilt:** your legs and hands are seen in the kick, flying kick, double jump and slide.
+- While the scythe is out, or your hands are empty in the suit, combat mode stands aside (`DarkScytheFight`).
+- Built and started once by the PR check; not played.
+
+## 0.42.43 (2027-01-02): The Crescent test reads the health its player has (#4667)
+
+Nothing changes in the game. The check that only a heavy blow stops the Crescent windup now deals blows by share of health, so a hungry test player no longer fails it.
