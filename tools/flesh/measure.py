@@ -146,6 +146,7 @@ DRAWN = (
 # The player's second skin is mostly see-through, so it hides nothing.
 SKIN = re.compile(r"hat|jacket|sleeve|pants|overlay|cloak|glow|emissive|eyes", re.I)
 ARM = re.compile(r"arm|hand|fist|palm|wrist|claw|paw|finger|sleeve", re.I)
+PLAYER = re.compile(r"^root/(head|body|(left|right)_(arm|leg))(/(hat|jacket|(left|right)_(sleeve|pants)))?(/shin)*$")  # the parts of a player's own model
 FOOT = re.compile(r"leg|foot|feet|hoof|paw|toe|talon|shin|ankle|boot|pants", re.I)
 LIMB = re.compile(r"arm|hand|fist|tendril|strand|frag|leg|foot|feet|thigh|knee|ankle|toe|thumb|finger|claw|wing|bone|flap|tail|horn|ear|feather|whisker|sword|spine", re.I)
 NOT_FOOT = re.compile(r"body|torso|tail|robe|cape|head|arm|wing|skirt|root$", re.I)
@@ -187,7 +188,11 @@ class Case:
                     if origin is None:
                         origin = root.copy()
                     ids, vals, seen = [], [], defaultdict(int)
+                    # A player whose own skin isn't loaded yet is drawn with another, which the recorder takes for something worn.
+                    bare = str(self.head.get("body")) == "player" and not any(c["l"] == "body" and PLAYER.search(c["p"]) for c in fr["cubes"])
                     for c in fr["cubes"]:
+                        if bare and c["l"] == "other" and PLAYER.search(c["p"]):
+                            c["l"] = "body"
                         # A body keeps its identity when its skin changes (players' skins load late). Armour needs the
                         # texture: leggings and boots are both on the leg.
                         key = (c["l"], c["p"], "" if c["l"] == "body" else c.get("k", ""), c["n"])
