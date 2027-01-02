@@ -1,5 +1,6 @@
 package com.wope.darkscythe.world;
 
+import com.wope.darkscythe.Lent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.EntityReference;
@@ -220,12 +221,15 @@ public abstract class Servant extends Foe implements OwnableEntity {
 
    abstract void leaves();
 
+   /** What a Reaper's keeper is lent to have this one at their side without the suit on. */
+   abstract String gift();
+
    public void tick() {
       super.tick();
       if (!this.level().isClientSide() && this.isAlive() && !this.isRemoved()) {
          ServerPlayer p = this.mistress();
          if (p != null && !p.isRemoved() && !p.isSpectator() && p.level() == this.level()) {
-            if (--this.life <= 0 || !p.isAlive() || SetArmor.worn(p) < 3) {
+            if (--this.life <= 0 || !p.isAlive() || SetArmor.worn(p) < 3 && !Lent.to(p, this.gift())) {
                this.leaves();
             }
          } else {

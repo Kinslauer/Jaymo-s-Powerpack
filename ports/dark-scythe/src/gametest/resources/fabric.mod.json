@@ -6,7 +6,8 @@
 	"environment": "client",
 	"entrypoints": {
 		"fabric-client-gametest": [
-			"com.wope.darkscythe.test.ScytheShots"
+			"com.wope.darkscythe.test.ScytheShots",
+			"com.wope.darkscythe.test.LentShots"
 		]
 	},
 	"depends": {

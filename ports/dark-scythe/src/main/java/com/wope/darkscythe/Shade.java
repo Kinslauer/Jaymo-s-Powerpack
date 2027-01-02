@@ -117,7 +117,9 @@ public final class Shade {
    static void strikes(ServerPlayer p) {
       ends(p, false);
       Vec3 at = p.position().add(0.0, 1.0, 0.0);
-      Skills.act(p, 4);
+      if (DarkScythe.held(p)) {
+         Skills.act(p, 4);
+      }
       Fx.slash(p.level(), Souls.BLOOD, at, p.getLookAngle().multiply(1.0, 0.0, 1.0).normalize(), 3.6, 6.0, 350.0);
       Fx.shake(p.level(), at, 12.0, 0.8);
       sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2, 0.5);
@@ -134,7 +136,7 @@ public final class Shade {
          Shade.State s = ALL.get(p);
          if (s != null) {
             long left = s.until - p.level().getGameTime();
-            if (left > 0L && left <= 50L && p.isAlive() && !p.isSpectator() && DarkScythe.held(p)) {
+            if (left > 0L && left <= 50L && p.isAlive() && !p.isSpectator() && (DarkScythe.held(p) || Lent.to(p, Lent.SHADE))) {
                Vec3 now = p.position();
                Vec3 up = new Vec3(0.0, 0.9, 0.0);
 

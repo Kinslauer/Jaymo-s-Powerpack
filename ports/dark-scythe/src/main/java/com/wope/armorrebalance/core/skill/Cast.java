@@ -44,6 +44,11 @@ public final class Cast {
          : (this.target != null ? this.target.position().add(0.0, this.target.getBbHeight() / 2.0F, 0.0) : end(p, this.look, s.far()));
    }
 
+   /** A skill done by one who has it from somewhere else than a weapon in hand, where they look now. */
+   public static Cast by(ServerPlayer p, Skill s, boolean second) {
+      return new Cast(p, s, 1.0F, p.getYRot(), p.getXRot(), second);
+   }
+
    public Vec3 eye() {
       return this.player.getEyePosition();
    }

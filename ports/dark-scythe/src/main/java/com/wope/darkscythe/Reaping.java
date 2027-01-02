@@ -21,6 +21,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -63,6 +64,20 @@ public final class Reaping {
       return e.getHealth() <= e.getMaxHealth() * bar(p) && e.getHealth() > 0.0F && Foes.is(p, e);
    }
 
+   /** What a life being taken looks and sounds like. */
+   static void comesDown(LivingEntity x) {
+      if (x.level() instanceof ServerLevel l) {
+         Vec3 at = Hits.middle(x);
+         Fx.own(l, Core.own(6), Souls.BLOOD, null, x.getBbWidth(), x.getBbHeight(), 13, at, Vec3.ZERO);
+         l.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 0.8F, 0.55F);
+         l.playSound(null, at.x, at.y, at.z, SoundEvents.WITHER_SKELETON_HURT, SoundSource.PLAYERS, 0.5F, 0.6F);
+      }
+   }
+
+   static boolean takeable(LivingEntity e) {
+      return mortal(e) && !(e instanceof ArmorStand);
+   }
+
    static boolean mortal(LivingEntity e) {
       return !(e instanceof Player) && !Stun.boss(e);
    }
@@ -72,11 +87,7 @@ public final class Reaping {
             return amount * STRONG;
          }
 
-         ServerLevel l = p.level();
-         Vec3 at = Hits.middle(x);
-         Fx.own(l, Core.own(6), Souls.BLOOD, null, x.getBbWidth(), x.getBbHeight(), 13, at, Vec3.ZERO);
-         l.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 0.8F, 0.55F);
-         l.playSound(null, at.x, at.y, at.z, SoundEvents.WITHER_SKELETON_HURT, SoundSource.PLAYERS, 0.5F, 0.6F);
+         comesDown(x);
          return Math.max(amount, x.getHealth() + x.getAbsorptionAmount());
       }
 
@@ -128,6 +139,11 @@ public final class Reaping {
 
    /** One strikes at somebody. False: the blow doesn't happen. */
    public static boolean strikes(ServerPlayer p, Entity at) {
+      if (!DarkScythe.held(p) && Shade.is(p)) {
+         Shade.strikes(p);
+         return false;
+      }
+
       if (DarkScythe.held(p)) {
          if (Throw.away(p)) {
             return false;

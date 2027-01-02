@@ -1,0 +1,8 @@
+{
+	"item.jaymoskingdoms.scroll_of_deaths_raiment": "Scroll of Death's Raiment",
+	"class.jaymoskingdoms.option.deaths_raiment": "Death's Raiment",
+	"class.jaymoskingdoms.option.deaths_raiment.desc": "You wear the Suit of Death and hold the Dark Scythe for three minutes, with all their powers on your ability keys. What you wore and held comes back after. Cast it again, or take a piece off, to end it. A forbidden art.",
+	"spell.jaymoskingdoms.sorc_deaths_raiment.name": "Death's Raiment",
+	"spell.jaymoskingdoms.sorc_deaths_raiment.description": "The Suit of Death and its scythe are yours for three minutes.",
+	"item.jaymoskingdoms.deaths_raiment.desc": "Lent by death. It goes back."
+}

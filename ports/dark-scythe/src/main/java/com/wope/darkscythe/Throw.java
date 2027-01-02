@@ -105,7 +105,7 @@ public final class Throw {
    private static void flies(Shot s) {
       ServerPlayer p = s.by();
       Throw.Flight f = FLIGHTS.get(s);
-      if (p != null && f != null && DarkScythe.held(p)) {
+      if (p != null && f != null && (DarkScythe.held(p) || Lent.to(p, Lent.THROW))) {
          f.age++;
          Vec3 at = s.middle();
          Vec3 hand = p.position().add(0.0, 1.15, 0.0);
@@ -240,7 +240,9 @@ public final class Throw {
 
             l.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ARMOR_EQUIP_NETHERITE, SoundSource.PLAYERS, 0.9F, 0.8F);
             l.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 0.6F, 0.7F);
-            Skills.act(p, 5);
+            if (DarkScythe.held(p)) {
+               Skills.act(p, 5);
+            }
          }
       }
    }

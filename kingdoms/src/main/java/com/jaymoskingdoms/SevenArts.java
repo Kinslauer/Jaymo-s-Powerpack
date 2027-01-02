@@ -22,7 +22,7 @@ import net.minecraft.world.entity.player.Player;
  * <li>{@link IceArts}: Frost Wave, Rime Breath, Ice Field, Frost Wraith.</li>
  * <li>{@link LightningArts}: Thunder Roll, Arc Beam, Chain Storm, Storm Hawk.</li>
  * <li>{@link RestorationArts}: Dawn Wave, Dawn Ray, Mending Rain, Dawn Wisp.</li>
- * <li>{@link DeathArts}: Dread Wave, Soul Siphon, Grave Field, Grave Shade.</li>
+ * <li>{@link DeathArts}: Dread Wave, Soul Siphon, Grave Field, Grave Shade, and its fifth, {@link DeathsRaiment}.</li>
  * <li>{@link BloodArts}: Blood Tide, Blood Draw, Blood Mire, Blood Fiend.</li>
  * <li>{@link WildArts}: Wild Wave, Wild Surge, Wild Bloom, Wild Sprite.</li>
  * </ul>
@@ -72,6 +72,8 @@ public final class SevenArts {
 		four("lightning", THUNDER_ROLL, ARC_BEAM, CHAIN_STORM, STORM_HAWK, Mana.HARM);
 		four("restoration", DAWN_WAVE, DAWN_RAY, MENDING_RAIN, DAWN_WISP, Mana.HEAL);
 		four("death", DREAD_WAVE, SOUL_SIPHON, GRAVE_FIELD, GRAVE_SHADE, Mana.HARM);
+		// (Andy, 2027-01-01) death's fifth: the Suit of Death and the Dark Scythe, as a mode (DeathsRaiment)
+		ARTS.put(DeathsRaiment.ID, new ElementArts.Art("death", SUMMON_LEVEL, DeathsRaiment.WAIT, DeathsRaiment.MANA, Mana.HARM));
 		four("blood", BLOOD_TIDE, BLOOD_DRAW, BLOOD_MIRE, BLOOD_FIEND, Mana.HARM);
 		four("wild", WILD_WAVE, WILD_SURGE, WILD_BLOOM, WILD_SPRITE, Mana.HARM);
 		// (Avatar Addon) lightning's burst, sweep and electroshock, and the magma surge for fire and earth (AvatarArts)

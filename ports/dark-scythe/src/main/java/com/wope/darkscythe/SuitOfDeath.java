@@ -65,6 +65,7 @@ public final class SuitOfDeath implements ModInitializer {
       CombatEvents.register();
       Fights.SWINGS.add(Reaping::swings);
       DeathEvents.register();
+      Lent.shares();
       CreativeModeTabEvents.modifyOutputEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("combat")))
          .register(out -> Core.HERO.things().forEach(out::accept));
    }

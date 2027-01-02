@@ -23,6 +23,7 @@
   "skill.darkscythe.last_hour.about": "A giant of bone climbs out of the ground and lifts you on his shoulder for 45 seconds. He goes where you look, strikes when you strike and takes the blows meant for you. Press again for the last hour: his scythe goes once round, 36 damage and 7 more for each of your souls, which burn, and he falls apart.",
   "message.darkscythe.no_room": "The giant does not fit in here",
   "message.darkscythe.rides": "%s: he strikes, %s: the last hour",
+  "message.darkscythe.rides_lent": "%s: he strikes",
   "entity.darkscythe.risen": "Risen",
   "entity.darkscythe.giant": "Giant of Bone",
   "key.wope.skill_1": "First ability",
