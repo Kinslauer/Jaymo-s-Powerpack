@@ -431,9 +431,12 @@ public final class Recorder {
 		if (SEEN.add(key.toString())) {
 			final String same = now.entity + path + '#' + n + layer;
 			// (a texture with no name for a few frames is still the one it was)
-			final float[] d = shown == null ? SHOWN.get(same) : shown;
+			// (a corpse is a new entity in a texture made for it: the same boxes as the body it was)
+			final String alike = path + '#' + n + layer + java.util.Arrays.toString(b);
+			final float[] d = shown != null ? shown : SHOWN.getOrDefault(same, SHOWN.get(alike));
 			if (d != null) {
 				SHOWN.put(same, d);
+				SHOWN.put(alike, d);
 				if (d[3] <= d[0] && d[4] <= d[1] && d[5] <= d[2]) {
 					return;
 				}
