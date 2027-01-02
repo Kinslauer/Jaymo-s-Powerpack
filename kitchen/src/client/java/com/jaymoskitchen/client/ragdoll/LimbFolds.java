@@ -54,7 +54,11 @@ final class LimbFolds {
 		return KitchenFreerun.enabled() || POWERS != null;
 	}
 
-	private static void fold(ModelPart limb, float bend, float joint) {
+	static void fold(ModelPart limb, float bend, float joint) {
+		if (ScytheLimbs.asked(limb, bend)) {
+			return;
+		}
+		bend = ScytheLimbs.with(limb, bend);
 		if (KitchenFreerun.enabled()) {
 			com.jaymoskitchen.pw.client.KneeBend.bend(limb, bend, joint, false);
 		} else if (POWERS != null) {
