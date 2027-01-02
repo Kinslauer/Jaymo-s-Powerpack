@@ -466,6 +466,24 @@ public final class WebSuitGrowth {
 		}
 	}
 
+	/** Whether the big body is on {@code player}, or has begun to swell out of the suit (or hasn't drawn in again). */
+	static boolean grown(Player player) {
+		long[] change = CHANGES.get(player.getId());
+		int now = level(player);
+		if (change == null) {
+			return now == 2;
+		}
+		// (what it changed to last, and only just now what it is)
+		float swells = (player.level().getGameTime() - (change[0] == now ? change[2] : player.level().getGameTime())) / BULK_TICKS;
+		int before = change[0] == now ? (int) change[1] : (int) change[0];
+		return now == 2 ? before == 2 || swells > WebHulk.SWELL_FROM : before == 2 && swells < 1.0F - WebHulk.SWELL_FROM;
+	}
+
+	/** Whether {@code state} is a player drawn as the big body ({@link #frame}). */
+	public static boolean big(net.minecraft.client.renderer.entity.state.LivingEntityRenderState state) {
+		return state instanceof AvatarRenderState avatar && !slender(avatar) && hulkness(avatar) > 0.0F;
+	}
+
 	/** How far into the big body's frame the body is spread (0 not at all, 1 the whole way): it grows as the goo swells. */
 	static float hulkness(AvatarRenderState avatar) {
 		Growth growth = avatar.getData(KEY);

@@ -47,6 +47,16 @@ final class WingFan {
 			new Finger("outerphalanges", 2.0F, 2.0F));
 	}
 
+	/**
+	 * Part of the way from one turn to another by way of how the bone was modelled: a finger shuts through more than half a
+	 * turn, and the shortest way would change sides as it went.
+	 */
+	private static Quaternionf by(GeoBone bone, Quaternionf from, Quaternionf to, float part) {
+		Quaternionf made = new Quaternionf().rotationZYX(bone.baseRotZ(), bone.baseRotY(), bone.baseRotX()), back = new Quaternionf(made).conjugate();
+		Quaternionf off = new Quaternionf().slerp(from.mul(back), 1.0F - part), on = new Quaternionf().slerp(to.mul(back), part);
+		return on.mul(off).mul(made);
+	}
+
 	/** Shuts both wings {@code shut} of the way (0 leaves them as animated), breathing with its {@code age}. */
 	void pose(BakedGeoModel model, BoneSnapshots snapshots, float shut, float age) {
 		if (shut <= 0.0F) {
@@ -56,6 +66,8 @@ final class WingFan {
 		float breath = Mth.sin(age * Mth.TWO_PI / 50.0F) * this.sway;
 		for (int side = -1; side <= 1; side += 2) {
 			String name = side < 0 ? "left" : "right";
+			// how the bone it hangs on lies once shut: each shuts on its own joint, whatever the ones before it are still doing
+			Quaternionf on = new Quaternionf();
 			for (int n = 0; n < this.arm.length + this.fingers.length; n++) {
 				boolean arm = n < this.arm.length;
 				Finger finger = arm ? null : this.fingers[n - this.arm.length];
@@ -72,9 +84,11 @@ final class WingFan {
 					// the other wing is this one in a mirror
 					lie.set(lie.x, -lie.y, -lie.z, lie.w);
 				}
-				Quaternionf from = WingBoards.within(bone.parent(), this.body, snapshots).conjugate();
+				Quaternionf from = n == 0 ? WingBoards.within(bone.parent(), this.body, snapshots).conjugate() : on.conjugate(new Quaternionf());
+				on.set(lie);
 				BoneSnapshot snap = snapshots.get(bone);
-				WingBoards.set(bone, snap, WingBoards.turn(bone, snap).slerp(new Quaternionf(from).mul(lie), shut));
+				Quaternionf turn = WingBoards.turn(bone, snap), to = new Quaternionf(from).mul(lie);
+				WingBoards.set(bone, snap, arm ? turn.slerp(to, shut) : by(bone, turn, to, shut));
 				float left = 1.0F - shut;
 				Vector3f step = from.transform(new Vector3f(arm ? 0.0F : APART * (n - this.arm.length) * side * shut, 0.0F, 0.0F));
 				snap.setTranslation(snap.getTranslateX() * left - step.x, snap.getTranslateY() * left + step.y, snap.getTranslateZ() * left + step.z);

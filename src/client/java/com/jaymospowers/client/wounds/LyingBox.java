@@ -56,6 +56,12 @@ public final class LyingBox {
 		DRAWN.put(entity.getId(), new Drawn(pose, now));
 	}
 
+	/** The pose {@code entity} was drawn lying in this tick or the last, or null. */
+	static @Nullable Down last(LivingEntity entity) {
+		Drawn drawn = DRAWN.get(entity.getId());
+		return drawn == null || entity.level().getGameTime() - drawn.tick > FRESH_TICKS ? null : drawn.pose;
+	}
+
 	/** {along the way it faces, across it, height} in blocks, centred on where it stands; null if it isn't drawn lying down. */
 	static double @Nullable [] of(Entity entity) {
 		Drawn drawn = DRAWN.get(entity.getId());

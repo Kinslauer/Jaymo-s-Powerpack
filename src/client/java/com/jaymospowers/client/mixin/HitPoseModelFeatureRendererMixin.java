@@ -13,6 +13,9 @@ abstract class HitPoseModelFeatureRendererMixin {
 	@Inject(method = "prepareModel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/Model;setupAnim(Ljava/lang/Object;)V",
 		shift = At.Shift.AFTER))
 	private void jaymospowers$hitPose(ModelFeatureRenderer.Submit<?> submit, CallbackInfo ci) {
+		if (com.jaymospowers.client.fight.PoseGuard.copied(submit.model(), submit.state())) {
+			return; // (it took the body's pose, this in it)
+		}
 		HitReactionsClient.applyModel(submit.model(), submit.state());
 		com.jaymospowers.client.wounds.VictimPose.applyModel(submit.model(), submit.state());
 	}

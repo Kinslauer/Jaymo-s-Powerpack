@@ -253,13 +253,14 @@ public final class LimpController {
 		kick = null;
 	}
 
-	/** Players who are no longer limp stop being drawn from their last pose. */
+	/** Players who are no longer limp, nor getting up from how they lay ({@link RisePose}), stop being drawn from their last pose. */
 	private static void forgetOthers(Minecraft minecraft) {
 		if (minecraft.level == null) {
 			return;
 		}
 		for (AbstractClientPlayer other : minecraft.level.players()) {
-			if (other != minecraft.player && !LivingRagdolls.isLimp(other) && ClientRagdolls.get(other.getId()) != null) {
+			if ((other == minecraft.player ? body == null : !LivingRagdolls.isLimp(other)) && ClientRagdolls.get(other.getId()) != null
+				&& RisePose.of(other) == null) {
 				ClientRagdolls.forget(other.getId());
 			}
 		}
@@ -595,7 +596,7 @@ public final class LimpController {
 		if (body != null && tell) {
 			ClientPlayNetworking.send(new RagdollNet.Limp(false));
 		}
-		if (owner != null) {
+		if (owner != null && RisePose.of(owner) == null) {
 			ClientRagdolls.forget(owner.getId());
 		}
 		body = null;

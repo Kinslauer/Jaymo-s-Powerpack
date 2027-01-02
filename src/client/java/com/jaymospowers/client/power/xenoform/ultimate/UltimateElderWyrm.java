@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
  */
 public final class UltimateElderWyrm extends XenoFormModels.UltimateModel {
 	/** A beat of its wings (seconds), and its gait (radians of step to a unit of walkAnimationPos). */
-	private static final float BEAT = 1.6F, GAIT = 1.4F;
+	private static final float BEAT = 1.6F;
 
 	private final EnderBody dragon;
 
@@ -26,7 +26,7 @@ public final class UltimateElderWyrm extends XenoFormModels.UltimateModel {
 		this.insigniaZ = -16.0F * EnderBody.K;
 		this.insigniaSize = 0.55F;
 		this.lit = EnderBody.lit();
-		this.dragon = new EnderBody(this, "elder_wyrm", BEAT, GAIT, true);
+		this.dragon = new EnderBody(this, "elder_wyrm", BEAT, true);
 	}
 
 	@Override

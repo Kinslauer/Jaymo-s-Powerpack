@@ -76,9 +76,7 @@ record AnimalFrame(ModelPart model, ModelPart ribs, float height, float halfWidt
 		}
 		var track = com.jaymoskitchen.client.ragdoll.ClientRagdolls.get(corpse.getId());
 		if (track != null) {
-			state.framePose = com.jaymoskitchen.client.ragdoll.RagdollPose.of(track.rig, track.points(partialTicks), state.x, state.y,
-				state.z, track.side(partialTicks), track.sideUp(), false, Corpses.isBird(type), track.spin(partialTicks),
-				track.loose(partialTicks));
+			state.framePose = track.laid(partialTicks, state.x, state.y, state.z, false, Corpses.isBird(type), track.spin(partialTicks));
 		}
 	}
 

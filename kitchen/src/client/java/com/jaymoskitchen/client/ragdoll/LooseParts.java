@@ -44,14 +44,23 @@ public final class LooseParts {
 	private static final int DEPTH = 2;
 	/** A part lying on the ground keeps its far end this far above it (blocks). */
 	private static final float GROUND_GAP = 0.02F;
+	/** The ground a body lies on whose own isn't known. */
+	private static final RagdollPose.Floor LEVEL = new RagdollPose.Floor(0.0F, 0.0F, 0.0F);
 	/** Parts that don't hang loose whatever their shape (worn, carried, or bony). */
 	private static final String[] RIGID = {"saddle", "chest", "bag", "armor", "armour", "horn", "antler", "tusk", "beak",
 		"bill", "eye", "mouth", "jaw", "nose", "teeth", "tooth", "item", "held", "shell", "hat", "jacket", "sleeve", "pants",
-		"collar", "harness", "bridle", "rein", "crown", "udder", "crest", "body"};
+		"collar", "mane", "harness", "bridle", "rein", "crown", "udder", "crest", "body"};
 
 	/** A loose part: the parts from the model's root down to its parent, where it reaches (its own frame, unit), how far. */
 	private record Node(String path, String name, ModelPart part, ModelPart[] chain, int level, float dirX, float dirY,
 		float dirZ, float length) {
+	}
+
+	/**
+	 * How a beast lies whose loose parts are to stay out of its trunk, its legs and the ground: what {@link Sprawl} knows of its model,
+	 * its legs' turns, a model pixel (blocks), the ground, how much of it is to be done (0 to 1), and whether it has long lain as it does.
+	 */
+	record Lies(Object shape, Quaternionf[] legs, float pixel, RagdollPose.Floor floor, float share, boolean still) {
 	}
 
 	/**
@@ -79,11 +88,16 @@ public final class LooseParts {
 	}
 
 	private static final Map<ModelPart, List<Node>> PLANS = new WeakHashMap<>();
+	/** One of a still body swinging slower than this (a tick) hangs still too. */
+	private static final float RESTS = 1.0E-3F;
 	private static final Map<Object, Motion> MOTIONS = new WeakHashMap<>();
 
 	/** One body's swinging parts, by path: where each points now (model space) and how fast that's changing. */
 	public static final class Motion {
 		private final Map<String, float[]> parts = new java.util.HashMap<>();
+		private final Map<String, SteadyLimbs.Seen> seen = new java.util.HashMap<>();
+		/** How each was left turned in its parent (x, y, z), while it's known to hang still. */
+		private final Map<String, float[]> rests = new java.util.HashMap<>();
 	}
 
 	private LooseParts() {
@@ -104,7 +118,7 @@ public final class LooseParts {
 			return;
 		}
 		ModelPart root = model.root();
-		if (root.hasChild("right_arm") || root.hasChild("body") && root.getChild("body").hasChild("right_arm")) {
+		if (RiseFloor.part(root, "right_arm") != null) {
 			return;
 		}
 		Set<String> skip = Set.of();
@@ -126,48 +140,80 @@ public final class LooseParts {
 	 */
 	static void apply(ModelPart root, Matrix4f body, float scale, Motion motion, float time, boolean grounded,
 		Set<String> skip) {
+		apply(root, body, scale, motion, time, grounded, skip, null);
+	}
+
+	static void apply(ModelPart root, Matrix4f body, float scale, Motion motion, float time, boolean grounded,
+		Set<String> skip, Lies lies) {
+		int used = Scratch.open();
+		try {
+			hang(root, body, scale, motion, time, grounded, skip, lies);
+		} finally {
+			Scratch.close(used);
+		}
+	}
+
+	private static void hang(ModelPart root, Matrix4f body, float scale, Motion motion, float time, boolean grounded,
+		Set<String> skip, Lies lies) {
 		List<Node> nodes = PLANS.computeIfAbsent(root, LooseParts::plan);
 		if (nodes.isEmpty()) {
 			return;
 		}
+		RagdollPose.Floor floor = lies != null && lies.share > 0.5F ? lies.floor : grounded ? LEVEL : null;
 		// gravity in the model's space: back through the ragdoll's turn, then the model's flip (y and z)
-		Vector3f g = new Matrix3f(body).transpose().transform(new Vector3f(0.0F, -1.0F, 0.0F));
+		Vector3f g = new Matrix3f(body).transpose().transform(Scratch.vec(0.0F, -1.0F, 0.0F));
 		g.set(g.x, -g.y, -g.z).normalize();
 		// model space (pixels) to the placement's frame (blocks), as LivingEntityRenderer draws a standing model
-		Matrix4f toWorld = new Matrix4f(body).scale(scale).scale(1.0F, -1.0F, -1.0F).translate(0.0F, -1.501F, 0.0F)
+		Matrix4f toWorld = Scratch.mat(body).scale(scale).scale(1.0F, -1.0F, -1.0F).translate(0.0F, -1.501F, 0.0F)
 			.scale(1.0F / 16.0F);
-		Matrix4f chainMat = new Matrix4f();
-		Quaternionf chainTurn = new Quaternionf();
-		Quaternionf partTurn = new Quaternionf();
-		Vector3f pivot = new Vector3f(), rest = new Vector3f(), target = new Vector3f(), tip = new Vector3f();
+		if (lies != null) {
+			toWorld.set(body).scale(lies.pixel).scale(1.0F, -1.0F, -1.0F).translate(0.0F, -BalanceDraw.ORIGIN, 0.0F);
+		}
+		Matrix4f chainMat = Scratch.mat();
+		Quaternionf chainTurn = Scratch.turn();
+		Quaternionf partTurn = Scratch.turn();
+		Vector3f pivot = Scratch.vec(), rest = Scratch.vec(), target = Scratch.vec(), tip = Scratch.vec();
 		for (Node node : nodes) {
 			if (skip.contains(node.name) || !node.part.visible) {
+				continue;
+			}
+			float[] rests = lies != null && lies.still ? motion.rests.get(node.path) : null;
+			if (rests != null) {
+				node.part.setRotation(rests[0], rests[1], rests[2]);
+				motion.seen.get(node.path).stays(time);
 				continue;
 			}
 			// the parent's place and turn in model space, as drawn (parents earlier in the list are already hung)
 			chainMat.identity();
 			chainTurn.identity();
 			for (ModelPart p : node.chain) {
+				if (p == root) {
+					// (a model made bigger as a whole: what it's laid by knows its parts as they are on their root, and how big a pixel of them is)
+					if (lies == null) {
+						chainMat.translate(p.x, p.y, p.z).scale(p.xScale, p.yScale, p.zScale);
+					}
+					continue;
+				}
 				chainMat.translate(p.x, p.y, p.z).rotate(partTurn.rotationZYX(p.zRot, p.yRot, p.xRot));
 				chainTurn.mul(partTurn);
 			}
 			ModelPart part = node.part;
 			chainMat.transformPosition(pivot.set(part.x, part.y, part.z));
-			Quaternionf own = new Quaternionf().rotationZYX(part.zRot, part.yRot, part.xRot);
-			Quaternionf standing = new Quaternionf(chainTurn).mul(own);
+			Quaternionf own = Scratch.turn().rotationZYX(part.zRot, part.yRot, part.xRot);
+			Quaternionf standing = Scratch.turn(chainTurn).mul(own);
 			standing.transform(rest.set(node.dirX, node.dirY, node.dirZ));
 			float limit = node.level == 0 ? LIMIT : CHILD_LIMIT;
 			float full = Math.min(angle(rest, g) * DROOP, limit);
 			// as far toward hanging as it goes without its far end sinking into the ground; turned up off it if need be
 			float swing = full;
-			if (grounded && below(rest, g, full, pivot, node.length, toWorld, tip)) {
-				if (below(rest, g, -limit, pivot, node.length, toWorld, tip)) {
+			if (floor != null && below(rest, g, full, pivot, node.length, toWorld, floor, tip)) {
+				if (below(rest, g, -limit, pivot, node.length, toWorld, floor, tip)) {
 					swing = -limit;
 				} else {
 					float lo = -limit, hi = full;
 					for (int i = 0; i < 8; i++) {
 						float mid = (lo + hi) * 0.5F;
-						if (below(rest, g, mid, pivot, node.length, toWorld, tip)) {
+						if (below(rest, g, mid, pivot, node.length, toWorld, floor, tip)) {
 							hi = mid;
 						} else {
 							lo = mid;
@@ -178,8 +224,8 @@ public final class LooseParts {
 			}
 			turnToward(rest, g, swing, target);
 			float[] s = step(motion, node.path, rest, target, time);
-			Vector3f now = new Vector3f(s[0], s[1], s[2]);
-			if (grounded && now.dot(target) < 0.9999F && sinks(now, pivot, node.length, toWorld, tip)) {
+			Vector3f now = Scratch.vec(s[0], s[1], s[2]);
+			if (floor != null && now.dot(target) < 0.9999F && sinks(now, pivot, node.length, toWorld, floor, tip)) {
 				// swung down into the ground: it stops where it lies
 				now.set(target);
 				s[0] = target.x;
@@ -188,13 +234,60 @@ public final class LooseParts {
 				s[3] = s[4] = s[5] = 0.0F;
 			}
 			// the turn from standing to now, in model space, put into the part's own rotation
-			Quaternionf bend = new Quaternionf().rotationTo(rest, now);
-			Quaternionf local = new Quaternionf(chainTurn).conjugate().mul(bend).mul(standing);
-			Vector3f euler = local.getEulerAnglesZYX(new Vector3f());
+			Quaternionf bend = Scratch.turn().rotationTo(rest, now);
+			Quaternionf turned = bend.mul(standing);
+			SteadyLimbs.Seen seen = motion.seen.get(node.path);
+			if (seen != null && seen.drawn(time)) {
+				turned = seen.last();
+			} else if (time < 0.0F && seen != null && seen.known()) {
+				// (as it was last drawn, out of the ground and the trunk)
+				turned = seen.last();
+			} else if (lies != null) {
+				if (seen == null) {
+					motion.seen.put(node.path, seen = new SteadyLimbs.Seen());
+				}
+				Quaternionf right = Sprawl.loose(lies, node.path, part, node.chain, pivot, seen.from(turned, time), toWorld);
+				turned = seen.to(Scratch.turn(turned).slerp(right, lies.share), turned, time);
+			}
+			Quaternionf local = Scratch.turn(chainTurn).conjugate().mul(turned);
+			Vector3f euler = local.getEulerAnglesZYX(Scratch.vec());
 			part.xRot = euler.x;
 			part.yRot = euler.y;
 			part.zRot = euler.z;
+			if (lies == null || !lies.still) {
+				motion.rests.remove(node.path);
+			} else if (Math.abs(s[3]) + Math.abs(s[4]) + Math.abs(s[5]) < RESTS) {
+				motion.rests.put(node.path, new float[] {euler.x, euler.y, euler.z});
+			}
 		}
+	}
+
+	/**
+	 * How {@code root}'s loose parts hang as {@link #apply} last left them ({@code time} no later than it was then), each part's own
+	 * turn. The model is left as it was.
+	 */
+	static Map<ModelPart, Quaternionf> hung(ModelPart root, Matrix4f body, float scale, Motion motion, float time, Set<String> skip) {
+		Map<ModelPart, Quaternionf> out = new java.util.IdentityHashMap<>();
+		if (motion.parts.isEmpty()) {
+			return out;
+		}
+		List<Node> nodes = PLANS.computeIfAbsent(root, LooseParts::plan);
+		float[] kept = new float[nodes.size() * 3];
+		for (int i = 0; i < nodes.size(); i++) {
+			ModelPart part = nodes.get(i).part;
+			kept[i * 3] = part.xRot;
+			kept[i * 3 + 1] = part.yRot;
+			kept[i * 3 + 2] = part.zRot;
+		}
+		apply(root, body, scale, motion, time, false, skip);
+		for (int i = 0; i < nodes.size(); i++) {
+			Node node = nodes.get(i);
+			if (!skip.contains(node.name) && motion.parts.containsKey(node.path)) {
+				out.put(node.part, BalanceDraw.turn(node.part));
+			}
+			node.part.setRotation(kept[i * 3], kept[i * 3 + 1], kept[i * 3 + 2]);
+		}
+		return out;
 	}
 
 	/** Steps one part's swing toward {@code target} (once a frame, however many models draw it): x, y, z, speed x, y, z. */
@@ -233,21 +326,21 @@ public final class LooseParts {
 
 	/** Whether the part, swung {@code swing} radians from {@code rest} toward {@code g}, reaches below the ground. */
 	private static boolean below(Vector3f rest, Vector3f g, float swing, Vector3f pivot, float length, Matrix4f toWorld,
-		Vector3f tip) {
+		RagdollPose.Floor floor, Vector3f tip) {
 		turnToward(rest, g, swing, tip);
-		return sinks(tip, pivot, length, toWorld, tip);
+		return sinks(tip, pivot, length, toWorld, floor, tip);
 	}
 
 	/** Whether a part pointing {@code dir} (model space) from {@code pivot} reaches below the ground. */
-	private static boolean sinks(Vector3f dir, Vector3f pivot, float length, Matrix4f toWorld, Vector3f tip) {
+	private static boolean sinks(Vector3f dir, Vector3f pivot, float length, Matrix4f toWorld, RagdollPose.Floor floor, Vector3f tip) {
 		tip.set(dir).mul(length).add(pivot);
 		toWorld.transformPosition(tip);
-		return tip.y < GROUND_GAP;
+		return tip.y < floor.at(tip.x, tip.z) + GROUND_GAP;
 	}
 
 	/** {@code from} turned {@code swing} radians toward {@code to} (away, if negative), into {@code out}. */
 	private static void turnToward(Vector3f from, Vector3f to, float swing, Vector3f out) {
-		Vector3f axis = new Vector3f(from).cross(to);
+		Vector3f axis = Scratch.vec(from).cross(to);
 		if (axis.lengthSquared() < 1.0E-8F) {
 			if (from.dot(to) > 0.0F) {
 				out.set(from);
@@ -257,7 +350,7 @@ public final class LooseParts {
 			axis.set(Math.abs(from.x) < 0.9F ? 1.0F : 0.0F, Math.abs(from.x) < 0.9F ? 0.0F : 1.0F, 0.0F).cross(from);
 		}
 		axis.normalize();
-		new Quaternionf().rotationAxis(swing, axis).transform(out.set(from));
+		Scratch.turn().rotationAxis(swing, axis).transform(out.set(from));
 	}
 
 	private static float angle(Vector3f a, Vector3f b) {

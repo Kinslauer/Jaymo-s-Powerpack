@@ -148,11 +148,38 @@ public final class RagdollNet {
 		}
 	}
 
+	/**
+	 * Server → client: a body built like a person was shoved this fast (blocks a tick) at this height of its trunk, and reels
+	 * on for {@code ticks} at {@code strength} ({@link BalanceShoves#shove}). The same {@code seed} gives everyone the same steps.
+	 */
+	public record Shoved(int entity, float vx, float vy, float vz, float height, float strength, int ticks, int seed) implements CustomPacketPayload {
+		public static final Type<Shoved> TYPE = new Type<>(JaymosKitchen.id("shoved"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Shoved> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> {
+				buf.writeVarInt(p.entity);
+				buf.writeFloat(p.vx);
+				buf.writeFloat(p.vy);
+				buf.writeFloat(p.vz);
+				buf.writeFloat(p.height);
+				buf.writeFloat(p.strength);
+				buf.writeVarInt(p.ticks);
+				buf.writeInt(p.seed);
+			},
+			buf -> new Shoved(buf.readVarInt(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
+				buf.readVarInt(), buf.readInt()));
+
+		@Override
+		public Type<Shoved> type() {
+			return TYPE;
+		}
+	}
+
 	/** Called first thing at startup, before any receiver (see {@code Payloads.register}). */
 	public static void register() {
 		PayloadTypeRegistry.serverboundPlay().register(Settled.TYPE, Settled.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Pose.TYPE, Pose.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Knock.TYPE, Knock.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Shoved.TYPE, Shoved.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(LimpPose.TYPE, LimpPose.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Limp.TYPE, Limp.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Hurry.TYPE, Hurry.CODEC);

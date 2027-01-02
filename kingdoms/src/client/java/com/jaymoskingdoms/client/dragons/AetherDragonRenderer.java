@@ -38,6 +38,7 @@ final class AetherDragonRenderer extends GeoEntityRenderer<AetherDragon, LivingE
 	/** Ticks its own move (the feather volley, the thunder) takes its wings over in, and gives them back in. */
 	static final float MOVE_IN = 5.0F, MOVE_OUT = 8.0F;
 
+	private final DragonFeet<AetherDragon> feet = new DragonFeet<>(this);
 	private final float scale, reach;
 
 	AetherDragonRenderer(EntityRendererProvider.Context context, float shadow, float scale, float reach) {
@@ -48,8 +49,16 @@ final class AetherDragonRenderer extends GeoEntityRenderer<AetherDragon, LivingE
 	}
 
 	@Override
+	public void extractRenderState(AetherDragon dragon, LivingEntityRenderState state, float partialTick) {
+		super.extractRenderState(dragon, state, partialTick);
+		PoseCarry.settle(state);
+	}
+
+	@Override
 	public void addRenderData(AetherDragon dragon, Void related, LivingEntityRenderState state, float partialTick) {
 		super.addRenderData(dragon, related, state, partialTick);
+		TurnEase.extract(dragon, state, partialTick);
+		PoseCarry.extract(dragon, state);
 		DragonBoarding.extract(dragon, state, partialTick);
 		state.addGeckolibData(FLY, Mth.lerp(partialTick, dragon.flyAnimO, dragon.flyAnim));
 		state.addGeckolibData(BREATH, Mth.lerp(partialTick, dragon.breathAnimO, dragon.breathAnim));
@@ -60,6 +69,7 @@ final class AetherDragonRenderer extends GeoEntityRenderer<AetherDragon, LivingE
 			move = Mth.clamp(Math.min(age / MOVE_IN, (dragon.actionTicks(dragon.actionSeen) - age) / MOVE_OUT), 0.0F, 1.0F);
 		}
 		state.addGeckolibData(WINGS, DragonBoarding.stance(dragon, state, partialTick, 1.0F - move));
+		this.feet.extract(dragon, state, partialTick, "aether_dragon", "idle", this.scale * (state.isBaby ? WindDragonRenderer.HATCHLING_SCALE : 1.0F), false);
 	}
 
 	@Override
@@ -71,6 +81,7 @@ final class AetherDragonRenderer extends GeoEntityRenderer<AetherDragon, LivingE
 	@Override
 	public void adjustModelBonesForRender(RenderPassInfo<LivingEntityRenderState> info, BoneSnapshots snapshots) {
 		super.adjustModelBonesForRender(info, snapshots);
+		PoseCarry.apply(info, snapshots);
 		WingBoards.Stance wings = info.getGeckolibData(WINGS);
 		if (wings != null) {
 			BOARDS.pose(info.model(), snapshots, wings);
@@ -94,6 +105,7 @@ final class AetherDragonRenderer extends GeoEntityRenderer<AetherDragon, LivingE
 		}
 		boolean saddled = info.getOrDefaultGeckolibData(SADDLED, false);
 		snapshots.ifPresent("saddle", b -> b.skipRender(!saddled));
+		DragonFeet.apply(info, snapshots);
 	}
 
 	@Override

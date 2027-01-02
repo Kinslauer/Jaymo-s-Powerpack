@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -47,6 +48,14 @@ final class WindDragonRenderer<M extends EntityModel<WindDragonRenderer.State>> 
 		/** What its grown wings are doing, how far into its stride it is (radians) and how much it's walking, and how long it has been roaring (ticks, -1 if it isn't). */
 		WingBoards.@Nullable Stance wings;
 		float stride, step, roar = -1.0F;
+		/** What it stands on, or null for one in the air, far off or dying; and how far its neck has come to its rider's hand (0 to 1). */
+		PartDragonFeet.@Nullable Now feet;
+		float taken;
+
+		/** The spots its wings' wrists are set on, or null to step them by its walk. */
+		Vec3 @Nullable [] wrists() {
+			return this.feet == null ? null : this.feet.wrists();
+		}
 	}
 
 	private final String species;
@@ -54,6 +63,8 @@ final class WindDragonRenderer<M extends EntityModel<WindDragonRenderer.State>> 
 	private final float reach;
 	/** (0.7.612) Whether its model plays a death of its own (then it isn't flipped onto its side as it dies). */
 	private boolean ownDeath;
+	private final PartDragonFeet feet = new PartDragonFeet();
+	private @Nullable GrownWings grown;
 
 	/** {@code species}: its folder under {@code textures/entity/dragon/}; {@code shadow}: its shadow's radius (blocks). */
 	WindDragonRenderer(EntityRendererProvider.Context context, String species, M model, float shadow) {
@@ -85,7 +96,8 @@ final class WindDragonRenderer<M extends EntityModel<WindDragonRenderer.State>> 
 
 	/** It has {@link GrownWings} of this name; {@code glows}: its markings run into them. */
 	WindDragonRenderer<M> wings(String name, boolean glows) {
-		this.addLayer(new WingLayer<>(this, GrownWings.load(name), this.species, glows));
+		this.grown = GrownWings.load(name);
+		this.addLayer(new WingLayer<>(this, this.grown, this.species, glows));
 		return this;
 	}
 
@@ -108,6 +120,7 @@ final class WindDragonRenderer<M extends EntityModel<WindDragonRenderer.State>> 
 	@Override
 	public void extractRenderState(WindDragon dragon, State state, float partialTicks) {
 		super.extractRenderState(dragon, state, partialTicks);
+		TurnEase.extract(dragon, state, partialTicks);
 		state.look = dragon.look();
 		state.fly = Mth.lerp(partialTicks, dragon.flyAnimO, dragon.flyAnim);
 		state.breath = Mth.lerp(partialTicks, dragon.breathAnimO, dragon.breathAnim);
@@ -130,6 +143,9 @@ final class WindDragonRenderer<M extends EntityModel<WindDragonRenderer.State>> 
 		state.step = Math.min(state.walkAnimationSpeed, 1.0F);
 		state.roar = dragon.roaring() ? dragon.roarAge() + partialTicks : -1.0F;
 		state.hurt = dragon.hurtTime > 0 ? Math.max(0.0F, (dragon.hurtTime - partialTicks) / 10.0F) : 0.0F;
+		if (this.grown != null && this.model instanceof PartDragonFeet.Walker walker) {
+			this.feet.extract(dragon, state, partialTicks, walker, this.grown, this.scale * (state.isBaby ? HATCHLING_SCALE : 1.0F));
+		}
 	}
 
 	@Override

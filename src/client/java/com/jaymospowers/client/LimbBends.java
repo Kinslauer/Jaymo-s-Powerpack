@@ -45,6 +45,8 @@ public final class LimbBends {
 		// and running knees, slides, long jumps, safety taps and sky dives (track 5)
 		com.jaymospowers.client.freerun.RunPose.bendLimbs(model, state);
 		com.jaymospowers.client.freerun.moves.RunMovesPose.bendLimbs(model, state);
+		// and what is left of the folds of the pose before, when one has just given way to another
+		com.jaymospowers.client.fight.PoseGuard.bendLimbs(model, state);
 	}
 
 	/**
@@ -64,10 +66,39 @@ public final class LimbBends {
 		return out;
 	}
 
-	private static void read(ModelPart arm, float[] out, int at) {
-		float[] bend = KneeBend.of(arm);
-		if (bend != null) {
-			System.arraycopy(bend, 0, out, at, 3);
+	/** How {@code state} folds each leg of {@code model}, as {@link #arms}: the right, then the left. */
+	public static float[] legs(HumanoidModel<?> model, Object state) {
+		return legs(model, state, new float[6]);
+	}
+
+	/** The same into {@code out} (6 long), for what asks every frame. */
+	public static float[] legs(HumanoidModel<?> model, Object state, float[] out) {
+		java.util.Arrays.fill(out, 0.0F);
+		try {
+			lay(model, state);
+			read(model.rightLeg, out, 0);
+			read(model.leftLeg, out, 3);
+		} finally {
+			KneeBend.restore();
 		}
+		return out;
+	}
+
+	/**
+	 * After {@code poses} has gone to {@code model}'s right or left arm ({@code ModelPart.translateAndRotate}): on to its forearm, as
+	 * {@code state} has the elbow folded. For a piece worn past the elbow.
+	 */
+	public static void toForearm(com.mojang.blaze3d.vertex.PoseStack poses, HumanoidModel<?> model, Object state, boolean right) {
+		float[] bends = arms(model, state);
+		int of = right ? 0 : 3;
+		if (bends[of] != 0.0F) {
+			poses.translate(0.0F, bends[of + 1] / 16.0F, 0.0F);
+			poses.rotate((bends[of + 2] != 0.0F ? com.mojang.math.Axis.ZP : com.mojang.math.Axis.XP).rotation(bends[of]));
+			poses.translate(0.0F, -bends[of + 1] / 16.0F, 0.0F);
+		}
+	}
+
+	private static void read(ModelPart arm, float[] out, int at) {
+		KneeBend.read(arm, out, at);
 	}
 }

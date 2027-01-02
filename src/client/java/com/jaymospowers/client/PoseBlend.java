@@ -197,6 +197,8 @@ public final class PoseBlend {
 
 		/** The slots held outright in the pass being laid, and those whose springs are at the angle itself, not an offset. */
 		private final boolean[] holding = new boolean[SLOTS], outright = new boolean[SLOTS];
+		/** The limbs' own angles as they were last read. */
+		private final float[] own = new float[HIP_PITCH];
 
 		/**
 		 * Springs {@code part} to its angle outright, not to an offset from the model's own. The model can start from other angles
@@ -217,6 +219,15 @@ public final class PoseBlend {
 		 * the model by the weight. {@code stiffness} scales every spring (above 1 is snappier). Call once per application.
 		 */
 		public void apply(HumanoidModel<?> h, @Nullable Frame frame, float stiffness) {
+			Frame under = frame == null ? new Frame(h) : frame;
+			if (frame == null || !this.framed) {
+				for (int at = RIGHT_ARM; at < HIP_PITCH; at += 3) {
+					if (this.primed) {
+						this.turnOver(under, at);
+					}
+					System.arraycopy(under.base, at, this.own, at, 3);
+				}
+			}
 			if (frame != null && !this.framed) {
 				this.framed = true;
 				for (int i = 0; i < SLOTS; i++) {
@@ -247,13 +258,52 @@ public final class PoseBlend {
 				}
 			}
 			java.util.Arrays.fill(this.holding, false);
-			float[] base = frame == null ? new Frame(h).base : frame.base;
+			float[] base = under.base;
 			// what's shaken on top (a tremble, a breath too quick for the springs) goes on as it is
 			float[] laid = new float[SLOTS];
 			for (int i = 0; i < SLOTS; i++) {
 				laid[i] = this.value[i] - (this.outright[i] ? base[i] : 0.0F) + (frame == null ? 0.0F : frame.raw[i]);
 			}
 			lay(h, laid, this.weight);
+		}
+
+		/**
+		 * The model's own limb at {@code at} may be as it was a frame ago by other numbers, half or whole turns away from those. Its
+		 * springs are offsets from them: they go over to the new ones with the limb where it is, and by those nearest to where it's
+		 * going, or it would be thrown half round in one frame (an arm going down into the crawl, as vanilla's swimming stroke
+		 * turns under it).
+		 */
+		private void turnOver(Frame under, int at) {
+			float[] own = nearest(under.base, this.own, at);
+			if (Math.abs(own[0] - under.base[at]) + Math.abs(own[1] - under.base[at + 1]) + Math.abs(own[2] - under.base[at + 2]) < 1.0F) {
+				return;
+			}
+			float[] is = new float[SLOTS], to = new float[SLOTS];
+			for (int i = 0; i < 3; i++) {
+				// (held outright, a spring is at the angle itself)
+				is[at + i] = this.value[at + i] + (this.outright[at + i] ? 0.0F : own[i]);
+				to[at + i] = under.get(at + i);
+			}
+			float[] now = nearest(is, to, at);
+			if (Math.abs(turn(now[0] - is[at])) > Mth.HALF_PI) {
+				this.speed[at + 1] = -this.speed[at + 1];
+			}
+			for (int i = 0; i < 3; i++) {
+				this.value[at + i] = now[i] - (this.outright[at + i] ? 0.0F : under.base[at + i]);
+			}
+		}
+
+		/** The angles at {@code at} by the numbers for the same pose that are nearest to those of {@code to}. */
+		private static float[] nearest(float[] angles, float[] to, int at) {
+			float[] one = {angles[at], angles[at + 1], angles[at + 2]}, other = {one[0] + Mth.PI, Mth.PI - one[1], one[2] + Mth.PI};
+			float by = 0.0F, otherBy = 0.0F;
+			for (int i = 0; i < 3; i++) {
+				one[i] = to[at + i] + turn(one[i] - to[at + i]);
+				other[i] = to[at + i] + turn(other[i] - to[at + i]);
+				by += Math.abs(one[i] - to[at + i]);
+				otherBy += Math.abs(other[i] - to[at + i]);
+			}
+			return otherBy < by ? other : one;
 		}
 
 		/** As {@link #apply(HumanoidModel, Frame, float)} at the springs' own stiffness. */

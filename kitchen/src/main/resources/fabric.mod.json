@@ -52,6 +52,10 @@
 			"environment": "client"
 		},
 		{
+			"config": "jaymoskitchen.worn.client.mixins.json",
+			"environment": "client"
+		},
+		{
 			"config": "jaymoskitchen.combat.geckolib.client.mixins.json",
 			"environment": "client"
 		},

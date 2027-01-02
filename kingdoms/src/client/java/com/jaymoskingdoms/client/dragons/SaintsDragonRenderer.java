@@ -43,7 +43,7 @@ final class SaintsDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEn
 	static final float JAW_OPEN = 0.45F;
 
 	/** Ticks its wings take to open for a wing sweep, and to shut after it. */
-	static final float SWEEP_IN = 4.0F, SWEEP_OUT = 7.0F;
+	static final float SWEEP_IN = 7.0F, SWEEP_OUT = 7.0F;
 
 	static final DataTicket<DragonLook> LOOK = DataTicket.create("jaymoskingdoms_saints_look", DragonLook.class);
 	static final DataTicket<Boolean> SADDLED = DataTicket.create("jaymoskingdoms_saints_saddled", Boolean.class);
@@ -54,6 +54,7 @@ final class SaintsDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEn
 	static final DataTicket<Float> SHUT = DataTicket.create("jaymoskingdoms_saints_shut", Float.class);
 
 	private final SaintsArt.Species species;
+	private final DragonFeet<T> feet = new DragonFeet<>(this);
 	private final float scale, reach;
 	/** How its wings shut on the ground, or null where Saint's animations already shut them. */
 	private final @Nullable WingFan fan;
@@ -72,8 +73,17 @@ final class SaintsDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEn
 	}
 
 	@Override
+	public void extractRenderState(T dragon, LivingEntityRenderState state, float partialTick) {
+		super.extractRenderState(dragon, state, partialTick);
+		PoseCarry.settle(state);
+		TouchDown.skip(dragon, state);
+	}
+
+	@Override
 	public void addRenderData(T dragon, Void related, LivingEntityRenderState state, float partialTick) {
 		super.addRenderData(dragon, related, state, partialTick);
+		TurnEase.extract(dragon, state, partialTick);
+		PoseCarry.extract(dragon, state);
 		DragonBoarding.extract(dragon, state, partialTick);
 		state.addGeckolibData(LOOK, dragon.look());
 		state.addGeckolibData(SADDLED, dragon.saddled());
@@ -88,6 +98,11 @@ final class SaintsDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEn
 		if (this.fan != null) {
 			state.addGeckolibData(SHUT, shut(dragon, partialTick));
 		}
+		boolean young = young(this.species, state);
+		// Varasuchus also goes about reared up, with an animation of its own for it
+		boolean up = this.species == SaintsArt.VARASUCHUS && dragon.standAnim > 0.5F;
+		this.feet.extract(dragon, state, partialTick, "saints/" + (young ? this.species.young().id() : this.species.id()), "animation." + this.species.id() + (up ? ".idle2" : ".idle"),
+			this.scale * (state.isBaby && !young ? WindDragonRenderer.HATCHLING_SCALE : 1.0F), dragon.standAnim > 0.0F && dragon.standAnim < 1.0F);
 		// a move whose animation has no sound of its own is heard as it starts
 		if (dragon.actionSeen != dragon.actionHeard) {
 			dragon.actionHeard = dragon.actionSeen;
@@ -132,6 +147,7 @@ final class SaintsDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEn
 	@Override
 	public void adjustModelBonesForRender(RenderPassInfo<LivingEntityRenderState> info, BoneSnapshots snapshots) {
 		super.adjustModelBonesForRender(info, snapshots);
+		PoseCarry.apply(info, snapshots);
 		SaintsArt.Species s = this.species;
 		DragonBoarding.apply(info, snapshots, s.neck(), s.head());
 		LivingEntityRenderState state = info.renderState();
@@ -159,6 +175,7 @@ final class SaintsDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEn
 		for (String bone : s.chestBones()) {
 			snapshots.ifPresent(bone, b -> b.skipRender(true));
 		}
+		DragonFeet.apply(info, snapshots);
 	}
 
 	/** Saint's dragons play a death of their own: they aren't flipped onto their side as well. */

@@ -98,6 +98,7 @@ public final class HandsPose {
 		SwingPose.Posed posed = new SwingPose.Posed(seen.pose.clone(), state.mainArm == HumanoidArm.RIGHT ? 1 : -1, slim, state.yRot, state.xRot, Grip.FISTS, false, false);
 		posed.weight = seen.weight * seen.weight * (3.0F - 2.0F * seen.weight);
 		posed.legs = seen.legs.clone();
+		posed.pinned = true;
 		if (hands != null && hands.doing() == Hands.CHOKED) {
 			float kick = Mth.sin(tick * KICK_BEAT) * KICKS;
 			posed.legs[0] += kick;

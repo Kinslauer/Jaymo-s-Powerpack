@@ -18,9 +18,9 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li>before the first blow and between blows it braces: arms thrown up over the face (or over the back of the head,
  * face down), knees drawn in, head turned away, shaking;</li>
- * <li>a crushing blow (a slam, a hammer, a rock, a stomp, ki) drives the whole body down into the ground and it bounces
- * back off it, arms and legs flung up with the shock, harder on the last;</li>
- * <li>a blade or spear through it pins it: it sinks under the point, goes rigid, limbs out straight, and quivers;</li>
+ * <li>a crushing blow (a slam, a hammer, a rock, a stomp, ki) throws the whole body up off the ground and it bounces
+ * on it, arms and legs flung up with the shock, harder on the last;</li>
+ * <li>a blade or spear through it pins it: it goes rigid, limbs out straight, and quivers;</li>
  * <li>a cut or a shot jerks it once, sharp;</li>
  * <li>a strangle (the neck snap's hold, the garrotte, the symbiote's choke, bite and tearing) is fought: hands clawing
  * up at the grip, heels kicking, harder as each strain comes.</li>
@@ -35,14 +35,14 @@ import org.jspecify.annotations.Nullable;
  * which now starts lying as they lay ({@code DownedLie}).
  */
 final class ExecutionReact {
-	/** A crushing blow: how far the body is driven down (blocks, for a body two blocks tall), the last blow's, how fast the bounce rings and dies (per tick). */
+	/** A crushing blow: how far the body is thrown up off the ground (blocks, for a body two blocks tall), the last blow's, how fast the bounce rings and dies (per tick). */
 	static final float CRUSH_SINK = 0.16F, CRUSH_SINK_LAST = 0.24F, CRUSH_RING = 1.3F, CRUSH_DECAY = 0.4F;
-	/** Pinned by a point: how far it sinks under it (blocks), and how slowly it comes back (per tick). */
-	static final float STAB_SINK = 0.08F, STAB_DECAY = 0.12F;
 	/** A cut or a shot: the jerk (blocks), its ring and decay (per tick). */
 	static final float SNAP_SINK = 0.07F, SNAP_RING = 1.7F, SNAP_DECAY = 0.6F;
 	/** How fast the limbs come back down after a blow flings them (per tick), by kind of blow. */
 	static final float CRUSH_LIMBS_DECAY = 0.22F, STAB_LIMBS_DECAY = 0.07F, SNAP_LIMBS_DECAY = 0.45F;
+	/** How long a blow takes to go right through the limbs (ticks): at once, they'd jump there in one frame. */
+	static final float LANDS = 2.5F;
 	/** Bracing: how long it takes to get its arms up (ticks), and the shake (radians, radians a tick). */
 	static final float BRACE_TICKS = 6.0F, TREMBLE = 0.04F, TREMBLE_RATE = 2.4F;
 	/** Pinned and quivering: the shake (radians, radians a tick). */
@@ -68,10 +68,10 @@ final class ExecutionReact {
 
 	/**
 	 * This frame of being finished: the kind of blow, ticks {@code since} the last one landed (negative: none yet), ticks
-	 * {@code until} the next (negative: none to come), ticks since it {@code begun}, whether the one that landed was a
+	 * {@code until} the next (negative: none to come), since the one before the {@code last} that landed (negative: none), ticks since it {@code begun}, whether the one that landed was a
 	 * heavy one ({@code hard}: the last but one beat on, or the only), and whether the body is held up off the ground.
 	 */
-	record React(Blow blow, float since, float until, float begun, boolean hard, boolean hoisted, int tear) {
+	record React(Blow blow, float since, float last, float until, float begun, boolean hard, boolean hoisted, int tear) {
 	}
 
 	private ExecutionReact() {
@@ -132,10 +132,11 @@ final class ExecutionReact {
 	}
 
 	static React react(Blow blow, int[] beats, float t, boolean hoisted, int tear) {
-		float since = -1.0F, until = -1.0F;
+		float since = -1.0F, last = -1.0F, until = -1.0F;
 		boolean hard = false;
 		for (int i = 0; i < beats.length; i++) {
 			if (t >= beats[i]) {
+				last = since >= 0.0F ? t - beats[i - 1] : -1.0F;
 				since = t - beats[i];
 				hard = i >= beats.length - 2;
 			} else {
@@ -143,7 +144,7 @@ final class ExecutionReact {
 				break;
 			}
 		}
-		return new React(blow, since, until, Math.max(0.0F, t), hard, hoisted, tear);
+		return new React(blow, since, last, until, Math.max(0.0F, t), hard, hoisted, tear);
 	}
 
 	/**
@@ -198,21 +199,22 @@ final class ExecutionReact {
 		}
 	}
 
-	/** How far the whole body is moved up (down, negative) by the blow that landed: driven in, and bouncing back (blocks, for a full-sized body). */
+	/** How far the whole body is thrown up off the ground it lies on by the blow that landed, and again as it bounces (blocks, for a full-sized body). */
 	static float press(React r) {
 		if (r.since() < 0.0F || r.hoisted()) {
 			return 0.0F;
 		}
 		float s = r.since();
 		return switch (r.blow()) {
-			case CRUSH -> -(r.hard() ? CRUSH_SINK_LAST : CRUSH_SINK) * (float) Math.exp(-s * CRUSH_DECAY) * Mth.cos(s * CRUSH_RING);
-			case STAB -> -STAB_SINK * (float) Math.exp(-s * STAB_DECAY);
-			case CUT, SHOT -> -SNAP_SINK * (float) Math.exp(-s * SNAP_DECAY) * Mth.cos(s * SNAP_RING);
+			case CRUSH -> (r.hard() ? CRUSH_SINK_LAST : CRUSH_SINK) * (float) Math.exp(-s * CRUSH_DECAY) * Math.abs(Mth.sin(s * CRUSH_RING));
+			// (pinned where it lies: there's only the ground under it)
+			case STAB -> 0.0F;
+			case CUT, SHOT -> SNAP_SINK * (float) Math.exp(-s * SNAP_DECAY) * Math.abs(Mth.sin(s * SNAP_RING));
 			case CHOKE -> 0.0F;
 		};
 	}
 
-	/** The shock of the blow that landed, in the limbs (1 as it lands, dying away). */
+	/** The shock of the blow that landed, in the limbs: coming on over {@link #LANDS} from whatever the one before has left, then dying away. */
 	static float jolt(React r) {
 		if (r.since() < 0.0F) {
 			return 0.0F;
@@ -223,7 +225,8 @@ final class ExecutionReact {
 			case CUT, SHOT -> SNAP_LIMBS_DECAY;
 			case CHOKE -> 1.0F;
 		};
-		return (float) Math.exp(-r.since() * decay);
+		float left = r.last() < 0.0F ? 0.0F : (float) Math.exp(-r.last() * decay);
+		return Mth.lerp(PoseBlend.smooth(Mth.clamp(r.since() / LANDS, 0.0F, 1.0F)), left, (float) Math.exp(-r.since() * decay));
 	}
 
 	/** Braced for what's coming (0-1): up as it begins, let go while a blow's shock has the limbs. */
@@ -274,12 +277,12 @@ final class ExecutionReact {
 				f.mix(PoseBlend.HEAD, 0.25F, 0.8F, 0.0F, brace);
 			}
 			if (jolt > 0.0F && rigid) {
-				// run through: arched off the ground, arms out stiff at the sides, legs straight, head thrown back
+				// run through: arched off the ground, arms out stiff at the sides, legs straight, head hard back against the ground
 				arm(f, PoseBlend.RIGHT_ARM, Dismember.RIGHT_ARM, broken, -0.25F, 0.0F, 1.3F, jolt);
 				arm(f, PoseBlend.LEFT_ARM, Dismember.LEFT_ARM, broken, -0.25F, 0.0F, -1.3F, jolt);
 				arm(f, PoseBlend.RIGHT_LEG, Dismember.RIGHT_LEG, broken, 0.1F, 0.0F, 0.2F, jolt);
 				arm(f, PoseBlend.LEFT_LEG, Dismember.LEFT_LEG, broken, 0.1F, 0.0F, -0.2F, jolt);
-				f.mix(PoseBlend.HEAD, -0.45F, 0.0F, 0.0F, jolt);
+				f.mix(PoseBlend.HEAD, -0.05F, 0.0F, 0.0F, jolt);
 			} else if (jolt > 0.0F) {
 				// the shock goes through it: arms and legs flung up off the ground, the head snapped up
 				arm(f, PoseBlend.RIGHT_ARM, Dismember.RIGHT_ARM, broken, -1.0F, 0.0F, 1.2F, jolt);

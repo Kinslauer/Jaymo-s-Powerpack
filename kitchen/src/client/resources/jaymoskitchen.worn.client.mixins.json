@@ -1,0 +1,14 @@
+{
+	"required": false,
+	"package": "com.jaymoskitchen.pw.client.mixin.worn",
+	"plugin": "com.jaymoskitchen.freerun.FreerunMixins",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"DecorationLayerBodyMixin",
+		"ImmersiveCapeMixin",
+		"ModelPartViewsMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

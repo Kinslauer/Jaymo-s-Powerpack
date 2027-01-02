@@ -243,6 +243,7 @@ public final class WebShootersClient {
 				poseStack.pushPose();
 				body.root().translateAndRotate(poseStack);
 				arm.translateAndRotate(poseStack);
+				com.jaymospowers.client.LimbBends.toForearm(poseStack, body, state, right);
 				WebShootersClient.submit(poseStack, collector, lightCoords, right, slim, fluid[right == mainRight ? 0 : 1], fluid[2], state);
 				poseStack.popPose();
 			}

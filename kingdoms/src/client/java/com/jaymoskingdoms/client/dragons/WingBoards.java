@@ -200,12 +200,22 @@ final class WingBoards {
 
 	/** A bone's whole turn: as modelled and as posed. */
 	static Quaternionf turn(GeoBone bone, BoneSnapshot snap) {
-		return new Quaternionf().rotationZYX(bone.baseRotZ() + snap.getRotZ(), bone.baseRotY() + snap.getRotY(), bone.baseRotX() + snap.getRotX());
+		return turn(bone, snap, new Quaternionf());
+	}
+
+	/** The same, set in {@code into}. */
+	static Quaternionf turn(GeoBone bone, BoneSnapshot snap, Quaternionf into) {
+		return into.rotationZYX(bone.baseRotZ() + snap.getRotZ(), bone.baseRotY() + snap.getRotY(), bone.baseRotX() + snap.getRotX());
 	}
 
 	/** Poses a bone so its whole turn is {@code turn}. */
 	static void set(GeoBone bone, BoneSnapshot snap, Quaternionf turn) {
-		Vector3f angles = turn.normalize().getEulerAnglesZYX(new Vector3f());
+		set(bone, snap, turn, new Vector3f());
+	}
+
+	/** The same, worked out in {@code angles}. */
+	static void set(GeoBone bone, BoneSnapshot snap, Quaternionf turn, Vector3f angles) {
+		turn.normalize().getEulerAnglesZYX(angles);
 		snap.setRotation(angles.x - bone.baseRotX(), angles.y - bone.baseRotY(), angles.z - bone.baseRotZ());
 	}
 }

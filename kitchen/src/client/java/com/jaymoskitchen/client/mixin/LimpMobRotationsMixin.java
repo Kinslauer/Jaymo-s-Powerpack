@@ -22,7 +22,18 @@ abstract class LimpMobRotationsMixin {
 			+ "Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V"))
 	private void jaymoskitchen$limpPlace(LivingEntityRenderer<?, ?, ?> renderer, LivingEntityRenderState state, PoseStack poseStack,
 		float bodyRot, float scale, Operation<Void> original) {
-		if (!LimpMobs.place(state, poseStack, scale)) {
+		boolean placed = false;
+		com.jaymoskitchen.client.ragdoll.PoseGuard.before(poseStack);
+		try {
+			com.jaymoskitchen.client.ragdoll.RagdollPose limp = state.getData(LimpMobs.PLACE) == null ? null : state.getData(com.jaymoskitchen.client.ragdoll.RagdollPose.KEY);
+			if (limp != null) {
+				limp.settle(renderer.getModel().root());
+			}
+			placed = LimpMobs.place(state, poseStack, scale);
+		} catch (RuntimeException | LinkageError e) {
+			com.jaymoskitchen.client.ragdoll.PoseGuard.turned(e, state, poseStack);
+		}
+		if (!placed) {
 			original.call(renderer, state, poseStack, bodyRot, scale);
 		}
 	}

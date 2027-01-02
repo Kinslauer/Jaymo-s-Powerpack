@@ -62,6 +62,11 @@ public final class FieryCombatClient {
 	 */
 	public static final RenderStateDataKey<Boolean> SHOWN = RenderStateDataKey.create(() -> "jaymoskitchen:fiery_shown");
 
+	/** Which clip of ours is on the body of player {@code id} as it's drawn now: another number for another clip, 0 for none. */
+	static int playing(int id) {
+		return PAL ? FieryAnimations.playing(id) : 0;
+	}
+
 	/** Whether the old Java guard/stance should leave this player's model to the ported clip this frame. */
 	public static boolean overrides(Player player) {
 		return PAL && shownClip(player) != null;
@@ -124,7 +129,8 @@ public final class FieryCombatClient {
 		}
 		if (entity instanceof Player player) {
 			Clip swing = swing(player);
-			boolean swinging = swing != null || CombatAnimCompat.attack(player) != null || player.isSwinging();
+			// (a bash or a shove is thrown from the stance, which stays under it)
+			boolean swinging = swing != null || CombatAnimCompat.attack(player) != null || player.isSwinging() && !BashPose.swinging(player);
 			// (2026-12-12) when a blow starts and ends, for the stance's windup and recovery (StanceMotion)
 			String inStance = weapon != null && CombatStance.fighting(player) ? stance(player, weapon) : null;
 			// (2026-12-15) a blow thrown from a long or hanging guard held lowered starts from the pose (Andy's pick)
@@ -144,7 +150,10 @@ public final class FieryCombatClient {
 		}
 		// (2026-12-15) a long or hanging guard held after the guard came down keeps its pose (GuardForms.HELD)
 		boolean guard = guarding(entity) || raised || com.jaymoskitchen.pw.combat.GuardForms.held(entity);
-		boolean moving = entity.getDeltaMovement().horizontalDistanceSqr() > 0.0004;
+		if (entity instanceof Player && com.jaymoskitchen.pw.client.PoseTakeover.leavesClip(entity.getId(), guard)) {
+			return null;
+		}
+		boolean moving = entity.getDeltaMovement().horizontalDistanceSqr() > 0.0004 && !BashPose.striking(entity);
 		boolean left = entity.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT;
 		String stance = stance(entity, weapon);
 		if (shield != null) {

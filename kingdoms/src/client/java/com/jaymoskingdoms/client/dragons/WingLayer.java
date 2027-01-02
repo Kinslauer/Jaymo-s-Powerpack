@@ -41,7 +41,7 @@ final class WingLayer<M extends EntityModel<WindDragonRenderer.State>> extends R
 		own.scale(-1.0F, -1.0F, 1.0F);
 		own.translate(0.0F, -1.501F, 0.0F);
 		bearer.toWings(own);
-		GrownWings.Mesh mesh = this.wings.mesh(own.last().pose(), false, new GrownWings.Moment(state.wings, state.stride, state.step),
+		GrownWings.Mesh mesh = this.wings.mesh(own.last().pose(), false, new GrownWings.Moment(state.wings, state.stride, state.step, state.wrists()),
 			state.distanceToCameraSq < FAR * FAR);
 		poseStack.pushPose();
 		bearer.toWings(poseStack);

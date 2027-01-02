@@ -144,8 +144,9 @@ public final class GravityKneelPose {
 		Shape shape = SHAPES[kneel.style()];
 		float down = Math.min(1.0F, kneel.down());
 		// (0.21.28) knelt as a body really kneels (KneelLegs)
-		float sink = com.jaymospowers.client.KneelLegs.remap(shape.sink(), shape.rightLeg(), shape.leftLeg()).sink();
-		poseStack.translate(0.0F, -sink * kneel.down(), 0.0F);
+		com.jaymospowers.client.KneelLegs.Legs legs = com.jaymospowers.client.KneelLegs.remap(shape.sink(), shape.rightLeg(), shape.leftLeg());
+		float sink = com.jaymospowers.client.KneelLegs.sink(down, legs.right(), legs.rightKnee(), legs.left(), legs.leftKnee());
+		poseStack.translate(0.0F, -sink, 0.0F);
 		poseStack.translate(0.0F, HIP, 0.0F);
 		poseStack.rotateDegrees(Axis.XP, -shape.pitch() * down);
 		poseStack.translate(0.0F, -HIP, 0.0F);

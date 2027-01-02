@@ -66,6 +66,7 @@ public class JaymosKitchen implements ModInitializer {
 		com.jaymoskitchen.ragdoll.LearnedRigs.register();
 		// mobs knocked limp by heavy blows and big blades (its LIMP attachment is class-loaded here, on both sides)
 		com.jaymoskitchen.ragdoll.MobRagdolls.register();
+		com.jaymoskitchen.ragdoll.BalanceShoves.register();
 		com.jaymoskitchen.ragdoll.GetUp.register();
 		// a player down picks how they get up: the roll, the guard, the rising kicks, the toe kick from the floor
 		com.jaymoskitchen.ragdoll.RiseMoves.register();

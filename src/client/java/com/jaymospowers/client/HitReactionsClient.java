@@ -56,6 +56,9 @@ public final class HitReactionsClient {
 		@Nullable ModelPart rightLeg, @Nullable ModelPart leftLeg, ModelPart[] front, ModelPart[] hind) {
 	}
 
+	/** When this frame's body was posed for its layers: its flinch is as far on when it is drawn. */
+	private static final net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<Long> POSED_AT =
+		net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey.create(() -> "jaymospowers:flinch_time");
 	private static final ModelPart[] NONE = new ModelPart[0];
 	private static final PoseBlend.Channel STANCES = PoseBlend.channel("hurt_stance");
 	private static final Map<Integer, Hit> HITS = new HashMap<>();
@@ -113,6 +116,18 @@ public final class HitReactionsClient {
 	}
 
 	/**
+	 * As the body is posed for its layers, before the poses, as {@link #applyModel} is when it's drawn: what it holds and wears goes
+	 * along, and {@link com.jaymospowers.client.fight.PoseGuard} keeps the arms out of the chest with the flinch in them. People's models only.
+	 */
+	public static void applyForLayers(Model<?> model, LivingEntityRenderState state) {
+		if (model instanceof HumanoidModel<?> || model instanceof net.minecraft.client.model.monster.illager.IllagerModel<?>) {
+			state.setData(POSED_AT, Util.getMillis());
+			applyModel(model, state);
+			com.jaymospowers.client.wounds.VictimPose.applyModel(model, state);
+		}
+	}
+
+	/**
 	 * After the fighting stances ({@code ArmedModelFeatureRendererMixin}): on a body in one, the flinch of a part just
 	 * struck, and a reflex or shaky block, laid over the stance. Before, a mob with its weapon or fists up drew no flinch
 	 * at all (the stance counted as one of our poses), so a blow its poise shrugged off showed nothing (Andy, 2026-12-11:
@@ -122,12 +137,12 @@ public final class HitReactionsClient {
 		draw(model, state, true);
 	}
 
-	/** Whether {@code living} is in a fighting stance only (none of our other poses). */
+	/** Whether {@code living} is in a fighting stance only (none of our other poses; catching its balance isn't a stance). */
 	private static boolean inStance(LivingEntityRenderState living) {
 		if (living instanceof AvatarRenderState avatar) {
 			return !PoseTakeover.posedOtherwise(avatar) && false;
 		}
-		return !PoseTakeover.mobPosedOtherwise(living) && PoseTakeover.mobPosed(living);
+		return !PoseTakeover.mobPosedOtherwise(living) && PoseTakeover.stanced(living);
 	}
 
 	private static void draw(Model<?> model, Object state, boolean overStance) {
@@ -168,18 +183,35 @@ public final class HitReactionsClient {
 				minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
 		}
 		if (track != null && hurt != 0) {
-			stance(rig, hurt, track.weight() * STANCE, living.walkAnimationPos, living.walkAnimationSpeed, living.ageInTicks);
+			stance(rig, hurt, track.weight() * STANCE, living.walkAnimationPos,
+				// (a body that limps on its own feet, Kitchen's balance, leans off the bad leg itself)
+				living.walkAnimationSpeed * PoseTakeover.balanceFlinch(living, -1, 0.0F, 0.0F, 0.0F), living.ageInTicks);
 		}
 		if (hit != null) {
-			float s = hit.strength() * envelope(Util.getMillis() - hit.start());
+			Long at = living.getData(POSED_AT);
+			float s = hit.strength() * envelope((at == null ? Util.getMillis() : at) - hit.start());
 			if (s > 0.0F) {
-				flinch(rig, hit, s);
+				flinch(rig, hit, s, living);
 			}
 		}
 	}
 
-	private static void flinch(Rig rig, Hit hit, float s) {
+	private static void flinch(Rig rig, Hit hit, float s, LivingEntityRenderState living) {
 		float side = hit.side() == 1 ? 1.0F : hit.side() == 2 ? -1.0F : 0.0F;
+		// a body catching its balance from the blow leans and steps from it already: only the struck part's own snap goes on top
+		float left = switch (hit.part()) {
+			case HEAD -> PoseTakeover.balanceFlinch(living, 1, -PART_SNAP * s, side * 0.3F * s, -side * 0.12F * s);
+			case RIGHT_ARM -> PoseTakeover.balanceFlinch(living, 2, PART_SNAP * s, 0.0F, 0.35F * s);
+			case LEFT_ARM -> PoseTakeover.balanceFlinch(living, 3, PART_SNAP * s, 0.0F, -0.35F * s);
+			default -> PoseTakeover.balanceFlinch(living, 0, 0.0F, 0.0F, 0.0F);
+		};
+		if (left < 1.0F) {
+			s *= left;
+			if (hit.part() == BodyPart.HEAD || hit.part() == BodyPart.RIGHT_ARM || hit.part() == BodyPart.LEFT_ARM) {
+				add(rig.body(), 0.0F, TWIST * side * s, LEAN * side * s);
+				return;
+			}
+		}
 		add(rig.body(), 0.0F, TWIST * side * s, LEAN * side * s);
 		switch (hit.part()) {
 			case HEAD -> add(rig.head(), -PART_SNAP * s, side * 0.3F * s, -side * 0.12F * s);

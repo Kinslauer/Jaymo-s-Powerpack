@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import org.joml.Matrix4f;
 
 /**
@@ -34,8 +35,11 @@ public final class LimpMobs {
 			}
 			return;
 		}
-		RagdollPose pose = RagdollPose.of(track.rig, track.points(partialTicks), state.x, state.y, state.z, track.side(partialTicks),
-			track.sideUp(), false, false, 0.0F, track.loose(partialTicks)).bend(track.bends(partialTicks));
+		RagdollPose pose = track.laid(partialTicks, state.x, state.y, state.z, false, false, 0.0F).bend(track.drawnBends(partialTicks));
+		track.leaves(pose, partialTicks);
+		if (entity instanceof LivingEntity living) {
+			pose.sized(track.pixel(living), track.settles(partialTicks)).steadied(track, partialTicks);
+		}
 		if (track.rig.shape != RagdollRig.Shape.HUMANOID) {
 			float scale = state instanceof LivingEntityRenderState living ? living.scale : 1.0F;
 			pose.loosen(LooseParts.motion(entity), state.ageInTicks, track.asleep(), scale);

@@ -276,7 +276,7 @@ public final class ArmedPose {
 	private static boolean blocked(LivingEntityRenderState state, Held held) {
 		if (!held.mob() && state instanceof AvatarRenderState avatar) {
 			return avatar.deathTime > 0.0F || avatar.isFallFlying || avatar.swimAmount > 0.0F || avatar.isVisuallySwimming || avatar.isPassenger
-				|| CombatAnimCompat.firstPersonPass(avatar) || PoseTakeover.posedOtherwise(avatar)
+				|| CombatAnimCompat.firstPersonPass(avatar) || PoseTakeover.posedOtherwise(avatar) || PoseTakeover.atEase(avatar)
 				|| avatar.getData(ParryPose.KEY) != null;
 		}
 		if (state.deathTime > 0.0F || CombatAnimCompat.firstPersonPass(state) || PoseTakeover.mobPosedOtherwise(state)

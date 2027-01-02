@@ -589,7 +589,7 @@ public final class FangGauntletsClient {
 				poseStack.pushPose();
 				body.root().translateAndRotate(poseStack);
 				arm.translateAndRotate(poseStack);
-				// (a boxer's bent elbows went with the old fight, 2026-12-25: the gear lies along the arm)
+				com.jaymospowers.client.LimbBends.toForearm(poseStack, body, state, right);
 				float fold = 0.0F;
 				boolean across = false;
 				int kind = bits >> (right ? RIGHT_SHIFT : LEFT_SHIFT) & KIND_MASK;

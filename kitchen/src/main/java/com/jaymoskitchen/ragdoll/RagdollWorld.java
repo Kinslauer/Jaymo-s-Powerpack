@@ -93,6 +93,11 @@ public interface RagdollWorld {
 			return size;
 		}
 
+		/** Number {@code k} of box {@code b}: 0-5 its least x y z and greatest x y z, 6-8 its speed. */
+		public double get(int b, int k) {
+			return data[b * 9 + k];
+		}
+
 		public void add(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
 			add(minX, minY, minZ, maxX, maxY, maxZ, 0, 0, 0);
 		}

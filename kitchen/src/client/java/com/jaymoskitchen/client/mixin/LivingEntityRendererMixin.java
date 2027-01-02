@@ -33,12 +33,18 @@ abstract class LivingEntityRendererMixin {
 		com.jaymoskitchen.client.spit.TearPose.extract(entity, state, partialTicks);
 		// bent down over a body it's gnawing
 		com.jaymoskitchen.client.corpse.GnawPose.extract(entity, state, partialTicks);
-		// knocked limp by a heavy blow: drawn as its ragdoll (players have their own, RagdollAvatarRendererMixin)
-		if (!(entity instanceof net.minecraft.world.entity.player.Player)) {
-			com.jaymoskitchen.client.ragdoll.LimpMobs.extract(entity, state, partialTicks);
+		try {
+			// knocked limp by a heavy blow: drawn as its ragdoll (players have their own, RagdollAvatarRendererMixin)
+			if (!(entity instanceof net.minecraft.world.entity.player.Player)) {
+				com.jaymoskitchen.client.ragdoll.LimpMobs.extract(entity, state, partialTicks);
+			}
+			// getting back up off the ground, with weight (GetUp): players too
+			com.jaymoskitchen.client.ragdoll.RisePose.extract(entity, state, partialTicks);
+			// shoved, and catching its balance
+			com.jaymoskitchen.client.ragdoll.BalanceDraw.extract(entity, state, partialTicks);
+		} catch (RuntimeException | LinkageError e) {
+			com.jaymoskitchen.client.ragdoll.PoseGuard.failed(e, state);
 		}
-		// getting back up off the ground, with weight (GetUp): players too
-		com.jaymoskitchen.client.ragdoll.RisePose.extract(entity, state, partialTicks);
 		// the parts a blade took off it (Dismember, Severing): drawn without them, whole with gore off (a corpse sets its own after)
 		if (com.jaymoskitchen.freerun.KitchenFreerun.enabled()) {
 			state.setData(com.jaymoskitchen.client.corpse.Severed.KEY,
@@ -60,7 +66,17 @@ abstract class LivingEntityRendererMixin {
 		CrawlPose.rotate(state, poseStack, entityScale);
 		com.jaymoskitchen.client.corpse.SnowMeltPose.squash(state, poseStack);
 		com.jaymoskitchen.client.corpse.ReanimatePose.rotate(state, poseStack);
-		com.jaymoskitchen.client.ragdoll.RisePose.rotate(state.getData(com.jaymoskitchen.client.ragdoll.RisePose.KEY), poseStack, bodyRot);
+		com.jaymoskitchen.client.ragdoll.PoseGuard.before(poseStack);
+		try {
+			com.jaymoskitchen.client.ragdoll.RisePose.Frame rise = state.getData(com.jaymoskitchen.client.ragdoll.RisePose.KEY);
+			if (rise != null) {
+				com.jaymoskitchen.client.ragdoll.RisePose.ground((LivingEntityRenderer<?, ?, ?>) (Object) this, state, rise, poseStack);
+				com.jaymoskitchen.client.ragdoll.RisePose.rotate(rise, poseStack, bodyRot);
+			}
+			com.jaymoskitchen.client.ragdoll.BalanceDraw.rotate(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state, poseStack);
+		} catch (RuntimeException | LinkageError e) {
+			com.jaymoskitchen.client.ragdoll.PoseGuard.turned(e, state, poseStack);
+		}
 		com.jaymoskitchen.client.gore.blood.Jolt.rotate(state, poseStack);
 	}
 

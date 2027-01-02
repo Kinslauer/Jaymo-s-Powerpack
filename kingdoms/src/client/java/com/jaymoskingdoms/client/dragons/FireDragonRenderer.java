@@ -41,6 +41,7 @@ final class FireDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEnti
 	static final DataTicket<WingBoards.Stance> WINGS = DataTicket.create("jaymoskingdoms_dragon_wings", WingBoards.Stance.class);
 
 	private static final WingBoards BOARDS = WingBoards.fireDragon();
+	private final DragonFeet<T> feet = new DragonFeet<>(this);
 	private final float scale;
 	private final float reach;
 
@@ -54,14 +55,23 @@ final class FireDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEnti
 	}
 
 	@Override
+	public void extractRenderState(T dragon, LivingEntityRenderState state, float partialTick) {
+		super.extractRenderState(dragon, state, partialTick);
+		PoseCarry.settle(state);
+	}
+
+	@Override
 	public void addRenderData(T dragon, Void related, LivingEntityRenderState state, float partialTick) {
 		super.addRenderData(dragon, related, state, partialTick);
+		TurnEase.extract(dragon, state, partialTick);
+		PoseCarry.extract(dragon, state);
 		DragonBoarding.extract(dragon, state, partialTick);
 		state.addGeckolibData(LOOK, dragon.look());
 		state.addGeckolibData(WINGS, DragonBoarding.stance(dragon, state, partialTick, 1.0F - dragon.crashAnim));
 		state.addGeckolibData(FLY, Mth.lerp(partialTick, dragon.flyAnimO, dragon.flyAnim));
 		state.addGeckolibData(BREATH, Mth.lerp(partialTick, dragon.breathAnimO, dragon.breathAnim));
 		state.addGeckolibData(PITCH, Mth.lerp(partialTick, dragon.pitchAnimO, dragon.pitchAnim));
+		this.feet.extract(dragon, state, partialTick, "fire_dragon", "idle", this.scale * (state.isBaby ? WindDragonRenderer.HATCHLING_SCALE : 1.0F), false);
 	}
 
 	@Override
@@ -73,6 +83,7 @@ final class FireDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEnti
 	@Override
 	public void adjustModelBonesForRender(RenderPassInfo<LivingEntityRenderState> info, BoneSnapshots snapshots) {
 		super.adjustModelBonesForRender(info, snapshots);
+		PoseCarry.apply(info, snapshots);
 		WingBoards.Stance wings = info.getGeckolibData(WINGS);
 		if (wings != null) {
 			BOARDS.pose(info.model(), snapshots, wings);
@@ -94,6 +105,7 @@ final class FireDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEnti
 			float jaw = breath * JAW_OPEN + Mth.sin(age * JAW_WORK_SPEED) * JAW_WORK * breath;
 			snapshots.ifPresent("mandibula", b -> b.setRotX(b.getRotX() - jaw));
 		}
+		DragonFeet.apply(info, snapshots);
 	}
 
 	@Override

@@ -40,10 +40,8 @@ import org.jspecify.annotations.Nullable;
  * lying pose). A rider knocked limp falls off its mount.
  */
 public final class MobRagdolls {
-	/** Ticks limp at the least and the most, and how still (blocks a tick, for how many ticks) counts as stopped (as players). */
+	/** Ticks limp at the least and the most; between them, how long it lies on once at rest goes by its kind ({@link LyingTime}). */
 	private static final int MIN_LIMP = 30, MAX_LIMP = 140;
-	private static final double STILL_SPEED = 0.02;
-	private static final int STILL_TICKS = 10;
 	/** After getting up, no going limp again for this many ticks. */
 	private static final int GETUP_COOLDOWN = 40;
 	/** The blow's own push away from where it came from, and its lift (blocks a tick): only a topple (as players). */
@@ -66,6 +64,8 @@ public final class MobRagdolls {
 	private static final float MAX_SIZE = 4.0F;
 	/** Differences smaller than this (blocks a tick) are the game's own noise, not a shove. */
 	private static final double SHOVE_EPSILON = 1.0E-4;
+	/** A speed below this along one axis the game itself sets to nothing. */
+	private static final double DROPPED = 0.003;
 	/** Moved further than this by something else at once (blocks: a teleport, a power's yank): it's let up there. */
 	private static final double LET_GO_DISTANCE = 4.0;
 	/** Lying still, the points are sent again this often (ticks), for anyone who has just come into range. */
@@ -81,7 +81,9 @@ public final class MobRagdolls {
 	private static final class Limp {
 		RagdollBody body;
 		final LevelRagdollWorld world;
+		/** {@code still}: ticks its middle has been at rest; {@code lies}: how many of those it takes before it gets up. */
 		int ticks, still, sinceSent;
+		final int lies;
 		boolean wasAsleep, gripped;
 		/** Held to the ground ({@link #keepDown}): it doesn't get up. */
 		boolean kept;
@@ -98,6 +100,7 @@ public final class MobRagdolls {
 
 		Limp(Mob mob, RagdollBody body) {
 			this.body = body;
+			this.lies = LyingTime.wait(body.rig, mob.getRandom().nextFloat());
 			this.world = new LevelRagdollWorld(mob.level(), mob);
 			this.wrotePos = mob.position();
 		}
@@ -203,7 +206,7 @@ public final class MobRagdolls {
 	/** Whether {@code entity} is built like a person (its ragdoll is a humanoid's): an NPC, for the floor rules. */
 	public static boolean humanoid(LivingEntity entity) {
 		EntityDimensions size = entity.getDimensions(Pose.STANDING);
-		return RagdollShapes.rig(entity.getType(), size.width(), size.height()).shape == RagdollRig.Shape.HUMANOID;
+		return RagdollShapes.of(entity.getType(), size.width(), size.height()) == RagdollRig.Shape.HUMANOID;
 	}
 
 	/** A fall that hurt this much (or took this share of its health) knocks a mob limp, as it does a player. */
@@ -220,15 +223,35 @@ public final class MobRagdolls {
 		return entity instanceof Mob && entity.getAttached(LIMP) != null;
 	}
 
+	/** How a mob getting up lay, and until when (game time) it's still more down than up. */
+	private record Rose(RagdollBody body, long until) {
+	}
+
+	private static final Map<Mob, Rose> ROSE = new WeakHashMap<>();
+	/** That share of a rise. */
+	private static final double STILL_DOWN = 0.5;
+
+	/** How {@code mob} lay, if it was killed before it was halfway up again (a copy, with the blow in it); else null. */
+	private static @Nullable RagdollBody rose(Mob mob) {
+		Rose rose = ROSE.get(mob);
+		if (rose == null || mob.level().getGameTime() >= rose.until()) {
+			return null;
+		}
+		RagdollBody copy = rose.body().copy();
+		takeIn(copy, mob.getDeltaMovement());
+		return copy;
+	}
+
 	/** The body {@code mob} lies in now if it's limp (a copy, moving as it moves), else null: what its corpse starts as. */
 	public static @Nullable RagdollBody body(Entity mob) {
 		Limp limp = mob instanceof Mob m ? LIMPS.get(m) : null;
 		if (limp == null) {
-			return null;
+			return mob instanceof Mob m && !m.isAlive() ? rose(m) : null;
 		}
 		RagdollBody copy = limp.body.copy();
 		// the killing blow's knockback, not yet taken in
-		Vec3 pushed = mob.getDeltaMovement().subtract(limp.wroteVel);
+		held(mob, limp, copy);
+		Vec3 pushed = pushed(mob, limp);
 		if (pushed.lengthSqr() > SHOVE_EPSILON * SHOVE_EPSILON) {
 			takeIn(copy, pushed);
 		}
@@ -278,6 +301,21 @@ public final class MobRagdolls {
 			mob.setOnGround(false);
 		}
 		send(mob, limp);
+		return true;
+	}
+
+	/**
+	 * {@code mob}, in the air over a real drop ({@link ShovedOff}), goes limp as it falls, and is hurt by the landing for all it
+	 * has fallen. {@code carry}: the share of its speed along the ground it keeps. Whether it's limp now.
+	 */
+	static boolean tumble(Mob mob, double carry) {
+		double top = mob.getY() + Math.max(0.0, mob.fallDistance);
+		Vec3 going = mob.getDeltaMovement();
+		if (!knockedBack(mob, going.x * carry, going.y, going.z * carry) || !(LIMPS.get(mob) instanceof Limp limp)) {
+			return false;
+		}
+		limp.falls = true;
+		limp.top = top;
 		return true;
 	}
 
@@ -578,17 +616,22 @@ public final class MobRagdolls {
 	/** Bodies dropped by a power that struck the ground this tick, and how far they fell: hurt once every body has been stepped. */
 	private static final Map<Mob, Double> LANDED = new java.util.LinkedHashMap<>();
 
-	/** Watches a body dropped by a power ({@link Limp#falls}) for the ground. */
+	/** A body still going down faster than this (blocks a tick) hasn't landed yet, whatever part of it touches something. */
+	private static final double DROPPING = 0.15;
+
+	/** Watches a body that falls ({@link Limp#falls}) for the ground. */
 	private static void watchFall(Mob mob, Limp limp) {
 		if (!limp.falls || limp.gripped) {
 			return;
 		}
-		if (!limp.body.landed()) {
+		if (!limp.body.landed() || limp.body.speed()[1] < -DROPPING) {
+			// (or touching something on its way down: feet still on the edge it goes over, a wall it scrapes along)
 			limp.top = Math.max(limp.top, mob.getY());
 			return;
 		}
 		double fell = limp.top - mob.getY();
-		limp.top = mob.getY();
+		// (laid over an edge with its head hanging down, it hasn't come down by more than its trunk has)
+		limp.top = Math.min(limp.top, Math.max(mob.getY(), limp.body.torsoBottom()));
 		if (fell > 1.0) {
 			LANDED.put(mob, fell);
 		}
@@ -772,7 +815,8 @@ public final class MobRagdolls {
 		if (!limp.gripped && moved.lengthSqr() > LET_GO_DISTANCE * LET_GO_DISTANCE) {
 			return false;
 		}
-		Vec3 pushed = mob.getDeltaMovement().subtract(limp.wroteVel);
+		held(mob, limp, body);
+		Vec3 pushed = pushed(mob, limp);
 		if (pushed.lengthSqr() > SHOVE_EPSILON * SHOVE_EPSILON) {
 			// a blow while it's down (its knockback), a blast, a power's push
 			takeIn(body, pushed);
@@ -788,12 +832,16 @@ public final class MobRagdolls {
 			return false;
 		}
 		limp.ticks++;
-		double fastest = 0.0;
+		double fastest = 0.0, goesX = 0.0, goesY = 0.0, goesZ = 0.0;
 		for (int i = 0; i < body.rig.count; i++) {
 			double ddx = body.x[i] - body.px[i], ddy = body.y[i] - body.py[i], ddz = body.z[i] - body.pz[i];
 			fastest = Math.max(fastest, Math.sqrt(ddx * ddx + ddy * ddy + ddz * ddz));
+			goesX += ddx;
+			goesY += ddy;
+			goesZ += ddz;
 		}
-		limp.still = fastest < STILL_SPEED ? limp.still + 1 : 0;
+		double rests = LyingTime.REST * body.rig.count;
+		limp.still = LyingTime.still(body.rig, limp.still, goesX * goesX + goesY * goesY + goesZ * goesZ > rests * rests);
 		boolean asleep = body.asleep();
 		write(mob, limp);
 		watchFall(mob, limp);
@@ -805,7 +853,7 @@ public final class MobRagdolls {
 		if (knockedOut || limp.kept) {
 			return true;
 		}
-		boolean settled = asleep || limp.still >= STILL_TICKS;
+		boolean settled = limp.still >= limp.lies && fastest < LyingTime.STIRS;
 		// (Vanilla+ executions) one being finished stays down till it's over (Kitchen's own finishers: off with Powers)
 		return limp.gripped || com.jaymoskitchen.pw.core.finisher.Finishers.targeted(mob)
 			|| (limp.ticks < MAX_LIMP && !(limp.ticks >= MIN_LIMP && settled));
@@ -831,6 +879,32 @@ public final class MobRagdolls {
 		mob.fallDistance = 0.0;
 		limp.wrotePos = mob.position();
 		limp.wroteVel = mob.getDeltaMovement();
+	}
+
+	/** What something outside did to {@code mob}'s speed since it was last written. */
+	private static Vec3 pushed(Entity mob, Limp limp) {
+		Vec3 now = mob.getDeltaMovement(), wrote = limp.wroteVel;
+		return new Vec3(now.x == 0.0 ? 0.0 : now.x - wrote.x, shoved(now.y, wrote.y), now.z == 0.0 ? 0.0 : now.z - wrote.z);
+	}
+
+	/**
+	 * Something stopped {@code mob} dead along the ground since its speed was last written (Jaymo's Powers' webs, every tick): that
+	 * holds {@code body} back and isn't a shove. Taken for one, it kept a body in a web awake and creeping down stairs.
+	 */
+	private static void held(Entity mob, Limp limp, RagdollBody body) {
+		Vec3 now = mob.getDeltaMovement(), wrote = limp.wroteVel;
+		double x = now.x == 0.0 ? -shoved(0.0, wrote.x) : 0.0, z = now.z == 0.0 ? -shoved(0.0, wrote.z) : 0.0;
+		if (x != 0.0 || z != 0.0) {
+			body.brake(x, z);
+		}
+	}
+
+	/**
+	 * How much something outside changed one part of the speed: nothing, if the game only dropped one too small to keep (LivingEntity.aiStep,
+	 * every tick). Taken for a shove, that kept a body awake and creeping.
+	 */
+	static double shoved(double now, double wrote) {
+		return now == 0.0 && Math.abs(wrote) < DROPPED ? 0.0 : now - wrote;
 	}
 
 	/**
@@ -868,7 +942,12 @@ public final class MobRagdolls {
 			mob.setYHeadRot(yaw);
 			mob.setDeltaMovement(Vec3.ZERO);
 			READY_AT.put(mob, mob.level().getGameTime() + GETUP_COOLDOWN);
-			GetUp.start(mob, faceUp(limp.body), yaw);
+			if (GetUp.start(mob, faceUp(limp.body), yaw)) {
+				GetUp.Rise rise = GetUp.of(mob);
+				if (rise != null) {
+					ROSE.put(mob, new Rose(limp.body.copy(), rise.start() + Math.round(rise.ticks() * STILL_DOWN)));
+				}
+			}
 		}
 	}
 

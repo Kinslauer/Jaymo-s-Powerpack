@@ -34,6 +34,15 @@ public final class GravityArmPose {
 	private GravityArmPose() {
 	}
 
+	/** Whether {@code player}'s arms are held out to something lifted, or thrown up with a slam or a fall-kick. */
+	public static boolean reaches(Entity player) {
+		GravityPower.SlamPose slam = player.getAttached(GravityPower.SLAM_POSE);
+		return player.getAttached(GravityPower.GRIP) != null || player.getAttached(com.jaymospowers.power.gravity.GravityOverturn.AIM) != null
+			|| player.getAttached(com.jaymospowers.power.gravity.GravityFallKick.KICKING) != null
+			|| slam != null && player.level().getGameTime() - slam.start() <= MAX_POSE
+				&& (slam.landed() < 0 || player.level().getGameTime() - slam.landed() <= HOLD_AFTER);
+	}
+
 	public static void applyModel(Model<?> model, Object state) {
 		if (!(state instanceof AvatarRenderState avatar) || !(model instanceof HumanoidModel<?> humanoid)) {
 			return;

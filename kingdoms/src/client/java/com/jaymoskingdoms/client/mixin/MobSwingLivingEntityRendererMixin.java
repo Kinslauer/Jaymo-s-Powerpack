@@ -70,6 +70,8 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.FeignPose.extract(entity, state, partialTicks);
 		// a person who heard or half saw something, cocking their head or going to look (Wariness)
 		com.jaymoskingdoms.client.WaryPose.extract(entity, state, partialTicks);
+		// someone at a drink or a bite, and the arm coming down from it (DrinkArmMixin)
+		com.jaymoskingdoms.client.DrinkPose.extract(entity, state, partialTicks);
 		// a lazy one slouching and yawning, a watchful one scanning (Watchfulness)
 		com.jaymoskingdoms.client.WatchPose.extract(entity, state, partialTicks);
 		// down on one knee after Grimsby's glaive (Staggered)

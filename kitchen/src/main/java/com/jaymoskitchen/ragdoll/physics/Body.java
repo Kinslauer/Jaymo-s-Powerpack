@@ -66,6 +66,8 @@ public final class Body {
 	// Last step's contacts in which this was the first body: where each touched (in the body's own space), what it
 	// touched, and the three impulses it ended with. The next step's contacts start from these.
 	double[] held = new double[6 * 8];
+	/** Which way each of those pushed: one that has turned since isn't the same contact. */
+	double[] heldWay = new double[3 * 8];
 	Body[] heldWith = new Body[8];
 	int heldCount;
 	/** Indices, within the island, of the bodies jointed to this one; those pairs do not collide. */

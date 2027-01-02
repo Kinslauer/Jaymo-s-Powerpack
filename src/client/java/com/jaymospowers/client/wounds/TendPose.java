@@ -26,7 +26,7 @@ public final class TendPose {
 	/** Down onto the knee, and back up (ticks). */
 	static final float KNEEL_IN = 7.0F, GET_UP = 8.0F;
 	/** How far the body sinks onto the knee (blocks); the hips over the feet standing (blocks). */
-	static final float SINK = com.jaymospowers.client.KneelLegs.SINK, HIP = 0.75F;
+	static final float HIP = 0.75F;
 	/** The lean forward from the hips (degrees): over someone lying down, and over someone standing. */
 	static final float LEAN_LOW = 32.0F, LEAN_HIGH = 6.0F;
 	/** The arms' swing forward, relative to the leaning body (radians): reaching down, and reaching ahead. */
@@ -126,7 +126,8 @@ public final class TendPose {
 			// (Take a Seat's kneel lowers and holds the body itself)
 			return;
 		}
-		poseStack.translate(0.0F, -SINK * tend.down(), 0.0F);
+		poseStack.translate(0.0F, -(tend.drink() || tend.knees() ? KneelLegs.sink(tend.down(), KneelLegs.DOWN_THIGH, KneelLegs.DOWN_KNEE, KneelLegs.DOWN_THIGH, KneelLegs.DOWN_KNEE)
+			: KneelLegs.sink(tend.down(), KneelLegs.UP_THIGH, KneelLegs.UP_KNEE, KneelLegs.DOWN_THIGH, KneelLegs.DOWN_KNEE)), 0.0F);
 		poseStack.translate(0.0F, HIP, 0.0F);
 		poseStack.rotate(Axis.XP.rotationDegrees(-lean(tend) * tend.down()));
 		poseStack.translate(0.0F, -HIP, 0.0F);

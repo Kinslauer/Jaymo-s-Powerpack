@@ -52,6 +52,16 @@ public final class GrapplePose {
 		return Seize.grappling(player) || blow != null && blow.progress(player.level().getGameTime()) >= 0.0F;
 	}
 
+	/** Whether this body's hands are on somebody, or finishing a blow from there: not while they're drawn back, sweep in or close on air. */
+	static boolean on(AvatarRenderState state) {
+		Minecraft minecraft = Minecraft.getInstance();
+		if (minecraft.level == null || !(minecraft.level.getEntity(state.id) instanceof Player player) || !poses(player)) {
+			return false;
+		}
+		Seize.Grab grab = player.getAttached(Seize.GRAB);
+		return grab == null || grab.phase() == Seize.HOLD || grab.phase() == Seize.SLAM;
+	}
+
 	public static void applyModel(Model<?> model, Object state) {
 		if (!(state instanceof AvatarRenderState avatar) || !(model instanceof HumanoidModel<?> humanoid)) {
 			return;

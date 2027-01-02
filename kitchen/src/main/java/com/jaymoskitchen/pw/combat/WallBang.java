@@ -124,6 +124,8 @@ public final class WallBang {
 		DamageSource source = by instanceof Player player ? level.damageSources().playerAttack(player)
 			: by instanceof LivingEntity living ? level.damageSources().mobAttack(living) : level.damageSources().flyIntoWall();
 		entity.damageCooldownTime = 0;
+		// (thrown into a wall they're dazed on their feet, not laid flat by the big-hit floor)
+		Bash.staggersOnly(entity);
 		entity.hurtServer(level, source, Math.min(MOST, DAMAGE + PER_SPEED * (float)speed));
 		if (entity instanceof ServerPlayer player) {
 		} else if (!Stances.immovable(entity)) {

@@ -15,6 +15,7 @@ import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -438,6 +439,15 @@ public final class HeraldryLayer<S extends HumanoidRenderState> extends RenderLa
 		collector.submitModel(piece, state, poseStack, RenderTypes.armorCutoutNoCull(at), lightCoords, OverlayTexture.NO_OVERLAY, color, null, state.outlineColor);
 	}
 
+	/** Right before {@code model} is drawn, with every pose laid on it: the cloth of one of these pieces hung by its limbs as they are now. */
+	public static void hang(Model<?> model) {
+		if (model instanceof Worn worn) {
+			worn.hang();
+		} else if (model instanceof ReverentLayer.Hung hung) {
+			hung.hang();
+		}
+	}
+
 	/** One piece's model on the wearer's body. A helm turns its visor up when raised; a crest stands as high as the helm under it. */
 	private static final class Worn extends WornModel {
 		private final @Nullable ModelPart visor;
@@ -445,6 +455,8 @@ public final class HeraldryLayer<S extends HumanoidRenderState> extends RenderLa
 		private final @Nullable ModelPart crest;
 		/** The cloak's cape, which the wind moves (null for anything else). */
 		private final @Nullable ModelPart cape;
+		/** How the cape hung before it was lifted off the legs and arms, and after. */
+		private float capeHung, capeShown;
 		/** The model's name, and the box round its cubes on each of the wearer's bones (by skeleton name; {@link HarnessFit}). */
 		private final String name;
 		final Map<String, float[]> bounds = new HashMap<>();
@@ -514,12 +526,19 @@ public final class HeraldryLayer<S extends HumanoidRenderState> extends RenderLa
 				// (Andy, 2026-11-19) fitted to the body MCA draws: its head size, breasts and clothes
 				McaHarnessFit.fit(this, state);
 			}
-			// the cloth over the shoulders turned with the arms, the skirts swung with the legs, the cape lifted off them
+			if (this.cape != null) {
+				this.capeHung = this.capeShown = this.cape.xRot;
+			}
+			hang();
+		}
+
+		/** The cloth over the shoulders turned with the arms, the skirts swung with the legs, the cape lifted off them. */
+		private void hang() {
 			if (this.drape != null) {
 				HarnessDrape.pose(this, this.drape);
 			}
-			if (this.cape != null) {
-				this.cape.xRot = HarnessDrape.capeClear(this, this.cape.xRot);
+			if (this.cape != null && this.cape.xRot == this.capeShown) {
+				this.cape.xRot = this.capeShown = HarnessDrape.capeClear(this, this.capeHung);
 			}
 		}
 	}

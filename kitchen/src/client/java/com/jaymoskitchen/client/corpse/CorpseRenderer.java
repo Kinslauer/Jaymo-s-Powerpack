@@ -531,9 +531,8 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 		state.move.set(0.0F, 0.0F, 0.0F);
 		state.lift[0] = 0.0F;
 		// (0.5.16) a dead animal settles onto its side, not propped belly down on its legs
-		RagdollPose pose = RagdollPose.of(track.rig, track.points(partialTicks), state.x, state.y, state.z,
-			track.side(partialTicks), track.sideUp(), false, com.jaymoskitchen.corpse.Corpses.isBird(corpse.sourceType()),
-			track.spin(partialTicks), track.loose(partialTicks)).bend(track.bends(partialTicks));
+		RagdollPose pose = track.laid(partialTicks, state.x, state.y, state.z, false, com.jaymoskitchen.corpse.Corpses.isBird(corpse.sourceType()),
+			track.spin(partialTicks)).bend(track.drawnBends(partialTicks));
 		state.pose = pose;
 		Entity look = corpse.isPlayerCorpse() && !CorpseDressing.plain(corpse) ? McaLooks.of(corpse.owner()) : null;
 		if (corpse.isPlayerCorpse() && look == null) {
@@ -541,6 +540,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 			AvatarRenderState avatar = state.avatar;
 			avatar.setData(Ragdoll.KEY, null);
 			avatar.setData(Flop.KEY, null);
+			pose.sized(track.pixel(null), track.settles(partialTicks)).steadied(track, partialTicks);
 			avatar.setData(RagdollPose.KEY, pose);
 			avatar.setData(Severed.KEY, Severed.of(corpse.missing(), Wear.hidden(corpse.wear())));
 			Dressed.mark(avatar, paint(corpse));
@@ -560,6 +560,9 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 			pose = RagdollPose.of(track.rig, track.points(partialTicks), state.x, state.y, state.z, track.side(partialTicks),
 				track.sideUp(), true);
 			state.pose = pose;
+		}
+		if (body instanceof LivingEntity living) {
+			pose.sized(track.pixel(living), track.settles(partialTicks)).steadied(track, partialTicks);
 		}
 		EntityRenderState bodyState = lookState(corpse, body, look, renderer, partialTicks);
 		if (bodyState instanceof LivingEntityRenderState living) {
@@ -731,7 +734,13 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 		}
 		flatten(state, poseStack);
 		if (state.pose != null) {
-			// (0.5.1) onto the ragdoll
+			// (0.5.1) onto the ragdoll, its limbs out of the ground and of each other first
+			if (state.player) {
+				state.pose.settle((state.avatar.skin.model() == PlayerModelType.SLIM ? slim : wide).root());
+			} else if (state.bodyRenderer instanceof LivingEntityRenderer<?, ?, ?> living && !(state.body instanceof LivingEntityRenderState small && small.isBaby)) {
+				// (a young one's model is only put in as its renderer draws it)
+				state.pose.settle(living.getModel().root());
+			}
 			poseStack.mulPose(state.pose.body);
 		} else {
 			place(state, poseStack);

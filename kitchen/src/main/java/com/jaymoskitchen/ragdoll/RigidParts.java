@@ -43,6 +43,21 @@ final class RigidParts {
 		TOPPLE_FREE = 1.5;
 	/** A person's trunk turning over faster than this (radians a second) tips over the way it turns. */
 	private static final double TOPPLE_TURNING = 0.5;
+	/**
+	 * A dead person who comes down on their side doesn't stay balanced on a shoulder with arms and legs held out: the joints'
+	 * dead stiffness and a broad trunk's flat side would hold them there for good. With the side of the trunk this much up
+	 * (the sine) and moving no faster than {@code OVER_FREE} (blocks a second), the whole body goes on over at this many
+	 * radians a second, onto the belly or the back, whichever it's nearer to. It's tried for so many ticks in all (one wedged
+	 * on its side stays), till it's as near flat as {@code OVER_FLAT}, and is given up for good if it lifts the trunk by more
+	 * than {@code OVER_RISE} of the body's height (a child propped on its big head would be heaved up onto it).
+	 */
+	private static final double OVER_SIDE = 0.5, OVER_FLAT = 0.3, OVER_FREE = 1.5, OVER_SPIN = 2.2;
+	private static final int OVER_TICKS = 60;
+	private static final double OVER_RISE = 0.14;
+	private double overFrom;
+	private int overFor;
+	/** Which way it goes over: 1 onto its belly, -1 onto its back, 0 not going. */
+	private int over;
 	private static final double LAVA_LIFT = 27.0, LAVA_DRAG = 14.0, LAVA_SPIN_DRAG = 10.0;
 
 	final RagdollRig rig;
@@ -97,6 +112,8 @@ final class RigidParts {
 	private boolean afloat;
 	/** A person's trunk or head on something (not just the feet): down, the fall over. */
 	private boolean trunkDown;
+	/** A person's head lies on the ground or a block. */
+	private boolean headDown;
 	/** Being tipped over (see {@link #topple}): the speed it was given is its fall, not a knock. */
 	private boolean toppling;
 	/**
@@ -675,6 +692,7 @@ final class RigidParts {
 		} else {
 			toppling = false;
 		}
+		layOver();
 		reflexes();
 		tipStandingLimbs(body);
 		tickWorld = rw;
@@ -703,6 +721,7 @@ final class RigidParts {
 		grounded = false;
 		landed = false;
 		trunkDown = false;
+		headDown = false;
 		for (int i = 0; i < parts.length; i++) {
 			Body b = parts[i];
 			boolean on = false, onWorld = false;
@@ -716,6 +735,7 @@ final class RigidParts {
 			grounded |= on;
 			landed |= onWorld;
 			// (on the ground or a block, not on its own legs)
+			headDown |= onWorld && i == 1 && rig.shape == RagdollRig.Shape.HUMANOID;
 			trunkDown |= onWorld && (i == 0 || i == 1 && rig.shape == RagdollRig.Shape.HUMANOID);
 		}
 	}
@@ -842,15 +862,21 @@ final class RigidParts {
 			return;
 		}
 		// the whole body set turning over its edge at that rate (set, not added: turned about planted feet it would
-		// otherwise only gather speed sliding along)
-		double wx = ax * TOPPLE_SPIN, wz = az * TOPPLE_SPIN;
-		// it turns about the edge it tips over: the feet (or whatever it stands on) furthest the way it falls
+		// otherwise only gather speed sliding along).
+		// It turns about the edge it tips over: the feet (or whatever it stands on) furthest the way it falls
 		// (not on a lost part: what's left of a leg hangs at the hip and holds nothing up)
 		double low = Double.MAX_VALUE;
 		for (int i = 0; i < parts.length; i++) {
 			if (!gone[i]) {
 				low = Math.min(low, parts[i].y - parts[i].halfHeight());
 			}
+		}
+		if (headDown && parts[1].y - parts[1].halfHeight() < low + 0.05) {
+			// its head lies on the same ground as its feet: it's down, its trunk only propped up between the two by a big
+			// head (a copper golem's, a baby piglin's). Tipped on over its head it came past the angle where this stops
+			// and dropped back, over and over, and never lay still
+			toppling = false;
+			return;
 		}
 		double edge = 0.0;
 		for (int i = 0; i < parts.length; i++) {
@@ -859,6 +885,71 @@ final class RigidParts {
 				edge = Math.max(edge, (b.x - t.x) * dx + (b.z - t.z) * dz);
 			}
 		}
+		if ((rig.shape != RagdollRig.Shape.HUMANOID || t.hy < Math.min(t.hx, t.hz)) && Math.atan2(t.y - low, edge) - Math.acos(Math.min(1.0, m[4]))
+			+ Math.acos(TOPPLE_UPRIGHT) < Math.PI * 0.5) {
+			// a beast (or a frog, flat though it's built as a person) too flat to go over from here (on its belly,
+			// its legs out) lies already: tipped as far as this goes,
+			// its weight is still short of the edge, and it would only drop back, over and over
+			toppling = false;
+			return;
+		}
+		turnOver(dx, dz, TOPPLE_SPIN, low, edge);
+	}
+
+	/** See {@link #OVER_SIDE}. */
+	private void layOver() {
+		if (!dead || rig.shape != RagdollRig.Shape.HUMANOID || toppling || !landed || overFor >= OVER_TICKS) {
+			over = 0;
+			return;
+		}
+		Body t = parts[0];
+		double[] m = matrix(t.qx, t.qy, t.qz, t.qw);
+		double speed = Math.sqrt(t.vx * t.vx + t.vy * t.vy + t.vz * t.vz);
+		// (not one still upright, or hanging head down, or flat enough already)
+		if (Math.abs(m[4]) > TOPPLE_UPRIGHT || Math.abs(m[3]) < (over == 0 ? OVER_SIDE : OVER_FLAT) || speed > OVER_FREE && over == 0 || t.heldCount() == 0 && over == 0) {
+			over = 0;
+			return;
+		}
+		if (over == 0) {
+			over = m[5] <= 0.0 ? 1 : -1;
+			overFrom = t.y;
+		} else if (t.y > overFrom + OVER_RISE * rig.height) {
+			over = 0;
+			overFor = OVER_TICKS;
+			return;
+		}
+		overFor++;
+		// its upper side goes the way its chest faces to lie on its belly, the other way to lie on its back
+		double dx = m[2] * over, dz = m[8] * over, n = Math.hypot(dx, dz);
+		if (n < 1.0E-6) {
+			return;
+		}
+		dx /= n;
+		dz /= n;
+		// (over the furthest edge it lies on, of its trunk or its head: a child's head is the broader)
+		double low = t.y - t.halfHeight(), edge = 0.0;
+		for (int i = 0; i < 2 && !gone[i]; i++) {
+			low = Math.min(low, parts[i].y - parts[i].halfHeight());
+		}
+		for (int i = 0; i < 2 && !gone[i]; i++) {
+			Body b = parts[i];
+			double[] r = i == 0 ? m : matrix(b.qx, b.qy, b.qz, b.qw);
+			for (int c = 0; c < 8; c++) {
+				double x = (c & 1) == 0 ? -b.hx : b.hx, y = (c & 2) == 0 ? -b.hy : b.hy, z = (c & 4) == 0 ? -b.hz : b.hz;
+				if (b.y + r[3] * x + r[4] * y + r[5] * z < low + 0.05) {
+					edge = Math.max(edge, (b.x - t.x + r[0] * x + r[1] * y + r[2] * z) * dx + (b.z - t.z + r[6] * x + r[7] * y + r[8] * z) * dz);
+				}
+			}
+		}
+		if (t.wx * dz - t.wz * dx < OVER_SPIN) {
+			turnOver(dx, dz, OVER_SPIN, low, edge);
+		}
+	}
+
+	/** The whole body set turning as one, its top toward {@code dx, dz}, over the edge that far that way of its trunk at the height {@code low}. */
+	private void turnOver(double dx, double dz, double spin, double low, double edge) {
+		Body t = parts[0];
+		double wx = dz * spin, wz = -dx * spin;
 		double ox = t.x + dx * edge, oz = t.z + dz * edge;
 		double twx = t.wx, twy = t.wy, twz = t.wz;
 		for (int i = 0; i < parts.length; i++) {
@@ -886,6 +977,7 @@ final class RigidParts {
 	/** Knocked flying again after it came down: the reflexes start afresh for the new fall. */
 	void fallAgain() {
 		standingFor = 0;
+		overFor = 0;
 		if (landedAt >= 0 || reflexesDone) {
 			age = 0;
 			landedAt = -1;
@@ -905,7 +997,7 @@ final class RigidParts {
 
 	/** Whether the body still moves on its own (a reflex or a twitch to come, a limb to tip over): it isn't let fall asleep. */
 	boolean stirring() {
-		return limbStanding || RagdollBody.reflexes && !reflexesDone && joints.length > 0 && (landedAt < 0 ? age <= GIVE_UP_TICKS : dead && age - landedAt < TWITCH_TICKS);
+		return limbStanding || over != 0 || RagdollBody.reflexes && !reflexesDone && joints.length > 0 && (landedAt < 0 ? age <= GIVE_UP_TICKS : dead && age - landedAt < TWITCH_TICKS);
 	}
 
 	/** Sets every joint's muscle for the coming tick (see {@link #REFLEX_HERTZ}). */

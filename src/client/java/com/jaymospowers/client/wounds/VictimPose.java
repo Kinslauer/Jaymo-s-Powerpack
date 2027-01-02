@@ -45,8 +45,10 @@ public final class VictimPose {
 
 	public static final RenderStateDataKey<Victim> KEY = RenderStateDataKey.create(() -> "jaymospowers:finisher_victim");
 
-	/** A blade or a shot folds them forward, a blunt blow rolls them aside (degrees); and how far each drops them (blocks). */
-	static final float FOLD = 12.0F, STAGGER_FOLD = 6.0F, STAGGER_ROLL = 12.0F, FOLD_SINK = 0.06F, STAGGER_SINK = 0.09F;
+	/** A blade or a shot folds them forward, a blunt blow rolls them aside (degrees). */
+	static final float FOLD = 12.0F, STAGGER_FOLD = 6.0F, STAGGER_ROLL = 12.0F;
+	/** How far out from the middle the feet stand, of the body's width, and how far ahead and behind they reach (blocks, full-sized). */
+	static final float FEET_OUT = 0.42F, FEET_LONG = 0.125F;
 	/** In a hold: pulled back into it, and the twist of fighting it (degrees). */
 	static final float HELD_LEAN = 8.0F, HELD_TWIST = 8.0F;
 	/** Slumped back against you: how far they lean into you (degrees) and sink as the knees go (blocks, full-sized). */
@@ -62,7 +64,12 @@ public final class VictimPose {
 	}
 
 	public static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
-		state.setData(KEY, of(entity, state, partialTicks));
+		Victim victim = of(entity, state, partialTicks);
+		state.setData(KEY, victim);
+		if (victim != null && victim.react() != null) {
+			// held where they stand: the game swings the legs of anyone hurt as if they ran, and the feet slid
+			state.walkAnimationSpeed = 0.0F;
+		}
 	}
 
 	private static @Nullable Victim of(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
@@ -159,17 +166,18 @@ public final class VictimPose {
 		if (r == null) {
 			return;
 		}
-		float jolt = ExecutionReact.jolt(r);
+		float jolt = jolt(r);
 		switch (r.blow()) {
 			case STAB, CUT, SHOT -> {
-				poseStack.translate(0.0F, -FOLD_SINK * jolt * size, 0.0F);
+				poseStack.translate(0.0F, clear(state, size, FOLD * jolt, 0.0F), 0.0F);
 				poseStack.rotateDegrees(Axis.XP, -FOLD * jolt);
 			}
 			case CRUSH -> {
 				float ring = r.since() < 0.0F ? 0.0F : Mth.cos(r.since() * ExecutionReact.CRUSH_RING);
-				poseStack.translate(0.0F, -STAGGER_SINK * jolt * size, 0.0F);
+				float roll = STAGGER_ROLL * jolt * ring;
+				poseStack.translate(0.0F, clear(state, size, STAGGER_FOLD * jolt, roll), 0.0F);
 				poseStack.rotateDegrees(Axis.XP, -STAGGER_FOLD * jolt);
-				poseStack.rotateDegrees(Axis.ZP, ((v.id() & 1) == 0 ? 1.0F : -1.0F) * STAGGER_ROLL * jolt * ring);
+				poseStack.rotateDegrees(Axis.ZP, ((v.id() & 1) == 0 ? 1.0F : -1.0F) * roll);
 			}
 			case CHOKE -> {
 				float struggle = ExecutionReact.struggle(r) * (1.0F - v.slump());
@@ -177,6 +185,17 @@ public final class VictimPose {
 				poseStack.rotateDegrees(Axis.YP, HELD_TWIST * struggle * Mth.sin(r.begun() * ExecutionReact.STRUGGLE_RATE));
 			}
 		}
+	}
+
+	/** The shock of the blow that landed (0-1): coming on, then dying away. */
+	private static float jolt(ExecutionReact.React r) {
+		return ExecutionReact.jolt(r);
+	}
+
+	/** How far a body tipped this far (degrees) is lifted (blocks) so that it rocks on the edge of its feet, not through the ground. */
+	private static float clear(LivingEntityRenderState state, float size, float fold, float roll) {
+		float out = FEET_OUT * state.boundingBoxWidth / Math.max(0.05F, state.scale);
+		return out * Mth.sin(Math.abs(roll) * Mth.DEG_TO_RAD) + FEET_LONG * size * Mth.sin(Math.abs(fold) * Mth.DEG_TO_RAD);
 	}
 
 	/** After the model animates: the head and arms, on anything that has them. */
@@ -215,7 +234,7 @@ public final class VictimPose {
 			return;
 		}
 		ExecutionReact.React r = v.react();
-		float jolt = r == null ? 0.0F : ExecutionReact.jolt(r);
+		float jolt = r == null ? 0.0F : jolt(r);
 		float slump = v.slump();
 		if (r != null && r.blow() == ExecutionReact.Blow.CHOKE) {
 			// the hands up at the hold, clawing at it, falling away as they slump

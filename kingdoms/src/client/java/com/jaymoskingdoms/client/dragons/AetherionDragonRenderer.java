@@ -45,6 +45,7 @@ final class AetherionDragonRenderer extends GeoEntityRenderer<AetherionDragon, L
 	static final DataTicket<Float> PITCH = DataTicket.create("jaymoskingdoms_aetherion_pitch", Float.class);
 	static final DataTicket<Boolean> SADDLED = DataTicket.create("jaymoskingdoms_aetherion_saddled", Boolean.class);
 
+	private final DragonFeet<AetherionDragon> feet = new DragonFeet<>(this);
 	private final float scale, reach;
 
 	AetherionDragonRenderer(EntityRendererProvider.Context context, float shadow, float scale, float reach) {
@@ -57,8 +58,16 @@ final class AetherionDragonRenderer extends GeoEntityRenderer<AetherionDragon, L
 	}
 
 	@Override
+	public void extractRenderState(AetherionDragon dragon, LivingEntityRenderState state, float partialTick) {
+		super.extractRenderState(dragon, state, partialTick);
+		PoseCarry.settle(state);
+	}
+
+	@Override
 	public void addRenderData(AetherionDragon dragon, Void related, LivingEntityRenderState state, float partialTick) {
 		super.addRenderData(dragon, related, state, partialTick);
+		TurnEase.extract(dragon, state, partialTick);
+		PoseCarry.extract(dragon, state);
 		DragonBoarding.extract(dragon, state, partialTick);
 		state.addGeckolibData(WINGS, DragonBoarding.stance(dragon, state, partialTick, 1.0F));
 		state.addGeckolibData(LOOK, dragon.look());
@@ -66,6 +75,7 @@ final class AetherionDragonRenderer extends GeoEntityRenderer<AetherionDragon, L
 		state.addGeckolibData(BREATH, Mth.lerp(partialTick, dragon.breathAnimO, dragon.breathAnim));
 		state.addGeckolibData(PITCH, Mth.lerp(partialTick, dragon.pitchAnimO, dragon.pitchAnim));
 		state.addGeckolibData(SADDLED, dragon.saddled());
+		this.feet.extract(dragon, state, partialTick, "aetherion", "idle", this.scale * (state.isBaby ? WindDragonRenderer.HATCHLING_SCALE : 1.0F), false);
 	}
 
 	@Override
@@ -77,6 +87,7 @@ final class AetherionDragonRenderer extends GeoEntityRenderer<AetherionDragon, L
 	@Override
 	public void adjustModelBonesForRender(RenderPassInfo<LivingEntityRenderState> info, BoneSnapshots snapshots) {
 		super.adjustModelBonesForRender(info, snapshots);
+		PoseCarry.apply(info, snapshots);
 		DragonBoarding.apply(info, snapshots, new String[] {"neck0", "neck1", "neck2", "neck3"}, "head");
 		LivingEntityRenderState state = info.renderState();
 		float fly = info.getOrDefaultGeckolibData(FLY, 0.0F);
@@ -121,6 +132,7 @@ final class AetherionDragonRenderer extends GeoEntityRenderer<AetherionDragon, L
 		}
 		snapshots.ifPresent("saddle", b -> b.skipRender(!saddled));
 		snapshots.ifPresent("strap", b -> b.skipRender(!saddled));
+		DragonFeet.apply(info, snapshots);
 	}
 
 	@Override

@@ -13,6 +13,13 @@ public interface ItemLayerAccessor {
 	@Accessor("itemTransform")
 	ItemTransform jaymospowers$transform();
 
+	@Accessor("localTransform")
+	org.joml.Matrix4f jaymospowers$local();
+
+	/** The corners of its model. */
+	@Accessor("extents")
+	java.util.function.Supplier<org.joml.Vector3fc[]> jaymospowers$extents();
+
 	@Accessor("specialRenderer")
 	@Nullable SpecialModelRenderer<Object> jaymospowers$special();
 }

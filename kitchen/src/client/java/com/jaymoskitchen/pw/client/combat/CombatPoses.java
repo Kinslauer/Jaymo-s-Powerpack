@@ -26,4 +26,18 @@ public final class CombatPoses {
 		AttentionPose.applyModel(model, state);
 		com.jaymoskitchen.pw.client.HitReactionsClient.applyOverStance(model, state);
 	}
+
+	/**
+	 * What comes over the stances, in both passes too: the change from one pose to the next eased (PoseEase), the flinch of the part just struck and the stance
+	 * of a hurt body (HitReactionsClient), a stagger's reel (StaggerPose), a shove, bash or kick (BashPose), a beast's moments,
+	 * and last the arms kept out of the chest and the head (ArmClear).
+	 */
+	public static void over(Model<?> model, Object state, boolean layers) {
+		PoseEase.apply(model, state, layers);
+		com.jaymoskitchen.pw.client.HitReactionsClient.applyModel(model, state);
+		StaggerPose.applyModel(model, state);
+		BashPose.applyModel(model, state);
+		BeastMomentsClient.applyModel(model, state);
+		ArmClear.apply(model, state);
+	}
 }

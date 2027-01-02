@@ -33,6 +33,16 @@ public final class PhysicsWorld {
 	private static final double TOP_EDGE = 0.12;
 	/** A new contact within this distance of one from the last step is the same contact, and inherits its impulses. */
 	private static final double SAME_CONTACT = 0.04;
+	/** ...and only if it still pushes the same way (the cosine between the two): a push turned round is not carried over. */
+	private static final double SAME_WAY = 0.9;
+	/**
+	 * A limb meets the part it hangs from only with its outer part, from this share of the way from its joint to its far
+	 * end: about the joint itself the two are always inside each other, and pushed apart there they pull at their own
+	 * joint without end, so the body never comes to rest.
+	 */
+	private static final double OUTER_FROM = 0.35;
+	/** The outer part may stay as deep in the part it hangs from as it was standing, but no deeper than this (blocks). */
+	private static final double OUTER_INSIDE = 0.12;
 	/** A limit further away than this many radians cannot be reached within a substep, so it is left alone. */
 	private static final double LIMIT_RANGE = 0.6;
 
@@ -85,14 +95,14 @@ public final class PhysicsWorld {
 	private final V3 t = new V3();
 	/** Stands in for the fixed world as the second body of a contact: it has no inverse mass and never moves. */
 	private final Body ground = new Body().fixed();
+	/** The outer part of a limb, as a box of its own ({@link #outerContact}). */
+	private final Body outer = new Body();
 
 	// Soft-constraint coefficients for the current substep length.
 	private double contactBias, contactMass, contactImpulse;
 	private double jointBias, jointMass, jointImpulse;
 	// Scratch for building a pin's 3×3 matrix.
 	private double k00, k01, k02, k11, k12, k22;
-	/** The substep length of the step being solved. */
-	private double substep;
 
 	/** One direction a contact acts along (its normal, or a friction direction) with everything needed to solve it. */
 	private static final class Row {
@@ -226,9 +236,18 @@ public final class PhysicsWorld {
 
 		double h = STEP / substeps;
 		double invH = 1.0 / h;
-		substep = h;
 		soften(Math.min(contactHertz, 0.25 * invH), 10.0, h, true);
 		soften(Math.min(jointHertz, 0.25 * invH), 2.0, h, false);
+		for (int i = 0; i < n; i++) {
+			Island is = islands.get(i);
+			if (!is.failed && !is.asleep) {
+				for (Joint j : is.joints) {
+					if (j.motorTorque > 0.0) {
+						tense(j, h);
+					}
+				}
+			}
+		}
 
 		for (int s = 0; s < substeps; s++) {
 			for (int i = 0; i < n; i++) {
@@ -652,10 +671,13 @@ public final class PhysicsWorld {
 		Body[] bodies = is.bodies;
 		for (int i = 0; i < bodies.length; i++) {
 			Body a = bodies[i];
-			next:
 			for (int j = i + 1; j < bodies.length; j++) {
 				Body b = bodies[j];
 				if (a.gone || b.gone) {
+					continue;
+				}
+				if (linked(a, j)) {
+					outerContact(is, a, b);
 					continue;
 				}
 				boolean near = a.overlaps(b);
@@ -684,13 +706,65 @@ public final class PhysicsWorld {
 				if ((a.im == 0.0 && b.im == 0.0) || !near) {
 					continue;
 				}
-				for (int linked : a.linked) {
-					if (linked == j) {
-						continue next;
-					}
-				}
 				bodyContact(a, b);
 			}
+		}
+	}
+
+	private static boolean linked(Body a, int j) {
+		for (int l : a.linked) {
+			if (l == j) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Two parts joined to each other: the limb's outer part ({@link #OUTER_FROM}) is kept out of the part it hangs from,
+	 * past as much as it was inside it at the start. The halves of a limb (a hinge) are held by the hinge's own stops.
+	 */
+	private void outerContact(Island is, Body a, Body b) {
+		Joint j = null;
+		for (Joint q : is.joints) {
+			if (q.a == a && q.b == b || q.a == b && q.b == a) {
+				j = q;
+				break;
+			}
+		}
+		if (j == null || j.broken || j.type == Joint.Type.HINGE) {
+			return;
+		}
+		Body l = j.b;
+		// along the limb (the way its joint lies furthest from its middle), from past the joint to the far end
+		double ax = Math.abs(j.bx), ay = Math.abs(j.by), az = Math.abs(j.bz);
+		int axis = ay >= ax && ay >= az ? 1 : az >= ax ? 2 : 0;
+		double at = axis == 1 ? j.by : axis == 2 ? j.bz : j.bx;
+		double end = axis == 1 ? l.hy : axis == 2 ? l.hz : l.hx;
+		double far = at > 0.0 ? -end : end, near = at + (far - at) * OUTER_FROM;
+		double middle = (near + far) * 0.5, half = Math.abs(far - near) * 0.5;
+		double ox = axis == 0 ? middle : 0.0, oy = axis == 1 ? middle : 0.0, oz = axis == 2 ? middle : 0.0;
+		outer.hx = axis == 0 ? half : l.hx;
+		outer.hy = axis == 1 ? half : l.hy;
+		outer.hz = axis == 2 ? half : l.hz;
+		outer.rotation(l.qx, l.qy, l.qz, l.qw);
+		outer.x = l.x + l.r00 * ox + l.r01 * oy + l.r02 * oz;
+		outer.y = l.y + l.r10 * ox + l.r11 * oy + l.r12 * oz;
+		outer.z = l.z + l.r20 * ox + l.r21 * oy + l.r22 * oz;
+		outer.refresh();
+		col.setA(a == l ? outer : a);
+		col.setB(b == l ? outer : b);
+		boolean touch = col.collide(CONTACT_MARGIN);
+		if (j.inside < 0.0) {
+			j.inside = touch ? Math.min(OUTER_INSIDE, Math.max(0.0, Island.deepest(col))) : 0.0;
+		}
+		if (!touch) {
+			return;
+		}
+		int first = contactCount;
+		addContacts(a, b, Math.sqrt(a.friction * b.friction), 0.0);
+		for (int k = first; k < contactCount; k++) {
+			contacts[k].allowance = j.inside;
 		}
 	}
 
@@ -769,19 +843,26 @@ public final class PhysicsWorld {
 			// from nothing instead means re-solving its weight from scratch every step, always corner by corner in the
 			// same order, and that small repeated lopsidedness makes a resting body creep.
 			double[] held = a.held;
+			double[] way = a.heldWay;
 			double nearest = SAME_CONTACT * SAME_CONTACT;
+			int took = -1;
 			for (int m = 0, at = 0; m < a.heldCount; m++, at += 6) {
-				if (a.heldWith[m] != b) {
+				if (a.heldWith[m] != b || way[m * 3] * nx + way[m * 3 + 1] * ny + way[m * 3 + 2] * nz < SAME_WAY) {
 					continue;
 				}
 				double ex = held[at] - t.x, ey = held[at + 1] - t.y, ez = held[at + 2] - t.z;
 				double d2 = ex * ex + ey * ey + ez * ez;
 				if (d2 < nearest) {
 					nearest = d2;
+					took = m;
 					c.n.acc = held[at + 3];
 					c.t1.acc = held[at + 4];
 					c.t2.acc = held[at + 5];
 				}
+			}
+			if (took >= 0) {
+				// (taken over once: two new contacts by one old one would start with twice its push)
+				a.heldWith[took] = null;
 			}
 			t.set(col.pb[k * 3] - b.x, col.pb[k * 3 + 1] - b.y, col.pb[k * 3 + 2] - b.z).rotate(-b.qx, -b.qy, -b.qz, b.qw);
 			c.rbx = t.x;
@@ -841,9 +922,19 @@ public final class PhysicsWorld {
 		c.wbx = b.r00 * c.rbx + b.r01 * c.rby + b.r02 * c.rbz;
 		c.wby = b.r10 * c.rbx + b.r11 * c.rby + b.r12 * c.rbz;
 		c.wbz = b.r20 * c.rbx + b.r21 * c.rby + b.r22 * c.rbz;
-		setRow(c.n, a, b, c.wax, c.way, c.waz, c.wbx, c.wby, c.wbz);
-		setRow(c.t1, a, b, c.wax, c.way, c.waz, c.wbx, c.wby, c.wbz);
-		setRow(c.t2, a, b, c.wax, c.way, c.waz, c.wbx, c.wby, c.wbz);
+		// Two parts inside each other touch at two places, one on each. A push and its answer given at two places turn the
+		// pair, from nothing: a dead horse whose leg lay in its belly span round on the floor for ever. So both are
+		// given halfway between. (The ground may be pushed where it is: it doesn't turn.)
+		double hx = 0.0, hy = 0.0, hz = 0.0;
+		if (b != ground) {
+			hx = (a.x + c.wax - b.x - c.wbx) * 0.5;
+			hy = (a.y + c.way - b.y - c.wby) * 0.5;
+			hz = (a.z + c.waz - b.z - c.wbz) * 0.5;
+		}
+		double ax = c.wax - hx, ay = c.way - hy, az = c.waz - hz, bx = c.wbx + hx, by = c.wby + hy, bz = c.wbz + hz;
+		setRow(c.n, a, b, ax, ay, az, bx, by, bz);
+		setRow(c.t1, a, b, ax, ay, az, bx, by, bz);
+		setRow(c.t2, a, b, ax, ay, az, bx, by, bz);
 		if (first) {
 			c.approach = speed(c.n, a, b);
 		}
@@ -917,8 +1008,9 @@ public final class PhysicsWorld {
 		if (a.heldCount == a.heldWith.length) {
 			a.heldWith = java.util.Arrays.copyOf(a.heldWith, a.heldCount * 2);
 			a.held = java.util.Arrays.copyOf(a.held, a.heldCount * 12);
+			a.heldWay = java.util.Arrays.copyOf(a.heldWay, a.heldCount * 6);
 		}
-		int at = a.heldCount * 6;
+		int at = a.heldCount * 6, way = a.heldCount * 3;
 		a.heldWith[a.heldCount++] = c.b;
 		a.held[at] = c.rax;
 		a.held[at + 1] = c.ray;
@@ -926,6 +1018,9 @@ public final class PhysicsWorld {
 		a.held[at + 3] = c.n.acc;
 		a.held[at + 4] = c.t1.acc;
 		a.held[at + 5] = c.t2.acc;
+		a.heldWay[way] = c.n.dx;
+		a.heldWay[way + 1] = c.n.dy;
+		a.heldWay[way + 2] = c.n.dz;
 	}
 
 	// ---- Joints ----
@@ -938,6 +1033,16 @@ public final class PhysicsWorld {
 		double rbx = b.r00 * j.bx + b.r01 * j.by + b.r02 * j.bz;
 		double rby = b.r10 * j.bx + b.r11 * j.by + b.r12 * j.bz;
 		double rbz = b.r20 * j.bx + b.r21 * j.by + b.r22 * j.bz;
+		// (pulled at one place, halfway between its two ends, for the same reason as a contact: see prepareContact)
+		j.gapX = a.x + rax - b.x - rbx;
+		j.gapY = a.y + ray - b.y - rby;
+		j.gapZ = a.z + raz - b.z - rbz;
+		rax -= j.gapX * 0.5;
+		ray -= j.gapY * 0.5;
+		raz -= j.gapZ * 0.5;
+		rbx += j.gapX * 0.5;
+		rby += j.gapY * 0.5;
+		rbz += j.gapZ * 0.5;
 		j.wax = rax;
 		j.way = ray;
 		j.waz = raz;
@@ -1078,28 +1183,45 @@ public final class PhysicsWorld {
 		double sin = Math.sqrt(ex * ex + ey * ey + ez * ez);
 		// As a turn vector: its direction is the axis, its length the angle. No more than a radian at a time.
 		double k = sin > 1.0e-9 ? Math.min(1.0, 2.0 * Math.atan2(sin, ew)) / sin : 0.0;
-		setAngle(j.motor1, a, b, 1.0, 0.0, 0.0);
-		setAngle(j.motor2, a, b, 0.0, 1.0, 0.0);
-		setAngle(j.motor3, a, b, 0.0, 0.0, 1.0);
+		setAxis(j.motor1, a.j00, a.j01, a.j02, b.j00, b.j01, b.j02, a.j00 + b.j00);
+		setAxis(j.motor2, a.j01, a.j11, a.j12, b.j01, b.j11, b.j12, a.j11 + b.j11);
+		setAxis(j.motor3, a.j02, a.j12, a.j22, b.j02, b.j12, b.j22, a.j22 + b.j22);
 		j.motor1.c = -ex * k;
 		j.motor2.c = -ey * k;
 		j.motor3.c = -ez * k;
 	}
 
-	private void solveMuscle(Joint j, Body a, Body b) {
-		double h = substep;
+	/** What a muscle's rows are solved with all through a step. */
+	private static void tense(Joint j, double h) {
 		double omega = 2.0 * Math.PI * Math.min(j.motorHertz, 0.25 / h);
 		double a1 = 2.0 * j.motorDamping + h * omega;
 		double a2 = h * omega * a1;
 		double a3 = 1.0 / (1.0 + a2);
-		double biasRate = omega / a1, massScale = a2 * a3, impulseScale = a3;
-		springRow(j.motor1, a, b, biasRate, massScale, impulseScale);
-		springRow(j.motor2, a, b, biasRate, massScale, impulseScale);
-		springRow(j.motor3, a, b, biasRate, massScale, impulseScale);
+		j.motorBias = omega / a1;
+		j.motorMass = a2 * a3;
+		j.motorGive = a3;
+		j.motorMost = j.motorTorque * h;
+	}
+
+	/** A row about one of the world's own axes: what each of the two answers a turn about it with. */
+	private static void setAxis(Joint.AngleRow r, double ax, double ay, double az, double bx, double by, double bz, double k) {
+		r.uax = ax;
+		r.uay = ay;
+		r.uaz = az;
+		r.ubx = bx;
+		r.uby = by;
+		r.ubz = bz;
+		r.mass = k > 0.0 ? 1.0 / k : 0.0;
+	}
+
+	private void solveMuscle(Joint j, Body a, Body b) {
+		double biasRate = j.motorBias, massScale = j.motorMass, impulseScale = j.motorGive;
+		springRow(j.motor1, a, b, b.wx - a.wx, biasRate, massScale, impulseScale);
+		springRow(j.motor2, a, b, b.wy - a.wy, biasRate, massScale, impulseScale);
+		springRow(j.motor3, a, b, b.wz - a.wz, biasRate, massScale, impulseScale);
 		// The ceiling on the muscle's strength: the three rows together may not exceed its torque.
-		double max = j.motorTorque * h;
-		double total = Math.sqrt(j.motor1.acc * j.motor1.acc + j.motor2.acc * j.motor2.acc + j.motor3.acc * j.motor3.acc);
-		if (total > max) {
+		double max = j.motorMost, total = j.motor1.acc * j.motor1.acc + j.motor2.acc * j.motor2.acc + j.motor3.acc * j.motor3.acc;
+		if (total > max * max && (total = Math.sqrt(total)) > max) {
 			double keep = max / total;
 			turn(j.motor1, a, b, j.motor1.acc * (keep - 1.0));
 			turn(j.motor2, a, b, j.motor2.acc * (keep - 1.0));
@@ -1110,8 +1232,7 @@ public final class PhysicsWorld {
 		}
 	}
 
-	private static void springRow(Joint.AngleRow r, Body a, Body b, double biasRate, double massScale, double impulseScale) {
-		double rel = (b.wx - a.wx) * r.nx + (b.wy - a.wy) * r.ny + (b.wz - a.wz) * r.nz;
+	private static void springRow(Joint.AngleRow r, Body a, Body b, double rel, double biasRate, double massScale, double impulseScale) {
 		double p = -r.mass * massScale * (rel + r.c * biasRate) - impulseScale * r.acc;
 		r.acc += p;
 		turn(r, a, b, p);
@@ -1266,9 +1387,9 @@ public final class PhysicsWorld {
 		double vy = a.vy + a.wz * j.wax - a.wx * j.waz - b.vy - b.wz * j.wbx + b.wx * j.wbz;
 		double vz = a.vz + a.wx * j.way - a.wy * j.wax - b.vz - b.wx * j.wby + b.wy * j.wbx;
 		if (useBias) {
-			double bx = (a.x + j.wax - b.x - j.wbx) * jointBias;
-			double by = (a.y + j.way - b.y - j.wby) * jointBias;
-			double bz = (a.z + j.waz - b.z - j.wbz) * jointBias;
+			double bx = (a.x + j.wax - b.x - j.wbx + j.gapX) * jointBias;
+			double by = (a.y + j.way - b.y - j.wby + j.gapY) * jointBias;
+			double bz = (a.z + j.waz - b.z - j.wbz + j.gapZ) * jointBias;
 			double pull = bx * bx + by * by + bz * bz;
 			if (pull > maxJointPull * maxJointPull) {
 				double k = maxJointPull / Math.sqrt(pull);

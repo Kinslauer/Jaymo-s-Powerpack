@@ -147,6 +147,20 @@ public final class DownedPose {
 	}
 
 	public static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
+		if (!(entity instanceof Player) && entity.isDeadOrDying() && !Downed.isDowned(entity) && !Carry.isCarried(entity)) {
+			// killed where it lay: it's no longer downed, but its corpse comes a tick later (or never), and till then it lies as it lay
+			Down lay = LyingBox.last(entity);
+			if (lay != null) {
+				state.setData(KEY, lay);
+				state.setData(AIM, null);
+				state.setData(ThrowOffPose.KEY, null);
+				state.setData(DownKickPose.KEY, null);
+				// (nor does it keel over as it dies: it's down already)
+				state.deathTime = 0.0F;
+				LyingBox.drawn(entity, lay);
+			}
+			return;
+		}
 		boolean legless = legless(entity);
 		if (entity instanceof Player || !Downed.isDowned(entity) && !legless || Carry.isCarried(entity)) {
 			return;
@@ -194,6 +208,10 @@ public final class DownedPose {
 			}
 			float t = Mth.clamp((entity.level().getGameTime() - (rolled >> 1) + partialTicks) / com.jaymospowers.core.wounds.DownedLie.ROLL_TICKS, 0.0F, 1.0F);
 			spin *= 1.0F - PoseBlend.smooth(t);
+			if ((rolled >> 1) < Downed.since(entity) + (long) FALL_TICKS) {
+				// turned over before it even lay: it falls that way up, not spinning round on its feet
+				spin = 0.0F;
+			}
 		}
 		Down pose = new Down(fall, crawls, person, Wounds.brokenLimbs(entity), Math.max(0.0F, down), entity.getId(),
 			Downed.passedOut(entity), kind, style, ExecutionReact.of(entity, partialTicks), wall, spin, false);
@@ -360,6 +378,16 @@ public final class DownedPose {
 		return amount;
 	}
 
+	/** How far its slide along its own length, back over the spot it stood on, would take its feet into the ground while it's still falling. */
+	private static float sinks(float height, float flat) {
+		return height * 0.555F * flat * Mth.cos(flat * Mth.HALF_PI);
+	}
+
+	/** How far an arm beating in a fit, raised by {@code up}, may swing in over the chest: held low it would go through it. */
+	private static float across(float up, float in) {
+		return Math.min(in, -0.2F + 1.05F * Mth.clamp((-up - 0.9F) / 0.6F, 0.0F, 1.0F));
+	}
+
 	/** After the body's been turned to face its way: lay it on the ground. */
 	public static void rotate(LivingEntityRenderState state, PoseStack poseStack, float entityScale) {
 		Down pose = state.getData(KEY);
@@ -371,7 +399,7 @@ public final class DownedPose {
 		float height = state.boundingBoxHeight / Math.max(entityScale, 0.01F);
 		float width = state.boundingBoxWidth / Math.max(entityScale, 0.01F);
 		if (pose.react() != null) {
-			// a finisher's blow drives the whole body into the ground and it bounces back off it (any model, however it's built)
+			// a finisher's blow throws the whole body up off the ground and it bounces (any model, however it's built)
 			float press = ExecutionReact.press(pose.react()) * Math.min(1.5F, height / ExecutionReact.FULL_HEIGHT) * flat;
 			if (press != 0.0F) {
 				poseStack.translate(0.0F, press, 0.0F);
@@ -400,16 +428,19 @@ public final class DownedPose {
 			DownedBodies.rotate(state, poseStack, pose, height, width, amount, flat);
 		} else if (pose.style() == Style.FACE_DOWN) {
 			// (2026-12-01) fallen forward on its face, lying still but for its breathing
+			poseStack.translate(0.0F, sinks(height, flat), 0.0F);
 			poseStack.rotate(Axis.XP.rotationDegrees(-90.0F * amount));
 			poseStack.translate(0.0F, -height * 0.555F * flat, FACE_DOWN_LIFT * flat);
 		} else if (pose.style() == Style.CRAWL) {
 			// face down, the body along the ground ahead of its feet, rocking with the stroke
+			poseStack.translate(0.0F, sinks(height, flat), 0.0F);
 			poseStack.rotate(Axis.XP.rotationDegrees(-90.0F * amount));
 			poseStack.translate(0.0F, -height * 0.555F * flat, FACE_DOWN_LIFT * flat);
 			float rock = CRAWL_ROCK * Mth.sin(phase(state, pose)) * moving(state) * (pose.broken() == 0 ? 1.0F : CrawlPose.HURT_ROCK) * flat;
 			poseStack.rotate(Axis.YP.rotationDegrees(rock));
 		} else {
 			// on its back, fallen backwards
+			poseStack.translate(0.0F, sinks(height, flat), 0.0F);
 			poseStack.rotate(Axis.XP.rotationDegrees(90.0F * amount));
 			poseStack.translate(0.0F, -height * 0.555F * flat, -ON_BACK_LIFT * flat);
 			if (pose.style() == Style.SHUFFLE) {
@@ -457,6 +488,9 @@ public final class DownedPose {
 				PoseBlend.Frame f = new PoseBlend.Frame(parts);
 				pose(f, living, pose);
 				f.put(parts, 1.0F);
+				if (onBack(pose) && !com.jaymospowers.client.EmfCompat.foreignRig(model)) {
+					headUp(parts[0], pose.amount());
+				}
 				if (pose.style() == Style.WALL) {
 					parts[0].z -= WallSit.HEAD_FORWARD * Mth.clamp(pose.amount(), 0.0F, 1.0F);
 				}
@@ -475,6 +509,9 @@ public final class DownedPose {
 		// or (2026-12-05) it kicks from the floor)
 		track.apply(m, f, pose.machine() || pose.react() != null || kicking || living.getData(ThrowOffPose.KEY) != null ? 0.8F + FLAIL_STIFFNESS * 2.0F
 			: 0.8F + FLAIL_STIFFNESS * (pose.crawls() ? 0.0F : flail(pose)));
+		if (pose.style() == Style.CRAWL) {
+			CrawlPose.neck(m, living);
+		}
 		if (pose.react() != null && pose.react().tear() != ExecutionReact.NO_TEAR && !pose.machine() && !com.jaymospowers.client.PosedCopy.of(m)) {
 			// a tear by hand: the neck drawn out toward the hands, or the two sides hauled apart (ExecutionReact)
 			ExecutionReact.stretch(m, pose.react(), pose.style() != Style.CRAWL && pose.style() != Style.FACE_DOWN);
@@ -482,6 +519,9 @@ public final class DownedPose {
 		if (pose.style() == Style.WALL && !com.jaymospowers.client.PosedCopy.of(m)) {
 			// sat against a wall: the head hung forward off the neck, clear of it
 			m.head.z -= WallSit.HEAD_FORWARD * Mth.clamp(pose.amount(), 0.0F, 1.0F);
+		}
+		if (onBack(pose) && !com.jaymospowers.client.PosedCopy.of(m)) {
+			headUp(m.head, pose.amount());
 		}
 		if (aim != null && (pose.style() == Style.BACK || pose.style() == Style.SHUFFLE) && !com.jaymospowers.client.PosedCopy.of(m)) {
 			// sat up a little at the hips to see over its feet down the shaft or barrel
@@ -491,6 +531,29 @@ public final class DownedPose {
 			// now and then it tries to sit up (the upper body lifting at the hips) and sinks back
 			PoseBlend.bend(m, RISE_PITCH * rise(living, pose) * Math.min(1.0F, pose.amount()), 0.0F, 0.0F, 0.0F, 0.0F);
 		}
+	}
+
+	private static boolean onBack(Down pose) {
+		return pose.style() == Style.BACK || pose.style() == Style.SHUFFLE;
+	}
+
+	/** Half how thick a head is and how tall (model pixels), how far behind the neck the ground is for one lying on its back, and how far its head can go back there (radians). */
+	private static final float HEAD_HALF = 4.0F, HEAD_TALL = 8.0F, GROUND_BEHIND = 2.4F, HEAD_BACK = -0.05F;
+
+	/**
+	 * A head is thicker than the chest it's on, so on its back the back of it would be in the ground, the more so turned
+	 * aside: it's brought forward off the neck by as much as it would be ({@code amount} of the fall, as it's only lying then).
+	 */
+	private static void headUp(ModelPart head, float amount) {
+		float lies = Mth.clamp(amount, 0.0F, 1.0F);
+		lies *= lies;
+		if (head.xRot < HEAD_BACK) {
+			head.xRot = Mth.lerp(lies, head.xRot, HEAD_BACK);
+		}
+		// (each corner of it, turned as the game turns a part: about x, then y, then z)
+		float sx = Mth.sin(head.xRot), cx = Mth.cos(head.xRot), sy = Math.abs(Mth.sin(head.yRot)), cy = Mth.cos(head.yRot);
+		float deep = HEAD_HALF * sy + cy * (HEAD_HALF * cx + HEAD_TALL * Math.max(0.0F, -sx));
+		head.z -= Math.max(0.0F, head.z + deep - GROUND_BEHIND) * lies;
 	}
 
 	/** The bones of a GeckoLib body built like a person, in {@link PoseBlend}'s order of parts (each by any of its names). */
@@ -635,10 +698,12 @@ public final class DownedPose {
 		if (flail > 0.0F) {
 			float a = age * FLAIL_RATE + (pose.id() & 15);
 			if ((broken & Dismember.RIGHT_ARM) == 0) {
-				f.mix(PoseBlend.RIGHT_ARM, -1.1F + Mth.sin(a) * FLAIL_ARMS, 0.0F, -0.35F + Mth.cos(a * 1.3F) * 0.5F, flail);
+				float up = -1.1F + Mth.sin(a) * FLAIL_ARMS;
+				f.mix(PoseBlend.RIGHT_ARM, up, 0.0F, -across(up, 0.35F - Mth.cos(a * 1.3F) * 0.5F), flail);
 			}
 			if ((broken & Dismember.LEFT_ARM) == 0) {
-				f.mix(PoseBlend.LEFT_ARM, -1.0F + Mth.sin(a * 1.15F + 2.1F) * FLAIL_ARMS, 0.0F, 0.35F + Mth.cos(a * 1.1F + 1.0F) * 0.5F, flail);
+				float up = -1.0F + Mth.sin(a * 1.15F + 2.1F) * FLAIL_ARMS;
+				f.mix(PoseBlend.LEFT_ARM, up, 0.0F, across(up, 0.35F + Mth.cos(a * 1.1F + 1.0F) * 0.5F), flail);
 			}
 			if ((broken & Dismember.RIGHT_LEG) == 0) {
 				f.mix(PoseBlend.RIGHT_LEG, -0.45F + Mth.sin(a * 1.25F + 1.0F) * FLAIL_LEGS, 0.0F, 0.1F, flail);

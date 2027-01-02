@@ -69,10 +69,17 @@ public final class SwingAnim {
 	/** This stroke came of a timed link: its trail is gold. */
 	boolean timed;
 	private float heldAt = -1;
+	/** A blade that has met something stands still this long, and has caught up with its stroke after this long (ticks): sooner, a quick blow would leap. */
+	private static final float HELD = 0.75F, CAUGHT_UP = 4.0F;
+	/** Sooner than this after it stood still, it isn't stopped again (ticks). */
+	private static final float STOPS = 2.0F;
+	/** Where its clock stood when it was stopped. */
+	private float heldFrom;
 
 	static void hold(Entity entity, float now) {
 		SwingAnim anim = of(entity);
-		if (anim != null && now - anim.heldAt > 2) {
+		if (anim != null && now - anim.heldAt > STOPS) {
+			anim.heldFrom = anim.drawn(now);
 			anim.heldAt = now;
 		}
 	}
@@ -113,6 +120,7 @@ public final class SwingAnim {
 	}
 
 	static void init() {
+		HeldKinds.init();
 		ClientTickEvents.END_CLIENT_TICK.register(SwingAnim::tick);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> PLAYERS.clear());
 	}
@@ -151,7 +159,7 @@ public final class SwingAnim {
 
 	/** Whether {@code entity} is raising {@code stack} as a shield on the new core (drives the {@code using_item} model). */
 	public static boolean shielding(net.minecraft.world.entity.LivingEntity entity, ItemStack stack) {
-		if (!com.jaymospowers.fight.FightModules.shieldsOn() || !com.jaymospowers.fight.Shields.isShield(stack)) {
+		if (!com.jaymospowers.fight.FightModules.shieldsOn() || !HeldKinds.shield(stack)) {
 			return false;
 		}
 		if (entity instanceof Player player) {
@@ -163,6 +171,11 @@ public final class SwingAnim {
 			return anim != null && anim.shieldGuard && anim.guard != null && com.jaymospowers.fight.Shields.held(player) == stack;
 		}
 		return entity instanceof net.minecraft.world.entity.Mob mob && MobSwingPose.shielding(mob, stack);
+	}
+
+	/** Whether {@code body} holds a shield up on the new core. Kitchen asks by reflection (its BodySigns), to set its legs behind it. */
+	public static boolean shieldUp(net.minecraft.world.entity.LivingEntity body) {
+		return shielding(body, body.getOffhandItem()) || shielding(body, body.getMainHandItem());
 	}
 
 	/** How far through a shield bash this animation is (0..1), or 0 if not bashing. */
@@ -268,8 +281,9 @@ public final class SwingAnim {
 		// (a linked stroke leaves from the last one's follow-through, further off than its end)
 		// (a stroke stopping to wait, or going on from there, is the same one: it only eases over what the wire was late by)
 		boolean on = striking && anim.waits && !phase.held() && anim.motion == clip;
-		int blend = phase.held() ? 2 : on ? 1 : fists ? 1 : striking && phase.timed() ? Math.min(5, next.peak() / 2) : striking ? Math.min(next.index() == 0 ? 5 : 4, next.peak() / 3) : 2;
-		anim.transition(clip, tick, phase.elapsed(), phase.elapsed() > 0 && !guarding && !on && !phase.held() ? 0 : blend);
+		int blend = phase.held() ? 2 : on ? 1 : fists ? 1 : striking && phase.timed() ? Math.min(5, next.peak() / 2) : striking ? Math.min(next.index() == 0 ? 5 : 4, next.peak() / 3)
+			: clip == Motion.PLUNGE_RECOVERY ? 6 : 2; // (from over the head to the ground: in fewer ticks that's a jump)
+		anim.transition(clip, tick, phase.elapsed(), phase.elapsed() > (clip == Motion.PLUNGE_RECOVERY ? 2 : 0) && !guarding && !on && !phase.held() ? 0 : blend); // (a landing is told a tick late at times: cut, the weapon was in another place at once)
 		anim.ahead = phase.ahead();
 		anim.waits = phase.held();
 		anim.hands = phase.hands();
@@ -482,13 +496,18 @@ public final class SwingAnim {
 	/** Degrees a tick a turned view comes home by. */
 	private static final float VIEW_HOME = 60.0F;
 
+	/** The time that's drawn at {@code tick}: held, then catching up. Only drawn: the start of a stroke and the server's clock stay as they are. */
+	float drawn(float tick) {
+		float age = tick - this.heldAt;
+		if (this.heldAt < 0 || age < 0 || age >= CAUGHT_UP) {
+			return tick;
+		}
+		return this.heldFrom + Math.max(0, age - HELD) * ((this.heldAt + CAUGHT_UP - this.heldFrom) / (CAUGHT_UP - HELD));
+	}
+
 	/** The pose at {@code tick} (game ticks with the partial), the legs at {@code limbSwing}. */
 	float @Nullable [] sample(float tick, float limbSwing) {
-		// Hold for one tick, then catch up over one. Never change the start of a stroke or its server clock.
-		float age = tick - this.heldAt;
-		if (this.heldAt >= 0 && age >= 0 && age < 2) {
-			tick = this.heldAt + Math.max(0, age - 1) * 2;
-		}
+		tick = drawn(tick);
 		Clip clip = clip();
 		if (clip == null) {
 			return null;
@@ -501,7 +520,11 @@ public final class SwingAnim {
 		if (kicking()) {
 			return kickPose(clip, motionTime, limbSwing, tick);
 		}
-		clip.sample(sampleTime(this.motion, clip, motionTime, limbSwing), this.pose);
+		if (striking() && !this.waits && !this.ownView && this.style != com.jaymospowers.fight.Style.FIST) {
+			gathered(clip, motionTime, this.rate * (this.motion == Motion.PLUNGE ? DIVES : 1.0F), this.pose);
+		} else {
+			clip.sample(sampleTime(this.motion, clip, motionTime, limbSwing), this.pose);
+		}
 		if (this.running && striking()) {
 			com.jaymospowers.fight.Strings.runningPose(this.pose, motionTime);
 		}
@@ -602,8 +625,13 @@ public final class SwingAnim {
 	/** Eases {@link #pose} out of the pose it left, and jolts it if a blow has just met it. */
 	private float[] finish(float tick) {
 		if (this.blendTicks > 0 && tick - this.blendStart < this.blendTicks) {
-			float back = 1 - (tick - this.blendStart) / this.blendTicks;
-			blendTo(this.from, back);
+			float back = Math.min(1, 1 - (tick - this.blendStart) / this.blendTicks);
+			if (this.motion == Motion.PLUNGE_RECOVERY) {
+				// (a landing cuts the dive's stroke short as it's at its quickest: it goes on from there as fast, and slows down)
+				lean(this.from, back * back);
+			} else {
+				blendTo(this.from, back);
+			}
 			for (int i = 1; this.pair && i < CHANNELS; i++) {
 				this.second[i] = Mth.lerp(back * back * (3 - 2 * back), this.second[i], this.secondFrom[i]);
 			}
@@ -624,9 +652,41 @@ public final class SwingAnim {
 
 	private void blendTo(float[] target, float progress) {
 		float t = Math.clamp(progress, 0.0F, 1.0F);
-		float weight = t * t * (3 - 2 * t);
+		lean(target, t * t * (3 - 2 * t));
+	}
+
+	/** {@link #pose} {@code weight} of the way to {@code target}. */
+	private void lean(float[] target, float weight) {
 		for (int i = 1; i < CHANNELS; i++) {
 			this.pose[i] = Mth.lerp(weight, this.pose[i], target[i]);
+		}
+	}
+
+	/** How long before its time a weapon's stroke, as others see it, starts to go where the clip goes, and how long after it comes to rest (ticks); and how much longer for a plunge's, which comes down from over the head. */
+	private static final float GATHER = 0.8F, DIVES = 1.5F;
+	/** (the render thread's own) */
+	private static final float[] NEAR = new float[CHANNELS];
+
+	/**
+	 * {@code clip} at {@code time}, each part of it setting off a little sooner and coming to rest a little later: a thrust that
+	 * goes from drawn back to all the way out between two ticks is seen on its way. It's through its middle when it was, and the
+	 * blow lands when it did. {@code rate}: the clip's ticks to a game tick.
+	 */
+	static void gathered(Clip clip, float time, float rate, float[] pose) {
+		clip.sample(time, pose);
+		float round = Math.min(GATHER * rate, Math.min(time, clip.duration() - time));
+		if (round <= 0.0F) {
+			return;
+		}
+		float[] near = NEAR;
+		for (int i = 1; i < CHANNELS; i++) {
+			pose[i] *= 0.5F;
+		}
+		for (int side = -1; side <= 1; side += 2) {
+			clip.sample(time + side * round, near);
+			for (int i = 1; i < CHANNELS; i++) {
+				pose[i] += near[i] * 0.25F;
+			}
 		}
 	}
 

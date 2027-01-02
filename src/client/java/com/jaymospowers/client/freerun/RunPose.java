@@ -34,7 +34,9 @@ public final class RunPose {
 	 * animation speed; a sprint is near 1), how bent the knee always is running, and how much the shin folds per radian
 	 * the leg has swung back (radians). Sliding: the tucked leg's knee, and the lead leg's (radians).
 	 */
-	static final float RUN_FROM = 0.55F, RUN_FULL = 0.95F, RUN_KNEE = 0.2F, RUN_KNEE_BACK = 1.6F, SLIDE_TUCK_KNEE = 1.5F, SLIDE_LEAD_KNEE = 0.15F;
+	static final float RUN_FROM = 0.55F, RUN_FULL = 0.95F, RUN_KNEE = 0.2F, RUN_KNEE_BACK = 1.6F, RUN_KNEE_LESS = 0.32F, SLIDE_TUCK_KNEE = 1.5F, SLIDE_LEAD_KNEE = 0.15F;
+	/** From so slow on, and so fast, the knees come into that and go out of it again: in the one frame a walk takes to stop they snapped straight. */
+	static final float RUN_SETS_OFF = 0.2F, RUN_COMES = 1.14F;
 	/** The fast run's forward lean (degrees), and how quick it eases (the weight's spring, times its usual). */
 	static final float LEAN_DEGREES = 14.0F, LEAN_SPEED = 0.8F;
 	/** The slide: how far the body lies back about the feet (degrees) and how far it drops (blocks). */
@@ -225,10 +227,12 @@ public final class RunPose {
 
 	/** The running knee's bend for {@code leg} (radians), 0 when not running; BodyWeight lays its own on top of it. */
 	public static float runKnee(AvatarRenderState state, net.minecraft.client.model.geom.ModelPart leg) {
-		float run = Mth.clamp((state.walkAnimationSpeed - RUN_FROM) / (RUN_FULL - RUN_FROM), 0.0F, 1.0F);
+		float run = Mth.clamp(Math.max((state.walkAnimationSpeed - RUN_FROM) / (RUN_FULL - RUN_FROM), (state.walkAnimationSpeed - RUN_SETS_OFF) * RUN_COMES), 0.0F, 1.0F);
 		if (run <= 0.0F || state.isCrouching || state.isVisuallySwimming || state.isPassenger || state.isFallFlying) {
 			return 0.0F;
 		}
-		return (RUN_KNEE + RUN_KNEE_BACK * Math.max(0.0F, leg.xRot)) * run;
+		// (less and less: a shin folded right up would be in the trunk behind the hip)
+		float back = Mth.clamp(leg.xRot, 0.0F, Mth.HALF_PI);
+		return (RUN_KNEE + (RUN_KNEE_BACK - RUN_KNEE_LESS * back) * back) * run;
 	}
 }

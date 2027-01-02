@@ -108,6 +108,10 @@ public final class HitStopClient {
 		if (id == null || !held(id)) {
 			return;
 		}
+		if (living.getData(com.jaymoskitchen.pw.client.combat.BashPose.KEY) != null) {
+			// (a bash holds its own pose back: stopped here it would stand with the arm half out)
+			return;
+		}
 		List<ModelPart> parts = model.allParts();
 		Map<Model<?>, PartPose[]> models = KEPT.computeIfAbsent(id, i -> new HashMap<>());
 		PartPose[] kept = models.get(model);
@@ -120,7 +124,14 @@ public final class HitStopClient {
 			return;
 		}
 		for (int i = 0; i < kept.length; i++) {
-			parts.get(i).loadPose(kept[i]);
+			ModelPart part = parts.get(i);
+			// (a stored pose knows nothing of a part's size and would load it as 1: an illager, drawn smaller by its model's
+			// own root, grew for the hold and stood in the ground)
+			float x = part.xScale, y = part.yScale, z = part.zScale;
+			part.loadPose(kept[i]);
+			part.xScale = x;
+			part.yScale = y;
+			part.zScale = z;
 		}
 	}
 }

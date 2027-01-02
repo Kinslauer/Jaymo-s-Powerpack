@@ -149,9 +149,10 @@ def legs(b, front, back, x, hip, mat, wide=4, foot=None, knee=None, deep=None):
 
 
 def walks(b, swing=26, length=1.0, knee=18):
+    """A walk: each shin is bent up while its leg swings forward (the thigh's turn falling), and straight while the foot goes back."""
     b.anim("walk", length, True, 8, fore_l=rx(wave(swing)), fore_r=rx(wave(swing, 0.5)), hind_l=rx(wave(swing, 0.5)), hind_r=rx(wave(swing)),
-           fore_shin_l=rx(lambda t: -knee * max(0.0, math.cos(2 * math.pi * t))), fore_shin_r=rx(lambda t: -knee * max(0.0, -math.cos(2 * math.pi * t))),
-           hind_shin_l=rx(lambda t: knee * max(0.0, -math.cos(2 * math.pi * t))), hind_shin_r=rx(lambda t: knee * max(0.0, math.cos(2 * math.pi * t))),
+           fore_shin_l=rx(lambda t: -knee * max(0.0, -math.cos(2 * math.pi * t))), fore_shin_r=rx(lambda t: -knee * max(0.0, math.cos(2 * math.pi * t))),
+           hind_shin_l=rx(lambda t: knee * max(0.0, math.cos(2 * math.pi * t))), hind_shin_r=rx(lambda t: knee * max(0.0, -math.cos(2 * math.pi * t))),
            body=(None, lambda t: (0, 0.6 * abs(math.sin(2 * math.pi * t)), 0)))
     return b
 
@@ -179,7 +180,7 @@ b.both("jaw", "head", (3, 5, -19), (2, 4, -23, 2, 2, 5, "tooth"), rot=(0, 14, 0)
 for i, z in enumerate((-9, 0, 9)):
     b.both("leg%d" % i, "body", (9, 6, z), (9, 5, z - 1.5, 7, 3, 3, "slag"), (14, 0, z - 1, 2, 6, 2, "slag"), rot=(0, (12, 0, -12)[i], 0))
 b.anim("idle", 3.0, True, 6, plate_1=rx(wave(2)), plate_2=(None, lambda t: (0, 0.4 * math.sin(2 * math.pi * t), 0)), jaw_l=ry(wave(8, 0, 2)), jaw_r=ry(wave(-8, 0, 2)))
-b.anim("walk", 0.8, True, 8, **{"leg%d_%s" % (i, s): (lambda t, p=(i + (s == "l")) * 0.5, k=(1 if s == "l" else -1): (0, 20 * math.sin(2 * math.pi * (t + p)), k * 12 * max(0, math.cos(2 * math.pi * (t + p)))), None)
+b.anim("walk", 0.8, True, 8, **{"leg%d_%s" % (i, s): (lambda t, p=(i + (s == "l")) * 0.5, k=(1 if s == "l" else -1): (0, 20 * math.sin(2 * math.pi * (t + p)), k * 12 * max(0, -k * math.cos(2 * math.pi * (t + p)))), None)
                                 for i in range(3) for s in "lr"})
 shut = {"body": (None, lambda t: (0, -4 * min(1, t * 3), 0)), "plate_1": (lambda t: (10 * min(1, t * 3), 0, 0), lambda t: (0, -2 * min(1, t * 3), -3 * min(1, t * 3))),
         "plate_3": (lambda t: (-10 * min(1, t * 3), 0, 0), lambda t: (0, -2 * min(1, t * 3), 2 * min(1, t * 3))), "head": (None, lambda t: (0, 0, 6 * min(1, t * 3)))}
@@ -273,7 +274,7 @@ for i, (dx, dy) in enumerate(((3, 0), (2, 2.4), (-2, 2.4), (-3, 0), (-2, -2.4), 
 for i, z in enumerate((-6, 1, 7)):
     b.both("arm%d" % i, "body", (6, 7, z), (6, 6, z - 1, 5, 2, 2, "mole"), (10, 1, z - 1, 2, 6, 2, "mole"), rot=(0, (18, 0, -16)[i], 0))
     b.both("hand%d" % i, "arm%d_" % i, (11, 1, z), (8.5, 0, z - 3.5, 5, 1, 4, "hand"), (9, 0, z - 5.5, 1, 1, 2, "tooth"), (10.7, 0, z - 6, 1, 1, 3, "tooth"), (12.4, 0, z - 5.5, 1, 1, 2, "tooth"))
-crawl = {"arm%d_%s" % (i, s): (lambda t, p=(i + (s == "l")) * 0.5, k=(1 if s == "l" else -1): (0, 24 * math.sin(2 * math.pi * (t + p)), k * 14 * max(0, math.cos(2 * math.pi * (t + p)))), None) for i in range(3) for s in "lr"}
+crawl = {"arm%d_%s" % (i, s): (lambda t, p=(i + (s == "l")) * 0.5, k=(1 if s == "l" else -1): (0, 24 * math.sin(2 * math.pi * (t + p)), k * 14 * max(0, -k * math.cos(2 * math.pi * (t + p)))), None) for i in range(3) for s in "lr"}
 b.anim("idle", 2.0, True, 8, head=ry(wave(12)), **{"feeler%d" % i: (lambda t, i=i: (10 * math.sin(2 * math.pi * (t * 2 + i / 6)), 10 * math.cos(2 * math.pi * (t * 2 + i / 6)), 0), None) for i in range(6)})
 b.anim("walk", 0.7, True, 8, **crawl)
 b.anim("special", 1.0, True, 4, root=(lambda t: (0, 0, 180), None), head=rx(lambda t: -24))
@@ -295,7 +296,7 @@ b.bone("tail_3", "tail_2", (0, 8, 26), (-2, 6, 25, 4, 4, 9, "core"), rot=(48, 0,
 b.bone("sting", "tail_3", (0, 8, 34), (-3, 5, 33, 6, 6, 6, "glass"), (-1.5, 6.5, 34, 3, 3, 9, "charge"), rot=(40, 0, 0))
 for i, z in enumerate((-6, 0, 6)):
     b.both("leg%d" % i, "body", (6, 6, z), (6, 6, z - 1, 7, 2, 2, "core"), (12, 0, z - 1, 2, 7, 2, "glass"), rot=(0, (14, 0, -16)[i], 0))
-scuttle = {"leg%d_%s" % (i, s): (lambda t, p=(i + (s == "l")) * 0.5, k=(1 if s == "l" else -1): (0, 18 * math.sin(2 * math.pi * (t + p)), k * 14 * max(0, math.cos(2 * math.pi * (t + p)))), None) for i in range(3) for s in "lr"}
+scuttle = {"leg%d_%s" % (i, s): (lambda t, p=(i + (s == "l")) * 0.5, k=(1 if s == "l" else -1): (0, 18 * math.sin(2 * math.pi * (t + p)), k * 14 * max(0, -k * math.cos(2 * math.pi * (t + p)))), None) for i in range(3) for s in "lr"}
 b.anim("idle", 3.0, True, 8, tail_1=rx(wave(3)), tail_2=rx(wave(4, 0.1)), sting=rx(wave(6, 0.2)), claw_l=ry(wave(6)), claw_r=ry(wave(-6)), pinch_l=ry(wave(8, 0, 2)), pinch_r=ry(wave(-8, 0, 2)))
 b.anim("walk", 0.6, True, 8, **scuttle)
 b.anim("attack", 0.8, False, 8, tail_1=rx(keys((0, 0), (0.45, -14), (0.6, 24), (1, 0))), tail_2=rx(keys((0, 0), (0.45, -20), (0.6, 14), (1, 0))), tail_3=rx(keys((0, 0), (0.45, -26), (0.6, 10), (1, 0))))
@@ -341,7 +342,7 @@ b.bone("jaw", "body", (0, 7, -4), (-7.5, 3, -13, 15, 4, 10, "tick"), (-6.5, 6.8,
 for i, z in enumerate((-3, 2, 7, 12)):
     b.both("leg%d" % i, "body", (8, 7, z), (8, 7, z - 1, 7, 2, 2, "tick"), (14, 0, z - 1, 2, 8, 2, "tick"), rot=(0, (22, 8, -8, -24)[i], 0))
 b.anim("idle", 3.0, True, 8, maw=rx(wave(4)), jaw=rx(wave(-4)), body=(None, lambda t: (0, 0.5 * math.sin(2 * math.pi * t), 0)))
-b.anim("walk", 0.7, True, 8, **{"leg%d_%s" % (i, s): (lambda t, p=(i + (s == "l")) * 0.5, k=(1 if s == "l" else -1): (0, 18 * math.sin(2 * math.pi * (t + p)), k * 14 * max(0, math.cos(2 * math.pi * (t + p)))), None)
+b.anim("walk", 0.7, True, 8, **{"leg%d_%s" % (i, s): (lambda t, p=(i + (s == "l")) * 0.5, k=(1 if s == "l" else -1): (0, 18 * math.sin(2 * math.pi * (t + p)), k * 14 * max(0, -k * math.cos(2 * math.pi * (t + p)))), None)
                                 for i in range(4) for s in "lr"})
 b.anim("attack", 0.6, False, 6, maw=rx(keys((0, 0), (0.45, -46), (0.65, 10), (1, 0))), jaw=rx(keys((0, 0), (0.45, 24), (0.65, -8), (1, 0))))
 b.anim("special", 0.6, "hold_on_last_frame", 6, body=(None, lambda t: (0, -5 * t, 0)), maw=rx(lambda t: 8 * t), jaw=rx(lambda t: -10 * t))

@@ -4,6 +4,7 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.client.power.wind.WindPose;
 import com.jaymospowers.client.wings.SkinWings;
 import com.mojang.blaze3d.vertex.PoseStack;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -36,8 +37,8 @@ import org.jspecify.annotations.Nullable;
 public final class EnderBody {
 	/** How much of the dragon's size. */
 	public static final float K = 0.22F;
-	/** How high the body stands over the ground (dragon pixels), how far that sinks when sneaking, landing and walking, and how far behind the man's middle it is. */
-	private static final float STAND = 47.0F, CROUCH = 9.0F, LAND = 7.0F, WALK_LOW = 3.0F, BACK = -18.0F;
+	/** How high the body stands over the ground (dragon pixels), how far that sinks when sneaking, landing, walking and, on top of that, running, and how far behind the man's middle it is. */
+	private static final float STAND = 47.0F, CROUCH = 9.0F, LAND = 7.0F, WALK_LOW = 3.0F, RUN_LOW = 8.0F, BACK = -18.0F;
 	/**
 	 * Where Wind's cruise tilt pivots (WindPose.rotate: half the box's height over the feet), found in model space: the
 	 * player renderer draws the model at this scale (AvatarRenderer.scale) from this far over the feet (blocks).
@@ -49,13 +50,18 @@ public final class EnderBody {
 	private static final float DIVE_MAX = 60.0F, DIVE_FOLLOW = 0.7F;
 	/** WindPose's air brake leans the body back this much (degrees); copied from it so it can be cancelled. */
 	private static final float CRUISE_BRAKE_LEAN = 25.0F;
-	/** Half a stride (dragon pixels), how high a fore and a hind foot lift, the share of the step a foot is down, how far a hind foot is behind its opposite fore foot (of a step), and the walk speed at full stride. */
-	private static final float STRIDE = 16.0F, FORE_LIFT = 9.0F, HIND_LIFT = 10.0F, DUTY = 0.6F, HIND_LATE = 0.08F, WALK_FULL = 0.3F;
+	/** The walk speed it bobs in full at. */
+	private static final float WALK_FULL = 0.3F;
 	/** The legs: where the knee is from the hip and the ankle from the knee (down, behind), and where the ankle rests from the hip (behind; down from the body's height, its foot flat on the ground). */
 	private static final float[] FORE_BONES = {20.0F, -1.0F, 23.0F, 0.0F}, HIND_BONES = {32.0F, -4.0F, 31.0F, 4.0F};
+	/** How far the body rises and falls in a round of a bound (pixels). */
+	private static final float BOUND_BOB = 1.5F;
+	/** A foot lifted more than so much (pixels) holds its toes up off the ground, by this at the most (radians): hanging, they dragged. */
+	private static final float TOES = 0.15F, TOES_FROM = 3.0F;
 	private static final float FORE_REST = -3.0F, HIND_REST = 12.0F, FORE_ANKLE = -4.0F, HIND_ANKLE = -2.0F;
-	/** Falling, the legs reach down: the ankles' places (behind, down). */
-	private static final float FALL_FORE_Z = -10.0F, FALL_FORE_Y = 37.0F, FALL_HIND_Z = 9.0F, FALL_HIND_Y = 50.0F;
+	/** Each leg's ({@link WyrmSteps}' order): where its ankle rests, how high it lifts its foot in a step; and, falling, where it reaches down to and how far short of standing. */
+	private static final float[] REST = {FORE_REST, FORE_REST, HIND_REST, HIND_REST}, LIFT = {9.0F, 9.0F, 10.0F, 10.0F}, FALL = {-10.0F, -10.0F, 9.0F, 9.0F},
+		FALL_SHORT = {6.0F, 6.0F, 0.0F, 0.0F};
 	/** Flying, the legs are tucked up: each joint's angle, fore then hind (radians). */
 	private static final float[] TUCK = {1.15F, -2.0F, 1.35F, 1.35F, 0.25F, 0.95F};
 	private static final int NECK = 5, TAIL = 12;
@@ -95,14 +101,17 @@ public final class EnderBody {
 	private final SkinWings shape;
 	private final Identifier wings;
 	private final @Nullable Identifier cracks;
-	/** Radians of step to a unit of {@code walkAnimationPos}, and of wing beat to a tick. */
-	private final float gait, beat;
+	/** Radians of wing beat to a tick. */
+	private final float beat;
+	/** Each one's feet, by who it is; and those it's posed by now. */
+	private final Int2ObjectOpenHashMap<WyrmSteps> steps = new Int2ObjectOpenHashMap<>();
+	private WyrmSteps feet = new WyrmSteps();
 
 	/**
 	 * {@code man}'s own body, made from {@link #mesh}. {@code wings} names their shape and painting, {@code beat} is how long
-	 * each beat takes (seconds), {@code gait} how quickly its feet go; {@code cracked} if the wings' cracks glow.
+	 * each beat takes (seconds); {@code cracked} if the wings' cracks glow.
 	 */
-	public EnderBody(HumanoidModel<AvatarRenderState> man, String wings, float beat, float gait, boolean cracked) {
+	public EnderBody(HumanoidModel<AvatarRenderState> man, String wings, float beat, boolean cracked) {
 		this.man = man;
 		this.torso = man.root().getChild("torso");
 		ModelPart link = this.torso;
@@ -123,7 +132,6 @@ public final class EnderBody {
 		this.shape = SkinWings.load(wings);
 		this.wings = JaymosPowers.id("textures/entity/xenoform_" + wings + "_wings.png");
 		this.cracks = cracked ? JaymosPowers.id("textures/entity/xenoform_" + wings + "_wings_glow.png") : null;
-		this.gait = gait;
 		this.beat = TWO_PI / (20.0F * beat);
 		// drawn with nobody in it (the dial's hologram), and measured (the change-in film), it stands still
 		stand();
@@ -240,13 +248,13 @@ public final class EnderBody {
 			XenoformFlightPose.Flight flight = state.getData(XenoformFlightPose.KEY);
 			float fly = flight == null ? 0.0F : XenoformFlightPose.smooth(flight.wings());
 			float glide = flight == null ? 0.0F : XenoformFlightPose.smooth(flight.fold());
-			float cycle = state.walkAnimationPos * body.gait / TWO_PI;
 			return new Now(state.ageInTicks, m.breath(), fly, glide, Mth.clamp(state.walkAnimationSpeed / WALK_FULL, 0.0F, 1.0F) * (1.0F - fly),
-				cycle - (float)Math.floor(cycle), state.ageInTicks * body.beat % TWO_PI);
+				body.feet.cycle, state.ageInTicks * body.beat % TWO_PI);
 		}
 	}
 
 	private void stand() {
+		this.feet.stand(REST);
 		pose(new Now(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F), XenoMotion.Read.STILL, 24.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
 	}
 
@@ -254,6 +262,7 @@ public final class EnderBody {
 	public void pose(AvatarRenderState state) {
 		hideMan();
 		XenoMotion.Read m = XenoMotion.read(state);
+		walk(state, m);
 		Now now = Now.of(this, state, m);
 		Float cruiseData = state.getData(WindPose.KEY);
 		float cruise = cruiseData == null || state.deathTime > 0.0F ? 0.0F : cruiseData;
@@ -273,12 +282,28 @@ public final class EnderBody {
 			Mth.sin(Mth.clamp(state.swingAnimation, 0.0F, 1.0F) * (float)Math.PI), m.crouching() ? 1.0F : 0.0F);
 	}
 
+	/** Its feet on to where they are by now: the first time it's asked in a frame. */
+	private void walk(AvatarRenderState state, XenoMotion.Read m) {
+		WyrmSteps feet = this.steps.get(state.id);
+		if (feet == null) {
+			if (this.steps.size() >= 32) {
+				this.steps.clear();
+			}
+			this.steps.put(state.id, feet = new WyrmSteps());
+			feet.stand(REST);
+		}
+		this.feet = feet;
+		XenoformFlightPose.Flight flight = state.getData(XenoformFlightPose.KEY);
+		feet.step(state.ageInTicks, state.x, state.z, state.bodyRot * Mth.DEG_TO_RAD, K * PLAYER_SCALE * Math.max(state.scale, 0.01F) / 16.0F,
+			m.ground() && (flight == null || flight.wings() < 0.5F), REST, LIFT, FALL, FALL_SHORT);
+	}
+
 	private void pose(Now now, XenoMotion.Read m, float middle, float tilt, float yaw, float pitch, float bite, float crouch) {
 		float fly = now.fly, walk = now.walk, step = now.cycle * TWO_PI, slow = now.age * TWO_PI / 80.0F;
 
-		// ---- the body: over its feet, bobbing twice a step, or on the wings' beat ----
+		// ---- the body: over its feet, bobbing twice a step or once a bound, or on the wings' beat ----
 		float ground = 24.0F - crouch * CROUCH_SINK;
-		float high = STAND + 0.8F * now.breath - CROUCH * crouch - LAND * m.land() + walk * (1.2F * Mth.cos(2.0F * step) - WALK_LOW)
+		float high = STAND + 0.8F * now.breath - CROUCH * crouch - LAND * m.land() + walk * (1.2F * Mth.cos(2.0F * step) * (1.0F - this.feet.run) - WALK_LOW - RUN_LOW * this.feet.run) + BOUND_BOB * this.feet.leap * (1.0F - fly)
 			- BEAT_BOB * Mth.cos(now.beat + 0.4F) * fly * (1.0F - 0.7F * now.glide);
 		float up = ground - K * high - middle, behind = K * BACK, cos = Mth.cos(tilt), sin = Mth.sin(tilt);
 		float level = Mth.lerp(now.glide, -0.06F, 0.02F) * fly;
@@ -289,19 +314,12 @@ public final class EnderBody {
 		anchor.setPos(this.torso.x, this.torso.y, this.torso.z);
 		anchor.setRotation(this.torso.xRot, this.torso.yRot, this.torso.zRot);
 
-		// ---- the legs: diagonal pairs, each planted foot held where it stands as the body goes over it ----
-		float air = m.air() * (1.0F - fly);
+		// ---- the legs: each foot that's down held where it stands as the body goes over it ----
 		for (int i = 0; i < 4; i++) {
 			boolean fore = i < 2, left = (i & 1) == 1;
-			float u = now.cycle + (fore == left ? 0.5F : 0.0F) + (fore ? 0.0F : HIND_LATE);
-			u -= (float)Math.floor(u);
-			float lift = lifted(u) * walk;
-			float z = (fore ? FORE_REST : HIND_REST) + STRIDE * walk * stride(u) + (fore ? 2.0F * walk : 0.0F);
-			float y = high + (fore ? FORE_ANKLE : HIND_ANKLE) - lift * (fore ? FORE_LIFT : HIND_LIFT);
-			z = Mth.lerp(air, z, fore ? FALL_FORE_Z : FALL_HIND_Z);
-			y = Mth.lerp(air, y, fore ? FALL_FORE_Y : FALL_HIND_Y);
+			float raised = this.feet.high[i];
 			ModelPart[] leg = this.legs[i];
-			reach(leg, z, y, fore, lift * 0.28F);
+			reach(leg, this.feet.along[i], high + (fore ? FORE_ANKLE : HIND_ANKLE) - raised, fore, -TOES * XenoformFlightPose.smooth(Mth.clamp((raised - TOES_FROM) / (LIFT[i] - TOES_FROM), 0.0F, 1.0F)));
 			if (fly > 0.0F) {
 				float swing = 0.06F * Mth.sin(now.beat - 0.8F + (left ? 0.0F : 0.4F));
 				int at = fore ? 0 : 3;
@@ -341,17 +359,6 @@ public final class EnderBody {
 		Vector3f by = new Quaternionf(on).conjugate().mul(to).getEulerAnglesZYX(new Vector3f());
 		part.setRotation(by.x, by.y, by.z);
 		return to;
-	}
-
-	/** Where a foot is along its stride (-1 forward to 1 back of its rest) {@code u} of the way through its step. */
-	private static float stride(float u) {
-		// planted, the ground slides back under it; then forward again, easing at both ends
-		return u < DUTY ? -1.0F + 2.0F * u / DUTY : Mth.cos((u - DUTY) / (1.0F - DUTY) * (float)Math.PI);
-	}
-
-	/** How high a foot is lifted (0-1) {@code u} of the way through its step. */
-	private static float lifted(float u) {
-		return u < DUTY ? 0.0F : Mth.sin((u - DUTY) / (1.0F - DUTY) * (float)Math.PI);
 	}
 
 	/** A leg from its hip to an ankle {@code z} behind and {@code y} below it: a foreleg's knee bends back, a hind leg's forward; the foot is {@code toe} off level. */

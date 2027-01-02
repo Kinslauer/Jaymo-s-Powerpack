@@ -38,7 +38,12 @@ public final class PoseTakeover {
 
 	/** One of our poses is on a mob, the fighting stances and guard included. */
 	public static boolean mobPosed(LivingEntityRenderState s) {
-		return mobPosedOtherwise(s) || s.getData(com.jaymoskitchen.pw.client.combat.ParryPose.KEY) != null
+		return mobPosedOtherwise(s) || com.jaymoskitchen.client.ragdoll.BalanceDraw.on(s) || stanced(s);
+	}
+
+	/** A mob is in a fighting stance or a guard. */
+	static boolean stanced(LivingEntityRenderState s) {
+		return s.getData(com.jaymoskitchen.pw.client.combat.ParryPose.KEY) != null
 			|| com.jaymoskitchen.pw.client.combat.ArmedPose.on(s) || com.jaymoskitchen.pw.client.combat.AttentionPose.on(s);
 	}
 
@@ -76,7 +81,7 @@ public final class PoseTakeover {
 	 * (FieryCombatClient#SHOWN), or any pose the stances give way to ({@link #posedOtherwise}).
 	 */
 	public static boolean posed(AvatarRenderState s) {
-		return posedOtherwise(s) || s.getData(com.jaymoskitchen.pw.client.combat.ParryPose.KEY) != null
+		return posedOtherwise(s) || com.jaymoskitchen.client.ragdoll.BalanceDraw.on(s) || s.getData(com.jaymoskitchen.pw.client.combat.ParryPose.KEY) != null
 			|| com.jaymoskitchen.pw.client.combat.ArmedPose.on(s) || com.jaymoskitchen.pw.client.combat.AttentionPose.on(s)
 			|| Boolean.TRUE.equals(s.getData(com.jaymoskitchen.pw.client.combat.FieryCombatClient.SHOWN));
 	}
@@ -85,7 +90,48 @@ public final class PoseTakeover {
 	public static void beginDraw(LivingEntityRenderState state) {
 		if (state instanceof AvatarRenderState avatar) {
 			EmfHold.hold(avatar.id, posed(avatar));
+			boolean both = handsFull(avatar);
+			if (both || armsTaken(avatar)) {
+				ELSEWHERE.put(avatar.id, both);
+			} else if (!ELSEWHERE.isEmpty()) {
+				ELSEWHERE.remove(avatar.id);
+			}
 		}
+	}
+
+	/** The players whose arms another pose had when last drawn, and whether both are full (see {@link #leavesClip}). */
+	private static final it.unimi.dsi.fastutil.ints.Int2BooleanOpenHashMap ELSEWHERE = new it.unimi.dsi.fastutil.ints.Int2BooleanOpenHashMap();
+
+	/**
+	 * Whether the clip of a stance at rest, or with both hands full of a {@code guard} too, is to leave player {@code id} to
+	 * another pose: under it, the clip would still hold the weapon where its own hand would be.
+	 */
+	public static boolean leavesClip(int id, boolean guard) {
+		return !ELSEWHERE.isEmpty() && ELSEWHERE.containsKey(id) && (!guard || ELSEWHERE.get(id));
+	}
+
+	/** Dragging a corpse, or carrying one in both arms. */
+	private static boolean handsFull(AvatarRenderState s) {
+		return s.getData(com.jaymoskitchen.client.corpse.DragPose.KEY) != null || Boolean.TRUE.equals(s.getData(com.jaymoskitchen.client.corpse.CarryPose.KEY));
+	}
+
+	/** Sitting, shadowboxing or an emote: poses laid before the stances, which are to leave them the arms. */
+	public static boolean atEase(AvatarRenderState s) {
+		return s.getData(MeditatePose.KEY) != null || s.getData(ShadowArtsPose.KEY) != null || EmotePose.on(s);
+	}
+
+	/** The moves that say where both arms go (not a stagger or a bash, thrown from the stance, nor a limp body, which fades into it). */
+	private static boolean armsTaken(AvatarRenderState s) {
+		return atEase(s) || Boolean.TRUE.equals(s.getData(com.jaymoskitchen.client.corpse.CarryPose.ONE_HAND))
+			|| s.getData(LedgePose.KEY) != null || s.getData(MountClimbPose.KEY) != null
+			|| s.getData(com.jaymoskitchen.pw.client.freerun.RunPose.SLIDE) != null
+			|| s.getData(com.jaymoskitchen.pw.client.freerun.UpRunPose.KEY) != null
+			|| s.getData(com.jaymoskitchen.pw.client.freerun.BarHangPose.KEY) != null
+			|| s.getData(com.jaymoskitchen.pw.client.freerun.WeaponStabPose.KEY) != null
+			|| s.getData(com.jaymoskitchen.pw.client.freerun.moves.RunMovesPose.KEY) != null
+			|| s.getData(com.jaymoskitchen.pw.client.power.web.WebWallRunPose.KEY) != null
+			|| s.getData(com.jaymoskitchen.pw.client.power.web.WebParkourPose.KEY) != null
+			|| com.jaymoskitchen.pw.client.stamina.EvadePose.takesOver(s);
 	}
 
 	/** One of our poses other than the fighting stances is on a player: the stances give way to it. */
@@ -99,6 +145,7 @@ public final class PoseTakeover {
 			|| com.jaymoskitchen.pw.client.stamina.EvadePose.takesOver(s)
 			|| s.getData(com.jaymoskitchen.pw.client.combat.StaggerPose.KEY) != null
 			|| s.getData(com.jaymoskitchen.pw.client.combat.BashPose.KEY) != null
+			|| s.getData(com.jaymoskitchen.pw.client.finisher.FinisherPose.KEY) != null
 			|| s.getData(MountClimbPose.KEY) != null;
 	}
 }

@@ -85,13 +85,17 @@ public final class MobSwingPose {
 				};
 				float[] idle = guard == null ? com.jaymospowers.fight.Wield.rest(Style.FIST, new float[BodyClips.CHANNELS])
 					: guard.pose(com.jaymospowers.fight.anim.BodyRig.Grip.FISTS).clone();
-				pose(entity, state, Style.FIST, idle, null);
+				pose(entity, state, Style.FIST, idle, null, 1);
 				return;
 			}
-			Style held = stance == null ? null : fists ? Style.FIST : Style.of(entity.getMainHandItem());
+			Style held = stance == null ? null : fists ? Style.FIST : HeldKinds.style(entity.getMainHandItem());
+			boolean shield = stance != null && shieldSide(entity, state) != 0;
+			if (held == null && shield) {
+				held = Style.FIST; // (nothing to fight with in the main hand, as a player behind a shield)
+			}
 			if (held != null) {
-				float[] pose = stance.pose(School.grip(entity, held)).clone();
-				pose(entity, state, held, pose, com.jaymospowers.fight.Wield.pair(entity) ? pose.clone() : null);
+				float[] pose = (shield ? stance.shieldPose(School.grip(entity, held)) : stance.pose(School.grip(entity, held))).clone();
+				pose(entity, state, held, pose, !shield && com.jaymospowers.fight.Wield.pair(entity) ? pose.clone() : null, 2 + stance.ordinal());
 			}
 			return;
 		}
@@ -104,16 +108,24 @@ public final class MobSwingPose {
 		if (clip != null) {
 			float[] pose = new float[BodyClips.CHANNELS];
 			float since = entity.tickCount + partial - stroke.start;
-			clip.sample(stroke.phase.held() ? stroke.phase.ahead() : since * Swing.pace(stroke.phase.paced(), move) + stroke.phase.ahead(), pose);
+			int which = 16 + (stroke.start * 2 + (stroke.phase.state() == 1 ? 0 : 1) & 0xFFFFFF);
+			float pace = Swing.pace(stroke.phase.paced(), move);
+			if (stroke.phase.held()) {
+				clip.sample(stroke.phase.ahead(), pose);
+			} else if (stroke.phase.state() == 1 && style != Style.FIST) {
+				SwingAnim.gathered(clip, since * pace + stroke.phase.ahead(), pace, pose);
+			} else {
+				clip.sample(since * pace + stroke.phase.ahead(), pose);
+			}
 			if (stroke.phase.held()) {
 				SwingAnim.shake(pose, since, entity.tickCount + partial);
 			}
 			if (com.jaymospowers.fight.Wield.pair(entity)) {
 				float[] body = new float[BodyClips.CHANNELS], other = new float[BodyClips.CHANNELS];
 				com.jaymospowers.fight.Wield.split(pose, stroke.phase.hands(), com.jaymospowers.fight.Wield.rest(style, new float[BodyClips.CHANNELS]), body, other);
-				pose(entity, state, style, body, other);
+				pose(entity, state, style, body, other, which);
 			} else {
-				pose(entity, state, style, pose, null);
+				pose(entity, state, style, pose, null, which);
 			}
 		}
 	}
@@ -125,8 +137,18 @@ public final class MobSwingPose {
 		SHIELD_GUARDS.clear();
 	}
 
-	/** {@code second}: a pair's off hand's frame. */
-	private static void pose(Mob entity, HumanoidRenderState state, Style style, float[] pose, float @org.jspecify.annotations.Nullable [] second) {
+	/** Which arm {@code entity} holds a raised shield on (-1 right, 1 left), or 0. */
+	private static int shieldSide(Mob entity, HumanoidRenderState state) {
+		net.minecraft.world.InteractionHand hand = Boolean.TRUE.equals(SHIELD_GUARDS.get(entity)) ? com.jaymospowers.fight.Shields.hand(entity) : null;
+		if (hand == null) {
+			return 0;
+		}
+		boolean main = hand == net.minecraft.world.InteractionHand.MAIN_HAND;
+		return main == (state.mainArm == net.minecraft.world.entity.HumanoidArm.RIGHT) ? -1 : 1;
+	}
+
+	/** {@code second}: a pair's off hand's frame. {@code clip}: tells this pose from the one before, to ease between them. */
+	private static void pose(Mob entity, HumanoidRenderState state, Style style, float[] pose, float @org.jspecify.annotations.Nullable [] second, int clip) {
 		// (the greatsword's own sprite; a claymore or an odachi is drawn as the hand holds it)
 		boolean great = com.jaymospowers.gear.Greatsword.is(entity.getMainHandItem());
 		var grip = School.grip(entity, style);
@@ -137,9 +159,21 @@ public final class MobSwingPose {
 				net.minecraft.world.item.ItemDisplayContext.NONE, entity);
 		}
 		posed.rig.second = second;
+		posed.clip = clip * 16 + style.ordinal();
+		posed.blow = STROKES.get(entity) != null && STROKES.get(entity).phase.state() == 1;
+		posed.rest = STROKES.get(entity) == null && GUARDS.get(entity) == null;
+		posed.mainWeapon = HeldKinds.fights(entity.getMainHandItem());
+		GuardStance raised = GUARDS.get(entity);
+		if (raised != null && STROKES.get(entity) == null) {
+			posed.shieldSide = shieldSide(entity, state);
+			posed.shieldStance = raised;
+		}
 		// MCA submits its skin and clothing separately. Item submission can precede both model draws.
 		posed.rig.standing().apply(pose, posed.hand, state.yRot, state.xRot, state.walkAnimationSpeed,
 			entity.onGround(), entity.isCrouching(), entity.isPassenger(), false, grip, posed.offFree);
+		if (posed.shieldSide != 0) {
+			posed.rig.poseShieldArm(posed.shieldSide, posed.shieldStance, 0.0F, false, false);
+		}
 		posed.ready = true;
 		state.setData(SwingPose.KEY, posed);
 	}

@@ -548,6 +548,13 @@ public final class RagdollRig {
 		return frame9[1] >= SIDE_CLEAR ? 1 : frame9[1] <= -SIDE_CLEAR ? -1 : tie;
 	}
 
+	/** A body this much wider than it's high is flat: it lies on its belly or its back, as it came down, never on its side. */
+	private static final float FLAT = 1.6F;
+
+	public static boolean flat(float width, float height) {
+		return width >= height * FLAT;
+	}
+
 	/** The side up ({@link #sideUp}) when neither is clearly higher: fixed for each body, swapped each time it's rolled over. */
 	public static int tie(int id, int rolls) {
 		return ((id ^ rolls) & 1) == 0 ? 1 : -1;

@@ -36,6 +36,12 @@ public final class StaggerPose {
 	}
 
 	public static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
+		if (com.jaymoskitchen.client.ragdoll.BalanceClient.on(entity)) {
+			// shoved, it catches its balance instead of reeling in place: one or the other tips the body, never both
+			state.setData(STRAIN, null);
+			state.setData(KEY, null);
+			return;
+		}
 		// Read the already synced posture once for all layers. The broken pose owns the collapse.
 		Poise.Posture posture = entity.getAttached(Poise.POSTURE);
 		float fill = posture == null ? 0.0F : posture.fill();

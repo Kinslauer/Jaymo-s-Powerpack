@@ -1,0 +1,16 @@
+# People and people-shaped mobs walk on their feet
+- **Walking mobs** built like a person (guards, townsfolk, zombies, skeletons, piglins, illagers, villagers, witches) keep each foot where they set it down, then lift it and set it down ahead, instead of their legs swinging to and fro as they slide along. Also sideways, backwards, turning and stopping.
+- It holds for bodies drawn broader or taller (grown strong), for goblins, and under armour, hair and faces.
+- **Copper golems, frogs and baby piglins** that fell come to rest. Propped up on a big head, they were tipped over again and again. This is where the body lies for everyone, not only how it's drawn.
+- **A dog shoved sideways** waits for its foot to come near before it steps, instead of throwing it there.
+- Players and endermen walk as before, and so does anything that has another pose for its legs.
+- **Shoved as they walk**, they start from the step they were in, and walk on from where the shove left their feet.
+- **Shoved in the middle of a spell's gesture, or as they draw or put away a weapon**, a mob catches its balance with trunk, head and legs while the arms go on. It used to stand as if nothing had happened until the gesture was over. (`BalanceDraw`)
+- **Animals at a fast run** no longer drag a foot for a moment as it lands; one that bursts off from a stand leaps off. A horse's tail swings into its swish. (`BeastGait`, `BeastDraw`)
+- **Killed while down**: the body starts from the way they last lay, head and all.
+- **Killed as they get up**, in the first half of it: the corpse starts from how they lay, and doesn't stand up to die. (`MobRagdolls`)
+- **Copper golems** that fell keep their head and arms on and get up from the ground, not from under it. Wardens and frogs lie and rise nearer the ground too.
+- **Long coats** of villagers, witches and illagers give way to the legs that walk under them. (`RobeHem`)
+- **Getting up**, an arm goes round the body, not through the ground, and no faster than an arm can. A weapon carried on the back keeps the back off the ground.
+- Otherwise only drawing: how fast they go and where they are is as it was.
+- `PersonGait`, `WalkDraw`, `LastLook`.

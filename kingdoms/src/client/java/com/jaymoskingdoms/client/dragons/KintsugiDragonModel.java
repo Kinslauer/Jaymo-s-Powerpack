@@ -9,7 +9,9 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Eurus and Aeolus: eanncrod's Kintsugi wyvern (Blockbench Workshop, CC BY 4.0, credits in textures/entity/bb/CREDITS.txt),
@@ -21,7 +23,7 @@ import org.joml.Vector3f;
  * flight with its legs trailing, rising and sinking against its stroke, pitched with its climb. Sitting it settles low;
  * crashed it lies knocked down; a blow plays its flinch, and dying its own death (the renderer's sideways flip is off).
  */
-final class KintsugiDragonModel extends EntityModel<WindDragonRenderer.State> implements WingLayer.Bearer {
+final class KintsugiDragonModel extends EntityModel<WindDragonRenderer.State> implements PartDragonFeet.Walker {
 	/** Where the ground is in a ModelPart's space (pixels): a mob's model is drawn 1.501 blocks over its feet. */
 	static final float GROUND = 24.016F;
 	/** How far it leans onto its wrists stood, and sat (radians). */
@@ -41,11 +43,23 @@ final class KintsugiDragonModel extends EntityModel<WindDragonRenderer.State> im
 	/** How far (radians) the whole neck is lowered for a rider. */
 	static final float NECK_DOWN = 70.0F * Mth.DEG_TO_RAD;
 
+	/** How its one-piece feet stand: as they're built. */
+	private static final Quaternionf[] FLAT = {new Quaternionf(), new Quaternionf()};
+	/** How far behind its middle the lowest of its tail lies (pixels). */
+	private static final float TAIL_BACK = 130.0F;
+	/** How high it lifts a foot, of its leg's height: a leg of one piece goes up into its body, where its wing's skin is hung. */
+	private static final float LIFT = 0.1F;
+
 	private final BbModel bb;
 	private final ModelPart top, body, neck, head, jaw, legL, legR, tail;
 	private final ModelPart[] bones, neckMiddle, neckChain;
 	/** The legs' corners and the body's, in their own space: the lowest foot stands on the ground, or the body lies on it. */
 	private final Vector3f[] feetL, feetR, belly;
+	private final PartFeet.Leg[] legs;
+	private final ModelPart[] tailChain;
+	private final Vector3f[][] tailCorners;
+	private PartFeet.Stood @Nullable [] stood;
+	private final Vector3f[] soles = new Vector3f[2];
 
 	KintsugiDragonModel() {
 		this(BbModel.load(JaymosKingdoms.MOD_ID, "kintsugi"));
@@ -68,6 +82,43 @@ final class KintsugiDragonModel extends EntityModel<WindDragonRenderer.State> im
 		this.feetL = corners("leftLeg");
 		this.feetR = corners("rightLeg");
 		this.belly = corners("body");
+		this.legs = new PartFeet.Leg[] {new PartFeet.Leg(new ModelPart[] {this.legL}, this.feetL), new PartFeet.Leg(new ModelPart[] {this.legR}, this.feetR)};
+		this.tailChain = new ModelPart[] {this.tail, this.bones[0], this.bones[1], this.bones[2], this.bones[3], bb.part("bone5")};
+		this.tailCorners = new Vector3f[][] {corners("tail"), corners("bone1"), corners("bone2"), corners("bone3"), corners("bone4"), corners("bone5")};
+	}
+
+	private Matrix4f bodyNow() {
+		return PartFeet.in(PartFeet.in(new Matrix4f(), this.top), this.body);
+	}
+
+	@Override
+	public PartFeet.Stood[] stood() {
+		if (this.stood == null) {
+			this.setupAnim(new WindDragonRenderer.State());
+			Matrix4f body = this.bodyNow();
+			PartFeet.Stood[] now = new PartFeet.Stood[2];
+			for (int i = 0; i < 2; i++) {
+				now[i] = PartFeet.stood(body, this.legs[i]);
+				this.soles[i] = PartFeet.sole(PartFeet.in(body, this.legs[i].parts()[0]), this.legs[i].corners());
+			}
+			this.stood = now;
+		}
+		return this.stood;
+	}
+
+	@Override
+	public float swing() {
+		return STRIDE;
+	}
+
+	@Override
+	public float lift() {
+		return LIFT;
+	}
+
+	@Override
+	public float tail() {
+		return TAIL_BACK;
 	}
 
 	private Vector3f[] corners(String bone) {
@@ -148,6 +199,14 @@ final class KintsugiDragonModel extends EntityModel<WindDragonRenderer.State> im
 		}
 		if (ground > 0.0F) {
 			this.plant(ground, s.crash);
+		}
+		float own = stood * (1.0F - sit);
+		if (s.feet != null && ground > 0.0F) {
+			PartDragonFeet.Now feet = s.feet;
+			this.top.y += feet.gait().sink * 16.0F * own;
+			Matrix4f body = this.bodyNow();
+			PartDragonFeet.legs(body, this.legs, this.soles, FLAT, feet.gait(), own, 1.0F);
+			PartFeet.lift(body, this.tailChain, this.tailCorners, feet.behind(), ground);
 		}
 
 		// being climbed onto from its head, it lowers its neck for the rider

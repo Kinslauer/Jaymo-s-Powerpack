@@ -1,5 +1,7 @@
 package com.jaymospowers.client.power.web;
 
+import com.jaymospowers.client.KneelLegs;
+import com.jaymospowers.client.KneelWalk;
 import com.jaymospowers.core.finisher.Finishers;
 import com.jaymospowers.power.web.WebExecutions;
 import com.jaymospowers.power.web.WebExecutions.Move;
@@ -323,9 +325,26 @@ public final class WebExecutionPose {
 	/**
 	 * What's drawn: how far into the pose ({@code in}, 0-1), the move, its pose at this moment, how far it steps in
 	 * (blocks), the body's middle in the model's root space (pixels, +Y down; null if it's gone) with its width and
-	 * height in pixels (for the tendrils), and the time (ticks, for trembles).
+	 * height in pixels (for the tendrils), the time (ticks, for trembles), and its legs at tick
+	 * {@code t} of it (not for the big body, whose own are longer: {@link WebHulk}), {@code on} till it's over.
 	 */
-	public record Run(float in, Move move, Key key, float step, @Nullable Vec3 target, float targetWidth, float targetHeight, float time) {
+	public record Run(float in, Move move, Key key, float step, @Nullable Vec3 target, float targetWidth, float targetHeight, float time,
+		KneelWalk legs, float t, boolean on, boolean big) {
+	}
+
+	/** Each move's legs, made once. */
+	private static final Map<Move, KneelWalk> LEGS = new EnumMap<>(Move.class);
+
+	private static KneelWalk legs(Move move) {
+		Key[] keys = KEYS.get(move);
+		float[] times = new float[keys.length], lunges = new float[keys.length];
+		float[][] stances = new float[keys.length][];
+		for (int i = 0; i < keys.length; i++) {
+			times[i] = keys[i].t();
+			lunges[i] = keys[i].lunge() * 16.0F / 0.9375F;
+			stances[i] = KneelLegs.stance(keys[i].sink(), keys[i].rightLeg(), keys[i].leftLeg());
+		}
+		return new KneelWalk(times, stances, lunges);
 	}
 
 	public static final RenderStateDataKey<Run> KEY = RenderStateDataKey.create(() -> "jaymospowers:web_execution");
@@ -349,6 +368,9 @@ public final class WebExecutionPose {
 		Key[] keys = move == null ? null : KEYS.get(move);
 		float t = execution == null ? 0.0F : entity.level().getGameTime() - execution.start() + partialTicks;
 		boolean on = keys != null && t >= 0.0F && t < move.length;
+		if (!on && goesBack(player, avatar, partialTicks)) {
+			return;
+		}
 		float in = WebEase.smooth(IN.to(entity.getId(), on ? 1.0F : 0.0F, BLEND_TICKS));
 		if (in <= 0.001F) {
 			LAST.remove(entity.getId());
@@ -358,7 +380,7 @@ public final class WebExecutionPose {
 		if (!on) {
 			// easing out of the last pose seen
 			Run last = LAST.get(entity.getId());
-			state.setData(KEY, last == null ? null : new Run(in, last.move(), last.key(), last.step(), null, 0.0F, 0.0F, last.time()));
+			state.setData(KEY, last == null ? null : new Run(in, last.move(), last.key(), last.step(), null, 0.0F, 0.0F, last.time(), last.legs(), last.t(), false, last.big()));
 			return;
 		}
 		if (LAST.size() > 64) {
@@ -388,9 +410,95 @@ public final class WebExecutionPose {
 			height = body.getBbHeight() / scale * 16.0F;
 		}
 		avatar.walkAnimationSpeed = 0.0F;
-		Run run = new Run(in, move, sample(keys, t), step, target, width, height, entity.level().getGameTime() + partialTicks);
+		// (a move is stood in one way from beginning to end, also by a body that grows big in it)
+		Run before = LAST.get(entity.getId());
+		boolean big = before != null && before.on() && before.move() == move && before.t() <= t ? before.big() : WebSuitGrowth.grown(player);
+		Run run = new Run(in, move, sample(keys, t), step, target, width, height, entity.level().getGameTime() + partialTicks,
+			LEGS.computeIfAbsent(move, WebExecutionPose::legs), t, true, big);
 		LAST.put(entity.getId(), run);
 		state.setData(KEY, run);
+		Back back = BACKS.get(entity.getId());
+		if (back == null) {
+			if (BACKS.size() > 64) {
+				BACKS.clear();
+			}
+			BACKS.put(entity.getId(), back = new Back());
+		}
+		back.keys = null;
+		back.seen = now(player, partialTicks);
+		back.yaw = avatar.bodyRot;
+	}
+
+	/** One body's way back from where it stepped to in a move that's over, or was broken off: null till it sets out. */
+	private static final class Back {
+		private Key @Nullable [] keys;
+		private KneelWalk legs;
+		private float seen, yaw, rises;
+	}
+
+	private static final Map<Integer, Back> BACKS = new java.util.HashMap<>();
+	private static final int DAY = 24000;
+	/** A model pixel (blocks). */
+	private static final float PIXEL = 0.9375F / 16.0F;
+	/** It gets up over this long (ticks), and a little longer for every pixel it has to step back, if it was seen in the move no longer ago than this. */
+	private static final float RISES = 8.0F, RISES_FAR = 0.25F, LATELY = 2.0F;
+	/** Nearer to where it is than this (blocks), or to standing than this (model pixels), or going faster than this (blocks a tick), it doesn't. */
+	private static final float NEAR = 0.03F, STOOD = 0.5F, GOES = 0.02F;
+	/** How high the hips of one that stands are (model pixels). */
+	private static final float STANDS = 12.0F;
+
+	private static float now(Player player, float partialTicks) {
+		return player.level().getGameTime() % DAY + partialTicks;
+	}
+
+	/**
+	 * A move that's over, or was broken off (they died of the first blow, or got away), leaves its body where it had stepped to, and down maybe:
+	 * it stands up and steps back to where it is, as after a finisher, and doesn't glide. Whether it does now.
+	 */
+	private static boolean goesBack(Player player, AvatarRenderState state, float partialTicks) {
+		Back back = BACKS.isEmpty() ? null : BACKS.get(player.getId());
+		if (back == null) {
+			return false;
+		}
+		Run last = LAST.get(player.getId());
+		float now = now(player, partialTicks), passed = now - back.seen;
+		double goX = player.getX() - player.xo, goZ = player.getZ() - player.zo;
+		net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
+		// (your own view is back in your head by then)
+		boolean free = last != null && !big(last, state) && passed >= 0.0F && player.isAlive() && player.getPose() == net.minecraft.world.entity.Pose.STANDING
+			&& (player != minecraft.player || !minecraft.options.getCameraType().isFirstPerson())
+			&& player.onGround() && !player.isPassenger() && !player.isCrouching() && !com.jaymospowers.core.wounds.Downed.isDowned(player);
+		if (free && back.keys == null) {
+			float ahead = last.step() + last.key().lunge(), hip = last.legs().hip(last.t());
+			free = passed < LATELY && hip < STANDS + STOOD && (hip < STANDS - STOOD || ahead > NEAR) && (ahead > NEAR || goX * goX + goZ * goZ < GOES * GOES);
+			if (free) {
+				float rises = back.rises = RISES + (ahead < NEAR ? 0.0F : ahead / PIXEL * RISES_FAR), up = 2.0F * rises - 1.0F;
+				// (it has stood as it was left for a while, and then gets up)
+				Key key = last.key().lunge(0.0F);
+				back.keys = new Key[] {key.at(0), key.at(rises), rest(up)};
+				float[] stance = last.legs().stance(last.t());
+				back.legs = new KneelWalk(new float[] {0.0F, rises, up}, new float[][] {stance, stance, KneelLegs.stance(0.0F, 0.0F, 0.0F)}, new float[3],
+					ahead < NEAR ? null : new KneelWalk.Strides(ahead / PIXEL, -2.0F, -1.0F, rises, up - 0.5F));
+				back.seen = now;
+				passed = 0.0F;
+			}
+		} else if (free) {
+			free = goX * goX + goZ * goZ < GOES * GOES || last.step() > NEAR;
+		}
+		if (!free || passed >= back.rises) {
+			BACKS.remove(player.getId());
+			return false;
+		}
+		float t = back.rises + passed, head = state.bodyRot + state.yRot;
+		state.bodyRot = Mth.rotLerp(WebEase.smooth(passed / back.rises), back.yaw, state.bodyRot);
+		state.yRot = Mth.clamp(Mth.wrapDegrees(head - state.bodyRot), -HEAD_TURN, HEAD_TURN);
+		state.walkAnimationSpeed = 0.0F;
+		Run run = new Run(WebEase.smooth(IN.to(player.getId(), 1.0F, BLEND_TICKS)), last.move(), sample(back.keys, t), back.legs.ahead(t) * PIXEL, null, 0.0F, 0.0F,
+			player.level().getGameTime() + partialTicks, back.legs, t, true, false);
+		// (once it's there the pose itself is let go of)
+		LAST.put(player.getId(), new Run(run.in(), run.move(), run.key(), run.step(), null, 0.0F, 0.0F, run.time(), run.legs(), t, false, false));
+		state.setData(KEY, run);
+		return true;
 	}
 
 	/** The moves done kneeling at the head. */
@@ -438,8 +546,9 @@ public final class WebExecutionPose {
 		float hip = HIP * Math.max(state.scale, 0.01F);
 		// (after the body's turn, forward is -Z)
 		// (0.21.28) a kneel sinks one thigh's length (KneelLegs)
-		float sink = com.jaymospowers.client.KneelLegs.remap(key.sink(), key.rightLeg(), key.leftLeg()).sink();
-		poseStack.translate(0.0F, -sink * w, -(run.step() + key.lunge()) * w);
+		float sink = big(run, state) ? KneelLegs.remap(key.sink(), key.rightLeg(), key.leftLeg()).sink() * w
+			: KneelLegs.sunk(run.legs().hip(run.t())) * (run.on() ? 1.0F : w);
+		poseStack.translate(0.0F, -sink, -(run.step() + key.lunge()) * w);
 		poseStack.translate(0.0F, hip, 0.0F);
 		poseStack.rotateDegrees(Axis.YP, key.twist() * w);
 		poseStack.rotateDegrees(Axis.XP, -key.pitch() * w);
@@ -462,10 +571,68 @@ public final class WebExecutionPose {
 		WebSuitGrowth.frame(h, avatar);
 		WebFeral.blend(h, was, run.in());
 		WebSuitGrowth.framed(h, avatar);
+		if (!big(run, avatar)) {
+			walk(h, avatar, run, was);
+			// (the legs are in its frame as well)
+			WebSuitGrowth.framed(h, avatar);
+			return;
+		}
 		// (0.21.28) a kneel's knees (KneelLegs)
-		com.jaymospowers.client.KneelLegs.Legs legs = com.jaymospowers.client.KneelLegs.remap(run.key().sink(), run.key().rightLeg(),
+		KneelLegs.Legs legs = KneelLegs.remap(run.key().sink(), run.key().rightLeg(),
 			run.key().leftLeg());
-		com.jaymospowers.client.KneelLegs.want(avatar, legs.rightKnee() * run.in(), legs.leftKnee() * run.in());
+		KneelLegs.want(avatar, legs.rightKnee() * run.in(), legs.leftKnee() * run.in());
+	}
+
+	/** Whether the move is stood in the big body's own way: it was big as it began (the slender one stands like a player). */
+	private static boolean big(Run run, LivingEntityRenderState state) {
+		return run.big() && state instanceof AvatarRenderState avatar && !WebSuitGrowth.slender(avatar);
+	}
+
+	/** The legs: planted, whatever the body over them does. */
+	private static void walk(HumanoidModel<?> h, AvatarRenderState avatar, Run run, float[] was) {
+		float most = run.on() ? 1.0F : run.in(), pivot = 16.0F * (1.501F - HIP * Math.max(avatar.scale, 0.01F) / 0.9375F);
+		float right = leg(h.rightLeg, 0, run, was, most, pivot), left = leg(h.leftLeg, 1, run, was, most, pivot);
+		float k = WebSuitGrowth.big(avatar) ? WebSuitGrowth.hulkness(avatar) : 0.0F;
+		if (k > 0.0F) {
+			right = grown(h.rightLeg, 0, run, was, most, pivot, k, right);
+			left = grown(h.leftLeg, 1, run, was, most, pivot, k, left);
+		}
+		KneelLegs.want(avatar, right, left);
+	}
+
+	// (the render thread's own, used over and over)
+	private static final org.joml.Quaternionf TURN = new org.joml.Quaternionf(), TILT = new org.joml.Quaternionf();
+	private static final Vector3f ANKLE = new Vector3f(), HIPS = new Vector3f(), LINE = new Vector3f();
+	/** Half of a player's leg (pixels). */
+	private static final float HALF = 6.0F;
+
+	/**
+	 * The same leg of a body that has grown {@code k} of the way to the big one since the move began: its hips go up and apart with its longer legs,
+	 * and its foot stays where it stood. {@code knee}: how far the leg's knee was bent; returns how far it is now.
+	 */
+	private static float grown(net.minecraft.client.model.geom.ModelPart leg, int foot, Run run, float[] was, float most, float pivot, float k, float knee) {
+		float side = foot == 0 ? -1.0F : 1.0F, half = HALF + WebHulkMesh.LEG_LIFT * 0.5F * k;
+		TURN.rotationZYX(leg.zRot, leg.yRot, leg.xRot);
+		TURN.transform(ANKLE.set(0.0F, HALF + HALF * Mth.cos(knee), HALF * Mth.sin(knee))).add(leg.x, leg.y, leg.z);
+		TILT.rotationX(-run.key().pitch() * Mth.DEG_TO_RAD * run.in()).rotateY(run.key().twist() * Mth.DEG_TO_RAD * run.in());
+		TILT.transform(HIPS.set(side * (1.9F + WebHulkMesh.LEG_OUT * k), 12.0F - WebHulkMesh.LEG_LIFT * k - pivot, 0.0F)).add(0.0F, pivot, 0.0F);
+		ANKLE.sub(HIPS);
+		float bend = 2.0F * (float) Math.acos(Math.min(1.0F, ANKLE.length() / (2.0F * half)));
+		TURN.transform(LINE.set(0.0F, 1.0F + Mth.cos(bend), Mth.sin(bend))).normalize();
+		TURN.premul(TILT.rotationTo(LINE, ANKLE.normalize()));
+		// (let go of, it goes back to how the body stands by itself)
+		int i = (4 + foot) * 6;
+		TILT.rotationZYX(was[i + 5], was[i + 4], was[i + 3]).slerp(TURN, most).getEulerAnglesZYX(LINE);
+		leg.setRotation(LINE.x, LINE.y, LINE.z);
+		leg.setPos(Mth.lerp(most, was[i], HIPS.x), Mth.lerp(most, was[i + 1], HIPS.y), Mth.lerp(most, was[i + 2], HIPS.z));
+		return bend * most;
+	}
+
+	private static float leg(net.minecraft.client.model.geom.ModelPart leg, int foot, Run run, float[] was, float most, float pivot) {
+		int i = (4 + foot) * 6 + 3; // (WebFeral.posed)
+		leg.setRotation(was[i], was[i + 1], was[i + 2]);
+		leg.setPos(foot == 0 ? -1.9F : 1.9F, 12.0F, 0.0F);
+		return run.legs().leg(leg, foot, run.t(), run.in(), run.key().pitch(), run.key().twist(), foot == 0 ? 0.08F : -0.08F, pivot, most);
 	}
 
 	/** The move outright: set from the render state alone, so applying it twice changes nothing. */
@@ -489,7 +656,7 @@ public final class WebExecutionPose {
 		// the legs as the world sees them, so they stay planted under the bend
 		float bend = key.pitch() * Mth.DEG_TO_RAD;
 		// (0.21.28) a kneel's thighs as a body really kneels (KneelLegs)
-		com.jaymospowers.client.KneelLegs.Legs legs = com.jaymospowers.client.KneelLegs.remap(key.sink(), key.rightLeg(), key.leftLeg());
+		KneelLegs.Legs legs = KneelLegs.remap(key.sink(), key.rightLeg(), key.leftLeg());
 		h.rightLeg.xRot = legs.right() - bend;
 		h.leftLeg.xRot = legs.left() - bend;
 		h.rightLeg.yRot = 0.08F;

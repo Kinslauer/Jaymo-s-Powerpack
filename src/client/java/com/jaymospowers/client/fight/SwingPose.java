@@ -38,6 +38,8 @@ import org.jspecify.annotations.Nullable;
 public final class SwingPose {
 	/** The 32-pixel blade runs corner to corner; its grip is 11.5 pixels below and left of the middle. */
 	private static final float GRIP_TO_CENTER = 11.5F * Mth.SQRT_OF_TWO;
+	/** Half as long as that sprite's blade and hilt are, corner to corner (pixels). */
+	private static final float SPRITE_HALF = 21.0F;
 	/** A hand's own frame (the weapon up +y, its edge toward -z) laid on the rig's (the blade out along -z, its edge +x). */
 	private static final Quaternionf ALIGN_HELD = new Quaternionf().setFromNormalized(new Matrix3f(0, 1, 0, 0, 0, -1, -1, 0, 0));
 	private static final Quaternionf ALIGN_TEXTURE = new Quaternionf().rotationX(-Mth.HALF_PI).rotateZ(Mth.PI / 4);
@@ -93,6 +95,13 @@ public final class SwingPose {
 		@Nullable Posed under;
 		float @Nullable [] legs;
 		boolean ready;
+		/** The hands are on something at its own spot, so {@link PoseGuard} leaves them; and which clip this is, where it's told apart from the next by that alone. */
+		boolean pinned;
+		int clip;
+		/** A stroke is being struck (not drawn back from, nor held in guard). */
+		boolean blow;
+		/** Only standing ready: neither striking nor guarding. */
+		boolean rest;
 
 		Posed(float[] pose, int hand, boolean slim, float headYaw, float headPitch, Grip hold, boolean offFree, boolean sprite) {
 			this.hold = hold;
@@ -141,6 +150,16 @@ public final class SwingPose {
 			return; // (the blade is sliding home: the clip has the whole body)
 		}
 		boolean own = player == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson();
+		if (!own && state.getData(com.jaymospowers.client.finisher.FinisherPose.KEY) != null) {
+			return; // (a finisher has the arms and the weapon: the stance held them still all through it)
+		}
+		if (!own && anim.state == 0 && anim.guard == null && com.jaymospowers.client.ProneTransition.rising(player, partialTicks)) {
+			return; // (still on the ground, getting up: the weapon comes up with the body, unless it strikes)
+		}
+		boolean rest = anim.state == 0 && anim.guard == null;
+		if (!own && rest && com.jaymospowers.client.power.gravity.GravityArmPose.reaches(player)) {
+			return; // (the arm is held out to what it lifts)
+		}
 		anim.ownView = own;
 		boolean shielding = anim.shieldGuard && anim.guard != null && com.jaymospowers.fight.Shields.hand(player) != null;
 		if (own && shielding && com.jaymospowers.fight.Shields.vanillaLook(com.jaymospowers.fight.Shields.held(player))) {
@@ -193,6 +212,9 @@ public final class SwingPose {
 		boolean slim = state.skin != null && state.skin.model() == PlayerModelType.SLIM;
 		Posed posed = new Posed(pose, hand, slim, state.yRot, state.xRot, anim.grip, !player.getOffhandItem().isEmpty(), Greatsword.is(stack));
 		posed.armless = armless;
+		posed.clip = anim.style.ordinal();
+		posed.blow = anim.striking();
+		posed.rest = rest;
 		posed.sink = evading == null || own ? 0.0F : evading.evade().sink * evading.lean();
 		posed.stance = evading == null || own ? 0.0F : evading.lean();
 		posed.ownView = own;
@@ -201,7 +223,7 @@ public final class SwingPose {
 		posed.rig.ownGuard = own && fists && !shielding ? anim.guarding(tick) : 0.0F;
 		posed.rig.second = second;
 		posed.rig.viewTurn = own && fists ? anim.viewTurn(tick, hand) * Mth.DEG_TO_RAD : 0.0F;
-		posed.mainWeapon = com.jaymospowers.fight.Swing.fights(stack);
+		posed.mainWeapon = HeldKinds.fights(stack);
 		if (shielding) {
 			net.minecraft.world.InteractionHand sh = com.jaymospowers.fight.Shields.hand(player);
 			if (sh != null) {
@@ -221,6 +243,31 @@ public final class SwingPose {
 			Minecraft.getInstance().getItemModelResolver().updateForLiving(posed.blade, stack, ItemDisplayContext.NONE, player);
 		}
 		state.setData(KEY, posed);
+	}
+
+	/**
+	 * Once every pose is on {@code state}, before any of it is drawn: a stance at rest leaves the arms and the weapon to a
+	 * move that has them, and a blow or a guard leaves them to whatever has the whole body. Your own view keeps its hands.
+	 */
+	public static void giveWay(net.minecraft.client.renderer.entity.state.LivingEntityRenderState state) {
+		Posed posed = state.getData(KEY);
+		if (posed == null || posed.ownView) {
+			return;
+		}
+		if (posed.legs != null) {
+			// (hands on somebody, or a charged punch: that stays, and comes out of whatever else is on)
+			if (posed.under != null && gives(state, posed.under)) {
+				posed.under = null;
+			}
+			return;
+		}
+		if (gives(state, posed)) {
+			state.setData(KEY, null);
+		}
+	}
+
+	private static boolean gives(net.minecraft.client.renderer.entity.state.LivingEntityRenderState state, Posed posed) {
+		return posed.rest ? com.jaymospowers.client.PoseTakeover.restYields(state) : com.jaymospowers.client.PoseTakeover.taken(state);
 	}
 
 	/** An Arsenal's off hand turned to void in {@code renderState}: how far (0 to 1), below 0 for the right arm. */
@@ -336,7 +383,12 @@ public final class SwingPose {
 			apply(state, posed, h.head, h.body, h.rightArm, h.leftArm, h.rightLeg, h.leftLeg);
 		} else if (model instanceof net.minecraft.client.model.monster.illager.IllagerModel<?> illager) {
 			ModelPart root = illager.root();
-			root.getChild("arms").visible = false;
+			if (!PoseGuard.whole(root)) {
+				return;
+			}
+			if (root.hasChild("arms")) {
+				root.getChild("arms").visible = false;
+			}
 			root.getChild("right_arm").visible = root.getChild("left_arm").visible = true;
 			apply(state, posed, root.getChild("head"), root.getChild("body"), root.getChild("right_arm"),
 				root.getChild("left_arm"), root.getChild("right_leg"), root.getChild("left_leg"));
@@ -367,6 +419,7 @@ public final class SwingPose {
 		if (posed.shieldSide != 0 && posed.shieldStance != null) {
 			rig.poseShieldArm(posed.shieldSide, posed.shieldStance, posed.shieldBash, posed.ownView, posed.slim);
 		}
+		ShieldDraw.lay(state, posed);
 		if (posed.wardSide != 0) {
 			rig.poseWardArm(posed.wardSide, posed.ward, posed.wardTo, posed.wardMeeting, posed.ownView, posed.slim);
 		}
@@ -440,6 +493,45 @@ public final class SwingPose {
 		part.zRot = from.zRot;
 	}
 
+	/** Just before {@code item} is drawn in a hand, {@code poses} at that hand ({@link ShieldDraw#turn}, {@link PoseGuard#hold}). */
+	public static void turnItem(ArmedEntityRenderState state, ItemStackRenderState item, ItemStack stack, HumanoidArm arm, PoseStack poses) {
+		ShieldDraw.turn(state, item, stack, arm, poses);
+		if (!HeldKinds.shield(stack)) {
+			org.joml.Matrix4f turn = PoseGuard.hold(state, stack, arm, null);
+			if (turn != null) {
+				poses.mulPose(turn);
+			}
+		}
+	}
+
+	private static final PoseStack LINE = new PoseStack();
+	private static final Quaternionf EDGE = new Quaternionf();
+
+	/** Where {@link #submitItem} draws a weapon, in the model's space (blocks): the same matrix every time. */
+	static org.joml.Matrix4f line(ItemStackRenderState item, org.joml.Vector3f grip, Quaternionf blade) {
+		PoseStack at = LINE;
+		at.setIdentity();
+		at.translate(grip.x / 16.0F, grip.y / 16.0F, grip.z / 16.0F);
+		at.rotate(blade);
+		at.rotate(ALIGN_HELD);
+		HeldLine.lay(item, at);
+		return at.last().pose();
+	}
+
+	private static final ShaftClear.Reach SPRITE = new ShaftClear.Reach(GRIP_TO_CENTER + SPRITE_HALF, SPRITE_HALF - GRIP_TO_CENTER);
+
+	/** How far the weapon in the main hand ({@code other}: the other one) reaches from its grip, where {@link #submitItem} draws it; null if there's none or it can't be told. */
+	static ShaftClear.@Nullable Reach reach(HumanoidRenderState state, Posed posed, boolean other) {
+		if (posed.sprite && !other) {
+			return posed.blade.isEmpty() ? null : SPRITE;
+		}
+		ItemStackRenderState item = state.mainArm == HumanoidArm.RIGHT == other ? state.leftHandItemState : state.rightHandItemState;
+		if (item.isEmpty()) {
+			return null;
+		}
+		return Extent.of(item);
+	}
+
 	/** The weapon in the main hand, drawn along the rig's blade; true if drawn (the layer's own drawing skipped). */
 	public static boolean submitItem(ArmedEntityRenderState renderState, ItemStackRenderState item, HumanoidArm arm, PoseStack poses, SubmitNodeCollector collector,
 		int light) {
@@ -455,7 +547,12 @@ public final class SwingPose {
 		boolean other = arm != state.mainArm;
 		org.joml.Vector3f grip = other ? rig.offGrip : rig.grip;
 		poses.translate(grip.x / 16.0F, grip.y / 16.0F, grip.z / 16.0F);
-		poses.rotate(other ? rig.offBlade : rig.blade);
+		Quaternionf blade = EDGE.set(other ? rig.offBlade : rig.blade);
+		if (arm == HumanoidArm.LEFT && (posed.sprite || HeldLine.turned(item, state.leftHandItemStack))) {
+			// (half round about its own line, for the edge to lead there too)
+			blade.rotateZ(Mth.PI);
+		}
+		poses.rotate(blade);
 		if (posed.sprite) {
 			poses.translate(0.0F, 0.0F, -GRIP_TO_CENTER / 16.0F);
 			poses.rotate(ALIGN_TEXTURE);
@@ -468,6 +565,10 @@ public final class SwingPose {
 				poses.scale(VIEW_CLAYMORE_WIDE, VIEW_CLAYMORE_LONG, VIEW_CLAYMORE_WIDE);
 			}
 			HeldLine.lay(item, poses);
+			org.joml.Matrix4f turn = posed.ownView ? null : PoseGuard.hold(state, arm == HumanoidArm.RIGHT ? state.rightHandItemStack : state.leftHandItemStack, arm, line(item, grip, blade));
+			if (turn != null) {
+				poses.mulPose(turn);
+			}
 			item.submit(poses, collector, light, OverlayTexture.NO_OVERLAY, state.outlineColor);
 		}
 		poses.popPose();

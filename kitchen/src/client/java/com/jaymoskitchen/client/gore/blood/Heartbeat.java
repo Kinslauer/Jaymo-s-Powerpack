@@ -78,7 +78,7 @@ public final class Heartbeat {
 	 * Whether the lighter version runs: Kitchen's own (picked, a shader pack, Fast graphics: {@link StainApi#reduced}), or
 	 * Powers' low-end mode: fewer drops a beat and fewer bits of flesh.
 	 */
-	static boolean thin() {
+	public static boolean thin() {
 		if (StainApi.reduced()) {
 			return true;
 		}

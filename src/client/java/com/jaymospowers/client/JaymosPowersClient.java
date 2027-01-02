@@ -394,6 +394,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.stamina.FeathersHud.init();
 		JeiCheats.init();
 		EmfCompat.init();
+		WornView.init();
 		com.jaymospowers.client.compat.FreshAnimationsEnderman.init();
 		MountClimbPose.init();
 		SeatSteps.init();

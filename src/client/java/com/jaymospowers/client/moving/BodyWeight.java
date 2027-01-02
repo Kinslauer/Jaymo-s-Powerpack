@@ -73,6 +73,13 @@ public final class BodyWeight {
 	 * the hips (radians), all at full walking speed.
 	 */
 	static final float STEP_DIP = 0.2F, STEP_DIP_MAX = 0.085F, STEP_NOD = 1.5F, HIP_SWAY = 2.5F, COUNTER_TWIST = 0.14F;
+	/**
+	 * Setting off and slowing down the lower foot comes to the ground: of what it's still off it, the body sinks by what is left to full going,
+	 * times {@code SETS_DOWN}. A tick of walking adds so much to that, a stop takes it off this fast, and at this many blocks a tick it's whole.
+	 */
+	static final float SETS_DOWN = 1.3F, GOING_COMES = 0.07F, GOING_GOES = 0.5F, GOING_FULL = 0.2F;
+	/** A straight leg's length and half its foot's (pixels), and a pixel on a player (blocks). */
+	private static final float LEG_LONG = 12.0F, FOOT_HALF = 2.0F, PIXEL = 0.9375F / 16.0F;
 	/** The walking knee (radians): always a little bent while walking, and folding this much more per radian swung back. */
 	static final float WALK_KNEE = 0.12F, WALK_KNEE_BACK = 0.55F;
 	/** Vanilla's stride beat (radians per unit walked), and the leg's length (blocks, a player's 15/16 scale). */
@@ -97,9 +104,9 @@ public final class BodyWeight {
 	/**
 	 * What the renderer needs, eased between ticks: {@code lean} (degrees, + forward), {@code squash} (0-1 or a little past, - for the rebound), {@code tuck} (0-1), {@code weight} (1 bare),
 	 * {@code ground} on the ground, {@code ownView} your own body seen from inside it, {@code kept} how much of the stride's
-	 * sink, rock and twist is drawn (1, less as a dodge takes over: {@link #weight}).
+	 * sink, rock and twist is drawn (1, less as a dodge takes over: {@link #weight}), {@code going} how far it has got going (0 to 1).
 	 */
-	public record Weight(float lean, float squash, float tuck, float weight, boolean ground, boolean ownView, float kept) {
+	public record Weight(float lean, float squash, float tuck, float weight, boolean ground, boolean ownView, float kept, float going) {
 	}
 
 	public static final RenderStateDataKey<Weight> KEY = RenderStateDataKey.create(() -> "jaymospowers:body_weight");
@@ -124,7 +131,7 @@ public final class BodyWeight {
 		float speed, minVy;
 		boolean ground = true, fresh = true;
 		int weighed = -1;
-		float weight = 1.0F, tuck, tuckLast;
+		float weight = 1.0F, tuck, tuckLast, going, goingLast;
 		final Spring lean = new Spring(), squash = new Spring();
 	}
 
@@ -192,6 +199,9 @@ public final class BodyWeight {
 		float forward = (float)(dx * -Mth.sin(rad) + dz * Mth.cos(rad));
 		float change = up && ground && body.ground ? forward - body.speed : 0.0F;
 		body.speed = forward;
+		body.goingLast = body.going;
+		float going = up && ground ? Math.min(1.0F, (float) Math.sqrt(dx * dx + dz * dz) / GOING_FULL) : body.going;
+		body.going = going < body.going ? Math.max(going, body.going - GOING_GOES) : Math.min(going, body.going + GOING_COMES);
 		float pace = Mth.clamp(forward / SPRINT_SPEED, -BACK_LEAN_SHARE, 1.0F);
 
 		// heavier is slower to swing and swings further
@@ -251,7 +261,8 @@ public final class BodyWeight {
 		}
 		Minecraft minecraft = Minecraft.getInstance();
 		boolean own = entity == minecraft.player && minecraft.options.getCameraType().isFirstPerson();
-		state.setData(KEY, new Weight(lean, squash, smooth(tuck), body.weight, entity.onGround(), own && FirstPersonCompat.bodyShown(), 1.0F));
+		state.setData(KEY, new Weight(lean, squash, smooth(tuck), body.weight, entity.onGround(), own && FirstPersonCompat.bodyShown(), 1.0F,
+			Mth.lerp(partialTicks, body.goingLast, body.going)));
 	}
 
 	private static @Nullable Weight weight(LivingEntityRenderState state) {
@@ -275,7 +286,7 @@ public final class BodyWeight {
 		avatar.setData(com.jaymospowers.client.fight.EvadePose.KEY, null);
 		boolean other = PoseTakeover.posedOtherwise(avatar);
 		avatar.setData(com.jaymospowers.client.fight.EvadePose.KEY, evade);
-		return other ? null : new Weight(w.lean() * kept, w.squash() * kept, w.tuck() * kept, w.weight(), w.ground(), w.ownView(), kept);
+		return other ? null : new Weight(w.lean() * kept, w.squash() * kept, w.tuck() * kept, w.weight(), w.ground(), w.ownView(), kept, w.going());
 	}
 
 	/** How far into its stride the walk is, 0 standing to 1 at full speed (on the ground only). */
@@ -294,6 +305,9 @@ public final class BodyWeight {
 		// the body sinks by a share of what straight legs at this swing would lift the feet, and the landing's squash
 		float swing = 1.4F * s * Mth.cos(beat);
 		float dip = Math.min(STEP_DIP_MAX, LEG * (1.0F - Mth.cos(swing)) * STEP_DIP) * w.weight();
+		// (with both legs out it hangs in the air between two steps, as a runner does, but not on the first ones and the last)
+		float wide = Math.abs(swing), off = LEG_LONG * (1.0F - Mth.cos(wide)) - FOOT_HALF * Mth.sin(wide);
+		dip += Math.max(0.0F, off * PIXEL - dip) * Math.min(1.0F, SETS_DOWN * (1.0F - w.going())) * w.kept();
 		// (your own body seen from inside sinks only with the landing, as your view does)
 		float sink = (w.ownView() ? 0.0F : dip) + SQUASH_DROP * w.squash() * w.weight();
 		if (sink != 0.0F) {

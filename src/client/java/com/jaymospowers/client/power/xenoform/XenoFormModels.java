@@ -9033,7 +9033,7 @@ public final class XenoFormModels {
 			this.insigniaZ = -17.0F * EnderBody.K;
 			this.insigniaSize = 0.55F;
 			this.lit = WyrmHide.LIT;
-			this.dragon = new EnderBody(this, "wyrm", 1.15F, 1.8F, false);
+			this.dragon = new EnderBody(this, "wyrm", 1.15F, false);
 		}
 
 		@Override

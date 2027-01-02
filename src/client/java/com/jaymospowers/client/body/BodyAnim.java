@@ -116,7 +116,8 @@ public final class BodyAnim {
 		}
 		float ease = Math.min(1.0F, FOOT_EASE * dt);
 		e[0] += (footTarget - e[0]) * ease;
-		float lift = Mth.clamp(Math.abs(footTarget - e[0]) / 10.0F, 0.0F, 1.0F);
+		// (feet that are kept where they stand take their own steps)
+		float lift = com.jaymospowers.client.fight.PoseGuard.keepsFeet(id) ? 0.0F : Mth.clamp(Math.abs(footTarget - e[0]) / 10.0F, 0.0F, 1.0F);
 
 		// the lean into a turn: a sprint round a corner, or a horse round one
 		float leanTarget = 0.0F;
@@ -161,10 +162,12 @@ public final class BodyAnim {
 	}
 
 	private static @Nullable Anim anim(LivingEntityRenderState state) {
-		if (!(state instanceof AvatarRenderState avatar) || state.deathTime > 0.0F || PoseTakeover.posed(avatar)) {
+		if (!(state instanceof AvatarRenderState avatar) || state.deathTime > 0.0F) {
 			return null;
 		}
-		return state.getData(KEY);
+		// (asked last: it looks through every pose there is)
+		Anim anim = state.getData(KEY);
+		return anim == null || PoseTakeover.posed(avatar) ? null : anim;
 	}
 
 	/** After the body faces its way: the lean into a turn, the tip back of a blocked blow, the rider's sway and bob. */
@@ -198,6 +201,13 @@ public final class BodyAnim {
 		if (Math.abs(a.foot()) > 0.01F) {
 			h.rightLeg.yRot += a.foot();
 			h.leftLeg.yRot += a.foot();
+			// (the two of them round the middle: each turned in its own place they stood in each other)
+			float sin = Mth.sin(a.foot()), cos = Mth.cos(a.foot()), x = (h.rightLeg.x - h.leftLeg.x) * 0.5F, z = (h.rightLeg.z - h.leftLeg.z) * 0.5F,
+				midX = h.leftLeg.x + x, midZ = h.leftLeg.z + z, toX = x * cos + z * sin, toZ = z * cos - x * sin;
+			h.rightLeg.x = midX + toX;
+			h.rightLeg.z = midZ + toZ;
+			h.leftLeg.x = midX - toX;
+			h.leftLeg.z = midZ - toZ;
 			ModelPart lead = a.leadRight() ? h.rightLeg : h.leftLeg;
 			lead.xRot -= FOOT_LIFT * a.lift();
 		}
@@ -228,8 +238,8 @@ public final class BodyAnim {
 		if (!(state instanceof LivingEntityRenderState living) || !(model instanceof HumanoidModel<?> h)) {
 			return;
 		}
-		Anim a = anim(living);
-		if (a == null || a.climb() < 0.01F) {
+		Anim a = living.getData(KEY);
+		if (a == null || a.climb() < 0.01F || anim(living) == null) {
 			return;
 		}
 		float p = a.climbPhase();

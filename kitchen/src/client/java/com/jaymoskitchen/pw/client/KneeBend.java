@@ -5,15 +5,17 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayList;
 import java.util.EnumSet;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.BiConsumer;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 /**
  * (0.17.18) Andy: "crouching looks like a split right now, the back leg is fine, but the front leg should bend at the knee,
@@ -34,10 +36,36 @@ public final class KneeBend {
 	static final float MAX_HALF = 0.8F;
 	private static final float EPS = 0.001F;
 
-	/** Parts drawn bent just now → the boxes they had. */
-	private static final Map<ModelPart, List<ModelPart.Cube>> SWAPPED = new IdentityHashMap<>();
-	/** Each box's bent copy, made once. */
-	private static final Map<ModelPart.Cube, Bent> BENT = new WeakHashMap<>();
+	/** Parts drawn bent just now. */
+	private static final List<Folded> SWAPPED = new ArrayList<>();
+	/** Each part's bent boxes, made once. */
+	private static final Map<ModelPart, Folded> FOLDED = new WeakHashMap<>();
+	// (the render thread's own, used over and over: nothing is made anew for a body that's drawn)
+	private static final List<ModelPart> PARTS = new ArrayList<>();
+	private static final BiConsumer<String, ModelPart> ADD = (name, part) -> PARTS.add(part);
+
+	/** A part's own boxes and their bent copies. */
+	private static final class Folded {
+		/** The part, while it's drawn bent. */
+		@Nullable ModelPart part;
+		List<ModelPart.Cube> plain = List.of();
+		final List<ModelPart.Cube> bent = new ArrayList<>();
+
+		/** Whether the bent copies are of these very boxes. */
+		boolean of(List<ModelPart.Cube> cubes) {
+			int size = cubes.size();
+			if (this.bent.size() != size) {
+				return false;
+			}
+			for (int i = 0; i < size; i++) {
+				ModelPart.Cube cube = cubes.get(i);
+				if (this.bent.get(i) != cube && ((Bent) this.bent.get(i)).cube != cube) {
+					return false;
+				}
+			}
+			return true;
+		}
+	}
 
 	private KneeBend() {
 	}
@@ -60,36 +88,88 @@ public final class KneeBend {
 		if (Math.abs(angle) < EPS) {
 			return;
 		}
-		for (ModelPart part : leg.getAllParts()) {
-			if (part != leg && (part.x != 0.0F || part.y != 0.0F || part.z != 0.0F || part.xRot != 0.0F || part.yRot != 0.0F
+		float scythe = ScytheBend.angle(leg);
+		if (scythe != 0.0F) {
+			// (the Dark Scythe's own bend: the deeper of the two is the limb's)
+			ScytheBend.off(leg, scythe);
+			if (!sideways && Math.abs(scythe) > Math.abs(angle)) {
+				angle = scythe;
+			}
+		}
+		List<ModelPart> parts = all(leg);
+		for (int p = 0; p < parts.size(); p++) {
+			ModelPart part = parts.get(p);
+			// (a fold ahead or back is the same wherever the part is to the side)
+			if (part != leg && (sideways && part.x != 0.0F || part.y != 0.0F || part.z != 0.0F || part.xRot != 0.0F || part.yRot != 0.0F
 				|| part.zRot != 0.0F)) {
 				continue;
 			}
 			ModelPartCubesAccessor access = (ModelPartCubesAccessor) (Object) part;
 			List<ModelPart.Cube> cubes = access.jaymoskitchen$cubes();
-			if (cubes.isEmpty() || SWAPPED.containsKey(part)) {
+			if (cubes.isEmpty()) {
 				continue;
 			}
-			List<ModelPart.Cube> bent = new ArrayList<>(cubes.size());
-			for (ModelPart.Cube cube : cubes) {
-				Bent b = cube instanceof Bent already ? already : BENT.computeIfAbsent(cube, Bent::new);
+			Folded folded = FOLDED.get(part);
+			if (folded == null) {
+				FOLDED.put(part, folded = new Folded());
+			} else if (folded.part != null) {
+				continue;
+			}
+			if (!folded.of(cubes)) {
+				folded.bent.clear();
+				for (int i = 0; i < cubes.size(); i++) {
+					ModelPart.Cube cube = cubes.get(i);
+					folded.bent.add(cube instanceof Bent already ? already : new Bent(cube));
+				}
+			}
+			for (int i = 0; i < folded.bent.size(); i++) {
+				Bent b = (Bent) folded.bent.get(i);
 				b.angle = angle;
 				b.joint = joint;
 				b.sideways = sideways;
-				bent.add(b);
 			}
-			SWAPPED.put(part, cubes);
-			access.jaymoskitchen$setCubes(bent);
+			folded.part = part;
+			folded.plain = cubes;
+			SWAPPED.add(folded);
+			access.jaymoskitchen$setCubes(folded.bent);
+		}
+	}
+
+	/** {@code limb} and all that hangs on it. */
+	private static List<ModelPart> all(ModelPart limb) {
+		PARTS.clear();
+		PARTS.add(limb);
+		for (int i = 0; i < PARTS.size(); i++) {
+			((ModelPartCubesAccessor) (Object) PARTS.get(i)).jaymoskitchen$children().forEach(ADD);
+		}
+		return PARTS;
+	}
+
+	/** How {@code part} is bent now, from {@code at} on in {@code out}: the angle, the joint and 1 if sideways; left as it is if it's straight. */
+	static void read(ModelPart part, float[] out, int at) {
+		Folded folded = FOLDED.get(part);
+		if (folded != null && folded.part != null && !folded.bent.isEmpty()) {
+			Bent b = (Bent) folded.bent.getFirst();
+			out[at] = b.angle;
+			out[at + 1] = b.joint;
+			out[at + 2] = b.sideways ? 1.0F : 0.0F;
+		} else if (ScytheBend.angle(part) != 0.0F) {
+			out[at] = ScytheBend.angle(part);
+			out[at + 1] = ScytheBend.joint(part);
+			out[at + 2] = 0.0F;
 		}
 	}
 
 	/** Every bent part back to its own boxes. */
 	public static void restore() {
-		if (SWAPPED.isEmpty()) {
-			return;
+		for (int i = 0; i < SWAPPED.size(); i++) {
+			Folded folded = SWAPPED.get(i);
+			((ModelPartCubesAccessor) (Object) folded.part).jaymoskitchen$setCubes(folded.plain);
+			folded.part = null;
+			folded.plain = List.of();
 		}
-		SWAPPED.forEach((part, cubes) -> ((ModelPartCubesAccessor) (Object) part).jaymoskitchen$setCubes(cubes));
 		SWAPPED.clear();
+		ScytheBend.back();
 	}
 
 	/** A box drawn bent at the knee. */
@@ -107,6 +187,10 @@ public final class KneeBend {
 			this.cube = cube;
 		}
 
+		/** The box's sides as they're cut at {@link #cutAt}. */
+		private Side @Nullable [] sides;
+		private float cutAt;
+
 		@Override
 		public void compile(PoseStack.Pose pose, VertexConsumer out, int light, int overlay, int color) {
 			float joint = this.joint;
@@ -115,37 +199,62 @@ public final class KneeBend {
 				this.cube.compile(pose, out, light, overlay, color);
 				return;
 			}
-			Knee knee = new Knee(this.angle, joint, (this.cube.minX + this.cube.maxX) * 0.5F, (this.cube.minZ + this.cube.maxZ) * 0.5F,
-				this.sideways);
-			boolean allShin = this.cube.minY >= joint - EPS;
-			Vector3f normal = new Vector3f();
-			Vector3f at = new Vector3f();
-			ModelPart.Vertex[] quad = new ModelPart.Vertex[4];
-			for (ModelPart.Polygon polygon : this.cube.polygons) {
-				ModelPart.Vertex[] v = polygon.vertices();
-				Vector3f n = new Vector3f(polygon.normal());
-				boolean above = true, below = true;
-				for (ModelPart.Vertex vertex : v) {
-					above &= vertex.y() <= joint + EPS;
-					below &= vertex.y() >= joint - EPS;
+			if (this.sides == null || this.cutAt != joint) {
+				this.sides = new Side[this.cube.polygons.length];
+				this.cutAt = joint;
+				for (int i = 0; i < this.sides.length; i++) {
+					this.sides[i] = Side.of(this.cube.polygons[i], joint, this.cube.minY >= joint - EPS);
 				}
-				if (allShin || below && !above) {
-					emit(pose, out, v, knee, 2, knee.turn(n), light, overlay, color, normal, at);
-				} else if (above) {
-					emit(pose, out, v, knee, 0, n, light, overlay, color, normal, at);
-				} else if (!split(pose, out, v, n, knee, quad, light, overlay, color, normal, at)) {
-					emit(pose, out, v, knee, 0, n, light, overlay, color, normal, at);
+			}
+			BEND.set(this.angle, joint, (this.cube.minX + this.cube.maxX) * 0.5F, (this.cube.minZ + this.cube.maxZ) * 0.5F, this.sideways);
+			for (Side side : this.sides) {
+				if (side.thigh != null) {
+					emit(pose, out, side.thigh, false, TURNED.set(side.normal), light, overlay, color);
+				}
+				if (side.shin != null) {
+					emit(pose, out, side.shin, side.whole, BEND.turn(TURNED.set(side.normal)), light, overlay, color);
 				}
 			}
 		}
 
-		/** A side running past the knee, drawn as thigh and shin. False if it isn't a box side after all. */
-		private static boolean split(PoseStack.Pose pose, VertexConsumer out, ModelPart.Vertex[] v, Vector3f n, Knee knee, ModelPart.Vertex[] quad,
-			int light, int overlay, int color, Vector3f normal, Vector3f at) {
-			if (v.length != 4) {
-				return false;
+		/** {@code whole}: every corner swings with the shin; otherwise corners past the knee do, and those on it tilt halfway. */
+		private static void emit(PoseStack.Pose pose, VertexConsumer out, ModelPart.Vertex[] v, boolean whole, Vector3f n, int light, int overlay, int color) {
+			pose.transformNormal(n, NORMAL);
+			Matrix4f matrix = pose.pose();
+			Vector3f at = AT;
+			for (ModelPart.Vertex vertex : v) {
+				BEND.place(vertex, whole, at);
+				matrix.transformPosition(at.x() / 16.0F, at.y() / 16.0F, at.z() / 16.0F, at);
+				out.addVertex(at.x(), at.y(), at.z(), color, vertex.u(), vertex.v(), overlay, light, NORMAL.x(), NORMAL.y(), NORMAL.z());
 			}
-			ModelPart.Vertex[] mid = new ModelPart.Vertex[4];
+		}
+	}
+
+	private static final Vector3f NORMAL = new Vector3f(), AT = new Vector3f(), TURNED = new Vector3f();
+	private static final Knee BEND = new Knee();
+
+	/** One side of a box, cut at the knee: what's drawn as the thigh and as the shin (null: nothing), and whether it's all shin. */
+	private record Side(ModelPart.Vertex @Nullable [] thigh, ModelPart.Vertex @Nullable [] shin, boolean whole, Vector3fc normal) {
+		static Side of(ModelPart.Polygon polygon, float joint, boolean allShin) {
+			ModelPart.Vertex[] v = polygon.vertices();
+			boolean above = true, below = true;
+			for (ModelPart.Vertex vertex : v) {
+				above &= vertex.y() <= joint + EPS;
+				below &= vertex.y() >= joint - EPS;
+			}
+			if (allShin || below && !above) {
+				return new Side(null, v, true, polygon.normal());
+			}
+			// (one running past the knee, as thigh and shin; whole if it isn't a box side after all)
+			Side cut = above ? null : split(v, joint, polygon.normal());
+			return cut == null ? new Side(v, null, false, polygon.normal()) : cut;
+		}
+
+		private static @Nullable Side split(ModelPart.Vertex[] v, float joint, Vector3fc normal) {
+			if (v.length != 4) {
+				return null;
+			}
+			ModelPart.Vertex[] thigh = new ModelPart.Vertex[4], shin = new ModelPart.Vertex[4];
 			for (int i = 0; i < 4; i++) {
 				ModelPart.Vertex partner = null;
 				for (ModelPart.Vertex o : v) {
@@ -155,37 +264,18 @@ public final class KneeBend {
 					}
 				}
 				if (partner == null) {
-					return false;
+					return null;
 				}
 				ModelPart.Vertex top = v[i].y() < partner.y() ? v[i] : partner;
 				ModelPart.Vertex bottom = top == v[i] ? partner : v[i];
-				float f = (knee.joint() - top.y()) / (bottom.y() - top.y());
-				mid[i] = new ModelPart.Vertex(Mth.lerp(f, top.x(), bottom.x()), knee.joint(), Mth.lerp(f, top.z(), bottom.z()), Mth.lerp(f, top.u(), bottom.u()),
+				float f = (joint - top.y()) / (bottom.y() - top.y());
+				ModelPart.Vertex mid = new ModelPart.Vertex(Mth.lerp(f, top.x(), bottom.x()), joint, Mth.lerp(f, top.z(), bottom.z()), Mth.lerp(f, top.u(), bottom.u()),
 					Mth.lerp(f, top.v(), bottom.v()));
+				// the thigh: the top corners as they are, the bottom ones cut at the knee; the shin: from the cut down
+				thigh[i] = v[i].y() < joint ? v[i] : mid;
+				shin[i] = v[i].y() > joint ? v[i] : mid;
 			}
-			// the thigh: the top corners as they are, the bottom ones cut at the knee
-			for (int i = 0; i < 4; i++) {
-				quad[i] = v[i].y() < knee.joint() ? v[i] : mid[i];
-			}
-			emit(pose, out, quad, knee, 0, n, light, overlay, color, normal, at);
-			// the shin: from the cut down
-			for (int i = 0; i < 4; i++) {
-				quad[i] = v[i].y() > knee.joint() ? v[i] : mid[i];
-			}
-			emit(pose, out, quad, knee, 0, knee.turn(new Vector3f(n)), light, overlay, color, normal, at);
-			return true;
-		}
-
-		/** {@code whole}: 2 swings every corner with the shin; otherwise corners past the knee swing, those on it tilt halfway. */
-		private static void emit(PoseStack.Pose pose, VertexConsumer out, ModelPart.Vertex[] v, Knee knee, int whole, Vector3f n, int light, int overlay,
-			int color, Vector3f normal, Vector3f at) {
-			pose.transformNormal(n, normal);
-			Matrix4f matrix = pose.pose();
-			for (ModelPart.Vertex vertex : v) {
-				knee.place(vertex, whole == 2, at);
-				matrix.transformPosition(at.x() / 16.0F, at.y() / 16.0F, at.z() / 16.0F, at);
-				out.addVertex(at.x(), at.y(), at.z(), color, vertex.u(), vertex.v(), overlay, light, normal.x(), normal.y(), normal.z());
-			}
+			return new Side(thigh, shin, false, normal);
 		}
 	}
 
@@ -193,9 +283,21 @@ public final class KneeBend {
 	 * The bend: the shin swung back by {@code angle} about the leg's middle at the knee ({@code joint} down it); (0.19.30) or,
 	 * {@code sideways}, swung across about the part's middle ({@code xc}) in its X-Y plane.
 	 */
-	private record Knee(float angle, float joint, float xc, float zc, boolean sideways, float sin, float cos, float tilt) {
-		Knee(float angle, float joint, float xc, float zc, boolean sideways) {
-			this(angle, joint, xc, zc, sideways, Mth.sin(angle), Mth.cos(angle), (float) Math.tan(Mth.clamp(angle * 0.5F, -MAX_HALF, MAX_HALF)));
+	private static final class Knee {
+		private float angle = Float.NaN, joint, xc, zc, sin, cos, tilt;
+		private boolean sideways;
+
+		void set(float angle, float joint, float xc, float zc, boolean sideways) {
+			if (angle != this.angle) {
+				this.angle = angle;
+				this.sin = Mth.sin(angle);
+				this.cos = Mth.cos(angle);
+				this.tilt = (float) Math.tan(Mth.clamp(angle * 0.5F, -MAX_HALF, MAX_HALF));
+			}
+			this.joint = joint;
+			this.xc = xc;
+			this.zc = zc;
+			this.sideways = sideways;
 		}
 
 		/** A corner where it's drawn (in the part's pixels). */

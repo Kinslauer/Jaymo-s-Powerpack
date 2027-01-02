@@ -85,12 +85,15 @@ public final class FtsClient {
 			state.addGeckolibData(BEARER_ANGRY, bearer.angry());
 		}
 
-		/** His arms folded while he is calm, out when he fights. */
+		/**
+		 * His arms folded while he is calm, out when he fights (Jaymo's Kitchen has them out as he lies limp or gets up, too). The
+		 * folded pair's boxes hang from bones under its own.
+		 */
 		@Override
 		public void adjustModelBonesForRender(RenderPassInfo<LivingEntityRenderState> info, BoneSnapshots snapshots) {
 			super.adjustModelBonesForRender(info, snapshots);
 			boolean angry = info.getOrDefaultGeckolibData(BEARER_ANGRY, false);
-			snapshots.ifPresent("arms", bone -> bone.skipRender(angry));
+			snapshots.ifPresent("arms", bone -> bone.skipRender(angry).skipChildrenRender(angry));
 			snapshots.ifPresent("left_arm", bone -> bone.skipRender(!angry));
 			snapshots.ifPresent("right_arm", bone -> bone.skipRender(!angry));
 		}

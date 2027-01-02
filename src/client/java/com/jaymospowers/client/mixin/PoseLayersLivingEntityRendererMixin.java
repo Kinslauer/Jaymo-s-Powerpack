@@ -29,7 +29,9 @@ abstract class PoseLayersLivingEntityRendererMixin {
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/EntityModel;setupAnim(Ljava/lang/Object;)V", shift = At.Shift.AFTER))
 	private void jaymospowers$poseForLayers(LivingEntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera,
 		CallbackInfo ci) {
+		com.jaymospowers.client.HitReactionsClient.applyForLayers(this.model, state);
 		ModelPoses.apply(this.model, state);
+		com.jaymospowers.client.fight.PoseGuard.layers(this.model, state, poseStack, camera);
 		if (CritterArmoryFreshAnimationsCompat.active()) {
 			// Fresh Animations re-animates the body after its pose was captured for the render layers: keep the animated
 			// pose on the state, so Critter Armory's armour models take it when they are posed from the state later

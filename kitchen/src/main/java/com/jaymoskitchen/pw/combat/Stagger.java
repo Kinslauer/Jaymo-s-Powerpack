@@ -101,6 +101,13 @@ public final class Stagger {
 
 	/** Who's reeling, and who staggered them (for what comes after). */
 	private static final Map<LivingEntity, UUID> REELING = new WeakHashMap<>();
+	/** Who began to reel this tick, and how everyone near is to see it ({@link #seen}). */
+	private static final Map<LivingEntity, Seen> SEEN = new WeakHashMap<>();
+
+	/** The push a reel is seen to step after (blocks a tick, flat), how hard it lurches (0 to 1) and for how long (ticks). */
+	private record Seen(double x, double z, float strength, int ticks) {
+	}
+
 	/** When each body last staggered (game time). */
 	private static final Map<LivingEntity, Long> LAST = new WeakHashMap<>();
 
@@ -155,6 +162,7 @@ public final class Stagger {
 		victim.setAttached(REEL, new Reel(now, ticks, side));
 		REELING.put(victim, by == null ? null : by.getUUID());
 		step(victim, from);
+		seen(victim, from, 0.5F + 0.4F * over, ticks);
 		if (victim instanceof ServerPlayer player) {
 			com.jaymoskitchen.pw.combat.CombatMode.daze(player, ticks);
 			player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, PLAYER_SLOW, false, false));
@@ -188,6 +196,7 @@ public final class Stagger {
 		LAST.put(victim, now);
 		victim.setAttached(REEL, new Reel(now, HEAVY_TICKS, from));
 		REELING.put(victim, by == null ? null : by.getUUID());
+		seen(victim, by == null ? null : by.position(), 0.9F, HEAVY_TICKS);
 		if (victim instanceof ServerPlayer player) {
 			com.jaymoskitchen.pw.combat.CombatMode.daze(player, HEAVY_TICKS);
 			player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, HEAVY_TICKS, PLAYER_SLOW, false, false));
@@ -233,7 +242,28 @@ public final class Stagger {
 		victim.syncVelocity = true;
 	}
 
+	/**
+	 * Everyone near is to see it catch its balance for the reel, stepping after its own push ({@code BalanceShoves}), and not
+	 * slide along with its feet still. Only the look: a body it can't be for reels as {@code StaggerPose} has it. Told as the
+	 * tick ends, once it's known whether the same blow threw it down, and only once however many things staggered it.
+	 */
+	private static void seen(LivingEntity victim, @Nullable Vec3 from, float strength, int ticks) {
+		double dx = from == null ? 0.0 : victim.getX() - from.x, dz = from == null ? 0.0 : victim.getZ() - from.z;
+		double flat = Math.hypot(dx, dz), speed = flat < 1.0E-4 ? 0.0 : STEP / flat;
+		SEEN.put(victim, new Seen(dx * speed, dz * speed, strength, ticks));
+	}
+
+	/** What pushed {@code body} has told of it itself (a shove, a bash, a kick): it isn't told again for the stagger. */
+	static void told(LivingEntity body) {
+		SEEN.remove(body);
+	}
+
 	private static void tick(MinecraftServer server) {
+		if (!SEEN.isEmpty()) {
+			SEEN.forEach((body, seen) -> com.jaymoskitchen.ragdoll.BalanceShoves.shove(body, seen.x(), STEP_LIFT, seen.z(), 0.6,
+				seen.strength(), seen.ticks()));
+			SEEN.clear();
+		}
 		if (REELING.isEmpty()) {
 			return;
 		}

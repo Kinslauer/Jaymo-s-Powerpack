@@ -578,6 +578,17 @@ public final class RagdollBody {
 	}
 
 	/**
+	 * Takes this speed along the ground (blocks a tick) from the whole body: something holds it back. Unlike a {@link #shove}, that
+	 * doesn't wake it: what only ever slows a body lets it come to rest.
+	 */
+	public void brake(double vx, double vz) {
+		for (int i = 0; i < rig.count; i++) {
+			px[i] += vx;
+			pz[i] += vz;
+		}
+	}
+
+	/**
 	 * Adds a speed (blocks a tick) to one point (a blast throwing each part its own way, harder the nearer it is, which
 	 * tumbles the body).
 	 */
@@ -1121,6 +1132,9 @@ public final class RagdollBody {
 		}
 
 		if (solid) {
+			if (gravity > 0.0F) {
+				unseat();
+			}
 			rigid.step(this, world, gravity);
 			steppedSolid = !rigid.failed();
 			if (rigid.failed()) {
@@ -1203,6 +1217,35 @@ public final class RagdollBody {
 			rescale(pinned ? GROUND_DAMP * PIN_DAMP : GROUND_DAMP);
 		}
 		settleCheck(-1.0);
+	}
+
+	/**
+	 * A limp horse (or its like: see HORSES) that comes down on its rump can stand there, balanced on that and its hind legs, for
+	 * seconds. Nothing in it holds it up: once it has hardly moved (blocks a tick) for some ticks with its shoulders so far over
+	 * its rump (the sine), they go over to the side they already lean to, this much faster each tick (blocks a tick).
+	 */
+	private static final double UNSEAT_UP = 0.3, UNSEAT_SLOW = 0.16, UNSEAT = 0.1;
+	private static final int UNSEAT_TICKS = 4;
+	private static final java.util.Set<String> HORSES = java.util.Set.of("minecraft:horse", "minecraft:donkey", "minecraft:mule",
+		"minecraft:skeleton_horse", "minecraft:zombie_horse");
+	private int seated;
+
+	private void unseat() {
+		if (rig.measure == null || !HORSES.contains(rig.measure) || gripped() || pinned) {
+			return;
+		}
+		float[] f = frame();
+		double[] v = speed();
+		boolean sits = grounded && f[4] > UNSEAT_UP && Math.abs(f[1]) < 0.5F && v[0] * v[0] + v[1] * v[1] + v[2] * v[2] < UNSEAT_SLOW * UNSEAT_SLOW;
+		seated = sits ? seated + 1 : 0;
+		if (seated <= UNSEAT_TICKS) {
+			return;
+		}
+		// (right side up: it lies over on its left; dead upright, the same way every time for a body facing so)
+		double by = (Math.abs(f[1]) > 0.02F ? -Math.signum(f[1]) : f[0] >= 0.0F ? 1.0 : -1.0) * UNSEAT;
+		// (one of its shoulders: the trunk takes it there, high up, and turns over its rump)
+		int high = y[RagdollRig.FRONT_RIGHT] > y[RagdollRig.FRONT_LEFT] ? RagdollRig.FRONT_RIGHT : RagdollRig.FRONT_LEFT;
+		rigid.struck(high, f[0] * by, 0.0, f[2] * by);
 	}
 
 	/** Asleep or not, after a tick's step. */

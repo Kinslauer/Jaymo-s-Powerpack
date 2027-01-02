@@ -44,6 +44,11 @@ public final class WornPose {
 		state.setData(BODY, pose);
 	}
 
+	/** Whether {@link #fit} gives what is worn the pose the body was left in. */
+	public static boolean kept(EntityRenderState state) {
+		return state.getData(BODY) != null;
+	}
+
 	/** After {@code worn} has set itself up for {@code state}: the body's kept pose, and MCA's head size. */
 	public static void fit(HumanoidModel<?> worn, EntityRenderState state) {
 		PartPose[] body = state.getData(BODY);

@@ -15,7 +15,7 @@ public final class NanoLook {
 	@SuppressWarnings({"unchecked", "rawtypes"})
 	public static void pose(final net.minecraft.client.model.Model model, final Object state) {
 		model.setupAnim(state);
-		com.jaymospowers.client.ModelPoses.apply(model, state);
+		com.jaymospowers.client.ModelPoses.applyDrawn(model, state);
 	}
 
 	/**
