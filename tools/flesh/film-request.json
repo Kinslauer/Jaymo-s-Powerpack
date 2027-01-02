@@ -1,29 +1,11 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "95d4e06f10ac451adfb5ac81ab42e23d80f517f2",
- "cases": [],
- "census": {
-  "ref": "0956f97627f31c9502d2a674779455103c5c146a",
-  "ids": [],
-  "make": {
-   "state.standing": "living",
-   "fall.limp_up": "living"
-  },
-  "only": [
-   "alexsmobs.*",
-   "naturalist.*",
-   "cubeanimals.*",
-   "reanimal.*",
-   "friendsandfoes.*",
-   "bearminimum.*",
-   "mutantmonsters.*",
-   "alexscaves.*"
-  ],
-  "sides": [
-   "old",
-   "new"
-  ],
-  "jobs": 3
- }
+ "new": "aa617d9e467cedb3dd7d972cb6cdcc56a543ca46",
+ "cases": [
+  "y_fall_*",
+  "y_stairs_froglin",
+  "x_fall_sentry"
+ ],
+ "cases_per_job": 4
 }
