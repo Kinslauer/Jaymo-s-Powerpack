@@ -161,9 +161,7 @@ final class FleshCheck {
 			case "bash", "kick", "posture" -> this.due(tick, 10, act + " moves nobody", s -> !s.state.equals(was.state) || s.at.distanceTo(was.at) > 0.02);
 			case "shoved" -> {
 				this.due(tick, 10, "the shove moves nobody", s -> s.at.distanceTo(was.at) > 0.02);
-				if (this.alone) {
-					this.due(tick, 10, "the shoved player never catches their balance", s -> s.clip.contains("CATCHING"));
-				}
+				this.due(tick, 10, "whoever is shoved never catches their balance", s -> s.clip.contains("CATCHING"));
 			}
 			case "limp" -> this.due(tick, 5, "it never goes limp", s -> s.state.matches("limp|rising|dead"));
 			case "crawl" -> {

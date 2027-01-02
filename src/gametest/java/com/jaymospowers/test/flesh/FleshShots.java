@@ -472,7 +472,7 @@ public class FleshShots implements FabricClientGameTest {
 						}
 					} else {
 						final Entity it = client.level.getEntity(now[0]);
-						final String clip = FleshDragons.is(it) ? FleshDragons.shows(client, it) : "";
+						final String clip = FleshDragons.is(it) ? FleshDragons.shows(client, it) : Mods.catching(it) ? "CATCHING" : "";
 						if (!clip.equals(this.clip)) {
 							System.out.println("[flesh] " + id + " tick " + f + ": " + clip);
 							this.clip = clip;

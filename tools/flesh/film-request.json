@@ -1,14 +1,14 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "47e84e79ece810c7677af1084245539931bdc4f6",
+ "new": "00b4c008795a05b8cb79e104097ac36b612292e5",
  "cases": [
-  "f_cow_run",
-  "f_horse_run",
-  "f_wolf_run",
-  "f_pig_run",
-  "f_calf_run",
-  "f_cow_side"
+  "g_folk_stays_up",
+  "g_child_stays_up",
+  "g_guard_stays_up",
+  "g_folk_shove",
+  "g_guard_shove",
+  "g_folk_limp"
  ],
  "cases_per_job": 3
 }
