@@ -1,10 +1,26 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "9d492c513b4acaffefa27faf83b58c0ff3c4f1ca",
+ "new": "db0b8591ee811a504e21e9b6b65f9bc10ff79549",
  "cases": [
-  "h_zephyrus_walk",
-  "h_atroxiia_walk"
+  "f_cow_run",
+  "f_horse_run",
+  "f_wolf_run",
+  "f_cow_side",
+  "f_wolf_side",
+  "f_horse_side",
+  "g_sneak_bare",
+  "g_turn_spot",
+  "b_corpse",
+  "a_kick_stairs",
+  "w_sneak_epic",
+  "w_coat_epic",
+  "w_two_epic",
+  "w_greatsword_epic",
+  "w_sneak_immersive",
+  "g_sneak_fantasy",
+  "e_fantasy_sword",
+  "e_fantasy_greatsword"
  ],
  "cases_per_job": 3
 }
