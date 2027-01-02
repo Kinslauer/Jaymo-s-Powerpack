@@ -38,8 +38,8 @@ public final class Recorder {
 	public record Box(int entity, String path, String layer, String texture, int n, float[] bounds, float[] shown, double[] matrix) {
 	}
 
-	/** Whose drawing something was submitted in, and whether it's an item held or worn by them. */
-	public record Tag(int entity, boolean item) {
+	/** Whose drawing something was submitted in, whether it's an item held or worn by them, and the Dark Scythe's cubes that came with it (or null). */
+	public record Tag(int entity, boolean item, List<ScytheMesh.Drawn> scythe) {
 	}
 
 	public static boolean on;
@@ -78,6 +78,7 @@ public final class Recorder {
 		TAGS.clear();
 		BODY.clear();
 		DRAWING.clear();
+		ScytheMesh.take();
 		inItem = 0;
 		now = null;
 		on = true;
@@ -112,9 +113,14 @@ public final class Recorder {
 
 	/** Something was submitted: remember in whose drawing. */
 	public static void submitted(final Object submit) {
-		if (on && !DRAWING.isEmpty() && WATCHED.contains(DRAWING.peek())) {
-			TAGS.put(submit, new Tag(DRAWING.peek(), inItem > 0));
+		if (watching()) {
+			TAGS.put(submit, new Tag(DRAWING.peek(), inItem > 0, submit instanceof net.minecraft.client.renderer.feature.CustomFeatureRenderer.Submit ? ScytheMesh.take() : null));
 		}
+	}
+
+	/** Whether what is submitted now is a watched body's. */
+	static boolean watching() {
+		return on && !DRAWING.isEmpty() && WATCHED.contains(DRAWING.peek());
 	}
 
 	// ---- drawing
@@ -274,6 +280,73 @@ public final class Recorder {
 		}
 	}
 
+	/** A limb the Dark Scythe bends, drawn by that mod: each of its boxes as the one above the joint and the one below it. */
+	public static void limb(final ModelPart part, final PoseStack pose, final float angle, final float joint) {
+		if (now == null || !part.visible || part.skipDraw) {
+			return;
+		}
+		final PoseStack at = new PoseStack();
+		at.last().pose().set(pose.last().pose());
+		part.translateAndRotate(at);
+		final List<ModelPart.Cube> cubes = ((PartAccessor) (Object) part).flesh$cubes();
+		for (int n = 0; n < cubes.size(); n++) {
+			// (that mod draws a box by its sides: one that has none, as a knee of ours, is nowhere to be seen)
+			if (cubes.get(n).polygons.length > 0) {
+				folded(PATHS.getOrDefault(part, "loose"), layer(), n, bounds(cubes.get(n)), shown(cubes.get(n)), at.last().pose(), new Matrix4f(), angle, joint / 16.0F,
+					(angle > 0.0F ? -2.0F : 2.0F) / 16.0F);
+			}
+		}
+	}
+
+	/**
+	 * A box of a limb bent at {@code joint} about its near or far {@code edge}, as that mod cuts them: what is above the joint, and
+	 * below it, turned, as path + "/shin". Cut square, as in {@link #bent}. {@code axes}: the box's own in the limb.
+	 */
+	private static void folded(final String path, final String layer, final int n, final float[] b, final float[] d, final Matrix4f bone, final Matrix4f axes,
+		final float angle, final float joint, final float edge) {
+		final Matrix4f whole = new Matrix4f(bone).mul(axes);
+		if (angle == 0.0F) {
+			add(path, layer, n, b, d, whole);
+			return;
+		}
+		final Matrix4f low = new Matrix4f(bone).translate(0.0F, joint, edge).rotateX(angle).translate(0.0F, -joint, -edge).mul(axes);
+		// the heights of its corners, and which of its own axes stands most upright
+		final float[] up = {axes.m01(), axes.m11(), axes.m21()};
+		float least = axes.m31(), most = axes.m31(), middle = axes.m31();
+		int along = 0;
+		for (int i = 0; i < 3; i++) {
+			least += Math.min(up[i] * b[i], up[i] * b[i + 3]);
+			most += Math.max(up[i] * b[i], up[i] * b[i + 3]);
+			along = Math.abs(up[i]) > Math.abs(up[along]) ? i : along;
+		}
+		if (most <= joint + 1.0E-4F || least >= joint - 1.0E-4F) {
+			add(least >= joint - 1.0E-4F ? path + BELOW : path, layer, n, b, d, least >= joint - 1.0E-4F ? low : whole);
+			return;
+		}
+		for (int i = 0; i < 3; i++) {
+			middle += i == along ? 0.0F : up[i] * (b[i] + b[i + 3]) * 0.5F;
+		}
+		final float cut = Math.clamp((joint - middle) / up[along], b[along], b[along + 3]);
+		final boolean down = up[along] > 0.0F;
+		add(path, layer, n, kept(b, along, cut, !down), kept(d, along, cut, !down), whole);
+		add(path + BELOW, layer, n, kept(b, along, cut, down), kept(d, along, cut, down), low);
+	}
+
+	private static final String BELOW = "/shin";
+
+	/** The part of {@code d} past {@code cut} on one of its axes, or short of it: all zero if there's none. */
+	private static float[] kept(final float[] d, final int axis, final float cut, final boolean past) {
+		if (d == null) {
+			return null;
+		}
+		if (past ? d[axis + 3] <= cut : d[axis] >= cut) {
+			return new float[6];
+		}
+		final float[] out = d.clone();
+		out[past ? axis : axis + 3] = past ? Math.max(d[axis], cut) : Math.min(d[axis + 3], cut);
+		return out;
+	}
+
 	private static Object read(final Class<?> type, final Object from, final String name) throws ReflectiveOperationException {
 		final java.lang.reflect.Field field = type.getDeclaredField(name);
 		field.setAccessible(true);
@@ -353,6 +426,17 @@ public final class Recorder {
 	}
 
 	public static void free(final VertexConsumer consumer, final PoseStack.Pose pose) {
+		if (now != null && now.scythe != null) {
+			final String its = texture;
+			for (ScytheMesh.Drawn each : now.scythe) {
+				texture = each.texture();
+				folded(each.path(), each.layer(), each.n(), each.bounds(), each.shown(), each.bone(), each.axes(), each.angle(), each.joint(), each.edge());
+			}
+			texture = its;
+		}
+		if (now != null && texture.startsWith(ScytheMesh.PICTURES)) {
+			return;
+		}
 		if (now == null || !(consumer instanceof Catcher caught) || drawn > 0 || caught.size == 0) {
 			return;
 		}

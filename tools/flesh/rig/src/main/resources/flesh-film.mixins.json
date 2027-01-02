@@ -29,6 +29,9 @@
 		"MomentMixin",
 		"PartAccessor",
 		"PartMixin",
+		"ScytheBendMixin",
+		"ScytheSuitMixin",
+		"ScytheWeaponMixin",
 		"TiltMixin",
 		"TimerMixin",
 		"ViewMixin"

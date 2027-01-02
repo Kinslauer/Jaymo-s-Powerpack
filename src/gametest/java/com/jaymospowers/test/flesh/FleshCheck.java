@@ -159,6 +159,12 @@ final class FleshCheck {
 		}
 		switch (act) {
 			case "bash", "kick", "posture" -> this.due(tick, 10, act + " moves nobody", s -> !s.state.equals(was.state) || s.at.distanceTo(was.at) > 0.02);
+			case "shoved" -> {
+				this.due(tick, 10, "the shove moves nobody", s -> s.at.distanceTo(was.at) > 0.02);
+				if (this.alone) {
+					this.due(tick, 10, "the shoved player never catches their balance", s -> s.clip.contains("CATCHING"));
+				}
+			}
 			case "limp" -> this.due(tick, 5, "it never goes limp", s -> s.state.matches("limp|rising|dead"));
 			case "crawl" -> {
 				final boolean down = !move.has("down") || move.get("down").getAsInt() > 0;
@@ -209,7 +215,7 @@ final class FleshCheck {
 					case "attack" -> {
 						if (Mods.POWERS) {
 							// (with the guard up it's a shield bash, which is no stroke: whoever it's for is moved by it, or with nobody there it's seen on the player)
-							this.due(tick, was.myGuard ? 12 : 8, "the blow never starts", s -> s.clip.matches(".*(ATTACK|PLUNGE|AERIAL).*")
+							this.due(tick, was.myGuard ? 12 : 8, "the blow never starts", s -> s.clip.matches(".*(ATTACK|PLUNGE|AERIAL|SCYTHE).*")
 								|| was.myGuard && this.alone && s.clip.contains("BASH")
 								|| was.myGuard && (!s.state.equals(was.state) || s.at.distanceTo(was.at) > 0.02));
 						}

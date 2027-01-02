@@ -52,6 +52,11 @@ final class Quads {
 		return out;
 	}
 
+	/** All of them as one box. */
+	static Piece whole(final List<float[]> quads) {
+		return turned(quads);
+	}
+
 	private static int find(final int[] root, final int i) {
 		int at = i;
 		while (root[at] != at) {

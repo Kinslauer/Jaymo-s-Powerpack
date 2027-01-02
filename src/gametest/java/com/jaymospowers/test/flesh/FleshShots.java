@@ -196,6 +196,7 @@ public class FleshShots implements FabricClientGameTest {
 		for (String command : List.of("clear @a", "weather clear", "time set noon")) {
 			this.server.runCommand(command);
 		}
+		ScytheMesh.noTrail();
 		final FleshCheck check = new FleshCheck();
 		this.strokes = this.strokeWait = this.turns = this.faces = 0;
 		this.server.runOnServer(s -> {
@@ -463,7 +464,8 @@ public class FleshShots implements FabricClientGameTest {
 					if (Mods.POWERS && (isPlayer || other >= 0)) {
 						// (which of its clips the fighter is in, in the log as it changes)
 						final Object anim = Mods.call("com.jaymospowers.client.fight.SwingAnim", "get", client.player);
-						final String clip = (anim == null ? "none" : Mods.get(anim, "state") + " " + Mods.get(anim, "motion") + " guard " + Mods.get(anim, "guard")) + (bashing(client, anim) ? " BASH" : "");
+						final String clip = (anim == null ? "none" : Mods.get(anim, "state") + " " + Mods.get(anim, "motion") + " guard " + Mods.get(anim, "guard")) + (bashing(client, anim) ? " BASH" : "")
+							+ ScytheMesh.shows(client.player) + (isPlayer && Mods.catching(client.player) ? " CATCHING" : "");
 						if (!clip.equals(this.clip)) {
 							System.out.println("[flesh] " + id + " tick " + f + ": " + clip);
 							this.clip = clip;
@@ -727,6 +729,14 @@ public class FleshShots implements FabricClientGameTest {
 				this.turnBy = (float) number(move, "by", 9);
 				this.turns = (int) number(move, "ticks", 10);
 			}
+			// shoved at so many blocks a tick, and catching their balance for so long: what a bash does to whoever it meets, with nobody there to give it
+			case "shoved" -> this.server.runOnServer(s -> {
+				final LivingEntity it = (LivingEntity) me.level().getEntity(body);
+				final double x = number(move, "x", 0), y = number(move, "y", 0.1), z = number(move, "z", -0.4);
+				it.push(x, y, z);
+				it.syncVelocity = true;
+				Mods.must("com.jaymoskitchen.ragdoll.BalanceShoves", "shove", it, x, y, z, 0.6, (float) number(move, "strength", 0.5), (int) number(move, "reel", 20));
+			});
 			case "kick" -> this.server.runOnServer(s -> Mods.must("com.jaymoskitchen.pw.combat.Bash", "kick", me));
 			case "key" -> {
 				final KeyMapping key = this.key(text(move, "key", ""));
