@@ -631,6 +631,7 @@ public final class CrawlPose {
 			// (0.19.9) going down into the crawl or getting up: crouched, then onto the hands
 			PoseBlend.Frame f = new PoseBlend.Frame(h);
 			ProneTransition.pose(f, move, Boolean.TRUE.equals(state.getData(ProneTransition.SLIDE_KEY)));
+			lower(f, state, ProneTransition.lain(state));
 			track.apply(h, f, 1.6F);
 			return;
 		}
@@ -679,13 +680,11 @@ public final class CrawlPose {
 			return;
 		}
 		stroke(f, phase(crawl), moving(crawl), broken, crawl.downed() >= 0.0F, elbow(state, true), elbow(state, false), crawl.strength());
-		if (com.jaymospowers.client.fight.PoseGuard.stiff(state)) {
-			if (rightArm && !gunArm(state, true)) {
-				plateOut(f, PoseBlend.RIGHT_ARM, 1.0F);
-			}
-			if (leftArm && !gunArm(state, false)) {
-				plateOut(f, PoseBlend.LEFT_ARM, -1.0F);
-			}
+		if (rightArm && over(state, crawl, true)) {
+			turnOver(f, PoseBlend.RIGHT_ARM, 1.0F, state);
+		}
+		if (leftArm && over(state, crawl, false)) {
+			turnOver(f, PoseBlend.LEFT_ARM, -1.0F, state);
 		}
 		if (crawl.downed() >= 0.0F) {
 			// (0.19.55) weakening, the arms tremble with the effort (still or crawling)
@@ -769,10 +768,10 @@ public final class CrawlPose {
 		if (prop > 0.0F && com.jaymospowers.client.power.web.FirstPersonCompat.isCameraBody(state)) {
 			// (in your own view the elbows up by your face would fill both sides of it: there they stay down by the chest)
 			if (!gunArm(state, true)) {
-				h.rightArm.xRot += PROP_ARMS * prop * track.amount();
+				h.rightArm.xRot += (over(state, crawl, true) ? -PROP_ARMS : PROP_ARMS) * prop * track.amount();
 			}
 			if (!gunArm(state, false)) {
-				h.leftArm.xRot += PROP_ARMS * prop * track.amount();
+				h.leftArm.xRot += (over(state, crawl, false) ? -PROP_ARMS : PROP_ARMS) * prop * track.amount();
 			}
 		}
 	}
@@ -914,10 +913,10 @@ public final class CrawlPose {
 			-Mth.clamp(state.yRot * Mth.DEG_TO_RAD, -GUN_YAW, GUN_YAW) - blade, up);
 		// (empty hands and one-handed things: the arms reach down to the ground from the raised shoulders)
 		if (!gunArm(state, true)) {
-			f.add(PoseBlend.RIGHT_ARM, -PROP_ARMS * lift);
+			f.add(PoseBlend.RIGHT_ARM, over(state, crawl, true) ? PROP_ARMS * lift : -PROP_ARMS * lift);
 		}
 		if (!gunArm(state, false)) {
-			f.add(PoseBlend.LEFT_ARM, -PROP_ARMS * lift);
+			f.add(PoseBlend.LEFT_ARM, over(state, crawl, false) ? PROP_ARMS * lift : -PROP_ARMS * lift);
 		}
 		return lift;
 	}
@@ -1032,20 +1031,77 @@ public final class CrawlPose {
 		}
 	}
 
+	/** How near straight ahead an arm in stiff plates lies, as far as the sweep of any other goes past its own nearest (radians, and a share of it). */
+	private static final float PLATED_OUT = 0.2F, PLATED_SWEEP = 0.3F;
+
+	/**
+	 * Going down into the crawl or getting up from it, the arms, the chest and the head already as far ({@code w}) as they'll be lying: planted
+	 * straight down under the shoulders to the end, the arms stood in the ground.
+	 */
+	private static void lower(PoseBlend.Frame f, AvatarRenderState state, float w) {
+		State crawl = state.getData(KEY);
+		for (int i = 0; i < 2 && w > 0.0F; i++) {
+			boolean right = i == 0;
+			int arm = right ? PoseBlend.RIGHT_ARM : PoseBlend.LEFT_ARM;
+			if (crawl != null && (crawl.broken() & (right ? Dismember.RIGHT_ARM : Dismember.LEFT_ARM)) != 0) {
+				continue;
+			}
+			float[] planted = {f.get(arm), f.get(arm + 1), f.get(arm + 2)};
+			armOnto(f, arm, 0.0F, 0.0F, elbow(state, right), right ? 1.0F : -1.0F, 1.0F);
+			boolean over = gunArm(state, right) || over(state, crawl, right);
+			if (over) {
+				turnOver(f, arm, right ? 1.0F : -1.0F, state);
+			}
+			f.add(arm, over ? PROP_ARMS * PROP : -PROP_ARMS * PROP);
+			f.mix(arm, planted[0], planted[1], planted[2], 1.0F - w);
+		}
+		f.set(PoseBlend.HIP_PITCH, Mth.lerp(w, f.get(PoseBlend.HIP_PITCH), -PROP));
+		f.mix(PoseBlend.HEAD, -Mth.HALF_PI + PROP + Mth.clamp(state.xRot * Mth.DEG_TO_RAD, -GUN_PITCH, PROP_DOWN), 0.0F,
+			-Mth.clamp(state.yRot * Mth.DEG_TO_RAD, -GUN_YAW, GUN_YAW), w);
+	}
+
+	/** Whether someone is on the way down into the crawl by themselves, or up from it: no hand or foot is at one spot yet. */
+	public static boolean onTheWay(Object renderState) {
+		return renderState instanceof AvatarRenderState state && state.getData(ProneTransition.KEY) != null
+			&& !(state.getData(KEY) instanceof State crawl && (crawl.rise() >= 0.0F || crawl.downed() >= 0.0F));
+	}
+
 	/** A weapon in a hand lying down is turned in the fist, up off the ground by this much over level (radians), at most so far past the arm's line. */
 	private static final float FLAT_UP = 0.06F, FLAT_MOST = 0.9F;
 
 	/** Whether {@code renderState} is down in the crawl, on its belly, with this arm straight along the ground: it's to be kept out of it ({@code PoseGuard}). */
 	public static boolean straightArm(Object renderState, boolean right) {
+		if (renderState instanceof AvatarRenderState down && onTheWay(down)) {
+			return ProneTransition.lain(down) > 0.0F && !elbow(down, right) && !gunArm(down, right)
+				&& !(down.getData(KEY) instanceof State crawl && (crawl.broken() & (right ? Dismember.RIGHT_ARM : Dismember.LEFT_ARM)) != 0);
+		}
 		return renderState instanceof AvatarRenderState state && state.isVisuallySwimming && state.getData(KEY) instanceof State crawl && crawl.back() < 0.5F
 			&& crawl.rise() < 0.0F && crawl.roll() == null && (crawl.broken() & (right ? Dismember.RIGHT_ARM : Dismember.LEFT_ARM)) == 0
 			&& !elbow(state, right) && !gunArm(state, right) && state.getData(ProneTransition.KEY) == null
 			&& com.jaymospowers.client.wounds.WallSit.taken(state) <= 0.0F;
 	}
 
-	/** The same arm turned half round its own length, as if it had gone up in front and not out to the side: the plate on its shoulder stays outside and off the head. */
-	private static void plateOut(PoseBlend.Frame f, int arm, float side) {
-		f.set(arm, -Mth.PI - f.get(arm), f.get(arm + 1), f.get(arm + 2) - side * Mth.PI);
+	/**
+	 * Whether this arm lies the other way up ({@link #turnOver}): straight, in stiff plates or with something in its hand, and the body not
+	 * downed (who gets up from it by other poses).
+	 */
+	private static boolean over(AvatarRenderState state, @Nullable State crawl, boolean right) {
+		return !gunArm(state, right) && (com.jaymospowers.client.fight.PoseGuard.stiff(state)
+			|| !elbow(state, right) && (crawl == null || crawl.downed() < 0.0F));
+	}
+
+	/**
+	 * A straight arm turned half round its own length, as if it had gone up in front and not out to the side: the plate on its shoulder stays
+	 * outside and off the head, and a blade comes down with the arm level all the way. In stiff plates it lies nearer straight ahead: out to
+	 * the side, the plate on the shoulder turns into the chest's.
+	 */
+	private static void turnOver(PoseBlend.Frame f, int arm, float side, AvatarRenderState state) {
+		float out = Mth.PI - side * f.get(arm + 2);
+		if (com.jaymospowers.client.fight.PoseGuard.stiff(state)) {
+			out = PLATED_OUT + PLATED_SWEEP * (out - STRAIGHT_OUT);
+			f.raw[arm + 2] *= PLATED_SWEEP;
+		}
+		f.set(arm, -Mth.PI - f.get(arm), f.get(arm + 1), -side * out);
 		f.raw[arm] = -f.raw[arm];
 	}
 
@@ -1058,7 +1114,8 @@ public final class CrawlPose {
 			return;
 		}
 		State crawl = state.getData(KEY);
-		float w = Math.min(state.swimAmount, track.amount()) * (1.0F - com.jaymospowers.client.wounds.WallSit.taken(state));
+		boolean onTheWay = onTheWay(state);
+		float w = (onTheWay ? track.amount() : Math.min(state.swimAmount, track.amount())) * (1.0F - com.jaymospowers.client.wounds.WallSit.taken(state));
 		if (crawl != null) {
 			w *= (1.0F - crawl.back()) * (1.0F - PoseBlend.seg(crawl.rise(), 0.0F, PUSH_SHARE * 0.6F));
 		}
@@ -1067,9 +1124,10 @@ public final class CrawlPose {
 		}
 		// (up as the arm sees it: down the arm is +y, out of the back of the hand +z)
 		Vector3f up = pose.last().pose().getNormalizedRotation(new org.joml.Quaternionf()).conjugate().transform(new Vector3f(0.0F, 1.0F, 0.0F));
-		// (or out of its front, an arm turned over: {@link #plateOut})
-		float back = Mth.clamp(up.z * 3.0F, -1.0F, 1.0F);
-		float over = back * Mth.clamp((float) Math.atan2(-up.y, Math.max(Math.abs(up.z), 0.01F)) + FLAT_UP, 0.0F, FLAT_MOST);
+		// (or out of its front, an arm turned over: {@link #turnOver}; then it's level from hanging straight down on)
+		float back = onTheWay || over(state, crawl, right) ? -1.0F : Mth.clamp(up.z * 3.0F, -1.0F, 1.0F);
+		float over = back * Mth.clamp((float) Math.atan2(-up.y, Math.max(back == -1.0F ? -up.z : Math.abs(up.z), 0.01F)) + FLAT_UP, 0.0F,
+			back == -1.0F ? Mth.HALF_PI : FLAT_MOST);
 		float side = (right ? -1.0F : 1.0F) / 16.0F;
 		pose.translate(side, FIST / 16.0F, -2.0F / 16.0F);
 		pose.rotate(Axis.XP.rotation((Mth.HALF_PI + over) * w));
@@ -1297,10 +1355,21 @@ public final class CrawlPose {
 	 * back the knees bend up so the heels sit on it.
 	 */
 	public static void bendLimbs(Model<?> model, Object renderState) {
-		if (!(renderState instanceof AvatarRenderState state) || !(model instanceof HumanoidModel<?> h) || !state.isVisuallySwimming) {
+		if (!(renderState instanceof AvatarRenderState state) || !(model instanceof HumanoidModel<?> h) || !state.isVisuallySwimming && !onTheWay(state)) {
 			return;
 		}
 		State crawl = state.getData(KEY);
+		if (onTheWay(state)) {
+			// (the forearms fold in as the hands go out to where they'll lie)
+			PoseBlend.Track down = BLEND.peek(state.id);
+			float fold = down == null ? 0.0F : arm(0.0F, 0.0F, true).elbow() * ProneTransition.lain(state) * down.amount();
+			int limp = crawl == null ? 0 : crawl.broken();
+			bendArms(h, state, elbow(state, true) && (limp & Dismember.RIGHT_ARM) == 0 ? fold : 0.0F,
+				elbow(state, false) && (limp & Dismember.LEFT_ARM) == 0 ? -fold : 0.0F);
+			KneeBend.bend(h.rightLeg, ProneTransition.knee(state, h.rightLeg.xRot));
+			KneeBend.bend(h.leftLeg, ProneTransition.knee(state, h.leftLeg.xRot));
+			return;
+		}
 		if (crawl != null && crawl.ground() != null && !crawl.out() && crawl.roll() == null) {
 			GroundRise g = crawl.ground();
 			if ((crawl.broken() & Dismember.RIGHT_LEG) == 0) {

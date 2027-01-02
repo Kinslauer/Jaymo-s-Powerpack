@@ -506,7 +506,11 @@ public final class SwingAnim {
 		if (kicking()) {
 			return kickPose(clip, motionTime, limbSwing, tick);
 		}
-		clip.sample(sampleTime(this.motion, clip, motionTime, limbSwing), this.pose);
+		if (striking() && !this.waits && !this.ownView && this.style != com.jaymospowers.fight.Style.FIST) {
+			gathered(clip, motionTime, this.rate, this.pose);
+		} else {
+			clip.sample(sampleTime(this.motion, clip, motionTime, limbSwing), this.pose);
+		}
 		if (this.running && striking()) {
 			com.jaymospowers.fight.Strings.runningPose(this.pose, motionTime);
 		}
@@ -632,6 +636,32 @@ public final class SwingAnim {
 		float weight = t * t * (3 - 2 * t);
 		for (int i = 1; i < CHANNELS; i++) {
 			this.pose[i] = Mth.lerp(weight, this.pose[i], target[i]);
+		}
+	}
+
+	/** How long before its time a weapon's stroke, as others see it, starts to go where the clip goes, and how long after it comes to rest (ticks). */
+	private static final float GATHER = 0.8F;
+
+	/**
+	 * {@code clip} at {@code time}, each part of it setting off a little sooner and coming to rest a little later: a thrust that
+	 * goes from drawn back to all the way out between two ticks is seen on its way. It's through its middle when it was, and the
+	 * blow lands when it did. {@code rate}: the clip's ticks to a game tick.
+	 */
+	static void gathered(Clip clip, float time, float rate, float[] pose) {
+		clip.sample(time, pose);
+		float round = Math.min(GATHER * rate, Math.min(time, clip.duration() - time));
+		if (round <= 0.0F) {
+			return;
+		}
+		float[] near = new float[CHANNELS];
+		for (int i = 1; i < CHANNELS; i++) {
+			pose[i] *= 0.5F;
+		}
+		for (int side = -1; side <= 1; side += 2) {
+			clip.sample(time + side * round, near);
+			for (int i = 1; i < CHANNELS; i++) {
+				pose[i] += near[i] * 0.25F;
+			}
 		}
 	}
 

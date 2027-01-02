@@ -66,6 +66,19 @@ public final class LimbBends {
 		return out;
 	}
 
+	/** How {@code state} folds each leg of {@code model}, as {@link #arms}: the right, then the left. */
+	public static float[] legs(HumanoidModel<?> model, Object state) {
+		float[] out = new float[6];
+		try {
+			lay(model, state);
+			read(model.rightLeg, out, 0);
+			read(model.leftLeg, out, 3);
+		} finally {
+			KneeBend.restore();
+		}
+		return out;
+	}
+
 	/**
 	 * After {@code poses} has gone to {@code model}'s right or left arm ({@code ModelPart.translateAndRotate}): on to its forearm, as
 	 * {@code state} has the elbow folded. For a piece worn past the elbow.

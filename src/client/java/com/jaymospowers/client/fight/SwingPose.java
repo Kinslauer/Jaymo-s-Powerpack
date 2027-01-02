@@ -462,7 +462,7 @@ public final class SwingPose {
 	}
 
 	/** Where {@link #submitItem} draws a weapon, in the model's space (blocks). */
-	private static org.joml.Matrix4f line(ItemStackRenderState item, org.joml.Vector3f grip, Quaternionf blade) {
+	static org.joml.Matrix4f line(ItemStackRenderState item, org.joml.Vector3f grip, Quaternionf blade) {
 		PoseStack at = new PoseStack();
 		at.translate(grip.x / 16.0F, grip.y / 16.0F, grip.z / 16.0F);
 		at.rotate(blade);
@@ -480,15 +480,7 @@ public final class SwingPose {
 		if (item.isEmpty()) {
 			return null;
 		}
-		org.joml.Matrix4f line = line(item, new org.joml.Vector3f(), new Quaternionf());
-		float[] ends = {0.0F, 0.0F};
-		org.joml.Vector3f at = new org.joml.Vector3f();
-		item.visitExtents(p -> {
-			float z = line.transformPosition(at.set(p)).z * 16.0F;
-			ends[0] = Math.max(ends[0], -z);
-			ends[1] = Math.max(ends[1], z);
-		});
-		return ends[0] + ends[1] <= 0.0F || ends[0] > 64.0F || ends[1] > 64.0F ? null : new ShaftClear.Reach(ends[0], ends[1]);
+		return Extent.of(item);
 	}
 
 	/** The weapon in the main hand, drawn along the rig's blade; true if drawn (the layer's own drawing skipped). */

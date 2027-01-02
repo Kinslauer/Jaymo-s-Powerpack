@@ -11,6 +11,9 @@ public interface ItemStateLayersAccessor {
 	@Accessor("layers")
 	ItemStackRenderState.LayerRenderState[] jaymospowers$layers();
 
+	@Accessor("activeLayerCount")
+	int jaymospowers$count();
+
 	@Accessor("displayContext")
 	ItemDisplayContext jaymospowers$context();
 }

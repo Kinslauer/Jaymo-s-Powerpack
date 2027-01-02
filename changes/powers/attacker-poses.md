@@ -23,13 +23,21 @@
 - **Going down to crawl or swim**: the arms no longer swing half round through the ground. The game's own swimming stroke turned them over under the pose.
 - **Crawling with something in hand, or in stiff armour**: the straight arms go out to the side, clear of the head, and stay up off a flat floor. A
   weapon points on along the arm, flat; it stood in the ground.
+- **Going down to crawl and getting up**: arms, chest, head and weapon go over to the lying pose on the way, not when it's over; the arms and the
+  blade went through the ground first. The knees give as the body sinks. A second hand lets go of a long weapon plainly and lies flat.
+- **Feet stay put**: a player or armed mob that stands keeps each foot where it is on the ground and takes a short step when its pose wants it
+  elsewhere. Sneaking no longer pushes the feet along or into the ground: the knees bend for it. Where the body is, and what can hit it, is unchanged.
+- **Blows** start and stop over a moment, not in one frame. They land at the same tick as before.
+- **Two-handed blows**: the forearms go less deep into each other, elbows bend no faster than an arm does, and a wide guard stays out of the head.
+- **Fantasy Armor**: its boots go along with a bent knee, and its cape stays on the chest plate in any pose.
 - **Cost**: a long weapon's way out of the body is looked for about once a tick, not every frame, and not at all more than 48 blocks away.
 - **Gauntlets, web shooters, the web shield and the xenoform band** go along with a bent elbow.
 - **Mobs with a shield** now hold it up in their guard, in the same stance as a player.
 - **Legs stay out of a stair or block** beside the body: a wide stance's foot is drawn in under its hip.
 - Only the drawing changed: `Shields`, `Guard` and `BodyRig` are as they were.
-- `PoseGuard`, `PoseEase`, `ArmClear`, `HeldArms`, `TwoHands`, `ShaftClear`, `StepClear`, `TurnedBox`, `MobSwingPose`, `ShieldDraw`, `SwingPose`, `SwingItemInHandLayerMixin`, `ItemLayerAccessor`,
-  `HitReactionsClient`, `HitPoseModelFeatureRendererMixin`, `PoseLayersLivingEntityRendererMixin`, `ModelPoses`, `GeoArmorPoseMixin`, `NanoLook`, `LimbBends`, `CrawlPose`, `PoseBlend`.
+- `PoseGuard`, `PoseEase`, `ArmClear`, `HeldArms`, `TwoHands`, `ShaftClear`, `StepClear`, `FootHold`, `Extent`, `TurnedBox`, `SwingAnim`, `MobSwingPose`, `ShieldDraw`, `SwingPose`, `SwingItemInHandLayerMixin`, `ItemLayerAccessor`,
+  `HitReactionsClient`, `HitPoseModelFeatureRendererMixin`, `PoseLayersLivingEntityRendererMixin`, `ModelPoses`, `GeoArmorPoseMixin`, `NanoLook`, `LimbBends`, `CrawlPose`, `ProneTransition`,
+  `PoseBlend`, `PoseTakeover`, `FantasyCapeMixin`, `ItemStateLayersAccessor`.
 - The blade and the handle are measured against the game's own shield shape only; other shields just get the smooth turn.
 - Compiled and checked by numbers on the clips and filmed poses; not built as a mod, and not played. Worn models (Fantasy Armor, nanites,
   wrist gear) were only read and compiled. Immersive Armors' capes and elytra still hang straight behind a turned body.

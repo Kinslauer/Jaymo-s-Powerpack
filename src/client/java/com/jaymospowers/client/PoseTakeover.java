@@ -235,7 +235,7 @@ public final class PoseTakeover {
 	 * but it isn't one of the poses a stance gives way to: a raised guard stays up on a body that staggers, and Kitchen's
 	 * balance itself gives way to those poses ({@link #posedOtherwise}, {@link #mobPosedOtherwise}).
 	 */
-	static boolean offBalance(net.minecraft.client.renderer.entity.state.EntityRenderState s) {
+	public static boolean offBalance(net.minecraft.client.renderer.entity.state.EntityRenderState s) {
 		if (!balanceLooked) {
 			balanceLooked = true;
 			try {

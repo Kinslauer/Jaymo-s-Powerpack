@@ -42,6 +42,8 @@ final class HeldArms {
 	/** What a weapon is kept out of: the chest, the head, and each leg's two halves. */
 	private static final TurnedBox[] BODY = {new TurnedBox(), new TurnedBox(), new TurnedBox(), new TurnedBox(), new TurnedBox(), new TurnedBox()};
 	private static final float[] THIGH = {-2, 1, -2, 2, BodyRig.KNEE, 2}, SHIN = {-2, BodyRig.KNEE, -2, 2, BodyRig.SOLE, 2};
+	/** What its guard is kept out of: the chest, the head, and both arms. */
+	private static final TurnedBox[] NEAR = new TurnedBox[6];
 	private static ShaftClear.@Nullable Reach reach, secondReach;
 	private static @Nullable Vector4f floor;
 	private static boolean blow;
@@ -157,7 +159,13 @@ final class HeldArms {
 		}
 		Vector3f way = ahead(now);
 		held.rig.grip.fma(HANDS.lay(track.hands, age, CLEAR, mine, others, held.rig.grip, held.rig.blade, way, now.turn[1], held.hold,
-			held.pose[com.jaymospowers.fight.anim.BodyClips.BRACE], left, from), way);
+			held.pose[com.jaymospowers.fight.anim.BodyClips.BRACE], left, from, reach), way);
+		if (reach != null) {
+			NEAR[0] = BODY[0].set(chest, now.at[1].x, now.at[1].y, now.at[1].z, now.turn[1]);
+			NEAR[1] = BODY[1].set(head, now.at[0].x, now.at[0].y, now.at[0].z, now.turn[0]);
+			HANDS.boxes(NEAR, 2);
+			SHAFT.roll(track.shaft, age, held.rig.grip, held.rig.blade, reach, NEAR, NEAR.length, blow);
+		}
 		track.fold[0] = ONE.bend;
 		track.fold[1] = OTHER.bend;
 		take(now);

@@ -68,6 +68,21 @@ final class FieryAnimations {
 		return clip != null && (clip.group().equals("stance") || clip.group().equals("guard") || clip.group().equals("recover"));
 	}
 
+	/** Whether two clips ({@code fiery_<stance>_...}) are of the same stance. */
+	private static boolean sameHold(FieryCombatClient.Clip one, FieryCombatClient.Clip two) {
+		return hold(one.id()).equals(hold(two.id()));
+	}
+
+	private static String hold(String id) {
+		for (String end : new String[] {"_base", "_move", "_idle", "_enter", "_recover", "_draw"}) {
+			int at = id.indexOf(end);
+			if (at >= 0) {
+				return id.substring(0, at);
+			}
+		}
+		return id;
+	}
+
 	private static void tick(Minecraft minecraft) {
 		if (minecraft.level == null) {
 			return;
@@ -96,8 +111,9 @@ final class FieryAnimations {
 			layer.forceAnimationReset();
 			int fade = previous == null ? 0 : previous.fade();
 			if (fade == 0 && readyPose(previous) && readyPose(clip)) {
-				// Raise a guard promptly. Give walking, idle and recovery a longer blend.
-				fade = clip.group().equals("guard") ? 2 : 3;
+				// Raise a guard promptly. Give walking, idle and recovery a longer blend, and another weapon in the hand (its
+				// stance can be right across the body) the longest.
+				fade = clip.group().equals("guard") ? 3 : previous.group().equals("stance") && !sameHold(previous, clip) ? 5 : 3;
 			}
 			if (fade > 0 && animation != null) {
 				// Fiery's 0.2 s blend out belongs to the finishing parry, not to the stance replacing it.

@@ -18,6 +18,7 @@ import net.minecraft.client.renderer.entity.state.PiglinRenderState;
 import net.minecraft.client.renderer.entity.state.SkeletonRenderState;
 import net.minecraft.client.renderer.entity.state.ZombieRenderState;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -37,6 +38,8 @@ public final class PoseEase {
 	/** Not seen for this long (ticks), a body starts afresh. */
 	private static final float LOST = 3.0F;
 	private static final int PARTS = 6, LEGS = 4, MOST = 256;
+	/** A leg's length, and how far out from under its hip a standing foot stays where it was (pixels): further, it'd hang over the ground. */
+	private static final float LEG = 12.0F, OUT = 4.0F;
 
 	/** A frame's share of the difference still to go, for its drawing. */
 	private record Laid(float[][] moved, Quaternionf[] turned, float weight, float legs) {
@@ -206,7 +209,11 @@ public final class PoseEase {
 
 	private static void lay(ModelPart[] parts, float[][] moved, Quaternionf[] turned, float weight, float legs) {
 		for (int i = 0; i < PARTS; i++) {
-			float w = i < LEGS ? weight : legs;
+			if (i >= LEGS && legs != weight) {
+				plant(parts[i], moved[i], turned[i], weight, legs);
+				continue;
+			}
+			float w = weight;
 			if (w <= 0.0F) {
 				continue;
 			}
@@ -216,5 +223,24 @@ public final class PoseEase {
 			part.z += moved[i][2] * w;
 			TrunkLean.turn(part, new Quaternionf().slerp(turned[i], w).mul(TrunkLean.turn(part)));
 		}
+	}
+
+	/** A leg that keeps its foot where it stood ({@code legs}) under a hip that goes along with the body ({@code weight}). */
+	private static void plant(ModelPart leg, float[] moved, Quaternionf turned, float weight, float legs) {
+		Quaternionf posed = TrunkLean.turn(leg), stood = new Quaternionf().slerp(turned, legs).mul(posed);
+		Vector3f along = stood.transform(new Vector3f(0.0F, LEG, 0.0F)), own = posed.transform(new Vector3f(0.0F, LEG, 0.0F));
+		float most = Math.max(OUT, Math.max((float) Math.hypot(along.x, along.z), (float) Math.hypot(own.x, own.z)));
+		float off = legs - weight, x = along.x + moved[0] * off, z = along.z + moved[2] * off, out = (float) Math.hypot(x, z);
+		if (along.y > 0.0F) {
+			float share = out > most ? most / out : 1.0F;
+			x *= share;
+			z *= share;
+			Vector3f to = new Vector3f(x, (float) Math.sqrt(Math.max(0.0F, LEG * LEG - x * x - z * z)), z);
+			stood.premul(new Quaternionf().rotationTo(along, to));
+		}
+		leg.x += moved[0] * weight;
+		leg.y += moved[1] * weight;
+		leg.z += moved[2] * weight;
+		TrunkLean.turn(leg, stood);
 	}
 }

@@ -109,7 +109,14 @@ public final class MobSwingPose {
 			float[] pose = new float[BodyClips.CHANNELS];
 			float since = entity.tickCount + partial - stroke.start;
 			int which = 16 + (stroke.start * 2 + (stroke.phase.state() == 1 ? 0 : 1) & 0xFFFFFF);
-			clip.sample(stroke.phase.held() ? stroke.phase.ahead() : since * Swing.pace(stroke.phase.paced(), move) + stroke.phase.ahead(), pose);
+			float pace = Swing.pace(stroke.phase.paced(), move);
+			if (stroke.phase.held()) {
+				clip.sample(stroke.phase.ahead(), pose);
+			} else if (stroke.phase.state() == 1 && style != Style.FIST) {
+				SwingAnim.gathered(clip, since * pace + stroke.phase.ahead(), pace, pose);
+			} else {
+				clip.sample(since * pace + stroke.phase.ahead(), pose);
+			}
 			if (stroke.phase.held()) {
 				SwingAnim.shake(pose, since, entity.tickCount + partial);
 			}

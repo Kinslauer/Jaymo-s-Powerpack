@@ -27,29 +27,91 @@ final class ShaftClear {
 	private static final float TURNS = 9.0F, MOVES = 2.0F;
 	/** It isn't looked for anew until this long after the last time (ticks): looking is most of the work. */
 	private static final float OFTEN = 0.9F;
-	/** Half as thick as a shaft is (pixels). */
-	private static final float THICK = 0.6F;
+	/** Nor while nothing has gone further than this since (pixels). */
+	private static final float STILL = 0.3F;
+	/** Half as thick as a shaft is (pixels), and half as wide: its picture runs slantwise, in steps. */
+	private static final float THICK = 0.6F, BROAD = 1.1F;
 	/** Not seen for this long (ticks), a weapon starts afresh. */
 	private static final float LOST = 3.0F;
 
+	private static final int SEEN = 25;
+
 	/** One weapon: how far it's turned and moved, and where that's going. */
 	static final class Track {
-		private float seen = Float.NaN, looked = Float.NaN;
+		private float seen = Float.NaN, looked = Float.NaN, rolledAt = Float.NaN, sought = Float.NaN, roll, rollTo;
 		private final Quaternionf turned = new Quaternionf(), to = new Quaternionf();
 		private final Vector3f moved = new Vector3f(), by = new Vector3f();
+		/** Where the weapon's ends and the body's middles were when it was last looked for. */
+		private final float[] stood = new float[SEEN];
 
 		void set(Track from) {
 			this.seen = from.seen;
 			this.looked = from.looked;
+			this.rolledAt = from.rolledAt;
+			this.sought = from.sought;
+			this.roll = from.roll;
+			this.rollTo = from.rollTo;
 			this.turned.set(from.turned);
 			this.to.set(from.to);
 			this.moved.set(from.moved);
 			this.by.set(from.by);
+			System.arraycopy(from.stood, 0, this.stood, 0, SEEN);
 		}
 	}
 
-	/** How far a weapon reaches ahead of the grip and behind it (pixels). */
-	record Reach(float ahead, float behind) {
+	/** How far a weapon reaches ahead of the grip and behind it, and its guard or head, if that's much wider: half as wide, and from where to where ahead (pixels). */
+	record Reach(float ahead, float behind, float wide, float from, float to) {
+		Reach(float ahead, float behind) {
+			this(ahead, behind, 0.0F, 0.0F, 0.0F);
+		}
+	}
+
+	/** The furthest a weapon is rolled about its own line and how finely that's looked for (degrees), how fast it's rolled (degrees a tick), and what a degree is worth in pixels of it in something, in a blow too. */
+	private static final int ROLL = 90, ROLLS = 15;
+	private static final float ROLLED = 30.0F, WORTH = 0.012F, STRUCK = 0.035F, COMING = 1.0F;
+
+	/** Rolls a weapon with a wide guard about its own line, as little as keeps that out of {@code things} ({@code count} of them): its edge leads a little less, and nothing else changes. */
+	void roll(Track track, float now, Vector3f grip, Quaternionf blade, Reach reach, TurnedBox[] things, int count, boolean blow) {
+		float passed = Math.abs(now - track.rolledAt);
+		boolean anew = !(passed <= LOST);
+		if (reach.wide() > 0.0F && (anew || !(Math.abs(now - track.sought) < OFTEN))) {
+			track.sought = now;
+			// (a little thicker than it is: it's seen coming)
+			this.box[1] = -THICK - COMING;
+			this.box[4] = THICK + COMING;
+			this.box[0] = -reach.wide();
+			this.box[3] = reach.wide();
+			this.box[2] = -reach.to();
+			this.box[5] = -reach.from();
+			float least = Float.MAX_VALUE, had = track.rollTo;
+			for (int i = 0; i <= 2 * ROLL / ROLLS; i++) {
+				float roll = ((i & 1) == 0 ? -1 : 1) * ((i + 1) / 2) * ROLLS, cost = Math.abs(roll) * (blow ? STRUCK : WORTH) + (anew ? 0.0F : Math.abs(roll - had) * WORTH);
+				if (cost >= least) {
+					continue;
+				}
+				this.held.set(this.box, grip.x, grip.y, grip.z, this.turned.set(blade).rotateZ(roll * Mth.DEG_TO_RAD));
+				float in = 0.0F;
+				for (int j = 0; j < count; j++) {
+					in += Math.max(0.0F, TurnedBox.into(things[j], this.held) - GRAZE);
+				}
+				if (cost + in < least) {
+					least = cost + in;
+					track.rollTo = roll;
+				}
+				if (i == 0 && in <= 0.0F) {
+					break;
+				}
+			}
+		}
+		if (reach.wide() <= 0.0F) {
+			track.rollTo = 0.0F;
+		}
+		float by = (track.rollTo - track.roll) * (anew ? 1.0F : 1.0F - (float) Math.exp(-passed / FOLLOW));
+		track.roll += anew ? by : Mth.clamp(by, -ROLLED * passed, ROLLED * passed);
+		track.rolledAt = now;
+		if (track.roll != 0.0F) {
+			blade.rotateZ(track.roll * Mth.DEG_TO_RAD);
+		}
 	}
 
 	/** The arms both on it: on which side the main one is (-1 the right, 1 the left), their shoulders, and where along it their hands go, ahead of the grip (pixels). */
@@ -60,7 +122,7 @@ final class ShaftClear {
 	private static final float REACH = 11.0F, NEAR = 4.0F;
 
 	private final TurnedBox held = new TurnedBox();
-	private final float[] box = new float[6];
+	private final float[] box = new float[6], is = new float[SEEN];
 	private @Nullable Arms arms;
 	private float easy, most;
 	private final Vector3f at = new Vector3f(), end = new Vector3f();
@@ -77,7 +139,7 @@ final class ShaftClear {
 			this.arms = arms;
 			this.easy = blow ? BLOW : EASY;
 			this.most = blow ? 0.0F : MOVE;
-			if (anew || !(Math.abs(now - track.looked) < OFTEN)) {
+			if ((anew || !(Math.abs(now - track.looked) < OFTEN)) && (stirred(track.stood, grip, blade, reach, body, floor) || anew)) {
 				look(track, anew, grip, blade, reach, body, floor);
 				track.looked = now;
 			}
@@ -90,6 +152,30 @@ final class ShaftClear {
 		}
 		grip.add(track.moved);
 		blade.premul(track.turned).normalize();
+	}
+
+	/** Whether the weapon or the body has gone anywhere since it was last looked for; where they are is kept if so. */
+	private boolean stirred(float[] stood, Vector3f grip, Quaternionf blade, Reach reach, TurnedBox[] body, @Nullable Vector4f floor) {
+		float[] is = this.is;
+		for (int i = 0; i < 2; i++) {
+			blade.transform(this.end.set(0.0F, 0.0F, i == 0 ? -reach.ahead() : reach.behind())).add(grip);
+			is[3 * i] = this.end.x;
+			is[3 * i + 1] = this.end.y;
+			is[3 * i + 2] = this.end.z;
+		}
+		for (int i = 0; i < body.length && 3 * i + 8 < SEEN - 1; i++) {
+			is[3 * i + 6] = body[i].x;
+			is[3 * i + 7] = body[i].y;
+			is[3 * i + 8] = body[i].z;
+		}
+		is[SEEN - 1] = floor == null ? 1000.0F : floor.w;
+		for (int i = 0; i < SEEN; i++) {
+			if (!(Math.abs(is[i] - stood[i]) < STILL)) {
+				System.arraycopy(is, 0, stood, 0, SEEN);
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private void look(Track track, boolean anew, Vector3f grip, Quaternionf blade, Reach reach, TurnedBox[] body, @Nullable Vector4f floor) {
@@ -110,6 +196,18 @@ final class ShaftClear {
 		}
 		int best = -1, round = 0;
 		Vector3f by = new Vector3f(), move = new Vector3f();
+		if (had != null && hadBy.length() <= this.most + 0.01F) {
+			// (where it was first: that's mostly still the place, or near it, and nothing dearer need be tried)
+			float deg = 2.0F * (float) Math.acos(Math.min(1.0F, Math.abs(had.w))) * Mth.RAD_TO_DEG, cost = turning(deg) + hadBy.length() * AWAY;
+			if (cost < least) {
+				cost += deep(this.at.set(grip).add(hadBy), had.mul(blade, this.turned), reach, body, floor, (least - cost) / DEEP) * DEEP;
+			}
+			if (cost < least) {
+				least = cost;
+				track.to.set(had);
+				track.by.set(hadBy);
+			}
+		}
 		for (int m = 0; m <= ways.length * Math.round(this.most / STEP); m++) {
 			float far = m == 0 ? 0.0F : ((m - 1) / ways.length + 1) * STEP;
 			move.zero();
@@ -170,8 +268,10 @@ final class ShaftClear {
 		if (sum >= most) {
 			return sum;
 		}
-		this.box[0] = this.box[1] = -THICK;
-		this.box[3] = this.box[4] = THICK;
+		this.box[0] = -BROAD;
+		this.box[1] = -THICK;
+		this.box[3] = BROAD;
+		this.box[4] = THICK;
 		this.box[2] = -reach.ahead();
 		this.box[5] = reach.behind();
 		this.held.set(this.box, grip.x, grip.y, grip.z, blade);

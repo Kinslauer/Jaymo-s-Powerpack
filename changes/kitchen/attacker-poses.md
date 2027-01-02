@@ -3,6 +3,8 @@
   forward is drawn as a step: the front foot goes, then the back one. The weapon stays in the fist while a blow connects.
 - **Kick**: leans back as the leg comes up, as it was meant to, on a standing leg that stays planted.
 - **No jumps**: between a stance, a swing, a parry and a bash, arms and legs go over in a fifth of a second.
+- **Changing stance**: a player's legs stay under the hips while one stance gives way to another, and changing to another weapon's stance takes a
+  quarter of a second.
 - **Arms stay out of the chest and the head** in any pose laid over the walk, by the least turn that clears them.
 - **Illagers** get the same, their crossed arms too; piglins, zombies and skeletons no longer jump when they turn hostile.
 - **Legs stay out of a stair or block** beside the body: a wide stance's foot is drawn in under its hip.
@@ -10,6 +12,6 @@
 - Left-handers bash and charge with the left. Your own first-person body leans, but takes no drawn step.
 - Only with Kitchen's own fighting (without Jaymo's Powers). Only the drawing changed: reach, timing and damage are as before.
 - `BashPose`, `TrunkLean`, `PoseEase`, `ArmClear`, `StepClear`, `StepStance`, `TurnedBox`, `CombatPoses`, `HitStopClient`, `HitPoseModelFeatureRendererMixin`,
-  `PoseLayersLivingEntityRendererMixin`.
+  `PoseLayersLivingEntityRendererMixin`, `FieryAnimations`.
 - Compiled and checked by numbers on filmed poses; not built as a mod, and not played. Charges, shoves, left-handers and mobs
   were not checked at all.

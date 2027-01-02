@@ -244,6 +244,52 @@ public final class ProneTransition {
 		poseStack.rotateDegrees(Axis.XP, -90.0F * u);
 	}
 
+	/** The share of the body's tip over which the arms go from planted under the shoulders out to where they lie in the crawl; of the slide, over which share of it. */
+	private static final float[] OUT = {0.1F, 0.9F}, SLIDE_OUT = {0.0F, 0.5F};
+	/** Half a leg, half its thickness, and how far a foot's edge may be under before its knee gives (model pixels); a player's model pixel (of a sixteenth of a block). */
+	private static final float HALF_LEG = 6.0F, SOLE = 2.0F, UNDER = 0.6F, PIXEL = 15.0F / 16.0F;
+
+	/**
+	 * How far a knee gives on the way down (radians) for its foot to stay on the ground instead of going into it as the body sinks:
+	 * {@code thigh} is the leg's own pitch.
+	 */
+	static float knee(AvatarRenderState state, float thigh) {
+		Float down = state.getData(KEY);
+		if (down == null) {
+			return 0.0F;
+		}
+		boolean slide = Boolean.TRUE.equals(state.getData(SLIDE_KEY));
+		float c = crouch(down, slide), u = tip(down, slide), pitch = u * Mth.HALF_PI;
+		float hip = 2.0F * HALF_LEG * Mth.cos(pitch) + (-CROUCH_SINK * c * (1.0F - u) + FLAT_RAISE * u * u) * 16.0F / PIXEL;
+		float above = thigh + pitch, room = hip - HALF_LEG * Mth.cos(above), from = Math.max(0.0F, above), to = Mth.HALF_PI;
+		if (from >= to || under(from) <= room) {
+			return under(above) <= room ? 0.0F : from - above;
+		}
+		for (int i = 0; i < 8; i++) {
+			float half = (from + to) * 0.5F;
+			if (under(half) > room) {
+				from = half;
+			} else {
+				to = half;
+			}
+		}
+		return to - above;
+	}
+
+	/** How far below its knee a shin reaches that leans back by {@code angle}. */
+	private static float under(float angle) {
+		return HALF_LEG * Mth.cos(angle) + Math.max(0.0F, SOLE * Mth.abs(Mth.sin(angle)) - UNDER);
+	}
+
+	/** How far {@code state}'s arms have gone over to the crawl's on the way down (0 to 1; 0 with no move under way). */
+	static float lain(AvatarRenderState state) {
+		Float down = state.getData(KEY);
+		if (down == null) {
+			return 0.0F;
+		}
+		return Boolean.TRUE.equals(state.getData(SLIDE_KEY)) ? PoseBlend.seg(down, SLIDE_OUT[0], SLIDE_OUT[1]) : PoseBlend.seg(tip(down, false), OUT[0], OUT[1]);
+	}
+
 	/** The limbs going down (or up): crouched with a leg stepped out, the arms reaching, then planted under the shoulders. */
 	static void pose(PoseBlend.Frame f, float down, boolean slide) {
 		float c = crouch(down, slide), u = tip(down, slide);

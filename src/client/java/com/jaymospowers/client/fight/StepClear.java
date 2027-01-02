@@ -126,6 +126,11 @@ final class StepClear {
 		return track.up[0] > 0.0F || track.up[1] > 0.0F;
 	}
 
+	/** How far keeping arm {@code i} (0 the right) off the floor has come in (0 to 1). */
+	static float up(Track track, int i) {
+		return track.up[i];
+	}
+
 	/** Keeps arm {@code i} (0 the right) up off the {@code floor}, as far as that has come in ({@link #lifts}). */
 	static void lift(Track track, int i, Vector3f at, Quaternionf turn, float[] box, Vector4f floor) {
 		if (track.up[i] > 0.0F) {

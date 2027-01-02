@@ -7,6 +7,7 @@ import com.jaymospowers.client.EmfCompat;
 import com.jaymospowers.client.FreefallPose;
 import com.jaymospowers.client.KneeBend;
 import com.jaymospowers.client.LedgePose;
+import com.jaymospowers.client.LimbBends;
 import com.jaymospowers.client.MeditatePose;
 import com.jaymospowers.client.MountClimbPose;
 import com.jaymospowers.client.PoseTakeover;
@@ -63,6 +64,8 @@ public final class PoseGuard {
 		float @Nullable [][] bends;
 		/** How far the elbows are folded to hold a long weapon in both hands, the right and the left (radians); and whether that's all, also during a change. */
 		final float[] fold = new float[2];
+		/** How much further the knees are folded for the feet to stay on the ground, the right and the left (radians). */
+		final float[] knee = new float[2];
 		boolean laid;
 		/** Where the hands hold things, the right and the left (the model's space, blocks). */
 		final Matrix4f[] hands = new Matrix4f[2];
@@ -82,6 +85,7 @@ public final class PoseGuard {
 		final PoseEase.Track ease = new PoseEase.Track();
 		final HeldArms.Track arms = new HeldArms.Track();
 		final StepClear.Track steps = new StepClear.Track();
+		final FootHold.Track feet = new FootHold.Track();
 		final Grasp[] grasps = {new Grasp(), new Grasp()};
 	}
 
@@ -121,8 +125,17 @@ public final class PoseGuard {
 	// (the render thread's own, used over and over)
 	private static final PoseEase.Parts POSED = new PoseEase.Parts(), SOLVED = new PoseEase.Parts(), NOW = new PoseEase.Parts();
 
-	private static final float[] BENT = new float[2];
+	private static final float[] BENT = new float[2], KNEES = new float[2];
+	private static final FootHold FEET = new FootHold();
+	/** Slower than this (the walk's own speed) a body stands. */
+	private static final float STANDS = 0.05F;
+	/** The ground of a body that has none to stand on, far under it (pixels). */
+	private static final float NO_GROUND = 1000.0F;
+	/** Leaning further than this from upright (the cosine), it isn't standing on its feet. */
+	private static final float UPRIGHT = 0.995F;
 	private static final float PLATE = 0.7F;
+	/** How far out the shoulders in stiff plates are in a crawl (pixels). */
+	private static final float OUT = 2.0F;
 	/** Further from the eye than this (blocks, for a body as big as a player), weapons aren't kept out of bodies and floors, nor legs out of steps. */
 	private static final float FAR = 48.0F;
 
@@ -157,7 +170,14 @@ public final class PoseGuard {
 		if (posed != null && posed.pinned || state instanceof AvatarRenderState avatar && GrapplePose.on(avatar) || PoseTakeover.held(state)) {
 			return true;
 		}
-		return any(state, PINNED);
+		Object crawl = CrawlPose.onTheWay(state) ? swap(state, CrawlPose.KEY, null) : null;
+		try {
+			return any(state, PINNED);
+		} finally {
+			if (crawl != null) {
+				swap(state, CrawlPose.KEY, crawl);
+			}
+		}
 	}
 
 	private static boolean any(HumanoidRenderState state, RenderStateDataKey<?>[] keys) {
@@ -323,9 +343,14 @@ public final class PoseGuard {
 			float bend = posed == null ? 0.0F : i == 0 ? posed.rig.rightLeg.bend : posed.rig.leftLeg.bend;
 			StepClear.leg(track.steps, i, steps, NOW.at[RIGHT + 2 + i], NOW.turn[RIGHT + 2 + i], bend, passed);
 		}
+		feet(track, model, state, poseStack, camera, near && clear && !state.isPassenger && steps == null && !PoseTakeover.offBalance(state), left);
 		if (StepClear.lifts(track.steps, near && CrawlPose.straightArm(state, true), near && CrawlPose.straightArm(state, false), passed)) {
 			org.joml.Vector4f floor = StepClear.floor(track.steps, state, poseStack, camera, true);
 			for (int i = 0; i < 2 && floor != null; i++) {
+				if (stiff(state)) {
+					// (the plates on the shoulders go into the chest's with the arms up by the head)
+					NOW.at[RIGHT + i].add(NOW.turn[1].transform(new Vector3f((i * 2 - 1) * OUT * StepClear.up(track.steps, i), 0.0F, 0.0F)));
+				}
 				StepClear.lift(track.steps, i, NOW.at[RIGHT + i], NOW.turn[RIGHT + i], plated(i == 0 ? right : leftArm, state), floor);
 			}
 		}
@@ -340,6 +365,7 @@ public final class PoseGuard {
 		}
 		for (int i = 0; i < 2; i++) {
 			laid.fold[i] = track.arms.fold[i];
+			laid.knee[i] = KNEES[i];
 			laid.hands[i] = ShieldDraw.inHand(NOW.at[RIGHT + i].x, NOW.at[RIGHT + i].y, NOW.at[RIGHT + i].z, NOW.turn[RIGHT + i], i * 2 - 1, slim);
 			if (!fists && BENT[i] != 0.0F) {
 				// (a hand on a folded arm: the game's own is at the end of a straight one)
@@ -352,6 +378,32 @@ public final class PoseGuard {
 		}
 		state.setData(KEY, laid);
 		lay(laid, model, parts);
+	}
+
+	/** The feet of a body that stands stay where they are on the ground ({@link FootHold}); {@code may}: it can be standing, {@code left}: what is to go of the pose before. */
+	private static void feet(Track track, Model<?> model, HumanoidRenderState state, PoseStack poseStack, CameraRenderState camera, boolean may, float left) {
+		KNEES[0] = KNEES[1] = 0.0F;
+		boolean stands = may && state.walkAnimationSpeed < STANDS;
+		if (!stands && !track.feet.holds() || !(model instanceof HumanoidModel<?> h)) {
+			track.feet.leave();
+			return;
+		}
+		org.joml.Vector4f ground = stands ? StepClear.floor(track.steps, state, poseStack, camera, false) : null;
+		float floor = ground == null || ground.y < UPRIGHT ? NO_GROUND : ground.w / ground.y;
+		float[] bends = LimbBends.legs(h, state);
+		// (leggings in one stiff piece don't fold)
+		boolean folds = state.legsEquipment.isEmpty() || !STIFF.contains(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(state.legsEquipment.getItem()).getNamespace());
+		if (camera.pos == null || bends[2] != 0.0F || bends[5] != 0.0F) {
+			track.feet.leave();
+			return;
+		}
+		float since = FootHold.start(track.feet, state.ageInTicks);
+		for (int i = 0; i < 2; i++) {
+			float bend = PoseEase.bent(track.ease, 2 + i, bends[3 * i], left);
+			if (FEET.leg(track.feet, i, NOW.at[RIGHT + 2 + i], NOW.turn[RIGHT + 2 + i], bend, floor, poseStack.last().pose(), camera.pos.x, camera.pos.z, stands, folds, since)) {
+				KNEES[i] = FEET.fold[i] - bend;
+			}
+		}
 	}
 
 	/** Whether {@code model} took the body's pose as it stood after all this (so nothing of it is laid on again). */
@@ -493,6 +545,13 @@ public final class PoseGuard {
 			PoseEase.bend(laid.track.ease, laid.bends, laid.left, laid.laid);
 			laid.bends[0][0] -= laid.fold[0] + under[0];
 			laid.bends[1][0] -= laid.fold[1] + under[1];
+			for (int i = 0; i < 2; i++) {
+				if (laid.knee[i] != 0.0F) {
+					laid.bends[2 + i][0] += laid.knee[i];
+					laid.bends[2 + i][1] = com.jaymospowers.fight.anim.BodyRig.KNEE;
+					laid.bends[2 + i][2] = 0.0F;
+				}
+			}
 		}
 		for (int i = 0; i < limbs.length; i++) {
 			KneeBend.more(limbs[i], laid.bends[i][0], laid.bends[i][1], laid.bends[i][2] != 0.0F);
