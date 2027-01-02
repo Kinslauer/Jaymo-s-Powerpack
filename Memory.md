@@ -2205,3 +2205,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2027-01-01 gemini-five-mods-build: fg-legends merged into draft #4659 with all ten checks green.
 - 2027-01-01 gemini-five-mods-build: NamedWeapons now has seven holders and a Kensei model for the family blade.
 - 2027-01-01 gemini-five-mods-build: A sleeping-miner CI flake was found but not reproduced locally, while snow_play passed on rerun.
+- 2027-01-01 gemini-five-mods-build: Merged #4659 and added fg-woods to draft #4663 with 10 green checks.
+- 2027-01-01 gemini-five-mods-build: Powers Uncraftable.STAINED now lets plank-derived blocks pass and fixes lacquered planks.
+- 2027-01-01 gemini-five-mods-build: Next task is fg-nets.
