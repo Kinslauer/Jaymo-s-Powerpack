@@ -141,12 +141,13 @@ final class DragonFeet<T extends WindDragon & GeoEntity> {
 		// (a stretch it plays as it walks leaves its feet to its walk)
 		boolean busy = shifting || moved && walk == null || dragon.actionSeen != 0 || dragon.landAnim > 0.0F || dragon.sitAnim > 0.0F || dragon.crashAnim > 0.0F;
 		mine.acting = fresh ? busy ? 1.0F : 0.0F : Mth.approach(mine.acting, busy ? 1.0F : 0.0F, (float) dt / (busy ? TAKE : GIVE));
+		mine.gait.holds = mine.acting > 0.0F && (mine.gait.lands || !busy);
 		Level level = dragon.level();
 		mine.gait.update(now, state.x, state.y, state.z, state.bodyRot, s, body.homes, way, fly < 0.5F && swim < 0.5F, dragon.isVehicle(),
 			(x, y, z, wide) -> top(level, dragon, x, y, z, wide, UP, DOWN));
 		about(dragon, state, body, mine, s, down, fresh, fresh ? 0.0F : (float) dt, level);
-		if (way != null) {
-			PoseCarry.keep(move, mine.gait.through(way), dt);
+		if (way != null && PoseCarry.keep(move, mine.gait.through(way), dt)) {
+			PoseCarry.leaps(dragon);
 		}
 		state.addGeckolibData(NOW, new Now(body, mine.gait, mine.acting, mine.low, amount, over, way == null ? null : plays));
 	}

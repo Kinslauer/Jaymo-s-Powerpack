@@ -57,6 +57,7 @@ final class AetherDragonRenderer extends GeoEntityRenderer<AetherDragon, LivingE
 	@Override
 	public void addRenderData(AetherDragon dragon, Void related, LivingEntityRenderState state, float partialTick) {
 		super.addRenderData(dragon, related, state, partialTick);
+		TurnEase.extract(dragon, state, partialTick);
 		PoseCarry.extract(dragon, state);
 		DragonBoarding.extract(dragon, state, partialTick);
 		state.addGeckolibData(FLY, Mth.lerp(partialTick, dragon.flyAnimO, dragon.flyAnim));

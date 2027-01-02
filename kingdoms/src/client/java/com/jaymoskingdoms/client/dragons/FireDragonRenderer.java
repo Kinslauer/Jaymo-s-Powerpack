@@ -63,6 +63,7 @@ final class FireDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEnti
 	@Override
 	public void addRenderData(T dragon, Void related, LivingEntityRenderState state, float partialTick) {
 		super.addRenderData(dragon, related, state, partialTick);
+		TurnEase.extract(dragon, state, partialTick);
 		PoseCarry.extract(dragon, state);
 		DragonBoarding.extract(dragon, state, partialTick);
 		state.addGeckolibData(LOOK, dragon.look());

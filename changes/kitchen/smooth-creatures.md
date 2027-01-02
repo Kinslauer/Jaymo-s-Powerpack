@@ -5,6 +5,7 @@
 - **Walks match the ground covered**: a walk is played slower or faster, from half to 2.2 times, as the creature travels.
   A creature that sets its own walking speed keeps it.
 - **Feet stay put**: while a foot is down it stays on its spot, and the next step makes up for it. Within 32 blocks, for 70 kinds.
+  A leg made in one piece, like the bogre's, is lifted by what the edge of its sole would go into the ground as it leans.
 - Dragons, actors in scenes, and bodies that are limp, getting up or catching their balance are left alone.
 - **Smooth creatures: On / Off** in Video Settings turns all of it off (`config/jaymoskitchen-creatures.properties`). On by default.
 - Only drawing: no hitbox, speed, damage or timing changed.

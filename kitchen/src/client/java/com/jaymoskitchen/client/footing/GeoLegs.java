@@ -26,9 +26,9 @@ import org.jspecify.annotations.Nullable;
 final class GeoLegs {
 	/**
 	 * One leg: its bones from the top down; the joint it hangs from, and its foot's own joint (null on a leg that has none or
-	 * no knee); the bone that stands on the ground and the middle of its sole; how long the leg is.
+	 * no knee); the bone that stands on the ground, the middle of its sole and the sole's corners; how long the leg is.
 	 */
-	record Leg(GeoBone[] chain, GeoBone hip, @Nullable GeoBone ankle, GeoBone foot, Vector3f sole, float tall) {
+	record Leg(GeoBone[] chain, GeoBone hip, @Nullable GeoBone ankle, GeoBone foot, Vector3f sole, Vector3f[] under, float tall) {
 	}
 
 	private static final Pattern LEG = Pattern.compile("leg|foot|feet|hoof|paw|toe|talon|shin|ankle|boot|pants|thigh|calf", Pattern.CASE_INSENSITIVE);
@@ -41,6 +41,7 @@ final class GeoLegs {
 	private static final Matrix4f AT = new Matrix4f();
 	private static final Vector3f HIP = new Vector3f(), END = new Vector3f(), TO = new Vector3f(), EULER = new Vector3f();
 	private static final Quaternionf BY = new Quaternionf(), OVER_HIP = new Quaternionf(), OVER_ANKLE = new Quaternionf(), MINE = new Quaternionf(), TURN = new Quaternionf();
+	private static final Vector3f CORNER = new Vector3f();
 	private static boolean stretched;
 	/** How far out along the floor from its hip a foot may be held, of the leg's length. */
 	private static final float REACH = 0.85F;
@@ -136,14 +137,14 @@ final class GeoLegs {
 			low = Math.min(low, at.transformPosition(corner, new Vector3f()).y);
 		}
 		Vector3f sole = new Vector3f();
-		int n = 0;
+		List<Vector3f> under = new ArrayList<>();
 		for (Vector3f corner : corners) {
 			if (at.transformPosition(corner, new Vector3f()).y - low < 0.07F) {
 				sole.add(corner);
-				n++;
+				under.add(corner);
 			}
 		}
-		sole.div(n);
+		sole.div(under.size());
 		// a hip hung at the very top of a body (an empty bone over the real joint) is passed over for the leg's own
 		while (chain.size() > 1 && joint(chain.get(1)).distance(joint(chain.getFirst())) < 0.06F) {
 			chain.removeFirst();
@@ -174,7 +175,7 @@ final class GeoLegs {
 		if (!knee) {
 			ankle = null;
 		}
-		return new Leg(chain.toArray(new GeoBone[0]), chain.getFirst(), ankle, foot, sole, tall);
+		return new Leg(chain.toArray(new GeoBone[0]), chain.getFirst(), ankle, foot, sole, under.toArray(new Vector3f[0]), tall);
 	}
 
 	/** Where the middle of the leg's sole is as its bones are set now: looks at the leg that {@link #shift} then moves. */
@@ -238,6 +239,19 @@ final class GeoLegs {
 		turn(leg.hip, OVER_HIP, by, bones);
 		if (leg.ankle != null) {
 			turn(leg.ankle, OVER_ANKLE, by.conjugate(), bones);
+			return;
+		}
+		// a foot with no joint of its own tips with the leg: what its sole's edge would go down by, the leg is lifted
+		float had = Float.MAX_VALUE, has = Float.MAX_VALUE;
+		for (Vector3f corner : leg.under) {
+			AT.transformPosition(corner, CORNER).sub(HIP);
+			had = Math.min(had, CORNER.y);
+			has = Math.min(has, by.transform(CORNER).y);
+		}
+		if (has < had) {
+			Vector3f up = OVER_HIP.conjugate(TURN).transform(CORNER.set(0.0F, 16.0F * (had - has), 0.0F));
+			BoneSnapshot set = bones.get(leg.hip);
+			set.setTranslation(set.getTranslateX() - up.x, set.getTranslateY() + up.y, set.getTranslateZ() + up.z);
 		}
 	}
 

@@ -40,6 +40,8 @@ final class Gait {
 	static final float CALM = 12.0F;
 	/** How long a standing foot takes to step back under, for a leg one block tall. */
 	static final float SETTLE = 6.0F;
+	/** The most of a {@link #soft} step taken in a tick, for a leg one block tall. */
+	static final float SOFTLY = 0.075F;
 	/** Further off its place than this, of the leg's height, it takes longer. */
 	static final float FAR_OFF = 0.35F;
 	/** How far past its reach, of that reach, a leg goes along with its animation's steps. */
@@ -63,12 +65,16 @@ final class Gait {
 	static final float LIFT = 0.2F, LOOSE = 0.14F;
 	/** Ticks its feet take to be its own steps' again after the air, a swim or a fall. */
 	static final float EASE = 6.0F;
+	/** Ticks a foot takes to lie as it's set once it's held where it came down, and to be let go again; how near the ground it's down, and how far its animation lifts it to have it back (of the leg's height). */
+	static final float HOLD = 3.0F, TOUCH = 0.04F, OFF = 0.08F;
 	/** After this many ticks unseen it starts afresh. */
 	static final float LOST = 10.0F;
 
 	final int legs;
 	/** How high it carries its feet, of the leg's height. */
 	float lift = LIFT;
+	/** It picks its feet up and puts them down softly: a leg that stands all but straight folds fast for the first of its lift. */
+	boolean soft;
 	/** Each foot now, in the model's own space (blocks, before its scale); how far it's turned from the body, and its toes' droop (radians). */
 	final float[] x, y, z, turn, droop;
 	/** How far each heel has been stood up to keep it off the ground, as last drawn (radians). */
@@ -95,6 +101,18 @@ final class Gait {
 	/** It goes too fast for the steps of its animation. */
 	private boolean hurries;
 	private boolean whirled;
+	/** It's landing, or a move has just let its feet go: one that's down stays where it came down ({@link #spot}) till it's stepped off, and isn't dragged to where it stands. */
+	boolean holds;
+	/** How much each foot is held on its spot, and how much it lies there as it's set (0 to 1). */
+	final float[] spot, place;
+	/** Where each foot was last drawn (model blocks) and how far round, how high its sole was over the ground and its animation's foot over where it stands, and whether that's known. */
+	final float[] seenX, seenZ, seenTurn, seenOver, seenLift;
+	/** How high the ground is that each foot is on or comes down to (model blocks). */
+	final float[] floor;
+	boolean seen;
+	private final boolean[] kept;
+	private double seenAtX, seenAtZ;
+	private float seenFaces;
 	Quaternionf @Nullable [] moved;
 	/** Whether each foot is in the air. */
 	final boolean[] up;
@@ -130,6 +148,15 @@ final class Gait {
 		this.drawn = new float[legs];
 		this.looked = new float[legs];
 		this.led = new float[legs];
+		this.spot = new float[legs];
+		this.place = new float[legs];
+		this.seenX = new float[legs];
+		this.seenZ = new float[legs];
+		this.seenTurn = new float[legs];
+		this.seenOver = new float[legs];
+		this.seenLift = new float[legs];
+		this.floor = new float[legs];
+		this.kept = new boolean[legs];
 	}
 
 	/** The body's been swung round to {@link #round} since the feet were worked out: those in the air go with it now, not a frame late. */
@@ -245,6 +272,8 @@ final class Gait {
 		}
 		if (fresh || this.weight <= 0.0F) {
 			for (int i = 0; i < this.legs; i++) {
+				this.kept[i] = false;
+				this.spot[i] = this.place[i] = 0.0F;
 				this.up[i] = false;
 				this.stood[i] = true;
 				this.atX[i] = px + (homes[i].x * cos + homes[i].z * sin) * scale;
@@ -253,7 +282,14 @@ final class Gait {
 				this.atY[i] = set(i, px, py, pz, homes[i], scale, ground);
 			}
 		} else if (dt > 0.0) {
+			hold((float) dt, px, py, pz, scale, homes, ground);
 			walk((float) dt, px, py, pz, angle, cos, sin, scale, homes, way, ground);
+		}
+		if (fresh || dt > 0.0) {
+			this.seen = false;
+			this.seenAtX = ax;
+			this.seenAtZ = az;
+			this.seenFaces = faces;
 		}
 		for (int i = 0; i < this.legs; i++) {
 			double wx, wy, wz;
@@ -261,6 +297,7 @@ final class Gait {
 			this.droop[i] = 0.0F;
 			if (this.up[i]) {
 				float s = this.swing[i], on = over(s), arc = 4.0F * s * (1.0F - s);
+				arc = this.soft ? Mth.square(Mth.sin(s * Mth.PI)) : arc;
 				double a = this.fromY[i], b = this.atY[i], tall = homes[i].tall * scale;
 				wx = Mth.lerp(on, this.fromX[i], this.atX[i]);
 				wz = Mth.lerp(on, this.fromZ[i], this.atZ[i]);
@@ -278,12 +315,36 @@ final class Gait {
 			double dx = (wx - ax) / scale, dz = (wz - az) / scale;
 			this.x[i] = (float) (dx * c - dz * d);
 			this.y[i] = (float) ((wy - py) / scale);
+			this.floor[i] = (float) ((this.atY[i] - py) / scale);
 			this.z[i] = (float) (dx * d + dz * c);
 			this.turn[i] = wrap(t - faces);
 		}
 		float settle = Mth.clamp(this.need, 0.0F, homes[0].tall * (rides ? 0.2F : 0.45F)) * this.weight;
 		// down to low ground soon, up again slowly, so it doesn't bob with each foot
 		this.sink += (settle - this.sink) * (1.0F - (float) Math.exp(-dt / (settle > this.sink ? 1.5 : 10.0)));
+	}
+
+	/** Sets a foot that's down on the ground down there, where it was last drawn, and lets one go that its animation lifts. */
+	private void hold(float dt, double px, double py, double pz, float scale, Home[] homes, Ground ground) {
+		boolean holds = this.holds && !this.whirls && this.round == 0.0F;
+		float c = Mth.cos(this.seenFaces), d = Mth.sin(this.seenFaces);
+		for (int i = 0; i < this.legs; i++) {
+			float tall = homes[i].tall;
+			if (!holds || this.lands && this.seen && this.seenLift[i] > OFF * tall) {
+				this.kept[i] = false;
+			} else if (!this.kept[i] && this.seen && this.seenOver[i] < TOUCH * tall) {
+				this.kept[i] = true;
+				this.spot[i] = 1.0F;
+				this.up[i] = false;
+				this.stood[i] = true;
+				this.atX[i] = this.seenAtX + (this.seenX[i] * c + this.seenZ[i] * d) * scale;
+				this.atZ[i] = this.seenAtZ + (-this.seenX[i] * d + this.seenZ[i] * c) * scale;
+				this.atTurn[i] = this.seenFaces + this.seenTurn[i];
+				this.atY[i] = set(i, px, py, pz, homes[i], scale, ground);
+			}
+			this.place[i] = Mth.approach(this.place[i], this.kept[i] ? 1.0F : 0.0F, dt / HOLD);
+			this.spot[i] = this.kept[i] ? 1.0F : Math.max(0.0F, this.spot[i] - dt / HOLD);
+		}
 	}
 
 	private void walk(float dt, double px, double py, double pz, float angle, float cos, float sin, float scale, Home[] homes, @Nullable Way way, Ground ground) {
@@ -359,11 +420,17 @@ final class Gait {
 					// at a walk the last one down waits for another, as far as it can reach
 					lift &= way == null || standing > 1 || down < 0.5F || off > reach * 1.3F;
 					this.pace[i] = Math.max(1.0F / Math.max((1.0F - down) * stride, 2.0F), Math.min(Math.abs(this.spin) / AHEAD, 0.4F));
+				} else if (this.lands) {
+					// (it has just come down: it stands as it landed till it has its balance)
+					lift = false;
 				} else {
 					// standing: one foot (or a pair across from each other) at a time goes back under it
 					float loose = home.tall * scale * LOOSE + this.drawn[i];
 					lift = (off > loose || Math.abs(wrap(this.atTurn[i] - angle)) > 0.35F) && (busy < 0 || this.legs == 4 && busy == 3 - i && this.swing[busy] < 0.3F);
 					this.pace[i] = 1.0F / (SETTLE * size * Mth.clamp((float) off / (home.tall * scale * FAR_OFF), 1.0F, 2.0F));
+				}
+				if (this.soft) {
+					this.pace[i] = Math.min(this.pace[i], SOFTLY / size);
 				}
 				if (!lift && !whirls) {
 					continue;

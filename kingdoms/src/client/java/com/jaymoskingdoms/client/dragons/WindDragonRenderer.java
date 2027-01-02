@@ -120,6 +120,7 @@ final class WindDragonRenderer<M extends EntityModel<WindDragonRenderer.State>> 
 	@Override
 	public void extractRenderState(WindDragon dragon, State state, float partialTicks) {
 		super.extractRenderState(dragon, state, partialTicks);
+		TurnEase.extract(dragon, state, partialTicks);
 		state.look = dragon.look();
 		state.fly = Mth.lerp(partialTicks, dragon.flyAnimO, dragon.flyAnim);
 		state.breath = Mth.lerp(partialTicks, dragon.breathAnimO, dragon.breathAnim);

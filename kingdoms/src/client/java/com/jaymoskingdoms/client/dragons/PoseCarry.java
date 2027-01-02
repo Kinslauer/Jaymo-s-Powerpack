@@ -62,6 +62,8 @@ final class PoseCarry {
 	private @Nullable Animation going;
 	private double time = Double.NaN, began, asked = Double.NaN;
 	private boolean easing;
+	/** Its walk has just been set to where its feet are in it, from elsewhere in it. */
+	boolean leaps;
 
 	/** From {@code addRenderData}: nothing for one too far off to see it. */
 	static void extract(WindDragon dragon, LivingEntityRenderState state) {
@@ -84,6 +86,14 @@ final class PoseCarry {
 		return now < last && now > last - 1.0 ? last : now;
 	}
 
+	/** Its walk leaps to another part of itself: that's eased over as well. */
+	static void leaps(WindDragon dragon) {
+		PoseCarry mine = KEPT.get(dragon);
+		if (mine != null) {
+			mine.leaps = true;
+		}
+	}
+
 	/** First of all from {@code adjustModelBonesForRender}, over what the animations have set. */
 	static void apply(RenderPassInfo<LivingEntityRenderState> info, BoneSnapshots snapshots) {
 		PoseCarry mine = info.getGeckolibData(CARRY);
@@ -103,7 +113,8 @@ final class PoseCarry {
 		double dt = age - this.time;
 		fresh |= !(dt >= 0.0 && dt < LOST);
 		this.time = age;
-		boolean changed = others(states, going);
+		boolean changed = others(states, going) | this.leaps;
+		this.leaps = false;
 		if (fresh) {
 			this.easing = false;
 		} else if (changed) {
@@ -215,10 +226,10 @@ final class PoseCarry {
 	 * Has a walking animation's own controller come to {@code through} (0 to 1) of the way through it as it's next asked, {@code dt} ticks
 	 * after it last was: it's then worked out once, where the feet are, and the sounds in it are heard as they're passed.
 	 */
-	static void keep(AnimationController<?> move, float through, double dt) {
+	static boolean keep(AnimationController<?> move, float through, double dt) {
 		AnimationTimeline timeline = move.getTimeline();
 		if (timeline == null || dt <= 0.0) {
-			return;
+			return false;
 		}
 		double now = move.getCurrentTimelineTime(), step = dt / 20.0;
 		AnimationTimeline.Stage stage = timeline.getAnimationStage(now);
@@ -226,12 +237,14 @@ final class PoseCarry {
 		if (now >= stage.startTime() && by < 0.0) {
 			by += length;
 		}
-		if (now < stage.startTime() || now > stage.endTime() || by > Math.max(length * 0.15, step * 3.0)) {
+		boolean leaps = now < stage.startTime() || now > stage.endTime() || by > Math.max(length * 0.15, step * 3.0);
+		if (leaps) {
 			// it's blending, or its feet are elsewhere in it: {@link PoseCarry} eases over this
 			by = Math.min(step, through * length);
 			move.setTimelineTime(stage.startTime() + through * length - by);
 		}
 		move.setAnimationSpeed(by / step);
+		return leaps;
 	}
 
 	/** An animation as it is {@code time} seconds in, its sums worked out for then. */

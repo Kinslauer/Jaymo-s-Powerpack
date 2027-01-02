@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 abstract class ScytheBendMixin {
 	@ModifyArg(method = "cut(FF)Lcom/wope/armorrebalance/core/client/Cut$Bend;",
 		at = @At(value = "INVOKE", target = "Lcom/wope/armorrebalance/core/client/Cut$Bend;<init>(FFF)V"), index = 2, require = 0)
-	private static float jaymoskitchen$middle(float edge) {
-		return ScytheLimbs.middle() ? 0.0F : edge;
+	private static float jaymoskitchen$middle(float angle, float joint, float edge) {
+		return ScytheLimbs.middle(angle) ? 0.0F : edge;
 	}
 }

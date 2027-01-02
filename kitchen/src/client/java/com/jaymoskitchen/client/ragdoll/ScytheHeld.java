@@ -56,11 +56,15 @@ public final class ScytheHeld {
 	private ScytheHeld() {
 	}
 
+	static boolean is(ItemStack stack) {
+		return SCYTHE.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()));
+	}
+
 	/** Before whatever {@code arm} holds is drawn, with {@code model} as that mod has posed it. */
 	public static void holds(Model<?> model, ArmedEntityRenderState state, ItemStack stack, HumanoidArm arm, PoseStack pose) {
 		holder = null;
 		if (stack.isEmpty() || arm != state.mainArm || state.getData(RagdollPose.KEY) == null && state.getData(RisePose.KEY) == null
-			|| !(model instanceof HumanoidModel<?> body) || !SCYTHE.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()))) {
+			|| !(model instanceof HumanoidModel<?> body) || !is(stack)) {
 			return;
 		}
 		boolean right = arm == HumanoidArm.RIGHT;

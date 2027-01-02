@@ -23,8 +23,8 @@ import org.jspecify.annotations.Nullable;
  */
 final class WyvernModel extends EntityModel<WindDragonRenderer.State> implements PartDragonFeet.Walker {
 	private static final float RAD = 57.29578F;
-	/** How far a leg swings in its stride (radians), how far it bobs against its stroke (pixels), and how much of its climb's pitch it tips by. */
-	private static final float LEG_SWING = 0.5F, BOB = 1.0F, PITCHED = 0.6F;
+	/** How far a leg swings in its stride, and how far it steps to turn (radians), how far it bobs against its stroke (pixels), and how much of its climb's pitch it tips by. */
+	private static final float LEG_SWING = 0.8F, LEG_STEP = 0.5F, BOB = 1.0F, PITCHED = 0.6F;
 	/** The sole of its foot, and its middle toe's claw, in the foot's own space (pixels). */
 	private static final float SOLE = 2.0F, HEEL = 1.0F, CLAW_Y = 2.5F, CLAW_Z = -7.0F;
 	/** How far its knee is shut to sit (radians), and how far behind its middle the lowest of its tail lies (pixels). */
@@ -218,7 +218,8 @@ final class WyvernModel extends EntityModel<WindDragonRenderer.State> implements
 			this.top.translateAndRotate(at);
 			float low = Math.max(lowest(at, this.leftupleg, this.leftmidleg, this.leftlowleg, this.leftfoot),
 				lowest(at, this.rightupleg, this.rightmidleg, this.rightlowleg, this.rightfoot));
-			this.top.y += (KintsugiDragonModel.GROUND - low) * (1.0F - state.fly);
+			// (walking it keeps its height over its swinging legs, as its original does: set down on them, they would drag)
+			this.top.y += (KintsugiDragonModel.GROUND - low) * (1.0F - state.fly) * Math.max(stands(state), state.sit);
 		}
 		if (state.feet != null) {
 			PartDragonFeet.Now feet = state.feet;
@@ -274,7 +275,7 @@ final class WyvernModel extends EntityModel<WindDragonRenderer.State> implements
 
 	@Override
 	public float swing() {
-		return LEG_SWING;
+		return LEG_STEP;
 	}
 
 	@Override
@@ -292,6 +293,11 @@ final class WyvernModel extends EntityModel<WindDragonRenderer.State> implements
 		return TAIL_BACK;
 	}
 
+	/** How much it stands on its feet, and doesn't walk (0 to 1). */
+	private static float stands(WindDragonRenderer.State s) {
+		return s.feet != null ? s.feet.held() : 1.0F - s.step;
+	}
+
 	private static float ease(float x) {
 		return x * x * (3.0F - 2.0F * x);
 	}
@@ -300,7 +306,7 @@ final class WyvernModel extends EntityModel<WindDragonRenderer.State> implements
 	private void rig(WindDragonRenderer.State s) {
 		float air = ease(s.fly), sit = ease(s.sit) * (1.0F - air), held = ease(s.taken);
 		// standing and turning, its feet are where they were set; walking, they swing
-		float swing = (s.feet != null ? 1.0F - s.feet.held() : 1.0F) * Mth.sin(s.walkAnimationPos * WindDragonRenderer.STRIDE) * LEG_SWING * s.step;
+		float swing = (s.feet != null ? 1.0F - s.feet.held() : 1.0F) * Mth.cos(s.walkAnimationPos * WindDragonRenderer.STRIDE) * LEG_SWING * s.step;
 		float yaw = Mth.clamp(Mth.wrapDegrees(s.yRot), -60.0F, 60.0F) / RAD, pitch = s.xRot / RAD;
 
 		// it looks about till it's ridden; then its neck is straight in the air

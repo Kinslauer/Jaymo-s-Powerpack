@@ -88,6 +88,7 @@ final class PartDragonFeet {
 		}
 		float s = scale * state.scale;
 		mine.gait.lift = model.lift();
+		mine.gait.soft = model.swings();
 		Level level = dragon.level();
 		boolean swings = model.swings();
 		Gait.Home[] homes = homes(this.stood, this.bearer, model, wings, state.wings);

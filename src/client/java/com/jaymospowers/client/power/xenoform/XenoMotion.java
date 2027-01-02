@@ -26,8 +26,8 @@ public final class XenoMotion {
 	static final float BREATH_RATE = 0.09F, FORGET_TICKS = 100.0F;
 
 	/** What a part reads: each about -1..1 (turn: + to the body's left), smoothed. */
-	public record Read(float turn, float trail, float fall, float air, float land, float breath, float speed, boolean crouching) {
-		static final Read STILL = new Read(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, false);
+	public record Read(float turn, float trail, float fall, float air, float land, float breath, float speed, boolean crouching, boolean ground) {
+		static final Read STILL = new Read(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, false, true);
 	}
 
 	private static final class Track {
@@ -84,7 +84,7 @@ public final class XenoMotion {
 		if (TRACKS.size() > 64) {
 			TRACKS.values().removeIf(old -> gameTime - old.seen > FORGET_TICKS);
 		}
-		return new Read(t.turn, t.trail, t.fall, t.air, t.land, Mth.sin(now * BREATH_RATE), state.walkAnimationSpeed, state.isCrouching);
+		return new Read(t.turn, t.trail, t.fall, t.air, t.land, Mth.sin(now * BREATH_RATE), state.walkAnimationSpeed, state.isCrouching, t.wasGround);
 	}
 
 	private static float spring(float velocity, float toTarget, float pull, float keep, float dt) {

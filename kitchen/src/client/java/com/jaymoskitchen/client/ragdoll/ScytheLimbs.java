@@ -1,5 +1,7 @@
 package com.jaymoskitchen.client.ragdoll;
 
+import com.jaymoskitchen.freerun.KitchenFreerun;
+import com.jaymoskitchen.pw.client.DrawnPoses;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -15,7 +17,8 @@ import org.jspecify.annotations.Nullable;
  * straightened first ({@link #take}), and what it still has a share of goes into our fold ({@link #with}).
  * <p>
  * The Suit of Death is drawn off the body's own limbs, with the layers: before our poses for the drawing, and knowing only that mod's
- * bends. For as long as a piece is drawn the limbs are posed and bent as the body will be ({@link #wear}, {@link #worn}).
+ * bends. For as long as a piece is drawn the limbs are posed and bent as the body will be ({@link #wear}, {@link #worn}): by ours, and by
+ * the walk, the run and the blows of Jaymo's Powers, whose knees the body's own legs have then.
  * <p>
  * The render thread's own, on kept memory. Without that mod nothing here does anything.
  */
@@ -31,13 +34,15 @@ public final class ScytheLimbs {
 	private static final float[] LEFT = new float[4];
 	/** How far that mod had each of the four bent before anything was taken from it. */
 	private static final float[] BENT = new float[4];
-	/** The same four while a piece of the suit is drawn, and how our poses fold them. */
+	/** The same four while a piece of the suit is drawn, null for one that's still that mod's to bend; how that mod had them; and how they're folded as the body is drawn. */
 	private static final ModelPart[] LIMBS = new ModelPart[4];
-	private static final float[] FOLDS = new float[4];
-	private static final boolean[] FOLDED = new boolean[4];
+	private static final float[] HAD = new float[4], FOLDS = new float[4], READ = new float[3], LEGS = new float[6];
+	private static final boolean[] THEIRS = new boolean[4];
+	/** Without Jaymo's Powers: those not folded yet while it's asked how they will be. */
+	private static final ModelPart[] HELD = new ModelPart[4], STILL = new ModelPart[4];
 	/** Head, body and the four limbs as they were before the piece: place, turn and size. */
 	private static final float[] WAS = new float[6 * 9];
-	private static boolean asking, wearing, posed;
+	private static boolean known, wearing, posed;
 
 	private ScytheLimbs() {
 	}
@@ -80,6 +85,7 @@ public final class ScytheLimbs {
 		if (!HERE) {
 			return;
 		}
+		known = false;
 		for (int i = 0; i < 4; i++) {
 			TAKEN[i] = null;
 		}
@@ -151,23 +157,9 @@ public final class ScytheLimbs {
 
 	// ---- the suit
 
-	/** Whether a fold of {@code limb} was only asked for, to bend the suit by. The first to fold a limb has it. */
-	static boolean asked(ModelPart limb, float bend) {
-		if (!asking) {
-			return false;
-		}
-		for (int i = 0; i < 4; i++) {
-			if (LIMBS[i] == limb && !FOLDED[i]) {
-				FOLDED[i] = true;
-				FOLDS[i] = bend;
-			}
-		}
-		return true;
-	}
-
 	/** Before a piece of the suit is drawn off {@code body}'s limbs. */
 	public static void wear(HumanoidModel<?> body, EntityRenderState state) {
-		if (!HERE || !ours(state)) {
+		if (!HERE) {
 			return;
 		}
 		wearing = true;
@@ -181,38 +173,93 @@ public final class ScytheLimbs {
 			}
 			RisePose.apply(body, state);
 		}
-		for (int i = 0; i < 4; i++) {
-			LIMBS[i] = limb(body, i);
-			FOLDS[i] = 0.0F;
-			FOLDED[i] = false;
-		}
-		asking = true;
-		try {
-			BalanceDraw.fold(body, state);
-			RisePose.fold(body, state);
-		} finally {
-			asking = false;
+		if (!known) {
+			// (one piece after the other: they all fold alike)
+			known = true;
+			folds(body, state, limp);
 		}
 		for (int i = 0; i < 4; i++) {
-			ModelPart limb = LIMBS[i];
-			if (limp && limb.hasChild(LimbSplitter.LOWER) && limb.getChild(LimbSplitter.LOWER).visible) {
-				FOLDS[i] = limb.getChild(LimbSplitter.LOWER).xRot;
-			}
-			if (TAKEN[i] == limb) {
-				FOLDS[i] += LEFT[i];
-			}
-			// (one that isn't taken is still as that mod bends it)
-			if (TAKEN[i] == limb || angle(limb) == 0.0F) {
+			ModelPart limb = THEIRS[i] ? null : limb(body, i);
+			LIMBS[i] = limb;
+			if (limb != null) {
+				HAD[i] = angle(limb);
 				set(limb, FOLDS[i], joint(i));
-			} else {
-				LIMBS[i] = null;
 			}
 		}
 	}
 
-	/** Whether the suit's halves turn about the middle of the limb, as ours do; that mod's turn about its front or back. */
-	public static boolean middle() {
-		return wearing;
+	/** How the limbs of {@code body} will be folded once it's drawn: laid on it just as they are then, asked for, and taken off again. */
+	private static void folds(HumanoidModel<?> body, EntityRenderState state, boolean limp) {
+		boolean alone = KitchenFreerun.enabled();
+		if (alone) {
+			for (int i = 0; i < 4; i++) {
+				STILL[i] = TAKEN[i];
+			}
+			DrawnPoses.legs(body, state, LEGS);
+			for (int i = 0; i < 4; i++) {
+				TAKEN[i] = STILL[i];
+				STILL[i] = null;
+			}
+		}
+		for (int i = 0; i < 4; i++) {
+			FOLDS[i] = 0.0F;
+			HELD[i] = alone ? limb(body, i) : null;
+		}
+		try {
+			BalanceDraw.fold(body, state);
+			RisePose.fold(body, state);
+			rest();
+			LimbFolds.others(body, state);
+			for (int i = 0; i < 4; i++) {
+				ModelPart limb = limb(body, i);
+				READ[0] = alone ? FOLDS[i] : 0.0F;
+				READ[2] = 0.0F;
+				LimbFolds.read(limb, READ, 0);
+				// (one none of us folds is as that mod bends it; the suit has no fold to the side)
+				THEIRS[i] = angle(limb) != 0.0F;
+				FOLDS[i] = READ[2] == 0.0F ? READ[0] : 0.0F;
+			}
+		} finally {
+			LimbFolds.restore();
+			for (int i = 0; i < 4; i++) {
+				HELD[i] = null;
+			}
+		}
+		for (int i = 0; i < 4; i++) {
+			ModelPart limb = limb(body, i);
+			if (alone && i >= 2 && LEGS[3 * i - 6] != 0.0F && LEGS[3 * i - 4] == 0.0F) {
+				// (a leg that mod bends as well is the deeper of the two)
+				FOLDS[i] = LEGS[3 * i - 6];
+				THEIRS[i] = FOLDS[i] == angle(limb);
+			}
+			if (limp && limb.hasChild(LimbSplitter.LOWER) && limb.getChild(LimbSplitter.LOWER).visible) {
+				FOLDS[i] = limb.getChild(LimbSplitter.LOWER).xRot;
+				THEIRS[i] = false;
+			}
+			if (Math.abs(FOLDS[i]) < LEAST) {
+				FOLDS[i] = 0.0F;
+			}
+		}
+	}
+
+	/** Without Jaymo's Powers: {@code limb} is folded by {@code bend}. The first to fold a limb has it. */
+	static void folded(ModelPart limb, float bend) {
+		for (int i = 0; i < 4; i++) {
+			if (HELD[i] == limb) {
+				HELD[i] = null;
+				FOLDS[i] = bend;
+			}
+		}
+	}
+
+	/** Whether a half of the suit bent by {@code angle} turns about the middle of the limb, as ours do; that mod's turn about its front or back. */
+	public static boolean middle(float angle) {
+		for (int i = 0; wearing && i < 4; i++) {
+			if (LIMBS[i] != null && FOLDS[i] == angle) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** Once the piece is drawn: the body's limbs as they were. */
@@ -223,7 +270,7 @@ public final class ScytheLimbs {
 		wearing = false;
 		for (int i = 0; i < 4; i++) {
 			if (LIMBS[i] != null) {
-				set(LIMBS[i], 0.0F, 0.0F);
+				set(LIMBS[i], HAD[i], HAD[i] == 0.0F ? 0.0F : joint(i));
 			}
 			LIMBS[i] = null;
 		}

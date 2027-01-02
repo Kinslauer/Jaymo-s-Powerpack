@@ -25,12 +25,15 @@
 - **Spinning and turning**: feet in the air go round with a body that whirls, even when it's drawn twice in one moment. A dragon turning on the spot
   sets its feet down round its middle and only a little ahead, so it doesn't stand with its hind legs crossed when it stops short.
 - **Short legs** that run are carried over evenly instead of lagging and whipping through (young dragons), and take longer, calmer steps.
-- **The Wyvern** walks by swinging its legs and wrists in its own animation again: its short legs snapped at the knee when they stepped. As it
-  stands and turns, its feet and wrists are still set on the ground they're on (`PartDragonFeet`, `WyvernModel`, `GrownWings`).
+- **The Wyvern** walks by swinging its legs and wrists in its own animation again, exactly as it used to once it's under way: its short legs
+  snapped at the knee when they stepped. As it stands and turns, its feet and wrists are still set on the ground they're on (`PartDragonFeet`, `WyvernModel`, `GrownWings`).
+- **Once down, feet stay down**: as a dragon goes from its landing, or any other move, into standing, the feet on the ground stay on their spots
+  instead of being dragged to where it stands, and Ignivorus's knee straightens by degrees.
+- **Turning** starts and stops gently instead of in steps of the body, so a turning dragon's legs are swung round less at once (`TurnEase`).
 - **Ignivorus's heels** are stood up when its foot would be pressed through the ground.
 - **Cheaper**: laying a dragon on the ground takes about a quarter less time and hardly any memory (under 1.2 KB a frame, from 25 to 39).
 - Walking animations are worked out once a frame, on the walk's own clock; carrying the pose over allocates nothing.
 - Drawing only: hitboxes, when and where a blow lands, flight and speed are as they were. Further than 96 blocks off a dragon is drawn as before.
-- Classes: `PoseCarry`, `TouchDown` (new), `Gait`, `Grounding`, `DragonFeet`, `PartDragonFeet`, `WingFan`, `WingBoards`; hooks in `SaintsDragonRenderer`,
-  `AetherDragonRenderer`, `AetherionDragonRenderer`, `FireDragonRenderer`.
+- Classes: `PoseCarry`, `TouchDown`, `TurnEase` (new), `Gait`, `Grounding`, `DragonFeet`, `PartDragonFeet`, `WyvernModel`, `WingFan`, `WingBoards`; hooks in `SaintsDragonRenderer`,
+  `AetherDragonRenderer`, `AetherionDragonRenderer`, `FireDragonRenderer`, `WindDragonRenderer`.
 - Measured by replaying filmed cases on the real models and animations outside the game. Not built and not played.

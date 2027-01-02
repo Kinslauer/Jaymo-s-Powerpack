@@ -86,6 +86,8 @@ final class Grounding {
 	static final float HEEL_MOST = 0.35F;
 	/** The most further it's lifted in a tick (radians). */
 	static final float HEEL_SWIFT = 0.1F;
+	/** How far over where it stands a foot's joint may be for the foot to lie on the ground, of the leg's height. */
+	private static final float TIPTOE = 0.1F;
 	/** How many points each way a web is felt at. */
 	private static final int SPREAD = 5;
 	/** Boxes thinner than this are no more than skin (model blocks). */
@@ -716,6 +718,18 @@ final class Grounding {
 			}
 		}
 		ease(gait, over > 0.0F ? acting * amount / over : acting);
+		if (gait.holds && amount > 0.0F) {
+			for (int i = 0; i < this.feet.length; i++) {
+				Vector3f at = joint(this.feet[i]);
+				gait.seenX[i] = at.x;
+				gait.seenZ[i] = at.z;
+				// (one up on its toes isn't down: it would be swung over to lie flat)
+				gait.seenOver[i] = Math.max(lowest(this.feet[i], this.toes[i]), at.y - this.ankle[i] - TIPTOE * this.homes[i].tall()) - gait.floor[i];
+				Quaternionf turn = turned(this.feet[i]).mul(q().set(this.flat[i]).conjugate());
+				gait.seenTurn[i] = (float) Math.IEEEremainder(2.0F * (float) Math.atan2(turn.y, turn.w), Mth.TWO_PI);
+			}
+			gait.seen = true;
+		}
 	}
 
 	/** Comes to what the ground asks of each joint by degrees, so nothing springs as a move starts, ends or touches down; a walking leg keeps up with its foot. */
@@ -801,13 +815,18 @@ final class Grounding {
 		if (amount <= 0.0F) {
 			return -Float.MAX_VALUE;
 		}
+		gait.seenLift[i] = clip.y - this.rest[i].y;
+		float spot = gait.spot[i];
+		weight = Math.max(weight, Math.min(gait.place[i], spot));
+		this.held[i] = Math.max(this.held[i], spot);
+		spot = Math.max(spot, weight);
 		if (weight > 0.0F) {
 			// (a walking leg bends from its animation's own step, which keeps time with its feet; its toes lie as it stands)
 			stand(i, weight, weight * (1.0F - gait.going));
 		}
 		Quaternionf set = q().rotationY(gait.turn[i]).rotateX(-gait.droop[i]).mul(this.flat[i]);
 		Quaternionf turn = turned(foot).slerp(set, weight);
-		Vector3f to = v().set(Mth.lerp(weight, clip.x, gait.x[i]), Mth.lerp(weight, clip.y + gait.y[i] * amount, gait.y[i] + this.ankle[i]), Mth.lerp(weight, clip.z, gait.z[i]));
+		Vector3f to = v().set(Mth.lerp(spot, clip.x, gait.x[i]), Mth.lerp(weight, clip.y + gait.y[i] * amount, gait.y[i] + this.ankle[i]), Mth.lerp(spot, clip.z, gait.z[i]));
 		if (hip == foot) {
 			swing(i, hip, to, gait.y[i], weight);
 			return -Float.MAX_VALUE;
