@@ -50,9 +50,10 @@ final class TouchDown {
 			if (state.animationPoint() == at && !(state.transitionTime() >= 0.0 && state.prevAnimationPoint() == null)) {
 				// (it waits at its first key while it's blended in)
 				boolean blends = move.isTransitioning();
-				if (!blends) {
-					// (from here on its own clock is past it)
-					move.setTimelineTime(move.getCurrentTimelineTime() + down);
+				double now = move.getCurrentTimelineTime();
+				if (!blends && move.getTimeline() != null && now - move.getTimeline().getAnimationStage(now).startTime() < down) {
+					// (from here on its own clock is past it; drawn again at the same moment it already is)
+					move.setTimelineTime(now + down);
 				}
 				AnimationPoint from = AnimationPoint.createFor(at.animation(), at.easingOverride(), at.loopType(), blends ? down : at.animTime() + down);
 				states[i] = new ControllerState(from, state.prevAnimationPoint(), state.transitionTime(), state.transitionTicks(), state.additive(), state.easingOverride(),

@@ -36,10 +36,10 @@ final class Grounding {
 	record Leg(String hip, String knee, String foot) {
 	}
 
-	/** A body's legs (left, right; the front pair first), and the bones its tail, neck and wings grow from, root to tip; {@code keeps}: it steps as its walking animation does (one whose hops don't suit it takes its own steps); {@code lift}: how high it carries its feet, of the leg's height. */
-	record Plan(boolean keeps, float lift, List<Leg> legs, List<String> tail, List<String> neck, List<String> wings) {
+	/** A body's legs (left, right; the front pair first), and the bones its tail, neck and wings grow from, root to tip; {@code keeps}: it steps as its walking animation does (one whose hops don't suit it takes its own steps); {@code lift}: how high it carries its feet, of the leg's height; {@code heels}: it walks on its toes, and its heels are kept off the ground. */
+	record Plan(boolean keeps, float lift, boolean heels, List<Leg> legs, List<String> tail, List<String> neck, List<String> wings) {
 		Plan(List<Leg> legs, List<String> tail, List<String> neck, List<String> wings) {
-			this(true, Gait.LIFT, legs, tail, neck, wings);
+			this(true, Gait.LIFT, false, legs, tail, neck, wings);
 		}
 
 		/** Whether a model has all these bones (a resource pack's may not). */
@@ -81,6 +81,11 @@ final class Grounding {
 	/** How often in a frame a wing is brought out of what it's furthest into, the most a joint turns each time (radians), and what's too little to mind (model blocks). */
 	static final int HOLDS = 3;
 	static final float HOLD_MOST = 0.25F, SLIGHT = 0.1F / 16.0F;
+	/** How often in a frame a heel is lifted that would be under the ground its foot stands on, and the most it's turned each time (radians). */
+	static final int HEELS = 3;
+	static final float HEEL_MOST = 0.35F;
+	/** The most further it's lifted in a tick (radians). */
+	static final float HEEL_SWIFT = 0.1F;
 	/** How many points each way a web is felt at. */
 	private static final int SPREAD = 5;
 	/** Boxes thinner than this are no more than skin (model blocks). */
@@ -105,6 +110,8 @@ final class Grounding {
 	/** Each leg's bones: what it turns at, bends at and stands on. */
 	private final Node[] hips, knees, feet;
 	private final Node[][] toes;
+	/** The bone between each leg's knee and its foot, for a leg that has one: its heel may come down to the ground. */
+	private final @Nullable Node[] heels;
 	/** Each leg's bones but its foot's own, and how they stand: its steps bend it from there. */
 	private final Node[][] limb;
 	private final float[][] limbTurns;
@@ -161,6 +168,7 @@ final class Grounding {
 		this.knees = new Node[n];
 		this.feet = new Node[n];
 		this.toes = new Node[n][];
+		this.heels = new Node[n];
 		this.limb = new Node[n][];
 		this.bending = new boolean[n][];
 		this.limbTurns = new float[n][];
@@ -173,6 +181,10 @@ final class Grounding {
 			gather(foot, all);
 			measure(all, skin);
 			this.toes[i] = all.subList(1, all.size()).toArray(Node[]::new);
+			if (plan.heels && foot != this.knees[i] && foot.parent != this.knees[i] && above(this.knees[i], foot)) {
+				this.heels[i] = foot.parent;
+				measure(List.of(foot.parent), skin);
+			}
 			List<Node> whole = new ArrayList<>(all.subList(1, all.size()));
 			for (Node up = foot; up != null && up != this.hips[i]; ) {
 				up = up.parent;
@@ -815,6 +827,8 @@ final class Grounding {
 				turn(foot, turn);
 			}
 		}
+		// (one in the air only needs to clear what's under it, not its own sole)
+		heel(i, gait, (gait.up[i] ? Math.min(gait.y[i], 0.0F) : gait.y[i]) * amount, to, turn);
 		return spare;
 	}
 
@@ -840,6 +854,28 @@ final class Grounding {
 			reach(hip, this.knees[i], foot, to, this.homes[i].tall());
 			turn(foot, lies);
 		}
+	}
+
+	/** Stands a leg's heel up where it would be under the ground, its foot staying where it is; by degrees, as the foot is picked up. */
+	private void heel(int i, Gait gait, float ground, Vector3f to, Quaternionf lies) {
+		Node heel = this.heels[i];
+		if (heel == null) {
+			return;
+		}
+		float most = gait.since < 0.0F ? HEELS * HEEL_MOST : gait.heel[i] + HEEL_SWIFT * gait.since, by = 0.0F;
+		for (int n = 0; n < HEELS && by < most; n++) {
+			Vector3f low = v();
+			float under = ground - lowest(heel, low), x = low.x - joint(heel).x, z = low.z - joint(heel).z, far = Mth.sqrt(x * x + z * z);
+			if (under < SLIGHT || far < SLIGHT) {
+				break;
+			}
+			float turn = Math.min(Math.min(under / far, HEEL_MOST), most - by);
+			by += turn;
+			turn(heel, q().rotationAxis(turn, -z / far, 0.0F, x / far).mul(turned(heel)));
+			reach(this.hips[i], this.knees[i], this.feet[i], to, this.homes[i].tall());
+			turn(this.feet[i], lies);
+		}
+		gait.heel[i] = by;
 	}
 
 	/** Turns a leg's joints part of the way to how they stand, those it bends at by {@code bends}. */
@@ -1136,6 +1172,20 @@ final class Grounding {
 		return low;
 	}
 
+	/** How low a bone is, and ({@code where}) at which of its points. */
+	private float lowest(Node bone, Vector3f where) {
+		float low = Float.MAX_VALUE;
+		Matrix4f at = at(bone);
+		for (Vector3f p : bone.points) {
+			float y = at.m01() * p.x + at.m11() * p.y + at.m21() * p.z + at.m31();
+			if (y < low) {
+				low = y;
+				at.transformPosition(p, where);
+			}
+		}
+		return low;
+	}
+
 	private float lowest(Node bone) {
 		float low = Float.MAX_VALUE;
 		if (bone.points.length > 0) {
@@ -1270,14 +1320,14 @@ final class Grounding {
 				new Leg("leg_front_right3", "leg_front_right4", "leg_front_right_hand"), new Leg("leg_back_left", "leg_back_left2", "leg_back_foot"),
 				new Leg("leg_back_right4", "leg_back_right5", "leg_back_foot2")),
 				List.of("tail2", "tail3", "tail4", "tail5"), List.of("neck", "neck2", "neck3", "head"), List.of("wing_left_master", "wing_right_master"));
-			case "aetherion" -> new Plan(true, 0.08F, four("left_front_", "right_front_", "left_hind_", "right_hind_", "leg", "shin", "foot"),
+			case "aetherion" -> new Plan(true, 0.08F, false, four("left_front_", "right_front_", "left_hind_", "right_hind_", "leg", "shin", "foot"),
 				List.of("tail0", "tail1", "tail2", "tail3", "tail4", "tail5", "tail6"), List.of("neck0", "neck1", "neck2", "neck3", "head"), List.of());
-			case "saints/ignivorus" -> new Plan(List.of(new Leg("leftfrontleg", "leftfrontknee2", "leftfrontfeet"), new Leg("rightfrontleg", "rightfrontknee2", "rightfontfeet"),
+			case "saints/ignivorus" -> new Plan(true, Gait.LIFT, true, List.of(new Leg("leftfrontleg", "leftfrontknee2", "leftfrontankle2"), new Leg("rightfrontleg", "rightfrontknee2", "rightfrontankle2"),
 				new Leg("leftbackleg", "leftbackknee", "leftbackfeet"), new Leg("rightbackleg", "rightbackknee", "rightbackfeet")),
 				List.of("tail1", "tail2", "tail3", "tail4"), List.of("neck1", "neck2", "neck3", "neck4", "head"), List.of("leftwing", "rightwing"));
 			case "saints/raevyx" -> new Plan(two("leftleg", "leftankle", "leftfeet"),
 				List.of("tail1", "tail2", "tail3", "tail4", "tail5"), List.of("neck1", "neck2", "neck3", "head"), List.of("leftwing", "rightwing"));
-			case "saints/sylvestria" -> new Plan(false, Gait.LIFT, two("leftleg", "leftknee", "leftfoot"),
+			case "saints/sylvestria" -> new Plan(false, Gait.LIFT, false, two("leftleg", "leftknee", "leftfoot"),
 				List.of("tail1", "tail2", "tail3"), List.of("neck1", "head"), List.of("leftwing", "rightwing"));
 			case "saints/baby_sylvestria" -> new Plan(two("left_leg", "left_leg", "left_leg"), List.of(), List.of("head"), List.of());
 			case "saints/baby_ignivorus" -> new Plan(List.of(new Leg("leftfrontleg", "leftfrontleg", "leftfrontleg"), new Leg("rightfrontleg", "rightfrontleg", "rightfrontleg"),

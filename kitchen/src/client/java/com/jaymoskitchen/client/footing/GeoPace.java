@@ -22,7 +22,9 @@ import org.jspecify.annotations.Nullable;
  * animation's own speed.
  */
 record GeoPace(float pace, float half, float back) {
-	private static final Pattern GAIT = Pattern.compile("walk|run|sprint|flee|shamble|crawl|moving|charge$|trot|gallop", Pattern.CASE_INSENSITIVE);
+	private static final Pattern GAIT = Pattern.compile("walk|run|sprint|flee|shamble|crawl|moving|trot|gallop", Pattern.CASE_INSENSITIVE);
+	/** A run if it goes round and round; played once it's a blow being made ready, which keeps its own time. */
+	private static final Pattern CHARGE = Pattern.compile("charge$", Pattern.CASE_INSENSITIVE);
 	private static final int LOOKS = 32;
 	/** A foot that goes less than this (blocks) isn't walking. */
 	private static final float LEAST = 0.08F;
@@ -41,7 +43,8 @@ record GeoPace(float pace, float half, float back) {
 	/** Its pace, or null when it isn't a walk. */
 	static @Nullable GeoPace of(GeoLegs body, BakedGeoModel model, Animation animation, GeoRenderState state) {
 		double length = animation.length();
-		if (!GAIT.matcher(animation.name()).find() || !(length > 0.1 && length < 20.0)) {
+		boolean gait = GAIT.matcher(animation.name()).find() || animation.loopType() == LoopType.LOOP && CHARGE.matcher(animation.name()).find();
+		if (!gait || !(length > 0.1 && length < 20.0)) {
 			return null;
 		}
 		int n = body.legs.length;

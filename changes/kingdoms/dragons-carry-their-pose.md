@@ -20,6 +20,13 @@
   air, and are played from where the body is down (`TouchDown`). The animation files are as Saint made them.
 - **Never back in time**: asked how it looks a hair earlier than it was last drawn, a dragon is drawn as it last was. Before, every clip
   it had just begun stopped, and it stood in its built pose while it walked (`PoseCarry.onward`).
+- **Landing, drawn twice in one moment**: Raevyx's and Ignivorus's landing is skipped ahead once, not once for every time it's drawn, so
+  it no longer runs off its end and throws the whole body round (`TouchDown`).
+- **Spinning and turning**: feet in the air go round with a body that whirls, even when it's drawn twice in one moment. A dragon turning on the spot
+  sets its feet down round its middle and only a little ahead, so it doesn't stand with its hind legs crossed when it stops short.
+- **Short legs** that run are carried over evenly instead of lagging and whipping through (young dragons), and take longer, calmer steps
+  (the Wyvern, whose knees snapped at a walk).
+- **Ignivorus's heels** are stood up when its foot would be pressed through the ground.
 - **Cheaper**: laying a dragon on the ground takes about a quarter less time and hardly any memory (under 1.2 KB a frame, from 25 to 39).
 - Walking animations are worked out once a frame, on the walk's own clock; carrying the pose over allocates nothing.
 - Drawing only: hitboxes, when and where a blow lands, flight and speed are as they were. Further than 96 blocks off a dragon is drawn as before.
