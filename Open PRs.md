@@ -1,14 +1,14 @@
 ---
-updated: 2027-01-01 21:27
+updated: 2027-01-01 21:46
 ---
 # Open PRs
 
-4 open, as of 2027-01-01 21:27. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+4 open, as of 2027-01-01 21:46. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4642](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4642) The old fight features are back: lunge, circling, stepping back, punishing, flinching, losing heart (draft)
 - **Branch:** `claude/closing-lunge` · **Updated:** 2027-01-02 (today)
-- **Checks:** ❌ failing: Kingdoms game tests
+- **Checks:** ✅ 11 passed
 - **Agent:** no agent note
 
 ## [#4643](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4643) A shoved person catches their balance, and a broken posture staggers instead of flooring (draft)
