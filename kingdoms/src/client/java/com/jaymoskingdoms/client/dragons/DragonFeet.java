@@ -43,9 +43,9 @@ import org.jspecify.annotations.Nullable;
 final class DragonFeet<T extends WindDragon & GeoEntity> {
 	/**
 	 * What's drawn this frame: the model's measure, its feet, how far a move has them, the ground about it, how much it's on
-	 * the ground, and the animation it's walking in (null while it isn't) with how far through it its feet are (0 to 1).
+	 * the ground, and the animation it's walking in (null while it isn't).
 	 */
-	record Now(Grounding body, Gait gait, float acting, float[] low, float amount, @Nullable Animation going, float through) {
+	record Now(Grounding body, Gait gait, float acting, float[] low, float amount, @Nullable Animation going) {
 	}
 
 	private static final class Kept {
@@ -105,6 +105,7 @@ final class DragonFeet<T extends WindDragon & GeoEntity> {
 		mine.time = now;
 		Animation plays = null;
 		boolean moved = false;
+		mine.gait.whirls = false;
 		AnimationController<?> move = null;
 		for (AnimationController<?> controller : dragon.getAnimatableInstanceCache().getManagerForId(dragon.getId()).getAnimationControllers().values()) {
 			AnimationPoint point = controller.getCurrentAnimationPoint();
@@ -116,7 +117,9 @@ final class DragonFeet<T extends WindDragon & GeoEntity> {
 				plays = point.animation();
 			} else {
 				// (a tail sweep or a claw comes with no action of ours, and may swing the whole body round)
-				moved |= controller.getPlayState() != PlayState.STOP && body.steps(point.animation());
+				boolean on = controller.getPlayState() != PlayState.STOP;
+				moved |= on && body.steps(point.animation());
+				mine.gait.whirls |= on && body.whirls(point.animation(), point.animTime());
 			}
 		}
 		Gait.Way way = plays == null ? null : body.ways.computeIfAbsent(plays, a -> Optional.ofNullable(WALKS.matcher(a.name()).matches() ? round(body, state, a) : null)).orElse(null);
@@ -128,11 +131,9 @@ final class DragonFeet<T extends WindDragon & GeoEntity> {
 			(x, y, z, wide) -> top(level, dragon, x, y, z, wide, UP, DOWN));
 		about(dragon, state, body, mine, s, fresh, fresh ? 0.0F : (float) dt, level);
 		if (way != null) {
-			// its animation's own clock (and so the sounds in it) keeps about in step with its feet
-			float ahead = mine.gait.through(way) - (float) (move.getCurrentAnimationTime() / plays.length());
-			move.setAnimationSpeed(Mth.clamp(plays.length() * 20.0 * mine.gait.pace() / way.rounds() * (1.0F + 0.5F * Mth.sin(ahead * Mth.TWO_PI)), 0.2, 3.0));
+			PoseCarry.keep(move, mine.gait.through(way), dt);
 		}
-		state.addGeckolibData(NOW, new Now(body, mine.gait, mine.acting, mine.low, amount, way == null ? null : plays, way == null ? 0.0F : mine.gait.through(way)));
+		state.addGeckolibData(NOW, new Now(body, mine.gait, mine.acting, mine.low, amount, way == null ? null : plays));
 	}
 
 	/** How an animation steps, from a round of its poses. */

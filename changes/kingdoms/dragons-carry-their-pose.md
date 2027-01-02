@@ -5,8 +5,11 @@
   own steps, and a planted foot stays where it is. Toes of a walking foot lie flat.
 - **Ignivorus's wings** fold finger by finger on their own joints, so a finger bone no longer flips over half way. They open
   over seven ticks for a wing sweep (it was four).
-- **Aether Dragon's tail sweep**: its legs go round with its body instead of twisting on the spot, so its feet skid round. Its head is lifted clear
-  of the ground by degrees.
+- **Aether Dragon's tail sweep**: it hops round with the spin and lands on its feet, instead of its feet skidding round under it.
+  Its head is lifted clear of the ground by degrees.
+- **Running, stairs and carrying a rider**: the last foot down waits for another before it's lifted, legs that swung together take
+  turns, and steps lengthen before they hurry. A foot is set by its sole, so fewer hang over the edge of a block.
+- Walking animations are worked out once a frame, on the walk's own clock; carrying the pose over allocates nothing.
 - Drawing only: hitboxes, when and where a blow lands, flight and speed are as they were. Further than 96 blocks off a dragon is drawn as before.
 - Classes: `PoseCarry` (new), `Gait`, `Grounding`, `DragonFeet`, `PartDragonFeet`, `WingFan`; hooks in `SaintsDragonRenderer`,
   `AetherDragonRenderer`, `AetherionDragonRenderer`, `FireDragonRenderer`.

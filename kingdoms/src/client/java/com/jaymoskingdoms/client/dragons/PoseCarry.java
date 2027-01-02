@@ -1,11 +1,13 @@
 package com.jaymoskingdoms.client.dragons;
 
-import com.geckolib.animation.AnimationProcessor;
+import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.object.LoopType;
 import com.geckolib.animation.state.AnimationPoint;
+import com.geckolib.animation.state.AnimationTimeline;
 import com.geckolib.animation.state.BoneSnapshot;
 import com.geckolib.animation.state.ControllerState;
 import com.geckolib.cache.animation.Animation;
+import com.geckolib.cache.animation.BoneAnimation;
 import com.geckolib.cache.model.BakedGeoModel;
 import com.geckolib.cache.model.GeoBone;
 import com.geckolib.constant.DataTickets;
@@ -19,6 +21,7 @@ import com.jaymoskingdoms.dragons.WindDragon;
 import it.unimi.dsi.fastutil.objects.Reference2DoubleMap;
 import it.unimi.dsi.fastutil.objects.Reference2DoubleOpenHashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
@@ -39,9 +42,11 @@ final class PoseCarry {
 	/** A bone that moves further than this at once (model pixels) is put away or brought out, not moved. */
 	private static final float AWAY = 48.0F;
 	private static final int MOST = 8;
-	/** How far (of a stride) a walking animation may be from its feet before it's set to them. */
-	private static final float OFF = 0.01F;
 	private static final Variable CLOCK = MathParser.getVariableFor("query.anim_time");
+
+	/** In place of an animation that's done. */
+	static final ControllerState NOTHING = new ControllerState(AnimationPoint.createFor(new Animation("", 0.0, LoopType.PLAY_ONCE, new BoneAnimation[0], Set.of(), Animation.KeyframeMarkers.EMPTY), null, LoopType.PLAY_ONCE, 0.0),
+		null, -1.0, 0, false, null, null, new Reference2DoubleOpenHashMap<>());
 
 	static final DataTicket<PoseCarry> CARRY = DataTicket.create("jaymoskingdoms_dragon_carry", PoseCarry.class);
 	private static final Map<WindDragon, PoseCarry> KEPT = new WeakHashMap<>();
@@ -51,8 +56,7 @@ final class PoseCarry {
 	/** How each bone was last drawn, and how far that was from the animation now playing. */
 	private Quaternionf[] last = {}, off = {};
 	private float[] lastAt = {}, offAt = {};
-	private final @Nullable Animation[] playing = new Animation[MOST], now = new Animation[MOST];
-	private final Reference2DoubleMap<Variable> queries = new Reference2DoubleOpenHashMap<>();
+	private final @Nullable Animation[] playing = new Animation[MOST];
 	private final Quaternionf turn = new Quaternionf();
 	private final Vector3f angles = new Vector3f();
 	private @Nullable Animation going;
@@ -72,12 +76,12 @@ final class PoseCarry {
 		ControllerState[] states = info.getGeckolibData(DataTickets.ANIMATION_CONTROLLER_STATES);
 		if (mine != null && states != null) {
 			DragonFeet.Now now = info.getGeckolibData(DragonFeet.NOW);
-			mine.update(info.model(), states, snapshots, info.renderState().getAnimatableAge(), now == null ? null : now.going(), now == null ? 0.0F : now.through());
+			mine.update(info.model(), states, snapshots, info.renderState().getAnimatableAge(), now == null ? null : now.going());
 		}
 	}
 
-	/** {@code going}: the animation it's walking in, drawn from {@code phase} (0 to 1) of the way through, where its feet are; or null. */
-	void update(BakedGeoModel model, ControllerState[] states, BoneSnapshots snapshots, double age, @Nullable Animation going, float phase) {
+	/** {@code going}: the animation it's walking in, or null. */
+	void update(BakedGeoModel model, ControllerState[] states, BoneSnapshots snapshots, double age, @Nullable Animation going) {
 		boolean fresh = this.model != model;
 		if (fresh) {
 			of(model);
@@ -85,7 +89,7 @@ final class PoseCarry {
 		double dt = age - this.time;
 		fresh |= !(dt >= 0.0 && dt < LOST);
 		this.time = age;
-		boolean changed = plain(states, snapshots, going, phase);
+		boolean changed = others(states, going);
 		if (fresh) {
 			this.easing = false;
 		} else if (changed) {
@@ -150,56 +154,70 @@ final class PoseCarry {
 		return to.set(of.x * by, of.y * by, of.z * by, Mth.cos(half * share));
 	}
 
-	/**
-	 * Sets the bones to what the animations themselves have them at, where GeckoLib was blending one in or out, and says
-	 * whether others are playing than last time. One that's being blended out no longer counts.
-	 */
-	private boolean plain(ControllerState[] states, BoneSnapshots snapshots, @Nullable Animation going, float phase) {
-		boolean again = false;
-		int n = 0;
-		for (ControllerState state : states) {
-			AnimationPoint point = state.animationPoint();
-			again |= state.transitionTime() >= 0.0;
-			if (point.animation() == going) {
-				float off = phase - (float) (point.animTime() / going.length());
-				again |= Math.abs(off - Math.round(off)) > OFF;
-			}
-			if (!ending(state) && n < MOST) {
-				this.now[n++] = state.animationPoint().animation();
-			}
-		}
-		// (and its walk is taken up, or let go, wherever its feet are in it)
+	/** Whether others are playing than last time. */
+	private boolean others(ControllerState[] states, @Nullable Animation going) {
+		// (its walk is taken up, or let go, wherever its feet are in it)
 		boolean changed = this.going != going;
 		this.going = going;
-		for (int i = 0; i < MOST; i++) {
-			if (i >= n) {
-				this.now[i] = null;
+		int n = 0;
+		for (ControllerState state : states) {
+			Animation animation = state.animationPoint().animation();
+			if (animation != NOTHING.animationPoint().animation() && n < MOST) {
+				changed |= this.playing[n] != animation;
+				this.playing[n++] = animation;
 			}
-			changed |= this.now[i] != this.playing[i];
-			this.playing[i] = this.now[i];
 		}
-		if (again) {
-			for (GeoBone bone : this.bones) {
-				BoneSnapshot snap = bone.frameSnapshot;
-				if (snap != null) {
-					snap.setRotation(0.0F, 0.0F, 0.0F).setTranslation(0.0F, 0.0F, 0.0F).setScale(1.0F, 1.0F, 1.0F);
-				}
-			}
-			for (ControllerState state : states) {
-				if (ending(state)) {
-					continue;
-				}
-				if (state.animationPoint().animation() == going) {
-					this.queries.clear();
-					this.queries.putAll(state.queryValues());
-					state = at(going, going.length() * phase, state.renderState(), this.queries);
-				} else if (state.transitionTime() >= 0.0) {
-					state = new ControllerState(state.animationPoint(), null, -1.0, 0, state.additive(), state.easingOverride(), state.renderState(), state.queryValues());
-				}
-				AnimationProcessor.createBoneSnapshots(state, snapshots);
-			}
+		for (; n < MOST; n++) {
+			changed |= this.playing[n] != null;
+			this.playing[n] = null;
 		}
 		return changed;
+	}
+
+	/**
+	 * Takes GeckoLib's own blends out of what it's about to work the bones out from: one that's being blended out no longer
+	 * counts, and one that's blended in is there at once. Before the bones are posed, so each animation is worked out once.
+	 */
+	static void settle(ControllerState[] states) {
+		for (int i = 0; i < states.length; i++) {
+			ControllerState state = states[i];
+			if (ending(state)) {
+				states[i] = NOTHING;
+			} else if (state.transitionTime() >= 0.0) {
+				states[i] = new ControllerState(state.animationPoint(), null, -1.0, 0, state.additive(), state.easingOverride(), state.renderState(), state.queryValues());
+			}
+		}
+	}
+
+	/** From {@code extractRenderState}, after all else. */
+	static void settle(LivingEntityRenderState state) {
+		ControllerState[] states = state.getGeckolibData(DataTickets.ANIMATION_CONTROLLER_STATES);
+		if (states != null && state.getGeckolibData(CARRY) != null) {
+			settle(states);
+		}
+	}
+
+	/**
+	 * Has a walking animation's own controller come to {@code through} (0 to 1) of the way through it as it's next asked, {@code dt} ticks
+	 * after it last was: it's then worked out once, where the feet are, and the sounds in it are heard as they're passed.
+	 */
+	static void keep(AnimationController<?> move, float through, double dt) {
+		AnimationTimeline timeline = move.getTimeline();
+		if (timeline == null || dt <= 0.0) {
+			return;
+		}
+		double now = move.getCurrentTimelineTime(), step = dt / 20.0;
+		AnimationTimeline.Stage stage = timeline.getAnimationStage(now);
+		double length = stage.animation().length(), by = stage.startTime() + through * length - now;
+		if (now >= stage.startTime() && by < 0.0) {
+			by += length;
+		}
+		if (now < stage.startTime() || now > stage.endTime() || by > Math.max(length * 0.15, step * 3.0)) {
+			// it's blending, or its feet are elsewhere in it: {@link PoseCarry} eases over this
+			by = Math.min(step, through * length);
+			move.setTimelineTime(stage.startTime() + through * length - by);
+		}
+		move.setAnimationSpeed(by / step);
 	}
 
 	/** An animation as it is {@code time} seconds in, its sums worked out for then. */

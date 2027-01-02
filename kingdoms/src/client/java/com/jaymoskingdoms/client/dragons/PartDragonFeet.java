@@ -101,11 +101,11 @@ final class PartDragonFeet {
 		for (int i = 0; i < 2; i++) {
 			Vector3f sole = stood[i].sole(), hip = stood[i].hip();
 			tall = (sole.y - hip.y) / 16.0F;
-			homes[i + 2] = new Gait.Home(-sole.x / 16.0F, sole.z / 16.0F, tall, tall * model.swing(), 0.0F, tall * WIDE);
+			homes[i + 2] = new Gait.Home(-sole.x / 16.0F, sole.z / 16.0F, tall, tall * model.swing(), 0.0F, tall * WIDE, tall * WIDE, 0.0F);
 		}
 		Vec3[] wrists = wings.wrists(bearer, false, stance);
 		for (int i = 0; i < 2; i++) {
-			homes[i] = new Gait.Home((float) wrists[i].x, (float) wrists[i].z, tall, Math.min((float) wings.stride(), tall * model.swing()), 0.0F, tall * WIDE);
+			homes[i] = new Gait.Home((float) wrists[i].x, (float) wrists[i].z, tall, Math.min((float) wings.stride(), tall * model.swing()), 0.0F, tall * WIDE, tall * WIDE, 0.0F);
 		}
 		return homes;
 	}

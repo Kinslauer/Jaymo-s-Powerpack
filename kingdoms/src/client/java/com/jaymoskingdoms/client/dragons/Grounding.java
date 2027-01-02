@@ -3,6 +3,7 @@ package com.jaymoskingdoms.client.dragons;
 import com.geckolib.animation.state.BoneSnapshot;
 import com.geckolib.cache.animation.Animation;
 import com.geckolib.cache.animation.BoneAnimation;
+import com.geckolib.cache.animation.Keyframe;
 import com.geckolib.cache.model.BakedGeoModel;
 import com.geckolib.cache.model.GeoBone;
 import com.geckolib.cache.model.GeoQuad;
@@ -56,6 +57,14 @@ final class Grounding {
 
 	/** Ticks it takes to come most of the way to what the ground asks. */
 	static final float SOON = 1.5F;
+	/** An animation that turns the body round less than this (radians) only sways it. */
+	static final float SWAY = 0.12F;
+	/** One that turns it round more than this (radians) is a swing right round. */
+	static final float ROUND = 2.0F;
+	/** How far apart in a stride (0 to 1) two feet across from each other swing, at the least. */
+	static final float APART = 0.08F;
+	/** Its feet are off the ground this long (ticks) before it whirls. */
+	static final float LEAP = 2.5F;
 	/** The most a tail, neck or wing joint is turned for the ground in a tick (radians): where the way up changes sides it goes over by degrees. */
 	static final float SWIFT = 0.25F;
 
@@ -66,6 +75,10 @@ final class Grounding {
 	/** Each of the {@link #SPOTS}, as it stands (model blocks). */
 	final Vector3f[] spots = new Vector3f[SPOTS];
 	private final float[] ankle;
+	/** The bone all its legs hang from (or null), and how that stands. */
+	private final @Nullable GeoBone trunk;
+	private final Vector3f trunkAt;
+	private final Quaternionf trunkTurn;
 	private final Vector3f[] rest;
 	private final Quaternionf[] flat;
 	private final GeoBone[][] toes;
@@ -86,10 +99,14 @@ final class Grounding {
 	/** Every joint that's turned for the ground: tail, neck and wings first ({@link #lifted} of them), then the legs. */
 	private final List<GeoBone> joints = new ArrayList<>();
 	private final int lifted;
+	/** Which leg each of the rest is of, and how much each leg's foot is its steps' as it's posed (0 to 1). */
+	private final int[] legOf;
+	private final float[] held;
 
 	/** How each animation it has been seen in steps (empty for one it doesn't walk in). */
 	final Map<Animation, Optional<Gait.Way>> ways = new IdentityHashMap<>();
 	private final Map<Animation, Boolean> stepping = new IdentityHashMap<>();
+	private final Map<Animation, float[]> whirling = new IdentityHashMap<>();
 	private final Map<GeoBone, Matrix4f> laid = new IdentityHashMap<>();
 	private BoneSnapshots snapshots;
 
@@ -139,8 +156,12 @@ final class Grounding {
 			float far = Mth.sqrt(Math.max(0.0F, length * length * 0.98F - tall * tall)), reach = bends ? Mth.clamp(far, tall * 0.25F, tall * 0.55F) : tall * 0.7F;
 			float behind = far - (at.z - hip.z), front = far + (at.z - hip.z);
 			float ahead = bends ? Mth.clamp(Math.max(0.0F, reach - behind) - Math.max(0.0F, reach - front), -reach, reach) : 0.0F;
-			this.homes[i] = new Gait.Home(at.x, at.z, tall, reach, ahead, wide(at, all));
+			float[] sole = sole(at, all, tall);
+			this.homes[i] = new Gait.Home(at.x, at.z, tall, reach, ahead, wide(at, all), sole[0], sole[1]);
 		}
+		this.trunk = trunk();
+		this.trunkAt = this.trunk == null ? new Vector3f() : joint(this.trunk);
+		this.trunkTurn = this.trunk == null ? new Quaternionf() : turned(this.trunk).conjugate();
 		for (int i = 0; i < plan.tail.size(); i++) {
 			this.tail.add(own(plan.tail, i));
 			measure(this.tail.getLast(), skin);
@@ -177,9 +198,16 @@ final class Grounding {
 		this.neck.forEach(joint -> this.joints.add(joint.getFirst()));
 		this.wings.forEach(joint -> this.joints.add(joint.getFirst()));
 		this.lifted = this.joints.size();
+		this.held = new float[n];
 		for (int i = 0; i < n; i++) {
 			this.joints.addAll(List.of(this.limb[i]));
 			this.joints.add(bone(plan.legs.get(i).foot));
+		}
+		this.legOf = new int[this.joints.size()];
+		for (int i = 0, t = this.lifted; i < n; i++) {
+			for (int k = 0; k <= this.limb[i].length; k++) {
+				this.legOf[t++] = i;
+			}
 		}
 		this.spots[TAIL] = plan.tail.isEmpty() ? new Vector3f() : joint(bone(plan.tail.get(plan.tail.size() / 2)));
 		this.spots[TIP] = plan.tail.isEmpty() ? new Vector3f() : joint(bone(plan.tail.getLast()));
@@ -234,24 +262,90 @@ final class Grounding {
 			down += on / n;
 			reach = Math.min(reach, far);
 		}
-		return new Gait.Way(feet, rounds, swing, middle, reach, Mth.clamp(down, 0.58F, 0.75F));
+		// two legs take turns; of four, the two across from each other don't go quite as one
+		boolean trots = n > 2;
+		for (int i = 0; i < n / 2; i++) {
+			int mate = n - 1 - i;
+			float apart = (float) Math.IEEEremainder(swing[mate] - swing[i], 1.0), least = n == 2 ? 0.5F : APART, more = least - Math.abs(apart);
+			trots &= more > 0.0F;
+			if (more > 0.0F) {
+				more *= apart < 0.0F ? -0.5F : 0.5F;
+				swing[i] = (swing[i] - more + 1.0F) % 1.0F;
+				swing[mate] = (swing[mate] + more + 1.0F) % 1.0F;
+			}
+		}
+		return new Gait.Way(feet, rounds, swing, middle, reach, Mth.clamp(down, 0.58F, 0.75F), trots);
 	}
 
-	/** Whether an animation moves its legs, or the body over them. */
+	/** Whether an animation moves its legs, or the body over them; not if it swings the body right round on them: it's its feet that step round after it ({@link #round}). */
 	boolean steps(Animation animation) {
-		return this.stepping.computeIfAbsent(animation, a -> {
-			for (BoneAnimation moved : a.boneAnimations()) {
-				GeoBone bone = this.bones.get(moved.boneName());
-				for (Leg leg : this.plan.legs) {
-					for (GeoBone up = bone(leg.foot); bone != null && up != null; up = up.parent()) {
-						if (up == bone) {
-							return true;
-						}
+		Boolean known = this.stepping.get(animation);
+		if (known == null) {
+			known = moves(animation) && !swings(animation);
+			this.stepping.put(animation, known);
+		}
+		return known;
+	}
+
+	/** Whether an animation has the body swinging round too fast to step, {@code time} seconds in, or is about to. */
+	boolean whirls(Animation animation, double time) {
+		if (!this.whirling.containsKey(animation)) {
+			this.whirling.put(animation, whirl(animation));
+		}
+		float[] when = this.whirling.get(animation);
+		return when != null && time > when[0] - LEAP / 20.0F && time < when[1];
+	}
+
+	/** From when to when an animation whirls the body round (seconds), or null. */
+	private float @Nullable [] whirl(Animation animation) {
+		float from = Float.MAX_VALUE, to = 0.0F;
+		for (Keyframe key : swing(animation)) {
+			if (key.length() > 0.0 && Math.abs(key.endValue().get(PoseCarry.NOTHING) - key.startValue().get(PoseCarry.NOTHING)) > Gait.WHIRL * 20.0F * key.length()) {
+				// (a key's time is when it's come to)
+				from = Math.min(from, (float) (key.startTime() - key.length()));
+				to = Math.max(to, (float) key.startTime());
+			}
+		}
+		return to > 0.0F ? new float[] {from, to} : null;
+	}
+
+	private boolean swings(Animation animation) {
+		return most(swing(animation)) > ROUND;
+	}
+
+	private static double most(Keyframe[] keys) {
+		double most = 0.0;
+		for (Keyframe key : keys) {
+			most = Math.max(most, Math.abs(key.endValue().get(PoseCarry.NOTHING)));
+		}
+		return most;
+	}
+
+	/** How an animation turns what its legs hang from about the upright: the bone of them that goes furthest. */
+	private Keyframe[] swing(Animation animation) {
+		Keyframe[] furthest = {};
+		for (GeoBone up = this.trunk; up != null; up = up.parent()) {
+			for (BoneAnimation moved : animation.boneAnimations()) {
+				if (moved.boneName().equals(up.name()) && most(moved.rotationKeyFrames().yKeyframes()) > most(furthest)) {
+					furthest = moved.rotationKeyFrames().yKeyframes();
+				}
+			}
+		}
+		return furthest;
+	}
+
+	private boolean moves(Animation a) {
+		for (BoneAnimation moved : a.boneAnimations()) {
+			GeoBone bone = this.bones.get(moved.boneName());
+			for (Leg leg : this.plan.legs) {
+				for (GeoBone up = bone(leg.foot); bone != null && up != null; up = up.parent()) {
+					if (up == bone) {
+						return true;
 					}
 				}
 			}
-			return false;
-		});
+		}
+		return false;
 	}
 
 	/** How far a foot's drawn parts go out from its joint. */
@@ -264,6 +358,21 @@ final class Grounding {
 			}
 		}
 		return out;
+	}
+
+	/** How far out the underside of a foot goes either way, and how far back of its joint the middle of it is. */
+	private float[] sole(Vector3f at, List<GeoBone> foot, float tall) {
+		float low = lowest(foot) + tall * 0.06F, fore = Float.MAX_VALUE, back = -Float.MAX_VALUE;
+		for (GeoBone bone : foot) {
+			for (Vector3f point : this.points.getOrDefault(bone, NONE)) {
+				Vector3f p = at(bone).transformPosition(new Vector3f(point));
+				if (p.y <= low) {
+					fore = Math.min(fore, p.z - at.z);
+					back = Math.max(back, p.z - at.z);
+				}
+			}
+		}
+		return fore > back ? new float[] {wide(at, foot), 0.0F} : new float[] {Math.max((back - fore) * 0.5F, 0.05F), (back + fore) * 0.5F};
 	}
 
 	boolean of(BakedGeoModel model) {
@@ -412,6 +521,8 @@ final class Grounding {
 		for (int i = 0; i < were.length; i++) {
 			were[i] = WingBoards.turn(this.joints.get(i), snapshots.get(this.joints.get(i)));
 		}
+		round(gait);
+		gait.follow();
 		float need = -Float.MAX_VALUE;
 		for (int i = 0; i < this.homes.length; i++) {
 			need = Math.max(need, leg(i, gait, acting, amount));
@@ -438,7 +549,7 @@ final class Grounding {
 		if (fresh) {
 			gait.moved = new Quaternionf[were.length];
 		}
-		float soon = 1.0F - (float) Math.exp(-gait.since / SOON), legs = Mth.lerp(acting * (2.0F - acting), 1.0F, soon);
+		float soon = 1.0F - (float) Math.exp(-gait.since / SOON), acts = acting * (2.0F - acting);
 		for (int i = 0; i < were.length; i++) {
 			GeoBone bone = this.joints.get(i);
 			BoneSnapshot snap = this.snapshots.get(bone);
@@ -446,8 +557,11 @@ final class Grounding {
 			if (fresh) {
 				gait.moved[i] = to;
 			} else {
-				float part = legs;
-				if (i < this.lifted) {
+				float part;
+				if (i >= this.lifted) {
+					// (one that's still on its own steps keeps up with its foot, whatever the body does)
+					part = Mth.lerp(acts * (1.0F - this.held[this.legOf[i]]), 1.0F, soon);
+				} else {
 					float off = 2.0F * (float) Math.acos(Math.min(Math.abs(gait.moved[i].dot(to)), 1.0F));
 					part = Math.min(soon, SWIFT * gait.since / Math.max(off, 1.0E-4F));
 				}
@@ -457,17 +571,53 @@ final class Grounding {
 		}
 	}
 
+	/** The nearest bone over all of its hips. */
+	private @Nullable GeoBone trunk() {
+		for (GeoBone up = bone(this.plan.legs.getFirst().hip).parent(); up != null; up = up.parent()) {
+			boolean all = true;
+			for (Leg leg : this.plan.legs) {
+				all &= above(up, bone(leg.hip));
+			}
+			if (all) {
+				return up;
+			}
+		}
+		return null;
+	}
+
+	/** How far its animation has swung the body round over its feet (a tail sweep): they step round after it, from the next frame on. A sway isn't one. */
+	private void round(Gait gait) {
+		gait.round = gait.aside = gait.along = 0.0F;
+		if (this.trunk == null) {
+			return;
+		}
+		Quaternionf turn = turned(this.trunk).mul(this.trunkTurn);
+		float round = 2.0F * (float) Math.atan2(turn.y, turn.w);
+		round = (float) Math.IEEEremainder(round, Mth.TWO_PI);
+		float much = Mth.clamp((Math.abs(round) - SWAY) / SWAY, 0.0F, 1.0F);
+		if (much > 0.0F) {
+			Vector3f at = joint(this.trunk);
+			float c = Mth.cos(round), s = Mth.sin(round);
+			gait.round = round * much;
+			gait.aside = (at.x - this.trunkAt.x * c - this.trunkAt.z * s) * much;
+			gait.along = (at.z + this.trunkAt.x * s - this.trunkAt.z * c) * much;
+		}
+	}
+
 	/** Sets one leg, and says how far it falls short of the ground (less than nothing where it has some to spare). */
 	private float leg(int i, Gait gait, float acting, float amount) {
 		Leg leg = this.plan.legs.get(i);
 		GeoBone hip = bone(leg.hip), knee = bone(leg.knee), foot = bone(leg.foot);
 		Vector3f clip = joint(foot);
 		float weight = gait.weight * amount;
+		this.held[i] = 1.0F;
 		if (acting > 0.0F) {
 			// a move that leaves this foot where it stands leaves it to its steps
-			float off = clip.distance(this.rest[i]) / this.homes[i].tall();
+			float c = Mth.cos(gait.round), s = Mth.sin(gait.round), x0 = clip.x - gait.aside, z0 = clip.z - gait.along;
+			float off = Mth.sqrt(Mth.square(x0 * c - z0 * s - this.rest[i].x) + Mth.square(clip.y - this.rest[i].y) + Mth.square(x0 * s + z0 * c - this.rest[i].z)) / this.homes[i].tall();
 			float x = 1.0F - Mth.clamp((off - 0.06F) / 0.14F, 0.0F, 1.0F);
-			weight *= Mth.lerp(acting, 1.0F, x * x * (3.0F - 2.0F * x));
+			this.held[i] = x * x * (3.0F - 2.0F * x);
+			weight *= Mth.lerp(acting, 1.0F, this.held[i]);
 		}
 		if (amount <= 0.0F) {
 			return -Float.MAX_VALUE;
