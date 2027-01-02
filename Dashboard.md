@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2027-01-01 22:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2027-01-02 03:51). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -84,7 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4570 The black gets into the Nether (Powers, 2026-12-31)
 - [ ] #4568 Dreadplate Bio-built walk walls and ceilings (Powers, Kingdoms, 2026-12-31)
 - [ ] #4567 the moon loses its place while a world is falling (Powers, 2026-12-31)
-- …and 1637 older ones.
+- …and 1562 older ones.
 
 ## Health
 
