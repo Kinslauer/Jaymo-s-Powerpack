@@ -100,6 +100,8 @@ public final class Assassins {
 	static final int RENOWN_KNOWN = 4;
 	/** At most this many contracts out at once (over the whole world). */
 	static final int MAX_CONTRACTS = 3;
+	/** Left on one who has died, so that he's still known for what he was. */
+	private static final String FALLEN = "jaymoskingdoms.fallen_assassin";
 	/** The blade comes this many days after the contract (at the earliest), and the contract lapses after this many. */
 	static final int WHISPER_DAYS_MIN = 1, WHISPER_DAYS_MAX = 2, EXPIRE_DAYS = 6;
 	/** How often a waiting blade looks for his moment (ticks), and the chance he takes it. */
@@ -267,7 +269,7 @@ public final class Assassins {
 
 	public static boolean is(Entity e) {
 		// ((0.7.295) a folk or a villager)
-		return e instanceof Worker w && w.role() == ASSASSIN;
+		return e instanceof Worker w && (w.role() == ASSASSIN || e.entityTags().contains(FALLEN));
 	}
 
 	private static List<Contract> contracts(MinecraftServer server) {
@@ -1068,6 +1070,8 @@ public final class Assassins {
 		if (!is(a)) {
 			return;
 		}
+		// (a villager's job is gone by the time the law and the mourners hear of his death)
+		a.addTag(FALLEN);
 		Plot p = PLOTS.remove(a.getUUID());
 		if (p == null) {
 			return;

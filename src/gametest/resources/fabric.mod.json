@@ -123,6 +123,7 @@
 			"com.jaymospowers.core.wounds.PulledArrowTests",
 			"com.jaymospowers.core.wounds.ToughBonesTests",
 			"com.jaymospowers.core.wounds.DownedRulesTests",
+			"com.jaymospowers.core.wounds.NumberedHealthTests",
 			"com.jaymospowers.core.LimbSidesTests",
 			"com.jaymospowers.core.wounds.LeadWoundsTests",
 			"com.jaymospowers.core.finisher.ExecutionTests",

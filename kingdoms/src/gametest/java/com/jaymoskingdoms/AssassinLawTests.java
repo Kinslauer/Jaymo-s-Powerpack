@@ -20,8 +20,12 @@ public final class AssassinLawTests {
 		helper.assertTrue(Assassins.is(blade), "he isn't an assassin");
 		helper.assertTrue(Crooks.fairGame(blade, null), "cutting an assassin down is murder");
 		helper.assertFalse(Crooks.fairGame(townsman, null), "a townsman is fair game");
-		blade.discard();
-		townsman.discard();
+		// (his job is gone as he dies, before the law, the mourners and the town hear of it)
+		blade.kill(helper.getLevel());
+		townsman.kill(helper.getLevel());
+		helper.assertTrue(Crooks.fairGame(blade, null), "once dead he's one of the town, and his death a murder");
+		helper.assertTrue(Assassins.is(blade), "once dead he'd be given a burial");
+		helper.assertFalse(Crooks.fairGame(townsman, null), "a dead townsman is fair game");
 		helper.succeed();
 	}
 }
