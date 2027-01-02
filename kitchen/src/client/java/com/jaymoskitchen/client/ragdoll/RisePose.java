@@ -384,7 +384,7 @@ public final class RisePose {
 			return 0.0F;
 		}
 		root = RiseFloor.top(root);
-		if (!root.hasChild("body") || !root.hasChild("right_leg") || !root.hasChild("left_leg")) {
+		if (!root.hasChild("body") || RiseFloor.part(root, "right_leg") == null || RiseFloor.part(root, "left_leg") == null) {
 			float low = RiseFloor.whole(root, body(frame), pixel), was = frame.lay() == null ? 0.0F : RiseFloor.whole(root, body(first(frame), 1.0F), pixel) * frame.lies();
 			return low < 10.0F ? (was - low) * mine : 0.0F;
 		}

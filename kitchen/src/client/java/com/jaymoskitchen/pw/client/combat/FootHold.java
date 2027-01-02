@@ -80,6 +80,15 @@ final class FootHold {
 		private final boolean[] stays = new boolean[2], comes = new boolean[2];
 		private final double[] fromHipX = new double[2], fromHipZ = new double[2], hipX = new double[2], hipZ = new double[2];
 
+		/** Where foot {@code i} is put down in the world. */
+		double x(int i) {
+			return this.x[i];
+		}
+
+		double z(int i) {
+			return this.z[i];
+		}
+
 		/** Whether a foot is away from where its pose has it. */
 		boolean holds() {
 			return this.held[0] || this.held[1] || setsOff();

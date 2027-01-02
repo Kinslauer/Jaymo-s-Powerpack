@@ -145,7 +145,8 @@ public final class PersonGait {
 				since[1 - first] = Math.max(0.0, down - 0.5);
 			}
 		}
-		double folds = mix(FOLDS, FOLDED, (far - WALK) / (RUN - WALK));
+		// (a step to the side is taken on a straight leg: the foot comes no further forward, and a knee folded a little pushes its thigh up into the trunk more than it shortens the leg)
+		double folds = mix(FOLDS, FOLDED, (far - WALK) / (RUN - WALK)) * (1.0 - side * side);
 		keep(0, 0);
 		keep(1, 0);
 		for (int k = 1; k <= PARTS; k++) {
@@ -180,6 +181,14 @@ public final class PersonGait {
 			aimX[i] = Double.NaN;
 		}
 		since[i] = 0.0;
+	}
+
+	/** It stands, and foot {@code i} isn't quite under its hip: once it goes, its walk begins from there. To be told only before the tick in which it sets off. */
+	public void stood(int i, double atX, double atZ) {
+		if (known && rested && on[i]) {
+			x[i] = atX;
+			z[i] = atZ;
+		}
 	}
 
 	/** After {@link #met} for both: the one that has been gone over further is the next to be lifted. {@code atX}, {@code atZ}: the middle of the body. */

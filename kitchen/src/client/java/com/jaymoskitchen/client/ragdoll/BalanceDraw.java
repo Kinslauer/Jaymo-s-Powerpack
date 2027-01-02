@@ -352,6 +352,18 @@ public final class BalanceDraw {
 		}
 	}
 
+	/** Whether the legs of {@code state}'s body are its walk's in this frame ({@link WalkDraw}): nothing else is to hold its feet. */
+	public static boolean walks(EntityRenderState state) {
+		return WalkDraw.walks(state);
+	}
+
+	/** The body with this {@code id} stands, and its foot {@code i} (0 the right) is kept at {@code x}, {@code z} in the world: its walk sets off from there. */
+	public static void stood(int id, int i, double x, double z) {
+		if (Minecraft.getInstance().level != null && Minecraft.getInstance().level.getEntity(id) instanceof LivingEntity entity) {
+			WalkDraw.stood(entity, i, x, z);
+		}
+	}
+
 	/** Whether {@code state}'s body is catching its balance: Entity Model Features is paused for it, as for our other poses. */
 	public static boolean on(EntityRenderState state) {
 		return state.getData(KEY) != null || BeastDraw.on(state);

@@ -1,12 +1,11 @@
 package com.jaymoskingdoms.client.mixin;
 
+import com.jaymoskingdoms.client.DrinkPose;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.item.ItemUseAnimation;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -21,11 +20,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(HumanoidModel.class)
 abstract class DrinkArmMixin {
-	/** The arm's raise and how far in it's brought (radians), the bob of it, the head's tip, the ticks it takes to come up and to go
-	 * down again, and how long before all of it would be gone a mob has done (a sip of its own is a little shorter). */
+	/** The arm's raise and how far in it's brought (radians), the bob of it, and the head's tip. */
 	@Unique
-	private static final float jaymoskingdoms$LIFT = -1.75F, jaymoskingdoms$ACROSS = 0.55F, jaymoskingdoms$BOB = 0.06F, jaymoskingdoms$TIP = 0.25F,
-		jaymoskingdoms$RISE = 6.0F, jaymoskingdoms$LOWER = 6.0F, jaymoskingdoms$SOONER = 4.0F;
+	private static final float jaymoskingdoms$LIFT = -1.75F, jaymoskingdoms$ACROSS = 0.55F, jaymoskingdoms$BOB = 0.06F, jaymoskingdoms$TIP = 0.25F;
 
 	@Shadow
 	@Final
@@ -39,26 +36,17 @@ abstract class DrinkArmMixin {
 
 	@Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/HumanoidRenderState;)V", at = @At("TAIL"))
 	private void jaymoskingdoms$toTheMouth(HumanoidRenderState state, CallbackInfo ci) {
-		if (!state.isUsingItem || state instanceof AvatarRenderState) {
+		float[] drink = state.getData(DrinkPose.KEY);
+		if (drink == null || state instanceof AvatarRenderState) {
 			return;
 		}
-		HumanoidArm side = state.useItemHand.asArm(state.mainArm);
-		ItemUseAnimation use = state.getUseItemStackForArm(side).getUseAnimation();
-		if (use != ItemUseAnimation.DRINK && use != ItemUseAnimation.EAT) {
-			return;
-		}
-		boolean right = side == HumanoidArm.RIGHT;
+		boolean right = drink[2] > 0.0F;
 		ModelPart arm = right ? this.rightArm : this.leftArm;
-		float up = Mth.clamp(state.ticksUsingItem / jaymoskingdoms$RISE, 0.0F, 1.0F);
-		var food = state.getUseItemStackForArm(side).get(net.minecraft.core.component.DataComponents.CONSUMABLE);
-		if (food != null) {
-			// (down by the time it's over: the thing is out of the hand in one tick, and the arm would drop with it)
-			up *= Mth.clamp((food.consumeTicks() - jaymoskingdoms$SOONER - state.ticksUsingItem) / jaymoskingdoms$LOWER, 0.0F, 1.0F);
-		}
-		arm.xRot = Mth.lerp(up, arm.xRot, jaymoskingdoms$LIFT + Mth.cos(state.ticksUsingItem * 1.5F) * jaymoskingdoms$BOB);
+		float up = drink[0];
+		arm.xRot = Mth.lerp(up, arm.xRot, jaymoskingdoms$LIFT + Mth.cos(drink[4] * 1.5F) * jaymoskingdoms$BOB);
 		arm.yRot = Mth.lerp(up, arm.yRot, right ? -jaymoskingdoms$ACROSS : jaymoskingdoms$ACROSS);
 		arm.zRot = Mth.lerp(up, arm.zRot, 0.0F);
-		if (use == ItemUseAnimation.DRINK) {
+		if (drink[3] > 0.0F) {
 			this.head.xRot -= jaymoskingdoms$TIP * up;
 		}
 	}

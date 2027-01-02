@@ -270,8 +270,8 @@ final class Apart {
 	 * as far as that needs ({@code share} of it). Once the legs are as they're drawn. Its trunk goes with it, and the thighs fill its place.
 	 */
 	static void hem(ModelPart root, float share) {
-		if (!root.hasChild("body") || RiseFloor.inTrunk(root, "head") || RiseFloor.inTrunk(root, "right_arm")) {
-			// (what hangs from the trunk would be squashed with it)
+		if (!root.hasChild("body") || RiseFloor.inTrunk(root, "head") || RiseFloor.inTrunk(root, "right_arm") || !root.hasChild("right_leg") || !root.hasChild("left_leg")) {
+			// (what hangs from the trunk would be squashed with it: a sentry golem's legs too)
 			return;
 		}
 		float[][][] boxes = RiseFloor.boxesOf(root);

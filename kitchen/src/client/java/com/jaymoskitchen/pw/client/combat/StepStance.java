@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.combat;
 
+import com.jaymoskitchen.client.ragdoll.BalanceDraw;
 import com.jaymoskitchen.client.ragdoll.RagdollPose;
 import com.jaymoskitchen.client.ragdoll.RisePose;
 import com.jaymoskitchen.pw.client.KneeBend;
@@ -93,14 +94,16 @@ public final class StepStance {
 			return;
 		}
 		// (the cheap questions first: what has the body is looked for through every pose there is)
-		boolean may = within && near == null && model instanceof HumanoidModel<?> && state instanceof HumanoidRenderState
+		// (and one whose walk puts its own feet down has them held by that: both at once, and the walk would let go of them)
+		boolean walks = BalanceDraw.walks(state);
+		boolean may = !walks && within && near == null && model instanceof HumanoidModel<?> && state instanceof HumanoidRenderState
 			&& (both.feet.slows(state.walkAnimationSpeed) || both.feet.holds()) && fights(state);
 		both.feet.sets = !may && state.getData(com.jaymoskitchen.pw.client.finisher.FinisherPose.KEY) != null;
 		boolean stands = FootHold.stands(both.feet, may, state.walkAnimationSpeed, state.x, state.z, state.ageInTicks);
 		Vector4f ground = stands || both.feet.setsOff() ? StepClear.floor(track, state, poseStack, camera) : null;
 		stands &= ground != null && ground.y > UPRIGHT;
 		// (feet that were held are let go over a few ticks)
-		boolean holds = (stands || both.feet.holds() && model instanceof HumanoidModel<?> && state instanceof HumanoidRenderState) && camera.pos != null;
+		boolean holds = !walks && (stands || both.feet.holds() && model instanceof HumanoidModel<?> && state instanceof HumanoidRenderState) && camera.pos != null;
 		boolean folds = holds && !WornFolds.stiffLegs((HumanoidRenderState) state);
 		if (!holds) {
 			both.feet.leave();
@@ -114,6 +117,10 @@ public final class StepStance {
 			UP[i] = BashPose.lifted(state, i == 0);
 		}
 		Laid laid = legs(both, near, parts, ground, poseStack.last().pose(), holds ? camera.pos.x : 0.0, holds ? camera.pos.z : 0.0, holds, stands, folds, state.ageInTicks, passed);
+		if (holds && stands && !(state instanceof AvatarRenderState)) {
+			BalanceDraw.stood(id, 0, both.feet.x(0), both.feet.z(0));
+			BalanceDraw.stood(id, 1, both.feet.x(1), both.feet.z(1));
+		}
 		if (laid != null) {
 			state.setData(KEY, laid);
 			lay(laid, parts);

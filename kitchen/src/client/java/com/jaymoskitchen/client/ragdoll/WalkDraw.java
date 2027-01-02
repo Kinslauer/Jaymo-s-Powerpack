@@ -43,6 +43,9 @@ final class WalkDraw {
 	/** How much of it comes in, or goes out, in a tick as the body comes down on its feet or goes off them. */
 	private static final float COMES = 0.34F;
 
+	/** Where a foot stood counts for so many ticks. */
+	private static final int STOOD = 2;
+
 	/** One body's. */
 	static final class Walk {
 		final PersonGait gait = new PersonGait();
@@ -70,6 +73,9 @@ final class WalkDraw {
 		/** The legs as we left them, to know them by if they come again in the same picture. */
 		private final ModelPart[] last = new ModelPart[2];
 		private final float[] lastX = new float[2], lastY = new float[2], lastZ = new float[2];
+		/** Where a fighter's stance keeps each foot as it stands (the world), and how many ticks ago it said so. */
+		private final double[] stoodX = new double[2], stoodZ = new double[2];
+		private int stood = STOOD + 1;
 
 		/** The walk of a body whose model has legs so long, half so thick and its hips so far out (pixels), a pixel so big (blocks). */
 		void legs(float length, float half, float hip, double pixel, boolean robed) {
@@ -114,6 +120,13 @@ final class WalkDraw {
 			if (this.weight <= 0.0F && this.weightO <= 0.0F) {
 				this.gait.leave();
 			} else {
+				if (this.stood++ < STOOD && this.gait.closed() && (x0 != x1 || z0 != z1)) {
+					for (int i = 0; i < 2; i++) {
+						if (Math.hypot(this.stoodX[i] - x0, this.stoodZ[i] - z0) < this.length * this.pixel) {
+							this.gait.stood(i, this.stoodX[i], this.stoodZ[i]);
+						}
+					}
+				}
 				this.gait.tick(x0, z0, x1, z1, yaw);
 			}
 		}
@@ -238,6 +251,22 @@ final class WalkDraw {
 			walk.frame(partialTicks, Mth.lerp((double) partialTicks, entity.xo, entity.getX()), Mth.lerp((double) partialTicks, entity.zo, entity.getZ()), state.bodyRot);
 		}
 		state.setData(KEY, walk);
+	}
+
+	/** Whether the legs of {@code state}'s body are its walk's in this frame: nothing else is to hold its feet. */
+	static boolean walks(EntityRenderState state) {
+		Walk walk = walk(state);
+		return walk != null && !walk.looks && walk.length > 0.0F && walk.shows > 0.0F;
+	}
+
+	/** {@code entity} stands, and foot {@code i} (0 the right) is kept at {@code x}, {@code z} in the world: its walk sets off from there. */
+	static void stood(LivingEntity entity, int i, double x, double z) {
+		Walk walk = WALKS.get(entity);
+		if (walk != null) {
+			walk.stoodX[i] = x;
+			walk.stoodZ[i] = z;
+			walk.stood = 0;
+		}
 	}
 
 	private static @Nullable Walk walk(Object renderState) {
