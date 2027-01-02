@@ -55,6 +55,8 @@ public final class ScytheShots implements FabricClientGameTest {
          }
 
          trick(context, server, "c1-jab", BLOW, 6, 1);
+         trick(context, server, "c1b-cross", BLOW + 1, 5, 1);
+         trick(context, server, "c1c-hook", BLOW + 2, 5, 1);
          trick(context, server, "c2-kick", BLOW + 3, 7, 1);
          server.runCommand("item replace entity @a armor.legs with minecraft:air");
          server.runCommand("item replace entity @a armor.feet with minecraft:air");
