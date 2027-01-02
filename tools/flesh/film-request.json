@@ -1,15 +1,10 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "e2d725b38703a6d688110c6ca4e8f2e3809cb1ca",
+ "new": "9a4b62fb9cd7c781fcbbe9c6e32249becdf6bba4",
  "cases": [
-  "a_kick_stairs",
-  "a_push_stairs",
-  "a_bash_stairs",
-  "a_guard_stairs",
-  "b_shove_limp",
-  "b_shove_limp_back",
-  "b_corpse"
+  "e_fantasy_sword",
+  "e_fantasy_greatsword"
  ],
- "cases_per_job": 2
+ "cases_per_job": 1
 }
