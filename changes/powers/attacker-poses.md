@@ -11,7 +11,7 @@
 - **Arms stay out of the chest and the head** in most fighting poses, and go in less deep in the rest (long weapons above all), while sneaking too. With a weapon, the arms and the weapon are drawn a little further
   ahead of the chest (at most 0.18 blocks, the blade still pointing the same way); what it hits is still the server's own sum.
 - **Long weapons** (greatsword, hammer, staff, spear, polearm) are held with bent elbows: both hands stay on the shaft, the rear
-  one slides along it out of the belly. Illagers and wearers of Fantasy Armor, Immersive Armors, Knight Armor or nanites keep straight arms: theirs
+  one slides along it out of the belly. Illagers and wearers of nanites or of armour that doesn't fold keep straight arms: theirs
   now reach the shaft too, the shoulders giving way, and stiff shoulder guards are held a little further from the helmet.
 - **Landing a plunge, and every other change of pose with a long weapon**: both hands stay on the shaft. They came up to 11 pixels off it for a
   quarter of a second, and the shaft turned with the wrist. The weapon itself now goes over from one pose to the next, in any hand, and the arms follow it.
@@ -29,8 +29,9 @@
 - **Feet stay put**: a player or armed mob that stands keeps each foot where it is on the ground and takes a short step when its pose wants it
   elsewhere. Sneaking no longer pushes the feet along or into the ground: the knees bend for it. Where the body is, and what can hit it, is unchanged.
   Setting off lets a foot go into the walk without a jump, and a body that turns on the spot steps before its feet cross.
-- **Sneaking in Fantasy Armor, Immersive Armors or Knight Armor**: their leggings don't fold, so the body is drawn bent but no lower; the boots
-  were 2 pixels in the ground and slid.
+- **Sneaking in leggings or boots that don't fold**: the body is drawn bent but no lower; the boots were 2 pixels in the ground and slid.
+- **Armour that doesn't fold at the elbow or knee** is now told by how it's drawn, whichever mod it's from, not by three names: Epic Knights,
+  Tinkering plate, Alex's Caves, Alex's Mobs, Chameleon, the hoglin and goat fur and the storm robes' leggings too. The limbs in it stay straight with it.
 - **An illager in armour** whose model lacks one of a body's parts no longer stops the game here; that armour is left as it is.
 - **Blows** start and stop over a moment, not in one frame. They land at the same tick as before.
 - **Two-handed blows**: the forearms go less deep into each other, elbows bend no faster than an arm does, and a wide guard stays out of the head.
@@ -40,7 +41,7 @@
 - **Mobs with a shield** now hold it up in their guard, in the same stance as a player.
 - **Legs stay out of a stair or block** beside the body: a wide stance's foot is drawn in under its hip.
 - Only the drawing changed: `Shields`, `Guard` and `BodyRig` are as they were.
-- `PoseGuard`, `PoseEase`, `ArmClear`, `HeldArms`, `TwoHands`, `ShaftClear`, `StepClear`, `FootHold`, `Extent`, `TurnedBox`, `SwingAnim`, `MobSwingPose`, `ShieldDraw`, `SwingPose`, `SwingItemInHandLayerMixin`, `ItemLayerAccessor`,
+- `PoseGuard`, `PoseEase`, `ArmClear`, `HeldArms`, `TwoHands`, `ShaftClear`, `StepClear`, `FootHold`, `WornFolds`, `WornFoldsHumanoidArmorLayerMixin`, `WornFoldsSubmitNodeCollectionMixin`, `Extent`, `TurnedBox`, `SwingAnim`, `MobSwingPose`, `ShieldDraw`, `SwingPose`, `SwingItemInHandLayerMixin`, `ItemLayerAccessor`,
   `HitReactionsClient`, `HitPoseModelFeatureRendererMixin`, `PoseLayersLivingEntityRendererMixin`, `ModelPoses`, `GeoArmorPoseMixin`, `NanoLook`, `LimbBends`, `CrawlPose`, `ProneTransition`,
   `PoseBlend`, `PoseTakeover`, `CrouchPose`, `FantasyCapeMixin`, `ItemStateLayersAccessor`.
 - The blade and the handle are measured against the game's own shield shape only; other shields just get the smooth turn.

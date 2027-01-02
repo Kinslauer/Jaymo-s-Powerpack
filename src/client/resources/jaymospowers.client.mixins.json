@@ -203,6 +203,7 @@
 		"HiddenArmorAvatarRendererMixin",
 		"LimbPickMixin",
 		"PoseLayersLivingEntityRendererMixin", "PoseGuardModelFeatureRendererMixin", "GeoArmorPoseMixin",
+		"WornFoldsHumanoidArmorLayerMixin", "WornFoldsSubmitNodeCollectionMixin",
 		"CostumePoseLivingEntityRendererMixin",
 		"PoseTakeoverLivingEntityRendererMixin",
 		"ScreenShakeMixin",

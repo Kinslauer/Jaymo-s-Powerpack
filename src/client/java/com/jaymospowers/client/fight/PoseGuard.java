@@ -174,9 +174,8 @@ public final class PoseGuard {
 	private static final RenderStateDataKey<?>[] HEAD_TOO = {CarryPose.HELD_KEY, CarryPose.THROWN_KEY, com.jaymospowers.client.wounds.VictimPose.KEY,
 		com.jaymospowers.client.finisher.FinisherPose.KEY, com.jaymospowers.client.finisher.ScenePose.KEY, com.jaymospowers.client.power.web.WebHeldGrabPose.KEY,
 		com.jaymospowers.client.power.web.WebExecutionPose.KEY, com.jaymospowers.client.power.web.WebRagdoll.KEY};
-	/** Chest armour that is drawn in one piece down the arm (by the mod it's from): an elbow folded inside would come out of it. */
+	/** What a person's or an illager's model has to have to be posed here. */
 	private static final String[] BODY_PARTS = {"head", "body", "right_arm", "left_arm", "right_leg", "left_leg"};
-	private static final java.util.Set<String> STIFF = java.util.Set.of("fantasy_armor", "knightarmorweapons", "immersive_armors");
 
 	private static boolean on(HumanoidRenderState state, RenderStateDataKey<?> key) {
 		Object value = state.getData(key);
@@ -213,12 +212,12 @@ public final class PoseGuard {
 
 	/** Whether the chest armour is of the kind whose arms can't fold. */
 	public static boolean stiff(HumanoidRenderState state) {
-		return !state.chestEquipment.isEmpty() && STIFF.contains(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(state.chestEquipment.getItem()).getNamespace());
+		return com.jaymospowers.client.WornFolds.stiffArms(state);
 	}
 
-	/** Whether the leggings are one stiff piece each leg: its knee doesn't fold. */
+	/** Whether leggings or boots are one stiff piece each leg: its knee doesn't fold. */
 	public static boolean stiffLegs(HumanoidRenderState state) {
-		return !state.legsEquipment.isEmpty() && STIFF.contains(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(state.legsEquipment.getItem()).getNamespace());
+		return com.jaymospowers.client.WornFolds.stiffLegs(state);
 	}
 
 	/**
@@ -339,7 +338,7 @@ public final class PoseGuard {
 		boolean folds = clear && folds(model, state);
 		long owner = owner(state, posed, pinned);
 		if (clear) {
-			HeldArms.HANDS.plated = stiff(state);
+			HeldArms.HANDS.plated = com.jaymospowers.client.WornFolds.guarded(state);
 			HeldArms.solve(track.arms, NOW, held ? posed : null, posed, folds, PoseEase.goesOn(track.ease, owner, state.ageInTicks), state.ageInTicks, chest, head, right, leftArm);
 		}
 		SOLVED.set(NOW);
