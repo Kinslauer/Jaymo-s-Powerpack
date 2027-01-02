@@ -1,22 +1,28 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "0956f97627f31c9502d2a674779455103c5c146a",
- "cases": [],
- "census": {
-  "ref": "0956f97627f31c9502d2a674779455103c5c146a",
-  "sample": 400,
-  "make": {
-   "rest": "GeckoLib",
-   "state.standing": "!GeckoLib",
-   "fall.limp_up": "living",
-   "state.walking": "person",
-   "shove.stays_up": "person"
-  },
-  "sides": [
-   "old",
-   "new"
-  ],
-  "jobs": 8
- }
+ "new": "4013f8dd8a314742d7231417c02080497f13815c",
+ "cases": [
+  "k_finisher_off",
+  "k_finisher_sword",
+  "k_finisher_knee",
+  "r_finisher_sword",
+  "r_finisher_greatsword",
+  "r_finisher_hammer",
+  "r_finisher_bow",
+  "l_finisher_polearm",
+  "p_eyes_finisher",
+  "r_execution_staff",
+  "e_ledge_greatsword",
+  "g_sprint_bare",
+  "g_sprint_sword",
+  "g_walk_stop",
+  "w_backpack_limp",
+  "w_templar_low",
+  "w_scoundrel_low",
+  "w_reverent_greatsword",
+  "w_cape_crawl",
+  "w_kintsugi_guard"
+ ],
+ "cases_per_job": 3
 }
