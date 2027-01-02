@@ -301,9 +301,12 @@ def tomb(c):
         said = c.op("blackshell thing tomb")
         if not c.check("the tomb comes up", "Begun" in said, said):
             return
-        c.op("tag @e[type=minecraft:husk,distance=..60,limit=1,sort=nearest] add crew_killer")
         foe = "tag=crew_killer"
-        if not c.check("somebody stands in it", where(c, foe)):
+
+        def found():
+            c.op("tag @e[type=minecraft:husk,distance=..60,limit=1,sort=nearest] add crew_killer")
+            return where(c, foe)
+        if not c.check("somebody stands in it", c.until(found, 10, .5), c.op("execute if entity @e[type=minecraft:husk]")):
             return
         a, b, d = where(c, foe)[0]
         posts = count(c, "minecraft:soul_lantern", (int(a // 1) - 5, y + 1, int(d // 1) - 6), (int(a // 1) + 5, y + 5, int(d // 1) + 6))
