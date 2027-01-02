@@ -151,6 +151,8 @@ public final class PoseGuard {
 	/** Leaning further than this from upright (the cosine), it isn't standing on its feet. */
 	private static final float UPRIGHT = 0.995F;
 	private static final float PLATE = 0.7F;
+	/** How far a plate and a coat over it stand off the chest, in front and behind, with the sleeve's own plate (pixels). */
+	private static final float COAT = 1.1F;
 	private static final long MOVES = -1L;
 	/** How far out the shoulders in stiff plates are in a crawl (pixels). */
 	private static final float OUT = 2.0F;
@@ -377,7 +379,13 @@ public final class PoseGuard {
 		boolean slim = person != null && person.skin != null && person.skin.model() == PlayerModelType.SLIM;
 		float[] chest = box(parts[1], ArmClear.CHEST, BOXES[0]), head = box(parts[0], ArmClear.HEAD, BOXES[1]), right = box(parts[RIGHT], ArmClear.arm(-1, slim), BOXES[2]),
 			leftArm = box(parts[LEFT], ArmClear.arm(1, slim), BOXES[3]);
+		if (chest == BOXES[0] && thick(state.chestEquipment, state)) {
+			// (an arm beside it stays there: no wider)
+			chest[2] -= COAT;
+			chest[5] += COAT;
+		}
 		track.arms.fold[0] = track.arms.fold[1] = 0.0F;
+		track.arms.laid = false;
 		boolean armed = clear && held && posed.hold != com.jaymospowers.fight.anim.BodyRig.Grip.FISTS;
 		HeldArms.about(armed ? SwingPose.reach(state, posed, false) : null, armed && posed.rig.second != null ? SwingPose.reach(state, posed, true) : null,
 			armed && !state.isPassenger ? StepClear.floor(track.steps, state, poseStack, camera, false) : null, armed && posed.blow);
@@ -506,7 +514,9 @@ public final class PoseGuard {
 	/** The feet of a body that stands stay where they are on the ground ({@link FootHold}); {@code may}: it can be standing, {@code left}: what is to go of the pose before. */
 	private static void feet(Track track, Model<?> model, HumanoidRenderState state, PoseStack poseStack, CameraRenderState camera, boolean may, float left) {
 		KNEES[0] = KNEES[1] = 0.0F;
-		track.feet.steps = !may && any(state, ARMS_FREE);
+		// (one that comes down on its feet has the knees folding for that already)
+		track.feet.steps = !may && any(state, ARMS_FREE)
+			&& !(state.getData(com.jaymospowers.client.finisher.FinisherPose.KEY) instanceof com.jaymospowers.client.finisher.FinisherPose.Pose move && move.lands());
 		boolean stands = FootHold.stands(track.feet, may, state.walkAnimationSpeed, state.x, state.z, state.ageInTicks);
 		if (!stands && !track.feet.holds() || !(model instanceof HumanoidModel<?> h)) {
 			track.feet.leave();
@@ -625,6 +635,11 @@ public final class PoseGuard {
 			parts[i].yRot = crossed.yRot;
 			parts[i].zRot = crossed.zRot;
 		}
+	}
+
+	/** Whether there's a stiff plate on the chest, or a coat of arms hung over one: the sleeves stop at that, and not at the shirt. */
+	private static boolean thick(ItemStack chest, HumanoidRenderState state) {
+		return !chest.isEmpty() && (stiff(state) || chest.has(net.minecraft.core.component.DataComponents.BASE_COLOR) || chest.has(net.minecraft.core.component.DataComponents.BANNER_PATTERNS));
 	}
 
 	/** An arm's box as it is in what {@code state} wears: stiff plates stand off it by this much (pixels). */

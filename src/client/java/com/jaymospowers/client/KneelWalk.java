@@ -17,7 +17,9 @@ public final class KneelWalk {
 	/** A way longer than this takes three steps (model pixels). */
 	private static final float LONG = 16.0F;
 	/** The knees give a little on that way, by so much at the hips and within so long (ticks): on straight legs each foot lifted would fold its knee at once. So high a foot goes (model pixels). */
-	private static final float DIPS = 1.0F, DIPS_IN = 3.0F, STRIDE_LIFT = 1.5F;
+	private static final float DIPS = 0.3F, DIPS_IN = 3.0F, STRIDE_LIFT = 1.5F;
+	/** A step of that way is so many times as long as its share of it (the other foot sets out before this one is down: no knee is quick enough for one after the other), and in this share of it at either end the foot only goes up, or down. */
+	private static final float OVERLAPS = 2.3F, EARLY = 0.12F;
 	/** Hips lower than this are a kneel, or as low as one. */
 	private static final float CROUCH = 9.0F;
 	/** From so many ticks between two keys the feet step one after the other; a step takes this long and a drop of the hips this long at least. */
@@ -63,19 +65,21 @@ public final class KneelWalk {
 			return PoseBlend.smooth((t - start) / in) * PoseBlend.smooth((end - t) / in);
 		}
 
-		/** Each foot's share of it: one after the other, and the first once more if it's far. */
-		private void feet(float[] all, int n) {
+		/** Each foot's share of it: one after the other, and the first once more if it's far. {@code swings}: the foot the move then swings up (-1 for none) comes last, and goes on into that. */
+		private void feet(float[] all, int n, int swings) {
 			for (int way = 0; way < 2; way++) {
 				float start = way == 0 ? this.from : this.leaves, length = (way == 0 ? this.there : this.back) - start, far = way == 0 ? this.far : -this.far;
 				int steps = Mth.abs(far) > LONG ? 3 : 2;
+				int leads = way == 1 || swings < 0 ? 0 : steps == 3 ? swings : 1 - swings;
 				for (int i = 0; i < steps; i++) {
-					int foot = i % 2;
-					float step = foot == 0 && steps == 3 ? far * 0.5F : far, off = start + length * i / steps, down = start + length * (i + 1) / steps;
-					ease(all, foot == 0 ? KneelLegs.RIGHT : KneelLegs.LEFT, off, down, step);
+					int foot = (i + leads) % 2;
+					float step = foot == leads && steps == 3 ? far * 0.5F : far, share = length / steps, middle = start + share * (i + 0.5F);
+					float off = Math.max(start, middle - share * OVERLAPS * 0.5F), down = Math.min(start + length, middle + share * OVERLAPS * 0.5F), early = (down - off) * EARLY;
+					ease(all, foot == 0 ? KneelLegs.RIGHT : KneelLegs.LEFT, off + early, down - early, step);
 					for (int k = 0; k < n; k++) {
 						float p = Mth.clamp(((float) k / FINE - off) / (down - off), 0.0F, 1.0F);
 						int lift = k * WIDE + KneelLegs.STANCE + foot;
-						all[lift] = Math.max(all[lift], Math.min(STRIDE_LIFT, LIFT * Mth.abs(step)) * Mth.square(Mth.sin(Mth.PI * p)));
+						all[lift] = Math.max(all[lift], Math.min(STRIDE_LIFT, LIFT * Mth.abs(step)) * (float) Math.pow(Math.max(0.0F, Mth.sin(Mth.PI * p)), 1.4));
 					}
 				}
 			}
@@ -105,6 +109,7 @@ public final class KneelWalk {
 			all[i * WIDE] = STAND;
 		}
 		float[] at = {STAND, 0.0F, 0.0F, 0.0F, 0.0F}, free = new float[2];
+		int swings = -1;
 		// (a move that starts in the middle of a crouch gets there by its next key)
 		int first = times.length > 1 && stances[0][KneelLegs.HIP] < STAND - STEP && times[1] < STEPS ? 1 : 0;
 		// (and the last step is back to standing, past a key that's halfway to it)
@@ -121,6 +126,9 @@ public final class KneelWalk {
 			boolean last = i > 0 && i == times.length - 1;
 			// (it stands again a little before the move is over)
 			float end = last ? times[i] - RESTS : times[i], from = i == 0 ? end : i - 1 == past || last ? Math.min(times[i - 1], end - STEPS) : times[i - 1];
+			if (last && i - 1 == past && Math.max(at[KneelLegs.RIGHT + 1], at[KneelLegs.LEFT + 1]) > LIFT_MOST) {
+				from = Math.max(from, times[i - 2]); // (a foot stamped down on something has been there first)
+			}
 			float length = end - from, late = last ? 0.0F : LATE;
 			boolean kneels = at[KneelLegs.HIP] < CROUCH && to[KneelLegs.HIP] < CROUCH;
 			// (on the way down to a knee both go at once: the hips are soon too low to step under)
@@ -152,9 +160,13 @@ public final class KneelWalk {
 				ease(all, leg + 1, start, done, up);
 				for (int k = 0; k < n; k++) {
 					float p = Mth.clamp(((float) k / FINE - start) / (done - start), 0.0F, 1.0F);
-					all[k * WIDE + KneelLegs.STANCE + foot] += blow ? 0.0F : Math.min(LIFT_MOST, LIFT * Mth.abs(far)) * Mth.square(Mth.sin(Mth.PI * p));
+					all[k * WIDE + KneelLegs.STANCE + foot] += blow && !(last && up < 0.0F && at[leg] > 0.0F) ? 0.0F : Math.min(LIFT_MOST, LIFT * Mth.abs(far)) * Mth.square(Mth.sin(Mth.PI * p));
 				}
-				if (blow && !leaps) {
+				if (swings < 0 && !leaps && up > LIFT_MOST) {
+					swings = foot;
+				}
+				// (one that has its knee up before or after goes there by itself)
+				if (blow && !leaps && straight(ahead[foot], high) && straight(at[leg], at[leg + 1])) {
 					// (swung up or stamped down with the leg nearly as straight as it ends, and not by way of a folded knee)
 					for (int k = Mth.ceil(start * FINE); k < n && k < done * FINE; k++) {
 						float out = Math.min(Mth.abs(all[k * WIDE + leg]), REACH), least = STAND - Mth.sqrt(REACH * REACH - out * out);
@@ -176,7 +188,7 @@ public final class KneelWalk {
 			all[k * WIDE + KneelLegs.LEFT] -= lunge;
 		}
 		if (strides != null) {
-			strides.feet(all, n);
+			strides.feet(all, n, swings);
 		}
 		// (a planted foot keeps its place: the hips come down to it, and not all at once)
 		float[] least = new float[n], hips = new float[n];
@@ -199,6 +211,11 @@ public final class KneelWalk {
 		return all;
 	}
 
+	/** Whether the leg of a standing body that has its foot {@code ahead} and {@code high} is nearly straight. */
+	private static boolean straight(float ahead, float high) {
+		return ahead * ahead + (STAND - high) * (STAND - high) >= (REACH - STEP) * (REACH - STEP);
+	}
+
 	/** How high the hips may be at most at moment {@code k} of {@link #walk} for a foot to be where it is. */
 	private static float reach(float[] all, int k, int foot) {
 		int leg = k * WIDE + (foot == 0 ? KneelLegs.RIGHT : KneelLegs.LEFT);
@@ -218,6 +235,17 @@ public final class KneelWalk {
 		float at = Mth.clamp(t * FINE, 0.0F, last);
 		int i = Math.min((int) at, last - 1);
 		return Mth.lerp(at - i, this.all[i * WIDE + what], this.all[(i + 1) * WIDE + what]);
+	}
+
+	/** How the body stands at tick {@code t}, as {@link KneelLegs#stance} has it: a move broken off there goes on from it. */
+	public float[] stance(float t) {
+		float[] at = new float[KneelLegs.STANCE];
+		for (int i = 0; i < at.length; i++) {
+			at[i] = at(t, i);
+		}
+		at[KneelLegs.RIGHT + 1] += at(t, KneelLegs.STANCE);
+		at[KneelLegs.LEFT + 1] += at(t, KneelLegs.STANCE + 1);
+		return at;
 	}
 
 	/** How high the hips are at tick {@code t} (model pixels, {@link KneelLegs#sunk}). */

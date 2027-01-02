@@ -98,6 +98,14 @@
   there on both feet and jumped back in one frame. That holds if they're gone by then, too. One that's broken off is stood up from. (`FinisherPose`, `KneelWalk`)
 - **Arms go over from a two-handed stance into a finisher** and back in a fifth of a second; they snapped. A foot that stood apart is lifted to its
   place as the move starts. (`PoseEase`, `PoseGuard`, `FootHold`)
+- **An armed finisher's own strokes are seen again**: in combat mode, and always with a greatsword or hammer, the weapon's stance was laid over the move, so arms
+  and weapon stood still while only the legs and the trunk went through it. With that the arms no longer snap at its start either. In first person nothing changes.
+  (`SwingPose`, `PoseGuard`, `HeldArms`)
+- **Walking up to a finisher** no longer snaps the knees: the second foot sets out before the first is down, the steps are done before the first blow is drawn
+  back, and nobody walks back while still crouched. If there's no time left for that it steps back after the move, also if you walk off at once. One that's
+  broken off in the middle of a step goes on from where its feet are. (`KneelWalk`, `FinisherPose`)
+- **A drop attack** lands on its knees without one more lift of the feet. (`PoseGuard`, `FinisherPose`)
+- **In stiff plate, or a coat of arms over it**, the sleeves stop at the plate and not at the shirt under it. (`PoseGuard`)
 - **A knee folded for a step** unfolds from there if the body stops in the middle of it; it snapped straight. (`FootHold`)
 - **A sprinter's heel** no longer swings up into the trunk: the knee folds to about 105 degrees at the most, not 140. (`RunPose`)
 - **A plunge cut short by the ground** goes on into the landing at the speed the weapon had; it stopped dead and then caught up in one frame. (`SwingAnim`)

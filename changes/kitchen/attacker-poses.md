@@ -33,7 +33,9 @@
 - **What's held or worn on a body** follows it through a run, a roll, a climb, a ledge, a seat and an emote too; it kept to the plain walk.
 - **Finishers stand on their feet**: knees bend, shins stay out of the ground, and feet take real steps and keep their place in between. The executioner walks in
   before the first blow and back after the last, and no longer jumps back to where it stood as the move ends. One that's broken off gets up over a third of a second.
-  Not seen in the game yet.
+  Its knees no longer snap on the way: the second foot sets out before the first is down, the steps are done before the first blow is drawn back, and nobody
+  walks back while still crouched. If there's no time left for that it steps back after the move, also if you walk off at once.
+- **Stamped Out** walks right up to the head, lifts the knee high and stamps down on top of them, three times. The foot came down beside the other one, on the ground.
 - **A knee folded for a step** unfolds from there if the body stops in the middle of it, and a foot that stood apart is lifted to its place as a finisher starts.
 - **A finisher in combat mode** isn't overlaid by the weapon's stance or a guard any more.
 - **A sprinter's heel** no longer swings up into the trunk.

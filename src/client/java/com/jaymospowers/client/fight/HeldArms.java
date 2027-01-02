@@ -39,7 +39,8 @@ final class HeldArms {
 		/** Where the pose had a weapon that both arms are on, before it was brought out of anything. */
 		private final Vector3f grip = new Vector3f();
 		private final Quaternionf line = new Quaternionf();
-		private boolean laid;
+		/** Both arms are laid on it in this frame's pose: only {@link #solve} does, so a pose it isn't asked for has to say no. */
+		boolean laid;
 		/** How far its feet on the ground had each leg off the pose, as it was drawn last: its turn, its hip and its knee. */
 		private final Quaternionf[] stood = {new Quaternionf(), new Quaternionf()};
 		private final Vector3f[] hip = {new Vector3f(), new Vector3f()};

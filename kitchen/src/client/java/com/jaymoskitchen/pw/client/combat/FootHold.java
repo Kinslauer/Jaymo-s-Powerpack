@@ -295,7 +295,7 @@ final class FootHold {
 				knee = far >= 2.0F * HALF ? 0.0F : 2.0F * (float) Math.acos(far / (2.0F * HALF));
 				if (!track.anew) {
 					// (a straight leg folds far for the least lift of its foot)
-					knee = bend + Mth.clamp(knee - bend, was - quick, was + quick);
+					knee = bend + Mth.clamp(knee - bend, was - Math.min(quick, FOLDS * passed), was + quick);
 				}
 			}
 			this.fold[i] = knee;

@@ -46,6 +46,8 @@ public final class FinisherPose {
 	static final float REACH = 1.3F, STEP_MAX = 1.4F;
 	/** A stealth kill's reach: close behind the one taken. */
 	static final float STEALTH_REACH = 0.6F;
+	/** A stamp's: the foot comes down this far off on what it's for, the head, or whatever of them is nearer. */
+	static final float STAMP_REACH = 0.5F;
 	/** (2026-12-09) A standing finisher's reach: one on a knee in front, broken (Finishers.finishBroken). */
 	static final float STANDING_REACH = 1.05F;
 	/** A drop attack's reach (on top of them), and how far off their middle it may land before it turns to face them (blocks). */
@@ -281,15 +283,16 @@ public final class FinisherPose {
 			rest(52, 0)});
 		// Stamped Out (a zombie, bare-handed): stood at the head, arms out for balance, the right foot lifted high and
 		// stamped down twice, then lifted higher still and driven through with the whole weight behind it
-		Key lift = k(0, -0.02F, -6, 0, -0.35F, 0, 0.3F, -0.35F, 0, -0.3F, -1.35F, 0.1F, 0.55F, 0);
-		Key stamp = k(0, 0.08F, 14, 0, -0.2F, 0, 0.2F, -0.2F, 0, -0.2F, 0.05F, 0.05F, 0.7F, 0);
+		// (the knee comes up, and the foot down on top of them, a leg's thickness over the ground, out ahead of the hips)
+		Key lift = stood(k(0, -0.02F, -6, 0, -0.35F, 0, 0.3F, -0.35F, 0, -0.3F, -1.35F, 0.1F, 0.55F, 0), 12.0F, 9.5F, 8.5F, 0.0F, 0.0F);
+		Key stamp = stood(k(0, 0.08F, 14, 0, -0.2F, 0, 0.2F, -0.2F, 0, -0.2F, 0.05F, 0.05F, 0.7F, 0), 11.5F, 9.0F, 3.5F, 0.0F, 0.0F);
 		KEYS.put(Finishers.Kind.STOMP, new Key[] {
-			rest(0, 0),
-			at(lift, 8), at(stamp, 13), at(stamp, 15),
+			rest(0, 0), rest(4, 0),
+			at(lift, 10), at(stamp, 13), at(stamp, 15),
 			turned(lift, 19, 4), turned(stamp, 23, 4), turned(stamp, 25, 2),
-			k(29, -0.05F, -12, 0, -0.6F, 0, 0.45F, -0.6F, 0, -0.45F, -1.65F, 0.15F, 0.6F, 0),
-			k(33, 0.14F, 20, 0, -0.15F, 0, 0.25F, -0.15F, 0, -0.25F, 0.1F, 0.1F, 0.75F, 0),
-			k(35, 0.12F, 18, 0, -0.2F, 0, 0.2F, -0.2F, 0, -0.2F, 0.05F, 0.05F, 0.72F, 0),
+			stood(k(29, -0.05F, -12, 0, -0.6F, 0, 0.45F, -0.6F, 0, -0.45F, -1.65F, 0.15F, 0.6F, 0), 12.0F, 9.0F, 10.0F, 0.0F, 0.0F),
+			stood(k(33, 0.14F, 20, 0, -0.15F, 0, 0.25F, -0.15F, 0, -0.25F, 0.1F, 0.1F, 0.75F, 0), 11.2F, 9.5F, 3.2F, 0.0F, 0.0F),
+			stood(k(35, 0.12F, 18, 0, -0.2F, 0, 0.2F, -0.2F, 0, -0.2F, 0.05F, 0.05F, 0.72F, 0), 11.2F, 9.5F, 3.2F, 0.0F, 0.0F),
 			rest(38, 0)});
 		// Head on the Stone (a zombie, bare-handed): down on a knee at the head, both hands on it, lifted and beaten on the
 		// ground three times, the last from higher up
@@ -643,13 +646,19 @@ public final class FinisherPose {
 	}
 
 	private static Key turned(Key key, float t, float twist) {
-		return k(t, key.sink(), key.pitch(), twist, key.rax(), key.ray(), key.raz(), key.lax(), key.lay(), key.laz(), key.rightLeg(),
-			key.leftLeg(), key.head(), key.grip());
+		return new Key(t, key.sink(), key.pitch(), twist, key.rax(), key.ray(), key.raz(), key.lax(), key.lay(), key.laz(), key.rightLeg(),
+			key.leftLeg(), key.head(), key.grip(), key.stance());
 	}
 
 	private static Key at(Key key, float t) {
-		return k(t, key.sink(), key.pitch(), key.twist(), key.rax(), key.ray(), key.raz(), key.lax(), key.lay(), key.laz(), key.rightLeg(),
-			key.leftLeg(), key.head(), key.grip());
+		return new Key(t, key.sink(), key.pitch(), key.twist(), key.rax(), key.ray(), key.raz(), key.lax(), key.lay(), key.laz(), key.rightLeg(),
+			key.leftLeg(), key.head(), key.grip(), key.stance());
+	}
+
+	/** {@code key} with its feet and hips somewhere of their own ({@link KneelLegs#stance}), whatever its legs say. */
+	private static Key stood(Key key, float... stance) {
+		return new Key(key.t(), key.sink(), key.pitch(), key.twist(), key.rax(), key.ray(), key.raz(), key.lax(), key.lay(), key.laz(), key.rightLeg(),
+			key.leftLeg(), key.head(), key.grip(), stance);
 	}
 
 	private static final PoseBlend.Channel BLEND = PoseBlend.channel("finisher");
@@ -661,7 +670,9 @@ public final class FinisherPose {
 	/** A move that steps in less than this is done on the spot (blocks). */
 	private static final float NEAR = 0.03F;
 	/** It's there so long before its first blow, and takes this long to get there at least, and to step back (ticks). */
-	private static final float BEFORE = 2.0F, STEPS_IN = 10.0F, STEPS_BACK = 15.0F, STANDS = 0.5F;
+	private static final float BEFORE = 5.0F, STEPS_IN = 10.0F, STEPS_BACK = 15.0F, STANDS = 0.5F;
+	/** With its hips lower than this it doesn't walk (model pixels). */
+	private static final float CROUCHED = 10.0F;
 	private static final float PIXEL = 0.9375F / 16.0F;
 
 	/** How a move stands, and whether its two hands hold one thing in it. */
@@ -672,10 +683,20 @@ public final class FinisherPose {
 		}
 	}
 
-	/** {@code far}: how far it steps in (blocks), before its first blow ({@code blow}); once the last is done ({@code kill}) it goes back to where its body is. */
+	/**
+	 * {@code far}: how far it steps in (blocks), before its first blow ({@code blow}); once the last is done ({@code kill}) it goes back to where its
+	 * body is, or stays if there's no time for that before the move is over: then {@link #rise} takes it back.
+	 */
 	private static Walk walk(Key[] keys, float far, float blow, float kill) {
+		// (and not before it's up again: on bent legs the feet would drag)
+		for (Key key : keys) {
+			if (kill < keys[keys.length - 1].t() && key.t() > kill && key.stance()[KneelLegs.HIP] < CROUCHED) {
+				kill = key.t();
+			}
+		}
 		float end = keys[keys.length - 1].t() - STANDS, there = Math.max(STEPS_IN, blow - BEFORE), leaves = Math.max(Math.max(there, kill), end - STEPS_BACK);
-		return walk(keys, far < NEAR ? null : new KneelWalk.Strides(far / PIXEL, 0.0F, there, Math.min(leaves, end - STEPS_IN), end));
+		return walk(keys, far < NEAR ? null : end - kill < STEPS_IN - 1.0F && kill < end
+			? new KneelWalk.Strides(far / PIXEL, 0.0F, there, NEVER, 2.0F * NEVER) : new KneelWalk.Strides(far / PIXEL, 0.0F, there, Math.min(leaves, end - STEPS_IN), end));
 	}
 
 	private static Walk walk(Key[] keys, KneelWalk.@Nullable Strides strides) {
@@ -768,7 +789,7 @@ public final class FinisherPose {
 				turn(state, (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0F);
 			}
 			// (a step in, if they lie further off than the move reaches; a stealth kill is done close behind them, a drop attack on top of them)
-			float reach = kind.drop() ? DROP_REACH : kind.stealth() ? STEALTH_REACH : kind.standing() ? STANDING_REACH : REACH;
+			float reach = kind.drop() ? DROP_REACH : kind.stealth() ? STEALTH_REACH : kind.standing() ? STANDING_REACH : kind == Finishers.Kind.STOMP ? STAMP_REACH : REACH;
 			far = Mth.clamp((float) Math.sqrt(dx * dx + dz * dz) - reach, 0.0F, STEP_MAX);
 		}
 		Shown shown = SHOWN.get(entity.getId());
@@ -801,15 +822,15 @@ public final class FinisherPose {
 	private static final class Shown {
 		private Key[] keys;
 		private Walk walk;
-		private float t, seen, met, yaw;
+		private float t, seen, met, yaw, rises;
 		private boolean rising;
 	}
 
 	private static final Int2ObjectOpenHashMap<Shown> SHOWN = new Int2ObjectOpenHashMap<>();
 	private static final int MOST = 256, DAY = 24000;
 	private static final float NEVER = 1.0E6F;
-	/** A move cut short gets up over this long (ticks), if it was seen no longer ago than this. */
-	private static final float RISES = 8.0F, LATELY = 2.0F;
+	/** A move cut short gets up over this long (ticks), and a little longer for every pixel it has to step back, if it was seen no longer ago than this. */
+	private static final float RISES = 8.0F, RISES_FAR = 0.25F, LATELY = 2.0F;
 	/** Nearer to standing than this (model pixels), or going faster than this (blocks a tick), it doesn't. */
 	private static final float STOOD = 0.5F, GOES = 0.02F;
 
@@ -830,23 +851,28 @@ public final class FinisherPose {
 		// (your own view is back in your head by then: a body still bent over would be in front of it)
 		Minecraft minecraft = Minecraft.getInstance();
 		boolean seen = entity != minecraft.player || !minecraft.options.getCameraType().isFirstPerson();
-		boolean free = seen && entity.isAlive() && !com.jaymoskitchen.pw.core.wounds.Downed.isDowned(entity) && entity.onGround() && !entity.isPassenger() && !entity.isCrouching() && goX * goX + goZ * goZ < GOES * GOES;
+		boolean free = seen && entity.isAlive() && !com.jaymoskitchen.pw.core.wounds.Downed.isDowned(entity) && entity.onGround() && !entity.isPassenger() && !entity.isCrouching()
+			// (one that walks off at once is still brought back to where it is, and not all in one picture)
+			&& (goX * goX + goZ * goZ < GOES * GOES || shown.walk.ahead(shown.rising ? shown.rises + passed : shown.t) > NEAR);
 		if (!shown.rising && free && passed >= 0.0F && passed < LATELY && (shown.walk.legs().hip(shown.t) < 12.0F - STOOD || shown.walk.ahead(shown.t) > NEAR)) {
 			Key last = sample(shown.keys, shown.t);
 			float ahead = shown.walk.ahead(shown.t);
 			// (it has stood as it was left for a while, and then gets up)
-			shown.keys = new Key[] {at(last, 0), at(last, RISES), rest(2.0F * RISES - 1.0F, 0)};
-			shown.walk = walk(shown.keys, ahead < NEAR ? null : new KneelWalk.Strides(ahead / PIXEL, -2.0F, -1.0F, RISES, 2.0F * RISES - 1.0F - STANDS));
+			// (its feet are wherever the walk had them, a knee still up maybe, and not where its key wants them)
+			last = stood(last, shown.walk.legs().stance(shown.t));
+			float rises = shown.rises = RISES + (ahead < NEAR ? 0.0F : ahead / PIXEL * RISES_FAR);
+			shown.keys = new Key[] {at(last, 0), at(last, rises), rest(2.0F * rises - 1.0F, 0)};
+			shown.walk = walk(shown.keys, ahead < NEAR ? null : new KneelWalk.Strides(ahead / PIXEL, -2.0F, -1.0F, rises, 2.0F * rises - 1.0F - STANDS));
 			shown.rising = true;
 			shown.seen = now;
 			passed = 0.0F;
 		}
-		if (!shown.rising || !free || passed < 0.0F || passed >= RISES) {
+		if (!shown.rising || !free || passed < 0.0F || passed >= shown.rises) {
 			SHOWN.remove(entity.getId());
 			return;
 		}
-		turn(state, Mth.rotLerp(PoseBlend.smooth(passed / RISES), shown.yaw, state.bodyRot));
-		lay(entity, state, shown, shown.keys, RISES + passed);
+		turn(state, Mth.rotLerp(PoseBlend.smooth(passed / shown.rises), shown.yaw, state.bodyRot));
+		lay(entity, state, shown, shown.keys, shown.rises + passed);
 	}
 
 	/** The body facing {@code yaw}, the head still where it looks as far as the neck goes. */

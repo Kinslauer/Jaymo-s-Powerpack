@@ -148,6 +148,9 @@ public final class SwingPose {
 			return; // (the blade is sliding home: the clip has the whole body)
 		}
 		boolean own = player == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson();
+		if (!own && state.getData(com.jaymospowers.client.finisher.FinisherPose.KEY) != null) {
+			return; // (a finisher has the arms and the weapon: the stance held them still all through it)
+		}
 		if (!own && anim.state == 0 && anim.guard == null && com.jaymospowers.client.ProneTransition.rising(player, partialTicks)) {
 			return; // (still on the ground, getting up: the weapon comes up with the body, unless it strikes)
 		}
