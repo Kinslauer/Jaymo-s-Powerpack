@@ -23244,3 +23244,10 @@ What Jaymo's Kingdoms' weapon forms ask of Powers, brought onto the new fight wi
 ## 0.42.43 (2027-01-02): The Crescent test reads the health its player has (#4667)
 
 Nothing changes in the game. The check that only a heavy blow stops the Crescent windup now deals blows by share of health, so a hungry test player no longer fails it.
+
+## 0.42.44 (2027-01-02): the ] wheel has the moves the Reaper takes from the dead (#4665)
+
+- The Powers ring offers each of the Reaper's won moves (Kingdoms' `ReaperGifts`): Grave Rush, Thrown Scythe, Shade, Bone
+  Hands, the Risen, the Giant and the Last Hour.
+- The Dark Scythe mod lends its powers to somebody without the scythe (`Lent`).
+- Built; not played.
