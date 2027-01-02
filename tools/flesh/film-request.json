@@ -3,22 +3,18 @@
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
  "new": "13193438c43e6def74234145d50772e49ee5aed3",
  "cases": [
-  "a_bash_front",
-  "a_push_side",
-  "g_bash_pillager",
-  "g_push_pillager",
-  "g_bash_angry",
-  "g_pushside_angry",
-  "g_bash_husk",
-  "g_crawl_bare",
-  "g_crawl_sword",
-  "g_sneak_bare",
-  "g_sneak_fantasy",
-  "g_turn_spot",
-  "g_walk_stop",
-  "g_charge_axe",
-  "e_fantasy_sword",
-  "e_spear_level"
+  "h_aether_spin",
+  "h_ignivorus_walk",
+  "h_ignivorus_spin",
+  "h_zephyrus_walk",
+  "h_zephyrus_rise",
+  "h_raevyx_land",
+  "h_raevyx_glide",
+  "h_notus_young"
  ],
- "cases_per_job": 2
+ "cases_per_job": 1,
+ "time": {
+  "rounds": 3,
+  "machines": 2
+ }
 }

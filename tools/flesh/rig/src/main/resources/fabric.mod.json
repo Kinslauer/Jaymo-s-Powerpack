@@ -9,7 +9,8 @@
 			"com.jaymospowers.test.flesh.FleshClips"
 		],
 		"fabric-client-gametest": [
-			"com.jaymospowers.test.flesh.FleshShots"
+			"com.jaymospowers.test.flesh.FleshShots",
+			"com.jaymospowers.test.flesh.FleshTime"
 		]
 	},
 	"depends": {

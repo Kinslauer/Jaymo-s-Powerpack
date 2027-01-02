@@ -152,6 +152,16 @@ final class Mods {
 			(net.fabricmc.fabric.api.attachment.v1.AttachmentType<?>) field(path.substring(0, path.lastIndexOf('.')), path.substring(path.lastIndexOf('.') + 1))) != null;
 	}
 
+	static void setStatic(final String type, final String name, final Object value) {
+		try {
+			final Field field = Class.forName(type).getDeclaredField(name);
+			field.setAccessible(true);
+			field.set(null, value);
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException(type + "." + name, e);
+		}
+	}
+
 	static Object field(final String type, final String name) {
 		try {
 			final Field field = Class.forName(type).getDeclaredField(name);

@@ -3,7 +3,8 @@
 "old" is a commit; "new" a pushed branch, tag or commit, or null for old alone. "cases" are ids of cases.json (globs).
 "census" also plays cases of tools/flesh/census.json, only dumped: {"ref": where that file is, "ids": globs (default all),
 "geo": true for five of every GeckoLib body instead (its model at rest, idle, walking, a blow, limp; "also": ids beside them),
-"sample": this many of them, drawn from every kind of move with a fixed seed (default all), "each": {glob: this many more of it}, "jobs": for each side, "sides": default ["old"]}."""
+"sample": this many of them, drawn from every kind of move with a fixed seed (default all), "each": {glob: this many more of it}, "jobs": for each side, "sides": default ["old"]}.
+"time": {"rounds": 3, "machines": 2} times twenty fighters, old against new in turn on each of so many machines; "cases" may then be []."""
 import collections
 import fnmatch
 import json
@@ -97,7 +98,8 @@ def rig_cases(data, found, ids):
 wanted = [c for c in cases if any(fnmatch.fnmatch(c["id"], w) for w in request["cases"])]
 counted = census_cases() if census else []
 sides = census.get("sides", ["old"]) if census else []
-if not wanted and not counted:
+timed = request.get("time")
+if not wanted and not counted and not timed:
     raise SystemExit("No such case")
 refs = []
 for side in ("old", "new"):
@@ -150,8 +152,11 @@ for ref in refs:
         mine = [c for c in wanted if c["mods"] == mods]
         for i in range(0, len(mine), each):
             job(ref, mods, i // each, mine[i:i + each])
+if timed and len(refs) < 2:
+    raise SystemExit("Timing needs both an old and a new")
 builds = {r["sha"]: r for r in refs}.values()
 with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
     out.write("builds=" + json.dumps({"include": list(builds)}) + "\n")
+    out.write("times=" + json.dumps({"include": [{"machine": m, "rounds": timed.get("rounds", 3), **{r["side"]: r["sha"] for r in refs}} for m in range(timed.get("machines", 2))] if timed else []}) + "\n")
     out.write("films=" + json.dumps({"include": films}) + "\n")
 print(json.dumps(films, indent=1))

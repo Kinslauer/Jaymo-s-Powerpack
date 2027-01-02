@@ -420,7 +420,7 @@ public class FleshShots implements FabricClientGameTest {
 					if (Mods.POWERS && (isPlayer || other >= 0)) {
 						// (which of its clips the fighter is in, in the log as it changes)
 						final Object anim = Mods.call("com.jaymospowers.client.fight.SwingAnim", "get", client.player);
-						final String clip = anim == null ? "none" : Mods.get(anim, "state") + " " + Mods.get(anim, "motion") + " guard " + Mods.get(anim, "guard");
+						final String clip = (anim == null ? "none" : Mods.get(anim, "state") + " " + Mods.get(anim, "motion") + " guard " + Mods.get(anim, "guard")) + (bashing(client, anim) ? " BASH" : "");
 						if (!clip.equals(this.clip)) {
 							System.out.println("[flesh] " + id + " tick " + f + ": " + clip);
 							this.clip = clip;
@@ -815,15 +815,30 @@ public class FleshShots implements FabricClientGameTest {
 		}
 	}
 
+	/** Whether the player is drawn in the middle of a bash with their guard up, which is no clip of its own. */
+	private static boolean bashing(final Minecraft client, final Object anim) {
+		try {
+			return anim != null && (Float) Mods.on(anim, "bashProgress", (float) client.player.tickCount) > 0.0F;
+		} catch (IllegalStateException e) {
+			// (a version without it: then a bash shows only by whom it moves)
+			return false;
+		}
+	}
+
 	/** The player ready to fight, or not, as either pack has it. */
 	@SuppressWarnings("unchecked")
 	void fightMode(final boolean on) {
 		if (Mods.POWERS) {
+			// (always off first: the client tells the server only of a change, and what a case before left the server with was wiped)
 			this.context.runOnClient(client -> {
-				if (!Boolean.valueOf(on).equals(Mods.call("com.jaymospowers.client.fight.FightModeClient", "active"))) {
-					Mods.call("com.jaymospowers.client.fight.FightModeClient", on ? "engage" : "sheathed");
+				Mods.call("com.jaymospowers.client.fight.FightModeClient", "sheathed");
+				if (on) {
+					Mods.call("com.jaymospowers.client.fight.FightModeClient", "engage");
 				}
 			});
+			for (int i = 0; i < 20 && this.server.computeOnServer(s -> !Boolean.valueOf(on).equals(Mods.call("com.jaymospowers.fight.FightMode", "on", player(s)))); i++) {
+				this.context.waitTicks(1);
+			}
 		} else {
 			this.server.runOnServer(s -> ((AttachmentTarget) player(s)).setAttached((AttachmentType<Boolean>) Mods.field("com.jaymoskitchen.pw.combat.CombatStance", "MODE"), on));
 		}

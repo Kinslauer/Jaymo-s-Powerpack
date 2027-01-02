@@ -48,6 +48,8 @@ final class FleshCheck {
 	private final List<Due> due = new ArrayList<>();
 	private final Set<String> strokes = new HashSet<>();
 	private int struck;
+	/** The player is the body filmed: nobody else is there. */
+	private boolean alone;
 	private Seen last, first;
 	/** What must hold in every tick of its time. */
 	private final List<Due> always = new ArrayList<>();
@@ -59,7 +61,11 @@ final class FleshCheck {
 			this.wrong.add("there's no body");
 			return;
 		}
+		this.alone = body == me;
 		this.upright("the body", body);
+		if (Mods.POWERS && (this.alone || fights) && !"none".equals(FleshShots.text(one, "fight", "on")) && !Boolean.TRUE.equals(Mods.call("com.jaymospowers.fight.FightMode", "on", me))) {
+			this.wrong.add("the server doesn't have the player in combat mode");
+		}
 		if (body != me && fights) {
 			this.upright("whoever shoves", me);
 		}
@@ -202,8 +208,9 @@ final class FleshCheck {
 					case "sneak" -> this.due(tick, 5, "no crouch", s -> s.crouching);
 					case "attack" -> {
 						if (Mods.POWERS) {
-							// (with the guard up it's a shield bash, which is no stroke: whoever it's for is moved by it)
+							// (with the guard up it's a shield bash, which is no stroke: whoever it's for is moved by it, or with nobody there it's seen on the player)
 							this.due(tick, was.myGuard ? 12 : 8, "the blow never starts", s -> s.clip.matches(".*(ATTACK|PLUNGE|AERIAL).*")
+								|| was.myGuard && this.alone && s.clip.contains("BASH")
 								|| was.myGuard && (!s.state.equals(was.state) || s.at.distanceTo(was.at) > 0.02));
 						}
 					}
