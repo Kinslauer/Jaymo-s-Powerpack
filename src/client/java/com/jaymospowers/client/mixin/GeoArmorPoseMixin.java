@@ -1,5 +1,6 @@
 package com.jaymospowers.client.mixin;
 
+import com.geckolib.animation.state.BoneSnapshot;
 import com.geckolib.constant.DataTickets;
 import com.geckolib.renderer.GeoArmorRenderer;
 import com.geckolib.renderer.base.BoneSnapshots;
@@ -11,6 +12,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import java.util.EnumMap;
+import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -35,6 +37,17 @@ abstract class GeoArmorPoseMixin {
 	/** Who wears it: each piece has a state of its own, made before the body is posed, so what's laid on the body's as it's drawn isn't on that. */
 	@Unique
 	private static final RenderStateDataKey<HumanoidRenderState> jaymospowers$WEARER = RenderStateDataKey.create(() -> "jaymospowers:geo_armour_wearer");
+
+	// (the render thread's own, used over and over)
+	@Unique
+	private static final float[] jaymospowers$KNEES = new float[6];
+	@Unique
+	private static final Quaternionf jaymospowers$FOLD = new Quaternionf(), jaymospowers$TURN = new Quaternionf();
+	@Unique
+	private static final Vector3f jaymospowers$MOVED = new Vector3f(), jaymospowers$ANGLES = new Vector3f();
+	@Unique
+	private static final Consumer<BoneSnapshot> jaymospowers$BOOT = bone -> bone.setRotation(-jaymospowers$ANGLES.x, -jaymospowers$ANGLES.y, jaymospowers$ANGLES.z)
+		.setTranslation(bone.getTranslateX() + jaymospowers$MOVED.x, bone.getTranslateY() - jaymospowers$MOVED.y, bone.getTranslateZ() + jaymospowers$MOVED.z);
 
 	@Inject(method = "tryRenderGeoArmorPiece", at = @At("HEAD"), require = 0)
 	private static void jaymospowers$whose(CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true) EquipmentSlot slot, @Local(argsOnly = true) HumanoidRenderState wearer) {
@@ -70,20 +83,20 @@ abstract class GeoArmorPoseMixin {
 		if (model == null) {
 			return;
 		}
-		float[] knees = LimbBends.legs(model, jaymospowers$body(state));
+		float[] knees = LimbBends.legs(model, jaymospowers$body(state), jaymospowers$KNEES);
 		for (int i = 0; i < 2; i++) {
 			if (knees[i * 3] == 0.0F) {
 				continue;
 			}
 			ModelPart leg = i == 0 ? model.rightLeg : model.leftLeg;
-			boolean sideways = knees[i * 3 + 2] != 0.0F;
-			Quaternionf fold = sideways ? new Quaternionf().rotationZ(knees[i * 3]) : new Quaternionf().rotationX(knees[i * 3]);
-			Quaternionf turn = new Quaternionf().rotationZYX(leg.zRot, leg.yRot, leg.xRot);
+			Quaternionf fold = knees[i * 3 + 2] != 0.0F ? jaymospowers$FOLD.rotationZ(knees[i * 3]) : jaymospowers$FOLD.rotationX(knees[i * 3]);
+			Quaternionf turn = jaymospowers$TURN.rotationZYX(leg.zRot, leg.yRot, leg.xRot);
 			// (the knee stays where the thigh has it)
-			Vector3f knee = new Vector3f(0.0F, knees[i * 3 + 1], 0.0F), moved = turn.transform(new Vector3f(knee).sub(fold.transform(new Vector3f(knee))));
-			Vector3f angles = turn.mul(fold).getEulerAnglesZYX(new Vector3f());
-			bones.ifPresent(i == 0 ? "armorRightBoot" : "armorLeftBoot", bone -> bone.setRotation(-angles.x, -angles.y, angles.z)
-				.setTranslation(bone.getTranslateX() + moved.x, bone.getTranslateY() - moved.y, bone.getTranslateZ() + moved.z));
+			float joint = knees[i * 3 + 1];
+			Vector3f moved = fold.transform(jaymospowers$MOVED.set(0.0F, joint, 0.0F));
+			turn.transform(moved.set(-moved.x, joint - moved.y, -moved.z));
+			turn.mul(fold).getEulerAnglesZYX(jaymospowers$ANGLES);
+			bones.ifPresent(i == 0 ? "armorRightBoot" : "armorLeftBoot", jaymospowers$BOOT);
 		}
 	}
 }

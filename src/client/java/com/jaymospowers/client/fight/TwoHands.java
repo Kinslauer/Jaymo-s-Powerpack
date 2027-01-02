@@ -45,7 +45,7 @@ final class TwoHands {
 	private static final float HELMET = 0.9F, SPREAD = 2.4F, ASIDE_BY = 0.45F, DOWN_BY = 0.9F;
 
 	/** How fast a hand slides, a weapon goes ahead and comes back (pixels a tick), an elbow goes round and bends (radians a tick); and how far off its place a hand may be for an elbow to bend no faster (pixels). */
-	private static final float SLIDES = 2.0F, GOES = 3.0F, COMES = 1.5F, TURNS = 0.6F, BENDS = 0.33F, GIVE = 1.2F;
+	private static final float SLIDES = 1.0F, GOES = 3.0F, COMES = 1.5F, TURNS = 0.6F, BENDS = 0.28F, GIVE = 1.2F;
 	/** Not laid for this long (ticks), a pair of arms starts afresh. */
 	private static final float LOST = 3.0F;
 	/** How far a hand is held to a side of the weapon's middle (still round it), and how far if that leaves the arms this deep in each other or in anything else, how fast it goes there (pixels a tick), what it costs to change, how long until it's looked for again (ticks) and how far a hand or a shoulder has to have gone by then (pixels), and half a shaft's width (pixels). */

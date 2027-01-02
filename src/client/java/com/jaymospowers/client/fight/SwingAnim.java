@@ -69,10 +69,12 @@ public final class SwingAnim {
 	/** This stroke came of a timed link: its trail is gold. */
 	boolean timed;
 	private float heldAt = -1;
+	/** A blade that has met something stands still this long, and has caught up with its stroke after this long (ticks): sooner, a quick blow would leap. */
+	private static final float HELD = 0.75F, CAUGHT_UP = 4.0F;
 
 	static void hold(Entity entity, float now) {
 		SwingAnim anim = of(entity);
-		if (anim != null && now - anim.heldAt > 2) {
+		if (anim != null && now - anim.heldAt > CAUGHT_UP) {
 			anim.heldAt = now;
 		}
 	}
@@ -491,10 +493,10 @@ public final class SwingAnim {
 
 	/** The pose at {@code tick} (game ticks with the partial), the legs at {@code limbSwing}. */
 	float @Nullable [] sample(float tick, float limbSwing) {
-		// Hold for one tick, then catch up over one. Never change the start of a stroke or its server clock.
+		// Hold, then catch up. Never change the start of a stroke or its server clock.
 		float age = tick - this.heldAt;
-		if (this.heldAt >= 0 && age >= 0 && age < 2) {
-			tick = this.heldAt + Math.max(0, age - 1) * 2;
+		if (this.heldAt >= 0 && age >= 0 && age < CAUGHT_UP) {
+			tick = this.heldAt + Math.max(0, age - HELD) * (CAUGHT_UP / (CAUGHT_UP - HELD));
 		}
 		Clip clip = clip();
 		if (clip == null) {

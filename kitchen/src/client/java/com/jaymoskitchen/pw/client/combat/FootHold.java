@@ -17,6 +17,8 @@ final class FootHold {
 	private static final float STEP = 5.0F, CROUCHED = 7.0F, RISE = 1.6F, LETS = 5.0F;
 	/** A foot this far over toward the other leg steps whatever that one does (pixels); so far ahead of a body that turns or goes on it's put down at the most (pixels), for so long (ticks). */
 	private static final float CROSSES = 0.4F, LEAD = 1.8F, LEADS = 2.0F;
+	/** So deep in the other foot, and so much deeper than its pose has it, a foot steps out of it (pixels). */
+	private static final float CROWDS = 0.4F;
 	/** The share of a step at either end in which the foot only goes up, or down. */
 	private static final float EARLY = 0.2F;
 	/** This far through a step the foot comes down where it was wanted then. */
@@ -31,6 +33,8 @@ final class FootHold {
 	private static final float HALF = 6.0F, SOLE = 2.0F, EDGE = 0.3F, UNDER = 0.2F;
 	/** The hip of a straight leg never goes up further than this for a foot that's lifted, and about half of it for a step (pixels). */
 	private static final float GIVES = 1.8F;
+	/** How much of its lift a stiff leg keeps in a crouch. */
+	private static final float SHUFFLES = 0.3F;
 	/** How fast a foot that its pose steps with leaves where it was kept for where the pose has it (shares a tick). */
 	private static final float STEPS = 0.5F;
 	/** Further than this it isn't the same place any more: carried off, not stood (pixels); not seen for this long (ticks), a body starts afresh. */
@@ -134,7 +138,7 @@ final class FootHold {
 			return track.held[i] = true;
 		} else {
 			float across = across(place, (float) offX, (float) offZ) * (i == 0 ? 1.0F : -1.0F);
-			if (track.step[i] < 0.0F && (off > STRIDE && (track.step[1 - i] < 0.0F || off > FAR) || across > CROSSES)) {
+			if (track.step[i] < 0.0F && (off > STRIDE && (track.step[1 - i] < 0.0F || off > FAR) || across > CROSSES || crowds(track, i, turn, place, x, z, offX, offZ))) {
 				track.step[i] = 0.0F;
 				track.fromX[i] = x + offX;
 				track.fromZ[i] = z + offZ;
@@ -152,6 +156,16 @@ final class FootHold {
 				}
 				offX = track.toX[i] + (track.fromX[i] - track.toX[i]) * (1.0F - gone) - x;
 				offZ = track.toZ[i] + (track.fromZ[i] - track.toZ[i]) * (1.0F - gone) - z;
+				if (!track.anew) {
+					// (past the other foot, not through it)
+					double wayX = x + offX - track.x[1 - i], wayZ = z + offZ - track.z[1 - i];
+					float in = into(turn, place, (float) wayX, (float) wayZ) - CROWDS;
+					if (in > 0.0F) {
+						double by = Math.min(2.0, in / Math.max(0.5F, 2.0F * SOLE - CROWDS - in));
+						offX += wayX * by;
+						offZ += wayZ * by;
+					}
+				}
 				rise = RISE * Mth.square(Mth.sin(Mth.PI * s));
 				if (s >= 1.0F) {
 					track.step[i] = -1.0F;
@@ -176,7 +190,8 @@ final class FootHold {
 		this.back.set(place).invert().transformPosition(this.to).mul(16.0F);
 		float quick = (steps ? STRIDES : Mth.lerp(straight, BENDS, FOLDS)) * passed;
 		if (!folds) {
-			// (a straight leg is lifted at the hip)
+			// (a stiff leg is lifted at the hip; crouched the chest is right over it, and it only shuffles)
+			rise *= Mth.lerp(straight, SHUFFLES, 1.0F);
 			at.y -= rise;
 		} else if (!steps && rise > 0.0F) {
 			// (and one that folds a little: it would fold very far for the least lift of its foot; one that's folded has the trunk close over it)
@@ -208,6 +223,29 @@ final class FootHold {
 			this.to.y = Math.min(y, floor - Math.max(0.0F, SOLE * leans(round.mul(turn).rotateX(knee)) - EDGE) - rise);
 		}
 		return true;
+	}
+
+	/**
+	 * Whether foot {@code i}, wanted at {@code x}, {@code z} and kept {@code offX}, {@code offZ} from there, is the one to go of two that have
+	 * come to stand in each other: a body that turns brings its legs together, one before the other, with neither far from its place.
+	 */
+	private boolean crowds(Track track, int i, Quaternionf turn, Matrix4f place, double x, double z, double offX, double offZ) {
+		int o = 1 - i;
+		double otherX = track.x[o] - track.wantX[o], otherZ = track.z[o] - track.wantZ[o], off = offX * offX + offZ * offZ, other = otherX * otherX + otherZ * otherZ;
+		if (track.anew || off < other || off == other && i == 1) {
+			return false;
+		}
+		float in = into(turn, place, (float) (track.x[o] - x - offX), (float) (track.z[o] - z - offZ));
+		return in > CROWDS && in > into(turn, place, (float) (track.wantX[o] - x), (float) (track.wantZ[o] - z)) + CROWDS;
+	}
+
+	/** How deep a sole turned by {@code turn} stands in one that's so far from it in the world (pixels). */
+	private float into(Quaternionf turn, Matrix4f place, float x, float z) {
+		float side = across(place, x, z), on = (x * place.m20() + z * place.m22()) * 16.0F
+			/ (place.m20() * place.m20() + place.m21() * place.m21() + place.m22() * place.m22());
+		Vector3f to = turn.transform(this.up.set(1.0F, 0.0F, 0.0F));
+		float a = Math.abs(side * to.x + on * to.z), b = Math.abs(on * to.x - side * to.z);
+		return 2.0F * SOLE - Math.max(a, b);
 	}
 
 	/** How far something that goes that way in the world goes to the model's own left (pixels). */

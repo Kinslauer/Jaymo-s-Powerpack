@@ -136,6 +136,17 @@ public final class KneeBend {
 		return PARTS;
 	}
 
+	/** How {@code part} is bent now, from {@code at} on in {@code out}: the angle, the joint and 1 if sideways; left as it is if it's straight. */
+	static void read(ModelPart part, float[] out, int at) {
+		Folded folded = FOLDED.get(part);
+		if (folded != null && folded.part != null && !folded.bent.isEmpty()) {
+			Bent b = (Bent) folded.bent.getFirst();
+			out[at] = b.angle;
+			out[at + 1] = b.joint;
+			out[at + 2] = b.sideways ? 1.0F : 0.0F;
+		}
+	}
+
 	/** Every bent part back to its own boxes. */
 	public static void restore() {
 		for (int i = 0; i < SWAPPED.size(); i++) {

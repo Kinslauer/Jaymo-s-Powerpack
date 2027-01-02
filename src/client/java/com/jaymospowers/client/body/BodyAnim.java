@@ -201,6 +201,13 @@ public final class BodyAnim {
 		if (Math.abs(a.foot()) > 0.01F) {
 			h.rightLeg.yRot += a.foot();
 			h.leftLeg.yRot += a.foot();
+			// (the two of them round the middle: each turned in its own place they stood in each other)
+			float sin = Mth.sin(a.foot()), cos = Mth.cos(a.foot()), x = (h.rightLeg.x - h.leftLeg.x) * 0.5F, z = (h.rightLeg.z - h.leftLeg.z) * 0.5F,
+				midX = h.leftLeg.x + x, midZ = h.leftLeg.z + z, toX = x * cos + z * sin, toZ = z * cos - x * sin;
+			h.rightLeg.x = midX + toX;
+			h.rightLeg.z = midZ + toZ;
+			h.leftLeg.x = midX - toX;
+			h.leftLeg.z = midZ - toZ;
 			ModelPart lead = a.leadRight() ? h.rightLeg : h.leftLeg;
 			lead.xRot -= FOOT_LIFT * a.lift();
 		}

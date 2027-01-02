@@ -87,6 +87,9 @@ final class HungCoat {
 				continue;
 			}
 			for (ModelPart.Polygon face : cube.polygons) {
+				if (hem(face)) {
+					continue;
+				}
 				add(whole, cut(face, 1, BELT, false), 0.0F);
 				ModelPart.Polygon under = cut(face, 1, BELT, true);
 				for (int i = 0; i < 4 && under != null; i++) {
@@ -149,6 +152,16 @@ final class HungCoat {
 		if (face != null) {
 			to.add(new Sheet(z == 0.0F ? face : moved(face, z)));
 		}
+	}
+
+	/** Whether {@code face} is the underside of a coat: it is open there, the legs come out of it. */
+	private static boolean hem(ModelPart.Polygon face) {
+		for (ModelPart.Vertex v : face.vertices()) {
+			if (v.y() < LOW) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/** {@code face} seen from the belt at {@code z}. */

@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.mixin;
 
+import com.jaymoskitchen.pw.client.DrawnPoses;
 import com.jaymoskitchen.pw.client.combat.CombatPoses;
 import com.jaymoskitchen.pw.client.combat.StepStance;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -30,9 +31,12 @@ abstract class PoseLayersLivingEntityRendererMixin {
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/EntityModel;setupAnim(Ljava/lang/Object;)V", shift = At.Shift.AFTER))
 	private void jaymoskitchen$poseForLayers(LivingEntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera,
 		CallbackInfo ci) {
+		DrawnPoses.seated(this.model, state);
 		CombatPoses.apply(this.model, state);
 		CombatPoses.over(this.model, state, true);
 		StepStance.layers(this.model, state, poseStack, camera);
+		// (and what a runner, a climber or one that rolls holds or wears goes with them too)
+		DrawnPoses.moving(this.model, state);
 		// (a body held in a hit-stop holds its weapon where its hand is kept)
 		com.jaymoskitchen.pw.client.HitStopClient.applyModel(this.model, state);
 	}

@@ -38,8 +38,11 @@
   Tinkering plate, Alex's Caves, Alex's Mobs, Chameleon, the hoglin and goat fur and the storm robes' leggings too. The limbs in it stay straight with it.
 - **An illager in armour** whose model lacks one of a body's parts no longer stops the game here; that armour is left as it is.
 - **Blows** start and stop over a moment, not in one frame. They land at the same tick as before.
+- **A blade that meets something** stands still for three quarters of a tick and catches up over the next three. It stood for one and made up for it in
+  one more, which threw a fast blow 60 degrees and more on in a frame.
+- **Turning on the spot**: the legs turn about the middle of the hips, not each about its own, and a foot that stands in the other steps out past it.
 - **Two-handed blows**: the forearms go less deep into each other, elbows bend no faster than an arm does, and a wide guard stays out of the head.
-- **Fantasy Armor sneaks with its boots on the ground**: the knees stay straight under its one-piece legs.
+- **Fantasy Armor sneaks with its boots on the ground**: the knees stay straight under its one-piece legs, which only shuffle in a step there: lifted, they went into the chest plate.
 - **Fantasy Armor**: its boots go along with a bent knee, and its cape stays on the chest plate in any pose.
 - **Cost**: a long weapon's way out of the body is looked for about once a tick near where it was, all round only now and then, and not at all more than 48 blocks away.
   Nobody's arms, feet or legs are looked after beyond that. What a fighter's pose is worked out with is kept and used again each frame,
@@ -54,9 +57,10 @@
   folds and unfolds the knee as fast as it can go.
 - **Two hands on a long weapon** are further apart and may hold it a little to the side, so the forearms cross less. The weapon is out of the body sooner,
   and a landed plunge, like any change of pose, goes on with the turn it was in and slows down, where it stopped and set off again.
+  A hand slides along the shaft at half the pace, and elbows bend a little slower: a spear's thrust had an arm jump 45 degrees.
 - **Looking down over folded arms**: the head is raised on its neck until the chin lies on the arm (2.6 pixels at most, and no further than it's tipped). It went into the arm.
 - **Epic Knights' surcoats** hang over the thighs: below the belt each half, in front and behind, is taken along by the leg that comes against it. The coat was
-  one stiff board that every step and crouch went through. The model itself isn't changed.
+  one stiff board that every step and crouch went through. Its underside, which has no picture, is left out. The model itself isn't changed.
 - **Legs stay out of a stair or block** beside the body: a wide stance's foot is drawn in under its hip.
 - **Armour that poses itself** (Epic Knights, Knight Armor Weapons) now stands, fights, crouches and lies as the body in it does, and bends at the elbow and the knee
   where its plates allow. Surcoats and plumes stay on their own wearer.
