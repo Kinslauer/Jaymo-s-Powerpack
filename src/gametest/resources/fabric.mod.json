@@ -20,6 +20,7 @@
 			"com.jaymospowers.power.chrono.future.StrikePodTests",
 			"com.jaymospowers.power.xenoform.forms.ultimate.TitanShotTests",
 			"com.jaymospowers.power.chrono.ChronoGlimpseTests",
+			"com.jaymospowers.power.chrono.ChronoTakeBackTests",
 			"com.jaymospowers.test.NaniteTests",
 			"com.jaymospowers.test.NaniteMobTests",
 			"com.jaymospowers.test.NaniteGrowthTests",

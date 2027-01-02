@@ -7,5 +7,8 @@
   "message.jaymospowers.chrono_mend.marked": "Marked. Sneak + R again to put it back as it was.",
   "message.jaymospowers.chrono_mend.cooling": "Time is not ready to turn back again.",
   "message.jaymospowers.chrono_mend.hungry": "You are too hungry to turn time back.",
-  "message.jaymospowers.chrono_mend.unchanged": "Nothing here has changed."
+  "message.jaymospowers.chrono_mend.unchanged": "Nothing here has changed.",
+  "message.jaymospowers.chrono_take_back.heavy": "Time won't move them.",
+  "message.jaymospowers.chrono_take_back.short": "You haven't watched them long enough.",
+  "message.jaymospowers.chrono_take_back.blocked": "Something stands where they were."
 }

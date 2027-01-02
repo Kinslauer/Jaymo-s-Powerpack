@@ -18,12 +18,14 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
@@ -103,6 +105,11 @@ public final class ChronoDecoyClient {
 			var entry = it.next();
 			Copies copies = entry.getValue();
 			Entity entity = level.getEntity(entry.getIntKey());
+			if (entity instanceof LivingEntity body && !(body instanceof Player) && body.isAlive() && time <= copies.until()) {
+				// somebody else, taken back ({@code ChronoTakeBack}): whatever draws them draws the copies too, tinted
+				bodies(context, body, copies, partialTick, time, camera, rgb);
+				continue;
+			}
 			if (!(entity instanceof Player owner) || !owner.isAlive() || time > copies.until()) {
 				if (time > copies.until() + 40 || !(entity instanceof Player)) {
 					it.remove();
@@ -128,6 +135,21 @@ public final class ChronoDecoyClient {
 				}
 				draw(renderer, state, poseStack, collector, camera, at, copies.yaws().get(i), 0.0F, tint);
 			}
+		}
+	}
+
+	private static void bodies(LevelRenderContext context, LivingEntity body, Copies copies, float partialTick, float time, Vec3 camera, int rgb) {
+		var dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
+		float fade = Mth.clamp((copies.until() - time) / FADE_TICKS, 0.0F, 1.0F);
+		GhostCollector out = new GhostCollector(context.submitNodeCollector(), ARGB.color(Math.round(ALPHA * fade * 255.0F), rgb));
+		for (int i = 0; i < copies.spots().size(); i++) {
+			Vec3 at = copies.spots().get(i);
+			if (at.distanceToSqr(camera) > VIEW_DISTANCE * VIEW_DISTANCE || !(dispatcher.extractEntity(body, partialTick) instanceof LivingEntityRenderState state)) {
+				continue;
+			}
+			state.bodyRot = copies.yaws().get(i);
+			state.lightCoords = FULL_BRIGHT;
+			dispatcher.submit(state, context.levelState().cameraRenderState, at.x - camera.x, at.y - camera.y, at.z - camera.z, context.poseStack(), out);
 		}
 	}
 
