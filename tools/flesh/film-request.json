@@ -1,13 +1,24 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "99d52edcb93ab7316015277c4e53c27fcf17cf81",
+ "new": "787243eec09d50c5e3a4161d83c8ec7c64357622",
  "cases": [
   "y_suit_limp",
   "w_cloak_limp",
-  "w_backpack_limp",
-  "w_coat_epic",
-  "g_limp_sword"
+  "w_hedge_low",
+  "w_foxshade_low",
+  "w_primalist_low",
+  "w_scoundrel_low",
+  "w_sanguine_low",
+  "w_templar_low",
+  "w_despot_low",
+  "w_ranger_low",
+  "w_juggernaut_low",
+  "w_lobster_low",
+  "m_iron_axe_limp",
+  "m_netherite_bow_limp",
+  "m_epic_greatsword_limp",
+  "m_fantasy_limp"
  ],
  "cases_per_job": 3
 }
