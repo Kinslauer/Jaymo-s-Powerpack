@@ -22,18 +22,18 @@ public final class LyingTime {
 
 	/** Ticks at rest, for each of {@link #SHARES}: as measured over thousands of falls on flat ground, snow and stairs. */
 	private static final int[]
-		HORSES = {10, 48, 119, 119, 119, 119, 119, 119},
+		HORSES = {11, 32, 48, 55, 58, 62, 71, 102},
 		TURTLE = {17, 102, 127, 127, 127, 127, 127, 127},
 		AXOLOTL = {1, 15, 24, 53, 83, 126, 130, 132},
 		CAMELS = {0, 13, 15, 18, 27, 106, 116, 124},
 		SLOW_BEASTS = {5, 16, 29, 39, 46, 58, 82, 132},
 		QUICK_BEASTS = {10, 12, 13, 15, 17, 22, 40, 126},
-		FOX = {11, 13, 17, 22, 36, 117, 124, 129},
+		FOX = {11, 12, 14, 15, 18, 27, 77, 97},
 		SMALL_BEASTS = {11, 13, 17, 22, 28, 42, 76, 132},
 		BEASTS = {5, 21, 37, 47, 55, 78, 126, 134},
-		LIGHT_PEOPLE = {0, 14, 18, 21, 27, 48, 103, 132},
-		PEOPLE = {0, 16, 21, 30, 43, 96, 121, 131},
-		HEAVY_PEOPLE = {1, 16, 25, 38, 62, 117, 127, 130},
+		LIGHT_PEOPLE = {0, 12, 15, 17, 20, 38, 93, 128},
+		PEOPLE = {5, 12, 15, 18, 23, 46, 71, 119},
+		HEAVY_PEOPLE = {0, 13, 15, 18, 23, 48, 66, 116},
 		BOXES = {10, 11, 13, 18, 21, 25, 27, 131};
 
 	/** The class of each measured body ({@link RagdollRig#measure}), a baby by its own; any other goes by its shape. */
