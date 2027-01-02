@@ -329,7 +329,7 @@ public final class OutlawLords {
 		}
 		// (he stands where he is, sword up, and lets them draw)
 		BehaviorUtils.lookAtEntity(lord, p);
-		BetterCombatBridge.fight(lord, p, false);
+		BetterCombatBridge.stance(lord, p);
 		lord.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
 		if (level.getGameTime() - facing.since() >= STANCE) {
 			FACING.remove(lord.getUUID());

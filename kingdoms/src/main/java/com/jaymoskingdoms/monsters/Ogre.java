@@ -218,6 +218,7 @@ public class Ogre extends LegendMonster {
 				Vec3 away = hitter.position().subtract(this.position()).multiply(1.0, 0.0, 1.0).normalize().scale(0.5);
 				hitter.push(away.x, 0.15, away.z);
 				hitter.needsSync = true;
+				hitter.syncVelocity = true;
 			}
 			return false;
 		}

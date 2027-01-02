@@ -1061,6 +1061,7 @@ public class AetherGiant extends Monster implements GeoEntity {
 					Vec3 away = hit.position().subtract(at).multiply(1.0, 0.0, 1.0).normalize().scale(GUST_PUSH);
 					hit.push(away.x, GUST_LIFT, away.z);
 					hit.needsSync = true;
+					hit.syncVelocity = true;
 				}
 			}
 			case MAGNETIC -> {
@@ -1072,6 +1073,7 @@ public class AetherGiant extends Monster implements GeoEntity {
 					Vec3 in = to.multiply(1.0, 0.0, 1.0).normalize().scale(pull);
 					hit.push(in.x, 0.25, in.z);
 					hit.needsSync = true;
+					hit.syncVelocity = true;
 					for (int i = 1; i < 8; i++) {
 						Vec3 p = hit.position().add(to.scale(i / 8.0));
 						level.sendParticles(this.element.mote, p.x, p.y + 1.0, p.z, 2, 0.1, 0.1, 0.1, 0.0);

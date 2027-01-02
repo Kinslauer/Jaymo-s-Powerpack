@@ -83,7 +83,7 @@ class Cast:
             self.note(f"command refused: {command} -> {out.strip()[:200]}")
         return out.strip()
 
-    def stage(self, size=24, at=None, time_of_day="noon"):
+    def stage(self, size=24, at=None, time_of_day="noon", again=False):
         """A flat stone floor high over the land with nothing else near, the player standing in the middle looking along +z."""
         time.rate(20)
         Cast.spot += 1
@@ -92,6 +92,8 @@ class Cast:
         x, y, z = at or (-120 + 80 * (n % 4), 200, -120 + 80 * (n // 4))
         self.centre = (x, y, z)
         crew.op(f"gamemode creative {self.me}")
+        # (a player left starving by an earlier scene has no strength, no sprint and one air hop, and faints: its clicks do nothing)
+        crew.op(f"effect give {self.me} minecraft:saturation 2 20 true"); crew.op(f"wounds heal {self.me}")
         crew.op(f"execute in minecraft:overworld run kill @e[type=!minecraft:player,x={x - 40},y={y - 20},z={z - 40},dx=80,dy=80,dz=80]")
         crew.op(f"execute in minecraft:overworld run tp {self.me} {x} {y + 1} {z} 0 0")
         self.until(lambda: "pos" in self.state() and abs(self.state()["pos"][0] - x) < 3, 20)
@@ -100,17 +102,28 @@ class Cast:
             self.note("the land under the floor was not made in two minutes: no floor laid")
         elif not self.until(lambda: "not loaded" not in crew.op(floor), 30, 1):
             self.note("the floor could not be laid")
+        # (what an earlier scene built here is in the way of this one)
+        side = 2 * size + 1
+        deep = max(1, min(12, 32768 // (side * side)))
+        for low in range(1, 13, deep):
+            crew.op(f"execute in minecraft:overworld run fill {x - size} {y + low} {z - size} {x + size} {y + min(12, low + deep - 1)} {z + size} minecraft:air")
         # (the first day's midnight has a full moon, and one born with a tail turns into a Great Ape under it)
         crew.op("time set " + {"midnight": "90000"}.get(time_of_day, time_of_day))
         crew.op("weather clear 999999")
         crew.op(f"execute in minecraft:overworld run tp {self.me} {x} {y + 1} {z} 0 0")
         self.calm()
+        # (what was killed above has left bodies by now, and a click on one picks it up)
+        crew.op(f"execute in minecraft:overworld run kill @e[type=!minecraft:player,x={x - 40},y={y - 20},z={z - 40},dx=80,dy=80,dz=80]")
         if time_of_day == "noon":      # (a new floor is black until the light is worked out)
             bright = lambda: self.state().get("light", 0) >= 14
             if not self.until(bright, 15):
                 crew.op("weather clear 999999"); crew.op("time set noon")
                 if not self.until(bright, 15):
-                    self.note(f"the floor is still dark after half a minute: light {self.state().get('light')}, {crew.op('time query daytime')}")
+                    crew.op(f"execute in minecraft:overworld positioned {x} 0 {z} positioned over world_surface run summon minecraft:marker ~ ~ ~ {{Tags:[\"crew_top\"]}}")
+                    top = crew.op("data get entity @n[tag=crew_top] Pos[1]"); crew.op("kill @e[tag=crew_top]")
+                    self.note(f"the floor at {x} {y} {z} is still dark after half a minute: light {self.state().get('light')}, the highest block there {top}")
+                    if at is None and not again:      # (nothing can be judged in the dark: the next place, once)
+                        return self.stage(size, at, time_of_day, True)
         time.rate(Clock.PACE)
 
     def made(self, x, y, z, reach):
@@ -147,7 +160,11 @@ class Cast:
         self.op("crewforget jaymoskingdoms:vampire_bitten jaymoskingdoms:illager_wanted jaymoskingdoms:marked jaymoskingdoms:exposure")
         # (the spirit has to be asked twice to go, and then leaves him ill; arrows stand in him until pulled out)
         self.op("crewforget jaymoskingdoms:spirit jaymoskingdoms:spirit_stance jaymoskingdoms:vampire jaymoskitchen:stuck_arrows jaymoskitchen:stuck_arrow_items")
-        self.op("nanites reset @s"); self.op("kingdom heritage set @s earthling")      # (a wood elf's blood takes some holds of the left button)
+        # (reset gives the starter suit back, still on him: armour, and other moves on Sneak and Jump, in every film after)
+        self.op("nanites reset @s")
+        self.op("crewforget jaymosnanites:state jaymosnanites:back_legs_out jaymosnanites:back_legs_all_out jaymosnanites:unbound jaymosnanites:unbound_rested")
+        self.op("crewforget jaymoskingdoms:hollow_blight")           # (a husk's bite turns him, a while later)
+        self.op("kingdom heritage set @s earthling")      # (a wood elf's blood takes some holds of the left button)
         self.op("title @s clear")
         self.op("kill @e[type=!minecraft:player,distance=..70]")      # (a tame beast would follow him into the next film)
         self.hearts()
@@ -157,7 +174,8 @@ class Cast:
         for _ in range(4):
             if not fighting():
                 break
-            self.key("key.keyboard.tab"); real.sleep(.7)
+            # (a slow game takes the press in late: pressed again before that, it only goes back on)
+            self.key("key.keyboard.tab"); self.until(lambda: not fighting(), 4)
         if fighting():
             self.note("his fists would not go down")
         self.view("first")

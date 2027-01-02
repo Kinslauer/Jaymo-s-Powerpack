@@ -4,7 +4,11 @@ import com.jaymospowers.power.web.KitchenCompat;
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.function.Predicate;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 
 /**
@@ -66,13 +70,34 @@ public final class Wrestle {
 	 * seems reason's grabs dont work", as Vanilla+ was before Kitchen's own copy took this slack).
 	 */
 	static final double MAN_SLACK = 0.25;
+	/** Jaymo's Kingdoms' height for Might, on a body's scale ({@code StrongBodies.HEIGHT_ID}). */
+	private static final Identifier MIGHT_HEIGHT = Identifier.fromNamespaceAndPath("jaymoskingdoms", "might_height");
 
 	/**
 	 * The brawn a takedown of {@code mob} wants: {@link #BASE_BRAWN}, and one more for each time its bulk is a man's
-	 * (anything up to {@link #MAN_SLACK} over a man's counts as a man's).
+	 * (anything up to {@link #MAN_SLACK} over a man's counts as a man's). What Might has grown it by isn't counted.
 	 */
 	public static int need(Mob mob) {
-		double ratio = BlastGore.bulk(mob) / BlastGore.MAN_BULK;
-		return BASE_BRAWN + Math.max(0, (int) Math.ceil(ratio - MAN_SLACK) - 1);
+		double grown = mightGrowth(mob);
+		return brawnFor(BlastGore.bulk(mob) / (grown * grown * grown));
+	}
+
+	/** The brawn {@code mob} wrestles with itself, by its bulk as it stands: what Might has grown it by is its own strength. */
+	public static int own(Mob mob) {
+		return brawnFor(BlastGore.bulk(mob));
+	}
+
+	private static int brawnFor(double bulk) {
+		return BASE_BRAWN + Math.max(0, (int) Math.ceil(bulk / BlastGore.MAN_BULK - MAN_SLACK) - 1);
+	}
+
+	/**
+	 * How many times its own size Might has grown {@code mob} ({@code StrongBodies} in Jaymo's Kingdoms; 1 for not at all). It's drawn
+	 * up and not out, and most of the walking dead have some: counted as bulk, nearly every one of them was too strong to grab.
+	 */
+	private static double mightGrowth(Mob mob) {
+		AttributeInstance scale = mob.getAttribute(Attributes.SCALE);
+		AttributeModifier might = scale == null ? null : scale.getModifier(MIGHT_HEIGHT);
+		return might == null ? 1.0 : 1.0 + Math.max(0.0, might.amount());
 	}
 }

@@ -2021,6 +2021,7 @@ public final class Hails {
 		mob.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		player.knockback(0.8, mob.getX() - player.getX(), mob.getZ() - player.getZ(), level.damageSources().mobAttack(mob), 0.0F);
 		player.needsSync = true;
+		player.syncVelocity = true;
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.8F, 0.8F);
 	}
 

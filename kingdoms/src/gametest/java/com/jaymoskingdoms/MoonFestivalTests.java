@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.blossomland.BlossomBlocks;
+import com.jaymoskingdoms.night.werewolves.Lycans;
 import com.mojang.authlib.GameProfile;
 import java.util.ArrayList;
 import java.util.List;
@@ -98,7 +99,8 @@ public final class MoonFestivalTests {
 		helper.succeed();
 	}
 
-	@GameTest(skyAccess = true, environment = NIGHT, structure = WIDE, maxTicks = 900)
+	// (long enough for whoever is slow to come: each has a small chance at every look, and it ends as soon as all are there)
+	@GameTest(skyAccess = true, environment = NIGHT, structure = WIDE, maxTicks = 1800)
 	public void theTownStaysUpAndDances(final GameTestHelper helper) {
 		final ServerLevel level = helper.getLevel();
 		final Faction f = town(helper, "Moon Dance Test");
@@ -106,6 +108,9 @@ public final class MoonFestivalTests {
 		for (int i = 0; i < 6; i++) {
 			final Villager v = (Villager)helper.spawn(i % 2 == 0 ? EntitiesMCA.MALE_VILLAGER : EntitiesMCA.FEMALE_VILLAGER, new BlockPos(6 + i * 2, 1, 5));
 			v.setAge(0);
+			// (of plain blood: one born of a warrior line can turn giant ape under this moon and break the party up, and a cursed one wolf)
+			VillagerHeritage.born(v, Heritage.Kind.HEARTLANDER, null);
+			Lycans.cure(v);
 			folk.add(v);
 		}
 		// (one of them already abed)
@@ -118,9 +123,20 @@ public final class MoonFestivalTests {
 		// (and one of them a miner, gone to bed after the day's work: the town's workers come too)
 		((Enlisted)abed).enlist(Folk.MINER, f.id());
 		check(helper, abed instanceof Worker w && w.role() == Folk.MINER, "the sleeper is a miner");
+		// (and two on their way in out of the night, as anyone under the open sky is: they come too, and aren't sent in again)
+		final long now = level.getGameTime();
+		for (final Villager v : folk.subList(1, 3)) {
+			Frights.cover(level, v, helper.absolutePos(new BlockPos(20, 1, 3)), now + 2000L, false);
+		}
+		final String[] sentIn = {null};
 		final boolean[] over = {false};
 		helper.onEachTick(() -> {
-			if (helper.getTick() < 890 || over[0]) {
+			for (final Villager v : folk) {
+				if (!over[0] && MoonFestival.going(v) && Frights.covering(v.getUUID()) != null) {
+					sentIn[0] = rel(helper, v.blockPosition()).toShortString();
+				}
+			}
+			if (helper.getTick() < 1790 || over[0]) {
 				return;
 			}
 			final StringBuilder all = new StringBuilder();
@@ -140,6 +156,7 @@ public final class MoonFestivalTests {
 				check(helper, level.getFluidState(BlockPos.containing(d.getX(), d.getY() - 0.2, d.getZ())).is(net.minecraft.tags.FluidTags.WATER), "each on the water, not at %s",
 					rel(helper, d.blockPosition()));
 			}
+			check(helper, sentIn[0] == null, "nobody at it is sent in for the night, as the one at %s was", sentIn[0]);
 			over[0] = true;
 			final Villager one = folk.getLast();
 			forget(helper, f);

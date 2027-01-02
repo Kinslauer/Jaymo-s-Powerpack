@@ -283,6 +283,7 @@ public final class TurnedVillagers {
 			Vec3 toward = this.zombie.position().subtract(target.position()).multiply(1.0, 0.0, 1.0).normalize().scale(ROD_PULL);
 			target.setDeltaMovement(target.getDeltaMovement().add(toward.x, ROD_LIFT, toward.z));
 			target.needsSync = true;
+			target.syncVelocity = true;
 			level.playSound(null, this.zombie.getX(), this.zombie.getY(), this.zombie.getZ(), SoundEvents.FISHING_BOBBER_RETRIEVE, SoundSource.HOSTILE, 0.8F, 0.7F);
 			this.zombie.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 		}

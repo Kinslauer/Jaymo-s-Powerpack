@@ -192,6 +192,7 @@ public final class RiverIce {
 			for (Entity e : level.getEntities((Entity) null, deck, x -> !x.isSpectator())) {
 				e.push(dir.getStepX() * CARRY, 0.0, dir.getStepZ() * CARRY);
 				e.needsSync = true;
+				e.syncVelocity = true;
 			}
 			level.setBlock(from, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
 			level.setBlock(to, Blocks.ICE.defaultBlockState(), Block.UPDATE_ALL);

@@ -140,6 +140,7 @@ public final class Currents {
 			double f = (1.0 - d / WAVE_RADIUS) * WAVE_PUSH;
 			e.push(dx / d * f, WAVE_LIFT * (1.0 - d / WAVE_RADIUS), dz / d * f);
 			e.needsSync = true;
+			e.syncVelocity = true;
 		}
 	}
 }

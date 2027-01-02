@@ -235,6 +235,7 @@ final class WitherMoves {
 				boolean parry = player.getTicksUsingItem() <= PARRY_WINDOW;
 				player.push(dir.x * 0.9, 0.25, dir.z * 0.9);
 				player.needsSync = true;
+				player.syncVelocity = true;
 				Fx.ring(level, at, 2.5F, 0xFFFFFF);
 				Fx.blast(level, at, 2.0F, 0xFFD060);
 				level.playSound(null, at.x, at.y, at.z, SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.5F, parry ? 1.6F : 0.8F);

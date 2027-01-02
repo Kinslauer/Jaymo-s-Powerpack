@@ -204,6 +204,19 @@ public final class BetterCombatBridge {
 		return false;
 	}
 
+	/**
+	 * Whether {@code villager}'s weapon is theirs to keep in hand: in a fight on Powers' strokes, or a guard or one of an
+	 * encounter's people standing by with a weapon out.
+	 */
+	public static boolean keepsWeapon(Villager villager) {
+		return fencing(villager) || (McaCompat.isGuard(villager) || FrontierCast.is(villager)) && Ranks.weapon(villager.getMainHandItem());
+	}
+
+	/** {@code mob} holds its guard up before {@code foe}: it strikes nobody, and takes no step nearer. */
+	static void stance(Mob mob, LivingEntity foe) {
+		fight(mob, foe, false, Float.NaN, false);
+	}
+
 	/** {@link #fight(Mob, LivingEntity, boolean)} for one who keeps their footing (a ship's crew): only at a foe in reach. */
 	static boolean fightStanding(Mob mob, LivingEntity foe) {
 		double reach = reach(mob, mob.getMainHandItem());

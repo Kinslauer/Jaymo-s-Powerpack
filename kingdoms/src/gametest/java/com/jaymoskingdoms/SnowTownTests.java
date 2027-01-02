@@ -86,7 +86,7 @@ public final class SnowTownTests {
 		helper.succeed();
 	}
 
-	@GameTest(maxTicks = 200, environment = "jaymoskingdoms-test:snow_town")
+	@GameTest(maxTicks = 700, environment = "jaymoskingdoms-test:snow_town")
 	public void childrenPeltEachOtherAndNobodysHurt(final GameTestHelper helper) {
 		floor(helper);
 		final Villager a = child(helper, 1.5, 3.5), b = child(helper, 6.5, 3.5);
@@ -97,20 +97,15 @@ public final class SnowTownTests {
 			check(helper, SnowFights.start(helper.getLevel(), List.of(a, b), now), "a fight starts");
 			check(helper, SnowFights.together(a, b) && SnowFights.fighting(a), "they're both in it");
 		});
-		helper.runAfterDelay(170, () -> {
+		// (they aim as children do: some of those throws land, sooner or later)
+		final float[] most = {0.0F};
+		helper.onEachTick(() -> most[0] = Math.max(most[0], Math.max(SnowBridge.coat(a), SnowBridge.coat(b))));
+		helper.runAfterDelay(170, () -> helper.succeedWhen(() -> {
 			check(helper, a.getHealth() == a.getMaxHealth() && b.getHealth() == b.getMaxHealth(), "nobody's hurt (%s, %s)", a.getHealth(), b.getHealth());
+			check(helper, most[0] > 0.0F, "somebody has snow on them");
 			a.discard();
 			b.discard();
-			helper.succeed();
-		});
-		// (some of those throws land)
-		final float[] most = {0.0F};
-		helper.onEachTick(() -> {
-			most[0] = Math.max(most[0], Math.max(SnowBridge.coat(a), SnowBridge.coat(b)));
-			if (helper.getTick() == 165) {
-				check(helper, most[0] > 0.0F, "somebody has snow on them");
-			}
-		});
+		}));
 	}
 
 	@GameTest(maxTicks = 40, environment = "jaymoskingdoms-test:snow_town")

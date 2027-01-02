@@ -102,6 +102,7 @@ public final class BossArms {
 			Vec3 look = player.getLookAngle();
 			player.push(look.x, 1.0, look.z);
 			player.needsSync = true;
+			player.syncVelocity = true;
 			SoulsFall.leap(player, stack, RUIN_BLAST, power, 600);
 			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1.0F, 0.8F);
 			cooldown = Math.round(cooldown * 0.75F);
