@@ -109,8 +109,9 @@ public final class WallLeanTests {
 		v.snapTo(helper.absoluteVec(new Vec3(4.5, 1.0, 2.5)));
 		boolean[] sent = {false}, leant = {false};
 		helper.onEachTick(() -> {
-			if (!sent[0] && v.onGround() && Pondering.calm(v)) {
-				sent[0] = WallLean.go(level, v);
+			// (something else of a townsperson's may call them off on the way: then off again, as they would be in a street)
+			if (!leant[0] && !WallLean.busy(v) && v.onGround() && Pondering.calm(v)) {
+				sent[0] |= WallLean.go(level, v);
 			}
 			if (!leant[0] && WallLean.leaning(v)) {
 				leant[0] = true;
