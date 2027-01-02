@@ -33,7 +33,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 /**
  * The animals of the blossom lands, each made to the three rules (it does what the real one does, it changes its
  * surroundings and they come back on it, and looking after it is rewarded): the {@link Koi} of the town ponds, the
- * {@link SnowMonkey}, the {@link Crane}, the {@link ShrineDeer}, the {@link RaccoonDog}, the {@link Serow}, the paper
+ * {@link SnowMonkey}, the {@link Crane}, the {@link ShrineDeer}, the {@link RaccoonDog}, the {@link Serow}, the {@link Songbird}s, the paper
  * {@link Hornet} and its {@link HornetNest}, the cranes' {@link CraneNest}, and the giant {@link Salamander}. Their
  * shapes and sheets are drawn by {@code kingdoms/tools/gen_blossom_creatures.py}.
  */
@@ -44,6 +44,7 @@ public final class BlossomAnimals {
 	public static EntityType<ShrineDeer> SHRINE_DEER;
 	public static EntityType<RaccoonDog> RACCOON_DOG;
 	public static EntityType<Serow> SEROW;
+	public static EntityType<Songbird> SONGBIRD;
 	public static EntityType<Hornet> HORNET;
 	public static EntityType<Salamander> SALAMANDER;
 	public static EntityType<GreatBear> GREAT_BEAR;
@@ -54,7 +55,7 @@ public final class BlossomAnimals {
 	/** Natural spawning: koi, in the cherry groves' waters (and then only inside a settlement, {@link Koi#checkSpawn}). */
 	static final int KOI_WEIGHT = 6;
 	/** The land animals' weights and group sizes among the cherry and on Mohknee ({@link BlossomAnimal#checkSpawn}). */
-	static final int MONKEY_WEIGHT = 4, CRANE_WEIGHT = 3, DEER_WEIGHT = 6, RACCOON_DOG_WEIGHT = 3, SEROW_WEIGHT = 2, SALAMANDER_WEIGHT = 2, BEAR_WEIGHT = 3;
+	static final int MONKEY_WEIGHT = 4, CRANE_WEIGHT = 3, DEER_WEIGHT = 6, RACCOON_DOG_WEIGHT = 3, SEROW_WEIGHT = 2, SALAMANDER_WEIGHT = 2, BEAR_WEIGHT = 3, SONGBIRD_WEIGHT = 8;
 
 	private BlossomAnimals() {
 	}
@@ -71,6 +72,8 @@ public final class BlossomAnimals {
 		SHRINE_DEER = land("shrine_deer", EntityType.Builder.of(ShrineDeer::new, MobCategory.CREATURE).sized(0.7F, 1.1F), ShrineDeer.createAttributes(), DEER_WEIGHT, 2, 4);
 		RACCOON_DOG = land("raccoon_dog", EntityType.Builder.of(RaccoonDog::new, MobCategory.CREATURE).sized(0.6F, 0.6F), RaccoonDog.createAttributes(), RACCOON_DOG_WEIGHT, 1, 2);
 		SEROW = land("serow", EntityType.Builder.of(Serow::new, MobCategory.CREATURE).sized(0.8F, 1.2F), Serow.createAttributes(), SEROW_WEIGHT, 1, 1);
+		Songbird.sounds();
+		SONGBIRD = land("songbird", EntityType.Builder.of(Songbird::new, MobCategory.CREATURE).sized(0.35F, 0.45F), Songbird.createAttributes(), SONGBIRD_WEIGHT, 2, 4);
 
 		HORNET = type("hornet", EntityType.Builder.of(Hornet::new, MobCategory.CREATURE).sized(0.4F, 0.4F).clientTrackingRange(8));
 		FabricDefaultAttributeRegistry.register(HORNET, Hornet.createAttributes());

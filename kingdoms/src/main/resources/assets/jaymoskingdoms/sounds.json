@@ -10041,5 +10041,84 @@
 				"attenuation_distance": 64
 			}
 		]
+	},
+	"songbird.oriole": {
+		"subtitle": "subtitles.jaymoskingdoms.songbird.oriole",
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:songbird/oriole_1",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "jaymoskingdoms:songbird/oriole_2",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "jaymoskingdoms:songbird/oriole_3",
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"songbird.flycatcher": {
+		"subtitle": "subtitles.jaymoskingdoms.songbird.flycatcher",
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:songbird/flycatcher_1",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "jaymoskingdoms:songbird/flycatcher_2",
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"songbird.redstart": {
+		"subtitle": "subtitles.jaymoskingdoms.songbird.redstart",
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:songbird/redstart_1",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "jaymoskingdoms:songbird/redstart_2",
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"songbird.tit": {
+		"subtitle": "subtitles.jaymoskingdoms.songbird.tit",
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:songbird/tit_1",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "jaymoskingdoms:songbird/tit_2",
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"songbird.white_eye": {
+		"subtitle": "subtitles.jaymoskingdoms.songbird.white_eye",
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:songbird/white_eye_1",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "jaymoskingdoms:songbird/white_eye_2",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "jaymoskingdoms:songbird/white_eye_3",
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"songbird.hurt": {
+		"subtitle": "subtitles.jaymoskingdoms.songbird.hurt",
+		"sounds": [
+			"jaymoskingdoms:songbird/hurt_1"
+		]
 	}
 }

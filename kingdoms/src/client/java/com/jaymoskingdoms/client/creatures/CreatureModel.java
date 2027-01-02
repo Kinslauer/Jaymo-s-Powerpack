@@ -49,6 +49,9 @@ final class CreatureModel extends EntityModel<CreatureState> implements ArmedMod
 	/** In flight ("flyneck", "flyhead", "beatL"/"beatR", "tuckR"/"tuckL", the wild goose): how far the neck leans out ahead and the legs fold back (radians), and how fast the slow, deep wingbeat goes. */
 	private static final float NECK_OUT = 1.35F, LEGS_BACK = 1.3F, BEAT = 0.45F;
 
+	/** A small bird ("birdbody", "birdhead", "songwingL"/"songwingR", the songbirds): how far it tips forward to fly and to peck (radians), how far its wings turn to lie flat on the air, and its quick wingbeat. */
+	private static final float BIRD_LEVEL = 0.6F, BIRD_PECK = 0.9F, BIRD_SPREAD = 0.9F, BIRD_BEAT = 1.3F;
+
 	private final ModelPart root;
 	private final List<Moving> moving = new ArrayList<>();
 	/** The boxes drawn only for one kind, and which. */
@@ -197,6 +200,25 @@ final class CreatureModel extends EntityModel<CreatureState> implements ArmedMod
 				case "tuckL" -> p.xRot += state.flaps ? LEGS_BACK : Mth.cos(walk * 0.6662F + Mth.PI) * 1.4F * speed;
 				case "wingL" -> p.zRot += state.flaps ? Mth.sin(age * 0.9F) * 0.7F : 1.1F;
 				case "wingR" -> p.zRot -= state.flaps ? Mth.sin(age * 0.9F) * 0.7F : 1.1F;
+				case "birdbody" -> p.xRot += state.flaps ? BIRD_LEVEL : state.look == 1 ? BIRD_PECK : 0.0F;
+				case "birdhead" -> {
+					// a small bird's head stays level while its body tips forward to fly
+					p.yRot += state.yRot * Mth.DEG_TO_RAD;
+					p.xRot += (state.flaps ? -BIRD_LEVEL : 0.0F) + state.xRot * Mth.DEG_TO_RAD * 0.7F;
+				}
+				case "songwingL" -> {
+					// spread flat to the air, and beating
+					if (state.flaps) {
+						p.yRot -= BIRD_SPREAD;
+						p.zRot -= Mth.HALF_PI + Mth.sin(age * BIRD_BEAT) * 0.9F;
+					}
+				}
+				case "songwingR" -> {
+					if (state.flaps) {
+						p.yRot += BIRD_SPREAD;
+						p.zRot += Mth.HALF_PI + Mth.sin(age * BIRD_BEAT) * 0.9F;
+					}
+				}
 				case "wobble" -> {
 					p.y += Mth.sin(age * 0.1F) * 0.8F;
 					p.yScale = 1.0F + Mth.sin(age * 0.12F) * 0.03F;
