@@ -1,20 +1,20 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "56ae196531b9bb52d930eec16df13bc5b9336a44",
+ "new": "3214295b55a787c6f891b8fcffced9fd6cbff5de",
  "cases": [
-  "e_spear_level",
-  "e_staff_level",
-  "e_staff_down",
-  "e_sneak_polearm",
-  "d_arms_spear",
-  "d_arms_greatsword",
-  "g_crawl_bare",
-  "g_crawl_spear",
-  "g_crawl_sword",
-  "w_greatsword_epic",
-  "w_coat_epic",
-  "w_two_epic"
+  "h_wyvern_walk",
+  "h_boreas_turn",
+  "h_raevyx_land",
+  "h_ignivorus_walk",
+  "h_ignivorus_land",
+  "h_zephyrus_walk",
+  "h_aether_spin",
+  "h_notus_young",
+  "k_minotaur_blow",
+  "k_nehemoth_blow",
+  "k_bogre_walk",
+  "k_grave_brute_walk"
  ],
  "cases_per_job": 3
 }
