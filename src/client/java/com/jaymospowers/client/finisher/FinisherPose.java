@@ -1,6 +1,6 @@
 package com.jaymospowers.client.finisher;
 
-import com.jaymospowers.client.fight.ChinUp;
+import com.jaymospowers.client.fight.SharedHilt;
 import com.jaymospowers.client.KneelLegs;
 import com.jaymospowers.client.KneelWalk;
 import com.jaymospowers.client.PoseBlend;
@@ -1019,8 +1019,8 @@ public final class FinisherPose {
 
 	/** Each move's legs, made once. */
 	private static final Map<Key[], Walk> WALKS = new IdentityHashMap<>();
-	/** How far the chin is up in a move, and so long a move is looked through for it (ticks). */
-	private static final Map<Key[], ChinUp> CHINS = new java.util.WeakHashMap<>();
+	/** How the body makes room for both arms in the moves whose two hands hold one thing, and so long a move is looked through for it (ticks). */
+	private static final Map<Key[], SharedHilt> HILTS = new IdentityHashMap<>();
 	private static final float HELD = 240.0F;
 	/** Fists this near to each other hold the same thing: a hilt, a shaft, a bow and its string (model pixels). */
 	private static final float SHARES = 5.0F;
@@ -1032,8 +1032,8 @@ public final class FinisherPose {
 	private static final float CROUCHED = 10.0F;
 	private static final float PIXEL = 0.9375F / 16.0F;
 
-	/** How a move stands, and, if its two hands hold one thing in it, how far its chin is up. */
-	private record Walk(KneelWalk legs, @Nullable ChinUp chin) {
+	/** How a move stands, and, if its two hands hold one thing in it, how the body makes room for that. */
+	private record Walk(KneelWalk legs, @Nullable SharedHilt hilt) {
 		/** How far ahead of where it began the body is (blocks). */
 		float ahead(float t) {
 			return this.legs.ahead(t) * PIXEL;
@@ -1060,25 +1060,48 @@ public final class FinisherPose {
 		final int n = keys.length;
 		float[] times = new float[n];
 		float[][] stances = new float[n][];
-		boolean shares = false;
 		for (int i = 0; i < n; i++) {
 			Key key = keys[i];
 			times[i] = key.t();
 			stances[i] = key.stance();
-			Vector3f fist = new Vector3f(-1.0F, 10.0F, 0.0F).rotate(new Quaternionf().rotationZYX(key.raz(), key.ray(), key.rax())).add(-10.0F, 0.0F, 0.0F);
-			shares |= fist.distance(new Vector3f(1.0F, 10.0F, 0.0F).rotate(new Quaternionf().rotationZYX(key.laz(), key.lay(), key.lax()))) < SHARES;
 		}
-		return new Walk(new KneelWalk(times, stances, new float[n], strides), !shares ? null : CHINS.computeIfAbsent(keys, k -> new ChinUp(Math.min(keys[n - 1].t(), HELD), t -> {
-			Key key = sample(keys, t);
-			return new float[] {key.rax(), key.ray(), key.raz(), key.lax(), key.lay(), key.laz(), key.head()};
-		})));
+		return new Walk(new KneelWalk(times, stances, new float[n], strides), HILTS.get(keys));
+	}
+
+	/** Whether the two hands hold one thing somewhere in a move. */
+	private static boolean shares(Key[] keys) {
+		for (Key key : keys) {
+			Vector3f fist = new Vector3f(-1.0F, 10.0F, 0.0F).rotate(new Quaternionf().rotationZYX(key.raz(), key.ray(), key.rax())).add(-10.0F, 0.0F, 0.0F);
+			if (fist.distance(new Vector3f(1.0F, 10.0F, 0.0F).rotate(new Quaternionf().rotationZYX(key.laz(), key.lay(), key.lax()))) < SHARES) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static void hilt(Key @Nullable [] keys, Finishers.Kind kind) {
+		if (keys != null && shares(keys)) {
+			HILTS.computeIfAbsent(keys, k -> new SharedHilt(Math.min(k[k.length - 1].t(), HELD), kind.beats, t -> {
+				Key key = sample(k, t);
+				return new float[] {key.rax(), key.ray(), key.raz(), key.lax(), key.lay(), key.laz(), key.head(), key.grip()};
+			}));
+		}
+	}
+
+	/** Every move's room for its arms, looked for while the game starts. */
+	private static void hilts() {
+		KEYS.forEach((kind, keys) -> hilt(keys, kind));
+		CHOKE_HOLDS.values().forEach(keys -> hilt(keys, Finishers.Kind.Q_CHOKE));
+		hilt(STOMP_ARMED, Finishers.Kind.STOMP);
+		java.util.List<SharedHilt> all = java.util.List.copyOf(HILTS.values());
+		java.util.concurrent.CompletableFuture.runAsync(() -> all.forEach(SharedHilt::work), net.minecraft.util.Util.backgroundExecutor());
 	}
 
 	/**
 	 * What's drawn: the move's pose at this moment, how far it steps in (blocks), whether the main hand is the right, how its legs stand in it
-	 * at tick {@code t}, and how far its chin is up if both its hands hold one thing.
+	 * at tick {@code t}, and how it makes room for its arms if both its hands hold one thing.
 	 */
-	public record Pose(Key key, float step, boolean rightHanded, KneelWalk legs, float t, @Nullable ChinUp chin) {
+	public record Pose(Key key, float step, boolean rightHanded, KneelWalk legs, float t, @Nullable SharedHilt hilt) {
 		/** The held weapon's turn in the hand (degrees, toward the arm's line). */
 		public float grip() {
 			return this.key.grip();
@@ -1106,6 +1129,7 @@ public final class FinisherPose {
 
 	public static void register() {
 		ClientTickEvents.END_CLIENT_TICK.register(FinisherPose::tick);
+		hilts();
 	}
 
 	/** Whether our own finisher has the view from behind now (first person comes back after it). */
@@ -1223,7 +1247,7 @@ public final class FinisherPose {
 
 	private static void lay(Avatar entity, AvatarRenderState state, Walk walk, Key[] keys, float t) {
 		state.walkAnimationSpeed = 0.0F;
-		state.setData(KEY, new Pose(sample(keys, t), walk.ahead(t), entity.getMainArm() == HumanoidArm.RIGHT, walk.legs(), t, walk.chin()));
+		state.setData(KEY, new Pose(sample(keys, t), walk.ahead(t), entity.getMainArm() == HumanoidArm.RIGHT, walk.legs(), t, walk.hilt()));
 	}
 
 	/** No move now: one that was broken off (a question is over, the downed got up) is stood up from and stepped back from. */
@@ -1250,7 +1274,9 @@ public final class FinisherPose {
 			last = stood(last, shown.walk.legs().stance(shown.t));
 			float rises = shown.rises = RISES + (ahead < NEAR ? 0.0F : ahead / PIXEL * RISES_FAR);
 			shown.keys = new Key[] {at(last, 0), at(last, rises), rest(2.0F * rises - 1.0F, 0)};
+			SharedHilt hilt = shown.walk.hilt() == null ? null : shown.walk.hilt().settling(shown.t, rises);
 			shown.walk = walk(shown.keys, ahead < NEAR ? null : new KneelWalk.Strides(ahead / PIXEL, -2.0F, -1.0F, rises, 2.0F * rises - 1.0F - STANDS));
+			shown.walk = new Walk(shown.walk.legs(), hilt);
 			shown.rising = true;
 			shown.seen = now;
 			passed = 0.0F;
@@ -1355,6 +1381,9 @@ public final class FinisherPose {
 			return;
 		}
 		@Nullable Pose pose = state.getData(KEY);
+		if (pose != null) {
+			com.jaymospowers.client.fight.PoseGuard.raised(state, arm, poseStack);
+		}
 		if (pose == null || arm != state.mainArm || Math.abs(pose.grip()) < 0.01F) {
 			return;
 		}

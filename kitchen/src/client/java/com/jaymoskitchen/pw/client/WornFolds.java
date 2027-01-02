@@ -15,13 +15,13 @@ import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Which leggings and boots fold at the knee with the one in them. Folds are laid on a {@link HumanoidModel} as it's drawn ({@link KneeBend}), so
- * whatever draws itself another way keeps straight legs: raw geometry (GeckoLib's sets and others), or a model that only copies another's
+ * Which armour folds at the elbow and the knee with the one in it. Folds are laid on a {@link HumanoidModel} as it's drawn ({@link KneeBend}), so
+ * whatever draws itself another way keeps straight limbs: raw geometry (GeckoLib's sets and others), or a model that only copies another's
  * pose. That is seen as each item is first drawn, whosever it is, and kept: nothing here goes by a mod's name.
  */
 public final class WornFolds {
-	/** So much further down than the knee a piece that stays with the thigh may hang (pixels). */
-	private static final float HANGS = 3.0F;
+	/** The elbow, this far down the arm, and so much further than the joint a piece that stays with the upper half may hang (pixels). */
+	private static final float ELBOW = 4.0F, HANGS = 3.0F;
 	private static final int STIFF = 1, SURE = 4;
 
 	/** So often alike, it stays what it was seen as: looking on costs every frame. */
@@ -30,9 +30,14 @@ public final class WornFolds {
 	/** What each piece of armour turned out to be, and how often in a row it was seen as that. */
 	private static final Map<Item, Integer> SEEN = new IdentityHashMap<>();
 	private static @Nullable Item drawing;
-	private static boolean any, raw, folds, rigid;
+	private static boolean arm, any, raw, folds, rigid;
 
 	private WornFolds() {
+	}
+
+	/** Whether the sleeves of what's worn on the chest stay straight. */
+	public static boolean stiffArms(HumanoidRenderState state) {
+		return has(state.chestEquipment, STIFF);
 	}
 
 	/** Whether the leggings or the boots keep the legs straight. */
@@ -46,10 +51,11 @@ public final class WornFolds {
 
 	/** Before a piece of armour is drawn, by whichever mod. Once it was a model, that's what it is. */
 	public static void start(ItemStack stack, EquipmentSlot on, HumanoidRenderState state) {
-		if (stack.isEmpty() || on != EquipmentSlot.LEGS && on != EquipmentSlot.FEET || state.isBaby || (SEEN.getOrDefault(stack.getItem(), 0) & SURE) != 0) {
+		if (stack.isEmpty() || on == EquipmentSlot.HEAD || state.isBaby || (SEEN.getOrDefault(stack.getItem(), 0) & SURE) != 0) {
 			return;
 		}
 		drawing = stack.getItem();
+		arm = on == EquipmentSlot.CHEST;
 		any = raw = folds = rigid = false;
 	}
 
@@ -73,11 +79,12 @@ public final class WornFolds {
 		}
 		any = true;
 		boolean laid = model instanceof HumanoidModel<?> && state instanceof HumanoidRenderState;
-		ModelPart limb = model instanceof HumanoidModel<?> h ? h.rightLeg
-			: model.root().hasChild("right_leg") ? model.root().getChild("right_leg") : null;
+		ModelPart limb = model instanceof HumanoidModel<?> h ? arm ? h.rightArm : h.rightLeg
+			: model.root().hasChild(arm ? "right_arm" : "right_leg") ? model.root().getChild(arm ? "right_arm" : "right_leg") : null;
 		if (limb == null) {
 			return;
 		}
+		float joint = arm ? ELBOW : KneeBend.KNEE;
 		PoseStack poses = new PoseStack();
 		limb.translateAndRotate(poses);
 		Matrix4f out = new Matrix4f(poses.last().pose()).invert(), in = new Matrix4f();
@@ -97,9 +104,9 @@ public final class WornFolds {
 			}
 			// (KneeBend folds what hangs on the limb just as the limb itself does)
 			if (laid && on) {
-				folds |= low > KneeBend.KNEE;
+				folds |= low > joint;
 			} else {
-				rigid |= low > KneeBend.KNEE + HANGS;
+				rigid |= low > joint + HANGS;
 			}
 		});
 	}

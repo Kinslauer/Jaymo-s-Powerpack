@@ -72,6 +72,8 @@ public final class PoseGuard {
 		/** Each arm that holds something, as it's drawn: where it is, how it's turned, how far its elbow is folded and where its middle is (pixels). Null if none does. */
 		float @Nullable [] arms;
 		boolean slim;
+		/** Whether what its hands hold is where {@link Track#raised} has it. */
+		boolean raised;
 
 		Laid(Track track, Model<?> body, float left, boolean unfolding) {
 			this.track = track;
@@ -96,6 +98,8 @@ public final class PoseGuard {
 		/** Whose change that was, and of which parts, a bit for each. */
 		@Nullable Laid turned;
 		int known;
+		/** What each hand holds in a finisher, from where a straight arm would hold it ({@link SharedHilt#arm}). */
+		final float[] raised = new float[2 * RAISED];
 	}
 
 	private static final class Grasp {
@@ -251,14 +255,27 @@ public final class PoseGuard {
 		return com.jaymospowers.client.WornFolds.stiffLegs(state);
 	}
 
+	/** The symbiote's suit, and its growing: another skin on the same body, whose fight is posed like anyone's. */
+	private static final RenderStateDataKey<?>[] SUIT = {com.jaymospowers.client.power.web.WebSymbioteClient.SUIT, com.jaymospowers.client.power.web.WebSuitGrowth.KEY};
+
+	/** Whether that's what it wears, and not the big body (whose arms are its own) or a suit that's drawn instead of the body. */
+	private static boolean suited(HumanoidRenderState state) {
+		return state instanceof AvatarRenderState avatar && (on(state, SUIT[0]) || on(state, SUIT[1])) && !com.jaymospowers.client.power.web.WebSuitGrowth.bigBody(avatar)
+			&& !com.jaymospowers.client.power.web.WebSuitGrowth.big(avatar) && !com.jaymospowers.client.power.web.model.SymbioteSuitRenderer.hidesPlayerBody(avatar);
+	}
+
 	/**
 	 * Whether a pose that isn't the fight's has this body's arms. The fight's pose is laid after most others: where the arms ({@code now}) are still
 	 * as its rig has them, those of {@link #FREE} under it don't count (a sneak, a fall fading after the landing). {@code free}: there are any.
 	 */
 	private static boolean otherwise(HumanoidRenderState state, SwingPose.@Nullable Posed posed, PoseEase.Parts now, boolean free) {
-		if (free && posed != null && posed.ready && same(posed.rig.rightArm, now, RIGHT) && same(posed.rig.leftArm, now, LEFT)) {
+		boolean suited = suited(state);
+		if ((free || suited) && posed != null && posed.ready && same(posed.rig.rightArm, now, RIGHT) && same(posed.rig.leftArm, now, LEFT)) {
 			for (int i = 0; i < FREE.length; i++) {
 				UNDER[i] = swap(state, FREE[i], null);
+			}
+			for (int i = 0; suited && i < SUIT.length; i++) {
+				UNDER[FREE.length + i] = swap(state, SUIT[i], null);
 			}
 			try {
 				return state instanceof AvatarRenderState avatar ? PoseTakeover.posedOtherwise(avatar) : PoseTakeover.mobPosedOtherwise(state);
@@ -266,6 +283,10 @@ public final class PoseGuard {
 				for (int i = 0; i < FREE.length; i++) {
 					swap(state, FREE[i], UNDER[i]);
 					UNDER[i] = null;
+				}
+				for (int i = 0; suited && i < SUIT.length; i++) {
+					swap(state, SUIT[i], UNDER[FREE.length + i]);
+					UNDER[FREE.length + i] = null;
 				}
 			}
 		}
@@ -401,14 +422,22 @@ public final class PoseGuard {
 		}
 		// (nothing else it does in such a move begins it anew)
 		long owner = moves ? MOVES : owner(state, posed, pinned);
+		boolean raised = false;
 		if (clear) {
 			HeldArms.HANDS.plated = com.jaymospowers.client.WornFolds.guarded(state);
 			HeldArms.solve(track.arms, NOW, held ? posed : null, posed, folds, PoseEase.goesOn(track.ease, owner, state.ageInTicks), state.ageInTicks, chest, head, right, leftArm);
 		} else if (near && !folded && !state.isBaby && state.getData(com.jaymospowers.client.finisher.FinisherPose.KEY) instanceof com.jaymospowers.client.finisher.FinisherPose.Pose pose) {
-			if (pose.chin() != null) {
-				NOW.at[0].y -= pose.chin().at(pose.t());
+			SharedHilt hilt = pose.hilt();
+			if (hilt != null && hilt.ready() && folds(model, state)) {
+				hilt.head(pose.t(), pose.rightHanded(), NOW.at[0], NOW.turn[0]);
+				for (int i = 0; i < 2; i++) {
+					float[] box = i == 0 ? right : leftArm;
+					track.arms.fold[i] = hilt.arm(pose.t(), pose.rightHanded(), i * 2 - 1, NOW.at[RIGHT + i], NOW.turn[RIGHT + i], (box[0] + box[3]) * 0.5F, track.raised, RAISED * i);
+				}
+				raised = true;
+			} else {
+				HeldArms.apart(NOW, chest, head, right, leftArm);
 			}
-			HeldArms.apart(NOW, chest, head, right, leftArm);
 		}
 		SOLVED.set(NOW);
 		float left = PoseEase.step(track.ease, NOW, owner, pinned, pinned && !PoseTakeover.held(state) && !any(state, HEAD_TOO), moves || off, state.ageInTicks);
@@ -459,6 +488,7 @@ public final class PoseGuard {
 
 		Laid laid = new Laid(track, model, left, folded && left > 0.0F);
 		laid.laid = carried;
+		laid.raised = raised;
 		for (int i = 0; i < PoseEase.PARTS; i++) {
 			if (!NOW.turn[i].equals(POSED.turn[i]) || !NOW.at[i].equals(POSED.at[i])) {
 				if (laid.change == null) {
@@ -488,6 +518,8 @@ public final class PoseGuard {
 
 	/** So many numbers an arm is kept in ({@link Laid#arms}). */
 	private static final int ARM = 9;
+	/** And so many say where a thing is held ({@link Track#raised}). */
+	private static final int RAISED = 7;
 
 	private static void put(float[] into, int of, Vector3f at, Quaternionf turn) {
 		into[of] = at.x;
@@ -704,10 +736,22 @@ public final class PoseGuard {
 		boolean folded = inHand(laid, i);
 		Matrix4f hold = line == null ? HOLD.identity() : HOLD.set(HELD).invert().mul(line), was = WAS.set(hold);
 		boolean turned = ShieldDraw.turned(grasp.hold, line != null, hold, state.ageInTicks);
-		if (line == null && folded) {
+		if (line == null && folded && !laid.raised) {
 			return hold.mulLocal(FOLDED);
 		}
 		return turned ? was.invert().mul(hold) : null;
+	}
+
+	/** What a hand holds in a finisher, put where the hands have it with the elbows folded; {@code poses}: at the end of the straight arm. */
+	public static void raised(HumanoidRenderState state, HumanoidArm arm, PoseStack poses) {
+		Laid laid = state.getData(KEY);
+		if (laid == null || !laid.raised) {
+			return;
+		}
+		float[] held = laid.track.raised;
+		int of = arm == HumanoidArm.RIGHT ? 0 : RAISED;
+		poses.translate(held[of + 4], held[of + 5], held[of + 6]);
+		poses.rotate(TURN.set(held[of], held[of + 1], held[of + 2], held[of + 3]));
 	}
 
 	// ---- elbows and knees --------------------------------------------------------------------------------------------------

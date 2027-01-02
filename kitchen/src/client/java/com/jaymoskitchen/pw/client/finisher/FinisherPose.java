@@ -1,6 +1,6 @@
 package com.jaymoskitchen.pw.client.finisher;
 
-import com.jaymoskitchen.pw.client.combat.ChinUp;
+import com.jaymoskitchen.pw.client.combat.SharedHilt;
 import com.jaymoskitchen.pw.client.KneeBend;
 import com.jaymoskitchen.pw.client.KneelLegs;
 import com.jaymoskitchen.pw.client.KneelWalk;
@@ -666,8 +666,8 @@ public final class FinisherPose {
 
 	/** Each move's legs, made once. */
 	private static final Map<Key[], Walk> WALKS = new IdentityHashMap<>();
-	/** How far the chin is up in a move, and so long a move is looked through for it (ticks). */
-	private static final Map<Key[], ChinUp> CHINS = new java.util.WeakHashMap<>();
+	/** How the body makes room for both arms in the moves whose two hands hold one thing, and so long a move is looked through for it (ticks). */
+	private static final Map<Key[], SharedHilt> HILTS = new IdentityHashMap<>();
 	private static final float HELD = 240.0F;
 	/** Fists this near to each other hold the same thing: a hilt, a shaft, a bow and its string (model pixels). */
 	private static final float SHARES = 5.0F;
@@ -679,8 +679,8 @@ public final class FinisherPose {
 	private static final float CROUCHED = 10.0F;
 	private static final float PIXEL = 0.9375F / 16.0F;
 
-	/** How a move stands, and, if its two hands hold one thing in it, how far its chin is up. */
-	private record Walk(KneelWalk legs, @Nullable ChinUp chin) {
+	/** How a move stands, and, if its two hands hold one thing in it, how the body makes room for that. */
+	private record Walk(KneelWalk legs, @Nullable SharedHilt hilt) {
 		/** How far ahead of where it began the body is (blocks). */
 		float ahead(float t) {
 			return this.legs.ahead(t) * PIXEL;
@@ -707,25 +707,46 @@ public final class FinisherPose {
 		final int n = keys.length;
 		float[] times = new float[n];
 		float[][] stances = new float[n][];
-		boolean shares = false;
 		for (int i = 0; i < n; i++) {
 			Key key = keys[i];
 			times[i] = key.t();
 			stances[i] = key.stance();
-			Vector3f fist = new Vector3f(-1.0F, 10.0F, 0.0F).rotate(new Quaternionf().rotationZYX(key.raz(), key.ray(), key.rax())).add(-10.0F, 0.0F, 0.0F);
-			shares |= fist.distance(new Vector3f(1.0F, 10.0F, 0.0F).rotate(new Quaternionf().rotationZYX(key.laz(), key.lay(), key.lax()))) < SHARES;
 		}
-		return new Walk(new KneelWalk(times, stances, new float[n], strides), !shares ? null : CHINS.computeIfAbsent(keys, k -> new ChinUp(Math.min(keys[n - 1].t(), HELD), t -> {
-			Key key = sample(keys, t);
-			return new float[] {key.rax(), key.ray(), key.raz(), key.lax(), key.lay(), key.laz(), key.head()};
-		})));
+		return new Walk(new KneelWalk(times, stances, new float[n], strides), HILTS.get(keys));
+	}
+
+	/** Whether the two hands hold one thing somewhere in a move. */
+	private static boolean shares(Key[] keys) {
+		for (Key key : keys) {
+			Vector3f fist = new Vector3f(-1.0F, 10.0F, 0.0F).rotate(new Quaternionf().rotationZYX(key.raz(), key.ray(), key.rax())).add(-10.0F, 0.0F, 0.0F);
+			if (fist.distance(new Vector3f(1.0F, 10.0F, 0.0F).rotate(new Quaternionf().rotationZYX(key.laz(), key.lay(), key.lax()))) < SHARES) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static void hilt(Key @Nullable [] keys, Finishers.Kind kind) {
+		if (keys != null && shares(keys)) {
+			HILTS.computeIfAbsent(keys, k -> new SharedHilt(Math.min(k[k.length - 1].t(), HELD), kind.beats, t -> {
+				Key key = sample(k, t);
+				return new float[] {key.rax(), key.ray(), key.raz(), key.lax(), key.lay(), key.laz(), key.head(), key.grip()};
+			}));
+		}
+	}
+
+	/** Every move's room for its arms, looked for while the game starts. */
+	private static void hilts() {
+		KEYS.forEach((kind, keys) -> hilt(keys, kind));
+		java.util.List<SharedHilt> all = java.util.List.copyOf(HILTS.values());
+		java.util.concurrent.CompletableFuture.runAsync(() -> all.forEach(SharedHilt::work), net.minecraft.util.Util.backgroundExecutor());
 	}
 
 	/**
 	 * What's drawn: the move's pose at this moment, how far it steps in (blocks), whether the main hand is the right, how its legs stand in
-	 * it at tick {@code t}, and how far its chin is up if both its hands hold one thing.
+	 * it at tick {@code t}, and how it makes room for its arms if both its hands hold one thing.
 	 */
-	public record Pose(Key key, float step, boolean rightHanded, KneelWalk legs, float t, @Nullable ChinUp chin) {
+	public record Pose(Key key, float step, boolean rightHanded, KneelWalk legs, float t, @Nullable SharedHilt hilt) {
 		/** The held weapon's turn in the hand (degrees, toward the arm's line). */
 		public float grip() {
 			return this.key.grip();
@@ -734,7 +755,7 @@ public final class FinisherPose {
 
 	public static final RenderStateDataKey<Pose> KEY = RenderStateDataKey.create(() -> "jaymoskitchen:finisher");
 	/** How far its right and left knee are bent, once its legs are laid. */
-	private static final RenderStateDataKey<float[]> KNEES = RenderStateDataKey.create(() -> "jaymoskitchen:finisher_knees");
+	private static final RenderStateDataKey<Limbs> LIMBS = RenderStateDataKey.create(() -> "jaymoskitchen:finisher_limbs");
 
 	/** Whether we put the view in third person for our own finisher (and so put it back after). */
 	private static boolean viewTaken;
@@ -744,6 +765,7 @@ public final class FinisherPose {
 
 	public static void register() {
 		ClientTickEvents.END_CLIENT_TICK.register(FinisherPose::tick);
+		hilts();
 	}
 
 	/** Whether our own finisher has the view from behind now (first person comes back after it). */
@@ -771,7 +793,7 @@ public final class FinisherPose {
 	/** From the avatar renderer's extractRenderState: the pose now, and the body turned to face them. */
 	public static void extract(Avatar entity, AvatarRenderState state, float partialTicks) {
 		Finishers.Finish finish = Finishers.of(entity);
-		state.setData(KNEES, null);
+		state.setData(LIMBS, null);
 		float now = entity.level().getGameTime() % DAY + partialTicks;
 		Finishers.Kind kind = finish == null ? null : finish.type();
 		float t = finish == null ? -1.0F : finish.at(entity.level().getGameTime(), partialTicks);
@@ -843,7 +865,7 @@ public final class FinisherPose {
 
 	private static void lay(Avatar entity, AvatarRenderState state, Shown shown, Key[] keys, float t) {
 		state.walkAnimationSpeed = 0.0F;
-		state.setData(KEY, new Pose(sample(keys, t), shown.walk.ahead(t), entity.getMainArm() == HumanoidArm.RIGHT, shown.walk.legs(), t, shown.walk.chin()));
+		state.setData(KEY, new Pose(sample(keys, t), shown.walk.ahead(t), entity.getMainArm() == HumanoidArm.RIGHT, shown.walk.legs(), t, shown.walk.hilt()));
 	}
 
 	/** No move now: one that was broken off (a question is over, the downed got up) is stood up from and stepped back from. */
@@ -869,7 +891,9 @@ public final class FinisherPose {
 			last = stood(last, shown.walk.legs().stance(shown.t));
 			float rises = shown.rises = RISES + (ahead < NEAR ? 0.0F : ahead / PIXEL * RISES_FAR);
 			shown.keys = new Key[] {at(last, 0), at(last, rises), rest(2.0F * rises - 1.0F, 0)};
+			SharedHilt hilt = shown.walk.hilt() == null ? null : shown.walk.hilt().settling(shown.t, rises);
 			shown.walk = walk(shown.keys, ahead < NEAR ? null : new KneelWalk.Strides(ahead / PIXEL, -2.0F, -1.0F, rises, 2.0F * rises - 1.0F - STANDS));
+			shown.walk = new Walk(shown.walk.legs(), hilt);
 			shown.rising = true;
 			shown.seen = now;
 			passed = 0.0F;
@@ -962,21 +986,43 @@ public final class FinisherPose {
 		// (the main hand's leg is the keys' right one)
 		float knee = pose.legs().leg(pose.rightHanded() ? h.rightLeg : h.leftLeg, 0, pose.t(), w, key.pitch(), key.twist() * m, 0.08F * m, PIVOT, 1.0F);
 		float other = pose.legs().leg(pose.rightHanded() ? h.leftLeg : h.rightLeg, 1, pose.t(), w, key.pitch(), key.twist() * m, -0.08F * m, PIVOT, 1.0F);
-		if (!(track.memo instanceof float[])) {
-			track.memo = new float[2];
+		if (!(track.memo instanceof Limbs)) {
+			track.memo = new Limbs();
 		}
-		float[] knees = (float[]) track.memo;
-		knees[0] = pose.rightHanded() ? knee : other;
-		knees[1] = pose.rightHanded() ? other : knee;
-		state.setData(KNEES, knees);
+		Limbs limbs = (Limbs) track.memo;
+		limbs.knees[0] = pose.rightHanded() ? knee : other;
+		limbs.knees[1] = pose.rightHanded() ? other : knee;
+		state.setData(LIMBS, limbs);
 	}
 
-	/** Right before the model is drawn: its knees bent ({@link KneeBend#restore} once it's drawn). */
+	/** How the limbs are folded, and what the hands hold where: the same for a body every time. */
+	public static final class Limbs {
+		private final float[] knees = new float[2];
+		/** The right elbow and the left (radians, the fist ahead), and where either hand holds things ({@link SharedHilt#arm}), if {@code folded}. */
+		public final float[] elbows = new float[2], held = new float[2 * HOLD];
+		public boolean folded;
+	}
+
+	/** So many numbers say where a hand holds a thing. */
+	public static final int HOLD = 7;
+	private static final float ELBOW = 4.0F;
+	private static final Quaternionf HELD_SO = new Quaternionf();
+
+	/** The limbs of a body that's in a move, or null. */
+	public static @Nullable Limbs limbs(Object renderState) {
+		return renderState instanceof AvatarRenderState state && state.getData(KEY) != null ? state.getData(LIMBS) : null;
+	}
+
+	/** Right before the model is drawn: its knees and elbows bent ({@link KneeBend#restore} once it's drawn). */
 	public static void fold(Model<?> model, Object renderState) {
-		float[] knees = renderState instanceof AvatarRenderState state && state.getData(KEY) != null ? state.getData(KNEES) : null;
-		if (knees != null && model instanceof HumanoidModel<?> h) {
-			KneeBend.bend(h.rightLeg, knees[0]);
-			KneeBend.bend(h.leftLeg, knees[1]);
+		Limbs limbs = limbs(renderState);
+		if (limbs != null && model instanceof HumanoidModel<?> h) {
+			KneeBend.bend(h.rightLeg, limbs.knees[0]);
+			KneeBend.bend(h.leftLeg, limbs.knees[1]);
+			if (limbs.folded) {
+				KneeBend.bend(h.rightArm, -limbs.elbows[0], ELBOW, false);
+				KneeBend.bend(h.leftArm, -limbs.elbows[1], ELBOW, false);
+			}
 		}
 	}
 
@@ -989,6 +1035,14 @@ public final class FinisherPose {
 			return;
 		}
 		@Nullable Pose pose = state.getData(KEY);
+		Limbs limbs = limbs(state);
+		if (limbs != null && limbs.folded) {
+			// (the stack is at the end of the straight arm)
+			float[] held = limbs.held;
+			int of = arm == HumanoidArm.RIGHT ? 0 : HOLD;
+			poseStack.translate(held[of + 4], held[of + 5], held[of + 6]);
+			poseStack.rotate(HELD_SO.set(held[of], held[of + 1], held[of + 2], held[of + 3]));
+		}
 		if (pose == null || arm != state.mainArm || Math.abs(pose.grip()) < 0.01F) {
 			return;
 		}

@@ -24,6 +24,14 @@ abstract class WornFoldsHumanoidArmorLayerMixin {
 	private static final String SUBMIT = "submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/HumanoidRenderState;FF)V";
 
 	@ModifyExpressionValue(method = SUBMIT, at = @At(value = "FIELD", opcode = Opcodes.GETFIELD,
+		target = "Lnet/minecraft/client/renderer/entity/state/HumanoidRenderState;chestEquipment:Lnet/minecraft/world/item/ItemStack;"), require = 0)
+	private ItemStack jaymoskitchen$chest(ItemStack stack, @Local(argsOnly = true) HumanoidRenderState state) {
+		WornFolds.end();
+		WornFolds.start(stack, EquipmentSlot.CHEST, state);
+		return stack;
+	}
+
+	@ModifyExpressionValue(method = SUBMIT, at = @At(value = "FIELD", opcode = Opcodes.GETFIELD,
 		target = "Lnet/minecraft/client/renderer/entity/state/HumanoidRenderState;legsEquipment:Lnet/minecraft/world/item/ItemStack;"), require = 0)
 	private ItemStack jaymoskitchen$legs(ItemStack stack, @Local(argsOnly = true) HumanoidRenderState state) {
 		WornFolds.end();

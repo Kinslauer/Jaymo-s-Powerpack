@@ -329,7 +329,7 @@ public final class WebExecutionPose {
 	 * {@code t} of it (not for the big body, whose own are longer: {@link WebHulk}), {@code on} till it's over.
 	 */
 	public record Run(float in, Move move, Key key, float step, @Nullable Vec3 target, float targetWidth, float targetHeight, float time,
-		KneelWalk legs, float t, boolean on) {
+		KneelWalk legs, float t, boolean on, boolean big) {
 	}
 
 	/** Each move's legs, made once. */
@@ -377,7 +377,7 @@ public final class WebExecutionPose {
 		if (!on) {
 			// easing out of the last pose seen
 			Run last = LAST.get(entity.getId());
-			state.setData(KEY, last == null ? null : new Run(in, last.move(), last.key(), last.step(), null, 0.0F, 0.0F, last.time(), last.legs(), last.t(), false));
+			state.setData(KEY, last == null ? null : new Run(in, last.move(), last.key(), last.step(), null, 0.0F, 0.0F, last.time(), last.legs(), last.t(), false, last.big()));
 			return;
 		}
 		if (LAST.size() > 64) {
@@ -407,8 +407,11 @@ public final class WebExecutionPose {
 			height = body.getBbHeight() / scale * 16.0F;
 		}
 		avatar.walkAnimationSpeed = 0.0F;
+		// (a move is stood in one way from beginning to end, also by a body that grows big in it)
+		Run before = LAST.get(entity.getId());
+		boolean big = before != null && before.on() && before.move() == move && before.t() <= t ? before.big() : WebSuitGrowth.grown(player);
 		Run run = new Run(in, move, sample(keys, t), step, target, width, height, entity.level().getGameTime() + partialTicks,
-			LEGS.computeIfAbsent(move, WebExecutionPose::legs), t, true);
+			LEGS.computeIfAbsent(move, WebExecutionPose::legs), t, true, big);
 		LAST.put(entity.getId(), run);
 		state.setData(KEY, run);
 	}
@@ -458,7 +461,7 @@ public final class WebExecutionPose {
 		float hip = HIP * Math.max(state.scale, 0.01F);
 		// (after the body's turn, forward is -Z)
 		// (0.21.28) a kneel sinks one thigh's length (KneelLegs)
-		float sink = WebSuitGrowth.big(state) ? KneelLegs.remap(key.sink(), key.rightLeg(), key.leftLeg()).sink() * w
+		float sink = big(run, state) ? KneelLegs.remap(key.sink(), key.rightLeg(), key.leftLeg()).sink() * w
 			: KneelLegs.sunk(run.legs().hip(run.t())) * (run.on() ? 1.0F : w);
 		poseStack.translate(0.0F, -sink, -(run.step() + key.lunge()) * w);
 		poseStack.translate(0.0F, hip, 0.0F);
@@ -483,8 +486,10 @@ public final class WebExecutionPose {
 		WebSuitGrowth.frame(h, avatar);
 		WebFeral.blend(h, was, run.in());
 		WebSuitGrowth.framed(h, avatar);
-		if (!WebSuitGrowth.big(avatar)) {
+		if (!big(run, avatar)) {
 			walk(h, avatar, run, was);
+			// (the legs are in its frame as well)
+			WebSuitGrowth.framed(h, avatar);
 			return;
 		}
 		// (0.21.28) a kneel's knees (KneelLegs)
@@ -493,10 +498,49 @@ public final class WebExecutionPose {
 		KneelLegs.want(avatar, legs.rightKnee() * run.in(), legs.leftKnee() * run.in());
 	}
 
+	/** Whether the move is stood in the big body's own way: it was big as it began (the slender one stands like a player). */
+	private static boolean big(Run run, LivingEntityRenderState state) {
+		return run.big() && state instanceof AvatarRenderState avatar && !WebSuitGrowth.slender(avatar);
+	}
+
 	/** The legs: planted, whatever the body over them does. */
 	private static void walk(HumanoidModel<?> h, AvatarRenderState avatar, Run run, float[] was) {
 		float most = run.on() ? 1.0F : run.in(), pivot = 16.0F * (1.501F - HIP * Math.max(avatar.scale, 0.01F) / 0.9375F);
-		KneelLegs.want(avatar, leg(h.rightLeg, 0, run, was, most, pivot), leg(h.leftLeg, 1, run, was, most, pivot));
+		float right = leg(h.rightLeg, 0, run, was, most, pivot), left = leg(h.leftLeg, 1, run, was, most, pivot);
+		float k = WebSuitGrowth.big(avatar) ? WebSuitGrowth.hulkness(avatar) : 0.0F;
+		if (k > 0.0F) {
+			right = grown(h.rightLeg, 0, run, was, most, pivot, k, right);
+			left = grown(h.leftLeg, 1, run, was, most, pivot, k, left);
+		}
+		KneelLegs.want(avatar, right, left);
+	}
+
+	// (the render thread's own, used over and over)
+	private static final org.joml.Quaternionf TURN = new org.joml.Quaternionf(), TILT = new org.joml.Quaternionf();
+	private static final Vector3f ANKLE = new Vector3f(), HIPS = new Vector3f(), LINE = new Vector3f();
+	/** Half of a player's leg (pixels). */
+	private static final float HALF = 6.0F;
+
+	/**
+	 * The same leg of a body that has grown {@code k} of the way to the big one since the move began: its hips go up and apart with its longer legs,
+	 * and its foot stays where it stood. {@code knee}: how far the leg's knee was bent; returns how far it is now.
+	 */
+	private static float grown(net.minecraft.client.model.geom.ModelPart leg, int foot, Run run, float[] was, float most, float pivot, float k, float knee) {
+		float side = foot == 0 ? -1.0F : 1.0F, half = HALF + WebHulkMesh.LEG_LIFT * 0.5F * k;
+		TURN.rotationZYX(leg.zRot, leg.yRot, leg.xRot);
+		TURN.transform(ANKLE.set(0.0F, HALF + HALF * Mth.cos(knee), HALF * Mth.sin(knee))).add(leg.x, leg.y, leg.z);
+		TILT.rotationX(-run.key().pitch() * Mth.DEG_TO_RAD * run.in()).rotateY(run.key().twist() * Mth.DEG_TO_RAD * run.in());
+		TILT.transform(HIPS.set(side * (1.9F + WebHulkMesh.LEG_OUT * k), 12.0F - WebHulkMesh.LEG_LIFT * k - pivot, 0.0F)).add(0.0F, pivot, 0.0F);
+		ANKLE.sub(HIPS);
+		float bend = 2.0F * (float) Math.acos(Math.min(1.0F, ANKLE.length() / (2.0F * half)));
+		TURN.transform(LINE.set(0.0F, 1.0F + Mth.cos(bend), Mth.sin(bend))).normalize();
+		TURN.premul(TILT.rotationTo(LINE, ANKLE.normalize()));
+		// (let go of, it goes back to how the body stands by itself)
+		int i = (4 + foot) * 6;
+		TILT.rotationZYX(was[i + 5], was[i + 4], was[i + 3]).slerp(TURN, most).getEulerAnglesZYX(LINE);
+		leg.setRotation(LINE.x, LINE.y, LINE.z);
+		leg.setPos(Mth.lerp(most, was[i], HIPS.x), Mth.lerp(most, was[i + 1], HIPS.y), Mth.lerp(most, was[i + 2], HIPS.z));
+		return bend * most;
 	}
 
 	private static float leg(net.minecraft.client.model.geom.ModelPart leg, int foot, Run run, float[] was, float most, float pivot) {

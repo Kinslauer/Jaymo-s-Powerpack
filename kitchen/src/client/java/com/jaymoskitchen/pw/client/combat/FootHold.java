@@ -25,6 +25,8 @@ final class FootHold {
 	private static final float AIMED = 0.9F;
 	/** How fast a knee folds for it, on top of its pose (radians a tick): a straight one, one that is folded already, and one in a step that its pose takes. */
 	private static final float FOLDS = 0.25F, BENDS = 0.5F, STRIDES = 0.6F;
+	/** How fast a knee unfolds as its foot is put down after a walk or a lunge (radians a tick). */
+	private static final float LANDS = 0.35F;
 	/** From its hip this far over the sole a leg counts as folded, and from this far as straight (pixels). */
 	private static final float FOLDED = 11.0F, STRAIGHT = 12.0F;
 	/** A pose that has a foot this far off the ground lifts it (pixels). */
@@ -66,6 +68,9 @@ final class FootHold {
 		/** Where each foot was wanted last. */
 		private final double[] wantX = new double[2], wantZ = new double[2];
 		private final boolean[] held = new boolean[2];
+		/** How far each knee was folded when last drawn, and whether its foot has yet to be put down after the body went. */
+		private final float[] knee = new float[2];
+		private final boolean[] lands = new boolean[2];
 		/** Whether its pose was stepping with it. */
 		private final boolean[] steps = new boolean[2];
 		/** How long it has been walking (ticks), its pace and where it was; and each foot that stays as it sets off, where its pose had it from its hip, and the hip. */
@@ -192,6 +197,7 @@ final class FootHold {
 		} else if (!stays && (!stands || high - SOLE * leans(this.shin.set(turn).rotateX(bend)) > LIFTED)) {
 			// (the leg goes over into its pose as it's turned and folded: the foot itself may be swinging fast by now)
 			track.step[i] = -1.0F;
+			track.lands[i] = true;
 			if (track.sets && track.left[i] >= 1.0F && off > PUTS) {
 				track.comes[i] = true;
 			}
@@ -202,6 +208,7 @@ final class FootHold {
 			track.lifts[i] = 0.0F;
 			if (left <= 0.0F) {
 				track.round[i].identity();
+				track.knee[i] = bend;
 				track.x[i] = x;
 				track.z[i] = z;
 				return track.held[i] = false;
@@ -210,10 +217,12 @@ final class FootHold {
 			if (track.comes[i]) {
 				// (left behind, it comes after the body off the ground)
 				float lifts = Mth.sin(Mth.PI * left);
-				this.fold[i] += folds ? COMES * lifts : 0.0F;
-				track.lifts[i] = folds ? COMES * lifts : 0.0F;
+				// (a knee that its pose folds already needs no more)
+				track.lifts[i] = folds ? Math.max(0.0F, COMES - bend) * lifts : 0.0F;
+				this.fold[i] += track.lifts[i];
 				at.y -= COMES_UP * lifts;
 			}
+			track.knee[i] = this.fold[i];
 			this.shin.identity().slerp(track.round[i], share, track.round[i]);
 			turn.premul(track.round[i]).normalize();
 			sole(turn, this.fold[i], this.foot).add(at);
@@ -298,12 +307,18 @@ final class FootHold {
 					knee = bend + Mth.clamp(knee - bend, was - Math.min(quick, FOLDS * passed), was + quick);
 				}
 			}
+			if (folds && track.lands[i] && !track.anew) {
+				float to = knee;
+				knee = Mth.clamp(to, track.knee[i] - LANDS * passed, track.knee[i] + BENDS * passed);
+				track.lands[i] = n < 2 || knee != to;
+			}
 			this.fold[i] = knee;
 			// (the sole's edge is lower than its middle on a shin that leans)
 			sole(turn, knee, this.foot);
 			Quaternionf round = this.onto.rotationTo(this.foot, this.is);
 			if (n == 2 || !folds) {
 				track.more[i] = knee - bend;
+				track.knee[i] = knee;
 				turn.premul(round).normalize();
 				track.round[i].set(turn).mul(this.shin);
 				track.left[i] = 1.0F;

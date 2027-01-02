@@ -57,13 +57,37 @@ public final class ArmClear {
 			return;
 		}
 		boolean slim = state instanceof AvatarRenderState avatar && avatar.skin != null && avatar.skin.model() == PlayerModelType.SLIM;
-		if (finisher != null && finisher.chin() != null) {
-			parts[0].y -= finisher.chin().at(finisher.t());
+		FinisherPose.Limbs limbs = finisher == null ? null : FinisherPose.limbs(state);
+		if (limbs != null) {
+			limbs.folded = finisher.hilt() != null && finisher.hilt().ready() && !com.jaymoskitchen.pw.client.WornFolds.stiffArms((AvatarRenderState) state);
+			if (limbs.folded) {
+				hilt(parts, finisher, limbs, slim);
+				return;
+			}
 		}
 		clear(parts[0], parts[1], parts[2], 1, slim);
 		clear(parts[0], parts[1], parts[3], -1, slim);
 		if (finisher != null) {
 			apart(parts[2], parts[3], slim);
+		}
+	}
+
+	/** Both hands on one hilt, with the room that takes ({@link SharedHilt}); how the elbows fold and where the hands hold what they hold goes into {@code limbs}. */
+	private static void hilt(ModelPart[] parts, FinisherPose.Pose finisher, FinisherPose.Limbs limbs, boolean slim) {
+		SharedHilt hilt = finisher.hilt();
+		ModelPart head = parts[0];
+		hilt.head(finisher.t(), finisher.rightHanded(), ALONG.set(head.x, head.y, head.z), TrunkLean.read(head, OWN));
+		head.y = ALONG.y;
+		TrunkLean.turn(head, OWN);
+		for (int i = 0; i < 2; i++) {
+			ModelPart arm = parts[2 + i];
+			int side = i * 2 - 1;
+			limbs.elbows[i] = hilt.arm(finisher.t(), finisher.rightHanded(), side, ALONG.set(arm.x, arm.y, arm.z), TrunkLean.read(arm, OWN), slim ? side * 0.5F : side,
+				limbs.held, FinisherPose.HOLD * i);
+			arm.x = ALONG.x;
+			arm.y = ALONG.y;
+			arm.z = ALONG.z;
+			TrunkLean.turn(arm, OWN);
 		}
 	}
 
