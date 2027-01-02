@@ -195,10 +195,10 @@ def main(feudal):
             lang["block.jaymoskingdoms." + sl] = label + " Slab"
             drops_self(p)
             drops_self(st)
-            loot(sl, [{"bonus_rolls": 0.0, "entries": [{"type": "minecraft:item", "name": NS + sl, "functions": [
-                {"function": "minecraft:set_count", "add": False, "count": 2.0,
-                 "conditions": [{"condition": "minecraft:block_state_property", "block": NS + sl, "properties": {"type": "double"}}]},
-                {"function": "minecraft:explosion_decay"}]}], "rolls": 1.0}])
+            # (26.3's loot names, as the pack's other slabs have them)
+            loot(sl, [{"entries": [{"type": "minecraft:item", "modifier": [
+                {"type": "minecraft:set_count", "condition": {"type": "minecraft:match_block", "blocks": NS + sl, "state": {"type": "double"}}, "count": 2},
+                {"type": "minecraft:explosion_decay"}], "name": NS + sl}], "rolls": 1}])
             recipe(p, shaped(["PPP", "PDP", "PPP"], {"P": "#minecraft:planks", "D": "minecraft:" + dye}, p, 8))
             recipe(st, shaped(["P  ", "PP ", "PPP"], {"P": NS + p}, st, 4))
             recipe(sl, shaped(["PPP"], {"P": NS + p}, sl, 6))
