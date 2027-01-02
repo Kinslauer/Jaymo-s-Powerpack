@@ -57,6 +57,8 @@ public final class BashPose {
 	private static final float LONGEST = 14.0F, LEAST = 0.4F;
 	/** Slower than this a body was standing (the walk's own measure). */
 	private static final float STOOD = 0.15F;
+	/** How much faster a step goes for someone who was walking already. */
+	private static final float HURRY = 1.27F;
 	/** So long after a strike began (ticks) its step has left the walk again. */
 	private static final float SETTLED = 16.0F;
 	/** How much of the lean the head is spared, to go on looking ahead. */
@@ -116,7 +118,10 @@ public final class BashPose {
 			}
 		}
 		float before = course.shown;
-		if (course.kind >= 0) {
+		// (the feet may still be on their way when the strike is over; someone who was walking takes that step in their stride)
+		float quick = course.walked < STOOD ? 1.0F : HURRY;
+		boolean steps = course.steppedAt >= 0.0F && (course.shown - course.steppedAt) * quick < TrunkLean.STEP;
+		if (course.kind >= 0 || steps) {
 			float pace = HitStopClient.held(entity.getId()) ? HELD : AFTER;
 			course.shown = Math.max(course.shown, Math.min((float) (now - course.start), course.shown + passed * pace));
 			if (course.shown >= course.ticks) {
@@ -128,7 +133,7 @@ public final class BashPose {
 			// (thrown from standing, its step is this one: the walk the game starts for having moved would swing the planted feet)
 			state.walkAnimationSpeed = Mth.lerp(TrunkLean.smooth(since / (SETTLED * 0.5F) - 1.0F), course.walked, state.walkAnimationSpeed);
 		}
-		if (course.kind < 0 && course.charge <= 0.0F) {
+		if (course.kind < 0 && course.charge <= 0.0F && !steps) {
 			if (move == null && !(since < SETTLED)) {
 				COURSES.remove(entity.getId());
 			}
@@ -145,7 +150,7 @@ public final class BashPose {
 		TrunkLean trunk = new TrunkLean().set(lean, (right ? CHARGE_TURN : -CHARGE_TURN) * course.charge);
 		Minecraft minecraft = Minecraft.getInstance();
 		boolean own = entity == minecraft.getCameraEntity() && minecraft.options.getCameraType().isFirstPerson();
-		if (course.kind >= 0 && !own) {
+		if ((course.kind >= 0 || steps) && !own) {
 			// how far it has stepped ahead since (your own body, seen from its eyes, has to stay under them)
 			float yaw = state.bodyRot * Mth.DEG_TO_RAD;
 			float far = (float) ((at.x - course.x) * -Mth.sin(yaw) + (at.z - course.z) * Mth.cos(yaw)) / (pixel(state) * Math.max(0.01F, entity.getScale()));
@@ -153,7 +158,7 @@ public final class BashPose {
 				course.steppedAt = before;
 			}
 			if (course.steppedAt >= 0.0F) {
-				trunk.step(Mth.clamp(far, 0.0F, LONGEST), (float) (at.y - course.y) * 16.0F, course.shown - course.steppedAt);
+				trunk.step(Mth.clamp(far, 0.0F, LONGEST), (float) (at.y - course.y) * 16.0F, (course.shown - course.steppedAt) * quick);
 			}
 		}
 		state.setData(KEY, new Posed(course.kind, strike, course.charge, course.fists, right, trunk));

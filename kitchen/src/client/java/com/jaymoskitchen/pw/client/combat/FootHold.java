@@ -27,6 +27,8 @@ final class FootHold {
 	private static final float LIFTED = 0.8F;
 	/** Half a leg, half its thickness, and how far a sole's edge, or the sole, may be under before the knee gives (pixels). */
 	private static final float HALF = 6.0F, SOLE = 2.0F, EDGE = 0.3F, UNDER = 0.2F;
+	/** The hip never goes up further than this for a foot that's lifted, and about half of it for a step (pixels). */
+	private static final float GIVES = 2.0F;
 	/** How fast a foot that its pose steps with leaves where it was kept for where the pose has it (shares a tick). */
 	private static final float STEPS = 0.5F;
 	/** Further than this it isn't the same place any more: carried off, not stood (pixels); not seen for this long (ticks), a body starts afresh. */
@@ -169,6 +171,9 @@ final class FootHold {
 		if (!folds) {
 			// (a straight leg is lifted at the hip)
 			at.y -= rise;
+		} else if (!steps && rise > 0.0F) {
+			// (and one that folds a little: it would fold very far for the least lift of its foot)
+			at.y -= rise * GIVES / (rise + GIVES);
 		}
 		float y = (steps ? floor : Math.min(this.foot.y, floor + UNDER)) - rise;
 		this.to.y = y;

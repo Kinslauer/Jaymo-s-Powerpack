@@ -47,6 +47,7 @@
   limbs are kept on the model part itself, the blocks beside a moving body are looked up once a tick, and armour takes the turns worked out for the body.
 - **Gauntlets, web shooters, the web shield and the xenoform band** go along with a bent elbow.
 - **Mobs with a shield** now hold it up in their guard, in the same stance as a player.
+- **Small steps** of a standing fighter no longer snap the knee: the hip gives a little as the foot lifts.
 - **Legs stay out of a stair or block** beside the body: a wide stance's foot is drawn in under its hip.
 - **Armour that poses itself** (Epic Knights, Knight Armor Weapons) now stands, fights, crouches and lies as the body in it does, and bends at the elbow and the knee
   where its plates allow. Surcoats and plumes stay on their own wearer.

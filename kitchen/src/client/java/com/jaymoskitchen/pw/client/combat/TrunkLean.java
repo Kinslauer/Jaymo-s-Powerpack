@@ -17,12 +17,17 @@ import org.joml.Vector3f;
 final class TrunkLean {
 	/** The hips over the soles, as the renderer hangs the model (pixels), and below the neck; a leg's length. */
 	private static final float HIPS_UP = 1.501F * 16.0F - 12.0F, HIPS = 12.0F, LEG = 12.0F;
-	/** How long a step takes (ticks): the leading foot goes ahead first, then the trailing one follows, and the body between them. */
-	static final float LEAD = 2.0F, STEP = 5.5F, BODY = 4.5F;
+	/**
+	 * How long a step takes (ticks): the leading foot goes ahead first, the trailing one follows, off the ground by so much before the other
+	 * is down, and the body goes between them. Any faster and the shins whip round under the knees.
+	 */
+	static final float LEAD = 3.2F, STEP = 7.0F, BODY = 5.75F, OVER = 0.7F;
 	/** How high the leading foot is lifted, and the trailing one (pixels), for a step this long or longer. */
-	private static final float LEAD_LIFT = 1.5F, TRAIL_LIFT = 1.9F, FULL_STEP = 4.5F, CROUCH = 0.3F;
+	private static final float LEAD_LIFT = 1.05F, TRAIL_LIFT = 1.0F, FULL_STEP = 3.0F;
+	/** How much of a leg that has to be shorter goes up into the hip ({@link #gives}). */
+	private static final float GIVES = 2.0F;
 	/** The share of a step at either end in which the foot only goes up, or down. */
-	private static final float EARLY = 0.2F;
+	private static final float EARLY = 0.29F;
 	/** Half a sole's length: a leg that slants stands on the edge of its foot. */
 	private static final float SOLE = 2.0F;
 	private static final float LEDGE = 4.0F;
@@ -52,7 +57,7 @@ final class TrunkLean {
 			return this;
 		}
 		this.far = far;
-		float first = age / LEAD, second = (age - LEAD) / (STEP - LEAD);
+		float first = age / LEAD, second = (age - LEAD + OVER) / (STEP - LEAD + OVER);
 		float body = smooth(age / BODY), lead = goes(first), trail = goes(second);
 		this.back = far * (1.0F - body);
 		this.leadAhead = far * (lead - body);
@@ -61,9 +66,7 @@ final class TrunkLean {
 		this.leadUp = LEAD_LIFT * lift * arc(first);
 		this.trailUp = TRAIL_LIFT * lift * arc(second);
 		float planted = Math.min(LEG * 0.9F, Math.abs(age < LEAD ? this.trailAhead : this.leadAhead));
-		// (and a little lower, as the planted foot stood out before too)
-		this.sink = Math.max(0.0F, LEG - Mth.sqrt(LEG * LEG - planted * planted) - SOLE * planted / LEG)
-			+ CROUCH * Math.min(1.0F, far / FULL_STEP) * arc(age / STEP);
+		this.sink = Math.max(0.0F, LEG - Mth.sqrt(LEG * LEG - planted * planted) - SOLE * planted / LEG);
 		return this;
 	}
 
@@ -75,6 +78,14 @@ final class TrunkLean {
 	/** How far a foot has gone that far through its step: it's off the ground before it goes anywhere, and there before it's down. */
 	private static float goes(float t) {
 		return smooth((t - EARLY) / (1.0F - 2.0F * EARLY));
+	}
+
+	/**
+	 * How far the hip of a leg goes up that has to be {@code less} shorter (pixels): a straight leg folds very far for the least lift of its
+	 * foot, so the first of it is the hip's. Never as much as {@link #GIVES}, and for a step about a pixel.
+	 */
+	static float gives(float less) {
+		return less <= 0.0F ? 0.0F : less * GIVES / (less + GIVES);
 	}
 
 	private static float arc(float t) {
@@ -95,7 +106,7 @@ final class TrunkLean {
 	 * step, the knee bent as far as that takes. The bend itself is drawn by {@link #fold}.
 	 */
 	void leg(ModelPart leg, boolean leads) {
-		float bend = 0.0F;
+		float bend = 0.0F, up = 0.0F;
 		if (this.far > 0.0F) {
 			float out = LEG * Mth.sin(leg.xRot) - (leads ? this.leadAhead : this.trailAhead);
 			float down = LEG * Mth.cos(leg.xRot) - this.sink - (leads ? this.leadUp : this.trailUp);
@@ -104,11 +115,14 @@ final class TrunkLean {
 			for (int i = 0; i < 3; i++) {
 				// (the shin's slant takes the foot onto its edge, and that is what stands on the ground)
 				float y = down - SOLE * edge;
+				up = gives(LEG - Mth.sqrt(out * out + y * y));
+				y += up;
 				bend = 2.0F * (float) Math.acos(Math.min(1.0F, Mth.sqrt(out * out + y * y) / LEG));
 				thigh = (float) Math.atan2(out, y) - bend * 0.5F;
 				edge = Mth.lerp(lifted, planted, Math.max(0.0F, Math.abs(Mth.sin(thigh + bend)) - flat));
 			}
 			leg.xRot = thigh;
+			leg.y -= up;
 		}
 		if (leads) {
 			this.leadKnee = bend;

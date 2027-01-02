@@ -23,11 +23,13 @@ final class FootHold {
 	/** This far through a step the foot comes down where it was wanted then. */
 	private static final float AIMED = 0.9F;
 	/** How fast a knee folds for it, on top of its pose (radians a tick). */
-	private static final float FOLDS = 0.6F;
+	private static final float FOLDS = 0.35F;
 	/** A pose that has a foot this far off the ground lifts it (pixels). */
 	private static final float LIFTED = 0.8F;
 	/** Half a leg, half its thickness, and how far a sole's edge, or the sole, may be under before the knee gives (pixels). */
 	private static final float HALF = BodyRig.KNEE, SOLE = 2.0F, EDGE = 0.5F, UNDER = 0.2F;
+	/** The hip never goes up further than this for a foot that's lifted, and about half of it for a step (pixels). */
+	private static final float GIVES = 2.0F;
 	/** Further than this it isn't the same place any more: carried off, not stood (pixels); not seen for this long (ticks), a body starts afresh. */
 	private static final float AWAY = 16.0F, LOST = 3.0F;
 
@@ -162,6 +164,9 @@ final class FootHold {
 		if (!folds) {
 			// (a straight leg is lifted at the hip)
 			at.y -= rise;
+		} else if (rise > 0.0F) {
+			// (and one that folds a little: it would fold very far for the least lift of its foot)
+			at.y -= rise * GIVES / (rise + GIVES);
 		}
 		float y = Math.min(this.foot.y, floor + UNDER) - rise;
 		this.to.y = y;
