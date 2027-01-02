@@ -33577,3 +33577,11 @@ it always was. With a full stomach nothing changes; with an empty one they start
 
 - Navy captains, pirate captains and ships' masters wear a cocked hat you can knock off and wear yourself. It was only painted on their clothes before.
 - A storm's gusts and tornadoes take hats off heads (with Jaymo's Powers).
+
+## 0.28.79 (2027-01-02): Everything that hides you counts (#4664)
+
+- Fixed: how far off you're noticed now takes in everything that has a say (the light, sneaking, standing still, your hood, and Jaymo's Powers' armour, hiding spots and veils), where the first one asked could stop the others being heard.
+
+## 0.28.80 (2027-01-02): The drowned can be woken (#4664)
+
+- **The drowned can be given their lives back.** One cured by a bell in a Darktide user's Maelstrom wakes on the grass as an ordinary person, in the clothes of the trade he drowned at, with a word to say about it. A stroke that frees or takes one of the Hind's men counts as his.

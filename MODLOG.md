@@ -23195,3 +23195,32 @@ What Jaymo's Kingdoms' weapon forms ask of Powers, brought onto the new fight wi
 - People go back for their own once the trouble is over. Your own hat never disappears; anyone else's is gone in five minutes.
 - Hoods, masks, coifs and crowns stay on, and so does anything cursed.
 - Checked with game tests and drawings of the move. Not seen in game.
+
+## 0.42.36 (2027-01-02): Crescent: a windup and a wave (#4664)
+
+- Darktide's Crescent draws the blade back for half a second before it cuts. Hold the key and it goes on growing for up to a second and a half.
+- You can see how big it will be: water runs in off the ground and piles along the blade, and the blade grows with it.
+- The cut is a wave that runs out from the blade. A tap reaches 4 blocks and cuts up to five, a full hold reaches 10, cuts up to twelve and hits harder. Walls stop it, and so does a guard facing it.
+- Only a heavy hit stops the windup. You walk slower while you hold it, and growing it drinks a little more Flow.
+- Checked with game tests and drawings. Not seen in game.
+
+## 0.42.37 (2027-01-02): The Maelstrom is water, and bells wake the drowned (#4664)
+
+- **The Maelstrom is water now.** Its caster swims through it, fast, in place of flying. Everyone else swims at a crawl and runs out of breath, then drowns as anyone does. Drowned and sea creatures breathe in it and swim straight at whoever they're after. Things float, fires go out, you see it as you see under water, and everything's heard muffled. No water blocks are placed.
+- It no longer blinds players or hurts everyone in it once a second: being out of breath does that.
+- **Bells in the Maelstrom.** Each stroke of a bell inside the dome, whoever rings it, is for one drowned, the nearest. On the light road he sleeps in the water until it falls and wakes as an ordinary person. On the dark road he's yours as a shadow. Your own blade counts too: sneak and attack to strike it, or land a blow on somebody's shield.
+
+## 0.42.38 (2027-01-02): The shadow slips by (#4664)
+
+- **The shadow slips by.** While you walk as your own shadow, nobody notices you at night or in the dark until you're within 3 blocks, and in daylight only within half as far as they'd normally see you. Hurting anyone gives you away to everyone around. Whoever's after you loses you once you've been out of their sight for 2 seconds.
+- Fixed: everything that makes you harder to notice now adds up. Your armour's weight used to be the only thing that counted, so Darktide's Veil, hiding spots, a quiet rig and the chameleon plating could all do nothing.
+
+## 0.42.39 (2027-01-02): Undertow: hold it and go under (#4664)
+
+- Darktide's Undertow still steps to where you look on a tap. Hold the key and you sink where you stand.
+- A hit that lands while you're sinking does nothing to you, and whoever threw it is dragged under with you. Bosses and anything too big to drag take the hurt and reel.
+- Under, you're a dark pool running along the ground, quicker than walking and up steps. Blows and arrows pass over you; fire, magic and blasts don't. Anything after you loses you unless it's within four blocks, where it can follow the pool.
+- Let go and you rise into a cut, with whoever you dragged thrown up in front of you.
+- It drains a full bar of Flow in about five seconds, and nothing in water or rain.
+- A player with an empty bucket can scoop you up while you're a pool and carry you as a Bucket of you. They pour you out where they like, and you can climb out with the same key.
+- Checked with game tests and a drawing of the moves. Not seen in game.
