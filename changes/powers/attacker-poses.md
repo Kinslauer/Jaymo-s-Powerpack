@@ -87,6 +87,12 @@
 - **Finishers stand on their feet**: the shins no longer sink into the ground, the feet stay where they are while the body bends and turns over
   them, and a foot that goes somewhere else is lifted there, one after the other where there's time. A lunge lower than straight legs reach
   bends its knees. Arms raised past the head go round it. (`FinisherPose`, `KneelLegs`, `HeldArms`, `PoseGuard`)
+- **Steps in a finisher take their time**: a foot sets out before the blow it belongs to, about a third of a second for a step, and the knees no longer
+  snap as the move starts or ends. Two hands on one hilt, shaft or bowstring stay on it, even if an arm then touches the head. (`KneelWalk`, `FinisherPose`, `PoseGuard`)
+- **The symbiote's executions** (the thin suit) stand on their feet the same way: no shins in the ground and no sliding, and a leap leaves the ground
+  with both feet. The big body keeps its old legs. (`WebExecutionPose`, `WebSuitGrowth`, `KneelWalk`)
+- **A plunge cut short by the ground** goes on into the landing at the speed the weapon had; it stopped dead and then caught up in one frame. (`SwingAnim`)
+- **Stepping in a crouch in leggings that don't fold** lifts the foot half as high, so the thigh stays out of the breastplate. (`FootHold`)
 - **Everyone kneels on a shin that lies on the ground, not in it**: tending, washing, drinking and being pressed down by Gravity too; the hips are
   a little higher for it, and come down no further than the legs under them. (`TendPose`, `WashPose`, `GravityKneelPose`, `GravityGraspPose`)
 - **Drawing back for a grab** no longer snaps the arms out of the guard in one frame. (`GrapplePose`)

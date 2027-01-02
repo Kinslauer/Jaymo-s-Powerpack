@@ -626,7 +626,12 @@ public final class SwingAnim {
 	private float[] finish(float tick) {
 		if (this.blendTicks > 0 && tick - this.blendStart < this.blendTicks) {
 			float back = Math.min(1, 1 - (tick - this.blendStart) / this.blendTicks);
-			blendTo(this.from, back);
+			if (this.motion == Motion.PLUNGE_RECOVERY) {
+				// (a landing cuts the dive's stroke short as it's at its quickest: it goes on from there as fast, and slows down)
+				lean(this.from, back * back);
+			} else {
+				blendTo(this.from, back);
+			}
 			for (int i = 1; this.pair && i < CHANNELS; i++) {
 				this.second[i] = Mth.lerp(back * back * (3 - 2 * back), this.second[i], this.secondFrom[i]);
 			}
@@ -647,7 +652,11 @@ public final class SwingAnim {
 
 	private void blendTo(float[] target, float progress) {
 		float t = Math.clamp(progress, 0.0F, 1.0F);
-		float weight = t * t * (3 - 2 * t);
+		lean(target, t * t * (3 - 2 * t));
+	}
+
+	/** {@link #pose} {@code weight} of the way to {@code target}. */
+	private void lean(float[] target, float weight) {
 		for (int i = 1; i < CHANNELS; i++) {
 			this.pose[i] = Mth.lerp(weight, this.pose[i], target[i]);
 		}

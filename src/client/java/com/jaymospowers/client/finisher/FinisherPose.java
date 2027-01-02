@@ -1,11 +1,13 @@
 package com.jaymospowers.client.finisher;
 
 import com.jaymospowers.client.KneelLegs;
+import com.jaymospowers.client.KneelWalk;
 import com.jaymospowers.client.PoseBlend;
 import com.jaymospowers.core.finisher.Finishers;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.EnumMap;
+import java.util.IdentityHashMap;
 import java.util.Map;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
@@ -49,7 +51,7 @@ public final class FinisherPose {
 	/** The hips over the feet (blocks): the bend and the turn are about them. */
 	static final float HIP = 0.75F;
 	/** The same in a player's model (pixels down), and how high the hips of one that stands are. */
-	private static final float PIVOT = 16.0F * (1.501F - HIP / 0.9375F), STAND = 12.0F;
+	private static final float PIVOT = 16.0F * (1.501F - HIP / 0.9375F);
 	/** How quick the move eases in and out (the weight's spring, times its usual), and how stiff the limbs follow it. */
 	static final float ENTRY_SPEED = 1.6F, LIMB_STIFFNESS = 1.6F;
 	// ================================================================================================================
@@ -1007,20 +1009,33 @@ public final class FinisherPose {
 
 	private static final PoseBlend.Channel BLEND = PoseBlend.channel("finisher");
 
-	/** How high a foot is lifted over a step, for how long the step is, and the most of it; a shorter one it slides (model pixels). */
-	private static final float LIFT = 0.6F, LIFT_MOST = 2.5F, STEP = 1.0F;
-	/** From so many ticks between two keys the feet step one after the other. */
-	private static final float IN_TURN = 5.0F;
-	/** {@link KneelLegs#stance} at the moment, for the body that's being seen to, and how far each foot is lifted over its step; a leg's thigh and knee. */
-	private static final float[] STANDS = new float[KneelLegs.STANCE + 2], LEG = new float[2];
-	private static final Quaternionf TILT = new Quaternionf(), TURN = new Quaternionf(), WAS = new Quaternionf();
-	private static final Vector3f AT = new Vector3f();
+	/** Each move's legs ({@link KneelWalk}) and whether its two hands hold one thing in it, made once. */
+	private static final Map<Key[], Walk> WALKS = new IdentityHashMap<>();
+	/** Fists this near to each other hold the same thing: a hilt, a shaft, a bow and its string (model pixels). */
+	private static final float SHARES = 5.0F;
+
+	private record Walk(KneelWalk legs, boolean shares) {
+	}
+
+	private static Walk walk(Key[] keys) {
+		float[] times = new float[keys.length];
+		float[][] stances = new float[keys.length][];
+		boolean shares = false;
+		for (int i = 0; i < keys.length; i++) {
+			Key key = keys[i];
+			times[i] = key.t();
+			stances[i] = key.stance();
+			Vector3f fist = new Vector3f(-1.0F, 10.0F, 0.0F).rotate(new Quaternionf().rotationZYX(key.raz(), key.ray(), key.rax())).add(-10.0F, 0.0F, 0.0F);
+			shares |= fist.distance(new Vector3f(1.0F, 10.0F, 0.0F).rotate(new Quaternionf().rotationZYX(key.laz(), key.lay(), key.lax()))) < SHARES;
+		}
+		return new Walk(new KneelWalk(times, stances), shares);
+	}
 
 	/**
-	 * What's drawn: the move's pose at this moment, how far it steps in (blocks), whether the main hand is the right, and how it stands
-	 * ({@link KneelLegs#stance}; the main hand's foot and the other).
+	 * What's drawn: the move's pose at this moment, how far it steps in (blocks), whether the main hand is the right, how its legs stand in it
+	 * at tick {@code t}, and whether both its hands hold one thing.
 	 */
-	public record Pose(Key key, float step, boolean rightHanded, float hip, float ahead, float high, float lifted, float otherAhead, float otherHigh, float otherLifted) {
+	public record Pose(Key key, float step, boolean rightHanded, KneelWalk legs, float t, boolean shares) {
 		/** The held weapon's turn in the hand (degrees, toward the arm's line). */
 		public float grip() {
 			return this.key.grip();
@@ -1113,42 +1128,19 @@ public final class FinisherPose {
 			step = Mth.clamp((float) Math.sqrt(dx * dx + dz * dz) - reach, 0.0F, STEP_MAX) * in * in * (3.0F - 2.0F * in);
 		}
 		state.walkAnimationSpeed = 0.0F;
-		state.setData(KEY, new Pose(sample(keys, t), step, entity.getMainArm() == HumanoidArm.RIGHT, STANDS[KneelLegs.HIP],
-			STANDS[KneelLegs.RIGHT], STANDS[KneelLegs.RIGHT + 1], STANDS[KneelLegs.STANCE], STANDS[KneelLegs.LEFT], STANDS[KneelLegs.LEFT + 1],
-			STANDS[KneelLegs.STANCE + 1]));
-	}
-
-	/** How high a foot that goes {@code far} is over the ground {@code p} (0 to 1) of the way. */
-	private static float lifted(float far, float p) {
-		return Mth.abs(far) < STEP ? 0.0F : Math.min(LIFT_MOST, LIFT * Mth.abs(far)) * Mth.sin(Mth.PI * p);
-	}
-
-	/**
-	 * {@link #STANDS} {@code p} (0 to 1, not eased) of the way from one key to another that takes {@code length} ticks, each foot lifted over its
-	 * step: one after the other where there's time for it.
-	 */
-	private static void stand(float[] from, float[] to, float p, float length) {
-		STANDS[KneelLegs.HIP] = Mth.lerp(PoseBlend.smooth(p), from[KneelLegs.HIP], to[KneelLegs.HIP]);
-		for (int i = 0; i < 2; i++) {
-			int leg = i == 0 ? KneelLegs.RIGHT : KneelLegs.LEFT;
-			float far = to[leg] - from[leg], on = PoseBlend.smooth(length < IN_TURN || Mth.abs(far) < STEP ? p : 2.0F * p - 1.0F + i);
-			STANDS[leg] = from[leg] + far * on;
-			STANDS[leg + 1] = Mth.lerp(on, from[leg + 1], to[leg + 1]);
-			STANDS[KneelLegs.STANCE + i] = lifted(far, on);
-		}
+		Walk walk = WALKS.computeIfAbsent(keys, FinisherPose::walk);
+		state.setData(KEY, new Pose(sample(keys, t), step, entity.getMainArm() == HumanoidArm.RIGHT, walk.legs(), t, walk.shares()));
 	}
 
 	/** The move's pose at tick {@code t}, eased between its keys; how it stands goes into {@link #STANDS}. */
 	private static Key sample(Key[] keys, float t) {
 		if (t <= keys[0].t()) {
-			stand(keys[0].stance(), keys[0].stance(), 0.0F, 0.0F);
 			return keys[0];
 		}
 		for (int i = 0; i < keys.length - 1; i++) {
 			Key a = keys[i], b = keys[i + 1];
 			if (t < b.t()) {
 				float p = (t - a.t()) / Math.max(0.001F, b.t() - a.t());
-				stand(a.stance(), b.stance(), p, b.t() - a.t());
 				p = p * p * (3.0F - 2.0F * p);
 				return new Key(t, Mth.lerp(p, a.sink(), b.sink()), Mth.lerp(p, a.pitch(), b.pitch()), Mth.lerp(p, a.twist(), b.twist()),
 					Mth.lerp(p, a.rax(), b.rax()), Mth.lerp(p, a.ray(), b.ray()), Mth.lerp(p, a.raz(), b.raz()),
@@ -1157,8 +1149,6 @@ public final class FinisherPose {
 					Mth.lerp(p, a.grip(), b.grip()), null);
 			}
 		}
-		float[] last = keys[keys.length - 1].stance();
-		stand(last, last, 0.0F, 0.0F);
 		return keys[keys.length - 1];
 	}
 
@@ -1176,7 +1166,7 @@ public final class FinisherPose {
 		}
 		Key key = pose.key();
 		// (after the body's turn, forward is -Z)
-		poseStack.translate(0.0F, -KneelLegs.sunk(Mth.lerp(w, STAND, pose.hip())), -pose.step() * w);
+		poseStack.translate(0.0F, -KneelLegs.sunk(pose.legs().hip(pose.t())), -pose.step() * w);
 		poseStack.translate(0.0F, HIP, 0.0F);
 		poseStack.rotateDegrees(Axis.YP, key.twist() * w);
 		poseStack.rotateDegrees(Axis.XP, -key.pitch() * w);
@@ -1211,30 +1201,11 @@ public final class FinisherPose {
 		if (com.jaymospowers.client.PosedCopy.of(h)) {
 			return;
 		}
-		float w = Mth.clamp(track.memoTime, 0.0F, 1.0F), hip = Mth.lerp(w, STAND, pose.hip());
-		float knee = leg(pose.rightHanded() ? h.rightLeg : h.leftLeg, key, w, hip, pose.ahead(), pose.high(), pose.lifted(), 0.08F * m);
-		float other = leg(pose.rightHanded() ? h.leftLeg : h.rightLeg, key, w, hip, pose.otherAhead(), pose.otherHigh(), pose.otherLifted(), -0.08F * m);
+		float w = Mth.clamp(track.memoTime, 0.0F, 1.0F);
+		// (the main hand's leg is the keys' right one)
+		float knee = pose.legs().leg(pose.rightHanded() ? h.rightLeg : h.leftLeg, 0, pose.t(), w, key.pitch(), key.twist(), 0.08F * m, PIVOT, 1.0F);
+		float other = pose.legs().leg(pose.rightHanded() ? h.leftLeg : h.rightLeg, 1, pose.t(), w, key.pitch(), key.twist(), -0.08F * m, PIVOT, 1.0F);
 		KneelLegs.want(state, pose.rightHanded() ? knee : other, pose.rightHanded() ? other : knee);
-	}
-
-	/**
-	 * A leg of the move, {@code w} of the way in: its foot where the move has it on the ground, whichever way the body over it bends and turns
-	 * ({@link #rotate}). How far its knee bends.
-	 */
-	private static float leg(ModelPart leg, Key key, float w, float hip, float ahead, float high, float lifted, float splay) {
-		KneelLegs.solve(hip, ahead * w, high * w, Math.max(lifted * w, lifted(ahead, w)), LEG, 0);
-		TILT.rotationX(-key.pitch() * Mth.DEG_TO_RAD * w).rotateY(key.twist() * Mth.DEG_TO_RAD * w);
-		WAS.rotationZYX(leg.zRot, leg.yRot, leg.xRot);
-		TURN.rotationY(splay).rotateX(LEG[0]);
-		WAS.slerp(TURN, w).premul(TILT).getEulerAnglesZYX(AT);
-		leg.xRot = AT.x;
-		leg.yRot = AT.y;
-		leg.zRot = AT.z;
-		TILT.transform(AT.set(leg.x, leg.y - PIVOT, leg.z));
-		leg.x = AT.x;
-		leg.y = AT.y + PIVOT;
-		leg.z = AT.z;
-		return LEG[1];
 	}
 
 	/**

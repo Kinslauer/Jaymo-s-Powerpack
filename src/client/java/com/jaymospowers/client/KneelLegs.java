@@ -73,10 +73,12 @@ public final class KneelLegs {
 	public static final int HIP = 0, RIGHT = 1, LEFT = 3, STANCE = 5;
 	/** A foot this near to the ground stands on it, and this near to under the hips is under them (model pixels). */
 	private static final float STANDS = 0.6F, UNDER = 1.2F;
+	/** An old-style key with this sink, or higher, is off the ground (blocks). */
+	private static final float LEAPS = -0.2F;
 
 	/**
 	 * How a body stands in an old-style key (as {@link #remap} reads it), in model pixels over the ground: no foot is under it, and the
-	 * lowest is on it. A lunge lower than its straight legs reach has its knees bent for it ({@link #solve}).
+	 * lowest is on it, but for a leap (a body well over where it stands). A lunge lower than its straight legs reach has its knees bent for it ({@link #solve}).
 	 */
 	public static float[] stance(float sink, float right, float left) {
 		Legs legs = remap(sink, right, left);
@@ -84,7 +86,7 @@ public final class KneelLegs {
 		// (no lower than on a knee)
 		at[HIP] = Math.max(HALF + THICK, 2.0F * HALF - legs.sink() / PIXEL);
 		float over = Math.min(foot(at, RIGHT, legs.right(), legs.right() + legs.rightKnee()), foot(at, LEFT, legs.left(), legs.left() + legs.leftKnee()));
-		if (over > 0.0F) {
+		if (over > 0.0F && sink > LEAPS) {
 			at[HIP] -= over;
 			at[RIGHT + 1] -= over;
 			at[LEFT + 1] -= over;

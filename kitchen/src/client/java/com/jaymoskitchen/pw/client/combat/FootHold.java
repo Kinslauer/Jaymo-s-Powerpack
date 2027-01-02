@@ -33,8 +33,8 @@ final class FootHold {
 	private static final float HALF = 6.0F, SOLE = 2.0F, EDGE = 0.3F, UNDER = 0.2F;
 	/** The hip of a straight leg never goes up further than this for a foot that's lifted, and about half of it for a step (pixels). */
 	private static final float GIVES = 1.8F;
-	/** How much of its lift a stiff leg keeps in a crouch. */
-	private static final float SHUFFLES = 0.3F;
+	/** How much of its lift a stiff leg keeps in a crouch, which has the hips this far back (pixels). */
+	private static final float SHUFFLES = 0.5F, CROUCHES = 4.0F;
 	/** How fast a foot that its pose steps with leaves where it was kept for where the pose has it (shares a tick). */
 	private static final float STEPS = 0.5F;
 	/** Further than this it isn't the same place any more: carried off, not stood (pixels); not seen for this long (ticks), a body starts afresh. */
@@ -267,7 +267,7 @@ final class FootHold {
 		float quick = (steps ? STRIDES : Mth.lerp(straight, BENDS, FOLDS)) * passed;
 		if (!folds) {
 			// (a stiff leg is lifted at the hip; crouched the chest is right over it, and it only shuffles)
-			rise *= Mth.lerp(straight, SHUFFLES, 1.0F);
+			rise *= Mth.lerp(Mth.clamp(at.z / CROUCHES, 0.0F, 1.0F), 1.0F, SHUFFLES);
 			at.y -= rise;
 		} else if (!steps && rise > 0.0F) {
 			// (and one that folds a little: it would fold very far for the least lift of its foot; one that's folded has the trunk close over it)

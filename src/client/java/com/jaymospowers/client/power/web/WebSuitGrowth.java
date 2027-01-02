@@ -466,6 +466,11 @@ public final class WebSuitGrowth {
 		}
 	}
 
+	/** Whether {@code state} is a player drawn as the big body ({@link #frame}). */
+	static boolean big(net.minecraft.client.renderer.entity.state.LivingEntityRenderState state) {
+		return state instanceof AvatarRenderState avatar && !slender(avatar) && hulkness(avatar) > 0.0F;
+	}
+
 	/** How far into the big body's frame the body is spread (0 not at all, 1 the whole way): it grows as the goo swells. */
 	static float hulkness(AvatarRenderState avatar) {
 		Growth growth = avatar.getData(KEY);

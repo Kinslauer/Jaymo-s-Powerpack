@@ -19,6 +19,7 @@
 - **The step of a bash or push** is lower and a little slower: the knees no longer snap up and back within a tick, and the feet are off the ground
   while they move.
 - **Stepping in a crouch** no longer pushes the thigh into the trunk: a folded leg folds further, and steps a little slower; only a straight one gives at the hip.
+  In leggings that don't fold, the foot is lifted half as high there, so the thigh stays out of the breastplate.
 - **Legs stay out of a stair or block** beside the body: a wide stance's foot is drawn in under its hip.
 - **A broken posture shows**: reeled back, then down on a knee. Its clip was missing, so the fighter kept the pose before it.
 - Left-handers bash and charge with the left. Your own first-person body leans, but takes no drawn step.

@@ -383,7 +383,8 @@ public final class PoseGuard {
 		if (clear) {
 			HeldArms.HANDS.plated = com.jaymospowers.client.WornFolds.guarded(state);
 			HeldArms.solve(track.arms, NOW, held ? posed : null, posed, folds, PoseEase.goesOn(track.ease, owner, state.ageInTicks), state.ageInTicks, chest, head, right, leftArm);
-		} else if (near && !folded && !state.isBaby && on(state, com.jaymospowers.client.finisher.FinisherPose.KEY)) {
+		} else if (near && !folded && !state.isBaby && state.getData(com.jaymospowers.client.finisher.FinisherPose.KEY) instanceof com.jaymospowers.client.finisher.FinisherPose.Pose pose
+			&& !pose.shares()) { // (hands on one hilt, or on a string, stay there)
 			HeldArms.apart(NOW, chest, head, right, leftArm);
 		}
 		SOLVED.set(NOW);
