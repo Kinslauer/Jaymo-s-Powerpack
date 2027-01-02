@@ -3,16 +3,7 @@
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
  "new": "850849e17525c4d6268ea798ed2ea44bba8f1ba3",
  "cases": [
-  "r_execution_*",
-  "r_finisher_sword",
-  "r_finisher_spear",
-  "r_finisher_greatsword*",
-  "r_finisher_hammer*",
-  "r_finisher_bow",
-  "l_finisher_polearm",
-  "k_finisher_*",
-  "g_sprint_bare",
-  "g_sprint_sword"
+  "z_fall_*"
  ],
- "cases_per_job": 4
+ "cases_per_job": 6
 }
