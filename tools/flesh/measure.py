@@ -152,6 +152,7 @@ SHOVE = re.compile(r"shove|push|stagger", re.I)
 UNITS = {"jump_turn": "deg", "shove": "falls", "undrawn": "frames"}
 # The film rig writes a limb drawn bent as its upper box and, below the knee or elbow, a box named path + this.
 BENT = "/shin"
+SPLIT = "/jaymoskitchen_upper", "/jaymoskitchen_lower"
 # Kept in the reports but not counted as visible: overlap inside other parts, a limb inside its robe, and parts a model is
 # built of (a skull in its crest, a wing's skins one over the other), which share their place at rest and in motion.
 UNSEEN = ("clip_hidden", "enclosed", "built")
@@ -496,6 +497,11 @@ class Rules:
         halves = np.zeros((n, n), bool)
         for c, whole in case.limb.items():
             halves[c, case.own == case.own[whole]] = True
+        # (a limp body's limb is split another way: two boxes inside the limb's own bone)
+        upper = {(k[0], k[1][:-len(SPLIT[0])], *k[2:]): q for q, k in enumerate(case.keys) if k[1].endswith(SPLIT[0])}
+        for q, k in enumerate(case.keys):
+            if k[1].endswith(SPLIT[1]) and (k[0], k[1][:-len(SPLIT[1])], *k[2:]) in upper:
+                halves[q, upper[k[0], k[1][:-len(SPLIT[1])], *k[2:]]] = True
         keep &= ~halves[i, j] & ~halves[j, i]
         self.i, self.j = i[keep], j[keep]
         self.cuts = {}
@@ -838,6 +844,10 @@ class Rules:
         for q in np.flatnonzero((c.layer == "body") | (c.layer == "armour")):
             if ARM.search(c.keys[q][1].rsplit("/", 1)[-1]):
                 arms.setdefault((c.own[q], c.layer[q]), []).append(q)
+        # Each arm's lower half, if it is ever bent (in some films it is in every frame). Both are boxed around one pivot.
+        where = {k: q for q, k in enumerate(c.keys)}
+        self.forearm = {q: where[k[0], k[1] + BENT, *k[2:]] for (_own, layer), cubes in arms.items() if layer == "body"
+                        for q in cubes for k in (c.keys[q],) if (k[0], k[1] + BENT, *k[2:]) in where}
         self.hand_cut, self.holders = {}, {}
         if not len(held) or not arms:
             return
@@ -851,15 +861,19 @@ class Rules:
             cubes = [q for q in cubes if np.isfinite(M[q, 0, 0])]
             if not cubes:
                 continue
-            q = max(cubes, key=lambda q: np.prod((B[q, 1] - B[q, 0])))
-            s = np.linalg.norm(M[q, :, :3], axis=0)
-            size = (B[q, 1] - B[q, 0]) * s
+            boxed = {q: self._any(q) if q in self.forearm else B[q] for q in cubes}
+            q = max(cubes, key=lambda q: np.prod((boxed[q][1] - boxed[q][0])))
+            Mq, Bq = M[q], boxed[q]
+            if q in self.forearm and np.isfinite(M[self.forearm[q], 0, 0]):
+                Mq = M[self.forearm[q]]
+            s = np.linalg.norm(Mq[:, :3], axis=0)
+            size = (Bq[1] - Bq[0]) * s
             ax = int(np.argmax(size))
             depth = T["hand_widths"] * np.sort(size)[1] / s[ax]
             for sign in (-1, 1):
-                end = B[q].mean(0)
-                end[ax] = B[q, 1 if sign > 0 else 0, ax] - sign * min(depth, size[ax] / s[ax]) / 2
-                w = M[q, :, :3] @ end + M[q, :, 3]
+                end = Bq.mean(0)
+                end[ax] = Bq[1 if sign > 0 else 0, ax] - sign * min(depth, size[ax] / s[ax]) / 2
+                w = Mq[:, :3] @ end + Mq[:, 3]
                 for h in held:
                     if np.isfinite(M[h, 0, 0]):
                         found.append((point_gap(w, M[h], B[h]), key, q, ax, sign, depth, end, h, np.sort(size)[1] * PX))
@@ -877,13 +891,19 @@ class Rules:
                 if int(np.argmax(size[1] - size[0])) != ax:
                     continue
                 edge = size[1 if sign > 0 else 0, ax] - sign * depth
-                for x in cubes:
+                for x in cubes + [self.forearm[q] for q in cubes if q in self.forearm]:
                     for h in hs:
                         self.hand_cut[x, h] = (ax, -sign, edge)
 
     def _any(self, q):
+        """A cube's box as it is first drawn. An arm with a lower half: the box of the whole arm."""
         c = self.case
-        return c.B[int(np.argmax(c.on[:, q])), q]
+        box = c.B[int(np.argmax(c.on[:, q])), q]
+        low = getattr(self, "forearm", {}).get(q)
+        if low is None:
+            return box
+        other = c.B[int(np.argmax(c.on[:, low])), low]
+        return np.stack([np.minimum(box[0], other[0]), np.maximum(box[1], other[1])])
 
     def trimmed(self, M, f, a, b, Ba, Bb, grip_ok=None):
         """Boxes of pairs (a, b) with the joint or hand taken off. Third result: pairs with nothing left."""
@@ -961,6 +981,8 @@ def narrow(rules, M, B, f, a, b):
             for n, x in enumerate(pairs):
                 h = a[x] if rules.case.layer[a[x]] == "held" else b[x]
                 q, end = rules.holders[rules.case.keys[h][2]]
+                if q in rules.forearm and np.isfinite(M[f[x], rules.forearm[q], 0, 0]):
+                    q = rules.forearm[q]  # bent, the hand is at the end of the lower half
                 w = M[f[x], q, :, :3] @ end + M[f[x], q, :, 3]
                 if np.isfinite(w).all() and np.isfinite(lo[n]).all():
                     grip_ok[x] = np.linalg.norm((lo[n] + hi[n]) / 2 - w) * PX <= T["grip_px"]
@@ -1209,7 +1231,7 @@ def apart(case, rules, faults):
         v = next((v for v in rules.views if any(np.isfinite(v[0][[arm, h], 0, 0]).all() for _a, h in pairs)), None)
         rest = _bone_gap(v[0][None], v[1][None], pairs)[0] if v else 0
         now = _bone_gap(case.M, case.B, pairs)
-        for lower in (c for c, whole in case.limb.items() if whole == arm):  # bent, the hand is on the lower half
+        for lower in [rules.forearm[arm]] if arm in rules.forearm else []:  # bent, the hand is on the lower half
             bent = np.isfinite(case.M[:, lower, 0, 0])
             now[bent] = _bone_gap(case.M, case.B, [(lower, h) for _a, h in pairs])[bent]
         check("held", _label(case, pairs[0][1]), _label(case, arm), now, rest, case.M[:, arm, :, 3])

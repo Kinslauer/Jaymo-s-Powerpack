@@ -495,6 +495,16 @@ class Truth(unittest.TestCase):
         self.assertEqual([], off(0))
         self.assertTrue(off(9))
 
+    def test_bent_arm_grips_with_its_lower_half(self):
+        def through(along):
+            def pose(f):
+                bend = -95 * smooth(f, 2, 10)
+                hand = np.array((0, -4, 0)) + euler(bend) @ np.array((-1, -4.5, 0)) - np.array((-1, -8.5, 0))
+                return {"right_arm": {"bend": bend if f > 2 else None}, "sword": {"r": (bend + along * smooth(f, 15, 8), 0, 0), "t": tuple(hand)}}
+            return [x for x in measure(Film(held=True, pose=pose))["faults"] if x["kind"] == "clip" and x["group"] == "body-held" and ms.BENT in x["a"] + x["b"]]
+        self.assertEqual([], through(0))
+        self.assertTrue(through(90) + through(-90))  # turned to lie along the forearm, it runs through it
+
     def test_rest_clip_is_listed_apart(self):
         horn = {"horn": ((0, 20, 0), (-1, -1, -5, 1, 1, 1))}  # stands out of the chest
         r = measure(Film(armour=1))  # arm plates 2 px inside the chest plate, all the way down
