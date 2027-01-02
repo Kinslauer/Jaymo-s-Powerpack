@@ -1,12 +1,16 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "e90ebde1340a97da7fd42bfca9847ce5797db84f",
+ "new": "8e75ad1362112592358a900144fd62274b394319",
  "cases": [
   "r_finisher",
-  "r_grab",
-  "d_look_down",
-  "e_greatsword_down"
+  "a_kick_stairs",
+  "f_sheep_stairs",
+  "f_cow_side",
+  "f_wolf_side",
+  "f_horse_side",
+  "f_horse_run",
+  "f_wolf_run"
  ],
- "cases_per_job": 2
+ "cases_per_job": 3
 }
