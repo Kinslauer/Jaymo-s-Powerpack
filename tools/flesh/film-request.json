@@ -1,16 +1,17 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "be14de02137b39a5e12a963e9380ca9544c744fe",
+ "new": "ac91468f91d20761226c7dea74d1298e6574115d",
  "cases": [
-  "a_guard_side",
-  "a_guard_stairs",
-  "c_shield_bash",
-  "e_staff_level",
   "e_spear_level",
+  "e_spear_down",
+  "e_staff_level",
+  "e_staff_down",
   "e_hammer_level",
   "e_sneak_polearm",
-  "d_arms_spear"
+  "d_arms_spear",
+  "d_arms_greatsword",
+  "d_arms_sword"
  ],
  "cases_per_job": 1
 }
