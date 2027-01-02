@@ -2,7 +2,7 @@ package com.jaymoskingdoms.nether;
 
 import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.fight.tactics.MobCombat;
+import com.jaymoskingdoms.fight.tactics.ClosingLunge;
 import com.jaymoskingdoms.Stacked;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.serialization.Codec;
@@ -64,10 +64,9 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * He is a wither skeleton grown to a champion's size in blackened plate of his own ({@link #PLATE}: netherite drawn as
  * a horned helm, ribbed cuirass and torn cape), with the Long Vigil in his hands (Powers'
- * relic greatsword; netherite without Powers). Being a humanoid with a weapon he fights the way everyone armed does
- * ({@link MobCombat}: the greatsword's whole string, sidesteps, lunges), can be parried and has his posture broken
+ * relic greatsword; netherite without Powers). He can be parried and has his posture broken
  * like any boss ({@link com.jaymoskingdoms.bosses.BossPosture}), and turns at half health ({@link com.jaymoskingdoms.bosses.BossTurns}).
- * His own: a long closing lunge whenever his foe stands off ({@link #REACH_FROM}..{@link #REACH_TO}), and, once he has
+ * His own: a long closing lunge ({@link ClosingLunge}) whenever his foe stands off ({@link #REACH_FROM}..{@link #REACH_TO}), and, once he has
  * turned, the halls answering him: every {@link #CALL_EVERY} ticks a haunt rises near by ({@link FortressHaunts}), up
  * to {@link #CALLS_MOST}. He always drops the sword, and it is found nowhere else. Ops: {@code /kingdom knight}.
  */
@@ -79,8 +78,6 @@ public final class FortressKnight {
 	/** His closing lunge: from how far, how often (ticks). */
 	static final double REACH_FROM = 4.5, REACH_TO = 10.0;
 	static final int REACH_EVERY = 20 * 7;
-	/** The lunge's leap: speed for each block of the gap, the most, and its lift. */
-	static final double REACH_SPEED_PER_BLOCK = 0.16, REACH_SPEED_MOST = 1.5, REACH_UP = 0.28;
 	/** Below this share of his health the halls answer him: a haunt this often (ticks), this many at most, this far from him. */
 	static final float CALL_BELOW = 0.5F;
 	static final int CALL_EVERY = 20 * 14, CALLS_MOST = 3, CALL_OUT = 4;
@@ -200,7 +197,7 @@ public final class FortressKnight {
 	}
 
 	/** His bar, his closing lunge, and the halls answering him once he's turned. */
-	private static void fight(ServerLevel nether, Mob knight, long now) {
+	static void fight(ServerLevel nether, Mob knight, long now) {
 		ServerBossEvent bar = BARS.computeIfAbsent(knight.getUUID(), id -> new ServerBossEvent(id, knight.getDisplayName(), BossEvent.BossBarColor.BLUE,
 			BossEvent.BossBarOverlay.NOTCHED_10));
 		bar.setProgress(knight.getHealth() / knight.getMaxHealth());
@@ -211,16 +208,9 @@ public final class FortressKnight {
 		}
 		UUID id = knight.getUUID();
 		double d = knight.distanceTo(foe);
-		if (d > REACH_FROM && d < REACH_TO && knight.onGround() && now >= REACH_READY.getOrDefault(id, 0L) && knight.hasLineOfSight(foe)
-			&& !MobCombat.swinging(knight)) {
+		if (d > REACH_FROM && d < REACH_TO && now >= REACH_READY.getOrDefault(id, 0L) && ClosingLunge.beginLong(nether, knight, foe)) {
 			REACH_READY.put(id, now + REACH_EVERY);
-			Vec3 to = foe.position().subtract(knight.position()).multiply(1.0, 0.0, 1.0);
-			if (to.lengthSqr() > 1.0E-4 && MobCombat.lunge(knight, foe)) {
-				knight.setDeltaMovement(to.normalize().scale(Math.min(REACH_SPEED_MOST, d * REACH_SPEED_PER_BLOCK)).add(0.0, REACH_UP, 0.0));
-				knight.syncVelocity = true;
-				knight.getLookControl().setLookAt(foe, 30.0F, 30.0F);
-				nether.playSound(null, knight.getX(), knight.getY(), knight.getZ(), SoundEvents.WITHER_SKELETON_AMBIENT, SoundSource.HOSTILE, 1.6F, 0.5F);
-			}
+			nether.playSound(null, knight.getX(), knight.getY(), knight.getZ(), SoundEvents.WITHER_SKELETON_AMBIENT, SoundSource.HOSTILE, 1.6F, 0.5F);
 		}
 		if (knight.getHealth() < knight.getMaxHealth() * CALL_BELOW && CALLED.getOrDefault(id, 0) < CALLS_MOST) {
 			Long ready = CALL_READY.get(id);

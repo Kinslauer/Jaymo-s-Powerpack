@@ -150,7 +150,8 @@ public final class Turns {
 		List<Mob> holding = new ArrayList<>();
 		for (int i = 0; i < crowd.size(); i++) {
 			Mob m = crowd.get(i);
-			if (i < slots || struck(m)) {
+			// (nor is one in the middle of a lunge put by: it has begun its blow)
+			if (i < slots || struck(m) || ClosingLunge.busy(m)) {
 				TURNS.putIfAbsent(m, now);
 				if (WAITING.containsKey(m)) {
 					// (its turn again: a fresh one)

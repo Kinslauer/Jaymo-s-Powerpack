@@ -121,6 +121,13 @@ public final class Workers {
 		if (working) {
 			// (a job comes before standing about against a wall)
 			WallLean.called(w.mob());
+		} else if (Comrades.target(w.mob()) != null) {
+			com.jaymoskingdoms.bosses.Duellists.punish(w.mob(), Comrades.target(w.mob()));
+			com.jaymoskingdoms.bosses.Duellists.engaged(w.mob());
+		}
+		// its own mind in charge, and a foe who stands off: now and then it leaps in at them
+		if (!working && com.jaymoskingdoms.fight.tactics.ClosingLunge.consider(w.mob(), Comrades.target(w.mob()))) {
+			return true;
 		}
 		// Take the swing before MCA can forget a player assigned by the hunt, escort or party.
 		// Leave scripted fights and movement that replace the brain in charge of their own blows.

@@ -31,6 +31,8 @@ import net.minecraft.world.phys.Vec3;
 public final class TopSpeeds {
 	/** The most a person's own move carries it, by {@link FightSkill} step (blocks a tick): 4, 4.6, 5 and 5.6 blocks a second. */
 	static final double[] TOP = {0.2, 0.23, 0.25, 0.28};
+	/** The highest step's. */
+	public static final double HIGHEST = TOP[TOP.length - 1];
 	/** An upward heave past this (blocks a tick) is a launch from outside, never its own (its own hops and jumps stay under). */
 	static final double FLUNG_UP = 0.5;
 	/** The game's sprint and our NPC sprint top-up ({@link NpcStamina}): a run is what the cap holds back, never a buff. */
@@ -53,7 +55,7 @@ public final class TopSpeeds {
 			|| mob.isInLava() || mob.isFallFlying()) {
 			return movement;
 		}
-		double top = TOP[Math.clamp(FightSkill.of(mob), 0, TOP.length - 1)] * buff(mob);
+		double top = top(mob);
 		if (h2 <= top * top) {
 			return movement;
 		}
@@ -61,6 +63,11 @@ public final class TopSpeeds {
 		Vec3 v = mob.getDeltaMovement();
 		mob.setDeltaMovement(v.x * k, v.y, v.z * k);
 		return new Vec3(movement.x * k, movement.y, movement.z * k);
+	}
+
+	/** The most {@code mob}'s own move carries it (blocks a tick): its step's, raised by what buffs it; no end to it for one who isn't a person. */
+	public static double top(Mob mob) {
+		return FightStances.person(mob) ? TOP[Math.clamp(FightSkill.of(mob), 0, TOP.length - 1)] * buff(mob) : Double.MAX_VALUE;
 	}
 
 	/**

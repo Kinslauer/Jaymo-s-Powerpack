@@ -1,33 +1,39 @@
 package com.jaymoskingdoms.bosses;
 
-import com.jaymoskingdoms.BetterCombatBridge;
-import com.jaymoskingdoms.fight.tactics.Comrades;
+import com.jaymoskingdoms.Bloodshed;
 import com.jaymoskingdoms.Downed;
-import com.jaymoskingdoms.FactionType;
+import com.jaymoskingdoms.Drummers;
+import com.jaymoskingdoms.Folk;
+import com.jaymoskingdoms.PowersCompat;
+import com.jaymoskingdoms.Temperaments;
+import com.jaymoskingdoms.fight.combat.Dread;
+import com.jaymoskingdoms.fight.tactics.Blows;
+import com.jaymoskingdoms.fight.tactics.BreakOff;
+import com.jaymoskingdoms.fight.tactics.ClosingLunge;
+import com.jaymoskingdoms.fight.tactics.Comrades;
+import com.jaymoskingdoms.fight.tactics.FightRules;
 import com.jaymoskingdoms.fight.tactics.FightSkill;
 import com.jaymoskingdoms.fight.tactics.FightStances;
-import com.jaymoskingdoms.Folk;
+import com.jaymoskingdoms.fight.tactics.FighterPosture;
 import com.jaymoskingdoms.fight.tactics.MobCombat;
 import com.jaymoskingdoms.fight.tactics.MobShields;
-import com.jaymoskingdoms.Temperaments;
+import com.jaymoskingdoms.fight.tactics.NpcDodge;
+import com.jaymoskingdoms.forms.FriendlyBouts;
 import com.jaymoskingdoms.player.gear.WeaponForms;
-import com.jaymoskingdoms.fight.combat.Will;
-import java.util.ArrayList;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.phys.Vec3;
@@ -35,215 +41,187 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Duellists (docs/BossRise-Plan.md, patch 1). Andy, on the pick list's "guards with real movesets": "PLEASE, this is
- * the MOST IMPORTANT part of the modpack, we NEED good combat". {@link MobCombat} already gives every armed humanoid its
- * weapon's combo, {@link MobShields} a guard and {@link MobParry} a parry; this is what goes on round the swing, for
- * every mob that fights that way (guards, crews, raiders, orcs, illagers, armed skeletons; friend and foe alike). The
- * idea of mobs that fight like duellists is Epic Fight's and its add-ons' (ideas only: our own code).
+ * the MOST IMPORTANT part of the modpack, we NEED good combat". What goes on round the blow, for every armed person, illager and
+ * skeleton that fights hand to hand ({@link ClosingLunge#fighter}; friend and foe alike), whether its blows are the game's own or
+ * Powers' strokes. The idea of mobs that fight like duellists is Epic Fight's and its add-ons' (ideas only: our own code). Each
+ * has its own switch ({@link FightRules}).
  * <ul>
- * <li><b>Footwork.</b> After a blow of its own a fighter doesn't stand and trade. It circles to a side for a moment
- * ({@link #CIRCLE_PUSH}), and the careful ({@link #careful}) step back out of reach instead ({@link #BACK_SPEED}). The
- * reckless and anyone behind a shield keep walking in. Nobody steps off a ledge or into water for it.</li>
- * <li><b>Closing blows.</b> From {@link #LUNGE_MIN} to {@link #LUNGE_MAX} blocks a fighter may run in and open with
- * its weapon's heaviest move ({@link MobCombat#lunge}), with the tell every swing has: the leap carries the blow, so
- * stepping aside makes it miss.</li>
- * <li><b>Punishing.</b> Eat or drink in front of a fighter, or turn your back on it, and it drops its guard and comes
- * at you: a closing blow at once from range, a quicker swing ({@link MobCombat#quicken}) up close.</li>
- * <li><b>Flinch.</b> A hard enough blow on a fighter that is winding up spoils its swing ({@link #FLINCH_SHARE} of its
- * health, more for a veteran; any two-handed weapon's blow). Bosses never flinch.</li>
- * <li><b>Roles.</b> The shield-bearer holds the front (no stepping back), and a leader with a band still about him
- * fights carefully and leaves the charging to them. When a chief or a raid captain falls to a player, the band's
- * nerve is tried by temperament ({@link #nerve}): the timid break and run ({@link Will#flee}), the brave never do.</li>
- * <li><b>Circling in</b> (Hellish Quart picks, 2026-12-12). A skilled duellist ({@link #skilled}) doesn't walk straight
+ * <li><b>Circling.</b> After a blow of its own a fighter doesn't stand and trade: it goes round to a side for a moment
+ * ({@link #CIRCLE_PUSH}). Anyone behind a shield keeps walking in.</li>
+ * <li><b>Stepping back.</b> Or it steps right out of reach first ({@link #stepsBack}; {@link Blows#space} walks it there): the
+ * careful ({@link #careful}) most often, the reckless and the shield-bearer never, and a leader with a band still about him fights
+ * carefully too. Nobody steps off a ledge, into water or into fire for it.</li>
+ * <li><b>Closing blows.</b> From out of reach a fighter may leap in to strike: a class of its own ({@link ClosingLunge}).</li>
+ * <li><b>Punishing.</b> Eat or drink within a fighter's reach, or turn your back on it there, and it drops its guard and strikes at
+ * once ({@link #punish}); from further off it lunges.</li>
+ * <li><b>Flinching.</b> A hard enough blow ({@link #FLINCH_SHARE} of its health, more for a veteran; any two-handed weapon's blow)
+ * puts off a fighter's next ({@link Blows#putOff}), and spoils a lunge it is drawn back for. Bosses never flinch.</li>
+ * <li><b>Losing heart.</b> When a raid captain falls to a player, the nerve of those with him is tried by temperament
+ * ({@link #nerve}): the timid break and run, the brave never do. (A band that loses too many runs by {@link Bloodshed}, and a
+ * camp whose chief falls breaks up by itself.)</li>
+ * <li><b>Coming round</b> (Hellish Quart picks, 2026-12-12). A skilled duellist ({@link #skilled}) doesn't walk straight
  * at its foe: from {@link #SPIRAL_GAP} blocks in to striking range it comes round, one way and then the other
- * ({@link #SPIRAL_PUSH}).</li>
+ * ({@link #SPIRAL_SIDE}).</li>
  * </ul>
- * Zombies and their kin have no footwork: they only ever walk at you.
+ * One waiting its turn in a crowd does none of it: it holds its spot. Zombies and their kin have no footwork: they only ever walk at you.
  */
 public final class Duellists {
-	/** How long after its last attack tick a fighter is still in the fight (ticks), and how far its foe may get. */
-	static final int ENGAGED_TICKS = 100;
-	static final double ENGAGED_RANGE = 12.0;
+	/** Footwork only while its melee was on its foe this lately (ticks), and only round a blow this fresh. */
+	private static final int ENGAGED_TICKS = 2;
 	/** Circling: the sideways push each tick, how long a circle lasts (ticks, at least and at most), within this gap. */
 	static final double CIRCLE_PUSH = 0.045;
 	static final int CIRCLE_MIN = 10, CIRCLE_MAX = 24;
 	static final double CIRCLE_GAP = 4.0;
 	/**
 	 * (Hellish Quart picks) A skilled duellist ({@link #skilled}) comes in round its foe, not straight at it: the sideways
-	 * push each tick, from how far it starts and how near it stops (blocks), and how long it keeps one way round (ticks).
+	 * distance per block forward, from how far it starts and how near it stops (blocks), and how long it keeps one way round (ticks).
 	 */
-	static final double SPIRAL_PUSH = 0.06, SPIRAL_GAP = 6.0, SPIRAL_IN = 1.8;
+	static final double SPIRAL_SIDE = 0.5, SPIRAL_GAP = 6.0, SPIRAL_IN = 1.8;
 	static final int SPIRAL_TURN_MIN = 40, SPIRAL_TURN_SPREAD = 40;
-	/** The step back: its speed out and up, the gap it is taken within, and the wait before another (ticks). */
-	static final double BACK_SPEED = 0.42, BACK_UP = 0.12, BACK_GAP = 3.5;
-	static final int BACK_COOLDOWN = 60;
-	/** How often the careful step back after a blow, and everyone else. */
+	/** One walking somewhere further than this from its foe (blocks) has a place to be, and isn't drawn off round them. */
+	private static final double HEADED = 2.5;
+	/** The step back is taken within this gap: how often the careful take it after a blow, and everyone else. */
+	static final double BACK_GAP = 3.5;
 	static final float BACK_CAREFUL = 0.7F, BACK_PLAIN = 0.2F;
-	/** The closing blow: from how far, its chance each tick in that band, its leap, and the wait before another. */
-	static final double LUNGE_MIN = 4.0, LUNGE_MAX = 7.0;
-	static final float LUNGE_CHANCE = 0.04F;
-	static final double LUNGE_SPEED_PER_BLOCK = 0.16, LUNGE_SPEED_MIN = 0.6, LUNGE_SPEED_MAX = 1.1, LUNGE_UP = 0.28;
-	static final int LUNGE_COOLDOWN = 160, LUNGE_COOLDOWN_SPREAD = 80;
-	/** Punishing: the wait between two (ticks), how far behind you it must be (the dot of your look and the way to it). */
+	/** Punishing: the wait between two (ticks), how far behind you it must be (the dot of your look and the way to it), how far past its reach. */
 	static final int PUNISH_COOLDOWN = 50;
-	static final double BACK_TURNED = -0.4;
-	/** Flinch: the share of its health one blow must take to spoil a wind-up, for a plain fighter and a veteran. */
+	static final double BACK_TURNED = -0.4, PUNISH_SPARE = 1.0;
+	/** Flinch: the share of its health one blow must take, for a plain fighter and a veteran. */
 	static final float FLINCH_SHARE = 0.2F, FLINCH_VETERAN_SHARE = 0.35F;
+	/** One of Powers' strokes under way is broken off by it, this long (ticks). */
+	private static final int STROKE_STUN = 2;
 	/** A leader counts as having a band with this many of his side fighting within this range. */
 	static final int BAND_SIZE = 2;
 	static final double BAND_RANGE = 10.0;
-	/** The nerve test when a leader falls: how far it reaches, how long the broken run (ticks). */
+	/** The nerve test when a raid captain falls: how far it reaches. */
 	static final double NERVE_RANGE = 16.0;
-	static final int NERVE_FLEE_TICKS = 200;
 
 	private static final class Duel {
-		@Nullable LivingEntity target;
-		long seen, circleUntil, nextBack, nextLunge, nextPunish, nextTurnAbout;
+		long seen, blow = Long.MIN_VALUE / 2, circleUntil, nextTurnAbout;
 		double side = 1.0;
-		boolean wasSwinging;
 	}
 
 	private static final Map<Mob, Duel> DUELS = new WeakHashMap<>();
+	/** When a fighter may next punish an opening. */
+	private static final Map<Mob, Long> PUNISHED = new WeakHashMap<>();
 
 	private Duellists() {
 	}
 
 	public static void register() {
-		if (!MobCombat.ENABLED) {
-			return;
-		}
-		ServerTickEvents.END_SERVER_TICK.register(Duellists::tick);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(Duellists::afterDamage);
 		ServerLivingEntityEvents.AFTER_DEATH.register(Duellists::afterDeath);
-	}
-
-	/** {@code mob}'s melee goal or task is on {@code target} this tick ({@link MobCombat#attackTick}, {@link MobCombat#plainBlow}). */
-	public static void engaged(Mob mob, LivingEntity target) {
-		if (!(mob.level() instanceof ServerLevel level) || mob instanceof Zombie) {
-			return;
-		}
-		Duel duel = DUELS.computeIfAbsent(mob, m -> {
-			Duel fresh = new Duel();
-			// nobody opens a fight with a leap the moment it starts
-			fresh.nextLunge = level.getGameTime() + 40;
-			return fresh;
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			DUELS.clear();
+			PUNISHED.clear();
 		});
-		duel.target = target;
-		duel.seen = level.getGameTime();
 	}
 
-	private static void tick(MinecraftServer server) {
-		if (DUELS.isEmpty()) {
-			return;
-		}
-		for (Map.Entry<Mob, Duel> entry : new ArrayList<>(DUELS.entrySet())) {
-			Mob mob = entry.getKey();
-			Duel duel = entry.getValue();
-			if (mob == null) {
-				continue;
-			}
-			LivingEntity target = duel.target;
-			if (!(mob.level() instanceof ServerLevel level) || !mob.isAlive() || mob.isRemoved() || target == null || !target.isAlive()
-				|| target.level() != level || level.getGameTime() - duel.seen > ENGAGED_TICKS || MobCombat.gap(mob, target) > ENGAGED_RANGE) {
-				DUELS.remove(mob);
-				continue;
-			}
-			step(level, mob, target, duel, level.getGameTime());
+	/** {@code mob}'s melee is on its foe this tick, with its guard down and its turn come (the game's melee goal, and a villager whose own mind is in charge). */
+	public static void engaged(Mob mob) {
+		if (ClosingLunge.fighter(mob) && !Comrades.busy(mob) && !FriendlyBouts.in(mob.getUUID())) {
+			DUELS.computeIfAbsent(mob, m -> new Duel()).seen = mob.level().getGameTime();
 		}
 	}
 
-	private static void step(ServerLevel level, Mob mob, LivingEntity target, Duel duel, long now) {
-		boolean swinging = MobCombat.swinging(mob);
-		boolean ended = duel.wasSwinging && !swinging;
-		duel.wasSwinging = swinging;
-		if (mob.isNoAi() || mob.isPassenger() || !mob.onGround() || mob.isInWater() || Downed.isDowned(mob)
-			|| mob.entityTags().contains(MobCombat.WAITING_TAG)) {
+	/** ({@code NpcStaminaMixin}, after each step of its mind) Its footwork. */
+	public static void aiStep(Mob mob) {
+		Duel duel = DUELS.isEmpty() ? null : DUELS.get(mob);
+		if (duel == null || !(mob.level() instanceof ServerLevel level)) {
 			return;
 		}
-		double gap = MobCombat.gap(mob, target);
+		long now = level.getGameTime();
+		LivingEntity target = Comrades.target(mob);
+		if (now - duel.seen > ENGAGED_TICKS || target == null || !target.isAlive() || target.level() != level) {
+			return;
+		}
 		boolean shield = MobShields.guarding(mob) || mob.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS);
-		boolean heldBack = leaderWithBand(level, mob);
-		// its own blow is done: step out of reach, or start round to a side
-		if (ended && gap <= CIRCLE_GAP) {
-			boolean back = !shield && !reckless(mob) && now >= duel.nextBack && gap <= BACK_GAP
-				&& mob.getRandom().nextFloat() < (heldBack || careful(mob) ? BACK_CAREFUL : BACK_PLAIN);
-			Vec3 away = flat(mob.position().subtract(target.position()));
-			if (back && away != null && footing(level, mob, away, 1.6)) {
-				duel.nextBack = now + BACK_COOLDOWN;
-				mob.setDeltaMovement(away.scale(BACK_SPEED).add(0.0, BACK_UP, 0.0));
-				mob.syncVelocity = true;
-				mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
-			} else if (!shield) {
+		long blow = Blows.lastBlow(mob);
+		if (blow > duel.blow) {
+			// its own blow is done: round to a side
+			duel.blow = blow;
+			if (now - blow <= ENGAGED_TICKS && !shield && FightRules.on(mob, FightRules.CIRCLING)) {
 				duel.side = mob.getRandom().nextBoolean() ? 1.0 : -1.0;
 				duel.circleUntil = now + CIRCLE_MIN + mob.getRandom().nextInt(CIRCLE_MAX - CIRCLE_MIN + 1);
 			}
 		}
-		if (swinging) {
+		if (shield || mob.isNoAi() || mob.isPassenger() || !mob.onGround() || mob.isInWater() || Downed.isDowned(mob) || ClosingLunge.waiting(mob)
+			|| PowersCompat.striking(mob) || Blows.backing(mob) || FightStances.breathing(mob) || FightStances.edging(mob) || NpcDodge.rolling(mob)
+			|| FighterPosture.reeling(mob) || BossTurns.busy(mob)) {
 			return;
 		}
-		// round to a side between blows, facing the foe
-		if (now < duel.circleUntil && gap <= CIRCLE_GAP) {
-			Vec3 to = flat(target.position().subtract(mob.position()));
-			if (to != null) {
-				Vec3 across = new Vec3(-to.z, 0.0, to.x).scale(duel.side);
-				if (!footing(level, mob, across, 1.0)) {
-					duel.side = -duel.side;
-					across = across.scale(-1.0);
-				}
-				if (footing(level, mob, across, 1.0)) {
-					mob.setDeltaMovement(mob.getDeltaMovement().add(across.scale(CIRCLE_PUSH)));
-					mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
-				}
+		double gap = MobCombat.gap(mob, target);
+		if (now < duel.circleUntil) {
+			// between blows, facing the foe
+			if (gap <= CIRCLE_GAP) {
+				round(level, mob, target, duel, false);
 			}
+			return;
 		}
 		// (Hellish Quart picks, Andy, 2026-12-12: "Every skilled duellist circles") on the way in, round the foe, now one way and
 		// now the other, as Marta does; inside striking range it comes at you as before
-		if (now >= duel.circleUntil && !shield && gap > SPIRAL_IN && gap <= SPIRAL_GAP && skilled(mob) && mob.getSensing().hasLineOfSight(target)) {
+		BlockPos to = mob.getNavigation().getTargetPos();
+		if (gap > SPIRAL_IN && gap <= SPIRAL_GAP && skilled(mob) && to != null && to.closerToCenterThan(target.position(), HEADED)
+			&& mob.getSensing().hasLineOfSight(target) && FightRules.on(mob, FightRules.COMING_ROUND)) {
 			if (now >= duel.nextTurnAbout) {
 				duel.side = mob.getRandom().nextBoolean() ? 1.0 : -1.0;
 				duel.nextTurnAbout = now + SPIRAL_TURN_MIN + mob.getRandom().nextInt(SPIRAL_TURN_SPREAD + 1);
 			}
-			Vec3 to = flat(target.position().subtract(mob.position()));
-			if (to != null) {
-				Vec3 across = new Vec3(-to.z, 0.0, to.x).scale(duel.side);
-				if (!footing(level, mob, across, 1.0)) {
-					duel.side = -duel.side;
-					across = across.scale(-1.0);
-				}
-				if (footing(level, mob, across, 1.0)) {
-					mob.setDeltaMovement(mob.getDeltaMovement().add(across.scale(SPIRAL_PUSH)));
-					mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
-				}
-			}
+			round(level, mob, target, duel, true);
 		}
-		boolean opening = target instanceof Player player && now >= duel.nextPunish && opening(mob, player);
-		if (opening && gap < LUNGE_MIN) {
-			// up close: the guard comes down and the next swing comes quicker
-			duel.nextPunish = now + PUNISH_COOLDOWN;
-			MobShields.drop(mob);
-			MobCombat.quicken(mob);
-			MobCombat.hasten(mob);
+	}
+
+	/** Circle after a blow, or steer the approach round the foe while closing in. */
+	private static void round(ServerLevel level, Mob mob, LivingEntity target, Duel duel, boolean closing) {
+		Vec3 to = flat(target.position().subtract(mob.position()));
+		if (to == null) {
+			return;
 		}
-		// the closing blow: by chance, or at once at someone who gave it an opening
-		if (!heldBack && gap >= LUNGE_MIN && gap <= LUNGE_MAX && now >= duel.nextLunge && mob.getSensing().hasLineOfSight(target)
-			&& (opening || mob.getRandom().nextFloat() < LUNGE_CHANCE)) {
-			Vec3 to = flat(target.position().subtract(mob.position()));
-			if (to != null && Math.abs(target.getY() - mob.getY()) <= 2.0 && MobCombat.lunge(mob, target)) {
-				duel.nextLunge = now + LUNGE_COOLDOWN + mob.getRandom().nextInt(LUNGE_COOLDOWN_SPREAD);
-				if (opening) {
-					duel.nextPunish = now + PUNISH_COOLDOWN;
-				}
-				MobShields.drop(mob);
-				double speed = Math.clamp(gap * LUNGE_SPEED_PER_BLOCK, LUNGE_SPEED_MIN, LUNGE_SPEED_MAX);
-				mob.setDeltaMovement(to.scale(speed).add(0.0, LUNGE_UP, 0.0));
-				mob.syncVelocity = true;
-				mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
-				duel.wasSwinging = true;
+		Vec3 across = new Vec3(-to.z, 0.0, to.x).scale(duel.side);
+		Vec3 way = closing ? to.add(across.scale(SPIRAL_SIDE)).normalize() : across;
+		if (!footing(level, mob, way, 1.0)) {
+			across = across.scale(-1.0);
+			way = closing ? to.add(across.scale(SPIRAL_SIDE)).normalize() : across;
+			if (!footing(level, mob, way, 1.0)) {
+				return;
 			}
+			duel.side = -duel.side;
+		}
+		if (closing) {
+			// Navigation aims back at the next path node every tick. Turn the forward step itself
+			// while leaving the path, walking speed and any knockback alone.
+			if (mob.zza <= 0.0F || mob.xxa != 0.0F || mob.hurtTime > 0) {
+				return;
+			}
+			mob.setYRot((float) Math.toDegrees(Math.atan2(-way.x, way.z)));
+		} else {
+			mob.setDeltaMovement(mob.getDeltaMovement().add(way.scale(CIRCLE_PUSH)));
+		}
+		mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
+	}
+
+	/** Whether {@code mob}, its blow at {@code foe} just done, steps right out of reach (asked once a blow, by {@link Blows#space}). */
+	public static boolean stepsBack(ServerLevel level, Mob mob, LivingEntity foe) {
+		return FightRules.on(mob, FightRules.STEPPING_BACK) && ClosingLunge.fighter(mob) && !reckless(mob) && !mob.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS)
+			&& !MobShields.guarding(mob) && MobCombat.gap(mob, foe) <= BACK_GAP && !FightStances.breathing(mob) && !FriendlyBouts.in(mob.getUUID()) && !BossTurns.busy(mob)
+			&& mob.getRandom().nextFloat() < (careful(mob) || leaderWithBand(level, mob) ? BACK_CAREFUL : BACK_PLAIN);
+	}
+
+	/** {@code target} eating, drinking or with their back turned, within {@code mob}'s reach or a step of it: its guard comes down and its blow comes at once. */
+	public static void punish(Mob mob, LivingEntity target) {
+		// (not while they are still proof against another blow from the last: it would be spent for nothing)
+		if (!(target instanceof Player player) || player.damageCooldownTime > 10 || !FightRules.on(mob, FightRules.PUNISHING) || MobCombat.gap(mob, player) > Blows.hitReach(mob) + PUNISH_SPARE) {
+			return;
+		}
+		long now = mob.level().getGameTime();
+		if (now >= PUNISHED.getOrDefault(mob, Long.MIN_VALUE) && ClosingLunge.fighter(mob) && !ClosingLunge.waiting(mob) && !FightStances.breathing(mob)
+			&& !FriendlyBouts.in(mob.getUUID()) && opening(mob, player) && MobShields.hurry(mob)) {
+			PUNISHED.put(mob, now + PUNISH_COOLDOWN);
 		}
 	}
 
 	/** A player who has left themselves open to {@code mob}: eating or drinking, or with their back to it. */
-	static boolean opening(Mob mob, Player player) {
+	public static boolean opening(Mob mob, Player player) {
 		if (player.isCreative() || player.isSpectator() || !mob.getSensing().hasLineOfSight(player)) {
 			return false;
 		}
@@ -278,7 +256,7 @@ public final class Duellists {
 	}
 
 	/** A leader with at least {@link #BAND_SIZE} of his own side still fighting near him. */
-	private static boolean leaderWithBand(ServerLevel level, Mob mob) {
+	public static boolean leaderWithBand(ServerLevel level, Mob mob) {
 		if (!leader(mob)) {
 			return false;
 		}
@@ -287,11 +265,11 @@ public final class Duellists {
 			other -> other != mob && other.isAlive() && other.getTarget() != null && side.equals(Comrades.side(other))).size() >= BAND_SIZE;
 	}
 
-	/** Ground to stand on {@code reach} blocks along {@code way}: nothing in the way at the feet, something under them, no water. */
+	/** Ground to stand on {@code reach} blocks along {@code way}: nothing in the way at the feet, something under them, no water, no fire by it. */
 	public static boolean footing(ServerLevel level, Mob mob, Vec3 way, double reach) {
 		BlockPos at = BlockPos.containing(mob.getX() + way.x * reach, mob.getY() + 0.2, mob.getZ() + way.z * reach);
 		return level.getBlockState(at).getCollisionShape(level, at).isEmpty() && level.getFluidState(at).isEmpty()
-			&& !level.getBlockState(at.below()).getCollisionShape(level, at.below()).isEmpty();
+			&& !level.getBlockState(at.below()).getCollisionShape(level, at.below()).isEmpty() && !BreakOff.harmful(level, at);
 	}
 
 	/** {@code v} flattened and of length one, or null when it has no length on the ground. */
@@ -300,40 +278,42 @@ public final class Duellists {
 		return ground.lengthSqr() < 1.0E-4 ? null : ground.normalize();
 	}
 
-	/** The flinch: a hard blow from a player on a fighter that is winding up spoils the swing. */
+	/** Whether a fighter drawn back who has lost {@code harm} health since is put off its blow. Bosses never are. */
+	public static boolean flinches(Mob mob, float harm) {
+		return harm > 0.0F && !BossBars.boss(mob) && harm >= mob.getMaxHealth() * (WeaponForms.experienced(mob) ? FLINCH_VETERAN_SHARE : FLINCH_SHARE);
+	}
+
+	/** The flinch: a hard blow from a player's own hand puts off a fighter's next. */
 	private static void afterDamage(LivingEntity entity, DamageSource source, float base, float taken, boolean blocked) {
 		if (blocked || taken <= 0.0F || !(entity instanceof Mob mob) || !(mob.level() instanceof ServerLevel level) || !mob.isAlive()
-			|| !MobCombat.blowWithin(mob, MobCombat.MAX_SWING_TICKS) || BossBars.boss(mob)) {
+			|| !(source.getEntity() instanceof Player player) || source.getDirectEntity() != player || !FightRules.on(mob, FightRules.FLINCHING)) {
 			return;
 		}
-		if (!(source.getEntity() instanceof Player player) || source.getDirectEntity() != player) {
+		// (a lunge is spoiled by ClosingLunge itself)
+		if (BossBars.boss(mob) || ClosingLunge.busy(mob) || !ClosingLunge.fighter(mob) || Comrades.target(mob) == null
+			|| !flinches(mob, taken) && !Blows.twoHanded(player.getMainHandItem()) || !Blows.putOff(mob)) {
 			return;
 		}
-		float share = WeaponForms.experienced(mob) ? FLINCH_VETERAN_SHARE : FLINCH_SHARE;
-		if (!Boolean.TRUE.equals(BetterCombatBridge.twoHanded(player.getMainHandItem())) && taken < mob.getMaxHealth() * share) {
-			return;
+		if (PowersCompat.striking(mob)) {
+			PowersCompat.stun(mob, STROKE_STUN);
 		}
-		MobCombat.checkBlow(mob);
 		level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, mob.getSoundSource(), 0.8F, 0.7F);
 		level.sendParticles(ParticleTypes.CRIT, mob.getX(), mob.getY(0.7), mob.getZ(), 6, 0.2, 0.2, 0.2, 0.1);
 	}
 
-	/** A chief or raid captain killed by a player: those of his side near enough to see it are tried ({@link #nerve}). */
+	/** A raid captain killed by a player: those of his side near enough to see it are tried ({@link #nerve}). */
 	private static void afterDeath(LivingEntity entity, DamageSource source) {
-		if (!(entity instanceof Mob fallen) || !(fallen.level() instanceof ServerLevel level) || !(source.getEntity() instanceof ServerPlayer killer)) {
-			return;
-		}
-		boolean chief = fallen instanceof Folk folk && folk.leader() && folk.style() == FactionType.BARBARIAN
-			|| fallen instanceof Raider raider && raider.isCaptain();
-		if (!chief) {
+		// (by the flag alone: his banner, the other half of a captain, has dropped by now)
+		if (!(entity instanceof Raider fallen) || !fallen.isPatrolLeader() || !(fallen.level() instanceof ServerLevel level)
+			|| !(source.getEntity() instanceof ServerPlayer killer) || !FightRules.on(fallen, FightRules.LOSING_HEART)) {
 			return;
 		}
 		String side = Comrades.side(fallen);
-		long now = level.getGameTime();
-		for (Mob other : level.getEntitiesOfClass(Mob.class, fallen.getBoundingBox().inflate(NERVE_RANGE),
+		for (PathfinderMob other : level.getEntitiesOfClass(PathfinderMob.class, fallen.getBoundingBox().inflate(NERVE_RANGE),
 			m -> m != fallen && m.isAlive() && !leader(m) && side.equals(Comrades.side(m)))) {
-			if (other.getRandom().nextFloat() < nerve(other)) {
-				Will.flee(other, killer, now, NERVE_FLEE_TICKS);
+			if (!Bloodshed.routed(other) && !Dread.frightened(other) && !Downed.isDowned(other) && !Drummers.heartened(other)
+				&& other.getRandom().nextFloat() < nerve(other)) {
+				Bloodshed.rout(level, other, killer);
 			}
 		}
 	}

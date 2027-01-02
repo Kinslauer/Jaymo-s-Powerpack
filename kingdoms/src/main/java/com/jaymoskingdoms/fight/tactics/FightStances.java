@@ -66,7 +66,7 @@ public final class FightStances {
 	private static final Identifier SLOW_ID = JaymosKingdoms.id("fight_stance_slow");
 
 	private static final class State {
-		boolean near;
+		boolean near, edging;
 		long breatherUntil, nextBreather, edgeUntil, nextEdge;
 		double side = 1.0;
 	}
@@ -92,6 +92,12 @@ public final class FightStances {
 	public static boolean breathing(Mob mob) {
 		State s = STATES.get(mob);
 		return s != null && mob.level().getGameTime() < s.breatherUntil;
+	}
+
+	/** Whether {@code mob} is going round the edge of its reach before it comes in. */
+	public static boolean edging(Mob mob) {
+		State s = STATES.get(mob);
+		return s != null && s.edging;
 	}
 
 	/** Whether {@code mob} stands in its stance: its foe within reach and {@link #NEAR_SPARE}. */
@@ -171,6 +177,7 @@ public final class FightStances {
 				edging = true;
 			}
 		}
+		s.edging = edging;
 		if (breathing) {
 			mob.getNavigation().stop();
 			mob.getLookControl().setLookAt(foe, 30.0F, 30.0F);

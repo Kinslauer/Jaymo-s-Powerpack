@@ -229,6 +229,12 @@ public final class BossTurns {
 		return false;
 	}
 
+	/** Whether {@code mob} is turning, winding up its shove, or standing dying: no other move of its own meanwhile. */
+	public static boolean busy(Mob mob) {
+		Turn turn = TURNS.get(mob);
+		return DYING.containsKey(mob) || turn != null && (turn.shoveAt > 0 || mob.level().getGameTime() < turn.holdUntil);
+	}
+
 	private static void tick(MinecraftServer server) {
 		if (!DYING.isEmpty()) {
 			for (Map.Entry<Mob, Dying> entry : new ArrayList<>(DYING.entrySet())) {
@@ -300,7 +306,7 @@ public final class BossTurns {
 			return;
 		}
 		LivingEntity target = mob.getTarget();
-		if (now >= turn.nextShove && target != null && target.isAlive() && mob.onGround() && mob.distanceTo(target) <= reach) {
+		if (now >= turn.nextShove && !com.jaymoskingdoms.fight.tactics.ClosingLunge.busy(mob) && target != null && target.isAlive() && mob.onGround() && mob.distanceTo(target) <= reach) {
 			turn.shoveAt = now + SHOVE_WINDUP;
 			MobCombat.tell(level, mob, true);
 			level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 1.2F, 0.8F);

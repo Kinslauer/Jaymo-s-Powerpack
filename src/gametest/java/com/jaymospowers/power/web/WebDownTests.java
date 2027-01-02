@@ -69,7 +69,7 @@ public final class WebDownTests {
 		});
 	}
 
-	@GameTest(maxTicks = 420)
+	@GameTest(environment = "jaymospowers-test:web_limp", maxTicks = 420)
 	public void aLimpFoeStaysDownTillItsCutFree(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		Mob foe = husk(helper);
@@ -83,9 +83,33 @@ public final class WebDownTests {
 			});
 		}
 		helper.runAfterDelay(61, () -> check(helper, WebDown.held(foe), "landed, it's webbed there"));
+		// (should it ever come loose by itself, how it was in the last ticks before says why: dragged off its spot, alight or cut)
+		Vec3[] strapped = {null};
+		String[] last = {"", "", "never"};
+		helper.onEachTick(() -> {
+			if (!last[2].equals("never")) {
+				return;
+			}
+			boolean held = WebDown.held(foe);
+			if (held && strapped[0] == null) {
+				strapped[0] = foe.position();
+			}
+			if (strapped[0] != null) {
+				last[0] = last[1];
+				last[1] = String.format(java.util.Locale.ROOT, "%.2f blocks from %s, speed %s, layers %d, health %.1f, alight %s, limp %s, in hand %s, hurt by %s, land round it loaded %s",
+					foe.position().distanceTo(strapped[0]), strapped[0], foe.getDeltaMovement(), Webbed.layers(foe), foe.getHealth(), foe.isOnFire(),
+					KitchenCompat.limpMob(foe), KitchenCompat.heldLimp(foe), foe.getLastDamageSource(),
+					level.hasChunksAt(foe.blockPosition().offset(-2, 0, -2), foe.blockPosition().offset(2, 0, 2)));
+				if (!held) {
+					last[2] = "tick " + helper.getTick();
+				}
+			}
+		});
 		helper.runAfterDelay(230, () -> {
 			// (a body gets up within 140 ticks by itself)
-			check(helper, WebDown.held(foe) && KitchenCompat.limpMob(foe), "still lying there");
+			check(helper, WebDown.held(foe), "web released early at " + foe.position() + ", alive=" + foe.isAlive() + ", layers=" + Webbed.layers(foe)
+				+ "; loose at " + last[2] + ": " + last[1] + "; the tick before: " + last[0]);
+			check(helper, KitchenCompat.limpMob(foe), "stood up while still webbed");
 			cutFree(level, foe);
 		});
 		// (soon if it lies still, and one still rocking a little by the longest a body ever lies)

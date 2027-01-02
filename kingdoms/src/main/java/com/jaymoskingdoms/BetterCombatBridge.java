@@ -152,7 +152,7 @@ public final class BetterCombatBridge {
 	}
 
 	/** {@code mob} lets down the guard {@link #fight} had it raise. */
-	static void standDown(Mob mob) {
+	public static void standDown(Mob mob) {
 		if (Core.RELEASE != null) {
 			try {
 				Core.RELEASE.invokeExact(mob);
@@ -309,7 +309,8 @@ public final class BetterCombatBridge {
 		return Comrades.target(mob) == foe && ordinary(mob, foe);
 	}
 
-	static boolean ordinary(Mob mob, LivingEntity foe) {
+	/** Whether {@code mob} may strike {@code foe} in an ordinary fight: both free to, and not of one side. */
+	public static boolean ordinary(Mob mob, LivingEntity foe) {
 		return safe(mob, foe) && foes(mob, foe);
 	}
 

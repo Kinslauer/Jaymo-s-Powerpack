@@ -1,6 +1,8 @@
 package com.jaymoskingdoms.mixin;
 
+import com.jaymoskingdoms.bosses.Duellists;
 import com.jaymoskingdoms.fight.tactics.Blows;
+import com.jaymoskingdoms.fight.tactics.ClosingLunge;
 import com.jaymoskingdoms.fight.tactics.CreedTactics;
 import com.jaymoskingdoms.fight.tactics.MobCombat;
 import com.jaymoskingdoms.fight.tactics.MobShields;
@@ -58,8 +60,16 @@ abstract class MeleeAttackGoalMixin {
 			ci.cancel();
 			return;
 		}
+		// its foe eating, or with their back turned, and close: the guard comes down and the blow comes at once
+		Duellists.punish(this.mob, target);
 		// (0.7.105) a shield held up: no blow until it comes down (MobShields)
 		if (MobShields.guard(this.mob, target)) {
+			ci.cancel();
+			return;
+		}
+		Duellists.engaged(this.mob);
+		// a foe who stands off: now and then it leaps in at them
+		if (ClosingLunge.consider(this.mob, target)) {
 			ci.cancel();
 			return;
 		}
@@ -71,6 +81,10 @@ abstract class MeleeAttackGoalMixin {
 		// (sh-counter) a blow just taken on its shield: its own comes at once
 		if (MobShields.countering(this.mob)) {
 			this.ticksUntilNextAttack = 0;
+		}
+		// (a hard blow has put its next off: Powers' strokes, which don't ask Blows, wait for this)
+		if (Blows.held(this.mob)) {
+			this.ticksUntilNextAttack = Math.max(this.ticksUntilNextAttack, 1);
 		}
 		boolean armed = PowersCompat.armedFighter(this.mob);
 		// (ml-crit) never sooner than a full charge, and a heavy weapon's blow may wait for the fall of a jump (one who fights

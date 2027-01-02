@@ -246,10 +246,16 @@ public final class NpcArts {
 		}
 	}
 
+	/** Whether {@code mob} is winding up a charge or a throw, or in its charge. */
+	static boolean busy(Mob mob) {
+		Arts arts = ARTS.get(mob);
+		return arts != null && (arts.chargeGoes >= 0 || arts.charging > 0 || arts.throwGoes >= 0);
+	}
+
 	private static void consider(ServerLevel level, PathfinderMob mob) {
 		LivingEntity target = mob.getTarget();
 		if (target == null || !target.isAlive() || target.level() != level || Downed.isDowned(mob) || Downed.isDowned(target)
-			|| GuardDrills.sparring(mob, target) || MobCombat.swinging(mob) || FightStances.breathing(mob)
+			|| GuardDrills.sparring(mob, target) || MobCombat.swinging(mob) || ClosingLunge.busy(mob) || FightStances.breathing(mob)
 			|| level.getRandom().nextFloat() >= CHANCE) {
 			return;
 		}

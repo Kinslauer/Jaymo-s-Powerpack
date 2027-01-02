@@ -82,6 +82,11 @@ public final class MatchlockMenTests {
 		}
 		final var foe = helper.spawn(net.minecraft.world.entity.EntityTypes.IRON_GOLEM, new BlockPos(3, 1, 7));
 		foe.setNoAi(true);
+		// OffRoofs can move a spawn onto the lid of the room. Put both sides on the firing floor.
+		final var target = helper.absoluteVec(new net.minecraft.world.phys.Vec3(3.5, 1, 7.5));
+		foe.snapTo(target.x, target.y, target.z, 180.0F, 0.0F);
+		// Lit up, whatever the hour or the light in a room just built: nobody makes out a foe this far off in the dark (NightLights).
+		foe.setGlowingTag(true);
 		final Villager[] men = new Villager[3];
 		final int[] had = new int[3];
 		final long began = level.getGameTime();
@@ -89,6 +94,10 @@ public final class MatchlockMenTests {
 		for (int i = 0; i < 3; i++) {
 			final Villager v = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(1 + i * 2, 1, 1));
 			v.setNoAi(true);
+			v.setAge(0);
+			final var at = helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5 + i * 2, 1, 1.5));
+			v.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+			check(helper, v.hasLineOfSight(foe), "gunner %s cannot see the target at the start: %s", i, state(v, foe));
 			EarlyGuns.hand(level, v, EarlyGuns.Issue.ARQUEBUS);
 			v.addTag(MatchlockLine.TAG);
 			v.setTarget(foe);

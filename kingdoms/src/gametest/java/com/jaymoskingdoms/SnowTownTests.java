@@ -157,6 +157,16 @@ public final class SnowTownTests {
 		final Method packed = kitchen("SnowHooks").getMethod("snowUnder", ServerLevel.class, BlockPos.class);
 		// (they may take a few steps of their own first)
 		final Vec3[] spot = {child.position()};
+		// (what had them up early, if anything did: by the check it may have passed)
+		final String[] up = {"still lying"};
+		helper.onEachTick(() -> {
+			if (helper.getTick() > 20 && helper.getTick() <= 60 && up[0].equals("still lying") && !SnowYards.lying(child)) {
+				up[0] = "up by tick " + helper.getTick() + ", removed " + child.getRemovalReason() + ", health " + child.getHealth() + ", hurt " + child.hurtTime + " by " + child.getLastDamageSource()
+					+ ", aware " + StreetFolk.aware(child, null) + ", afraid " + Frights.afraid(child.getUUID()) + " to " + Frights.runningTo(child.getUUID()) + ", panicking " + McaCompat.panicking(child)
+					+ ", target " + Comrades.target(child) + ", downed " + Downed.isDowned(child) + ", bound " + Captives.bound(child) + ", riding " + child.getVehicle()
+					+ ", at " + helper.relativeVec(child.position());
+			}
+		});
 		helper.runAfterDelay(20, () -> {
 			// (back in the middle: those steps can take them to the snow's edge, where there's no room to lie)
 			child.snapTo(spot[0]);
@@ -165,7 +175,7 @@ public final class SnowTownTests {
 				helper.getLevel().canSeeSky(child.blockPosition().above()));
 		});
 		helper.runAfterDelay(60, () -> {
-			check(helper, SnowYards.lying(child) && child.getPose() == Pose.SLEEPING, "on their back (%s)", child.getPose());
+			check(helper, SnowYards.lying(child) && child.getPose() == Pose.SLEEPING, "on their back (%s; %s)", child.getPose(), up[0]);
 			check(helper, child.position().with(Direction.Axis.Y, spot[0].y).distanceTo(spot[0]) < 1.5, "where they lay down (%s, not %s)", child.position(), spot[0]);
 		});
 		helper.runAfterDelay(200, step(helper, () -> {
