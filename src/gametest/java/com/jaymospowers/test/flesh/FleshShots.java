@@ -279,6 +279,11 @@ public class FleshShots implements FabricClientGameTest {
 			if (shover.has("off")) {
 				this.server.runCommand("item replace entity @p weapon.offhand with " + shover.get("off").getAsString());
 			}
+			if (shover.has("items")) {
+				for (Map.Entry<String, JsonElement> item : shover.getAsJsonObject("items").entrySet()) {
+					this.server.runCommand("item replace entity @p " + item.getKey() + " with " + item.getValue().getAsString());
+				}
+			}
 			this.server.runOnServer(s -> {
 				final double angle = Math.toRadians(number(shover, "from", 0)), gap = number(shover, "gap", 1.5);
 				final double x = stand.x - Math.sin(angle) * gap, z = stand.z + Math.cos(angle) * gap;

@@ -1,20 +1,15 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "9d492c513b4acaffefa27faf83b58c0ff3c4f1ca",
+ "new": "b7abcf295c8fd39e90018cbb66c09bbc14e9d5d8",
  "cases": [
-  "f_horse_side",
-  "f_cow_side",
-  "f_wolf_side",
-  "f_horse_stairs",
-  "c_shield_bash",
-  "a_kick_stairs",
-  "g_sneak_bare",
-  "g_bash_husk"
+  "w_greatsword_epic",
+  "w_sneak_epic",
+  "w_coat_epic",
+  "w_two_epic",
+  "w_sneak_immersive",
+  "w_sneak_officer",
+  "g_sneak_fantasy"
  ],
- "cases_per_job": 4,
- "time": {
-  "rounds": 3,
-  "machines": 2
- }
+ "cases_per_job": 4
 }
