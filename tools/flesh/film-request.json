@@ -3,13 +3,12 @@
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
  "new": "e08339e87fbcf935199db1cede21005024b723f1",
  "cases": [
-  "g_limp_sword",
-  "w_cloak_limp",
-  "w_backpack_limp",
-  "y_suit_limp",
-  "g_wyrm_fast",
-  "g_wyrm_sprint",
-  "m_epic_greatsword_limp"
+  "x_walk_villager",
+  "x_walk_witch",
+  "x_walk_piglin",
+  "x_fall_golem",
+  "x_fall_frog",
+  "x_fall_piglet"
  ],
  "cases_per_job": 3
 }

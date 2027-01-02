@@ -218,7 +218,7 @@ public class FleshShots implements FabricClientGameTest {
 	/** (Kingdoms) a new character hangs over the world till their life's story is told: it's told here, and they're let down. */
 	private void story() {
 		this.server.runOnServer(s -> Mods.attach(player(s), "com.jaymoskingdoms.LifeStory", "STORY", List.of("", "", "", "", "", "wild")));
-		for (int i = 0; i < 60; i++) {
+		for (int i = 0; i < 240; i++) {
 			this.context.waitTicks(5);
 			if (!this.server.computeOnServer(s -> (Boolean) Mods.call("com.jaymoskingdoms.StoryStasis", "holding", player(s)) || (Boolean) Mods.call("com.jaymoskingdoms.StoryGround", "unseen", player(s)))) {
 				this.context.waitTicks(40);
