@@ -14,8 +14,10 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
+import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
+import java.util.UUID;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -56,6 +58,8 @@ public final class BalanceClient {
 	private static final float IN = 0.5F, OUT = 1.0F / 6.0F, BACK = 0.34F;
 	/** How fast the arms go to, and from, a guard or a swing, a tick. */
 	private static final float ARMS = 0.25F;
+	/** The same for arms folded on the chest, which have further to go; and how fast they come out of the fold, a tick. */
+	private static final float FOLDED_ARMS = 1.0F / 6.0F, OPENS = 1.0F / 6.0F;
 	/** It's over once it has stood steady this long (ticks), and at the latest this long after the reel was to end. */
 	private static final int STEADY = 3, LATEST = 80;
 	/** Fighting for its balance less than this is standing steady. */
@@ -99,6 +103,7 @@ public final class BalanceClient {
 		final BalanceBody body;
 		final Build build;
 		final int id;
+		final UUID who;
 		/** Goes on over a scene's pose: a film asked for it. */
 		boolean overScene;
 		/** Nothing to draw it on: a model with no legs we know. Gone at the next tick. */
@@ -108,8 +113,14 @@ public final class BalanceClient {
 		private final RagdollGround ground;
 		private int tickCount, since, reel, calm, stood, walked, left, sound = MENDED;
 		private double x, y, z, pace, paceFrom;
-		private float weight, weightO, gate = 1.0F, gateO = 1.0F, arms, armsO;
-		private boolean hid, armsSeen, armsBusy;
+		private float weight, weightO, gate = 1.0F, gateO = 1.0F, open, openO, thrown, thrownO;
+		/** The right arm and the left: how far each is left to what it's at, now and a tick ago, and how far it's to be. */
+		private final float[] arms = new float[2], armsO = new float[2], armsTo = new float[2];
+		private boolean hid, armsSeen;
+		/** How its arms were last drawn, if it's one that folds them. */
+		final BalanceDraw.Held held = new BalanceDraw.Held();
+		/** Its model folds its arms on its chest. */
+		boolean folds;
 
 		/** When its latest pose is the one to be drawn ({@link ClientRagdolls#clock}). */
 		double until;
@@ -119,6 +130,7 @@ public final class BalanceClient {
 			this.build = Build.of(height, width).pixel(BalanceDraw.pixel(entity, height));
 			this.body = new BalanceBody(this.build, seed);
 			this.id = entity.getId();
+			this.who = entity.getUUID();
 			this.body.place(entity.getX(), entity.getY(), entity.getZ(), entity.yBodyRot);
 			// who falls is the server's say
 			this.body.mayFall(false);
@@ -149,7 +161,8 @@ public final class BalanceClient {
 				if (Math.abs(stride) > 0.1F) {
 					// (its arms swing with them, and have to come from there)
 					this.armsSeen = true;
-					this.arms = this.armsO = 1.0F;
+					Arrays.fill(this.arms, 1.0F);
+					Arrays.fill(this.armsO, 1.0F);
 				}
 			}
 			this.body.shove(vx, vy, vz, height);
@@ -208,14 +221,31 @@ public final class BalanceClient {
 				this.shownCatching = false;
 			}
 			boolean over = !this.catching && !this.quiet || entity.isCrouching();
+			eases(over);
+			return !over || this.weight > 0.0F;
+		}
+
+		/** What comes in and goes out of the pose this tick. */
+		private void eases(boolean over) {
 			this.weightO = this.weight;
 			this.weight = Mth.clamp(this.weight + (over ? -OUT : this.quiet ? SET : IN), 0.0F, 1.0F);
 			this.gateO = this.gate;
 			this.gate = this.hid ? 0.0F : Math.min(1.0F, this.gate + BACK);
 			this.hid = false;
-			this.armsO = this.arms;
-			this.arms = Mth.clamp(this.arms + (this.armsBusy ? ARMS : -ARMS), 0.0F, 1.0F);
-			return !over || this.weight > 0.0F;
+			float step = this.folds ? FOLDED_ARMS : ARMS;
+			for (int i = 0; i < 2; i++) {
+				this.armsO[i] = this.arms[i];
+				this.arms[i] += Mth.clamp((this.quiet ? 1.0F : this.armsTo[i]) - this.arms[i], -step, step);
+			}
+			// (the engine hands the legs back the moment it stands at rest, as they're then where the game has them: the arms aren't)
+			this.thrownO = this.thrown;
+			this.thrown = Math.max(share(1.0F), this.thrown - OUT);
+			this.openO = this.open;
+			if (this.weight <= 0.0F || Math.min(this.arms[0], this.arms[1]) >= 1.0F) {
+				this.open = 0.0F;
+			} else if (!this.quiet) {
+				this.open = Math.min(1.0F, this.open + OPENS);
+			}
 		}
 
 		/** How much of the pose shows this frame (0 to 1). */
@@ -223,6 +253,11 @@ public final class BalanceClient {
 			float share = Mth.lerp(partial, this.weightO, this.weight) * Mth.lerp(partial, this.gateO, this.gate);
 			// a sound body that simply walks on is given back to the game's walk by the engine; a hurt one keeps its own steps
 			return this.sound < MENDED ? share : Math.min(share, this.body.share(partial));
+		}
+
+		/** The same for the arms, which go back to the game's own pose little by little. */
+		float thrown(float partial) {
+			return Mth.lerp(partial, this.thrownO, this.thrown);
 		}
 
 		/** Nothing of it shows, this tick or the last. */
@@ -233,18 +268,33 @@ public final class BalanceClient {
 		/** Another pose has the body this frame: this one is gone at once, and eases back in when that lets go. */
 		void hide() {
 			this.hid = true;
-			this.gate = this.gateO = 0.0F;
+			this.gate = this.gateO = this.thrown = this.thrownO = 0.0F;
 		}
 
-		/** How far the arms are left to whatever they're at (0 to 1): a guard, a swing ({@code busy} this frame), or nothing much. */
-		float arms(boolean busy, float partial) {
-			busy |= this.quiet;
-			this.armsBusy = busy;
-			if (!this.armsSeen) {
-				this.armsSeen = true;
-				this.arms = this.armsO = busy ? 1.0F : 0.0F;
+		/** How far (0 to 1) the right arm and the left are at something this frame: a guard, a swing, a weapon held up. */
+		void busy(float right, float left) {
+			this.armsTo[0] = right;
+			this.armsTo[1] = left;
+			for (int i = 0; i < 2 && !this.armsSeen; i++) {
+				this.arms[i] = this.armsO[i] = this.quiet ? 1.0F : this.armsTo[i];
 			}
-			return Mth.lerp(partial, this.armsO, this.arms);
+			this.armsSeen = true;
+		}
+
+		/** How far an arm is left to whatever it's at (0 to 1). */
+		float arm(boolean right, float partial) {
+			int i = right ? 0 : 1;
+			return Mth.lerp(partial, this.armsO[i], this.arms[i]);
+		}
+
+		/** How far arms folded on the chest are out of the fold (0 to 1). */
+		float open(float partial) {
+			return Mth.lerp(partial, this.openO, this.open);
+		}
+
+		/** How far they're out with all the rest that shows, as this body goes limp. */
+		float opened() {
+			return BalanceDraw.smooth(this.thrown * (1.0F - Math.max(this.arms[0], this.arms[1]))) * BalanceDraw.smooth(this.open);
 		}
 	}
 
@@ -330,30 +380,16 @@ public final class BalanceClient {
 		return track != null ? track : left;
 	}
 
-	/** As {@link #leaving}, for the corpse of a body that died catching its balance: the nearest one gone from about there. */
-	static @Nullable Track died(double x, double y, double z) {
-		Track found = null;
-		double nearest = ABOUT * ABOUT;
+	/** As {@link #leaving}, for the corpse of the body called {@code who}, which died catching its balance. */
+	static @Nullable Track died(UUID who) {
 		for (Int2ObjectMap<Track> tracks : List.of(LEFT, TRACKS)) {
 			for (Track track : tracks.values()) {
-				double d = (track.x - x) * (track.x - x) + (track.z - z) * (track.z - z);
-				if (d < nearest && Math.abs(track.y - y) < 2.0 * ABOUT && (d < THERE * THERE || !alive(track.id))) {
-					nearest = d;
-					found = track;
+				if (track.who.equals(who)) {
+					return leaving(track.id);
 				}
 			}
 		}
-		return found == null ? null : leaving(found.id);
-	}
-
-	/** A corpse is no further from where its body was drawn (blocks): one flying off is a few ticks ahead of that on the server. */
-	static final double ABOUT = 2.75;
-	/** Nearer than this it's the same body even if the word of its death hasn't come yet: two can't stand in one spot. */
-	static final double THERE = 0.2;
-
-	static boolean alive(int id) {
-		Minecraft minecraft = Minecraft.getInstance();
-		return minecraft.level != null && minecraft.level.getEntity(id) instanceof LivingEntity entity && !entity.isDeadOrDying();
+		return null;
 	}
 
 	private static void clear() {

@@ -45,10 +45,16 @@ public final class RisePose {
 	 * own scale; and the ragdoll it gets up from ({@code lay}; null for none) with how much of that pose is
 	 * still in it ({@code lies}, 1 to 0), and how far the right and the left arm are turned out of the ground and the body ({@link #ground}).
 	 * {@code beast}: one of a body on its own four legs, once {@link #ground} has worked it out. {@code steady}: how the body's limbs
-	 * were drawn up to now, null if nobody knows, and {@code now}: when this is (ticks).
+	 * were drawn up to now, null if nobody knows, and {@code now}: when this is (ticks). {@code folds}: whether the model it was last
+	 * drawn on folds its arms on its chest once it's up.
 	 */
 	public record Frame(GetUp.Rise rise, float age, float size, float bodyRot, float width, float height, float ageInTicks,
-		float scale, @Nullable RagdollPose lay, float lies, Quaternionf[] raised, @Nullable BeastRise[] beast, @Nullable SteadyLimbs steady, double now) {
+		float scale, @Nullable RagdollPose lay, float lies, Quaternionf[] raised, @Nullable BeastRise[] beast, @Nullable SteadyLimbs steady, double now, boolean[] folds) {
+		Frame(GetUp.Rise rise, float age, float size, float bodyRot, float width, float height, float ageInTicks, float scale,
+			@Nullable RagdollPose lay, float lies, Quaternionf[] raised, @Nullable BeastRise[] beast, @Nullable SteadyLimbs steady, double now) {
+			this(rise, age, size, bodyRot, width, height, ageInTicks, scale, lay, lies, raised, beast, steady, now, new boolean[1]);
+		}
+
 		Frame(GetUp.Rise rise, float age, float size, float bodyRot, float width, float height, float ageInTicks, float scale,
 			@Nullable RagdollPose lay, float lies, Quaternionf[] raised) {
 			this(rise, age, size, bodyRot, width, height, ageInTicks, scale, lay, lies, raised, new BeastRise[1], null, 0.0);
@@ -423,7 +429,8 @@ public final class RisePose {
 	/** Limb {@code i}'s fold (arms, then legs) as drawn: the rise's own ({@code bends}) out of how it lay. */
 	private static float bend(Frame frame, float[] bends, int i) {
 		float lay = frame.lay() == null ? 0.0F : frame.lay().shape == com.jaymoskitchen.ragdoll.RagdollRig.Shape.HUMANOID ? frame.lay().fold(i + 1) : 0.0F;
-		return LimbFolds.works() ? Mth.lerp(frame.lies(), bends[i] * (i < 2 ? mine(frame) : legs(frame)), lay) : 0.0F;
+		float mine = i < 2 ? mine(frame) : legs(frame), own = i < 2 && frame.folds()[0] ? BalanceDraw.TUCKED : 0.0F;
+		return LimbFolds.works() ? Mth.lerp(frame.lies(), Mth.lerp(mine, own, bends[i]), lay) : 0.0F;
 	}
 
 	/** How far the right or left elbow of a body getting up is drawn folded (radians), 0 if it isn't: what its hand holds goes with it. */
@@ -654,13 +661,18 @@ public final class RisePose {
 			return;
 		}
 		if (frame.rise().person()) {
-			if (legs(frame) > 0.0F && RagdollPose.unfoldArms(root)) {
+			boolean folded = legs(frame) > 0.0F && RagdollPose.unfoldArms(root), plain = !frame.rise().chosen() && !frame.rise().hoisted();
+			frame.folds()[0] = folded && plain;
+			if (folded && !plain) {
 				// (folded again once it's up: the arms come up to where they are then)
 				for (int i = 1; i < 3; i++) {
 					root.getChild(LIMBS[i]).setRotation(FOLDED_ARMS, 0.0F, 0.0F);
 				}
 			}
 			limbs(root, frame);
+			if (frame.folds()[0]) {
+				fold(root, frame);
+			}
 			for (int i = 1; i < 3 && frame.lay() == null; i++) {
 				if (root.hasChild(LIMBS[i])) {
 					ModelPart arm = root.getChild(LIMBS[i]);
@@ -685,6 +697,32 @@ public final class RisePose {
 					BalanceDraw.turn(root.getChild(LIMBS[i]), i == 1 || i == 2 ? turn.premul(frame.raised()[i - 1]) : turn);
 				}
 			}
+			if (frame.rise().person() && mine(frame) > 0.0F) {
+				Vector3f up = body(frame).getNormalizedRotation(new Quaternionf()).transformInverse(new Vector3f(0.0F, 1.0F, 0.0F)).mul(-1.0F, -1.0F, 1.0F);
+				for (int i = 1; i < 3; i++) {
+					if (root.hasChild(LIMBS[i])) {
+						ModelPart arm = root.getChild(LIMBS[i]);
+						arm.x += (i == 1 ? -1.0F : 1.0F) * Apart.out(root, i, BalanceDraw.turn(arm), up) * mine(frame);
+					}
+				}
+			}
+		}
+	}
+
+	/** The arms of one that folds them on its chest once it's up: they go there as the rise lets go of them. */
+	private static void fold(ModelPart root, Frame frame) {
+		float mine = mine(frame);
+		float[] turns = new float[15];
+		limbs(frame, root, turns, new float[4]);
+		for (int i = 1; i < 3; i++) {
+			ModelPart arm = root.getChild(LIMBS[i]);
+			var rest = arm.getInitialPose();
+			Vector3f at = new Vector3f();
+			Quaternionf turn = new Quaternionf();
+			BalanceDraw.tuck(root, i == 1, at, turn);
+			at.lerp(new Vector3f(rest.x(), rest.y(), rest.z()), mine);
+			arm.setPos(at.x, at.y, at.z);
+			BalanceDraw.turn(arm, turn.slerp(turn(turns, i), mine));
 		}
 	}
 

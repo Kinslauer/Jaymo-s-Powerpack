@@ -8,6 +8,7 @@ import com.jaymoskitchen.ragdoll.RagdollSnapshot;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.Iterator;
+import java.util.UUID;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -86,6 +87,8 @@ public final class ClientRagdolls {
 
 		/** Its entity (for which side it lies on when neither is clearly up, see RagdollRig#tie). */
 		final int id;
+		/** Who it is, or was when alive if it's a corpse; null if that isn't known. */
+		@Nullable UUID who;
 		/**
 		 * (Andy 2026-12-01: "sheep bodies should roll on the opposite axis") Times its corpse has been rolled over (-1 not seen
 		 * yet), and a roll being drawn: ticks into it (-1 none) and the side that was up when it started.
@@ -98,6 +101,17 @@ public final class ClientRagdolls {
 			this.before = new double[rig.count * 3];
 			this.now = new double[rig.count * 3];
 			this.steady = new SteadyLimbs(rig);
+		}
+
+		/** How much of arms folded on the chest was in it as it went limp (0 to 1), when that was ({@link #clock}), and how long it takes to go (ticks). */
+		private float tucked;
+		private double tuckedAt;
+		private static final float UNTUCKS = 6.0F;
+
+		/** It begins to lie limp now, its arms that far in the fold, if it's one that folds them. */
+		private void tucks(float much) {
+			tucked = much;
+			tuckedAt = clock;
 		}
 
 		/** Its points as they're drawn. */
@@ -310,6 +324,7 @@ public final class ClientRagdolls {
 		void steadies(RagdollPose pose, float partialTicks) {
 			pose.steady = steady;
 			pose.time = clock + partialTicks;
+			pose.tucked = tucked * (1.0F - BalanceDraw.smooth((float) (pose.time - tuckedAt) / UNTUCKS));
 		}
 
 		/** What is left of the rest of the balance's pose, for a body on four legs. */
@@ -601,6 +616,7 @@ public final class ClientRagdolls {
 		}
 		if (track == null || !snapshot.fits(track.rig)) {
 			track = new Track(snapshot.rig(), id);
+			track.who = who(id);
 			if (Minecraft.getInstance().level != null && Minecraft.getInstance().level.getEntity(id) instanceof CorpseEntity corpse) {
 				track.rolls = corpse.rolls();
 			}
@@ -619,6 +635,7 @@ public final class ClientRagdolls {
 			if (snapshot.asleep()) {
 				track.onSide();
 			}
+			track.tucks(snapshot.asleep() ? 0.0F : 1.0F);
 			if (!goesOn(track)) {
 				handOver(id, track);
 			}
@@ -628,6 +645,7 @@ public final class ClientRagdolls {
 			System.arraycopy(track.now, 0, track.before, 0, track.now.length);
 			track.steady.take(track.now, true);
 			track.bend(snapshot.bendRadians(), true);
+			track.tucks(snapshot.asleep() ? 0.0F : 1.0F);
 			handOver(id, track);
 		} else {
 			System.arraycopy(track.now, 0, track.before, 0, track.now.length);
@@ -646,11 +664,13 @@ public final class ClientRagdolls {
 		Track track = TRACKS.get(id);
 		if (track == null || track.rig.shape != body.rig.shape || track.rig.count != body.rig.count) {
 			track = new Track(body.rig, id);
+			track.who = who(id);
 			TRACKS.put(id, track);
 			copy(track.now, body);
 			System.arraycopy(track.now, 0, track.before, 0, track.now.length);
 			track.steady.take(track.now, true);
 			track.bend(body.bends(), true);
+			track.tucks(1.0F);
 			handOver(id, track);
 		} else {
 			System.arraycopy(track.now, 0, track.before, 0, track.now.length);
@@ -667,19 +687,29 @@ public final class ClientRagdolls {
 	/** No point of the same body is further than this from where it was the tick before (blocks). */
 	private static final double SAME = 0.7;
 
+	/** Whose body {@code id} is: its own, or that of the one a corpse was. */
+	private static @Nullable UUID who(int id) {
+		Minecraft minecraft = Minecraft.getInstance();
+		Entity entity = minecraft.level == null ? null : minecraft.level.getEntity(id);
+		return entity instanceof CorpseEntity corpse ? (corpse.isPlayerCorpse() ? corpse.owner() : corpse.deadId()).orElse(null)
+			: entity == null ? null : entity.getUUID();
+	}
+
 	/** A corpse of a body that died lying limp: it's drawn on from how that one was. False if {@code track} isn't one. */
 	private static boolean goesOn(Track track) {
 		Minecraft minecraft = Minecraft.getInstance();
-		if (minecraft.level == null || !(minecraft.level.getEntity(track.id) instanceof CorpseEntity)) {
+		if (track.who == null || !corpse(track.id)) {
 			return false;
 		}
 		for (Track was : TRACKS.values()) {
-			if (was == track || was.unseen > GAP_TICKS || was.rig.shape != track.rig.shape || was.rig.count != track.rig.count
+			if (was == track || !track.who.equals(was.who) || was.unseen > GAP_TICKS || was.rig.shape != track.rig.shape || was.rig.count != track.rig.count
 				|| minecraft.level.getEntity(was.id) instanceof net.minecraft.world.entity.LivingEntity living && !living.isDeadOrDying()
 				|| minecraft.level.getEntity(was.id) instanceof CorpseEntity || !near(was.now, track.now)) {
 				continue;
 			}
 			track.steady = was.steady;
+			track.tucked = was.tucked;
+			track.tuckedAt = was.tuckedAt;
 			track.steady.take(track.now, false);
 			System.arraycopy(was.now, 0, track.before, 0, track.before.length);
 			track.bendBefore = was.bendNow;
@@ -703,8 +733,8 @@ public final class ClientRagdolls {
 	private static void handOver(int id, Track track) {
 		if (track.rig.shape == RagdollRig.Shape.QUADRUPED) {
 			BeastClient.Track beast = BeastClient.leaving(id);
-			if (beast == null && corpse(id)) {
-				beast = BeastClient.died(track.now[0], track.now[1], track.now[2]);
+			if (beast == null && track.who != null && corpse(id)) {
+				beast = BeastClient.died(track.who);
 			}
 			if (beast != null && !beast.useless) {
 				float share = BeastDraw.shown(beast, 1.0F);
@@ -713,8 +743,8 @@ public final class ClientRagdolls {
 			return;
 		}
 		BalanceClient.Track balance = track.rig.shape == RagdollRig.Shape.HUMANOID ? BalanceClient.leaving(id) : null;
-		if (balance == null && track.rig.shape == RagdollRig.Shape.HUMANOID && corpse(id)) {
-			balance = BalanceClient.died(track.now[0], track.now[1], track.now[2]);
+		if (balance == null && track.rig.shape == RagdollRig.Shape.HUMANOID && track.who != null && corpse(id)) {
+			balance = BalanceClient.died(track.who);
 		}
 		Minecraft minecraft = Minecraft.getInstance();
 		if (balance == null || minecraft.getCameraEntity() != null && minecraft.getCameraEntity().getId() == balance.id
@@ -722,6 +752,7 @@ public final class ClientRagdolls {
 			// (your own body in first person wasn't drawn with it)
 			return;
 		}
+		track.tucks(1.0F - balance.opened());
 		track.handOver(balance.body.handover(track.rig), BalanceDraw.shown(balance, 1.0F), balance.until, null);
 	}
 
@@ -841,6 +872,7 @@ public final class ClientRagdolls {
 			if (!track.fresh) {
 				System.arraycopy(track.now, 0, track.before, 0, track.now.length);
 				track.steady.take(track.now, false);
+				track.bendBefore = track.bendNow;
 				if (++track.unseen > FORGET_TICKS && minecraft.level.getEntity(entry.getIntKey()) == null) {
 					it.remove();
 				}

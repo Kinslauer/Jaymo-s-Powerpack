@@ -58,9 +58,9 @@ public final class LooseParts {
 
 	/**
 	 * How a beast lies whose loose parts are to stay out of its trunk, its legs and the ground: what {@link Sprawl} knows of its model,
-	 * its legs' turns, a model pixel (blocks), the ground, and how much of it is to be done (0 to 1).
+	 * its legs' turns, a model pixel (blocks), the ground, how much of it is to be done (0 to 1), and whether it has long lain as it does.
 	 */
-	record Lies(Object shape, Quaternionf[] legs, float pixel, RagdollPose.Floor floor, float share) {
+	record Lies(Object shape, Quaternionf[] legs, float pixel, RagdollPose.Floor floor, float share, boolean still) {
 	}
 
 	/**
@@ -88,12 +88,16 @@ public final class LooseParts {
 	}
 
 	private static final Map<ModelPart, List<Node>> PLANS = new WeakHashMap<>();
+	/** One of a still body swinging slower than this (a tick) hangs still too. */
+	private static final float RESTS = 1.0E-3F;
 	private static final Map<Object, Motion> MOTIONS = new WeakHashMap<>();
 
 	/** One body's swinging parts, by path: where each points now (model space) and how fast that's changing. */
 	public static final class Motion {
 		private final Map<String, float[]> parts = new java.util.HashMap<>();
 		private final Map<String, SteadyLimbs.Seen> seen = new java.util.HashMap<>();
+		/** How each was left turned in its parent (x, y, z), while it's known to hang still. */
+		private final Map<String, float[]> rests = new java.util.HashMap<>();
 	}
 
 	private LooseParts() {
@@ -163,6 +167,12 @@ public final class LooseParts {
 			if (skip.contains(node.name) || !node.part.visible) {
 				continue;
 			}
+			float[] rests = lies != null && lies.still ? motion.rests.get(node.path) : null;
+			if (rests != null) {
+				node.part.setRotation(rests[0], rests[1], rests[2]);
+				motion.seen.get(node.path).stays(time);
+				continue;
+			}
 			// the parent's place and turn in model space, as drawn (parents earlier in the list are already hung)
 			chainMat.identity();
 			chainTurn.identity();
@@ -224,6 +234,11 @@ public final class LooseParts {
 			part.xRot = euler.x;
 			part.yRot = euler.y;
 			part.zRot = euler.z;
+			if (lies == null || !lies.still) {
+				motion.rests.remove(node.path);
+			} else if (Math.abs(s[3]) + Math.abs(s[4]) + Math.abs(s[5]) < RESTS) {
+				motion.rests.put(node.path, new float[] {euler.x, euler.y, euler.z});
+			}
 		}
 	}
 

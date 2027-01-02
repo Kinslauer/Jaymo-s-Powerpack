@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -91,6 +92,10 @@ final class RiseFloor {
 	 */
 	static @Nullable Quaternionf raise(ModelPart root, Matrix4f body, Quaternionf[] turns, float[] bends, float pixel, float origin, int i, float floor,
 		float most, float share, boolean still) {
+		float first = (floor - lowest(root, body, turns, bends, pixel, origin, i, i + 1)) / pixel;
+		if (first <= 0.0F) {
+			return null;
+		}
 		Quaternionf own = new Quaternionf(turns[i]), raised = null, best = null;
 		float angle = 0.0F, least = Float.MAX_VALUE;
 		// the way it points, as it lies; and up, as the model has it (upside down off the stack)
@@ -102,10 +107,7 @@ final class RiseFloor {
 		}
 		axis.div(level);
 		for (int n = 0; n < 8; n++) {
-			float deep = (floor - lowest(root, body, turns, bends, pixel, origin, i, i + 1)) / pixel;
-			if (n == 0 && deep <= 0.0F) {
-				break;
-			}
+			float deep = n == 0 ? first : (floor - lowest(root, body, turns, bends, pixel, origin, i, i + 1)) / pixel;
 			if (still && deep > least - 0.02F) {
 				raised = best;
 				break;
@@ -129,6 +131,12 @@ final class RiseFloor {
 		return raised;
 	}
 
+	private static final Vector3f UP = new Vector3f();
+
+	private static float least(float up, float from, float to) {
+		return Math.min(up * from, up * to);
+	}
+
 	/** About how far a limb reaches from its joint (pixels). */
 	private static final float LONG = 10.0F;
 
@@ -136,34 +144,27 @@ final class RiseFloor {
 	static float lowest(ModelPart root, Matrix4f body, Quaternionf[] turns, float[] bends, float pixel, float origin, int from, int to) {
 		float[][][] boxes = boxesOf(root);
 		float low = Float.MAX_VALUE;
-		Vector3f v = new Vector3f();
-		Quaternionf fold = new Quaternionf();
+		// (how high a point of the model is: it hangs upside down off the stack)
+		float upX = -body.m01() * pixel, upY = -body.m11() * pixel, upZ = body.m21() * pixel, over = body.m31() + body.m11() * origin * pixel;
+		Vector3f up = UP;
 		for (int i = from; i < to; i++) {
 			if (boxes[i].length == 0) {
 				continue;
 			}
 			PartPose rest = root.getChild(PARTS[i]).getInitialPose();
-			float bend = FOLDS[i] > 0.0F ? bends[i - 1] : 0.0F;
-			fold.rotationX(bend);
+			float bend = FOLDS[i] > 0.0F ? bends[i - 1] : 0.0F, joint = over + upX * rest.x() + upY * rest.y() + upZ * rest.z();
+			up.set(upX, upY, upZ);
+			if (i < 5) {
+				turns[i].transformInverse(up);
+			}
+			float cos = bend == 0.0F ? 1.0F : Mth.cos(bend), sin = bend == 0.0F ? 0.0F : Mth.sin(bend);
 			for (float[] b : boxes[i]) {
 				boolean folds = bend != 0.0F && b[1] < FOLDS[i] && b[4] > FOLDS[i];
-				for (int half = 0; half < (folds ? 2 : 1); half++) {
-					float top = half == 0 ? b[1] : FOLDS[i], end = folds && half == 0 ? FOLDS[i] : b[4];
-					for (int c = 0; c < 8; c++) {
-						v.set((c & 1) == 0 ? b[0] : b[3], (c & 2) == 0 ? top : end, (c & 4) == 0 ? b[2] : b[5]);
-						if (half == 1) {
-							v.y -= FOLDS[i];
-							fold.transform(v);
-							v.y += FOLDS[i];
-						}
-						if (i < 5) {
-							turns[i].transform(v);
-						}
-						v.add(rest.x(), rest.y(), rest.z());
-						// (the model hangs upside down off the stack)
-						v.set(-v.x * pixel, (origin - v.y) * pixel, v.z * pixel);
-						low = Math.min(low, body.transformPosition(v).y);
-					}
+				low = Math.min(low, joint + least(up.x, b[0], b[3]) + least(up.y, b[1], folds ? FOLDS[i] : b[4]) + least(up.z, b[2], b[5]));
+				if (folds) {
+					// (the half below the fold, turned about that)
+					low = Math.min(low, joint + up.y * FOLDS[i] + least(up.x, b[0], b[3]) + least(up.y * cos + up.z * sin, 0.0F, b[4] - FOLDS[i])
+						+ least(up.z * cos - up.y * sin, b[2], b[5]));
 				}
 			}
 		}

@@ -117,6 +117,55 @@ final class SteadyLimbs {
 		}
 	}
 
+	/** How a body lay when its limbs were last set right, since when it has lain so, and how that left them and how far up it. */
+	private float @Nullable [] lay;
+	private double lain, looked;
+	private boolean answered;
+	final Quaternionf[] answer = {new Quaternionf(), new Quaternionf(), new Quaternionf(), new Quaternionf(), new Quaternionf()};
+	float lifted;
+	final float[] outs = new float[2];
+	/** Lying within this (blocks, radians) of how it did for so long (ticks), it lies still: nothing of it is looked at again until it moves. */
+	private static final float LIES = 1.5E-3F;
+	private static final double RESTS = 20.0;
+
+	/** Whether {@link #answer} still holds for a body lying as {@code lies} says at {@code time}: it lies still, or this is another look at the same frame. */
+	boolean still(float[] lies, double time) {
+		boolean same = lay != null && lay.length == lies.length && time >= looked && time - looked < AFRESH;
+		for (int i = 0; same && i < lies.length; i++) {
+			same = Math.abs(lay[i] - lies[i]) < LIES;
+		}
+		if (!same) {
+			lay = lies;
+			lain = time;
+			answered = false;
+		}
+		boolean rests = time - lain > RESTS;
+		if (!answered || !rests && time != looked) {
+			looked = time;
+			return false;
+		}
+		looked = time;
+		if (rests) {
+			// (what it was set right by goes on from here when it's moved)
+			when = propped = time;
+			for (Seen seen : beast) {
+				seen.stays(time);
+			}
+		}
+		return true;
+	}
+
+	/** Whether it has lain still for long. */
+	boolean rested() {
+		return looked - lain > RESTS;
+	}
+
+	/** It was left so. */
+	void answers(int l, Quaternionf turn) {
+		answer[l].set(turn);
+		answered = true;
+	}
+
 	/** A beast's head and legs ({@link Sprawl}). */
 	final Seen[] beast = {new Seen(), new Seen(), new Seen(), new Seen(), new Seen()};
 
@@ -135,6 +184,14 @@ final class SteadyLimbs {
 		/** Whether it was drawn at {@code time} already. */
 		boolean drawn(double time) {
 			return seen != null && when == time;
+		}
+
+		/** It's drawn at {@code time} as it was the last time. */
+		void stays(double time) {
+			if (seen != null) {
+				when = time;
+				goes = 0.0F;
+			}
 		}
 
 		/** How it was drawn the last time. */

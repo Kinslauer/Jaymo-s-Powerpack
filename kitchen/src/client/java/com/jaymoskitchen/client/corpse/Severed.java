@@ -89,13 +89,14 @@ public final class Severed {
 		ModelPart root = model.root();
 		// a lost limb drawn as its torn stump stays shown: its box draws the stump (see TornDraw)
 		int torn = com.jaymoskitchen.client.gore.torn.TornDraw.begin(model, state);
+		if ((missing & 0b110) != 0) {
+			// (first: it shows both arms, and the lost one is hidden below)
+			unfoldArms(root);
+		}
 		for (int i = 0; i < NAMES.length; i++) {
 			if ((missing & 1 << i) != 0 && (torn & 1 << i) == 0) {
 				hide(root, NAMES[i]);
 			}
-		}
-		if ((missing & 0b110) != 0) {
-			unfoldArms(root);
 		}
 		if ((missing & com.jaymoskitchen.corpse.CorpseEntity.PART_RODS) != 0) {
 			hide(root, RODS);

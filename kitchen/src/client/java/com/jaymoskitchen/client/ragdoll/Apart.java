@@ -4,13 +4,15 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Keeps a lying or rising person's limbs out of its own body. The physics knows a body as a few balls, and the rise's keys
  * know nothing of the head, so an arm as it's drawn could lie in the chest or go through the face. Each limb is turned about
  * its joint, as little as it takes, until its boxes are out of the trunk's and the head's, and of the limb beside it.
  * <p>
- * Everything is in the model's own space (pixels, y down), its trunk where it stands.
+ * Everything is in the model's own space (pixels, y down), its trunk where it stands. It's done for every limp body in sight, every
+ * frame, so nothing is made anew for it: one of these does them all, one after the other, on the thread that draws.
  */
 final class Apart {
 	/** The top of a limb turns inside its joint: so much of it (half its thickness times this) counts as the joint. */
@@ -30,22 +32,48 @@ final class Apart {
 		final Vector3f middle = new Vector3f();
 		final Vector3f[] ways = {new Vector3f(), new Vector3f(), new Vector3f()};
 		final float[] half = new float[3];
+		/** How far its corners are from its middle. */
+		float round;
+
+		void round() {
+			round = (float) Math.sqrt(half[0] * half[0] + half[1] * half[1] + half[2] * half[2]);
+		}
 	}
 
-	private final float[][][] boxes;
-	private final PartPose[] rests = new PartPose[6];
-	private final Quaternionf[] turns;
-	private final float[] bends;
-	/** Up, in the model's space, or null if there is no ground to keep out of. */
-	private final Vector3f up;
+	private static final Apart ONE = new Apart();
 
-	private Apart(ModelPart root, Quaternionf[] turns, float[] bends, Vector3f up) {
-		this.boxes = RiseFloor.boxesOf(root);
-		for (int i = 0; i < 6; i++) {
-			if (root.hasChild(RiseFloor.PARTS[i])) {
-				rests[i] = root.getChild(RiseFloor.PARTS[i]).getInitialPose();
+	private float[][][] boxes;
+	private final PartPose[] rests = new PartPose[6];
+	private Quaternionf[] turns;
+	private float[] bends;
+	/** Up, in the model's space, or null if there is no ground to keep out of. */
+	private Vector3f up;
+	/** The head's and the trunk's boxes and the limbs' halves (with the joint and without) as they're turned now, and which of those are known. */
+	private final Box[][] known = new Box[6][4];
+	private final boolean[][] there = new boolean[6][4], fresh = new boolean[6][4];
+	/** How often the head and arms, and the legs, have been turned, and how often they had been when each was last found clear. */
+	private final int[] turned = new int[2], clear = new int[5];
+	/** How deep the worst was in this round. */
+	private float deepest;
+	private final Vector3f way = new Vector3f(), at = new Vector3f(), push = new Vector3f(), where = new Vector3f();
+	private final Quaternionf turn = new Quaternionf();
+
+	private Apart() {
+		for (Box[] part : known) {
+			for (int i = 0; i < part.length; i++) {
+				part[i] = new Box();
 			}
 		}
+	}
+
+	private void take(ModelPart root, Quaternionf[] turns, float[] bends, Vector3f up) {
+		this.boxes = RiseFloor.boxesOf(root);
+		for (int i = 0; i < 6; i++) {
+			rests[i] = boxes[i].length > 0 ? root.getChild(RiseFloor.PARTS[i]).getInitialPose() : null;
+			java.util.Arrays.fill(fresh[i], false);
+		}
+		turned[0] = turned[1] = 0;
+		java.util.Arrays.fill(clear, -1);
 		this.turns = turns;
 		this.bends = bends;
 		this.up = up;
@@ -54,36 +82,48 @@ final class Apart {
 	/**
 	 * Turns the arms of the person under {@code root} out of its trunk, its head and each other; if {@code all}, the legs too, and
 	 * the head out of a shoulder.
+	 * True if anything was in anything.
 	 * {@code turns}: head, arms, legs; {@code bends}: how far the arms and legs are folded; {@code up}: see {@link #up}.
 	 */
-	static void push(ModelPart root, Quaternionf[] turns, float[] bends, Vector3f up, boolean all) {
-		Apart apart = new Apart(root, turns, bends, up);
+	static boolean push(ModelPart root, Quaternionf[] turns, float[] bends, Vector3f up, boolean all) {
+		Apart apart = ONE;
+		apart.take(root, turns, bends, up);
 		if (apart.boxes[5].length == 0) {
-			return;
+			return false;
 		}
+		boolean any = false;
+		float was = Float.MAX_VALUE;
 		for (int n = 0; n < STEPS; n++) {
 			boolean moved = false;
+			apart.deepest = 0.0F;
 			for (int l = all ? 4 : 2; l >= (all ? 0 : 1); l--) {
 				moved |= apart.step(l);
 			}
 			if (!moved) {
 				break;
 			}
+			any = true;
+			// (one between two others goes to and fro: it gets no further out of both)
+			if (n >= Sprawl.TRIES && apart.deepest > was * Sprawl.GAINS) {
+				break;
+			}
+			was = apart.deepest;
 		}
+		return any;
 	}
 
 	/** One step of limb {@code l} away from whatever it's deepest in. True if it was in anything. */
 	private boolean step(int l) {
-		if (boxes[l].length == 0) {
+		// (the head and the arms have nothing to do with the legs)
+		int side = l < 3 ? 0 : 1;
+		if (boxes[l].length == 0 || clear[l] == turned[side]) {
 			return false;
 		}
-		Vector3f joint = new Vector3f(rests[l].x(), rests[l].y(), rests[l].z()), way = new Vector3f(), at = new Vector3f();
 		float deepest = NEAR;
-		Vector3f push = null, where = null;
-		Box own = new Box(), other = new Box();
 		int beside = l < 3 ? 3 - l : 7 - l;
 		for (int half = 0; half < 2; half++) {
-			if (l == 0 && !head(half, own)) {
+			Box own = l == 0 ? head(half) : null;
+			if (l == 0 && own == null) {
 				continue;
 			}
 			for (int o = 0; o < (l == 0 ? 7 : 6); o++) {
@@ -92,18 +132,18 @@ final class Apart {
 					continue;
 				}
 				// (legs side by side have no joint in each other)
-				if (l > 0 && !limb(l, half, o == 0 || l < 3, own)) {
+				if (l > 0 && (own = limb(l, half, o == 0 || l < 3)) == null) {
 					continue;
 				}
-				boolean there = switch (o) {
-					case 0 -> box(5, 0, other);
+				Box other = switch (o) {
+					case 0 -> box(5, 0, 0);
 					// (the arms are kept out of its coat too; the legs are under that)
-					case 5 -> l < 3 && (l == 0 ? limb(2, 0, true, other) : coat(other));
+					case 5 -> l < 3 ? l == 0 ? limb(2, 0, true) : coat() : null;
 					// (a leg that is drawn up to the head is stopped by the belly)
-					case 1, 2 -> l < 3 && head(o - 1, other);
-					default -> limb(l == 0 ? 1 + (o - 3) / 2 : beside, (o - 3) % 2, l == 1 || l == 2, other);
+					case 1, 2 -> l < 3 ? head(o - 1) : null;
+					default -> limb(l == 0 ? 1 + (o - 3) / 2 : beside, (o - 3) % 2, l == 1 || l == 2);
 				};
-				if (!there) {
+				if (other == null) {
 					continue;
 				}
 				float deep = into(own, other, up, way, at);
@@ -111,51 +151,106 @@ final class Apart {
 				deep *= (o == 3 || o == 4) && l > 0 ? 0.5F : 1.0F;
 				if (deep > deepest) {
 					deepest = deep;
-					push = new Vector3f(way);
-					where = new Vector3f(at);
+					push.set(way);
+					where.set(at);
 				}
 			}
 		}
-		if (push == null) {
+		if (deepest <= NEAR) {
+			clear[l] = turned[side];
 			return false;
 		}
-		Vector3f arm = where.sub(joint), axis = new Vector3f(arm).cross(push);
+		Vector3f axis = where.sub(rests[l].x(), rests[l].y(), rests[l].z()).cross(push);
 		float lever = axis.length();
 		if (lever < 0.1F) {
+			clear[l] = turned[side];
 			return false;
 		}
-		turns[l].premul(new Quaternionf().rotationAxis(Math.min(STEP, (deepest + NEAR * 0.5F) / Math.max(SHORT, lever)), axis.div(lever)));
+		this.deepest = Math.max(this.deepest, deepest);
+		turns[l].premul(turn.rotationAxis(Math.min(STEP, (deepest + NEAR * 0.5F) / Math.max(SHORT, lever)), axis.div(lever)));
+		java.util.Arrays.fill(fresh[l], false);
+		turned[side]++;
 		return true;
 	}
+
+	/**
+	 * How far (pixels) the shoulder of arm {@code l} (1 the right, 2 the left) goes out to its side, turned by {@code turn} as it's drawn: the
+	 * corners of its square top come round into the chest as it turns, which no turn of it can help. Only as far as they are in it, so the
+	 * arm still touches the trunk, and hardly down into the ground. {@code up}: see {@link #up}.
+	 */
+	static float out(ModelPart root, int l, Quaternionf turn, Vector3f up) {
+		Apart apart = ONE;
+		if (!root.hasChild("body") || !root.hasChild(RiseFloor.PARTS[l])) {
+			return 0.0F;
+		}
+		apart.take(root, apart.alone, NONE, null);
+		if (apart.boxes[5].length == 0 || apart.boxes[l].length == 0) {
+			return 0.0F;
+		}
+		apart.alone[l] = turn;
+		Box arm = apart.limb(l, 0, false), trunk = apart.box(5, 0, 0), coat = apart.coat();
+		if (arm == null || trunk == null) {
+			return 0.0F;
+		}
+		float side = l == 1 ? -1.0F : 1.0F, out = 0.0F, most = Math.min(OUT, DOWN / Math.max(0.01F, -side * up.x));
+		for (int n = 0; n < 3 && out < most; n++) {
+			// (the arm of one who stands is in its coat as well)
+			float deep = into(arm, trunk, null, apart.way, apart.at) - NEAR, goes = deep > 0.0F ? deep / Math.max(0.5F, Math.abs(apart.way.x)) : 0.0F;
+			if (coat != null) {
+				deep = into(arm, coat, null, apart.way, apart.at) - COAT - NEAR;
+				goes = Math.max(goes, deep > 0.0F ? deep / Math.max(0.5F, Math.abs(apart.way.x)) : 0.0F);
+			}
+			if (goes < 0.01F) {
+				break;
+			}
+			goes = Math.min(goes, most - out);
+			out += goes;
+			arm.middle.x += side * goes;
+		}
+		return out;
+	}
+
+	/** That far at the most. */
+	private static final float OUT = 0.9F;
+	/** And no further down than this. */
+	private static final float DOWN = 0.4F;
+	private static final float[] NONE = new float[4];
+	private final Quaternionf[] alone = {new Quaternionf(), new Quaternionf(), new Quaternionf(), new Quaternionf(), new Quaternionf()};
 
 	/** Whether box {@code a} has all of {@code b} in it: a second skin over it. */
 	private static boolean holds(float[] a, float[] b) {
 		return a[0] <= b[0] && a[1] <= b[1] && a[2] <= b[2] && a[3] >= b[3] && a[4] >= b[4] && a[5] >= b[5];
 	}
 
-	/** What is worn over the trunk and stands out from it, if that is part of the model (an illager's coat; not a skin's second layer). */
-	private boolean coat(Box out) {
+	/** What is worn over the trunk and stands out from it, if that is part of the model (an illager's coat; not a skin's second layer); else null. */
+	private @Nullable Box coat() {
 		for (int i = 1; i < boxes[5].length; i++) {
 			if (boxes[5][i][0] <= boxes[5][0][0] - COAT) {
-				return box(5, i, out);
+				return box(5, i, 1);
 			}
 		}
-		return false;
+		return null;
 	}
 
 	/** So far (pixels). */
 	private static final float COAT = 0.4F;
 
 	/** The head (0), or the nose on it (1) if it has one. */
-	private boolean head(int i, Box out) {
-		return boxes[0].length > i && (i == 0 || !holds(boxes[0][i], boxes[0][0])) && box(0, i, out);
+	private @Nullable Box head(int i) {
+		return boxes[0].length > i && (i == 0 || !holds(boxes[0][i], boxes[0][0])) ? box(0, i, i) : null;
 	}
 
 	/** Limb {@code l}'s upper (0) or lower (1) half as it's turned and folded now, less its joint if {@code hangs}. */
-	private boolean limb(int l, int half, boolean hangs, Box out) {
-		if (boxes[l].length == 0) {
-			return false;
+	private @Nullable Box limb(int l, int half, boolean hangs) {
+		int k = half * 2 + (hangs ? 1 : 0);
+		if (!fresh[l][k]) {
+			fresh[l][k] = true;
+			there[l][k] = boxes[l].length > 0 && limb(l, half, hangs, known[l][k]);
 		}
+		return there[l][k] ? known[l][k] : null;
+	}
+
+	private boolean limb(int l, int half, boolean hangs, Box out) {
 		float[] b = boxes[l][0];
 		float fold = l < 3 ? LimbFolds.ELBOW : LimbFolds.KNEE, from = hangs ? JOINT * 0.5F * Math.min(b[3] - b[0], b[5] - b[2]) : b[1];
 		if (fold >= b[4]) {
@@ -165,9 +260,14 @@ final class Apart {
 		return half == 0 ? set(out, b[0], from, b[2], b[3], fold, b[5], l, 0.0F, 0.0F) : set(out, b[0], Math.max(from, fold), b[2], b[3], b[4], b[5], l, bends[l - 1], fold);
 	}
 
-	private boolean box(int part, int i, Box out) {
-		float[] b = boxes[part].length > i ? boxes[part][i] : null;
-		return b != null && set(out, b[0], b[1], b[2], b[3], b[4], b[5], part, 0.0F, 0.0F);
+	/** Box {@code i} of the head or the trunk, kept as the {@code k}th. */
+	private @Nullable Box box(int part, int i, int k) {
+		if (!fresh[part][k]) {
+			fresh[part][k] = true;
+			float[] b = boxes[part].length > i ? boxes[part][i] : null;
+			there[part][k] = b != null && set(known[part][k], b[0], b[1], b[2], b[3], b[4], b[5], part, 0.0F, 0.0F);
+		}
+		return there[part][k] ? known[part][k] : null;
 	}
 
 	private boolean set(Box out, float x0, float y0, float z0, float x1, float y1, float z1, int part, float bend, float joint) {
@@ -177,6 +277,7 @@ final class Apart {
 		out.half[0] = (x1 - x0) * 0.5F;
 		out.half[1] = (y1 - y0) * 0.5F;
 		out.half[2] = (z1 - z0) * 0.5F;
+		out.round();
 		out.middle.set((x0 + x1) * 0.5F, (y0 + y1) * 0.5F, (z0 + z1) * 0.5F);
 		out.ways[0].set(1.0F, 0.0F, 0.0F);
 		out.ways[1].set(0.0F, 1.0F, 0.0F);
@@ -198,51 +299,100 @@ final class Apart {
 		return true;
 	}
 
+	/** For {@link #into}: how the two boxes' ways lean on each other, and how far apart their middles are along each. */
+	private static final float[] LEANS = new float[9], SIZES = new float[9], ALONG = new float[3], ACROSS = new float[3];
+
 	/**
 	 * How far (pixels) box {@code a} is in {@code b}, 0 if it isn't; {@code up}: see {@link #up}; {@code way}: which way it's the least far out of it, {@code at}:
 	 * about where it's in it.
 	 */
-	static float into(Box a, Box b, Vector3f up, Vector3f way, Vector3f at) {
-		Vector3f off = new Vector3f(a.middle).sub(b.middle), axis = new Vector3f();
+	static float into(Box a, Box b, @Nullable Vector3f up, Vector3f way, Vector3f at) {
+		float x = a.middle.x - b.middle.x, y = a.middle.y - b.middle.y, z = a.middle.z - b.middle.z, round = a.round + b.round;
+		if (x * x + y * y + z * z >= round * round) {
+			return 0.0F;
+		}
+		float[] p = a.half, q = b.half, leans = LEANS, sizes = SIZES, along = ALONG, across = ACROSS;
 		float least = Float.MAX_VALUE, cost = Float.MAX_VALUE;
-		for (int i = 0; i < 15; i++) {
-			if (i < 3) {
-				axis.set(a.ways[i]);
-			} else if (i < 6) {
-				axis.set(b.ways[i - 3]);
-			} else {
-				axis.set(a.ways[(i - 6) / 3]).cross(b.ways[(i - 6) % 3]);
-				float length = axis.length();
-				if (length < 0.05F) {
-					continue;
-				}
-				axis.div(length);
+		// along each one's own ways
+		for (int j = 0; j < 3; j++) {
+			Vector3f w = b.ways[j];
+			for (int i = 0; i < 3; i++) {
+				Vector3f v = a.ways[i];
+				float lean = v.x * w.x + v.y * w.y + v.z * w.z;
+				leans[i * 3 + j] = lean;
+				sizes[i * 3 + j] = Math.abs(lean);
 			}
-			float apart = off.dot(axis);
-			if (apart < 0.0F) {
-				axis.negate();
-				apart = -apart;
-			}
-			float deep = reach(a, axis) + reach(b, axis) - apart;
+			across[j] = x * w.x + y * w.y + z * w.z;
+			float deep = q[j] + p[0] * sizes[j] + p[1] * sizes[3 + j] + p[2] * sizes[6 + j] - Math.abs(across[j]);
 			if (deep <= 0.0F) {
 				return 0.0F;
 			}
-			float costs = deep + (up == null ? 0.0F : GROUND * Math.max(0.0F, -up.dot(axis)));
+		}
+		for (int i = 0; i < 3; i++) {
+			Vector3f v = a.ways[i];
+			along[i] = x * v.x + y * v.y + z * v.z;
+			float deep = p[i] + q[0] * sizes[i * 3] + q[1] * sizes[i * 3 + 1] + q[2] * sizes[i * 3 + 2] - Math.abs(along[i]);
+			if (deep <= 0.0F) {
+				return 0.0F;
+			}
+			float costs = deep + down(up, v, along[i]);
 			if (costs < cost) {
 				cost = costs;
 				least = deep;
-				way.set(axis);
+				way.set(v).mul(along[i] < 0.0F ? -1.0F : 1.0F);
+			}
+		}
+		for (int j = 0; j < 3; j++) {
+			float deep = q[j] + p[0] * sizes[j] + p[1] * sizes[3 + j] + p[2] * sizes[6 + j] - Math.abs(across[j]), costs = deep + down(up, b.ways[j], across[j]);
+			if (costs < cost) {
+				cost = costs;
+				least = deep;
+				way.set(b.ways[j]).mul(across[j] < 0.0F ? -1.0F : 1.0F);
+			}
+		}
+		// and across two of them, one of each
+		for (int i = 0; i < 3; i++) {
+			int i1 = (i + 1) % 3, i2 = (i + 2) % 3;
+			Vector3f v = a.ways[i];
+			for (int j = 0; j < 3; j++) {
+				int j1 = (j + 1) % 3, j2 = (j + 2) % 3;
+				float lean = leans[i * 3 + j], length = 1.0F - lean * lean;
+				if (length < 0.0025F) {
+					continue;
+				}
+				Vector3f w = b.ways[j];
+				float cx = v.y * w.z - v.z * w.y, cy = v.z * w.x - v.x * w.z, cz = v.x * w.y - v.y * w.x, apart = x * cx + y * cy + z * cz;
+				float deep = p[i1] * sizes[i2 * 3 + j] + p[i2] * sizes[i1 * 3 + j] + q[j1] * sizes[i * 3 + j2] + q[j2] * sizes[i * 3 + j1] - Math.abs(apart);
+				if (deep <= 0.0F) {
+					return 0.0F;
+				}
+				length = (float) Math.sqrt(length);
+				deep /= length;
+				if (deep >= cost) {
+					continue;
+				}
+				float sign = (apart < 0.0F ? -1.0F : 1.0F) / length;
+				float costs = deep + (up == null ? 0.0F : GROUND * Math.max(0.0F, -(up.x * cx + up.y * cy + up.z * cz) * sign));
+				if (costs < cost) {
+					cost = costs;
+					least = deep;
+					way.set(cx, cy, cz).mul(sign);
+				}
 			}
 		}
 		// the corner, edge or side of a that's deepest in b, no further along than b reaches
 		at.set(a.middle);
 		for (int i = 0; i < 3; i++) {
-			float leans = a.ways[i].dot(way), to = b.middle.dot(a.ways[i]) - a.middle.dot(a.ways[i]);
-			float along = Math.max(-1.0F, Math.min(1.0F, -leans * 8.0F)) * a.half[i];
-			float most = Math.min(a.half[i], to + reach(b, a.ways[i])), low = Math.max(-a.half[i], to - reach(b, a.ways[i]));
-			at.add(new Vector3f(a.ways[i]).mul(Math.max(low, Math.min(most, along))));
+			float lean = a.ways[i].dot(way), to = -along[i], reach = q[0] * sizes[i * 3] + q[1] * sizes[i * 3 + 1] + q[2] * sizes[i * 3 + 2];
+			float on = Math.max(-1.0F, Math.min(1.0F, -lean * 8.0F)) * p[i];
+			at.fma(Math.max(Math.max(-p[i], to - reach), Math.min(Math.min(p[i], to + reach), on)), a.ways[i]);
 		}
 		return least;
+	}
+
+	/** What going out along {@code way} (or back along it, if {@code apart} is under 0) costs for going down. */
+	private static float down(@Nullable Vector3f up, Vector3f way, float apart) {
+		return up == null ? 0.0F : GROUND * Math.max(0.0F, apart < 0.0F ? up.dot(way) : -up.dot(way));
 	}
 
 	static float reach(Box box, Vector3f way) {

@@ -8,6 +8,8 @@
 - **Shoved off a height**: a mob shoved, bashed or kicked off a drop of three blocks or more goes limp and tumbles down it, and is
   hurt by the landing as before. It used to fall standing up. Players keep their own chance of being floored. (`ShovedOff`)
 - **Falling**: someone who goes limp while catching themselves falls out of the pose they were in, without a jump.
+- **Folded arms**: an illager that loses its balance takes its arms off its chest, throws them out and folds them again once it stands.
+  One that is fighting does too: only a swing, a guard, an aim or a spell holds an arm. Villagers' folded pair lifts and tips.
 - **Animals** that go limp while catching themselves do the same, and nobody hops up by a foot's thickness as they go limp.
 - **Getting up** starts from the way the body lies, with the feet planted once they're under it; arms and noses stay out of the ground.
 - **Animals getting up** start from the way they lie, fold their legs under and heave up one end at a time, cattle and sheep the hind end first.

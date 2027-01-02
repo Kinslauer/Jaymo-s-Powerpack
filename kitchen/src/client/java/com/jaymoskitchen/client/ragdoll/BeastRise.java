@@ -257,7 +257,7 @@ final class BeastRise {
 				} else {
 					// out of the trunk and off the ground
 					Matrix4f world = new Matrix4f(this.body).scale(this.pixel).translate(0.0F, ORIGIN, 0.0F).scale(-1.0F, -1.0F, 1.0F);
-					Quaternionf right = Sprawl.loose(new LooseParts.Lies(this.build.sprawl, null, this.pixel, new RagdollPose.Floor(floor * this.pixel, 0.0F, 0.0F), 1.0F),
+					Quaternionf right = Sprawl.loose(new LooseParts.Lies(this.build.sprawl, null, this.pixel, new RagdollPose.Floor(floor * this.pixel, 0.0F, 0.0F), 1.0F, false),
 						"rise", part, new ModelPart[] {root}, new Vector3f(part.x, part.y, part.z), seen.from(turn, frame.now()), world);
 					float mine = 1.0F - RisePose.smooth((frame.age() / frame.rise().ticks() - 0.64F) / 0.24F);
 					turn = seen.to(new Quaternionf(turn).slerp(right, mine), turn, frame.now());
@@ -444,16 +444,13 @@ final class BeastRise {
 
 	/** How deep (blocks) the trunk of the model under {@code root}, moved by {@code body}, is in the ground {@code floor}; 0 or less if it isn't. */
 	static float under(ModelPart root, Matrix4f body, float pixel, RagdollPose.Floor floor) {
-		float deep = -Float.MAX_VALUE;
-		Vector3f v = new Vector3f();
+		// (how far the ground, a plane, is over a point of the model, which hangs upside down off the stack)
+		float x = -pixel * (floor.x() * body.m00() - body.m01() + floor.z() * body.m02()), y = -pixel * (floor.x() * body.m10() - body.m11() + floor.z() * body.m12()),
+			z = pixel * (floor.x() * body.m20() - body.m21() + floor.z() * body.m22()), deep = -Float.MAX_VALUE;
 		for (float[] b : BUILDS.computeIfAbsent(root, BeastRise::build).trunk) {
-			for (int c = 0; c < 8; c++) {
-				v.set(-((c & 1) == 0 ? b[0] : b[3]), ORIGIN - ((c & 2) == 0 ? b[1] : b[4]), (c & 4) == 0 ? b[2] : b[5]).mul(pixel);
-				body.transformPosition(v);
-				deep = Math.max(deep, floor.at(v.x, v.z) - v.y);
-			}
+			deep = Math.max(deep, Math.max(x * b[0], x * b[3]) + Math.max(y * b[1], y * b[4]) + Math.max(z * b[2], z * b[5]));
 		}
-		return deep;
+		return deep + floor.at(body.m30(), body.m32()) - body.m31() - y * ORIGIN;
 	}
 
 	/** How low the trunk reaches, turned by {@code turn} about {@code pivot} and that put at {@code at}. */

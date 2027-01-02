@@ -23,6 +23,7 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.util.Iterator;
 import java.util.List;
+import java.util.UUID;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
@@ -142,6 +143,7 @@ final class BeastClient {
 		/** When its latest pose is the one to be drawn ({@link ClientRagdolls#clock}). */
 		double until;
 		final int id;
+		final UUID who;
 		/** How long ago it went limp (ticks). */
 		private int left;
 
@@ -150,6 +152,7 @@ final class BeastClient {
 			this.pixel = BalanceDraw.pixel(entity, entity.getDimensions(Pose.STANDING).height());
 			this.body = new BeastBody(build, seed);
 			this.id = entity.getId();
+			this.who = entity.getUUID();
 			this.body.place(entity.getX(), entity.getY(), entity.getZ(), entity.yBodyRot);
 			// who falls is the server's say
 			this.body.mayFall(false);
@@ -352,19 +355,15 @@ final class BeastClient {
 	}
 
 	/** As {@link BalanceClient#died}, for one on four legs. */
-	static @Nullable Track died(double x, double y, double z) {
-		Track found = null;
-		double nearest = BalanceClient.ABOUT * BalanceClient.ABOUT;
+	static @Nullable Track died(UUID who) {
 		for (Int2ObjectMap<Track> tracks : List.of(LEFT, TRACKS)) {
 			for (Track track : tracks.values()) {
-				double d = (track.x - x) * (track.x - x) + (track.z - z) * (track.z - z);
-				if (d < nearest && Math.abs(track.y - y) < 2.0 * BalanceClient.ABOUT && (d < BalanceClient.THERE * BalanceClient.THERE || !BalanceClient.alive(track.id))) {
-					nearest = d;
-					found = track;
+				if (track.who.equals(who)) {
+					return leaving(track.id);
 				}
 			}
 		}
-		return found == null ? null : leaving(found.id);
+		return null;
 	}
 
 	/** As {@link BalanceClient#leaving}, for one on four legs. */

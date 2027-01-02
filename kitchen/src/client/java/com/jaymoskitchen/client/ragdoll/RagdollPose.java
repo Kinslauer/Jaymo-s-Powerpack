@@ -678,11 +678,20 @@ public final class RagdollPose {
 
 	/** How far the arm is folded that's drawn in two halves, the right one or the left (radians): what its hand holds goes with it. */
 	float elbow(boolean right) {
-		return shape == RagdollRig.Shape.HUMANOID && !stiff[right ? 0 : 1] ? fold(right ? 1 : 2) : 0.0F;
+		return shape == RagdollRig.Shape.HUMANOID && !stiff[right ? 0 : 1] ? drawn(right ? 1 : 2) : 0.0F;
 	}
 
 	/** Arms the model it was last drawn on couldn't be cut at. */
 	private final boolean[] stiff = new boolean[2];
+
+	/** How much of arms folded on the chest is still in it as it goes limp (1 to 0), and that on the model it was last drawn on. */
+	float tucked;
+	private float tucks;
+
+	/** As {@link #fold}, with what's left of {@link #tucked} in it. */
+	private float drawn(int l) {
+		return l < 3 ? fold(l) + (BalanceDraw.TUCKED - fold(l)) * tucks : fold(l);
+	}
 
 	/** How far limb {@code l} is folded (radians). */
 	float fold(int l) {
@@ -691,17 +700,20 @@ public final class RagdollPose {
 
 	/**
 	 * A person who folds its arms on its chest as one part (an illager that isn't fighting) has two others, not drawn then:
-	 * those are drawn while it lies or gets up, as they have hands to put on the ground. Its own animation sets which each frame.
-	 * True if it had them folded.
+	 * those are drawn while it catches its balance, lies or gets up, as they have hands to put out. Its own animation sets which
+	 * each frame. True if it had them folded. If it hadn't, both are left as they are: one that lost an arm has the pair hidden
+	 * already, and only the arm it kept is shown.
 	 */
 	static boolean unfoldArms(ModelPart root) {
 		if (!root.hasChild("arms") || !root.hasChild("right_arm") || !root.hasChild("left_arm")) {
 			return false;
 		}
-		boolean folded = root.getChild("arms").visible;
+		if (!root.getChild("arms").visible) {
+			return false;
+		}
 		root.getChild("arms").visible = false;
 		root.getChild("right_arm").visible = root.getChild("left_arm").visible = true;
-		return folded;
+		return true;
 	}
 
 	/** A model pixel as it's drawn (blocks), 0 if that isn't known; and how low each limb's own points are (blocks, as {@link #body}). */
@@ -740,14 +752,75 @@ public final class RagdollPose {
 		if (settles <= 0.0F) {
 			return;
 		}
-		if (!settled && floor != null && pixel > 0.0F) {
-			settled = true;
-			beast(root);
-		}
-		if (settled || shape != RagdollRig.Shape.HUMANOID) {
+		if (settled || !(shape == RagdollRig.Shape.HUMANOID || floor != null && pixel > 0.0F)) {
 			return;
 		}
 		settled = true;
+		if (steady != null && steady.still(lies(), time)) {
+			still = true;
+			for (int l = 0; l < 5 && (floor == null || limbs == QUADRUPED); l++) {
+				turned(l, steady.answer[l]);
+			}
+			body.m31(body.m31() + steady.lifted);
+			outs[0] = steady.outs[0];
+			outs[1] = steady.outs[1];
+			return;
+		}
+		float high = body.m31();
+		if (floor != null && pixel > 0.0F) {
+			beast(root);
+		} else {
+			person(root);
+			Vector3f up = new Vector3f(body.m01(), -body.m11(), -body.m21());
+			for (int l = 1; l < 3 && pixel > 0.0F; l++) {
+				outs[l - 1] = Apart.out(root, l, turn(l), up) * settles;
+			}
+		}
+		if (steady != null) {
+			for (int l = 0; l < 5 && l < limbs.length; l++) {
+				steady.answers(l, turn(l));
+			}
+			steady.lifted = body.m31() - high;
+			steady.outs[0] = outs[0];
+			steady.outs[1] = outs[1];
+		}
+	}
+
+	/** How far each arm's shoulder is drawn out to its side (pixels): {@link Apart#out}. */
+	private final float[] outs = new float[2];
+
+	/** It's drawn as it was the last time: see {@link SteadyLimbs#still}. */
+	private boolean still;
+
+	/** All that says how it lies, before it's settled. */
+	private float[] lies() {
+		float[] out = new float[angles.length + 26];
+		System.arraycopy(angles, 0, out, 0, angles.length);
+		int n = angles.length;
+		for (int i = 0; i < 4 && bends != null && i < bends.length - 1; i++) {
+			out[n + i] = bends[i + 1];
+		}
+		for (int i = 0; i < 5 && lows != null && i < lows.length; i++) {
+			out[n + 4 + i] = lows[i] - body.m31();
+		}
+		for (int c = 0; c < 3; c++) {
+			for (int r = 0; r < 3; r++) {
+				out[n + 9 + c * 3 + r] = body.get(c, r);
+			}
+		}
+		if (floor != null) {
+			out[n + 18] = floor.at(body.m30(), body.m32()) - body.m31();
+			out[n + 19] = floor.x();
+			out[n + 20] = floor.z();
+		}
+		out[n + 21] = pixel;
+		out[n + 22] = settles;
+		out[n + 23] = lying;
+		return out;
+	}
+
+	/** {@link #settle} for a person. */
+	private void person(ModelPart root) {
 		Quaternionf head = turn(0);
 		Quaternionf[] turns = new Quaternionf[5], rights = new Quaternionf[5];
 		for (int l = 0; l < 5; l++) {
@@ -769,12 +842,18 @@ public final class RagdollPose {
 		Vector3f up = new Vector3f(body.m01(), -body.m11(), -body.m21());
 		for (int n = 0; n < 2; n++) {
 			Quaternionf[] out = {turns[0], new Quaternionf(turns[1]), new Quaternionf(turns[2]), new Quaternionf(turns[3]), new Quaternionf(turns[4])};
-			Apart.push(root, out, folds, up, true);
-			for (int l = 1; l < 5; l++) {
-				turns[l].slerp(out[l], settles);
+			if (Apart.push(root, out, folds, up, true)) {
+				for (int l = 1; l < 5; l++) {
+					turns[l].slerp(out[l], settles);
+				}
 			}
+			// (and out of the body again if the ground has raised any)
+			boolean raised = false;
 			for (int l = 0; l < 5 && n == 0; l++) {
-				RiseFloor.raise(root, seen, turns, folds, size, BalanceDraw.ORIGIN, l, lows[l], SETTLES, settles, true);
+				raised |= RiseFloor.raise(root, seen, turns, folds, size, BalanceDraw.ORIGIN, l, lows[l], SETTLES, settles, true) != null;
+			}
+			if (!raised) {
+				break;
 			}
 		}
 		for (int l = 0; l < 5; l++) {
@@ -866,7 +945,7 @@ public final class RagdollPose {
 
 	private void pose(ModelPart root) {
 		if (shape == RagdollRig.Shape.HUMANOID) {
-			unfoldArms(root);
+			tucks = unfoldArms(root) ? tucked : 0.0F;
 		}
 		settle(root);
 		if (root.hasChild("body")) {
@@ -893,13 +972,21 @@ public final class RagdollPose {
 			}
 			if (shape == RagdollRig.Shape.HUMANOID) {
 				PartPose rest = part.getInitialPose();
-				part.x = rest.x();
+				part.x = rest.x() + (l == 1 ? -outs[0] : l == 2 ? outs[1] : 0.0F);
 				part.y = rest.y();
 				part.z = rest.z();
 			}
 			part.xRot = angles[l * 3];
 			part.yRot = angles[l * 3 + 1];
 			part.zRot = angles[l * 3 + 2];
+			if (tucks > 0.0F && (l == 1 || l == 2)) {
+				Vector3f at = new Vector3f();
+				Quaternionf from = new Quaternionf();
+				BalanceDraw.tuck(root, l == 1, at, from);
+				at.lerp(new Vector3f(part.x, part.y, part.z), 1.0F - tucks);
+				part.setPos(at.x, at.y, at.z);
+				BalanceDraw.turn(part, from.slerp(BalanceDraw.turn(part), 1.0F - tucks));
+			}
 		}
 		if (leaves != null) {
 			BeastDraw.leave(root, leaves, left);
@@ -930,7 +1017,7 @@ public final class RagdollPose {
 				for (int l = 0; l < 5; l++) {
 					legs[l] = turn(l);
 				}
-				lies = new LooseParts.Lies(shape, legs, pixel, floor, settles);
+				lies = new LooseParts.Lies(shape, legs, pixel, floor, settles, still && steady.rested());
 			}
 			LooseParts.apply(root, body, looseScale, loose, looseTime, looseGrounded, skip, lies);
 		}
@@ -944,21 +1031,22 @@ public final class RagdollPose {
 	/** Each bent arm and leg drawn in two halves (see {@link #bend}); the rest of the model's limbs whole. */
 	private void bendLimbs(ModelPart root) {
 		LimbSplitter.rest(root);
-		if (bends == null) {
+		if (bends == null && tucks <= 0.0F) {
 			return;
 		}
-		for (int l = 1; l < limbs.length && l < bends.length; l++) {
-			if (bends[l] == 0.0F) {
+		for (int l = 1; l < limbs.length; l++) {
+			float bend = drawn(l);
+			if (bend == 0.0F) {
 				continue;
 			}
 			ModelPart part = find(root, limbs[l].part);
 			LimbSplitter.Split split = part == null ? null : LimbSplitter.split(root, part);
 			if (split != null) {
-				LimbSplitter.show(split, bends[l]);
+				LimbSplitter.show(split, bend);
 				if (l < 3) {
 					stiff[l - 1] = false;
 				}
-			} else if (part != null) {
+			} else if (part != null && straight != null) {
 				// a limb this model can't cut (too short, or built some other way) points straight at its hand or foot
 				part.xRot = straight[l * 3];
 				part.yRot = straight[l * 3 + 1];

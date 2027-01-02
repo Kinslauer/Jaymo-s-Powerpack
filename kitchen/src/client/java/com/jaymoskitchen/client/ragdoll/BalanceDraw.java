@@ -24,6 +24,7 @@ import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.entity.state.IllagerRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.illager.AbstractIllager;
 import org.joml.Quaternionf;
@@ -50,8 +51,17 @@ public final class BalanceDraw {
 		final float partial;
 		/** A model pixel on the renderer's stack (blocks, before the entity's own scale). */
 		final float pixel;
-		/** How much of the pose shows, and how far the arms are left alone (0 to 1). None until the stack is turned. */
-		float share, arms;
+		/** How much of the pose shows (0 to 1). None until the stack is turned. */
+		float share;
+		/** The same of the arms' part of it: they ease back where the legs are simply let go. */
+		float thrown;
+		/** How far each arm, the right and the left, is left to what it's at (0 to 1). */
+		final float[] arms = new float[2];
+		/** How far arms that were folded on the chest are out of the fold (0 to 1), and whether the model last posed had them so. */
+		float open;
+		boolean folded;
+		/** What's still to go out of the elbows after the game put the arms to something else ({@link Held}; radians). */
+		final float[] bentBy = new float[2];
 		/** A blow's own snap of the head or an arm this pass ({@link #flinch}): the part, and its turn (radians). */
 		int struck;
 		float snapX, snapY, snapZ;
@@ -242,8 +252,12 @@ public final class BalanceDraw {
 			}
 		}
 		frame.share = shown(frame.track, frame.partial) * (1.0F - fallen);
-		frame.arms = frame.track.arms(armsBusy(state), frame.partial);
-		if (frame.share <= 0.0F) {
+		frame.thrown = frame.track.thrown(frame.partial) * (MotionPrefs.reduced() ? REDUCED : 1.0F) * (1.0F - fallen);
+		frame.track.busy(busy(state, true), busy(state, false));
+		frame.arms[0] = frame.track.arm(true, frame.partial);
+		frame.arms[1] = frame.track.arm(false, frame.partial);
+		frame.open = frame.track.open(frame.partial);
+		if (frame.share <= 0.0F && frame.thrown <= 0.0F) {
 			return;
 		}
 		BalancePose pose = frame.pose;
@@ -276,13 +290,21 @@ public final class BalanceDraw {
 			return;
 		}
 		ModelPart root = model.root();
-		float free = frame.share * (1.0F - frame.arms);
 		BalancePose pose = frame.pose;
+		boolean paired = root.hasChild("arms");
+		if (paired && root.hasChild("right_arm")) {
+			// (arms at something, or those of one that only limps, stay folded)
+			frame.folded = Math.min(frame.arms[0], frame.arms[1]) < 1.0F && RagdollPose.unfoldArms(root);
+			frame.track.folds |= frame.folded;
+		} else if (paired) {
+			sway(root.getChild("arms"), frame);
+		}
 		if (root.hasChild("body")) {
 			// its own bend is the stack's now, but for the part of it a guard or a swing turns with
 			ModelPart body = root.getChild("body");
 			PartPose rest = body.getInitialPose();
-			set(body, new Vector3f(rest.x(), rest.y(), rest.z()), new Quaternionf().rotationZYX(rest.zRot(), rest.yRot(), rest.xRot()), free);
+			set(body, new Vector3f(rest.x(), rest.y(), rest.z()), new Quaternionf().rotationZYX(rest.zRot(), rest.yRot(), rest.xRot()),
+				frame.share * (1.0F - Math.max(frame.arms[0], frame.arms[1])));
 		}
 		if (root.hasChild("head")) {
 			// laid under the way it looks, so it goes on looking there
@@ -297,8 +319,11 @@ public final class BalanceDraw {
 			head.y += at.y;
 			head.z += at.z;
 		}
-		arm(root, "right_arm", frame, BalancePose.R_ARM, free);
-		arm(root, "left_arm", frame, BalancePose.L_ARM, free);
+		arm(root, "right_arm", frame, BalancePose.R_ARM, true);
+		arm(root, "left_arm", frame, BalancePose.L_ARM, false);
+		if (renderState instanceof IllagerRenderState illager) {
+			held(root, frame, illager);
+		}
 		leg(root, "right_leg", frame, BalancePose.R_LEG);
 		leg(root, "left_leg", frame, BalancePose.L_LEG);
 		String hit = struck == HEAD ? "head" : struck == RIGHT_ARM ? "right_arm" : struck == LEFT_ARM ? "left_arm" : null;
@@ -351,28 +376,131 @@ public final class BalanceDraw {
 		}
 		ModelPart root = model.root();
 		float[] bend = frame.pose.bend;
-		if (root.hasChild("right_leg") && root.hasChild("left_leg")) {
+		if (frame.share > 0.0F && root.hasChild("right_leg") && root.hasChild("left_leg")) {
 			LimbFolds.knee(root.getChild("right_leg"), bend[BalancePose.R_KNEE] * frame.share);
 			LimbFolds.knee(root.getChild("left_leg"), bend[BalancePose.L_KNEE] * frame.share);
 		}
-		if (folds(frame) <= 0.0F) {
-			return;
-		}
-		if (root.hasChild("right_arm")) {
+		if (folds(frame, true) && root.hasChild("right_arm")) {
 			LimbFolds.elbow(root.getChild("right_arm"), elbow(frame, true));
 		}
-		if (root.hasChild("left_arm")) {
+		if (folds(frame, false) && root.hasChild("left_arm")) {
 			LimbFolds.elbow(root.getChild("left_arm"), elbow(frame, false));
 		}
 	}
 
-	/** How much of the elbows' fold shows: all of it gone by the time the arms are half at something else, whose own fold then has them. */
-	private static float folds(Frame frame) {
-		return frame.share * Math.max(0.0F, 1.0F - 2.0F * frame.arms);
+	/** How much of an elbow's fold shows: all of it gone by the time the arm is half at something else, whose own fold then has it. */
+	private static float fold(Frame frame, boolean right) {
+		return frame.thrown * Math.max(0.0F, 1.0F - 2.0F * frame.arms[right ? 0 : 1]);
+	}
+
+	/** Whether the balance has that elbow. */
+	private static boolean folds(Frame frame, boolean right) {
+		return frame.folded || fold(frame, right) > 0.0F || frame.bentBy[right ? 0 : 1] != 0.0F;
 	}
 
 	private static float elbow(Frame frame, boolean right) {
-		return LimbFolds.elbow(frame.pose.bend[right ? BalancePose.R_ELBOW : BalancePose.L_ELBOW] * folds(frame));
+		float bend = frame.pose.bend[right ? BalancePose.R_ELBOW : BalancePose.L_ELBOW];
+		return LimbFolds.elbow((frame.folded ? Mth.lerp(out(frame, right), TUCKED, bend) : bend * fold(frame, right)) + frame.bentBy[right ? 0 : 1]);
+	}
+
+	/** How an illager's arms were drawn in the last frame, and what they were at; and how far that was from what they went to. */
+	static final class Held {
+		/** How long (ticks) the arms take from the one to the other. */
+		private static final float TAKES = 6.0F;
+		private int at = -1;
+		private double seen, since = -1000.0;
+		private final Quaternionf[] turn = {new Quaternionf(), new Quaternionf()}, off = {new Quaternionf(), new Quaternionf()};
+		private final Vector3f[] place = {new Vector3f(), new Vector3f()}, moved = {new Vector3f(), new Vector3f()};
+		private final float[] bend = new float[2], bent = new float[2];
+	}
+
+	/**
+	 * The game unfolds an illager's arms and raises its axe in one frame as it turns on someone, and a shove is often what
+	 * makes it. While it's catching its balance its arms go from the one to the other little by little.
+	 */
+	private static void held(ModelPart root, Frame frame, IllagerRenderState state) {
+		Held held = frame.track.held;
+		frame.bentBy[0] = frame.bentBy[1] = 0.0F;
+		if (!root.hasChild("arms") || root.getChild("arms").visible || !root.hasChild("right_arm") || !root.hasChild("left_arm")) {
+			held.at = -1;
+			return;
+		}
+		double now = ClientRagdolls.clock() + frame.partial;
+		boolean goes = held.at >= 0 && held.at != state.armPose.ordinal() && Math.abs(now - held.seen) < 2.0;
+		held.at = state.armPose.ordinal();
+		held.seen = now;
+		if (goes) {
+			held.since = now;
+		}
+		float left = 1.0F - smooth((float) (now - held.since) / Held.TAKES);
+		for (int i = 0; i < 2; i++) {
+			ModelPart arm = root.getChild(i == 0 ? "right_arm" : "left_arm");
+			Quaternionf turn = turn(arm);
+			float bend = folds(frame, i == 0) ? elbow(frame, i == 0) : 0.0F;
+			if (goes) {
+				held.off[i].set(turn).conjugate().premul(held.turn[i]);
+				held.moved[i].set(held.place[i]).sub(arm.x, arm.y, arm.z);
+				held.bent[i] = held.bend[i] - bend;
+			}
+			if (left > 0.0F) {
+				turn.premul(new Quaternionf().slerp(held.off[i], left));
+				turn(arm, turn);
+				arm.x += held.moved[i].x * left;
+				arm.y += held.moved[i].y * left;
+				arm.z += held.moved[i].z * left;
+				frame.bentBy[i] = held.bent[i] * left;
+			}
+			held.turn[i].set(turn);
+			held.place[i].set(arm.x, arm.y, arm.z);
+			held.bend[i] = bend + frame.bentBy[i];
+		}
+	}
+
+	/** How far an arm that was folded on the chest is from there to where the balance has it (0 to 1). */
+	private static float out(Frame frame, boolean right) {
+		return smooth(frame.thrown * (1.0F - frame.arms[right ? 0 : 1])) * smooth(frame.open);
+	}
+
+	static float smooth(float x) {
+		float t = Mth.clamp(x, 0.0F, 1.0F);
+		return t * t * (3.0F - 2.0F * t);
+	}
+
+	/** The elbows of arms folded on the chest (radians). */
+	static final float TUCKED = -Mth.HALF_PI;
+	/** From the middle of an arm folded on the chest to the middle of the chest, and from an arm's joint to its own middle (pixels). */
+	private static final float TUCKED_OUT = 6.0F, MIDDLE = 1.0F;
+
+	/**
+	 * Where one of an illager's two free arms is just as the pair folded on its chest is drawn, its elbow at {@link #TUCKED}:
+	 * the upper arm in the pair's shoulder, the forearm in its half of the bar across.
+	 */
+	static void tuck(ModelPart root, boolean right, Vector3f at, Quaternionf turn) {
+		ModelPart pair = root.getChild("arms");
+		float side = right ? -1.0F : 1.0F;
+		turn.set(turn(pair));
+		turn.transform(at.set(side * TUCKED_OUT, 0.0F, MIDDLE)).add(pair.x, pair.y, pair.z);
+		turn.rotateY(side * Mth.HALF_PI);
+	}
+
+	/** How much of the way the arms are thrown goes into a pair that is all a body has, and the most of it (radians): lifted, and tipped. */
+	private static final float LIFTS = 0.4F, LIFTS_MOST = 0.5F, TIPS = 0.15F, TIPS_MOST = 0.12F;
+
+	/** A villager's arms are only ever drawn folded, as one part: they come up off its chest and tip as it throws its weight about. */
+	private static void sway(ModelPart pair, Frame frame) {
+		float free = frame.thrown * (1.0F - Math.max(frame.arms[0], frame.arms[1]));
+		if (free <= 0.0F) {
+			return;
+		}
+		float right = thrown(frame, BalancePose.R_ARM), left = thrown(frame, BalancePose.L_ARM);
+		pair.xRot -= Math.min(LIFTS_MOST, (right + left) * 0.5F * LIFTS) * free;
+		pair.zRot += Mth.clamp((right - left) * TIPS, -TIPS_MOST, TIPS_MOST) * free;
+	}
+
+	/** How far an arm is from hanging along the trunk (radians). */
+	private static float thrown(Frame frame, int part) {
+		Vector3f down = turn(frame.pose, part).transform(new Vector3f(0.0F, 1.0F, 0.0F)), trunk = frame.whole.transform(new Vector3f(0.0F, 1.0F, 0.0F));
+		return (float) Math.acos(Mth.clamp(down.dot(trunk), -1.0F, 1.0F));
 	}
 
 	/**
@@ -386,15 +514,16 @@ public final class BalanceDraw {
 			poseStack.rotateAround(new Quaternionf().rotationX(lies), 0.0F, LimbFolds.ELBOW / 16.0F, 0.0F);
 			return;
 		}
-		if (folds(state)) {
-			poseStack.rotateAround(new Quaternionf().rotationX(elbow(state.getData(KEY), right)), 0.0F, LimbFolds.ELBOW / 16.0F, 0.0F);
+		Frame frame = frame(state);
+		if (frame != null && folds(frame, right) && LimbFolds.works()) {
+			poseStack.rotateAround(new Quaternionf().rotationX(elbow(frame, right)), 0.0F, LimbFolds.ELBOW / 16.0F, 0.0F);
 		}
 	}
 
-	/** Whether the balance has {@code state}'s elbows: no other pose's fold is drawn on them then. */
+	/** Whether the balance has both of {@code state}'s elbows: no other pose's fold is drawn on them then. */
 	public static boolean folds(EntityRenderState state) {
 		Frame frame = frame(state);
-		return frame != null && folds(frame) > 0.0F && LimbFolds.works();
+		return frame != null && folds(frame, true) && folds(frame, false) && LimbFolds.works();
 	}
 
 	/** How much of {@code track}'s pose is drawn (0 to 1), when nothing else has the body. */
@@ -404,14 +533,24 @@ public final class BalanceDraw {
 
 	private static @Nullable Frame frame(Object renderState) {
 		Frame frame = renderState instanceof EntityRenderState state ? state.getData(KEY) : null;
-		return frame == null || frame.share <= 0.0F ? null : frame;
+		return frame == null || frame.share <= 0.0F && frame.thrown <= 0.0F ? null : frame;
 	}
 
-	private static void arm(ModelPart root, String name, Frame frame, int part, float free) {
-		if (free <= 0.0F || !root.hasChild(name)) {
+	private static void arm(ModelPart root, String name, Frame frame, int part, boolean right) {
+		float free = frame.thrown * (1.0F - frame.arms[right ? 0 : 1]);
+		if (!root.hasChild(name) || free <= 0.0F && !frame.folded) {
 			return;
 		}
 		ModelPart arm = root.getChild(name);
+		if (frame.folded) {
+			// out of the fold, and back into it at the end
+			Vector3f from = new Vector3f();
+			Quaternionf tucked = new Quaternionf();
+			tuck(root, right, from, tucked);
+			arm.setPos(from.x, from.y, from.z);
+			turn(arm, tucked);
+			free = out(frame, right);
+		}
 		Vector3f at = at(arm, frame.pose, part);
 		Quaternionf turn = turn(frame.pose, part);
 		against(frame.whole, frame.wholeBy, at, turn);
@@ -497,21 +636,51 @@ public final class BalanceDraw {
 			: com.jaymoskitchen.pw.client.PoseTakeover.mobPosedOtherwise(state);
 	}
 
-	/** Whether the arms are at something (a guard, a swing, a bow, an item in use), and not free to be thrown out. */
-	private static boolean armsBusy(LivingEntityRenderState state) {
+	/** An arm that only holds a weapon up is left to it this far: the rest of it swings with the body. */
+	private static final float HOLDS = 0.7F;
+
+	/**
+	 * How far an arm is at something (0 to 1), and not free to be thrown out: wholly in a guard, a swing, an aim, a spell or
+	 * using an item, {@link #HOLDS} if all it does is hold a weapon ready.
+	 */
+	private static float busy(LivingEntityRenderState state, boolean right) {
+		if (atSomething(state)) {
+			return 1.0F;
+		}
+		boolean main = state instanceof ArmedEntityRenderState armed && right == (armed.mainArm == HumanoidArm.RIGHT);
+		if (state instanceof IllagerRenderState illager && illager.armPose == AbstractIllager.IllagerArmPose.ATTACKING) {
+			return main && !illager.getMainHandItemState().isEmpty() ? HOLDS : 0.0F;
+		}
+		com.jaymoskitchen.pw.client.combat.ArmedPose.Held stance = KitchenFreerun.enabled() && com.jaymoskitchen.pw.client.combat.ArmedPose.on(state)
+			? state.getData(com.jaymoskitchen.pw.client.combat.ArmedPose.KEY) : null;
+		if (stance == null) {
+			return 0.0F;
+		}
+		if (stance.cut() >= 0 || stance.kind() != com.jaymoskitchen.pw.combat.Armed.Kind.ONE_HAND) {
+			// (a cut, both fists up, or both hands on one weapon)
+			return 1.0F;
+		}
+		return right == stance.right() || stance.dual() ? HOLDS : 0.0F;
+	}
+
+	private static boolean atSomething(LivingEntityRenderState state) {
 		if (state instanceof ArmedEntityRenderState armed && (armed.swingAnimation > 0.0F || busy(armed.rightArmPose) || busy(armed.leftArmPose))
 			|| state instanceof HumanoidRenderState humanoid && humanoid.isUsingItem) {
 			return true;
 		}
-		if (state instanceof IllagerRenderState illager && illager.armPose != AbstractIllager.IllagerArmPose.CROSSED
-			&& illager.armPose != AbstractIllager.IllagerArmPose.NEUTRAL) {
-			return true;
+		if (state instanceof IllagerRenderState illager) {
+			switch (illager.armPose) {
+				case SPELLCASTING, BOW_AND_ARROW, CROSSBOW_HOLD, CROSSBOW_CHARGE -> {
+					return true;
+				}
+				default -> {
+				}
+			}
 		}
 		if (SWING != null && state.getData(SWING) != null) {
 			return true;
 		}
 		return KitchenFreerun.enabled() && (state.getData(com.jaymoskitchen.pw.client.combat.ParryPose.KEY) != null
-			|| com.jaymoskitchen.pw.client.combat.ArmedPose.on(state)
 			|| Boolean.TRUE.equals(state.getData(com.jaymoskitchen.pw.client.combat.FieryCombatClient.SHOWN)));
 	}
 

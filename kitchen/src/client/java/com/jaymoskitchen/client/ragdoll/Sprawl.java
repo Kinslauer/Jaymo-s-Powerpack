@@ -16,11 +16,15 @@ import org.joml.Vector3f;
  * person's: the physics knows them as a few balls on sticks. Each is turned about its joint, as little as it takes. Where the
  * model stands with one part in another, it may lie so too.
  * <p>
- * Everything is in the model's own space (pixels, y down), its trunk where it stands.
+ * Everything is in the model's own space (pixels, y down), its trunk where it stands. Each model has one of these, which does every
+ * body drawn with it, one after the other, on the thread that draws: nothing is made anew for a frame.
  */
 final class Sprawl {
 	private static final float STEP = 0.35F, SHORT = 3.0F, NEAR = 0.1F;
 	private static final int STEPS = 14;
+	/** After so many rounds, one that leaves more than this share of what was the deepest is the last. */
+	static final int TRIES = 5;
+	static final float GAINS = 0.97F;
 	/** Being pushed down counts as this many pixels more, so that a leg rather goes out to the side. */
 	private static final float DOWN = 6.0F;
 
@@ -32,6 +36,22 @@ final class Sprawl {
 		float most = (float) Math.PI;
 		float[][] inTrunk;
 		float[][][] inOther;
+		/** Its boxes as it's turned now, if they're known, and how often anything had been turned when it was last found clear. */
+		Apart.Box[] known;
+		boolean fresh;
+		int clear;
+
+		void boxes(List<Apart.Box> own) {
+			boxes = own.toArray(new Apart.Box[0]);
+			known = new Apart.Box[boxes.length];
+			for (int i = 0; i < known.length; i++) {
+				known[i] = new Apart.Box();
+				known[i].half[0] = boxes[i].half[0];
+				known[i].half[1] = boxes[i].half[1];
+				known[i].half[2] = boxes[i].half[2];
+				known[i].round();
+			}
+		}
 	}
 
 	private final Part[] parts;
@@ -39,11 +59,16 @@ final class Sprawl {
 	/** What hangs loose on it ({@link LooseParts}), by path. */
 	private final Map<String, Part> loose = new HashMap<>();
 	private final Quaternionf[] turns;
-	private Vector3f up;
+	private final Vector3f up = new Vector3f();
 	/** The height of a point is {@code up} times it, and this (pixels); and how low each part may go. */
 	private float over;
-	private float[] floors;
-	private final Apart.Box own = new Apart.Box(), other = new Apart.Box();
+	private final float[] floors = new float[5];
+	/** How often anything has been turned. */
+	private int turned;
+	/** How deep the worst was in this round. */
+	private float deepest;
+	private final Vector3f way = new Vector3f(), at = new Vector3f(), push = new Vector3f(), where = new Vector3f(), seen = new Vector3f();
+	private final Quaternionf turn = new Quaternionf();
 
 	private Sprawl(Part[] parts, Apart.Box[] trunk, Quaternionf[] turns) {
 		this.parts = parts;
@@ -53,8 +78,8 @@ final class Sprawl {
 
 	/** What doesn't change of a model: {@code head} null for one whose head hangs loose ({@link LooseParts}); {@code trunk}: the parts that are its trunk. */
 	static Object shape(ModelPart root, String head, String[] trunk) {
-		Part[] parts = new Part[5];
-		Quaternionf[] still = new Quaternionf[5];
+		Part[] parts = new Part[6];
+		Quaternionf[] still = new Quaternionf[6];
 		List<Apart.Box> in = new ArrayList<>();
 		for (String name : trunk) {
 			if (root.hasChild(name)) {
@@ -89,7 +114,7 @@ final class Sprawl {
 					part.most = (float) Math.acos(Math.min(0.95F, (deep + SHOWS) / long_));
 				}
 			}
-			part.boxes = own.toArray(new Apart.Box[0]);
+			part.boxes(own);
 			parts[l] = part;
 		}
 		Sprawl stands = new Sprawl(parts, in.toArray(new Apart.Box[0]), still);
@@ -108,7 +133,7 @@ final class Sprawl {
 		part.inTrunk = new float[part.boxes.length][trunk.length];
 		part.inOther = new float[part.boxes.length][5][];
 		for (int i = 0; i < part.boxes.length; i++) {
-			box(l, i, own);
+			Apart.Box own = box(l, i);
 			for (int t = 0; t < trunk.length; t++) {
 				// (a leg that comes out of the trunk is kept from turning too far instead)
 				part.inTrunk[i][t] = part.most < 3.0F ? Float.MAX_VALUE : Apart.into(own, trunk[t], null, way, at);
@@ -116,8 +141,7 @@ final class Sprawl {
 			for (int o = 1; o < 5; o++) {
 				part.inOther[i][o] = new float[parts[o].boxes.length];
 				for (int j = 0; j < parts[o].boxes.length && o != l; j++) {
-					box(o, j, other);
-					part.inOther[i][o][j] = Apart.into(own, other, null, way, at);
+					part.inOther[i][o][j] = Apart.into(own, box(o, j), null, way, at);
 				}
 			}
 		}
@@ -128,13 +152,13 @@ final class Sprawl {
 	 * changed so that it's out of the trunk, the legs (if they're known) and the ground. {@code toWorld}: from there to where the ground is.
 	 */
 	static Quaternionf loose(LooseParts.Lies lies, String path, ModelPart part, ModelPart[] chain, Vector3f pivot, Quaternionf turn, Matrix4f toWorld) {
-		Sprawl stands = (Sprawl) lies.shape();
-		Part[] parts = java.util.Arrays.copyOf(stands.parts, 6);
-		Part hangs = stands.loose.computeIfAbsent(path, p -> {
-			Part made = new Part();
+		Sprawl s = (Sprawl) lies.shape();
+		Part hangs = s.loose.get(path);
+		if (hangs == null) {
+			Part made = hangs = new Part();
 			List<Apart.Box> own = new ArrayList<>();
 			boxes(part, false, -Float.MAX_VALUE, own);
-			made.boxes = own.toArray(new Apart.Box[0]);
+			made.boxes(own);
 			Matrix4f at = new Matrix4f();
 			Quaternionf rests = new Quaternionf();
 			for (int c = 0; c <= chain.length; c++) {
@@ -144,32 +168,50 @@ final class Sprawl {
 				rests.mul(own1);
 			}
 			made.joint = at.getTranslation(new Vector3f());
-			parts[LOOSE] = made;
-			Quaternionf[] still = java.util.Arrays.copyOf(stands.turns, 6);
-			still[LOOSE] = rests;
-			new Sprawl(parts, stands.trunk, still).allows(LOOSE);
-			return made;
-		});
-		parts[LOOSE] = hangs;
-		hangs.joint = pivot;
-		Quaternionf[] turns = new Quaternionf[6];
-		for (int l = 1; l < 5; l++) {
-			if (lies.legs() == null) {
-				parts[l] = null;
-			} else {
-				turns[l] = lies.legs()[l];
+			s.afresh(null);
+			for (int l = 0; l < 5; l++) {
+				s.turns[l] = new Quaternionf();
 			}
+			s.parts[LOOSE] = made;
+			s.turns[LOOSE] = rests;
+			s.allows(LOOSE);
+			s.loose.put(path, made);
 		}
-		turns[LOOSE] = turn;
-		Sprawl s = new Sprawl(parts, stands.trunk, turns);
-		s.up = new Vector3f(toWorld.m01(), toWorld.m11(), toWorld.m21()).normalize();
+		if (s.lies != lies) {
+			// (its legs' boxes are the same for everything that hangs on it)
+			s.afresh(lies);
+			for (int l = 1; l < 5 && lies.legs() != null; l++) {
+				s.turns[l] = lies.legs()[l];
+			}
+			s.up.set(toWorld.m01(), toWorld.m11(), toWorld.m21()).normalize();
+			s.ground = lies.floor();
+			s.pixel = lies.pixel();
+		}
 		s.toWorld = toWorld;
-		s.ground = lies.floor();
-		s.pixel = lies.pixel();
+		s.parts[LOOSE] = hangs;
+		hangs.joint = pivot;
+		hangs.fresh = false;
+		hangs.clear = -1;
+		s.turns[LOOSE] = turn;
 		for (int n = 0; n < STEPS && s.step(LOOSE); n++) {
 		}
+		s.parts[LOOSE] = null;
 		return turn;
 	}
+
+	/** Nothing of how it was turned is known any more. {@code lies}: whose loose parts come next, null for none's. */
+	private void afresh(LooseParts.Lies lies) {
+		this.lies = lies;
+		turned = 0;
+		for (Part part : parts) {
+			if (part != null) {
+				part.fresh = false;
+				part.clear = -1;
+			}
+		}
+	}
+
+	private LooseParts.Lies lies;
 
 	/** Which of the parts a loose one is, and for that the ground itself. */
 	private static final int LOOSE = 5;
@@ -205,6 +247,7 @@ final class Sprawl {
 				box.ways[k].div(size);
 				box.half[k] *= size;
 			}
+			box.round();
 			out.add(box);
 		});
 		part.loadPose(kept);
@@ -215,45 +258,50 @@ final class Sprawl {
 	 * {@code pixel} a pixel of it; {@code lows}: how low each may go (blocks, there).
 	 */
 	static void push(Object shape, Quaternionf[] turns, Matrix4f seen, float pixel, float[] lows) {
-		Sprawl stands = (Sprawl) shape;
-		Sprawl s = new Sprawl(stands.parts, stands.trunk, turns);
-		s.up = new Vector3f(-seen.m01(), -seen.m11(), seen.m21());
+		Sprawl s = (Sprawl) shape;
+		s.afresh(null);
+		System.arraycopy(turns, 0, s.turns, 0, 5);
+		s.up.set(-seen.m01(), -seen.m11(), seen.m21());
 		s.over = seen.m31() / pixel + seen.m11() * BalanceDraw.ORIGIN;
-		s.floors = new float[5];
 		for (int l = 0; l < 5; l++) {
 			s.floors[l] = lows[l] / pixel;
 		}
+		float was = Float.MAX_VALUE;
 		for (int n = 0; n < STEPS; n++) {
 			boolean moved = false;
+			s.deepest = 0.0F;
 			for (int l = 4; l >= 0; l--) {
-				if (s.parts[l] != null) {
+				if (s.parts[l] != null && s.parts[l].clear != s.turned) {
 					moved |= s.step(l);
 					s.hold(l);
 				}
 			}
-			if (!moved) {
+			// (one between two others goes to and fro: it gets no further out of both)
+			if (!moved || n >= TRIES && s.deepest > was * GAINS) {
 				break;
 			}
+			was = s.deepest;
 		}
 	}
 
 	/** How deep the lowest leg is in the ground (pixels). */
 	static float under(Object shape, Quaternionf[] turns, Matrix4f seen, float pixel, RagdollPose.Floor floor) {
-		Sprawl stands = (Sprawl) shape, s = new Sprawl(stands.parts, stands.trunk, turns);
-		Matrix4f world = new Matrix4f(seen).scale(pixel).translate(0.0F, BalanceDraw.ORIGIN, 0.0F).scale(-1.0F, -1.0F, 1.0F);
-		float deep = -Float.MAX_VALUE;
-		Vector3f at = new Vector3f();
+		Sprawl s = (Sprawl) shape;
+		s.afresh(null);
+		System.arraycopy(turns, 0, s.turns, 0, 5);
+		// (how far the ground, a plane, is over a point of the model, which hangs upside down off the stack)
+		float x = -(floor.x() * seen.m00() - seen.m01() + floor.z() * seen.m02()), y = -(floor.x() * seen.m10() - seen.m11() + floor.z() * seen.m12()),
+			z = floor.x() * seen.m20() - seen.m21() + floor.z() * seen.m22();
+		float over = (floor.at(seen.m30(), seen.m32()) - seen.m31()) / pixel - y * BalanceDraw.ORIGIN, deep = -Float.MAX_VALUE;
 		for (int l = 1; l < 5; l++) {
 			for (int i = 0; i < s.parts[l].boxes.length; i++) {
-				s.box(l, i, s.own);
-				for (int c = 0; c < 8; c++) {
-					at.set(s.own.middle);
-					for (int k = 0; k < 3; k++) {
-						at.fma((c >> k & 1) == 0 ? -s.own.half[k] : s.own.half[k], s.own.ways[k]);
-					}
-					world.transformPosition(at);
-					deep = Math.max(deep, (floor.at(at.x, at.z) - at.y) / pixel);
+				Apart.Box own = s.box(l, i);
+				float far = over + x * own.middle.x + y * own.middle.y + z * own.middle.z;
+				for (int k = 0; k < 3; k++) {
+					Vector3f way = own.ways[k];
+					far += own.half[k] * Math.abs(x * way.x + y * way.y + z * way.z);
 				}
+				deep = Math.max(deep, far);
 			}
 		}
 		return deep;
@@ -261,10 +309,9 @@ final class Sprawl {
 
 	private boolean step(int l) {
 		Part part = parts[l];
-		Vector3f way = new Vector3f(), at = new Vector3f(), push = new Vector3f(), where = new Vector3f();
 		float deepest = NEAR;
 		for (int i = 0; i < part.boxes.length; i++) {
-			box(l, i, own);
+			Apart.Box own = box(l, i);
 			for (int t = 0; t < trunk.length; t++) {
 				float deep = into(own, trunk[t], part.inTrunk[i][t], way, at);
 				if (deep > deepest) {
@@ -274,10 +321,9 @@ final class Sprawl {
 				}
 			}
 			for (int o = 1; o < 5; o++) {
-				for (int j = 0; o != l && parts[o] != null && j < parts[o].boxes.length; j++) {
+				for (int j = 0; o != l && (l != LOOSE || lies.legs() != null) && parts[o] != null && j < parts[o].boxes.length; j++) {
 					// (two legs in each other each go half the way)
-					box(o, j, other);
-					float deep = (l == 0 || l == LOOSE ? 1.0F : 0.5F) * into(own, other, part.inOther[i][o][j], way, at);
+					float deep = (l == 0 || l == LOOSE ? 1.0F : 0.5F) * into(own, box(o, j), part.inOther[i][o][j], way, at);
 					if (deep > deepest) {
 						deepest = deep;
 						push.set(way);
@@ -292,7 +338,7 @@ final class Sprawl {
 			}
 			float deep;
 			if (l == LOOSE) {
-				Vector3f seen = toWorld.transformPosition(new Vector3f(at));
+				toWorld.transformPosition(seen.set(at));
 				deep = (ground.at(seen.x, seen.z) - seen.y) / pixel;
 			} else {
 				deep = floors[l] - up.dot(at) - over;
@@ -304,14 +350,19 @@ final class Sprawl {
 			}
 		}
 		if (deepest <= NEAR) {
+			part.clear = turned;
 			return false;
 		}
 		Vector3f axis = where.sub(part.joint).cross(push);
 		float lever = axis.length();
 		if (lever < 0.1F) {
+			part.clear = turned;
 			return false;
 		}
-		turns[l].premul(new Quaternionf().rotationAxis(Math.min(STEP, (deepest + NEAR * 0.5F) / Math.max(SHORT, lever)), axis.div(lever)));
+		this.deepest = Math.max(this.deepest, deepest);
+		turns[l].premul(turn.rotationAxis(Math.min(STEP, (deepest + NEAR * 0.5F) / Math.max(SHORT, lever)), axis.div(lever)));
+		part.fresh = false;
+		turned++;
 		return true;
 	}
 
@@ -324,6 +375,9 @@ final class Sprawl {
 	/** Part {@code l} turned no further than it may ({@link Part#most}). */
 	private void hold(int l) {
 		float most = parts[l].most;
+		if (most >= (float) Math.PI) {
+			return;
+		}
 		Vector3f down = turns[l].transform(new Vector3f(0.0F, 1.0F, 0.0F));
 		float far = (float) Math.acos(Math.max(-1.0F, Math.min(1.0F, down.y)));
 		if (far > most) {
@@ -331,7 +385,9 @@ final class Sprawl {
 			if (axis.length() < 1.0E-3F) {
 				axis.set(1.0F, 0.0F, 0.0F);
 			}
-			turns[l].premul(new Quaternionf().rotationAxis(far - most, axis.normalize()));
+			turns[l].premul(turn.rotationAxis(far - most, axis.normalize()));
+			parts[l].fresh = false;
+			turned++;
 		}
 	}
 
@@ -340,18 +396,24 @@ final class Sprawl {
 
 	/** How level the way from {@code joint} to {@code at} is (0 to 1). */
 	private float level(Vector3f at, Vector3f joint) {
-		Vector3f way = new Vector3f(at).sub(joint);
-		float length = way.length(), rises = way.dot(up);
+		float x = at.x - joint.x, y = at.y - joint.y, z = at.z - joint.z;
+		float length = (float) Math.sqrt(x * x + y * y + z * z), rises = x * up.x + y * up.y + z * up.z;
 		return length < 1.0E-3F ? 0.0F : (float) Math.sqrt(Math.max(0.0F, 1.0F - rises * rises / (length * length)));
 	}
 
 	/** Box {@code i} of part {@code l} as it's turned now. */
-	private void box(int l, int i, Apart.Box out) {
-		Apart.Box b = parts[l].boxes[i];
-		turns[l].transform(out.middle.set(b.middle)).add(parts[l].joint);
-		for (int k = 0; k < 3; k++) {
-			out.half[k] = b.half[k];
-			turns[l].transform(out.ways[k].set(b.ways[k]));
+	private Apart.Box box(int l, int i) {
+		Part part = parts[l];
+		if (!part.fresh) {
+			part.fresh = true;
+			for (int n = 0; n < part.boxes.length; n++) {
+				Apart.Box b = part.boxes[n], out = part.known[n];
+				turns[l].transform(out.middle.set(b.middle)).add(part.joint);
+				for (int k = 0; k < 3; k++) {
+					turns[l].transform(out.ways[k].set(b.ways[k]));
+				}
+			}
 		}
+		return part.known[i];
 	}
 }
