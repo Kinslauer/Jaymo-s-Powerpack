@@ -766,8 +766,8 @@ public final class Theft {
 			// (a ruler's death is its own story: see KingdomEvents)
 			return;
 		}
-		if (Crooks.fairGame(victim, killer)) {
-			// (0.7.126) a known criminal, or the crook who robbed you: no murder
+		if (SelfDefence.fairGame(victim, killer) != null) {
+			// (0.7.126) a known criminal, or the crook who robbed you: no murder; nor anyone it's no assault to strike
 			return;
 		}
 		commit(killer, level, f, crime, victim.blockPosition(), null, false);

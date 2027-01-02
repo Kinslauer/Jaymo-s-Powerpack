@@ -133,7 +133,7 @@ public final class Funerals {
 		ServerTickEvents.END_SERVER_TICK.register(Funerals::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> HELD.clear());
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-			if (entity.level() instanceof ServerLevel level && Recollections.rememberer(entity)) {
+			if (entity.level() instanceof ServerLevel level && Recollections.rememberer(entity) && !Assassins.is(entity)) {
 				died(level, entity, source.getEntity());
 			}
 		});

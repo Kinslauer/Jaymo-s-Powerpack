@@ -54,13 +54,18 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Haunts {
 	static final int EVERY = 100, WINDOW = 4;
+	/** The kind a warren's chunk is marked with ({@link #key}). */
+	static final int WARREN_KEY = 4;
 	/** Chances a roll comes up: a ruin's shadows, its den, a structure's cube, a hill's warren, a stolen life's grave or cellar near a settlement, a cliff's harpy. */
 	static final float SHADOWS = 0.6F, DEN = 0.2F, CUBE = 0.45F, WARREN = 0.06F, GRAVE = 0.02F, HARPY = 0.12F;
 	/** Spawn chances a scan, and the most of each near the player (within 56 blocks). */
 	static final float CEILING = 0.4F, DEEP = 0.12F;
 	static final int PIERCERS_MOST = 5, FLIERS_MOST = 1, HARPIES_MOST = 2;
-	/** A settlement's quiet ground: nearer than this (blocks) to its seat no warren is dug; a stolen life's grave or cellar is dug between these. */
-	static final double WARREN_CLEAR = 110.0, GRAVE_FROM = Captives.HOME_LEAST, GRAVE_TO = 320.0;
+	/**
+	 * A settlement's quiet ground: nearer than this (blocks) to its seat no warren is dug, nor within {@code WARREN_APART} of another
+	 * warren; a stolen life's grave or cellar is dug between these.
+	 */
+	static final double WARREN_CLEAR = 110.0, WARREN_APART = 96.0, GRAVE_FROM = Captives.HOME_LEAST, GRAVE_TO = 320.0;
 	/** How far from its middle (blocks) a shallow grave or a cellar digs or moves the blocks beside. */
 	static final int GRAVE_REACH = 8;
 	/**
@@ -98,8 +103,24 @@ public final class Haunts {
 		return true;
 	}
 
-	private static long key(int x, int z, int kind) {
+	static long key(int x, int z, int kind) {
 		return (((long) x << 32) ^ (z & 0xFFFFFFFFL)) * 16L + kind;
+	}
+
+	/**
+	 * A warren was dug within {@link #WARREN_APART} of chunk {@code cx, cz}, by the chunks marked {@code rolled}. A chunk's
+	 * roll is tried again and again while someone stays near, so without this every hill round a home comes to hold one.
+	 */
+	static boolean warrenNear(Set<Long> rolled, int cx, int cz) {
+		int far = (int) (WARREN_APART / 16.0);
+		for (int dx = -far; dx <= far; dx++) {
+			for (int dz = -far; dz <= far; dz++) {
+				if (dx * dx + dz * dz < far * far && rolled.contains(key(cx + dx, cz + dz, WARREN_KEY))) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -247,7 +268,8 @@ public final class Haunts {
 		boolean warrenGround = biome.is(BiomeTags.IS_HILL) || biome.is(BiomeTags.IS_TAIGA) || biome.is(BiomeTags.IS_SAVANNA);
 		// (a warren's pits reach into the chunks round this one: until they're made this one's roll is kept for a later look)
 		if (warrenGround && seatD > WARREN_CLEAR && Loaded.made(level, top.offset(-Warrens.REACH, 0, -Warrens.REACH), top.offset(Warrens.REACH, 0, Warrens.REACH))
-			&& Creatures.open(player, 0) && random.nextFloat() < WARREN * 4 && roll(level, key(cx, cz, 4))) {
+			&& Creatures.open(player, 0) && random.nextFloat() < WARREN * 4 && !warrenNear(rolled(level), cx, cz)
+			&& roll(level, key(cx, cz, WARREN_KEY))) {
 			Warrens.dig(level, top);
 			return;
 		}

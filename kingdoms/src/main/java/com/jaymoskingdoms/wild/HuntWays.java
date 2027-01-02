@@ -2,6 +2,7 @@ package com.jaymoskingdoms.wild;
 
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.KitchenCompat;
 import com.jaymoskingdoms.Temperaments;
 import com.jaymoskingdoms.primal.EagleMind;
 import com.jaymoskingdoms.primal.PrimalEagles;
@@ -50,7 +51,8 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Birds come from beyond sight</b> (same picks: "instead of spawning atop bodies"): where too few carrion birds
  * live near a gathering for its size (1 or 2 for one body, one more for each more, up to {@link #ARRIVALS_MOST}), by day
  * the rest come in from out of view, at least {@link #ARRIVE_FAR} off at treetop height, on the wing: a carrion bird
- * that lives in that land if one does (a vulture, an eagle), else a crow. None is ever made at or over a body.
+ * that lives in that land if one does (a vulture, an eagle), else a crow. None is ever made at or over a body. A dead
+ * carrion bird calls in no more of them, and none come to land that has {@link #LAND_MOST} about already.
  * Hungry hunters within {@link #CIRCLE_SEEN} see the circling and come over.</li>
  * <li><b>Carrion birds scatter</b> (Andy, 2026-12-01: "scatter when near any humanoids or hostile mobs, for pure self
  * preservation"): a person or a monster within {@link #SCATTER_NEAR} that the bird can see puts it to flight, up and away
@@ -78,6 +80,8 @@ final class HuntWays {
 	static final int ARRIVE_RISE_MIN = 4, ARRIVE_RISE_SPREAD = 5;
 	/** The most birds a gathering has come in to it, and the tries at a hidden spot for each. */
 	static final int ARRIVALS_MOST = 8, ARRIVE_TRIES = 16;
+	/** With this many carrion birds within {@link #DRAW_MOST} of a gathering no more come in: the land's own kinds stay once they've come. */
+	static final int LAND_MOST = 16;
 	/** Out of a player's view: behind them (further round than this from where they look, radians) or behind the land. */
 	static final double VIEW_HALF_ANGLE = Math.toRadians(70.0);
 	/** How far ahead round the ring (radians) a circling bird is sent each time, so it never reaches its point and hangs there. */
@@ -377,19 +381,31 @@ final class HuntWays {
 	/**
 	 * {@code body} has just been found lying out: if its gathering has fewer carrion birds about than its size calls for
 	 * (1 or 2 for one body, one more for each more, up to {@link #ARRIVALS_MOST}), by day in dry weather the rest fly in from
-	 * out of every player's view ({@link #arriveSpot}). Never at or over the body.
+	 * out of every player's view ({@link #arriveSpot}). Never at or over the body. A carrion bird's own body calls none in
+	 * and isn't counted: each bird struck down there would bring the next ones, without end.
 	 */
 	private static void arrivals(ServerLevel level, Entity body) {
-		Gathering g = around(body, lyingOut(level));
-		int want = Math.min(ARRIVALS_MOST, g.bodies() + level.getRandom().nextInt(2));
+		if (birdsBody(body)) {
+			return;
+		}
+		List<Entity> lying = lyingOut(level);
+		lying.removeIf(HuntWays::birdsBody);
+		Gathering g = around(body, lying);
 		double reach = g.reach();
-		int about = 0;
+		int about = 0, land = 0;
 		for (Mob bird : Nature.of(Nature.CARRION_BIRDS, BIRD_LOOK)) {
-			if (bird.level() == level && bird.isAlive() && !ownCourse(bird) && bird.distanceToSqr(g.centre()) <= reach * reach) {
+			if (bird.level() != level || !bird.isAlive()) {
+				continue;
+			}
+			double d = bird.distanceToSqr(g.centre());
+			if (d <= DRAW_MOST * DRAW_MOST) {
+				land++;
+			}
+			if (!ownCourse(bird) && d <= reach * reach) {
 				about++;
 			}
 		}
-		for (int i = about; i < want; i++) {
+		for (int i = coming(g.bodies() + level.getRandom().nextInt(2), about, land); i > 0; i--) {
 			Vec3 at = arriveSpot(level, g.centre());
 			if (at == null) {
 				return;
@@ -406,6 +422,17 @@ final class HuntWays {
 			level.addFreshEntity(bird);
 			circle(bird, g.centre());
 		}
+	}
+
+	/** How many birds fly in to a gathering that calls for {@code want}, with {@code about} in its reach and {@code land} in the land round it. */
+	static int coming(int want, int about, int land) {
+		return Math.max(0, Math.min(Math.min(ARRIVALS_MOST, want) - about, LAND_MOST - land));
+	}
+
+	/** {@code corpse} is a dead carrion bird. */
+	static boolean birdsBody(Entity corpse) {
+		EntityType<?> was = KitchenCompat.sourceType(corpse);
+		return was != null && was.builtInRegistryHolder().is(Nature.CARRION_BIRDS);
 	}
 
 	/**
