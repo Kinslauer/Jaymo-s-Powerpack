@@ -1,11 +1,18 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "aa617d9e467cedb3dd7d972cb6cdcc56a543ca46",
+ "new": "850849e17525c4d6268ea798ed2ea44bba8f1ba3",
  "cases": [
-  "y_fall_*",
-  "y_stairs_froglin",
-  "x_fall_sentry"
+  "r_execution_*",
+  "r_finisher_sword",
+  "r_finisher_spear",
+  "r_finisher_greatsword*",
+  "r_finisher_hammer*",
+  "r_finisher_bow",
+  "l_finisher_polearm",
+  "k_finisher_*",
+  "g_sprint_bare",
+  "g_sprint_sword"
  ],
  "cases_per_job": 4
 }
