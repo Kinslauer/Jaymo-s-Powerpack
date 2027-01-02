@@ -38,6 +38,8 @@ final class WalkDraw {
 	private static final float OFF = 0.03F;
 	/** A body may be drawn with its hips this much further out or in than its model was made (pixels: one grown strong, a goblin's), both alike. */
 	private static final float WIDER = 2.5F, ALIKE = 0.1F;
+	/** So much of a thigh's top may be in the trunk (pixels): less and it would show a gap. */
+	private static final float TOPS = 0.8F;
 	/** How much of it comes in, or goes out, in a tick as the body comes down on its feet or goes off them. */
 	private static final float COMES = 0.34F;
 
@@ -367,7 +369,9 @@ final class WalkDraw {
 			// (forward is the model's -z: only that part of the lean goes with the knee's own)
 			float a = thigh + fold * 0.5F, b = thigh - fold * 0.5F, aside = Mth.cos(turn * wayX);
 			float down = (knee * Mth.cos(a) + (length - knee) * Mth.cos(b)) * aside + walk.half * (Mth.sin(Math.abs(b)) + Mth.sin(Math.abs(turn * wayX)));
-			lower = Math.min(stands * Math.max(0.0F, 1.0F - fold * 5.0F), length - down - walk.high[i]);
+			// (as its thigh comes up the back of its square top does too: the hip goes down out of the trunk, as far as the fold leaves it room over the ground)
+			float top = walk.half * (Mth.sin(Math.abs(a)) * aside + Mth.sin(Math.abs(turn * wayX)));
+			lower = Math.min(Math.max(stands * Math.max(0.0F, 1.0F - fold * 5.0F), walk.sinks + top - TOPS), length - down - walk.high[i]);
 		} else {
 			lower = stands - walk.high[i];
 		}

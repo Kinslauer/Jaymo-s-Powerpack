@@ -25,6 +25,8 @@ public final class PersonGait {
 	private static final double LIFTS = 0.7, BRISK = 12.0, SHORT = 2.0;
 	/** How far a knee folds as its foot comes forward (radians): walking, and at a run. */
 	private static final double FOLDS = 0.8, FOLDED = 1.1;
+	/** And no further than so much for each tick its step takes: in a quick one the knee would be folded and straight again in a tick or two. */
+	private static final double EACH = 0.16;
 	/** Stopped, a foot that isn't under its hip (texels) still steps there, in rounds of so many ticks. */
 	private static final double CLOSED = 0.3, CLOSES = 6.0;
 	/** Moved further than this in a tick (blocks) it was put there. */
@@ -290,7 +292,7 @@ public final class PersonGait {
 		double wayX = wantX - fromX[i], wayZ = wantZ - fromZ[i], all = Math.min(1.0, Math.sqrt(wayX * wayX + wayZ * wayZ) / (SHORT * texel));
 		double up = Math.min(1.0, BRISK * q * (1.0 - q)), bend = 4.0 * q * (1.0 - q);
 		high[i] = LIFTS * texel * up * (2.0 - up) * all;
-		fold[i] = folds * bend * bend * (3.0 - 2.0 * bend) * all;
+		fold[i] = Math.min(folds, EACH * takes[i] / this.by) * bend * bend * (3.0 - 2.0 * bend) * all;
 	}
 
 	/** How far foot {@code i} would have to go out to its own side to be clear of the other, where the two meet. */

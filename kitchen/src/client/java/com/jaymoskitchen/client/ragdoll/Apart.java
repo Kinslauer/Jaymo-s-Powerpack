@@ -112,6 +112,17 @@ final class Apart {
 		return any;
 	}
 
+	/** How deep (pixels) limb {@code l} of the person under {@code root} is in its trunk, its head or the limb beside it. */
+	static float in(ModelPart root, Quaternionf[] turns, float[] bends, int l) {
+		Apart apart = ONE;
+		apart.take(root, turns, bends, null);
+		apart.deepest = 0.0F;
+		Quaternionf was = Scratch.turn(turns[l]);
+		boolean in = apart.boxes[5].length > 0 && apart.step(l);
+		turns[l].set(was);
+		return in ? apart.deepest : 0.0F;
+	}
+
 	/** One step of limb {@code l} away from whatever it's deepest in. True if it was in anything. */
 	private boolean step(int l) {
 		// (the head and the arms have nothing to do with the legs)

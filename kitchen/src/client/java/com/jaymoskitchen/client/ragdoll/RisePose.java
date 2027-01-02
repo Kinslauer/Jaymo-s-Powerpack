@@ -422,6 +422,8 @@ public final class RisePose {
 	/** From the foot planted to the other one down beside it (shares of the rise) a body comes off what it wears: standing, it's on its bare soles. */
 	static final float PLATE_FROM = 0.73F, PLATE_TO = 0.895F;
 
+	/** An arm deeper than this in the trunk or the head (pixels) is on its way through. */
+	private static final float THROUGH = 0.5F;
 	/** How far an arm under it lifts a body that gets up (pixels). */
 	private static final float ARM_GIVES = 2.0F;
 
@@ -477,6 +479,17 @@ public final class RisePose {
 		if (frame.steady() != null && frame.rise().person() && Apart.push(root, limbs, bends, up, false)) {
 			frame.steady().onward(1, limbs[1]);
 			frame.steady().onward(2, limbs[2]);
+			for (int i = 1; i < 3; i++) {
+				// (still in it, with the body between it and where it's to go: it goes round by the side)
+				float in = Apart.in(root, limbs, bends, i);
+				if (in > THROUGH) {
+					Quaternionf straight = Scratch.turn(limbs[i]);
+					frame.steady().onward(i, limbs[i].rotationZ(i == 1 ? Mth.HALF_PI : -Mth.HALF_PI));
+					if (Apart.in(root, limbs, bends, i) >= in) {
+						frame.steady().onward(i, limbs[i].set(straight));
+					}
+				}
+			}
 		}
 		frame.raised()[0].set(right.premul(limbs[1]));
 		frame.raised()[1].set(left.premul(limbs[2]));

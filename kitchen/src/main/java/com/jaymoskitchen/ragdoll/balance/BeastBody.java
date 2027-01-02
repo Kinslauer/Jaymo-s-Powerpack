@@ -48,7 +48,7 @@ public final class BeastBody {
 	/** What a foot clears once the body goes this share of a leg a tick, and the most it is lifted while no other stands (texels). */
 	private static final double GOES = 0.15, HASTES = 1.5, ALONE = 1.6;
 	/** The furthest a foot in the air goes in a tick, seen from the body (its leg's share): the spot it's going to can jump as the body is turned. */
-	private static final double WHIPS = 0.32;
+	private static final double WHIPS = 0.28;
 	/** In a hurry a foot goes nowhere for this much of its first tick and of its last. */
 	private static final double SETS = 0.5;
 	/** How much of the body's way in the tick it lands its feet have come along. */
