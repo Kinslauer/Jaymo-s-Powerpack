@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "package": "com.wope.darkscythe.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "EnderManMixin",
+    "LastDamageMixin",
+    "LivingEntityMixin",
+    "MobAccess",
+    "MobMixin",
+    "PlayerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

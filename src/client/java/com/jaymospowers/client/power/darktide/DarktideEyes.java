@@ -40,8 +40,8 @@ final class DarktideEyes extends RenderLayer<AvatarRenderState, PlayerModel> {
 	static final float FADE = 10.0F;
 	/** When in {@link DarktideMove#RISE} (0-1) a shade's eyes open. */
 	static final float OPEN_FROM = 0.78F, OPEN_TO = 0.92F;
-	/** The shell: how much bigger than the body, how solid, how far its edges go to white and how solid its plates are. */
-	static final float SHELL_SCALE = 1.045F, SHELL_ALPHA = 0.36F, SHELL_EDGE_PALE = 0.4F, SHELL_FILL = 0.8F;
+	/** The shell: how much bigger than the body, and how solid its plates are. Its edges aren't lit: they drew a white outline round a dark body. */
+	static final float SHELL_SCALE = 1.045F, SHELL_ALPHA = 0.29F;
 	/** The middle of the body the shell grows about (blocks under the neck). */
 	private static final float SHELL_MIDDLE = 0.7F;
 
@@ -124,8 +124,8 @@ final class DarktideEyes extends RenderLayer<AvatarRenderState, PlayerModel> {
 		poseStack.translate(0.0F, SHELL_MIDDLE, 0.0F);
 		poseStack.scale(SHELL_SCALE, SHELL_SCALE, SHELL_SCALE);
 		poseStack.translate(0.0F, -SHELL_MIDDLE, 0.0F);
-		Crystal.submit(collector, poseStack, model.root(), 0, Crystal.Cut.of(state.id * 31L), body, Crystal.edgeOf(body, SHELL_EDGE_PALE),
-			SHELL_ALPHA * pulse * SHELL_FILL, SHELL_ALPHA * pulse, null, null);
+		Crystal.submit(collector, poseStack, model.root(), 0, Crystal.Cut.of(state.id * 31L), body, body,
+			SHELL_ALPHA * pulse, 0.0F, null, null);
 		poseStack.popPose();
 		for (int i = 0; i < outer.length; i++) {
 			outer[i].visible = shown[i];

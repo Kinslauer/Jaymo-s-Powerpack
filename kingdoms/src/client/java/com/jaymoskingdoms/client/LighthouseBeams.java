@@ -77,8 +77,12 @@ final class LighthouseBeams {
 		}
 	}
 
+	/**
+	 * The light's own colour, with how much of it there is in the alpha: it's added on by its alpha, so this looks the same as darker
+	 * colours would, and Complementary takes a dark colour drawn this way for a lightning bolt and paints it solid blue-white.
+	 */
 	private static int light(float much) {
-		return ARGB.colorFromFloat(1.0F, RED * much, GREEN * much, BLUE * much);
+		return ARGB.colorFromFloat(Math.min(much, 1.0F), RED, GREEN, BLUE);
 	}
 
 	/** One beam out along {@code angle}: an open cone, its light thinning out to nothing at the end. Seen from inside and out. */

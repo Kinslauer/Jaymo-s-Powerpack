@@ -23232,3 +23232,30 @@ What Jaymo's Kingdoms' weapon forms ask of Powers, brought onto the new fight wi
 ## 0.42.41 (2027-01-02): Planks made from planks are allowed (#4663)
 
 - The no-craftable-planks rule (a log is split with an axe) no longer takes recipes that make planks out of planks: Kingdoms' red and black lacquered planks and its six stained woods (`Uncraftable.STAINED`). Before, the lacquered planks could never be made.
+
+## 0.42.42 (2027-01-02): Dark Scythe in the pack - froud228567's scythe, suit, risen and giant, ported (#4661)
+
+- **Dark Scythe (Suit of Death)** by froud228567, ported to 26.3 in `ports/dark-scythe` with their permission and built into
+  the pack: the scythe and its four powers, the Suit of Death, the risen and the giant. Not craftable.
+- **Own view rebuilt:** your legs and hands are seen in the kick, flying kick, double jump and slide.
+- While the scythe is out, or your hands are empty in the suit, combat mode stands aside (`DarkScytheFight`).
+- Built and started once by the PR check; not played.
+
+## 0.42.43 (2027-01-02): The Crescent test reads the health its player has (#4667)
+
+Nothing changes in the game. The check that only a heavy blow stops the Crescent windup now deals blows by share of health, so a hungry test player no longer fails it.
+
+## 0.42.44 (2027-01-02): the ] wheel has the moves the Reaper takes from the dead (#4665)
+
+- The Powers ring offers each of the Reaper's won moves (Kingdoms' `ReaperGifts`): Grave Rush, Thrown Scythe, Shade, Bone
+  Hands, the Risen, the Giant and the Last Hour.
+- The Dark Scythe mod lends its powers to somebody without the scythe (`Lent`).
+- Built; not played.
+
+## 0.42.45 (2027-01-02): The long-range charged cut ends (#4668)
+
+Darktide with a katana: letting go of a charged attack on the blade's glint cuts someone far off. The body then stayed frozen with the blade raised for up to half a minute. Now the blade comes down with the cut.
+
+## 0.42.46 (2027-01-02): No white outline round a shade (#4671)
+
+A Darktide user walking as their own shade was drawn with pale lines along every edge of the body, which read as a white outline. The dark crystal plates stay; the lines are gone.

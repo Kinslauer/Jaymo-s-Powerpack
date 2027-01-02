@@ -172,6 +172,21 @@ public final class SpiritKey {
 		send(Spirits.THREAD, 0, false);
 	}
 
+	/** The ] wheel's other Reaper moves (Jaymo's Powers calls this): {@code id}'s press and letting go, as from the skill bar. */
+	public static void bar(String id) {
+		if (net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(com.jaymoskingdoms.player.skills.BarAbilities.Use.TYPE)) {
+			for (boolean down : new boolean[] {true, false}) {
+				net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.jaymoskingdoms.player.skills.BarAbilities.Use(id, down));
+			}
+		}
+	}
+
+	/** Whether the ] wheel offers {@code id}: the skill bar could (Jaymo's Powers asks). */
+	public static boolean barOffered(String id) {
+		LocalPlayer player = Minecraft.getInstance().player;
+		return player != null && com.jaymoskingdoms.player.skills.BarAbilities.of(player).contains(id);
+	}
+
 	/** Whether the ] wheel offers the alarm thread: Thessaly is out (Jaymo's Powers asks). */
 	public static boolean threadOffered() {
 		LocalPlayer player = Minecraft.getInstance().player;

@@ -68,16 +68,17 @@ public final class CrescentTests {
 		});
 	}
 
-	/** A scratch doesn't stop it, a heavy blow does. */
+	/** A scratch doesn't stop it, a heavy blow does: each a share of the health they have, since an unfed player has less (Kitchen). */
 	@GameTest(maxTicks = 60)
 	public void onlyAHeavyBlowStopsIt(GameTestHelper helper) {
 		ServerPlayer player = user(helper);
 		DarktideCrescent.key(player, true);
 		helper.runAfterDelay(4, () -> {
 			var source = helper.getLevel().damageSources().generic();
-			DarktideGuard.afterDamage(player, source, 2.0F, 2.0F, false);
+			float scratch = player.getMaxHealth() * DarktideCrescent.HEAVY_SHARE * 0.5F, heavy = player.getMaxHealth() * DarktideCrescent.HEAVY_SHARE * 1.5F;
+			DarktideGuard.afterDamage(player, source, scratch, scratch, false);
 			check(helper, DarktidePower.live(player).crescent != null, "a scratch doesn't stop it");
-			DarktideGuard.afterDamage(player, source, 8.0F, 8.0F, false);
+			DarktideGuard.afterDamage(player, source, heavy, heavy, false);
 			check(helper, DarktidePower.live(player).crescent == null, "a heavy blow does");
 			PowerFightTests.gone(helper, player);
 			helper.succeed();

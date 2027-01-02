@@ -92,8 +92,8 @@ final class SolmeriRings {
 			float progress = age / (float)LIFE;
 			float radius = Mth.lerp(progress, START, REACH);
 			float fade = Math.max(0.0F, 1.0F - progress);
-			// (an additive light: its brightness is its colour, so the fade dims the colour)
-			int colour = ARGB.colorFromFloat(1.0F, RED * fade, GREEN * fade, BLUE * fade);
+			// (an additive light, added on by its alpha; Complementary takes a dark colour for a lightning bolt and paints it solid)
+			int colour = ARGB.colorFromFloat(fade, RED, GREEN, BLUE);
 			float outer = Math.max(1.0F, Mth.lerp(progress, PIXELS_FROM, PIXELS_TO));
 			float pixel = radius / outer, inner = Math.max(0.0F, outer - BAND);
 			poseStack.pushPose();

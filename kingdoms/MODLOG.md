@@ -33614,3 +33614,26 @@ it always was. With a full stomach nothing changes; with an empty one they start
 - The first shoji, sliding door and tansu stay as they were. Every tansu opens under the name Tansu.
 - **Fix:** the red and black lacquered planks can be made again. Powers' rule that no planks are made in the grid took them too (see Powers' note).
 - Left out: Feudal's torn and aged paper, open and covered frames, trapdoors, double and triple doors, checkered and striped doors, and its trees.
+
+## 0.28.85 (2027-01-02): the Reaper takes moves from what you kill, and Death's Raiment (#4665)
+
+- **Eleven moves, each won by a kill** (Andy's picks, from froud228567's Dark Scythe): land the killing blow yourself, with the
+  Reaper or with one of your risen, and your Reaper keeps that enemy's move. It only counts while you carry a Reaper, and it
+  takes one grown to its Reach to use them. Grave Rush: the small Reapers. Thrown Scythe: the Harvest Lich. Withering Sweep: a
+  wither skeleton. Death's Mark: the Headless Rider. Shade: the Frenzied Shade, or anyone with the Smoke power. A Soul for
+  Yours: Halvard the Hollow. Bone Hands: a ghoul. The Risen: the Skeleton Lord. The Giant: the Unburied. The Last Hour: the
+  Raid-King. Monsters Hold Back: the Corrupted Champion (`ReaperGifts`).
+- They are on the Skill Bar page and the ] wheel (Powers). The mark kills people outright, never players or bosses.
+- **Villagers run** from a Reaper at its Reach and won't trade, and the bell rings. In the work stance it lets them be.
+- **Death's Raiment**, death's fifth art: the Suit of Death and the Dark Scythe for three minutes, then your own things back. On
+  a Death Sorcerer's bar at level 15, or from its scroll for others with death magic (`DeathsRaiment`).
+- `/kingdom reaper gift <move|all|none>` for trying them.
+- Built and tested by game tests; not played.
+
+## 0.28.86 (2027-01-02): Lighthouses no longer heap up the sea (#4669)
+
+When a lighthouse rose on its rock, the sea it pushed aside piled up round the tower in a tall hill of water, with the rowing boat on top. Now the water stays level. A lighthouse that is already standing in a world keeps its hill until somebody clears it.
+
+## 0.28.87 (2027-01-02): Lighthouse beams stay soft with shaders on (#4671)
+
+With Complementary on, a lighthouse's beam was drawn as two solid pale tubes: the shader took its dim colours for a lightning bolt. The beam now fades the way that shader expects. The light shafts under the sea and the Solmeri flight rings faded the same way and are changed too. With shaders off nothing looks different.
