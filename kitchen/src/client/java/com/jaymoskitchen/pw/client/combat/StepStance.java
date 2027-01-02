@@ -47,8 +47,8 @@ public final class StepStance {
 
 	private static final RenderStateDataKey<Laid> KEY = RenderStateDataKey.create(() -> "jaymoskitchen:step_stance");
 	private static final int MOST = 1024, LEGS = 4;
-	/** Slower than this it stands (the walk's own measure); further away than this its feet are left as they are (blocks). */
-	private static final float STANDS = 0.05F, FAR = 48.0F;
+	/** Further away than this its feet are left as they are (blocks). */
+	private static final float FAR = 48.0F;
 	/** Leaning further than this (the cosine) it isn't standing on its feet; and no ground anywhere near (pixels). */
 	private static final float UPRIGHT = 0.8F, NO_GROUND = 1000.0F;
 	private static final Int2ObjectOpenHashMap<Track> TRACKS = new Int2ObjectOpenHashMap<>();
@@ -85,9 +85,10 @@ public final class StepStance {
 		float passed = state.ageInTicks - track.seen;
 		track.seen = state.ageInTicks;
 		// (the cheap questions first: what has the body is looked for through every pose there is)
-		boolean stands = within && near == null && state.walkAnimationSpeed < STANDS && model instanceof HumanoidModel<?> && state instanceof HumanoidRenderState
-			&& fights(state);
-		Vector4f ground = stands ? StepClear.floor(track, state, poseStack, camera) : null;
+		boolean may = within && near == null && model instanceof HumanoidModel<?> && state instanceof HumanoidRenderState
+			&& (both.feet.slows(state.walkAnimationSpeed) || both.feet.holds()) && fights(state);
+		boolean stands = FootHold.stands(both.feet, may, state.walkAnimationSpeed, state.x, state.z, state.ageInTicks);
+		Vector4f ground = stands || both.feet.setsOff() ? StepClear.floor(track, state, poseStack, camera) : null;
 		stands &= ground != null && ground.y > UPRIGHT;
 		// (feet that were held are let go over a few ticks)
 		boolean holds = (stands || both.feet.holds() && model instanceof HumanoidModel<?> && state instanceof HumanoidRenderState) && camera.pos != null;

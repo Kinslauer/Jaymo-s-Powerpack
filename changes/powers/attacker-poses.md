@@ -40,6 +40,12 @@
 - **Blows** start and stop over a moment, not in one frame. They land at the same tick as before.
 - **A blade that meets something** stands still for three quarters of a tick and catches up over the next three. It stood for one and made up for it in
   one more, which threw a fast blow 60 degrees and more on in a frame.
+- **A swung blade's trail** stays with the blade while that stands still.
+- **Setting off and stopping**: a foot stays on the ground where it stood until the walk swings it on, and comes after the body off the ground; both feet were dragged along.
+  A small step of a straight leg lifts the foot high enough to clear the ground. A runner's knees fold and straighten over a few ticks; they snapped straight as it stopped.
+- **A long weapon's way out of the body** is looked for where the weapon will be in a tick, so a fast sweep goes through the body for fewer frames.
+- **Elbows** stay on their side when an arm comes past where they point: looking down with a long weapon, an arm turned 100 degrees round within a tick.
+- **A plunge** comes down over a slightly longer moment. When it lands is unchanged.
 - **Turning on the spot**: the legs turn about the middle of the hips, not each about its own, and a foot that stands in the other steps out past it.
 - **Two-handed blows**: the forearms go less deep into each other, elbows bend no faster than an arm does, and a wide guard stays out of the head.
 - **Fantasy Armor sneaks with its boots on the ground**: the knees stay straight under its one-piece legs, which only shuffle in a step there: lifted, they went into the chest plate.
@@ -72,7 +78,7 @@
   `HitReactionsClient`, `HitPoseModelFeatureRendererMixin`, `PoseLayersLivingEntityRendererMixin`, `ModelPoses`, `BodyAnim`, `NpcHolsterClient`, `ModelPartCubesAccessor`, `GeoArmorPoseMixin`, `NanoLook`, `LimbBends`, `CrawlPose`, `ProneTransition`,
   `PoseBlend`, `PoseTakeover`, `CrouchPose`, `FantasyCapeMixin`, `ItemStateLayersAccessor`,
   `StateDataMixin`, `StateChanges`, `ModelPartFoldedMixin`, `ComponentPatchAccessor`, `WornView`, `DecorationLayerBodyMixin`, `ImmersiveCapeMixin`,
-  `HeadClear`, `HungCoat`, `LongGunItemInHandLayerMixin`, `DownedPose`.
+  `SwingTrails`, `RunPose`, `HeadClear`, `HungCoat`, `LongGunItemInHandLayerMixin`, `DownedPose`.
 - The blade and the handle are measured against the game's own shield shape only; other shields just get the smooth turn.
 - Compiled and checked by numbers on the clips and filmed poses; not built as a mod, and not played. Worn models (Fantasy Armor, nanites,
   wrist gear) were only read and compiled. Elytra still hang straight behind a turned body.

@@ -71,10 +71,15 @@ public final class SwingAnim {
 	private float heldAt = -1;
 	/** A blade that has met something stands still this long, and has caught up with its stroke after this long (ticks): sooner, a quick blow would leap. */
 	private static final float HELD = 0.75F, CAUGHT_UP = 4.0F;
+	/** Sooner than this after it stood still, it isn't stopped again (ticks). */
+	private static final float STOPS = 2.0F;
+	/** Where its clock stood when it was stopped. */
+	private float heldFrom;
 
 	static void hold(Entity entity, float now) {
 		SwingAnim anim = of(entity);
-		if (anim != null && now - anim.heldAt > CAUGHT_UP) {
+		if (anim != null && now - anim.heldAt > STOPS) {
+			anim.heldFrom = anim.drawn(now);
 			anim.heldAt = now;
 		}
 	}
@@ -278,7 +283,7 @@ public final class SwingAnim {
 		boolean on = striking && anim.waits && !phase.held() && anim.motion == clip;
 		int blend = phase.held() ? 2 : on ? 1 : fists ? 1 : striking && phase.timed() ? Math.min(5, next.peak() / 2) : striking ? Math.min(next.index() == 0 ? 5 : 4, next.peak() / 3)
 			: clip == Motion.PLUNGE_RECOVERY ? 6 : 2; // (from over the head to the ground: in fewer ticks that's a jump)
-		anim.transition(clip, tick, phase.elapsed(), phase.elapsed() > 0 && !guarding && !on && !phase.held() ? 0 : blend);
+		anim.transition(clip, tick, phase.elapsed(), phase.elapsed() > (clip == Motion.PLUNGE_RECOVERY ? 2 : 0) && !guarding && !on && !phase.held() ? 0 : blend); // (a landing is told a tick late at times: cut, the weapon was in another place at once)
 		anim.ahead = phase.ahead();
 		anim.waits = phase.held();
 		anim.hands = phase.hands();
@@ -491,13 +496,18 @@ public final class SwingAnim {
 	/** Degrees a tick a turned view comes home by. */
 	private static final float VIEW_HOME = 60.0F;
 
+	/** The time that's drawn at {@code tick}: held, then catching up. Only drawn: the start of a stroke and the server's clock stay as they are. */
+	float drawn(float tick) {
+		float age = tick - this.heldAt;
+		if (this.heldAt < 0 || age < 0 || age >= CAUGHT_UP) {
+			return tick;
+		}
+		return this.heldFrom + Math.max(0, age - HELD) * ((this.heldAt + CAUGHT_UP - this.heldFrom) / (CAUGHT_UP - HELD));
+	}
+
 	/** The pose at {@code tick} (game ticks with the partial), the legs at {@code limbSwing}. */
 	float @Nullable [] sample(float tick, float limbSwing) {
-		// Hold, then catch up. Never change the start of a stroke or its server clock.
-		float age = tick - this.heldAt;
-		if (this.heldAt >= 0 && age >= 0 && age < CAUGHT_UP) {
-			tick = this.heldAt + Math.max(0, age - HELD) * (CAUGHT_UP / (CAUGHT_UP - HELD));
-		}
+		tick = drawn(tick);
 		Clip clip = clip();
 		if (clip == null) {
 			return null;
@@ -511,7 +521,7 @@ public final class SwingAnim {
 			return kickPose(clip, motionTime, limbSwing, tick);
 		}
 		if (striking() && !this.waits && !this.ownView && this.style != com.jaymospowers.fight.Style.FIST) {
-			gathered(clip, motionTime, this.rate, this.pose);
+			gathered(clip, motionTime, this.rate * (this.motion == Motion.PLUNGE ? DIVES : 1.0F), this.pose);
 		} else {
 			clip.sample(sampleTime(this.motion, clip, motionTime, limbSwing), this.pose);
 		}
@@ -615,7 +625,7 @@ public final class SwingAnim {
 	/** Eases {@link #pose} out of the pose it left, and jolts it if a blow has just met it. */
 	private float[] finish(float tick) {
 		if (this.blendTicks > 0 && tick - this.blendStart < this.blendTicks) {
-			float back = 1 - (tick - this.blendStart) / this.blendTicks;
+			float back = Math.min(1, 1 - (tick - this.blendStart) / this.blendTicks);
 			blendTo(this.from, back);
 			for (int i = 1; this.pair && i < CHANNELS; i++) {
 				this.second[i] = Mth.lerp(back * back * (3 - 2 * back), this.second[i], this.secondFrom[i]);
@@ -643,8 +653,8 @@ public final class SwingAnim {
 		}
 	}
 
-	/** How long before its time a weapon's stroke, as others see it, starts to go where the clip goes, and how long after it comes to rest (ticks). */
-	private static final float GATHER = 0.8F;
+	/** How long before its time a weapon's stroke, as others see it, starts to go where the clip goes, and how long after it comes to rest (ticks); and how much longer for a plunge's, which comes down from over the head. */
+	private static final float GATHER = 0.8F, DIVES = 1.5F;
 	/** (the render thread's own) */
 	private static final float[] NEAR = new float[CHANNELS];
 

@@ -14,7 +14,7 @@ final class FootHold {
 	/** So far from where it's put down a foot may be wanted before it steps; so far that it doesn't wait for the other one (pixels). */
 	private static final float STRIDE = 2.0F, FAR = 5.0F;
 	/** How long a step takes (ticks) on a straight leg and on one that is folded already, how high it goes (pixels), and how long a leg whose foot isn't held any longer takes to go back to its pose (ticks). */
-	private static final float STEP = 5.0F, CROUCHED = 7.0F, RISE = 1.6F, LETS = 5.0F;
+	private static final float STEP = 5.0F, CROUCHED = 7.0F, RISE = 1.6F, LIFTS = 2.3F, LETS = 5.0F;
 	/** A foot this far over toward the other leg steps whatever that one does (pixels); so far ahead of a body that turns or goes on it's put down at the most (pixels), for so long (ticks). */
 	private static final float CROSSES = 0.4F, LEAD = 1.8F, LEADS = 2.0F;
 	/** So deep in the other foot, and so much deeper than its pose has it, a foot steps out of it (pixels). */
@@ -40,6 +40,13 @@ final class FootHold {
 	/** Further than this it isn't the same place any more: carried off, not stood (pixels); not seen for this long (ticks), a body starts afresh. */
 	private static final float AWAY = 16.0F, LOST = 3.0F;
 
+	/** So long after a body has set off (ticks) a foot may still be where it stood, until it's so far behind its hip (pixels), or its pose swings it on: so much faster than the body goes (its share, and blocks a tick). */
+	private static final float SETS_OFF = 6.0F, BEHIND = 7.0F, SWINGS = 0.25F, SWINGS_BY = 0.02F;
+	/** How far the knee of a foot that was left behind folds as it comes after (radians), and how far its hip gives (pixels). */
+	private static final float COMES = 0.6F, COMES_UP = 1.0F;
+	/** A walk under this pace (the limbs' own, as the game has it) stands; one that's stopping, its pace down by more than such a share a tick, does as soon as its body goes no faster than this (blocks a tick). */
+	private static final float STANDS = 0.05F, STOPS = 0.05F, SLOWS = 0.15F;
+
 	/** A body: where each foot is put down (the world, blocks), the step it's taking, and when it was last seen. */
 	static final class Track {
 		private final double[] x = new double[2], z = new double[2], fromX = new double[2], fromZ = new double[2], toX = new double[2], toZ = new double[2];
@@ -55,15 +62,32 @@ final class FootHold {
 		private final boolean[] held = new boolean[2];
 		/** Whether its pose was stepping with it. */
 		private final boolean[] steps = new boolean[2];
+		/** How long it has been walking (ticks), its pace and where it was; and each foot that stays as it sets off, where its pose had it from its hip, and the hip. */
+		private float walks = SETS_OFF, pace, asked = Float.NaN;
+		private double bodyX, bodyZ;
+		private boolean stands;
+		private final boolean[] stays = new boolean[2], comes = new boolean[2];
+		private final double[] fromHipX = new double[2], fromHipZ = new double[2], hipX = new double[2], hipZ = new double[2];
 
 		/** Whether a foot is away from where its pose has it. */
 		boolean holds() {
-			return this.held[0] || this.held[1];
+			return this.held[0] || this.held[1] || setsOff();
+		}
+
+		/** Whether a body whose limbs go at {@code pace} stands or is coming to a stand. */
+		boolean slows(float pace) {
+			return pace < STANDS || pace < this.pace;
+		}
+
+		/** It has just set off, with a foot that may still be where it stood. */
+		boolean setsOff() {
+			return this.walks > 0.0F && this.walks < SETS_OFF && (this.stays[0] || this.stays[1]);
 		}
 
 		/** Nothing is asked of it: the next frame that does starts afresh. */
 		void leave() {
 			this.seen = Float.NaN;
+			this.stays[0] = this.stays[1] = false;
 			this.held[0] = this.held[1] = this.steps[0] = this.steps[1] = false;
 			this.left[0] = this.left[1] = this.more[0] = this.more[1] = 0.0F;
 		}
@@ -82,6 +106,45 @@ final class FootHold {
 		track.anew = !(passed >= 0.0F && passed <= LOST);
 		track.seen = now;
 		return track.anew ? 0.0F : passed;
+	}
+
+	/** Whether the body, if it {@code may}, stands, at {@code x}, {@code z} in the world with its limbs going at {@code pace}; asked once a frame, before {@link #start}. */
+	static boolean stands(Track track, boolean may, float pace, double x, double z, float now) {
+		float passed = now - track.asked;
+		if (passed == 0.0F) {
+			return track.stands;
+		}
+		boolean known = passed > 0.0F && passed <= LOST;
+		double goX = x - track.bodyX, goZ = z - track.bodyZ;
+		// (a slow walk that goes on as it is keeps its pace)
+		track.stands = may && (pace < STANDS || known && Math.sqrt(goX * goX + goZ * goZ) < STOPS * passed && pace < track.pace * (1.0F - SLOWS * passed));
+		if (track.stands) {
+			track.walks = 0.0F;
+		} else {
+			track.walks = known && may ? Math.min(SETS_OFF, track.walks + passed) : SETS_OFF;
+		}
+		track.asked = now;
+		track.pace = pace;
+		track.bodyX = x;
+		track.bodyZ = z;
+		return track.stands;
+	}
+
+	/** Whether foot {@code i}, {@code off} (pixels) from where its pose has it and {@code high} over the ground there, stays where it stood as the body sets off. */
+	private boolean stays(Track track, int i, Vector3f at, Matrix4f place, double eyeX, double eyeZ, double x, double z, float off, float high, float pixel, float passed, boolean stands) {
+		place.transformPosition(this.is.set(at).div(16.0F));
+		double hipX = eyeX + this.is.x, hipZ = eyeZ + this.is.z, goX = hipX - track.hipX[i], goZ = hipZ - track.hipZ[i], go = Math.sqrt(goX * goX + goZ * goZ),
+			onX = x - hipX - track.fromHipX[i], onZ = z - hipZ - track.fromHipZ[i];
+		track.hipX[i] = hipX;
+		track.hipZ[i] = hipZ;
+		track.fromHipX[i] = x - hipX;
+		track.fromHipZ[i] = z - hipZ;
+		if (stands || !track.stays[i]) {
+			return track.stays[i] = false;
+		}
+		double behind = Math.hypot(track.x[i] - hipX, track.z[i] - hipZ) / pixel;
+		return track.stays[i] = track.setsOff() && !track.anew && track.step[i] < 0.0F && behind < BEHIND && off < AWAY && high < BEHIND
+			&& (go < 1.0E-4 || (onX * goX + onZ * goZ) / go < go * SWINGS + SWINGS_BY * passed || (x - hipX) * goX + (z - hipZ) * goZ > 0.0);
 	}
 
 	/**
@@ -106,6 +169,11 @@ final class FootHold {
 		this.is.set(this.foot).sub(at);
 		float straight = Mth.clamp((Math.min(this.is.y, floor + UNDER - at.y) - FOLDED) / (STRAIGHT - FOLDED), 0.0F, 1.0F),
 			takes = Mth.lerp(straight, CROUCHED, STEP);
+		boolean stays = stays(track, i, at, place, eyeX, eyeZ, x, z, off, high, pixel, passed, stands);
+		if (stands || stays) {
+			// (one that stays is left behind, its leg stretched)
+			track.comes[i] = stays;
+		}
 		// (and the frame it comes down in)
 		boolean steps = stands && (up > 0.0F || track.steps[i]);
 		track.steps[i] = up > 0.0F;
@@ -115,7 +183,7 @@ final class FootHold {
 			offZ = (track.z[i] - track.wantZ[i]) * share;
 			track.step[i] = -1.0F;
 			rise = up;
-		} else if (!stands || high - SOLE * leans(this.shin.set(turn).rotateX(bend)) > LIFTED) {
+		} else if (!stays && (!stands || high - SOLE * leans(this.shin.set(turn).rotateX(bend)) > LIFTED)) {
 			// (the leg goes over into its pose as it's turned and folded: the foot itself may be swinging fast by now)
 			track.step[i] = -1.0F;
 			float left = track.anew ? 0.0F : Math.max(0.0F, track.left[i] - passed / LETS), share = track.left[i] <= 0.0F ? 0.0F : left / track.left[i];
@@ -129,6 +197,12 @@ final class FootHold {
 				return track.held[i] = false;
 			}
 			this.fold[i] += track.more[i];
+			if (track.comes[i]) {
+				// (left behind, it comes after the body off the ground)
+				float lifts = Mth.sin(Mth.PI * left);
+				this.fold[i] += folds ? COMES * lifts : 0.0F;
+				at.y -= COMES_UP * lifts;
+			}
 			this.shin.identity().slerp(track.round[i], share, track.round[i]);
 			turn.premul(track.round[i]).normalize();
 			sole(turn, this.fold[i], this.foot).add(at);
@@ -136,7 +210,7 @@ final class FootHold {
 			track.x[i] = eyeX + this.to.x;
 			track.z[i] = eyeZ + this.to.z;
 			return track.held[i] = true;
-		} else {
+		} else if (!stays) {
 			float across = across(place, (float) offX, (float) offZ) * (i == 0 ? 1.0F : -1.0F);
 			if (track.step[i] < 0.0F && (off > STRIDE && (track.step[1 - i] < 0.0F || off > FAR) || across > CROSSES || crowds(track, i, turn, place, x, z, offX, offZ))) {
 				track.step[i] = 0.0F;
@@ -166,11 +240,13 @@ final class FootHold {
 						offZ += wayZ * by;
 					}
 				}
-				rise = RISE * Mth.square(Mth.sin(Mth.PI * s));
+				// (higher on a straight leg: the toe of its leaning shin hung down to the ground)
+				rise = Mth.lerp(straight, RISE, LIFTS) * Mth.square(Mth.sin(Mth.PI * s));
 				if (s >= 1.0F) {
 					track.step[i] = -1.0F;
 				}
 			}
+			track.stays[i] = track.step[i] < 0.0F;
 		}
 		track.wantX[i] = x;
 		track.wantZ[i] = z;
@@ -197,7 +273,7 @@ final class FootHold {
 			// (and one that folds a little: it would fold very far for the least lift of its foot; one that's folded has the trunk close over it)
 			at.y -= rise * GIVES / (rise + GIVES) * straight;
 		}
-		float y = (steps ? floor : Math.min(this.foot.y, floor + UNDER)) - rise;
+		float y = (steps ? floor : stays ? floor + UNDER : Math.min(this.foot.y, floor + UNDER)) - rise;
 		this.to.y = y;
 		for (int n = 0; n < 3; n++) {
 			this.is.set(this.to).sub(at);

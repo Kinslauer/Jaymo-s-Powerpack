@@ -22,11 +22,13 @@ final class ShaftClear {
 	/** What a pixel in something is worth in degrees of turning, a pixel of moving, and either to somewhere else than it was. */
 	private static final float DEEP = 40.0F, AWAY = 1.5F, OTHER = 0.4F;
 	/** So far it's turned easily (degrees), and in a blow; past that each degree costs so many: a thrust still points where it goes. */
-	private static final float EASY = 24.0F, BLOW = 18.0F, HARD = 8.0F;
+	private static final float EASY = 24.0F, BLOW = 24.0F, HARD = 8.0F;
 	/** How long it takes to most of a new turn (ticks). */
 	private static final float FOLLOW = 0.3F;
 	/** How fast it's turned (degrees a tick) and moved (pixels a tick) at the most: a blow is never thrown aside. */
-	private static final float TURNS = 12.0F, MOVES = 3.5F;
+	private static final float TURNS = 18.0F, MOVES = 3.5F;
+	/** So far on (ticks) it's looked for where it will be as it's moving, less so much of a frame's length: a quick sweep was over before it had been turned out of the way. And no further on than this (pixels, degrees). */
+	private static final float SOONER = 1.1F, LESS = 0.9F, ON = 6.0F, ROUND_ON = 60.0F;
 	/** It isn't looked for anew until this long after the last time (ticks): looking is most of the work. */
 	private static final float OFTEN = 0.9F;
 	/** Nor while nothing has gone further than this since (pixels). */
@@ -52,6 +54,9 @@ final class ShaftClear {
 		private final Vector3f moved = new Vector3f(), by = new Vector3f();
 		/** It's still in something, and was only looked for near its last place: all round is still to come, whether anything goes on moving or not. */
 		private boolean owed;
+		/** Where the pose had it last. */
+		private final Vector3f grip = new Vector3f();
+		private final Quaternionf blade = new Quaternionf();
 		/** Where the weapon's ends and the body's middles were when it was last looked for. */
 		private final float[] stood = new float[SEEN];
 
@@ -67,6 +72,8 @@ final class ShaftClear {
 			this.turned.set(from.turned);
 			this.to.set(from.to);
 			this.moved.set(from.moved);
+			this.grip.set(from.grip);
+			this.blade.set(from.blade);
 			this.by.set(from.by);
 			System.arraycopy(from.stood, 0, this.stood, 0, SEEN);
 		}
@@ -154,6 +161,8 @@ final class ShaftClear {
 	private final Vector3f at = new Vector3f(), end = new Vector3f(), line = new Vector3f(), way = new Vector3f(), move = new Vector3f(), step = new Vector3f();
 	private final Vector3f hadBy = new Vector3f(), bestBy = new Vector3f();
 	private final Quaternionf turn = new Quaternionf(), turned = new Quaternionf(), had = new Quaternionf(), best = new Quaternionf(), middle = new Quaternionf();
+	private final Vector3f soon = new Vector3f();
+	private final Quaternionf then = new Quaternionf();
 	private final Vector3f[] about = vectors(), across = vectors();
 	private final float[] toward = new float[WAYS], seen = new float[3 * MOST_PARTS];
 	/** What the best way to have it costs, and how deep it's in something then (pixels). */
@@ -192,7 +201,8 @@ final class ShaftClear {
 			this.easy = blow ? BLOW : EASY;
 			this.most = reach.behind() > BUTT ? PAST : blow ? 0.0F : MOVE;
 			if ((anew || !(Math.abs(now - track.looked) < OFTEN)) && (stirred(track.stood, grip, blade, reach, body, floor) || anew || track.owed)) {
-				look(track, now, anew, grip, blade, reach, body, floor);
+				soon(track, grip, blade, anew ? 0.0F : Math.max(0.0F, SOONER - LESS * passed) / passed);
+				look(track, now, anew, this.soon, this.then, reach, body, floor);
 				track.looked = now;
 			}
 			float share = anew ? 1.0F : 1.0F - (float) Math.exp(-passed / FOLLOW);
@@ -201,9 +211,29 @@ final class ShaftClear {
 			track.turned.slerp(track.to, share * slow);
 			track.moved.lerp(track.by, share * slow);
 			track.seen = now;
+			track.grip.set(grip);
+			track.blade.set(blade);
 		}
 		grip.add(track.moved);
 		blade.premul(track.turned).normalize();
+	}
+
+	/** Where the weapon will be if it goes straight on by {@code share} of its last step. */
+	private void soon(Track track, Vector3f grip, Quaternionf blade, float share) {
+		this.soon.set(grip);
+		this.then.set(blade);
+		if (share <= 0.0F) {
+			return;
+		}
+		this.step.set(grip).sub(track.grip);
+		this.soon.fma(Math.min(share, ON / Math.max(0.01F, this.step.length())), this.step);
+		float round = apart(track.blade, blade);
+		if (round > 0.5F) {
+			Quaternionf turn = this.turn.set(track.blade).conjugate().premul(blade);
+			float side = turn.w < 0.0F ? -1.0F : 1.0F, half = (float) Math.acos(Math.min(1.0F, Math.abs(turn.w))), by = half * Math.min(share, ROUND_ON / round),
+				s = side * Mth.sin(by) / (float) Math.sin(half);
+			this.then.premul(this.turned.set(turn.x * s, turn.y * s, turn.z * s, Mth.cos(by))).normalize();
+		}
 	}
 
 	/** Whether the weapon or the body has gone anywhere since it was last looked for; where they are is kept if so. */

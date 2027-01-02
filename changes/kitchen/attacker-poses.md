@@ -23,6 +23,8 @@
 - **A broken posture shows**: reeled back, then down on a knee. Its clip was missing, so the fighter kept the pose before it.
 - Left-handers bash and charge with the left. Your own first-person body leans, but takes no drawn step.
 - **One-piece armour** (GeckoLib sets) keeps its knees straight, so its boots stay on the ground in a sneak.
+- **Setting off and stopping**: a fighter's foot stays on the ground where it stood until the walk swings it on, and comes after the body off the ground.
+  A small step of a straight leg lifts the foot high enough to clear the ground. A runner's knees fold and straighten over a few ticks; they snapped straight as it stopped.
 - **Two feet that stand in each other** as the body turns: the one further from its place steps out, past the other foot and not through it.
 - **Worn models go with the body**: armour that poses itself (Epic Knights) stands, fights, crouches and lies as the body in it does. Its surcoats hang
   over the thighs and are taken along by the leg that comes against them. Fantasy Armor and other GeckoLib armour takes its wearer's pose, its boots go
@@ -30,7 +32,7 @@
 - **What's held or worn on a body** follows it through a run, a roll, a climb, a ledge, a seat and an emote too; it kept to the plain walk.
 - **Cost**: a fighter's pose is worked out on kept memory, and feet and legs beyond 48 blocks are left alone.
 - Only with Kitchen's own fighting (without Jaymo's Powers). Only the drawing changed: reach, timing and damage are as before.
-- `BashPose`, `TrunkLean`, `PoseEase`, `ArmClear`, `StepClear`, `StepStance`, `FootHold`, `WornView`, `HungCoat`, `DrawnPoses`, `DecorationLayerBodyMixin`, `ImmersiveCapeMixin`, `ModelPartViewsMixin`, `GeoArmorPoseMixin`, `FantasyCapeMixin`, `WornFolds`, `KneeBend`, `ModelPartCubesAccessor`, `TurnedBox`, `CombatPoses`, `HitStopClient`, `HitPoseModelFeatureRendererMixin`,
+- `BashPose`, `TrunkLean`, `PoseEase`, `ArmClear`, `StepClear`, `StepStance`, `FootHold`, `RunPose`, `WornView`, `HungCoat`, `DrawnPoses`, `DecorationLayerBodyMixin`, `ImmersiveCapeMixin`, `ModelPartViewsMixin`, `GeoArmorPoseMixin`, `FantasyCapeMixin`, `WornFolds`, `KneeBend`, `ModelPartCubesAccessor`, `TurnedBox`, `CombatPoses`, `HitStopClient`, `HitPoseModelFeatureRendererMixin`,
   `PoseLayersLivingEntityRendererMixin`, `WornFoldsHumanoidArmorLayerMixin`, `WornFoldsSubmitNodeCollectionMixin`, `FieryAnimations`,
   `FieryCombatClient`.
 - Compiled and checked by numbers on filmed poses; not built as a mod, and not played. The charge and its step

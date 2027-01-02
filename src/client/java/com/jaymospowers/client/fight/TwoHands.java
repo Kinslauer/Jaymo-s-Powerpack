@@ -45,7 +45,7 @@ final class TwoHands {
 	private static final float HELMET = 0.9F, SPREAD = 2.4F, ASIDE_BY = 0.45F, DOWN_BY = 0.9F;
 
 	/** How fast a hand slides, a weapon goes ahead and comes back (pixels a tick), an elbow goes round and bends (radians a tick); and how far off its place a hand may be for an elbow to bend no faster (pixels). */
-	private static final float SLIDES = 1.0F, GOES = 3.0F, COMES = 1.5F, TURNS = 0.6F, BENDS = 0.28F, GIVE = 1.2F;
+	private static final float SLIDES = 1.0F, GOES = 3.0F, COMES = 1.5F, TURNS = 0.6F, BENDS = 0.26F, GIVE = 1.2F;
 	/** Not laid for this long (ticks), a pair of arms starts afresh. */
 	private static final float LOST = 3.0F;
 	/** How far a hand is held to a side of the weapon's middle (still round it), and how far if that leaves the arms this deep in each other or in anything else, how fast it goes there (pixels a tick), what it costs to change, how long until it's looked for again (ticks) and how far a hand or a shoulder has to have gone by then (pixels), and half a shaft's width (pixels). */
@@ -55,7 +55,7 @@ final class TwoHands {
 	/** One body's arms from frame to frame: nothing here goes from one place to another at once. */
 	static final class Track {
 		private float seen = Float.NaN, slid, back, ahead;
-		/** Where each elbow was, off its arm's line (the chest's frame). */
+		/** Where each elbow was, off its arm's line, and which way that went (the chest's frame). */
 		private final float[] bent = new float[2];
 		/** How far off each shoulder is set for its guard. */
 		private final float[] out = new float[2];
@@ -67,7 +67,7 @@ final class TwoHands {
 		/** How far ahead the weapon was to go when that was last looked for, when that was, and where hands and shoulders were. */
 		private float need, neededAt = Float.NaN;
 		private final Vector3f[] needed = {new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f()};
-		private final Vector3f[] elbow = {new Vector3f(), new Vector3f()};
+		private final Vector3f[] elbow = {new Vector3f(), new Vector3f()}, line = {new Vector3f(), new Vector3f()};
 		/** At the start of a change of pose: how far the other hand was from its place (the weapon's frame). */
 		private final Vector3f off = new Vector3f();
 
@@ -80,6 +80,7 @@ final class TwoHands {
 				this.bent[i] = from.bent[i];
 				this.out[i] = from.out[i];
 				this.elbow[i].set(from.elbow[i]);
+				this.line[i].set(from.line[i]);
 			}
 			this.off.set(from.off);
 			this.looked = from.looked;
@@ -101,7 +102,9 @@ final class TwoHands {
 		/** How far the hand comes short of its place (pixels). */
 		float miss;
 		final Quaternionf turn = new Quaternionf();
-		Vector3f was;
+		Vector3f was, went;
+		/** Which way it goes from shoulder to hand, and its elbow off that, as it was laid last. */
+		final Vector3f goes = new Vector3f(), bow = new Vector3f();
 		final TurnedBox upper = new TurnedBox(), fore = new TurnedBox(), bare = new TurnedBox();
 		final Vector3f shoulder = new Vector3f(), hand = new Vector3f(), pull = new Vector3f(), elbow = new Vector3f();
 
@@ -170,6 +173,8 @@ final class TwoHands {
 		this.other.bent = track.bent[1];
 		this.main.was = track.elbow[0];
 		this.other.was = track.elbow[1];
+		this.main.went = track.line[0];
+		this.other.went = track.line[1];
 		if (anew) {
 			track.elbow[0].zero();
 			track.elbow[1].zero();
@@ -419,7 +424,9 @@ final class TwoHands {
 
 	/** Remembers where an arm's elbow has gone. */
 	private void keep(Arm arm) {
-		arm.limb.turn.transform(arm.was.set(0.0F, 0.0F, 1.0F)).rotate(this.back.set(this.chest).conjugate());
+		this.back.set(this.chest).conjugate();
+		this.back.transform(arm.was.set(arm.bow));
+		this.back.transform(arm.went.set(arm.goes));
 	}
 
 	/** How far along {@code way} (at most {@code most}) an arm's hand is best off: out of the body, not at its own shoulder, and else near its place. */
@@ -477,12 +484,19 @@ final class TwoHands {
 		limb.turn.rotationTo(arm.turn.transform(this.point.set(0.0F, 1.0F, 0.0F)), this.along).mul(arm.turn);
 		this.side.set(arm.elbow).fma(-arm.elbow.dot(this.along), this.along);
 		float plain = this.side.length();
-		if (plain > 0.03F) {
-			this.side.div(plain);
-			around(arm);
+		boolean known = arm.was.lengthSquared() >= 0.5F;
+		if (plain > 0.03F || known) {
+			if (plain > 0.03F) {
+				this.side.div(plain);
+			}
+			if (known) {
+				around(arm, plain > 0.03F);
+			}
 			this.along.cross(this.side, this.point);
 			limb.turn.setFromNormalized(this.axes.set(this.point, this.along, this.side));
 		}
+		arm.goes.set(this.along);
+		arm.bow.set(this.side);
 		limb.turn.transform(this.point.set(0.0F, UPPER + FORE * Mth.cos(bend), -FORE * Mth.sin(bend)));
 		// (an elbow still on its way: the shoulder gives some of what the hand is off)
 		float gap = far - this.point.length(), give = Mth.clamp(gap, -GIVE, GIVE);
@@ -496,20 +510,15 @@ final class TwoHands {
 		limb.z = this.ahead.z - this.point.z;
 	}
 
-	/** {@link #side} no further round the arm's line from where the elbow was than it goes in the time. */
-	private void around(Arm arm) {
-		if (arm.was.lengthSquared() < 0.5F) {
-			return;
-		}
-		this.chest.transform(this.last.set(arm.was));
-		this.last.fma(-this.last.dot(this.along), this.along);
-		if (this.last.lengthSquared() < 1.0E-3F) {
-			return;
-		}
-		this.last.normalize();
-		float round = this.last.angleSigned(this.side, this.along);
-		if (Math.abs(round) > this.turns) {
-			this.side.set(this.last).rotateAxis(Math.copySign(this.turns, round), this.along.x, this.along.y, this.along.z);
+	/** {@link #side} no further round the arm's line from where the elbow was than it goes in the time, or just there if it has no {@code side} of its own. */
+	private void around(Arm arm, boolean side) {
+		// (taken along as the arm goes: one that comes past where its elbow points would have it change sides at once)
+		this.swung.rotationTo(this.chest.transform(this.last.set(arm.went)), this.along);
+		this.swung.transform(this.chest.transform(this.last.set(arm.was)));
+		this.last.fma(-this.last.dot(this.along), this.along).normalize();
+		float round = side ? this.last.angleSigned(this.side, this.along) : 0.0F;
+		if (!side || Math.abs(round) > this.turns) {
+			this.side.set(this.last).rotateAxis(Mth.clamp(round, -this.turns, this.turns), this.along.x, this.along.y, this.along.z);
 		}
 	}
 }

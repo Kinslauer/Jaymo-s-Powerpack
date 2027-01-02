@@ -146,8 +146,6 @@ public final class PoseGuard {
 	private static final Quaternionf[] LEGS = {new Quaternionf(), new Quaternionf()};
 	private static final FootHold FEET = new FootHold();
 	private static final HeadClear CHIN = new HeadClear();
-	/** Slower than this (the walk's own speed) a body stands. */
-	private static final float STANDS = 0.05F;
 	/** The ground of a body that has none to stand on, far under it (pixels). */
 	private static final float NO_GROUND = 1000.0F;
 	/** Leaning further than this from upright (the cosine), it isn't standing on its feet. */
@@ -500,12 +498,12 @@ public final class PoseGuard {
 	/** The feet of a body that stands stay where they are on the ground ({@link FootHold}); {@code may}: it can be standing, {@code left}: what is to go of the pose before. */
 	private static void feet(Track track, Model<?> model, HumanoidRenderState state, PoseStack poseStack, CameraRenderState camera, boolean may, float left) {
 		KNEES[0] = KNEES[1] = 0.0F;
-		boolean stands = may && state.walkAnimationSpeed < STANDS;
+		boolean stands = FootHold.stands(track.feet, may, state.walkAnimationSpeed, state.x, state.z, state.ageInTicks);
 		if (!stands && !track.feet.holds() || !(model instanceof HumanoidModel<?> h)) {
 			track.feet.leave();
 			return;
 		}
-		org.joml.Vector4f ground = stands ? StepClear.floor(track.steps, state, poseStack, camera, false) : null;
+		org.joml.Vector4f ground = stands || track.feet.setsOff() ? StepClear.floor(track.steps, state, poseStack, camera, false) : null;
 		float floor = ground == null || ground.y < UPRIGHT ? NO_GROUND : ground.w / ground.y;
 		float[] bends = LimbBends.legs(h, state, FOLDS);
 		// (leggings in one stiff piece don't fold)

@@ -87,7 +87,7 @@ final class SwingTrails {
 			return;
 		}
 		float time = player.tickCount + partial;
-		float into = anim.strokeTime(time);
+		float into = anim.strokeTime(anim.drawn(time));
 		boolean plunging = anim.move == anim.style.plunge;
 		if (into < anim.move.liveFrom() - LEAD || (!plunging && into > anim.move.liveTo() + TAIL)) {
 			return;
