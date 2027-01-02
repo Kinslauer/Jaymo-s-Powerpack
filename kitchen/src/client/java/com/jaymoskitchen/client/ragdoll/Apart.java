@@ -14,7 +14,7 @@ import org.joml.Vector3f;
  */
 final class Apart {
 	/** The top of a limb turns inside its joint: so much of it (half its thickness times this) counts as the joint. */
-	private static final float JOINT = 1.45F;
+	static final float JOINT = 1.45F;
 	/** How far into each other two boxes may be (pixels). */
 	private static final float NEAR = 0.1F;
 	/** The most one step turns a limb (radians), and how many steps there are at the most. */
@@ -26,7 +26,7 @@ final class Apart {
 	private static final float GROUND = 6.0F;
 
 	/** A box turned anywhere: its middle, its three ways (unit vectors) and half its size along each. */
-	private static final class Box {
+	static final class Box {
 		final Vector3f middle = new Vector3f();
 		final Vector3f[] ways = {new Vector3f(), new Vector3f(), new Vector3f()};
 		final float[] half = new float[3];
@@ -86,7 +86,7 @@ final class Apart {
 			if (l == 0 && !head(half, own)) {
 				continue;
 			}
-			for (int o = 0; o < (l == 0 ? 7 : 5); o++) {
+			for (int o = 0; o < (l == 0 ? 7 : 6); o++) {
 				if (l == 0 && o < 3 && (half == 0 || o > 0)) {
 					// (the head sits on the trunk; only its nose can be in it)
 					continue;
@@ -97,6 +97,8 @@ final class Apart {
 				}
 				boolean there = switch (o) {
 					case 0 -> box(5, 0, other);
+					// (the arms are kept out of its coat too; the legs are under that)
+					case 5 -> l < 3 && (l == 0 ? limb(2, 0, true, other) : coat(other));
 					// (a leg that is drawn up to the head is stopped by the belly)
 					case 1, 2 -> l < 3 && head(o - 1, other);
 					default -> limb(l == 0 ? 1 + (o - 3) / 2 : beside, (o - 3) % 2, l == 1 || l == 2, other);
@@ -104,9 +106,9 @@ final class Apart {
 				if (!there) {
 					continue;
 				}
-				float deep = into(own, other, way, at);
+				float deep = into(own, other, up, way, at);
 				// (two limbs in each other each go half the way)
-				deep *= o > 2 && l > 0 ? 0.5F : 1.0F;
+				deep *= (o == 3 || o == 4) && l > 0 ? 0.5F : 1.0F;
 				if (deep > deepest) {
 					deepest = deep;
 					push = new Vector3f(way);
@@ -130,6 +132,19 @@ final class Apart {
 	private static boolean holds(float[] a, float[] b) {
 		return a[0] <= b[0] && a[1] <= b[1] && a[2] <= b[2] && a[3] >= b[3] && a[4] >= b[4] && a[5] >= b[5];
 	}
+
+	/** What is worn over the trunk and stands out from it, if that is part of the model (an illager's coat; not a skin's second layer). */
+	private boolean coat(Box out) {
+		for (int i = 1; i < boxes[5].length; i++) {
+			if (boxes[5][i][0] <= boxes[5][0][0] - COAT) {
+				return box(5, i, out);
+			}
+		}
+		return false;
+	}
+
+	/** So far (pixels). */
+	private static final float COAT = 0.4F;
 
 	/** The head (0), or the nose on it (1) if it has one. */
 	private boolean head(int i, Box out) {
@@ -184,10 +199,10 @@ final class Apart {
 	}
 
 	/**
-	 * How far (pixels) box {@code a} is in {@code b}, 0 if it isn't; {@code way}: which way it's the least far out of it, {@code at}:
+	 * How far (pixels) box {@code a} is in {@code b}, 0 if it isn't; {@code up}: see {@link #up}; {@code way}: which way it's the least far out of it, {@code at}:
 	 * about where it's in it.
 	 */
-	private float into(Box a, Box b, Vector3f way, Vector3f at) {
+	static float into(Box a, Box b, Vector3f up, Vector3f way, Vector3f at) {
 		Vector3f off = new Vector3f(a.middle).sub(b.middle), axis = new Vector3f();
 		float least = Float.MAX_VALUE, cost = Float.MAX_VALUE;
 		for (int i = 0; i < 15; i++) {
@@ -230,7 +245,7 @@ final class Apart {
 		return least;
 	}
 
-	private static float reach(Box box, Vector3f way) {
+	static float reach(Box box, Vector3f way) {
 		return box.half[0] * Math.abs(box.ways[0].dot(way)) + box.half[1] * Math.abs(box.ways[1].dot(way)) + box.half[2] * Math.abs(box.ways[2].dot(way));
 	}
 }

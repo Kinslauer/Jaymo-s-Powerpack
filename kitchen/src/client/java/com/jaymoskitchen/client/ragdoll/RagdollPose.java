@@ -142,6 +142,62 @@ public final class RagdollPose {
 	 */
 	public static RagdollPose of(RagdollRig rig, double[] points, double ox, double oy, double oz, float side, int sideUp,
 		boolean onBack, boolean bird, float spin, float loose) {
+		return of(rig, points, ox, oy, oz, side, sideUp, onBack, bird, spin, loose, 0.0F);
+	}
+
+	/** The ground under a beast as its points have it: {@code high} (blocks) at the placement's middle, rising {@code x} and {@code z} a block. */
+	record Floor(float high, float x, float z) {
+		float at(float x, float z) {
+			return high + this.x * x + this.z * z;
+		}
+	}
+
+	/** How much steeper than this the ground can't be (a rise a block along the body). */
+	private static final float STEEPEST = 1.2F;
+
+	/**
+	 * How steeply the ground a four-legged body lies on rises toward its head (a rise a block along it), by the lowest of its
+	 * shoulders and front feet and of its hips and hind feet: on stairs it lies along them.
+	 */
+	static float slope(RagdollRig rig, double[] p) {
+		if (rig.shape != RagdollRig.Shape.QUADRUPED) {
+			return 0.0F;
+		}
+		double lx = 0.0, lz = 0.0;
+		for (int i = 0; i < 2; i++) {
+			lx += (p[i * 3] - p[i * 3 + 6]) * 0.5;
+			lz += (p[i * 3 + 2] - p[i * 3 + 8]) * 0.5;
+		}
+		double ly = (p[1] + p[4] - p[7] - p[10]) * 0.5, flat = Math.sqrt(lx * lx + lz * lz), whole = Math.sqrt(flat * flat + ly * ly);
+		if (flat < 0.35 * whole || whole < 1.0E-4) {
+			// stood on end
+			return 0.0F;
+		}
+		double[] low = {Double.MAX_VALUE, Double.MAX_VALUE}, at = new double[2];
+		for (int i = 0; i < 8; i++) {
+			int k = i < 4 ? i : RagdollRig.FR_FOOT + i - 4, end = i % 4 / 2;
+			double y = p[k * 3 + 1] - rig.radius[k];
+			if (y < low[end]) {
+				low[end] = y;
+				at[end] = (p[k * 3] * lx + p[k * 3 + 2] * lz) / flat;
+			}
+		}
+		double rise = (low[0] - low[1]) / Math.max(at[0] - at[1], flat * 0.7);
+		// (no more than it lies so itself: a front held up is no hill)
+		double own = ly / flat, most = Math.min(STEEPEST, Math.max(0.0, Math.abs(own)));
+		return own * rise <= 0.0 ? 0.0F : (float) Math.copySign(Math.min(most, Math.max(0.0, Math.abs(rise) - LEVEL) / (1.0 - LEVEL)), rise);
+	}
+
+	/** A head's ball may be so much (a share of its radius) higher than the head is drawn. */
+	private static final float HEAD_BALL = 0.8F;
+	/** And this share of the middle's ball is as thick as the trunk lies. */
+	private static final float MIDDLE_BALL = 0.77F;
+	/** Ground that rises less than this (a block along the body) is taken for level. */
+	private static final double LEVEL = 0.1;
+
+	/** As above; {@code slope}: how the ground rises toward its head ({@link #slope}), which a body drawn on its side lies along. */
+	public static RagdollPose of(RagdollRig rig, double[] points, double ox, double oy, double oz, float side, int sideUp,
+		boolean onBack, boolean bird, float spin, float loose, float slope) {
 		int n = rig.count;
 		float[] x = new float[n], y = new float[n], z = new float[n];
 		for (int i = 0; i < n; i++) {
@@ -154,6 +210,7 @@ public final class RagdollPose {
 		rig.restFrame(rest);
 		float[] r = rotation(now, rest);
 		boolean box = bird && !onBack && rig.shape == RagdollRig.Shape.BOX;
+		float hx = 0.0F, hz = 0.0F, sinks = 0.0F;
 		boolean onSide = side > 0.0F && (onBack || box || rig.shape == RagdollRig.Shape.QUADRUPED);
 		float[] physical = r;
 		if (onSide) {
@@ -172,10 +229,13 @@ public final class RagdollPose {
 			lx /= ll;
 			lz /= ll;
 			float up = sideUp >= 0 ? 1.0F : -1.0F;
+			hx = lx;
+			hz = lz;
+			float c = 1.0F / (float) Math.sqrt(1.0F + slope * slope), s = slope * c;
 			// rows: right (to the sky or the ground), up (the head's way), forward = up x right; on its back, right
 			// lies flat and forward (out of the belly) points at the sky
 			float[] lying = onBack ? new float[] {lz, 0, -lx, lx, 0, lz, 0, 1, 0}
-				: new float[] {0, up, 0, lx, 0, lz, -lz * up, 0, lx * up};
+				: new float[] {-lx * s * up, c * up, -lz * s * up, lx * c, s, lz * c, -lz * up, 0, lx * up};
 			if (spin != 0.0F && !onBack) {
 				// rolled over: each of its axes turned about the way it lies (its head's), its back to the ground halfway
 				spin(lying, lx, lz, spin);
@@ -202,10 +262,11 @@ public final class RagdollPose {
 			// as its back stood above that middle
 			float bottom = Float.MAX_VALUE;
 			for (int i = 0; i < n; i++) {
-				bottom = Math.min(bottom, y[i] - rig.radius[i]);
+				bottom = Math.min(bottom, y[i] - rig.radius[i] - slope * ((x[i] - mx) * hx + (z[i] - mz) * hz));
 			}
 			float lift = onBack ? (rig.height - sy) * BACK_LIFT : box ? rig.width * 0.5F * SIDE_LIFT
 				: rig.radius[RagdollRig.FRONT_RIGHT] * SIDE_LIFT;
+			sinks = Math.max(0.0F, my - (bottom + lift)) * side;
 			my += (bottom + lift - my) * side;
 		}
 		Matrix4f body = new Matrix4f();
@@ -227,14 +288,16 @@ public final class RagdollPose {
 		float[] angles = new float[limbs.length * 3];
 		float[] dirs = new float[limbs.length * 3];
 		float[] out = new float[3];
+		// (a beast's leg points the way it does in the world, however its trunk is laid: by the trunk's own frame it went into the ground)
+		float[] from = limbs == QUADRUPED && spin == 0.0F && !onBack ? r : physical;
 		float laidOut = side * (1.0F - Math.max(0.0F, Math.min(1.0F, loose)));
 		for (int l = 0; l < limbs.length; l++) {
 			Limb limb = limbs[l];
 			float ux = x[limb.tip] - x[limb.root], uy = y[limb.tip] - y[limb.root], uz = z[limb.tip] - z[limb.root];
 			// back into the standing body's frame (R transposed), then into the model's (y and z flipped)
-			float rx = physical[0] * ux + physical[3] * uy + physical[6] * uz;
-			float ry = physical[1] * ux + physical[4] * uy + physical[7] * uz;
-			float rz = physical[2] * ux + physical[5] * uy + physical[8] * uz;
+			float rx = from[0] * ux + from[3] * uy + from[6] * uz;
+			float ry = from[1] * ux + from[4] * uy + from[7] * uz;
+			float rz = from[2] * ux + from[5] * uy + from[8] * uz;
 			float rl = (float) Math.sqrt(rx * rx + ry * ry + rz * rz);
 			if (rl > 1.0E-6F) {
 				dirs[l * 3] = rx / rl;
@@ -255,17 +318,25 @@ public final class RagdollPose {
 		}
 		RagdollPose pose = new RagdollPose(body, onBack ? NONE : limbs, angles, rig.shape, onBack ? side : 0.0F);
 		pose.dirs = onBack ? new float[0] : dirs;
-		if (rig.shape == RagdollRig.Shape.HUMANOID) {
+		if (rig.shape == RagdollRig.Shape.HUMANOID || rig.shape == RagdollRig.Shape.QUADRUPED) {
 			pose.lows = new float[limbs.length];
 			for (int l = 0; l < limbs.length; l++) {
 				pose.lows[l] = Math.min(y[limbs[l].root] - rig.radius[limbs[l].root], y[limbs[l].tip] - rig.radius[limbs[l].tip]);
 			}
 		}
 		pose.lying = onSide && !onBack ? side : 0.0F;
-		pose.bottom = Float.MAX_VALUE;
-		for (int i = RagdollRig.FR_FOOT; rig.shape == RagdollRig.Shape.QUADRUPED && i <= RagdollRig.MIDDLE; i++) {
-			// (the balls at the trunk's corners are bigger than the box the physics lies on, and go into the ground)
-			pose.bottom = Math.min(pose.bottom, y[i] - rig.radius[i]);
+		if (rig.shape == RagdollRig.Shape.QUADRUPED && !onBack) {
+			float high = Float.MAX_VALUE, rx = slope * side * hx, rz = slope * side * hz;
+			for (int i = RagdollRig.FR_FOOT; i <= RagdollRig.MIDDLE; i++) {
+				// (the balls at the trunk's corners are bigger than the box the physics lies on, and go into the ground)
+				high = Math.min(high, y[i] - rig.radius[i] * (i == RagdollRig.MIDDLE ? MIDDLE_BALL : 1.0F) - rx * x[i] - rz * z[i]);
+			}
+			pose.floor = new Floor(high, rx, rz);
+			for (int l = 0; l < limbs.length; l++) {
+				// (drawn lying lower than the physics has it, its legs and head go down with it, but not into the ground)
+				int tip = limbs[l].tip;
+				pose.lows[l] = Math.min(pose.lows[l], Math.max(pose.lows[l] - sinks - (l == 0 ? HEAD_BALL * rig.radius[tip] : 0.0F), pose.floor.at(x[tip], z[tip])));
+			}
 		}
 		if (rig.chain() && !onBack) {
 			// (0.5.47) the snout, the back of the head, then every joint back to the tail's tip
@@ -605,6 +676,14 @@ public final class RagdollPose {
 		return new Quaternionf().rotationZYX(angles[l * 3 + 2], angles[l * 3 + 1], angles[l * 3]);
 	}
 
+	/** How far the arm is folded that's drawn in two halves, the right one or the left (radians): what its hand holds goes with it. */
+	float elbow(boolean right) {
+		return shape == RagdollRig.Shape.HUMANOID && !stiff[right ? 0 : 1] ? fold(right ? 1 : 2) : 0.0F;
+	}
+
+	/** Arms the model it was last drawn on couldn't be cut at. */
+	private final boolean[] stiff = new boolean[2];
+
 	/** How far limb {@code l} is folded (radians). */
 	float fold(int l) {
 		return bends == null ? 0.0F : bends[l];
@@ -628,8 +707,8 @@ public final class RagdollPose {
 	/** A model pixel as it's drawn (blocks), 0 if that isn't known; and how low each limb's own points are (blocks, as {@link #body}). */
 	private float pixel;
 	private float[] lows;
-	/** How low the feet and the middle of a body on four legs are (blocks, as {@link #body}): the ground it lies on. */
-	private float bottom;
+	/** The ground a body on four legs lies on (as {@link #body}), null for any other. */
+	private Floor floor;
 	private boolean settled;
 	private float settles;
 	/** No limb is raised further than this (radians) to settle it. */
@@ -658,13 +737,12 @@ public final class RagdollPose {
 	 * elbow would be in the ground. To be called before {@link #body} is used too, as that is set right as well.
 	 */
 	public void settle(ModelPart root) {
-		if (!settled && shape == RagdollRig.Shape.QUADRUPED && lying > 0.0F && pixel > 0.0F) {
-			// a trunk on its side is wider than the balls the physics lies it on
+		if (settles <= 0.0F) {
+			return;
+		}
+		if (!settled && floor != null && pixel > 0.0F) {
 			settled = true;
-			float low = BeastRise.lowest(root, new Matrix4f(body).rotateY((float) Math.PI), pixel);
-			if (low < bottom) {
-				body.m31(body.m31() + Math.min(bottom - low, LIFTS * pixel) * settles * lying);
-			}
+			beast(root);
 		}
 		if (settled || shape != RagdollRig.Shape.HUMANOID) {
 			return;
@@ -722,6 +800,40 @@ public final class RagdollPose {
 		}
 	}
 
+	/** {@link #settle} for one on four legs. */
+	private void beast(ModelPart root) {
+		Matrix4f seen = new Matrix4f(body).rotateY((float) Math.PI);
+		// a trunk on its side is wider than the balls the physics lies it on
+		float deep = BeastRise.under(root, seen, pixel, floor);
+		if (deep > 0.0F) {
+			float lift = Math.min(deep, LIFTS * pixel) * settles;
+			body.m31(body.m31() + lift);
+			seen.m31(seen.m31() + lift);
+		}
+		Object shape = BeastRise.sprawl(root);
+		if (shape == null || limbs != QUADRUPED) {
+			return;
+		}
+		Quaternionf[] turns = new Quaternionf[5], own = new Quaternionf[5];
+		for (int l = 0; l < 5; l++) {
+			own[l] = turn(l);
+			turns[l] = steady == null ? turn(l) : steady.beast[l].from(own[l], time);
+		}
+		Sprawl.push(shape, turns, seen, pixel, lows);
+		for (int l = 0; l < 5; l++) {
+			turns[l] = new Quaternionf(own[l]).slerp(turns[l], settles);
+			if (steady != null) {
+				steady.beast[l].to(turns[l], own[l], time);
+			}
+			turned(l, turns[l]);
+		}
+		// legs that couldn't be got out of the ground (they'd be in the trunk) hold it up
+		float props = Math.min(PROPS, Math.max(0.0F, Sprawl.under(shape, turns, seen, pixel, floor))) * settles;
+		body.m31(body.m31() + (steady == null ? props : steady.props(props, time)) * pixel);
+	}
+
+	/** The legs under a beast lift it no more than this (pixels). */
+	private static final float PROPS = 4.0F;
 	/** Nor the whole body further than this (pixels). */
 	private static final float LIFTS = 5.0F;
 
@@ -755,8 +867,8 @@ public final class RagdollPose {
 	private void pose(ModelPart root) {
 		if (shape == RagdollRig.Shape.HUMANOID) {
 			unfoldArms(root);
-			settle(root);
 		}
+		settle(root);
 		if (root.hasChild("body")) {
 			// the torso is the whole model's turn: its own animation (crouching, breathing) is undone
 			ModelPart body = root.getChild("body");
@@ -811,7 +923,16 @@ public final class RagdollPose {
 			if (spine != null) {
 				skip.addAll(spine);
 			}
-			LooseParts.apply(root, body, looseScale, loose, looseTime, looseGrounded, skip);
+			Object shape = pixel > 0.0F && settles > 0.0F && floor != null && limbs == QUADRUPED ? BeastRise.sprawl(root) : null;
+			LooseParts.Lies lies = null;
+			if (shape != null) {
+				Quaternionf[] legs = new Quaternionf[5];
+				for (int l = 0; l < 5; l++) {
+					legs[l] = turn(l);
+				}
+				lies = new LooseParts.Lies(shape, legs, pixel, floor, settles);
+			}
+			LooseParts.apply(root, body, looseScale, loose, looseTime, looseGrounded, skip, lies);
 		}
 		for (String[] overlay : OVERLAYS) {
 			if (root.hasChild(overlay[0]) && root.hasChild(overlay[1])) {
@@ -834,11 +955,17 @@ public final class RagdollPose {
 			LimbSplitter.Split split = part == null ? null : LimbSplitter.split(root, part);
 			if (split != null) {
 				LimbSplitter.show(split, bends[l]);
+				if (l < 3) {
+					stiff[l - 1] = false;
+				}
 			} else if (part != null) {
 				// a limb this model can't cut (too short, or built some other way) points straight at its hand or foot
 				part.xRot = straight[l * 3];
 				part.yRot = straight[l * 3 + 1];
 				part.zRot = straight[l * 3 + 2];
+				if (l < 3) {
+					stiff[l - 1] = true;
+				}
 			}
 		}
 	}

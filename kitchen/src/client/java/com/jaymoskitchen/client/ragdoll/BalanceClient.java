@@ -346,8 +346,8 @@ public final class BalanceClient {
 		return found == null ? null : leaving(found.id);
 	}
 
-	/** A corpse is no further from where its body stood (blocks). */
-	static final double ABOUT = 1.5;
+	/** A corpse is no further from where its body was drawn (blocks): one flying off is a few ticks ahead of that on the server. */
+	static final double ABOUT = 2.75;
 	/** Nearer than this it's the same body even if the word of its death hasn't come yet: two can't stand in one spot. */
 	static final double THERE = 0.2;
 

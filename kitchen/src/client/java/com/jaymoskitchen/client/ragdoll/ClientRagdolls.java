@@ -76,7 +76,7 @@ public final class ClientRagdolls {
 				// (a dead player, as players are drawn)
 				return rig.shape == RagdollRig.Shape.HUMANOID ? PLAYER_PIXEL : 0.0;
 			}
-			if (pixel == 0.0 && rig.shape == RagdollRig.Shape.HUMANOID) {
+			if (pixel == 0.0 && (rig.shape == RagdollRig.Shape.HUMANOID || rig.shape == RagdollRig.Shape.QUADRUPED)) {
 				// (asking draws up a state of it, which comes by here again)
 				pixel = 1.0E-9;
 				pixel = BalanceDraw.pixel(entity, entity.getDimensions(net.minecraft.world.entity.Pose.STANDING).height());
@@ -289,7 +289,21 @@ public final class ClientRagdolls {
 
 		/** How far its limbs are settled onto its points ({@link RagdollPose#settle}): not yet as it takes over from a balance. */
 		public float settles(float partialTicks) {
-			return 1.0F - (float) handed(partialTicks);
+			return (1.0F - (float) handed(partialTicks)) * (nearBefore + (near - nearBefore) * partialTicks);
+		}
+
+		/**
+		 * Setting a body's limbs right costs the most of all it takes to draw it, and is a matter of a few pixels of it: from
+		 * {@code FAR_FROM} to {@code FAR} blocks from the camera less and less of it is done, and beyond that none.
+		 */
+		private static final double FAR_FROM = 40.0, FAR = 48.0;
+		private float nearBefore = 1.0F, near = 1.0F;
+
+		/** A tick on, seen from {@code camera}. */
+		private void seenFrom(net.minecraft.world.phys.Vec3 camera) {
+			double away = camera.distanceTo(new net.minecraft.world.phys.Vec3(now[0], now[1], now[2]));
+			nearBefore = near;
+			near = (float) Math.max(0.0, Math.min(1.0, (FAR - away) / (FAR - FAR_FROM)));
 		}
 
 		/** {@code pose} of it is the one for this frame: it's set right from how the last one was. */
@@ -356,6 +370,14 @@ public final class ClientRagdolls {
 			}
 			return out;
 		}
+
+		public float slope(float partialTicks) {
+			return slopeBefore + (slope - slopeBefore) * partialTicks;
+		}
+
+		/** How steeply the ground it lies on rises toward its head ({@link RagdollPose#slope}), a tick ago and now, and how much that changes in a tick. */
+		private float slopeBefore, slope;
+		private static final float SLOPES = 0.1F;
 
 		/** (0.5.16) How far onto its side a four-legged body is drawn, between the last two ticks. */
 		public float side(float partialTicks) {
@@ -454,6 +476,8 @@ public final class ClientRagdolls {
 		 */
 		void settle(boolean held, boolean keeling) {
 			sideBefore = side;
+			slopeBefore = slope;
+			slope += Math.max(-SLOPES, Math.min(SLOPES, RagdollPose.slope(rig, now) - slope));
 			if (rig.shape == RagdollRig.Shape.HUMANOID) {
 				return;
 			}
@@ -716,7 +740,7 @@ public final class ClientRagdolls {
 			return null;
 		}
 		return RagdollPose.of(track.rig, track.drawn(partialTicks), x, y, z, track.side(partialTicks), track.sideUp(), false, false, 0.0F,
-			track.loose(partialTicks)).bend(track.drawnBends(partialTicks)).sized(track.pixel, track.settles(partialTicks)).steadied(track, partialTicks);
+			track.loose(partialTicks), track.slope(partialTicks)).bend(track.drawnBends(partialTicks)).sized(track.pixel, track.settles(partialTicks)).steadied(track, partialTicks);
 	}
 
 	/** How the limbs of body {@code id} have been drawn as a ragdoll, null if it was none. */
@@ -813,6 +837,7 @@ public final class ClientRagdolls {
 			// (held up by a meat hook too: hung still, with its head on the floor, it was drawn lying flat on the ground)
 			track.settle(DragSim.active(entry.getIntKey()) || entity instanceof CorpseEntity hung && hung.onHook(),
 				entity instanceof CorpseEntity corpse && corpse.keeling());
+			track.seenFrom(minecraft.gameRenderer.mainCamera().position());
 			if (!track.fresh) {
 				System.arraycopy(track.now, 0, track.before, 0, track.now.length);
 				track.steady.take(track.now, false);

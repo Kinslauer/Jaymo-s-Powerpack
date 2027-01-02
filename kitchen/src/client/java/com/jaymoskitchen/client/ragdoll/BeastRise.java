@@ -50,9 +50,11 @@ final class BeastRise {
 	/** Before the body is up over them the feet are kept this share of the crouched leg from their joints, out to the side. */
 	private static final float NEAR = 0.50F;
 	/** How far apart (of their own width) the feet of a pair come in under it. */
-	private static final float APART = 1.1F;
+	private static final float APART = 1.35F;
 	/** Nor is its belly ever crouched nearer the ground than this (pixels). */
 	private static final float BELLY = 4.0F;
+	/** How far a knee opens in a tick while its foot isn't down (radians). */
+	private static final float OPENS = 0.1F;
 	/** A leg is never folded shorter than this share of it. */
 	private static final float SHORTEST = 0.38F;
 	/** From here the model's own animation takes the legs back. */
@@ -65,12 +67,12 @@ final class BeastRise {
 	private static final String[] HEADS = {"head", "head_parts", "neck"};
 
 	/** What a rise needs of a model, by its root: its legs' joints and lengths, and the boxes of its legs, trunk and head. */
-	private record Build(float[][] joints, float[] lengths, float[][][] legs, float[][] trunk, float[][] head, @Nullable String headName, Vector3f headWay,
+	private record Build(Object sprawl, float[][] joints, float[] lengths, float[][][] legs, float[][] trunk, float[][] head, @Nullable String headName, Vector3f headWay,
 		float mid, float spine, float leg, float thick, float wide, float belly, float nods) {
 	}
 
 	private static final Map<ModelPart, Build> BUILDS = new WeakHashMap<>();
-	private static final Build NONE = new Build(new float[0][], new float[0], new float[0][][], new float[0][], new float[0][], null, new Vector3f(), 0, 0, 0, 0, 0, 0, 0);
+	private static final Build NONE = new Build(null, new float[0][], new float[0], new float[0][][], new float[0][], new float[0][], null, new Vector3f(), 0, 0, 0, 0, 0, 0, 0);
 
 	/** The trunk's move off the stood pose (blocks), each leg's turn and fold, and what is laid over the head's own turn. */
 	final Matrix4f body = new Matrix4f();
@@ -161,13 +163,15 @@ final class BeastRise {
 			// what of its turn is about its own length, which the reach below doesn't know: it goes out with the way it lay
 			Quaternionf twist = reach(aim, length, length, i < 2, new float[1]).conjugate().mul(lain);
 			// folded up under the trunk, then from there to its spot
-			aim.lerp(new Vector3f(0.0F, 1.0F, 0.0F), drawn).normalize(Mth.lerp(drawn, length, crouch * length));
+			new Quaternionf().rotationTo(0.0F, 1.0F, 0.0F, aim.x, aim.y, aim.z).slerp(new Quaternionf(), drawn).transform(aim.set(0.0F, length * Mth.cos(bent * drawn), 0.0F));
 			turn.transform(foot.set(-aim.x, -aim.y, aim.z)).add(joint);
 			foot.lerp(down.set(build.joints[i][0], 0.0F, build.joints[i][2]), in);
 			float floor = clear * (1.0F - RisePose.smooth((in - 0.9F) / 0.1F));
 			if (lies > 0.0F) {
 				floor += Math.min(0.0F, lowest(build.legs[i], length * 0.5F, lain, 0.0F, build.joints[i], lay, layAt, pivot)) * lies;
 			}
+			// one that's down isn't raised off its foot's edge any more: folding it for that leans its shin further, and it would stay so until the body pulled it straight all at once
+			float stood = RisePose.smooth((t - DOWN[n] + 0.20F) / 0.24F);
 			Quaternionf legs = null;
 			float[] fold = new float[1];
 			// no nearer its joint than it can be folded: out to the side its belly is on, as it lay, and in under it as it comes up
@@ -190,8 +194,16 @@ final class BeastRise {
 				legs.transform(aim.set(0.0F, 1.0F, 0.0F).rotateX(fold[0]));
 				float up = turn.transform(aim.set(-aim.x, -aim.y, aim.z)).y, edge = 1.0F - up * up;
 				float low = foot.y - lowest(build.legs[i], length * 0.5F, legs, fold[0], build.joints[i], turn, at, pivot);
-				float stands = floor + Mth.lerp(RisePose.smooth(edge / 0.3F), build.thick * 0.5F * edge, low);
+				float stands = floor + Mth.lerp(RisePose.smooth(edge / 0.3F) * (1.0F - stood), build.thick * 0.5F * edge, low);
 				foot.y = Mth.clamp(stands, path, path + RAISES * length);
+			}
+			if (frame.steady() != null) {
+				// a knee doesn't snap: one that should catches up in a few ticks, its foot a little off its spot meanwhile
+				// (nor does it open on the way to its spot, to be folded again there)
+				float bends = frame.steady().fold(i, fold[0], Mth.lerp(RisePose.smooth((t - DOWN[n]) / 0.06F), OPENS, 1.0F), frame.now());
+				legs.rotateX((fold[0] - bends) * 0.5F);
+				fold[0] = bends;
+				frame.steady().stands[i].to(legs, new Quaternionf(legs), frame.now());
 			}
 			out.legs[i] = legs;
 			out.folds[i] = fold[0];
@@ -237,7 +249,21 @@ final class BeastRise {
 				turn.slerp(lain, frame.lies());
 				floor = Math.min(0.0F, low(part, lain, this.lay)) * frame.lies();
 			}
-			BalanceDraw.turn(part, raise(part, turn, floor));
+			turn = raise(part, turn, floor);
+			if (this.build.sprawl != null && frame.steady() != null) {
+				SteadyLimbs.Seen seen = frame.steady().rises;
+				if (seen.drawn(frame.now())) {
+					turn = seen.last();
+				} else {
+					// out of the trunk and off the ground
+					Matrix4f world = new Matrix4f(this.body).scale(this.pixel).translate(0.0F, ORIGIN, 0.0F).scale(-1.0F, -1.0F, 1.0F);
+					Quaternionf right = Sprawl.loose(new LooseParts.Lies(this.build.sprawl, null, this.pixel, new RagdollPose.Floor(floor * this.pixel, 0.0F, 0.0F), 1.0F),
+						"rise", part, new ModelPart[] {root}, new Vector3f(part.x, part.y, part.z), seen.from(turn, frame.now()), world);
+					float mine = 1.0F - RisePose.smooth((frame.age() / frame.rise().ticks() - 0.64F) / 0.24F);
+					turn = seen.to(new Quaternionf(turn).slerp(right, mine), turn, frame.now());
+				}
+			}
+			BalanceDraw.turn(part, turn);
 		}
 		for (Map.Entry<ModelPart, Quaternionf> e : hung.entrySet()) {
 			if (this.build.headName == null || e.getKey() != root.getChild(this.build.headName)) {
@@ -356,6 +382,7 @@ final class BeastRise {
 				trunk.addAll(List.of(boxes(root.getChild(name), true)));
 			}
 		}
+		Object sprawl = trunk.isEmpty() ? null : Sprawl.shape(root, "head".equals(headName) ? headName : null, TRUNKS);
 		float belly = Float.MAX_VALUE;
 		for (float[] b : trunk) {
 			belly = Math.min(belly, ORIGIN - b[4]);
@@ -366,7 +393,7 @@ final class BeastRise {
 				trunk.add(new float[] {b[0] - joints[i][0], ORIGIN - lengths[i], b[2] + joints[i][2], b[3] - joints[i][0], ORIGIN - lengths[i] + 1.0F, b[5] + joints[i][2]});
 			}
 		}
-		return trunk.isEmpty() ? NONE : new Build(joints, lengths, legs, trunk.toArray(new float[0][]), head, headName, way, mid, spine, leg, thick, wide, belly, NODS[headAt]);
+		return trunk.isEmpty() ? NONE : new Build(sprawl, joints, lengths, legs, trunk.toArray(new float[0][]), head, headName, way, mid, spine, leg, thick, wide, belly, NODS[headAt]);
 	}
 
 	/** The parts that a body lies on. */
@@ -410,17 +437,23 @@ final class BeastRise {
 		return found.toArray(new float[0][]);
 	}
 
-	/** How low (blocks) the trunk of the model under {@code root} reaches, moved by {@code body}; the largest float if it isn't one this knows. */
-	static float lowest(ModelPart root, Matrix4f body, float pixel) {
-		float low = Float.MAX_VALUE;
+	/** What {@link Sprawl} needs of the model under {@code root}; null if it isn't one this knows. */
+	static @Nullable Object sprawl(ModelPart root) {
+		return BUILDS.computeIfAbsent(root, BeastRise::build).sprawl;
+	}
+
+	/** How deep (blocks) the trunk of the model under {@code root}, moved by {@code body}, is in the ground {@code floor}; 0 or less if it isn't. */
+	static float under(ModelPart root, Matrix4f body, float pixel, RagdollPose.Floor floor) {
+		float deep = -Float.MAX_VALUE;
 		Vector3f v = new Vector3f();
 		for (float[] b : BUILDS.computeIfAbsent(root, BeastRise::build).trunk) {
 			for (int c = 0; c < 8; c++) {
 				v.set(-((c & 1) == 0 ? b[0] : b[3]), ORIGIN - ((c & 2) == 0 ? b[1] : b[4]), (c & 4) == 0 ? b[2] : b[5]).mul(pixel);
-				low = Math.min(low, body.transformPosition(v).y);
+				body.transformPosition(v);
+				deep = Math.max(deep, floor.at(v.x, v.z) - v.y);
 			}
 		}
-		return low;
+		return deep;
 	}
 
 	/** How low the trunk reaches, turned by {@code turn} about {@code pivot} and that put at {@code at}. */

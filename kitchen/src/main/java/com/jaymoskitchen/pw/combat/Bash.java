@@ -495,7 +495,9 @@ public final class Bash {
 
 	/** {@code target}, shoved {@code away} at this speed, catches its balance where it's seen, and reels on for {@code reel} ticks. */
 	static void offBalance(LivingEntity target, Vec3 away, double force, double lift, int reel) {
-		com.jaymoskitchen.ragdoll.BalanceShoves.shove(target, away.x * force, lift, away.z * force, 0.6, 0.5F, reel);
+		if (com.jaymoskitchen.ragdoll.BalanceShoves.shove(target, away.x * force, lift, away.z * force, 0.6, 0.5F, reel)) {
+			Stagger.told(target);
+		}
 	}
 
 	/** Whatever {@code target} was winding up or swinging is lost. */

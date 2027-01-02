@@ -1,6 +1,7 @@
 package com.jaymoskitchen.client.ragdoll;
 
 import com.jaymoskitchen.ragdoll.RagdollRig;
+import org.jspecify.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -13,6 +14,8 @@ import org.joml.Vector3f;
 final class SteadyLimbs {
 	/** From standing still against the trunk a limb turns this far in a tick (radians), and as far as in the last one on top, but never further than {@code MOST}. */
 	private static final float STARTS = 0.22F, MOST = 0.42F;
+	private static final int[] BEAST_ROOTS = {RagdollRig.SNOUT, RagdollRig.FRONT_RIGHT, RagdollRig.FRONT_LEFT, RagdollRig.BACK_RIGHT, RagdollRig.BACK_LEFT};
+	private static final int[] BEAST_TIPS = {RagdollRig.MUZZLE, RagdollRig.FR_FOOT, RagdollRig.FL_FOOT, RagdollRig.BR_FOOT, RagdollRig.BL_FOOT};
 	private static final int[] ROOTS = {RagdollRig.NECK, RagdollRig.R_SHOULDER, RagdollRig.L_SHOULDER, RagdollRig.R_HIP, RagdollRig.L_HIP};
 	private static final int[] TIPS = {RagdollRig.HEAD, RagdollRig.R_HAND, RagdollRig.L_HAND, RagdollRig.R_FOOT, RagdollRig.L_FOOT};
 
@@ -39,7 +42,7 @@ final class SteadyLimbs {
 			System.arraycopy(now, 0, before, 0, now.length);
 		}
 		System.arraycopy(points, 0, now, 0, now.length);
-		if (rig.shape == RagdollRig.Shape.HUMANOID) {
+		if (rig.shape == RagdollRig.Shape.HUMANOID || rig.shape == RagdollRig.Shape.QUADRUPED) {
 			for (int i = 0; i < rig.count; i++) {
 				x[i] = (float) (points[i * 3] - points[0]);
 				y[i] = (float) (points[i * 3 + 1] - points[1]);
@@ -56,7 +59,8 @@ final class SteadyLimbs {
 	}
 
 	private void limb(int l, boolean afresh) {
-		int root = ROOTS[l], tip = TIPS[l];
+		boolean beast = rig.shape == RagdollRig.Shape.QUADRUPED;
+		int root = (beast ? BEAST_ROOTS : ROOTS)[l], tip = (beast ? BEAST_TIPS : TIPS)[l];
 		float dx = x[tip] - x[root], dy = y[tip] - y[root], dz = z[tip] - z[root];
 		float length = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
 		if (length < 1.0E-4F) {
@@ -111,6 +115,100 @@ final class SteadyLimbs {
 		if (passed > 0.0F || passed < -AFRESH) {
 			when = time;
 		}
+	}
+
+	/** A beast's head and legs ({@link Sprawl}). */
+	final Seen[] beast = {new Seen(), new Seen(), new Seen(), new Seen(), new Seen()};
+
+	/**
+	 * A part of a beast that's set right as it's drawn (a limb, a tail). One that swings into the ground or the trunk stays there while
+	 * its physics goes on, so what counts is how fast it's seen to turn.
+	 */
+	static final class Seen {
+		private static final float STARTS = 0.24F, MOST = 0.5F;
+		/** So much of what it was set right by is given back in a tick before it's looked at again: it stays on the side it went out of something by. */
+		private static final float GIVES = 0.2F;
+		private @Nullable Quaternionf right, seen;
+		private float goes;
+		private double when;
+
+		/** Whether it was drawn at {@code time} already. */
+		boolean drawn(double time) {
+			return seen != null && when == time;
+		}
+
+		/** How it was drawn the last time. */
+		Quaternionf last() {
+			return new Quaternionf(seen);
+		}
+
+		private boolean afresh(double time) {
+			return seen == null || Math.abs(time - when) > AFRESH;
+		}
+
+		/** What it's set right from at {@code time}, {@code own} being its own turn. */
+		Quaternionf from(Quaternionf own, double time) {
+			return afresh(time) ? new Quaternionf(own) : new Quaternionf().slerp(right, (float) Math.pow(1.0F - GIVES, Math.max(0.0, time - when))).mul(own);
+		}
+
+		/** Brings {@code turn}, what it should be turned at {@code time}, as near to that as it comes. */
+		Quaternionf to(Quaternionf turn, Quaternionf own, double time) {
+			float passed = (float) (time - when);
+			if (afresh(time)) {
+				goes = 0.0F;
+				seen = new Quaternionf(turn);
+			} else {
+				Quaternionf was = seen;
+				seen = new Quaternionf(was);
+				near(seen, turn, Math.min(MOST, STARTS + goes) * Math.max(0.0F, passed));
+				if (passed > 0.01F) {
+					goes = 2.0F * (float) Math.acos(Math.min(1.0F, Math.abs(was.dot(seen)))) / passed;
+				}
+			}
+			right = new Quaternionf(seen).mul(new Quaternionf(own).conjugate());
+			when = time;
+			return turn.set(seen);
+		}
+	}
+
+	private float props;
+	private double propped;
+	/** What a beast is held up by its legs changes by no more than this in a tick (pixels). */
+	private static final float LIFTS = 1.0F;
+
+	/** How far a beast is held up at {@code time}, when it should be {@code most}. */
+	float props(float most, double time) {
+		float passed = (float) (time - propped), step = LIFTS * Math.max(0.0F, passed);
+		props = Math.abs(passed) > AFRESH ? most : Math.max(props - step, Math.min(props + step, most));
+		propped = time;
+		return props;
+	}
+
+	/** The knees and hocks of a beast getting up ({@link BeastRise}): how they were folded, how fast that went, and when; and its head and legs. */
+	private final float[] folds = new float[4], folding = new float[4];
+	private final double[] folded = new double[4];
+	final Seen rises = new Seen();
+	final Seen[] stands = {new Seen(), new Seen(), new Seen(), new Seen()};
+
+	/** The fold of leg {@code i} at {@code time}, to be {@code fold} (radians): as near to that as it comes, opening no faster than {@code opens} a tick. */
+	float fold(int i, float fold, float opens, double time) {
+		float passed = (float) (time - folded[i]);
+		folded[i] = time;
+		if (Math.abs(passed) > AFRESH) {
+			folding[i] = 0.0F;
+			return folds[i] = fold;
+		}
+		if (passed <= 0.0F) {
+			return folds[i];
+		}
+		// (one going the other way has to stop first)
+		float way = Math.max(0.0F, folding[i] * Math.signum(fold - folds[i]));
+		float most = Math.min(Seen.MOST, Seen.STARTS + way) * passed, goes = Math.max(-most, Math.min(most, fold - folds[i]));
+		if (goes * folds[i] < 0.0F) {
+			goes = Math.copySign(Math.min(Math.abs(goes), opens * passed), goes);
+		}
+		folding[i] = goes / passed;
+		return folds[i] += goes;
 	}
 
 	/** The arms of a body getting up ({@link RisePose}), when each was last seen, and how far one goes in a tick (radians). */

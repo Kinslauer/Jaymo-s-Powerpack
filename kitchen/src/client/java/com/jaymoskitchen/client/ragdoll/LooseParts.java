@@ -44,14 +44,23 @@ public final class LooseParts {
 	private static final int DEPTH = 2;
 	/** A part lying on the ground keeps its far end this far above it (blocks). */
 	private static final float GROUND_GAP = 0.02F;
+	/** The ground a body lies on whose own isn't known. */
+	private static final RagdollPose.Floor LEVEL = new RagdollPose.Floor(0.0F, 0.0F, 0.0F);
 	/** Parts that don't hang loose whatever their shape (worn, carried, or bony). */
 	private static final String[] RIGID = {"saddle", "chest", "bag", "armor", "armour", "horn", "antler", "tusk", "beak",
 		"bill", "eye", "mouth", "jaw", "nose", "teeth", "tooth", "item", "held", "shell", "hat", "jacket", "sleeve", "pants",
-		"collar", "harness", "bridle", "rein", "crown", "udder", "crest", "body"};
+		"collar", "mane", "harness", "bridle", "rein", "crown", "udder", "crest", "body"};
 
 	/** A loose part: the parts from the model's root down to its parent, where it reaches (its own frame, unit), how far. */
 	private record Node(String path, String name, ModelPart part, ModelPart[] chain, int level, float dirX, float dirY,
 		float dirZ, float length) {
+	}
+
+	/**
+	 * How a beast lies whose loose parts are to stay out of its trunk, its legs and the ground: what {@link Sprawl} knows of its model,
+	 * its legs' turns, a model pixel (blocks), the ground, and how much of it is to be done (0 to 1).
+	 */
+	record Lies(Object shape, Quaternionf[] legs, float pixel, RagdollPose.Floor floor, float share) {
 	}
 
 	/**
@@ -84,6 +93,7 @@ public final class LooseParts {
 	/** One body's swinging parts, by path: where each points now (model space) and how fast that's changing. */
 	public static final class Motion {
 		private final Map<String, float[]> parts = new java.util.HashMap<>();
+		private final Map<String, SteadyLimbs.Seen> seen = new java.util.HashMap<>();
 	}
 
 	private LooseParts() {
@@ -126,16 +136,25 @@ public final class LooseParts {
 	 */
 	static void apply(ModelPart root, Matrix4f body, float scale, Motion motion, float time, boolean grounded,
 		Set<String> skip) {
+		apply(root, body, scale, motion, time, grounded, skip, null);
+	}
+
+	static void apply(ModelPart root, Matrix4f body, float scale, Motion motion, float time, boolean grounded,
+		Set<String> skip, Lies lies) {
 		List<Node> nodes = PLANS.computeIfAbsent(root, LooseParts::plan);
 		if (nodes.isEmpty()) {
 			return;
 		}
+		RagdollPose.Floor floor = lies != null && lies.share > 0.5F ? lies.floor : grounded ? LEVEL : null;
 		// gravity in the model's space: back through the ragdoll's turn, then the model's flip (y and z)
 		Vector3f g = new Matrix3f(body).transpose().transform(new Vector3f(0.0F, -1.0F, 0.0F));
 		g.set(g.x, -g.y, -g.z).normalize();
 		// model space (pixels) to the placement's frame (blocks), as LivingEntityRenderer draws a standing model
 		Matrix4f toWorld = new Matrix4f(body).scale(scale).scale(1.0F, -1.0F, -1.0F).translate(0.0F, -1.501F, 0.0F)
 			.scale(1.0F / 16.0F);
+		if (lies != null) {
+			toWorld.set(body).scale(lies.pixel).scale(1.0F, -1.0F, -1.0F).translate(0.0F, -BalanceDraw.ORIGIN, 0.0F);
+		}
 		Matrix4f chainMat = new Matrix4f();
 		Quaternionf chainTurn = new Quaternionf();
 		Quaternionf partTurn = new Quaternionf();
@@ -160,14 +179,14 @@ public final class LooseParts {
 			float full = Math.min(angle(rest, g) * DROOP, limit);
 			// as far toward hanging as it goes without its far end sinking into the ground; turned up off it if need be
 			float swing = full;
-			if (grounded && below(rest, g, full, pivot, node.length, toWorld, tip)) {
-				if (below(rest, g, -limit, pivot, node.length, toWorld, tip)) {
+			if (floor != null && below(rest, g, full, pivot, node.length, toWorld, floor, tip)) {
+				if (below(rest, g, -limit, pivot, node.length, toWorld, floor, tip)) {
 					swing = -limit;
 				} else {
 					float lo = -limit, hi = full;
 					for (int i = 0; i < 8; i++) {
 						float mid = (lo + hi) * 0.5F;
-						if (below(rest, g, mid, pivot, node.length, toWorld, tip)) {
+						if (below(rest, g, mid, pivot, node.length, toWorld, floor, tip)) {
 							hi = mid;
 						} else {
 							lo = mid;
@@ -179,7 +198,7 @@ public final class LooseParts {
 			turnToward(rest, g, swing, target);
 			float[] s = step(motion, node.path, rest, target, time);
 			Vector3f now = new Vector3f(s[0], s[1], s[2]);
-			if (grounded && now.dot(target) < 0.9999F && sinks(now, pivot, node.length, toWorld, tip)) {
+			if (floor != null && now.dot(target) < 0.9999F && sinks(now, pivot, node.length, toWorld, floor, tip)) {
 				// swung down into the ground: it stops where it lies
 				now.set(target);
 				s[0] = target.x;
@@ -189,7 +208,18 @@ public final class LooseParts {
 			}
 			// the turn from standing to now, in model space, put into the part's own rotation
 			Quaternionf bend = new Quaternionf().rotationTo(rest, now);
-			Quaternionf local = new Quaternionf(chainTurn).conjugate().mul(bend).mul(standing);
+			Quaternionf turned = bend.mul(standing);
+			SteadyLimbs.Seen seen = motion.seen.get(node.path);
+			if (seen != null && seen.drawn(time)) {
+				turned = seen.last();
+			} else if (lies != null) {
+				if (seen == null) {
+					motion.seen.put(node.path, seen = new SteadyLimbs.Seen());
+				}
+				Quaternionf right = Sprawl.loose(lies, node.path, part, node.chain, pivot, seen.from(turned, time), toWorld);
+				turned = seen.to(new Quaternionf(turned).slerp(right, lies.share), turned, time);
+			}
+			Quaternionf local = new Quaternionf(chainTurn).conjugate().mul(turned);
 			Vector3f euler = local.getEulerAnglesZYX(new Vector3f());
 			part.xRot = euler.x;
 			part.yRot = euler.y;
@@ -261,16 +291,16 @@ public final class LooseParts {
 
 	/** Whether the part, swung {@code swing} radians from {@code rest} toward {@code g}, reaches below the ground. */
 	private static boolean below(Vector3f rest, Vector3f g, float swing, Vector3f pivot, float length, Matrix4f toWorld,
-		Vector3f tip) {
+		RagdollPose.Floor floor, Vector3f tip) {
 		turnToward(rest, g, swing, tip);
-		return sinks(tip, pivot, length, toWorld, tip);
+		return sinks(tip, pivot, length, toWorld, floor, tip);
 	}
 
 	/** Whether a part pointing {@code dir} (model space) from {@code pivot} reaches below the ground. */
-	private static boolean sinks(Vector3f dir, Vector3f pivot, float length, Matrix4f toWorld, Vector3f tip) {
+	private static boolean sinks(Vector3f dir, Vector3f pivot, float length, Matrix4f toWorld, RagdollPose.Floor floor, Vector3f tip) {
 		tip.set(dir).mul(length).add(pivot);
 		toWorld.transformPosition(tip);
-		return tip.y < GROUND_GAP;
+		return tip.y < floor.at(tip.x, tip.z) + GROUND_GAP;
 	}
 
 	/** {@code from} turned {@code swing} radians toward {@code to} (away, if negative), into {@code out}. */

@@ -36,7 +36,7 @@ public final class LimpMobs {
 			return;
 		}
 		RagdollPose pose = RagdollPose.of(track.rig, track.drawn(partialTicks), state.x, state.y, state.z, track.side(partialTicks),
-			track.sideUp(), false, false, 0.0F, track.loose(partialTicks)).bend(track.drawnBends(partialTicks));
+			track.sideUp(), false, false, 0.0F, track.loose(partialTicks), track.slope(partialTicks)).bend(track.drawnBends(partialTicks));
 		track.leaves(pose, partialTicks);
 		if (entity instanceof LivingEntity living) {
 			pose.sized(track.pixel(living), track.settles(partialTicks)).steadied(track, partialTicks);

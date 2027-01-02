@@ -217,7 +217,7 @@ public final class RisePose {
 		}
 		return new Frame(rise, age, Mth.clamp(height / 1.8F, 0.5F, 1.8F), bodyRot, width, height, living.tickCount + partialTicks,
 			scale, lay, lay == null ? 0.0F : lies, new Quaternionf[] {new Quaternionf(), new Quaternionf()}, new BeastRise[1],
-			rise.person() ? ClientRagdolls.steady(living.getId()) : null, ClientRagdolls.clock() + partialTicks);
+			ClientRagdolls.steady(living.getId()), ClientRagdolls.clock() + partialTicks);
 	}
 
 	/** The rise {@code entity} is in now: the server's, or the local player's own stand-in. */
@@ -389,7 +389,7 @@ public final class RisePose {
 		}
 		Vector3f up = body.getNormalizedRotation(new Quaternionf()).transformInverse(new Vector3f(0.0F, 1.0F, 0.0F)).mul(-1.0F, -1.0F, 1.0F);
 		Apart.push(root, limbs, bends, up, false);
-		for (int i = 1; i < 3 && frame.steady() != null; i++) {
+		for (int i = 1; i < 3 && frame.steady() != null && frame.rise().person(); i++) {
 			// (rolling over fast, one that lay under the body would be through it and out on the other side at once)
 			frame.steady().arm(i, limbs[i], frame.now());
 		}
@@ -424,6 +424,17 @@ public final class RisePose {
 	private static float bend(Frame frame, float[] bends, int i) {
 		float lay = frame.lay() == null ? 0.0F : frame.lay().shape == com.jaymoskitchen.ragdoll.RagdollRig.Shape.HUMANOID ? frame.lay().fold(i + 1) : 0.0F;
 		return LimbFolds.works() ? Mth.lerp(frame.lies(), bends[i] * (i < 2 ? mine(frame) : legs(frame)), lay) : 0.0F;
+	}
+
+	/** How far the right or left elbow of a body getting up is drawn folded (radians), 0 if it isn't: what its hand holds goes with it. */
+	static float elbow(EntityRenderState state, boolean right) {
+		Frame frame = state.getData(KEY);
+		if (frame == null || !frame.rise().person()) {
+			return 0.0F;
+		}
+		// (the rise itself bends no elbow: see #limbs)
+		float bend = bend(frame, new float[4], right ? 0 : 1);
+		return Math.abs(bend) < 0.01F ? 0.0F : LimbFolds.elbow(bend);
 	}
 
 	/** Right before the model is drawn: the knees as the rise folds them, and what's left of the way the limbs lay. */

@@ -377,9 +377,15 @@ public final class BalanceDraw {
 
 	/**
 	 * Once the stack is on a hand, where the whole arm would have it, and before what it holds is drawn: carried round the
-	 * elbow with the forearm, so the thing stays in the fist.
+	 * elbow with the forearm, so the thing stays in the fist. So it is with a body lying limp, or getting up.
 	 */
 	public static void hand(EntityRenderState state, boolean right, PoseStack poseStack) {
+		RagdollPose limp = state.getData(RagdollPose.KEY);
+		float lies = limp != null ? limp.elbow(right) : RisePose.elbow(state, right);
+		if (lies != 0.0F) {
+			poseStack.rotateAround(new Quaternionf().rotationX(lies), 0.0F, LimbFolds.ELBOW / 16.0F, 0.0F);
+			return;
+		}
 		if (folds(state)) {
 			poseStack.rotateAround(new Quaternionf().rotationX(elbow(state.getData(KEY), right)), 0.0F, LimbFolds.ELBOW / 16.0F, 0.0F);
 		}
