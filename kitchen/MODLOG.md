@@ -5779,3 +5779,8 @@ Andy's pick: big schools show as dark patches moving under the water.
 
 - On the Dark Scythe giant's shoulder (a move of the Reaper's now) combat mode is off, whatever is in your hand, so he strikes.
 - Built; not played.
+
+## 0.10.65 (2027-01-02): Steps, slips and leaps move the player who makes them (#4660)
+
+- **The leap off a mount, a slip back from a low blow, the step in a step blow, a shove from a heavy crit or a spear's point, and a big fish's pull on a metal rod now move a player.** Their own game moves them, and these told everyone but them (`MountLeap`, `Footwork`, `StepBlows`, `CritCue`, `GuardForms`, `FishingReal`, `Tug`).
+- Found by AI players filming the pack. Built; what was played again is said in the pull request.
