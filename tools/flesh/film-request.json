@@ -1,12 +1,18 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "3e99bfbc7f55dbb731e65fed92131376c00fffe7",
+ "new": "77e5bee09a1d76bac3137d9e19472bcb2d18b3e6",
  "cases": [
-  "g_sneak_fantasy",
-  "w_sneak_epic",
-  "w_greatsword_epic",
-  "w_sneak_immersive"
+  "g_crawl_bare",
+  "g_crawl_sword",
+  "g_crawl_spear",
+  "g_turn_spot",
+  "e_spear_level",
+  "e_spear_down",
+  "e_staff_level",
+  "e_staff_down",
+  "d_arms_spear",
+  "e_sneak_polearm"
  ],
- "cases_per_job": 4
+ "cases_per_job": 5
 }
