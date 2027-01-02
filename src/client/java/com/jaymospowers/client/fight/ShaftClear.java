@@ -42,6 +42,8 @@ final class ShaftClear {
 	private static final float WHOLE = 6.0F, SOON = 1.8F;
 	/** To how many sides of the last place it's looked for otherwise. */
 	private static final int SIDES = 6;
+	/** How fast the lean of a weapon that stands upright on the floor goes round (radians a tick), and how far one leans that may go round at once (the sine of it). */
+	private static final float UPRIGHT = 0.5F, LEANS = 0.5F;
 	/** As far as a shaft's own edge is from its middle line (pixels). */
 	private static final float ROUNDED = (float) Math.sqrt(THICK * THICK + BROAD * BROAD);
 
@@ -54,6 +56,8 @@ final class ShaftClear {
 		private final Vector3f moved = new Vector3f(), by = new Vector3f();
 		/** It's still in something, and was only looked for near its last place: all round is still to come, whether anything goes on moving or not. */
 		private boolean owed;
+		/** Which way along the floor its lower end leaned last. */
+		private final Vector3f lean = new Vector3f();
 		/** Where the pose had it last. */
 		private final Vector3f grip = new Vector3f();
 		private final Quaternionf blade = new Quaternionf();
@@ -75,6 +79,7 @@ final class ShaftClear {
 			this.grip.set(from.grip);
 			this.blade.set(from.blade);
 			this.by.set(from.by);
+			this.lean.set(from.lean);
 			System.arraycopy(from.stood, 0, this.stood, 0, SEEN);
 		}
 	}
@@ -216,6 +221,37 @@ final class ShaftClear {
 		}
 		grip.add(track.moved);
 		blade.premul(track.turned).normalize();
+		if (floor != null) {
+			lift(track, anew ? LOST : passed, grip, blade, reach, floor);
+		}
+	}
+
+	/** Stops an end that would still go through {@code floor} on it: however fast it comes down, the ground is there. It's tipped up by just that much, the way it leans. */
+	private void lift(Track track, float passed, Vector3f grip, Quaternionf blade, Reach reach, Vector4f floor) {
+		blade.transform(this.line.set(0.0F, 0.0F, -1.0F));
+		float over = floor.w - THICK + GRAZE - grip.x * floor.x - grip.y * floor.y - grip.z * floor.z, down = this.line.x * floor.x + this.line.y * floor.y + this.line.z * floor.z,
+			side = down < 0.0F ? -1.0F : 1.0F, far = down > 0.0F ? reach.ahead() : reach.behind(), most = Math.min(1.0F, Math.max(0.0F, over) / Math.max(far, 0.01F));
+		// (the way the lower end leans)
+		Vector3f lean = this.end.set(floor.x, floor.y, floor.z).mul(-down).add(this.line).mul(side), last = track.lean;
+		float leans = lean.length();
+		if (leans > 1.0E-3F) {
+			lean.div(leans);
+		}
+		last.fma(-(last.x * floor.x + last.y * floor.y + last.z * floor.z), this.step.set(floor.x, floor.y, floor.z));
+		if (last.lengthSquared() > 0.01F) {
+			last.normalize();
+			// (one that stands nearly upright leans another way from one moment to the next: it goes round there)
+			float round = leans > 1.0E-3F ? last.angleSigned(lean, this.step) : 0.0F, slow = leans > 1.0E-3F ? passed * UPRIGHT / Math.max(0.01F, 1.0F - leans / LEANS) : 0.0F;
+			lean.set(last).rotateAxis(Mth.clamp(round, -slow, slow), this.step.x, this.step.y, this.step.z);
+		} else if (leans <= 1.0E-3F) {
+			return;
+		}
+		last.set(lean);
+		if (down * side <= most) {
+			return;
+		}
+		lean.mul((float) Math.sqrt(1.0F - most * most)).fma(most, this.step).mul(side);
+		blade.premul(this.turn.rotationTo(this.line, lean)).normalize();
 	}
 
 	/** Where the weapon will be if it goes straight on by {@code share} of its last step. */

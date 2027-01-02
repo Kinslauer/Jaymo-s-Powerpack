@@ -82,5 +82,13 @@
 - The blade and the handle are measured against the game's own shield shape only; other shields just get the smooth turn.
 - Compiled and checked by numbers on the clips and filmed poses; not built as a mod, and not played. Worn models (Fantasy Armor, nanites,
   wrist gear) were only read and compiled. Elytra still hang straight behind a turned body.
+- **A long weapon's tip stays out of the ground** when you strike or plunge looking down, however fast it comes: the last bit is tipped up, and a
+  weapon that stands nearly upright keeps to the side it leant to. Where and when the blow lands is as it was. (`ShaftClear`)
+- **Finishers stand on their feet**: the shins no longer sink into the ground, the feet stay where they are while the body bends and turns over
+  them, and a foot that goes somewhere else is lifted there, one after the other where there's time. A lunge lower than straight legs reach
+  bends its knees. Arms raised past the head go round it. (`FinisherPose`, `KneelLegs`, `HeldArms`, `PoseGuard`)
+- **Everyone kneels on a shin that lies on the ground, not in it**: tending, washing, drinking and being pressed down by Gravity too; the hips are
+  a little higher for it, and come down no further than the legs under them. (`TendPose`, `WashPose`, `GravityKneelPose`, `GravityGraspPose`)
+- **Drawing back for a grab** no longer snaps the arms out of the guard in one frame. (`GrapplePose`)
 - **With the Dark Scythe in hand or its suit on**, legs no longer vanish as you walk, run, crouch, climb or strike: both mods bent the same knee,
   and then neither drew it. (`ScytheBend`, `KneeBend`)

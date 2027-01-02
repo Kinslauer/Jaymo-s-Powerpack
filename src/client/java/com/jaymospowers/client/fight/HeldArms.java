@@ -331,6 +331,16 @@ final class HeldArms {
 		take(now);
 	}
 
+	/** Both arms of a pose that isn't the fight's out of its own chest and head, each to the side it's on. */
+	static void apart(PoseEase.Parts now, float[] chest, float[] head, float[] right, float[] left) {
+		body(now, chest, head);
+		limb(ONE, now, RIGHT, right, 0.0F);
+		limb(OTHER, now, LEFT, left, 0.0F);
+		CLEAR.swing(ONE);
+		CLEAR.swing(OTHER);
+		take(now);
+	}
+
 	private static Vector3f ahead(PoseEase.Parts now) {
 		return now.turn[1].transform(AHEAD.set(0, 0, -1));
 	}

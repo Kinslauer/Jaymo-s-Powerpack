@@ -96,9 +96,10 @@ public final class GravityGraspPose {
 			return;
 		}
 		float k = grasp.down();
-		float sink = com.jaymospowers.client.KneelLegs.remap(SINK, LEG, LEG).sink();
+		com.jaymospowers.client.KneelLegs.Legs legs = com.jaymospowers.client.KneelLegs.remap(SINK, LEG, LEG);
+		float sink = com.jaymospowers.client.KneelLegs.sink(k, legs.right(), legs.rightKnee(), legs.left(), legs.leftKnee());
 		float tug = TUG * k * (0.6F + 0.4F * Mth.sin(grasp.time() * 0.9F));
-		poseStack.translate(0.0F, -sink * k + tug, 0.0F);
+		poseStack.translate(0.0F, -sink + tug, 0.0F);
 		poseStack.translate(0.0F, HIP, 0.0F);
 		poseStack.rotateDegrees(Axis.XP, -PITCH * k);
 		poseStack.rotateDegrees(Axis.ZP, Mth.sin(grasp.time() * 2.9F) * 2.0F * k);

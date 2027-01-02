@@ -42,7 +42,7 @@ public final class WashPose {
 	/** The scrub at the bottom of a dip: how fast (radians a tick) and how far (radians) the hands work side to side. */
 	static final float SCRUB_RATE = 0.9F, SCRUB = 0.1F;
 	/** How far the body sinks onto the knee (blocks); the hips over the feet standing (blocks). */
-	static final float SINK = KneelLegs.SINK, HIP = 0.75F;
+	static final float HIP = 0.75F;
 	/** Bending, the knees give a little (radians). */
 	static final float SOFT_KNEE = 0.18F;
 
@@ -123,7 +123,7 @@ public final class WashPose {
 		if (wash == null || state.deathTime > 0.0F) {
 			return;
 		}
-		poseStack.translate(0.0F, -SINK * wash.kneel() * wash.down(), 0.0F);
+		poseStack.translate(0.0F, -KneelLegs.sink(wash.kneel() * wash.down(), KneelLegs.UP_THIGH, KneelLegs.UP_KNEE, KneelLegs.DOWN_THIGH, KneelLegs.DOWN_KNEE), 0.0F);
 		poseStack.translate(0.0F, HIP, 0.0F);
 		poseStack.rotate(Axis.XP.rotationDegrees(-lean(wash) * wash.down()));
 		poseStack.translate(0.0F, -HIP, 0.0F);

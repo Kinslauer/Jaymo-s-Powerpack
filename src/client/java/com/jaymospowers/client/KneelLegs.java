@@ -13,20 +13,24 @@ import net.minecraft.util.Mth;
  * pixels each, {@link KneeBend}):
  * <ul>
  * <li>the <b>knee down</b>: the thigh straight down under the hip (a touch back), the shin flat along the ground behind;</li>
- * <li>the <b>foot planted</b>: the thigh straight out level ahead, the shin straight down to the foot;</li>
- * <li>the hips {@link #SINK} lower than standing, one thigh's length, so the knee and the foot are both on the ground.</li>
+ * <li>the <b>foot planted</b>: the thigh out ahead, the shin straight down to the foot;</li>
+ * <li>the hips {@link #SINK} lower than standing: a thigh's length over a shin that lies on the ground, and not in it.</li>
  * </ul>
  * Kneeling poses ask for the knees here ({@link #want}) while they animate, and the bends are laid just before the model is
  * drawn ({@link #bend}). Poses keyed in the old way (a front leg about -1.15, a back leg about 1.35) are read through
  * {@link #remap}, so the finishers, the web executions and Gravity's crush all kneel properly too.
  */
 public final class KneelLegs {
-	/** How far the hips drop from standing to kneel (blocks): one thigh, so knee and foot both touch the ground. */
-	public static final float SINK = 6.0F / 16.0F;
+	/** Half a leg, and half of how thick it is (model pixels). */
+	private static final float HALF = 6.0F, THICK = 2.0F;
+	/** So many blocks is a model pixel of a player. */
+	private static final float PIXEL = 0.9375F / 16.0F;
+	/** How far the hips drop from standing to kneel (blocks): the thigh stands on a shin that lies flat on the ground. */
+	public static final float SINK = (HALF - THICK) * PIXEL;
 	/** The knee-down leg as the world sees it: the thigh a touch back from straight down, the knee bent to lay the shin flat. */
-	public static final float DOWN_THIGH = 0.12F, DOWN_KNEE = 1.33F;
-	/** The planted leg as the world sees it: the thigh out level ahead, the knee bent to stand the shin straight. */
-	public static final float UP_THIGH = -1.5708F, UP_KNEE = 1.5708F;
+	public static final float DOWN_THIGH = 0.06F, DOWN_KNEE = 1.5108F;
+	/** The planted leg as the world sees it: the thigh out ahead, its knee as high as a shin is long, and that standing straight. */
+	public static final float UP_THIGH = -1.231F, UP_KNEE = 1.231F;
 	/** Old-style keys: a leg swung back past this is a knee on the ground; one forward past this is a planted foot. */
 	static final float OLD_DOWN_FROM = 0.7F, OLD_DOWN_FULL = 1.3F, OLD_UP_FROM = 0.6F, OLD_UP_FULL = 1.1F;
 
@@ -63,6 +67,78 @@ public final class KneelLegs {
 
 	private static float share(float a, float from, float full) {
 		return Mth.clamp((a - from) / (full - from), 0.0F, 1.0F);
+	}
+
+	/** What {@link #stance} finds: how high the hips are, and how far ahead of them and how high the right and the left ankle are. */
+	public static final int HIP = 0, RIGHT = 1, LEFT = 3, STANCE = 5;
+	/** A foot this near to the ground stands on it, and this near to under the hips is under them (model pixels). */
+	private static final float STANDS = 0.6F, UNDER = 1.2F;
+
+	/**
+	 * How a body stands in an old-style key (as {@link #remap} reads it), in model pixels over the ground: no foot is under it, and the
+	 * lowest is on it. A lunge lower than its straight legs reach has its knees bent for it ({@link #solve}).
+	 */
+	public static float[] stance(float sink, float right, float left) {
+		Legs legs = remap(sink, right, left);
+		float[] at = new float[STANCE];
+		// (no lower than on a knee)
+		at[HIP] = Math.max(HALF + THICK, 2.0F * HALF - legs.sink() / PIXEL);
+		float over = Math.min(foot(at, RIGHT, legs.right(), legs.right() + legs.rightKnee()), foot(at, LEFT, legs.left(), legs.left() + legs.leftKnee()));
+		if (over > 0.0F) {
+			at[HIP] -= over;
+			at[RIGHT + 1] -= over;
+			at[LEFT + 1] -= over;
+		}
+		return at;
+	}
+
+	/** One ankle of {@link #stance}; how far its foot is off the ground. */
+	private static float foot(float[] at, int leg, float thigh, float shin) {
+		float ahead = -HALF * (Mth.sin(thigh) + Mth.sin(shin)), lies = THICK * Mth.abs(Mth.sin(shin));
+		float over = at[HIP] - HALF * (Mth.cos(thigh) + Mth.cos(shin)) - lies;
+		if (over > STANDS) {
+			at[leg] = ahead;
+			at[leg + 1] = over + lies;
+			return over;
+		}
+		at[leg] = Mth.abs(ahead) < UNDER ? 0.0F : ahead;
+		at[leg + 1] = shin > 1.0F ? lies : 0.0F;
+		return 0.0F;
+	}
+
+	/**
+	 * The leg that has its ankle {@code ahead} of a hip at {@code hip} and {@code high} over the ground (model pixels): its thigh as the world sees
+	 * it into {@code into} at {@code at}, and how far its knee is bent after that. The sole's edges stay over the ground,
+	 * and {@code lifted} higher.
+	 */
+	public static void solve(float hip, float ahead, float high, float lifted, float[] into, int at) {
+		float shin = 0.0F, thigh = 0.0F;
+		for (int i = 0; i < 10; i++) {
+			float down = hip - Math.max(high, THICK * Mth.abs(Mth.sin(shin))) - lifted;
+			float half = (float) Math.acos(Math.min(1.0F, Mth.sqrt(ahead * ahead + down * down) / (2.0F * HALF)));
+			float way = (float) Mth.atan2(-ahead, down);
+			thigh = way - half;
+			// (half of the way each time: near to straight it would go from one side to the other)
+			shin = Mth.lerp(0.5F, shin, way + half);
+		}
+		into[at] = thigh;
+		into[at + 1] = shin - thigh;
+	}
+
+	/** How far a body is lowered (blocks) whose legs are {@code w} of the way from standing to these: till the lower one is on the ground, and no further. */
+	public static float sink(float w, float rightThigh, float rightKnee, float leftThigh, float leftKnee) {
+		return sunk(Math.max(reach(w * rightThigh, w * rightKnee), reach(w * leftThigh, w * leftKnee)));
+	}
+
+	/** How far down a leg comes from its hip (model pixels). */
+	private static float reach(float thigh, float knee) {
+		float shin = thigh + knee;
+		return HALF * (Mth.cos(thigh) + Math.max(Mth.cos(shin), 0.0F)) + THICK * Mth.abs(Mth.sin(shin));
+	}
+
+	/** The blocks the body is lowered by with its hips at {@code hip} ({@link #stance}). */
+	public static float sunk(float hip) {
+		return (2.0F * HALF - hip) * PIXEL;
 	}
 
 	/** {@code state}'s body wants its knees bent this much this frame (radians; the most asked for counts). */
