@@ -1,0 +1,9 @@
+# A flail's built-up blow lands hard, a frightened monster runs, and every place has its name on the map
+
+- **A flail's built-up blow is the hard one again.** Two seconds of guard, the chain rattles, and the next blow is half again to twice as hard: but it was only so if the ball landed the very tick the two seconds were up, and by the time the guard was down and the ball had got there it was a plain blow. Now the chain stays ready for two seconds after the guard drops, and doesn't run down while the ball is wound up or in the air (`FlailBuildUp`, `Lash`).
+- **A monster that loses its nerve runs.** Banging the Morning Star on a shield, the big suit's roar, its goo spat in the face, and the sight of a friend strung up in web all frighten weaker monsters. They kept coming: their target was cleared, but they took it up again the next tick. Now they're after nobody and run till it wears off, piglins too (`WebFear`).
+- **The Black Shell's buried killer draws life out in thin red threads.** From up close, his thread was one fat red beam across the whole view (`ShellTomb`).
+- **The uncharted towns' people have names of their own.** All nine in a town went by the same name. Now they go through their people's whole list of eight (`OuterFolks.who`).
+- **No more code names on the map.** 36 places said things like "jaymospowers.outer_honey" under the minimap: the uncharted worlds, the Black Reef, the Within, the cloud sea and more. They have names now; the worlds people know keep the name they had, and the uncharted ones are called for their ground ("The Great Comb", "Crystal Towers"). In `lang/parts/place_names.json`, if Andy wants others.
+
+Proven by game tests that fail on the old code: `FlailBuildUpTests.theBlowIsStillHardWhenTheBallLands`, `WebFearTests` (a husk, a wither skeleton, a piglin brute), `OuterTests.eachPeopleHasATownAndATrade`. Not played yet: the roar, the spit, and the sight of a friend strung up.

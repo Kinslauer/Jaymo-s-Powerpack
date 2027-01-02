@@ -448,6 +448,8 @@ class World:
             if fault:
                 self.wrong(f"crewset: {fault}")
             return "set"
+        if w[0] == "crewrested":
+            return "rested"
         if w[0] == "crewforget":
             return "forgotten"
         for i, x in enumerate(w):

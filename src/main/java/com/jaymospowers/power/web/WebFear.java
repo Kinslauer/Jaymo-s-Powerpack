@@ -1,7 +1,9 @@
 package com.jaymospowers.power.web;
 
 import com.jaymospowers.compat.KingdomsCompat;
+import com.jaymospowers.mixin.MobGoalsAccessor;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -11,6 +13,7 @@ import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -20,6 +23,11 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.GoalSelector;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.MemoryStatus;
+import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
 import net.minecraft.world.entity.monster.Enemy;
@@ -29,6 +37,7 @@ import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Fear of the strung up: a humanoid hostile (zombie, skeleton, illager, piglin, witch) that comes within sight of a
@@ -50,6 +59,8 @@ public final class WebFear {
 	/** A fleeing mob's pace, and how far it runs from its fright (blocks). */
 	static final double FLEE_SPEED = 1.35;
 	static final int FLEE_RANGE = 14;
+	/** Its fright comes before every goal of its own. */
+	private static final int FIRST = -1;
 	// ================================================================================================================
 
 	private enum Nerve {
@@ -93,6 +104,96 @@ public final class WebFear {
 	/** {@code mob} loses its nerve and runs from {@code source} until game time {@code until} (the big suit's roar). */
 	public static void scare(Mob mob, Entity source, long until) {
 		SHAKEN.put(mob.getUUID(), new Shaken(Nerve.FLEE, until, source.getUUID()));
+		unnerve(mob);
+	}
+
+	/** What {@code mob}'s fright has it do now, or null. */
+	private static @Nullable Shaken shaken(Mob mob) {
+		Shaken s = SHAKEN.get(mob.getUUID());
+		return s == null || s.nerve() == Nerve.HOLD || mob.level().getGameTime() >= s.until() ? null : s;
+	}
+
+	/**
+	 * {@code mob}'s own goals give way to its fright while it lasts. Clearing its target wasn't enough: a target goal at work
+	 * sets it again the next tick, and its charge went on.
+	 */
+	private static void unnerve(Mob mob) {
+		GoalSelector targets = ((MobGoalsAccessor) mob).jaymospowers$targets();
+		if (targets.getAvailableGoals().stream().anyMatch(g -> g.getGoal() instanceof NoFoe)) {
+			return;
+		}
+		targets.addGoal(FIRST, new NoFoe(mob));
+		if (mob instanceof PathfinderMob p) {
+			((MobGoalsAccessor) mob).jaymospowers$goals().addGoal(FIRST, new Run(p));
+		}
+	}
+
+	/** One whose nerve has gone is after nobody. */
+	private static final class NoFoe extends Goal {
+		private final Mob mob;
+
+		NoFoe(Mob mob) {
+			this.mob = mob;
+			this.setFlags(EnumSet.of(Goal.Flag.TARGET));
+		}
+
+		@Override
+		public boolean canUse() {
+			return shaken(this.mob) != null;
+		}
+
+		@Override
+		public void start() {
+			this.mob.setTarget(null);
+		}
+	}
+
+	/** And if it flees, it runs from what frightened it, leg after leg. */
+	private static final class Run extends Goal {
+		private final PathfinderMob mob;
+		private @Nullable Vec3 to;
+
+		Run(PathfinderMob mob) {
+			this.mob = mob;
+			this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+		}
+
+		@Override
+		public boolean canUse() {
+			Shaken s = shaken(this.mob);
+			return s != null && s.nerve() == Nerve.FLEE;
+		}
+
+		@Override
+		public void start() {
+			this.to = null;
+		}
+
+		@Override
+		public void tick() {
+			Shaken s = shaken(this.mob);
+			if (s == null) {
+				return;
+			}
+			BlockPos bound = this.mob.getNavigation().getTargetPos();
+			if (this.to != null && !this.mob.getNavigation().isDone() && bound != null && bound.closerToCenterThan(this.to, 3.0)) {
+				return;
+			}
+			Entity source = this.mob.level() instanceof ServerLevel level ? level.getEntity(s.comrade()) : null;
+			this.to = DefaultRandomPos.getPosAway(this.mob, FLEE_RANGE, 6, source != null ? source.position() : this.mob.position());
+			if (this.to != null) {
+				this.mob.getNavigation().moveTo(this.to.x, this.to.y, this.to.z, FLEE_SPEED);
+				// (a piglin's feet go where its mind says)
+				if (this.mob.getBrain().checkMemory(MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED)) {
+					this.mob.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(this.to, (float) FLEE_SPEED, 1));
+				}
+			}
+		}
+
+		@Override
+		public void stop() {
+			this.mob.getNavigation().stop();
+		}
 	}
 
 	private static boolean humanoid(Mob mob) {
@@ -133,11 +234,9 @@ public final class WebFear {
 			Map.Entry<UUID, Shaken> entry = it.next();
 			Shaken s = entry.getValue();
 			Mob mob = null;
-			Entity comrade = null;
 			for (ServerLevel level : server.getAllLevels()) {
 				if (level.getEntity(entry.getKey()) instanceof Mob m) {
 					mob = m;
-					comrade = level.getEntity(s.comrade());
 					break;
 				}
 			}
@@ -146,25 +245,24 @@ public final class WebFear {
 				continue;
 			}
 			long now = mob.level().getGameTime();
-			if (now % 5 != 0 || s.nerve() == Nerve.HOLD) {
+			if (s.nerve() == Nerve.HOLD) {
 				continue;
 			}
-			Vec3 from = comrade != null ? comrade.position() : mob.position();
-			if (s.nerve() == Nerve.FLEE) {
-				mob.setTarget(null);
-				if (mob instanceof PathfinderMob p && p.getNavigation().isDone()) {
-					Vec3 to = DefaultRandomPos.getPosAway(p, FLEE_RANGE, 6, from);
-					if (to != null) {
-						p.getNavigation().moveTo(to.x, to.y, to.z, FLEE_SPEED);
-					}
-				}
-			} else {
+			if (mob.getBrain().checkMemory(MemoryModuleType.ATTACK_TARGET, MemoryStatus.REGISTERED)) {
+				// (a piglin's mind finds its foe again every tick, so it's made to forget as often)
+				mob.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
+			}
+			if (now % 5 != 0) {
+				continue;
+			}
+			unnerve(mob);
+			mob.setTarget(null);
+			if (s.nerve() == Nerve.BUNCH) {
 				final Mob self = mob;
 				if (now >= s.until() - (FRIGHT_TICKS - BUNCH_TICKS)) {
 					it.remove();
 					continue;
 				}
-				mob.setTarget(null);
 				Vec3 sum = Vec3.ZERO;
 				int n = 0;
 				for (Mob other : mob.level().getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(10.0), m -> m != self && m.isAlive() && m instanceof Enemy)) {

@@ -18,6 +18,8 @@ abstract class LandUnderTickMixin {
 		LandUnder.letGo(self);
 		if (LandUnder.made(self.level(), self.getBoundingBox())) {
 			original.call(self);
+		} else {
+			LandUnder.ask(self);
 		}
 	}
 }

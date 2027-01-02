@@ -2,6 +2,7 @@ package com.jaymospowers.core;
 
 import com.jaymospowers.freerun.Freerun;
 import java.util.Optional;
+import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -15,6 +16,8 @@ import net.minecraft.world.phys.AABB;
 public final class LandUnderTests {
 	/** far from every other test, where nothing is made */
 	private static final double FAR = 60_000.5;
+	/** and another such place, where the land does come */
+	private static final double SENT = 90_000.5;
 
 	private static void check(final GameTestHelper helper, final boolean ok, final String what, final Object... args) {
 		if (!ok) {
@@ -50,6 +53,26 @@ public final class LandUnderTests {
 		player.snapTo(x, y, z);
 		player.discard();
 		helper.succeed();
+	}
+
+	/** Sent a long way off within the same world, onto land that isn't made: it is asked for while they wait, and comes. */
+	@GameTest(maxTicks = 600)
+	public void landWherePlayersAreSentComes(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		final double x = player.getX(), y = player.getY(), z = player.getZ();
+		check(helper, !there(level, SENT, SENT), "nothing is made there to begin with");
+		player.teleportTo(level, SENT, y, SENT, Set.of(), 0.0F, 0.0F, true);
+		helper.onEachTick(() -> {
+			if (!player.isRemoved()) {
+				player.doTick();
+			}
+		});
+		helper.succeedWhen(() -> {
+			check(helper, LandUnder.made(level, player.getBoundingBox()), "the land they were sent to hasn't come");
+			player.snapTo(x, y, z);
+			player.discard();
+		});
 	}
 
 	/** What a player last stood on, left far behind in land no longer there, is let go of and not read. */

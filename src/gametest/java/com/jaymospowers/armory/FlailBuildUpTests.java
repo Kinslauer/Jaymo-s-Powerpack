@@ -60,4 +60,37 @@ public final class FlailBuildUpTests {
 			helper.succeed();
 		});
 	}
+
+	/** The guard drops to swing, and the ball takes its time to land: the blow is still the hard one, and a guard let go long before is lost. */
+	@GameTest(maxTicks = 300)
+	public void theBlowIsStillHardWhenTheBallLands(final GameTestHelper helper) {
+		final LivingEntity foe = helper.spawn(EntityTypes.MANNEQUIN, 2, 1, 4);
+		foe.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100.0);
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		final Vec3 at = helper.absoluteVec(new Vec3(2.5, 1.0, 1.5));
+		player.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+		player.setNoGravity(true);
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(MorningStars.MORNING_STAR));
+		player.setAttached(FightMode.MODE, true);
+		Guard.hold(player, true, GuardStance.MIDDLE);
+		helper.runAfterDelay(LONG_ENOUGH, () -> Guard.hold(player, false, GuardStance.MIDDLE));
+		helper.runAfterDelay(LONG_ENOUGH + 12, () -> {
+			check(helper, !Guard.guards(player), "the guard is down");
+			final float built = blow(player, foe);
+			check(helper, built >= 10.0F * FlailBuildUp.STRONG_LEAST, "half a second on, the blow is still the hard one: %s", built);
+			Guard.hold(player, true, GuardStance.MIDDLE);
+		});
+		helper.runAfterDelay(LONG_ENOUGH * 2 + 12, () -> {
+			check(helper, FlailBuildUp.ready(player), "built up again");
+			Guard.hold(player, false, GuardStance.MIDDLE);
+		});
+		helper.runAfterDelay(LONG_ENOUGH * 2 + 12 + FlailBuildUp.FULL + 10, () -> {
+			final float late = blow(player, foe);
+			check(helper, late < 10.0F, "two seconds on it has run out: %s", late);
+			player.removeAttached(FightMode.MODE);
+			helper.getLevel().getServer().getPlayerList().remove(player);
+			helper.succeed();
+		});
+	}
 }

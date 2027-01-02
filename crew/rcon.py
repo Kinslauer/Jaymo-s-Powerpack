@@ -1,5 +1,9 @@
-import socket,struct,sys
+import fcntl,os,socket,struct,sys,tempfile
 def rcon(c,port=25575,pw="crew",t=240):
+    """One command and its answer. One at a time: the server keeps a single answer for everyone who asks, and two askers at once get each other's."""
+    with open(os.path.join(tempfile.gettempdir(),f"nightcrew-rcon-{port}"),"w") as one:
+        fcntl.flock(one,fcntl.LOCK_EX); return ask(c,port,pw,t)
+def ask(c,port,pw,t):
     s=socket.create_connection(("127.0.0.1",port),t); 
     def snd(i,k,b): d=struct.pack("<ii",i,k)+b.encode()+b"\0\0"; s.sendall(struct.pack("<i",len(d))+d)
     def rx(n):

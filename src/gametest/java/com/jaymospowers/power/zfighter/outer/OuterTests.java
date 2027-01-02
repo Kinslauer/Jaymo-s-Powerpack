@@ -66,6 +66,13 @@ public final class OuterTests {
 				}
 				check(helper, land.towns().spots(town).size() == 9 && land.towns().in(town.x(), town.z()), "%s should have nine places", people);
 			}
+			for (int cx = 0; cx < 4; cx++) {
+				final java.util.Set<String> names = new java.util.HashSet<>();
+				for (int n = 0; n < 9; n++) {
+					names.add(people.name(OuterFolks.who(people.home.key + "." + cx + ".-1." + n, n, 0)));
+				}
+				check(helper, names.size() == 8, "the nine of a town of the %s go by eight names, not %s", people, names);
+			}
 			for (final OuterFolkTalk.Sold one : OuterFolkTalk.sells(people)) {
 				check(helper, !one.stack().isEmpty(), "%s sell %s, which isn't anything", people, one);
 			}

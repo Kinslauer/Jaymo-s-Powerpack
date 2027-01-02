@@ -50,6 +50,8 @@ def enter(limit=1500, quick=True):
     if clear < 5:
         raise SystemExit(f"still on {last} after {limit} s")
     print("in the world after", round(time.time() - start), "s", flush=True)
+    # (the pack makes land ahead while there's disk for it, and the scenes need the processor)
+    crew.op("chunky cancel"); crew.op("chunky confirm")
 
 
 def has(texts, *words):

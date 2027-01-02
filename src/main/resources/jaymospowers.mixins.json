@@ -141,6 +141,8 @@
 		"WreathTargetMixin",
 		"DownedHealMixin",
 		"DownedLimboMixin",
+		"NumberedHealthMixin",
+		"NumberedHealthPlayerMixin",
 		"GhostUnseenMixin",
 		"RevivalRespawnMixin",
 		"FistGuardInventoryMixin",

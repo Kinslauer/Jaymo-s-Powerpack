@@ -108,6 +108,9 @@ public final class SelfDefence {
 		if (Oddities.monstrous(victim)) {
 			return "a symbiote's";
 		}
+		if (Assassins.is(victim)) {
+			return "an assassin";
+		}
 		if (Crooks.fairGame(victim, player)) {
 			return "a known crook";
 		}

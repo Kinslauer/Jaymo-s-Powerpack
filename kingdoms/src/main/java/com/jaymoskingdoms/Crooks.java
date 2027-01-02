@@ -346,7 +346,8 @@ public final class Crooks {
 
 	/** Striking or killing {@code victim} is no crime for {@code attacker}: a known criminal, a crook who owes them, somebody blowing up the town's star gun, or one of the Unmarked. */
 	public static boolean fairGame(LivingEntity victim, @Nullable Entity attacker) {
-		if (isCriminal(victim) || victim.entityTags().contains(FallingFolk.CHARGE_TAG) || victim.entityTags().contains(FallingFolk.UNMARKED_TAG)) {
+		// (an assassin is nobody's townsman, though he's a villager to look at: whoever cuts him down is thanked, not jailed)
+		if (Assassins.is(victim) || isCriminal(victim) || victim.entityTags().contains(FallingFolk.CHARGE_TAG) || victim.entityTags().contains(FallingFolk.UNMARKED_TAG)) {
 			return true;
 		}
 		Pockets p = POCKETS.get(victim.getUUID());

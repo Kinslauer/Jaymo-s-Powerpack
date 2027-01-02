@@ -21,7 +21,9 @@ import net.minecraft.world.phys.Vec3;
  * pick up again as it loads. Without this they flew into chunks the game hadn't shown and stuck on invisible blocks.
  * Land that hasn't arrived at all is never entered: they wait at its edge. The server takes no moves onto it either
  * ({@code LandUnder}), so going on would only throw them back.
- * Only horizontal speed is held back (chunks are whole columns); momentum is kept, so flight resumes at full speed.
+ * Sent a long way off onto land that hasn't arrived, they hang where they were put until it does: they don't fall through
+ * the nothing that is there so far.
+ * Otherwise only horizontal speed is held back (chunks are whole columns); momentum is kept, so flight resumes at full speed.
  * While they're held back, a thin bar under the crosshair (HudBars' hold) fills as the land ahead of them comes in, so a
  * wait reads as a wait and not as lag (Andy's fast flight picks, 2026-12-27).
  * Applied from {@code TerrainAheadMixin}.
@@ -92,6 +94,19 @@ public final class TerrainAhead {
 		return all == 0 ? 0 : (float) in / all;
 	}
 
+	/** how much of the land round where they were put has arrived: their own chunk and the two beyond it each way */
+	private static float around(ClientLevel level, Entity entity) {
+		int in = 0;
+		for (int dx = -2; dx <= 2; dx++) {
+			for (int dz = -2; dz <= 2; dz++) {
+				if (arrived(level, entity.chunkPosition().x() + dx, entity.chunkPosition().z() + dz)) {
+					in++;
+				}
+			}
+		}
+		return in / 25.0F;
+	}
+
 	/** {@code delta} cut down to what the terrain ahead allows; {@code entity}'s own momentum is left as it was */
 	public static Vec3 limit(Entity entity, MoverType type, Vec3 delta) {
 		if (type != MoverType.SELF) {
@@ -103,7 +118,20 @@ public final class TerrainAhead {
 		}
 		ClientLevel level = mc.level;
 		double speed = delta.horizontalDistance();
-		if (level == null || speed < 1.0E-4 || mc.player.isSpectator()) {
+		if (level == null || mc.player.isSpectator()) {
+			return delta;
+		}
+		AABB box = entity.getBoundingBox();
+		boolean here = arrived(level, box);
+		if (!here) {
+			// (the server takes no step of theirs until their land is made; the fall doesn't gather speed meanwhile)
+			Vec3 going = entity.getDeltaMovement();
+			entity.setDeltaMovement(going.x, 0, going.z);
+			entity.fallDistance = 0;
+			share = around(level, entity);
+			return Vec3.ZERO;
+		}
+		if (speed < 1.0E-4) {
 			return delta;
 		}
 		// no further than the chunks the server will send (its view distance) or the client keeps (its render distance)
@@ -111,8 +139,7 @@ public final class TerrainAhead {
 		double dx = delta.x / speed;
 		double dz = delta.z / speed;
 		int y = Mth.clamp(Mth.floor(entity.getY()), level.getMinY(), level.getMaxY());
-		AABB box = entity.getBoundingBox();
-		if (!arrived(level, box.expandTowards(delta.x, 0, delta.z)) && arrived(level, box)) {
+		if (!arrived(level, box.expandTowards(delta.x, 0, delta.z))) {
 			if (mc.levelRenderer != null) {
 				share = share(mc, level, entity, dx, dz, y, Math.min(BAR_REACH, loaded));
 			}

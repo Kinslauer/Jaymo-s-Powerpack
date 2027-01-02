@@ -2138,6 +2138,12 @@ public final class Lash {
 		return !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
 	}
 
+	/** Whether {@code player}'s flail is being wound up or swung, whirled, or on its way back. */
+	static boolean swinging(Player player) {
+		State state = player.getAttached(STATE);
+		return state != null && state.kind() == FLAIL;
+	}
+
 	/** Something a swung head can hit: alive, not you or your mount, not a stand, not someone in creative. */
 	public static boolean struck(Player player, LivingEntity entity) {
 		return entity != player && entity.isAlive() && !entity.isSpectator() && entity.isAttackable() && !(entity instanceof ArmorStand)

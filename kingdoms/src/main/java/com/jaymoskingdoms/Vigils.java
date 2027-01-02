@@ -115,7 +115,7 @@ final class Vigils {
 
 	static void register() {
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-			if (entity.level() instanceof ServerLevel level && entity instanceof Villager v) {
+			if (entity.level() instanceof ServerLevel level && entity instanceof Villager v && !Assassins.is(v)) {
 				died(level, v, source.getEntity());
 			}
 		});

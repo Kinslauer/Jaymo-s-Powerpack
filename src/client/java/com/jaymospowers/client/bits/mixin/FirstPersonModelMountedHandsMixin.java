@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUseAnimation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,6 +22,9 @@ import org.spongepowered.asm.mixin.injection.At;
  * obscures the view, please return it and other tower shields to vanilla ... visual"; his pick s2, vanilla in first person
  * only): the vanilla hands draw it, at the corner and in vanilla's block pose, and the body's arms hide in first person. The
  * body keeps its weapon-and-shield guard for everyone else.
+ * <p>
+ * And while you hold a lens or the like up to your eye: the body holds it right before the camera, where it filled half the
+ * view and hid whatever it was turned on. Everyone else still sees it at your eye.
  */
 @Pseudo
 @Mixin(targets = "dev.tr7zw.firstperson.LogicHandler", remap = false)
@@ -43,9 +47,17 @@ abstract class FirstPersonModelMountedHandsMixin {
 
 	/** Vanilla and tower shields keep vanilla's first-person look; bucklers and round shields use the posed body. */
 	private static boolean vanillaHands(ItemStack main, ItemStack off) {
+		if (toEye()) {
+			return true;
+		}
 		if (com.jaymospowers.fight.FightModules.shieldsOn()) {
 			return com.jaymospowers.fight.Shields.vanillaLook(main) || com.jaymospowers.fight.Shields.vanillaLook(off);
 		}
 		return NetheriteShield.isShield(main) && !Swing.fights(main) || NetheriteShield.isShield(off) && !Swing.fights(off);
+	}
+
+	private static boolean toEye() {
+		LocalPlayer player = Minecraft.getInstance().player;
+		return player != null && player.isUsingItem() && player.getUseItem().getUseAnimation() == ItemUseAnimation.SPYGLASS;
 	}
 }

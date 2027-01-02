@@ -55,14 +55,19 @@ public class Peek implements ModInitializer {
 				try { java.lang.reflect.Field f = Class.forName(w[0]).getDeclaredField(w[1]); f.setAccessible(true); f.setBoolean(null, Boolean.parseBoolean(w[2])); }
 				catch (ReflectiveOperationException x) { c.getSource().sendFailure(Component.literal(x.toString())); return 0; }
 				c.getSource().sendSuccess(() -> Component.literal("set"), false); return 1; }))));
-		// /crewforget <id> ...: takes something saved off the player it runs as (a look picked for good, a gift given once), so it can happen again
+		// /crewforget <id> ...: takes something saved off the player it runs as (a look picked for good, a gift given once), so it can happen again; "world" first: off the world itself
 		CommandRegistrationCallback.EVENT.register((d, a, e) -> d.register(Commands.literal("crewforget").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 			.then(Commands.argument("what", StringArgumentType.greedyString()).executes(c -> {
-				for (String id : StringArgumentType.getString(c, "what").split(" ")) {
+				String what = StringArgumentType.getString(c, "what"); boolean world = what.startsWith("world ");
+				for (String id : (world ? what.substring(6) : what).split(" ")) {
 					var type = net.fabricmc.fabric.impl.attachment.AttachmentRegistryImpl.get(net.minecraft.resources.Identifier.parse(id));
 					if (type == null) { c.getSource().sendFailure(Component.literal("nothing is saved as " + id)); return 0; }
-					((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) c.getSource().getPlayerOrException()).removeAttached(type); }
+					((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) (world ? c.getSource().getServer().overworld() : c.getSource().getPlayerOrException())).removeAttached(type); }
 				c.getSource().sendSuccess(() -> Component.literal("forgotten"), false); return 1; }))));
+		// /crewrested: as if the player it runs as had just slept (he never does, and after two days awake he drops where he stands)
+		CommandRegistrationCallback.EVENT.register((d, a, e) -> d.register(Commands.literal("crewrested").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(c -> {
+			c.getSource().getPlayerOrException().resetStat(net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.TIME_SINCE_REST));
+			c.getSource().sendSuccess(() -> Component.literal("rested"), false); return 1; })));
 		// /crewform <id>: does a weapon form (or "charge") at once as the player it runs as, for a scene about where the move takes them
 		CommandRegistrationCallback.EVENT.register((d, a, e) -> d.register(Commands.literal("crewform").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 			.then(Commands.argument("what", StringArgumentType.word()).executes(c -> form(c.getSource(), StringArgumentType.getString(c, "what"))))));
