@@ -421,6 +421,11 @@ public final class RisePose {
 		return 1.0F - smooth((frame.up() - HAND_BACK) / (1.0F - HAND_BACK));
 	}
 
+	/** How far the arms have gone back to how its own animation has them. */
+	static float back(Frame frame) {
+		return 1.0F - mine(frame);
+	}
+
 	/** The same of the legs, and of the ground under them. */
 	private static float legs(Frame frame) {
 		return 1.0F - smooth((frame.up() - LEGS_BACK) / (1.0F - LEGS_BACK));
@@ -661,7 +666,7 @@ public final class RisePose {
 			return;
 		}
 		if (frame.rise().person()) {
-			boolean folded = legs(frame) > 0.0F && RagdollPose.unfoldArms(root), plain = !frame.rise().chosen() && !frame.rise().hoisted();
+			boolean folded = legs(frame) > 0.0F && Tuck.opens(root, tuck(frame)), plain = !frame.rise().chosen() && !frame.rise().hoisted();
 			frame.folds()[0] = folded && plain;
 			if (folded && !plain) {
 				// (folded again once it's up: the arms come up to where they are then)
@@ -709,6 +714,10 @@ public final class RisePose {
 		}
 	}
 
+	private static @Nullable Tuck tuck(Frame frame) {
+		return frame.steady() == null ? null : frame.steady().tuck;
+	}
+
 	/** The arms of one that folds them on its chest once it's up: they go there as the rise lets go of them. */
 	private static void fold(ModelPart root, Frame frame) {
 		float mine = mine(frame);
@@ -719,7 +728,7 @@ public final class RisePose {
 			var rest = arm.getInitialPose();
 			Vector3f at = new Vector3f();
 			Quaternionf turn = new Quaternionf();
-			BalanceDraw.tuck(root, i == 1, at, turn);
+			Tuck.of(root, i == 1, tuck(frame), at, turn);
 			at.lerp(new Vector3f(rest.x(), rest.y(), rest.z()), mine);
 			arm.setPos(at.x, at.y, at.z);
 			BalanceDraw.turn(arm, turn.slerp(turn(turns, i), mine));

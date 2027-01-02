@@ -755,6 +755,10 @@ public final class RagdollPose {
 	Quaternionf[] armsWere, armsOff;
 	float rolls;
 
+	private Tuck tuck() {
+		return steady == null ? null : steady.tuck;
+	}
+
 	/** As {@link #fold}, with what's left of {@link #tucked} in it. */
 	private float drawn(int l) {
 		return l < 3 ? fold(l) + (BalanceDraw.TUCKED - fold(l)) * tucks : fold(l);
@@ -772,15 +776,18 @@ public final class RagdollPose {
 	 * already, and only the arm it kept is shown.
 	 */
 	static boolean unfoldArms(ModelPart root) {
-		if (!root.hasChild("arms") || !root.hasChild("right_arm") || !root.hasChild("left_arm")) {
+		ModelPart pair = pair(root);
+		if (pair == null || !pair.visible) {
 			return false;
 		}
-		if (!root.getChild("arms").visible) {
-			return false;
-		}
-		root.getChild("arms").visible = false;
+		pair.visible = false;
 		root.getChild("right_arm").visible = root.getChild("left_arm").visible = true;
 		return true;
+	}
+
+	/** The two arms folded on the chest as one part, of a model that has two others too: its own, or its trunk's (a player born an illager, in Jaymo's Kingdoms). */
+	static ModelPart pair(ModelPart root) {
+		return root.hasChild("right_arm") && root.hasChild("left_arm") ? find(root, "arms") : null;
 	}
 
 	/** A model pixel as it's drawn (blocks), 0 if that isn't known; and how low each limb's own points are (blocks, as {@link #body}). */
@@ -1023,7 +1030,7 @@ public final class RagdollPose {
 
 	private void pose(ModelPart root) {
 		if (shape == RagdollRig.Shape.HUMANOID) {
-			tucks = unfoldArms(root) ? tucked : 0.0F;
+			tucks = Tuck.opens(root, tuck()) ? tucked : 0.0F;
 		}
 		settle(root);
 		if (root.hasChild("body")) {
@@ -1067,7 +1074,7 @@ public final class RagdollPose {
 			if (tucks > 0.0F && (l == 1 || l == 2)) {
 				Vector3f at = new Vector3f();
 				Quaternionf from = new Quaternionf();
-				BalanceDraw.tuck(root, l == 1, at, from);
+				Tuck.of(root, l == 1, tuck(), at, from);
 				at.lerp(new Vector3f(part.x, part.y, part.z), 1.0F - tucks);
 				part.setPos(at.x, at.y, at.z);
 				BalanceDraw.turn(part, from.slerp(BalanceDraw.turn(part), 1.0F - tucks));

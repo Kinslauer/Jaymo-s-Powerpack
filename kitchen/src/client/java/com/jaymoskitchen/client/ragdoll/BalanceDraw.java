@@ -329,14 +329,10 @@ public final class BalanceDraw {
 		}
 		ModelPart root = model.root();
 		BalancePose pose = frame.pose;
-		// (until a model with a pair says otherwise: the armour over an illager has none)
-		frame.folded = false;
-		boolean paired = root.hasChild("arms");
-		if (paired && root.hasChild("right_arm")) {
-			// (arms at something, or those of one that only limps, stay folded)
-			frame.folded = Math.min(frame.arms[0], frame.arms[1]) < 1.0F && RagdollPose.unfoldArms(root);
-			frame.track.folds |= frame.folded;
-		} else if (paired) {
+		// (arms at something, or those of one that only limps, stay folded)
+		frame.folded = Math.min(frame.arms[0], frame.arms[1]) < 1.0F && Tuck.opens(root, frame.track.tuck);
+		frame.track.folds |= frame.folded;
+		if (RagdollPose.pair(root) == null && root.hasChild("arms")) {
 			sway(root.getChild("arms"), frame);
 		}
 		if (root.hasChild("body")) {
@@ -460,15 +456,22 @@ public final class BalanceDraw {
 	 */
 	private static void held(ModelPart root, Frame frame, IllagerRenderState state) {
 		Held held = frame.track.held;
+		ModelPart pair = RagdollPose.pair(root);
+		if (pair == null && (held.at < 0 || !root.hasChild("right_arm") || !root.hasChild("left_arm"))) {
+			return;
+		}
 		frame.bentBy[0] = frame.bentBy[1] = 0.0F;
-		if (!root.hasChild("arms") || root.getChild("arms").visible || !root.hasChild("right_arm") || !root.hasChild("left_arm")) {
+		if (pair != null && pair.visible) {
 			held.at = -1;
 			return;
 		}
 		double now = ClientRagdolls.clock() + frame.partial;
-		boolean goes = held.at >= 0 && held.at != state.armPose.ordinal() && Math.abs(now - held.seen) < 2.0;
-		held.at = state.armPose.ordinal();
-		held.seen = now;
+		// (armour goes the way its body's arms do)
+		boolean goes = pair != null && held.at >= 0 && held.at != state.armPose.ordinal() && Math.abs(now - held.seen) < 2.0;
+		if (pair != null) {
+			held.at = state.armPose.ordinal();
+			held.seen = now;
+		}
 		if (goes) {
 			held.since = now;
 		}
@@ -490,9 +493,11 @@ public final class BalanceDraw {
 				arm.z += held.moved[i].z * left;
 				frame.bentBy[i] = held.bent[i] * left;
 			}
-			held.turn[i].set(turn);
-			held.place[i].set(arm.x, arm.y, arm.z);
-			held.bend[i] = bend + frame.bentBy[i];
+			if (pair != null) {
+				held.turn[i].set(turn);
+				held.place[i].set(arm.x, arm.y, arm.z);
+				held.bend[i] = bend + frame.bentBy[i];
+			}
 		}
 	}
 
@@ -523,11 +528,18 @@ public final class BalanceDraw {
 	 * the upper arm in the pair's shoulder, the forearm in its half of the bar across.
 	 */
 	static void tuck(ModelPart root, boolean right, Vector3f at, Quaternionf turn) {
-		ModelPart pair = root.getChild("arms");
+		ModelPart pair = RagdollPose.pair(root);
 		float side = right ? -1.0F : 1.0F;
 		turn.set(turn(pair));
 		turn.transform(at.set(side * TUCKED_OUT, 0.0F, MIDDLE)).add(pair.x, pair.y, pair.z);
 		turn.rotateY(side * Mth.HALF_PI);
+		if (!root.hasChild("arms")) {
+			// (the trunk's own)
+			ModelPart body = root.getChild("body");
+			Quaternionf trunk = turn(body);
+			trunk.transform(at).add(body.x, body.y, body.z);
+			turn.premul(trunk);
+		}
 	}
 
 	/** How much of the way the arms are thrown goes into a pair that is all a body has, and the most of it (radians): lifted, and tipped. */
@@ -594,7 +606,7 @@ public final class BalanceDraw {
 			// out of the fold, and back into it at the end
 			Vector3f from = new Vector3f();
 			Quaternionf tucked = new Quaternionf();
-			tuck(root, right, from, tucked);
+			Tuck.of(root, right, frame.track.tuck, from, tucked);
 			arm.setPos(from.x, from.y, from.z);
 			turn(arm, tucked);
 			free = out(frame, right);

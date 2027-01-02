@@ -26,6 +26,8 @@ final class SteadyLimbs {
 	private final Vector3f[] ways = new Vector3f[TIPS.length];
 	private final float[] turned = new float[TIPS.length];
 	private final float[] x, y, z, frame = new float[9];
+	/** Its arms' way out of the fold, and back into it. */
+	final Tuck tuck = new Tuck();
 	/** How low the physics' own points come. */
 	private double lowest;
 

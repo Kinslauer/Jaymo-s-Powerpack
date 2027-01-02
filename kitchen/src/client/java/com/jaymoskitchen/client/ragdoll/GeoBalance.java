@@ -66,8 +66,56 @@ public final class GeoBalance {
 		BalanceDraw.lean(frame, state, poseStack, new Vector3f(), 1.0F / 16.0F, 24.0F);
 	}
 
+	/** An illager's arms folded on its chest as one (its bone, and the one its boxes hang from), and the two it has besides. */
+	private static final String PAIR = "arms", PAIR_TURN = "arms_rotation";
+	private static final String[] ARMS = {"right_arm", "left_arm"};
+
+	/**
+	 * A GeckoLib illager (the Plague Bearer) folds its arms as the game's own do, and lying limp or getting up it has the other two
+	 * out likewise ({@link RagdollPose#unfoldArms}): they come off its chest from where the pair's upper arms were, and go back there
+	 * as it has risen. Both are one piece, so there's no elbow to fold. It doesn't catch its balance: its legs have no knees.
+	 */
+	private static void arms(RenderPassInfo<?> info) {
+		if (!((Object) info.renderState() instanceof EntityRenderState state)) {
+			return;
+		}
+		RagdollPose limp = state.getData(RagdollPose.KEY);
+		RisePose.Frame rise = limp == null ? state.getData(RisePose.KEY) : null;
+		if (limp == null && (rise == null || !rise.rise().person())) {
+			return;
+		}
+		info.addBoneUpdater((pass, bones) -> {
+			BoneSnapshot pair = bones.get(PAIR).orElse(null), over = bones.get(PAIR_TURN).orElse(null);
+			BoneSnapshot[] own = {bones.get(ARMS[0]).orElse(null), bones.get(ARMS[1]).orElse(null)};
+			if (pair == null || over == null || own[0] == null || own[1] == null || pair.isHidden() || pair.areChildrenHidden() || !own[0].isHidden() || !own[1].isHidden()) {
+				return;
+			}
+			pair.skipRender(true).skipChildrenRender(true);
+			GeoBone rest = over.getBone();
+			Quaternionf tucked = turn(pair).mul(new Quaternionf().rotationZYX(rest.baseRotZ() + over.getRotZ(), rest.baseRotY() + over.getRotY(), rest.baseRotX() + over.getRotX()));
+			float share = limp != null ? limp.tucked : RisePose.back(rise);
+			for (int i = 0; i < 2; i++) {
+				BoneSnapshot arm = own[i];
+				arm.skipRender(false).skipChildrenRender(false);
+				Quaternionf turn = turn(arm);
+				Vector3f moved = new Vector3f(arm.getTranslateX(), arm.getTranslateY(), arm.getTranslateZ());
+				if (rise != null && rise.lay() != null && rise.lies() > 0.0F) {
+					// (as it lay, out of which it rises)
+					Quaternionf lay = rise.lay().turn(i + 1);
+					turn.slerp(new Quaternionf(-lay.x, -lay.y, lay.z, lay.w), rise.lies());
+					moved.mul(1.0F - rise.lies());
+				}
+				turn.slerp(tucked, share);
+				moved.lerp(new Vector3f(pair.getTranslateX(), pair.getTranslateY() + rest.pivotY() - arm.getBone().pivotY(), pair.getTranslateZ()), share);
+				Vector3f angles = turn.getEulerAnglesZYX(new Vector3f());
+				arm.setRotation(angles.x, angles.y, angles.z).setTranslation(moved.x, moved.y, moved.z);
+			}
+		});
+	}
+
 	/** Once the animation has set the bones: the legs, where the pose has them in the world. */
 	public static void legs(RenderPassInfo<?> info) {
+		arms(info);
 		BalanceDraw.Frame frame = (Object) info.renderState() instanceof EntityRenderState state ? state.getData(BalanceDraw.KEY) : null;
 		Legs legs = frame == null || frame.share <= 0.0F ? null : legs(info.model());
 		if (legs == null) {

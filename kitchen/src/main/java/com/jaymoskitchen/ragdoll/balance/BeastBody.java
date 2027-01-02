@@ -34,8 +34,8 @@ public final class BeastBody {
 	private static final double STEPS = 0.6, HOME = 0.035;
 	/** The furthest the trunk is held down by feet left below it, as a share of the leg. */
 	private static final double LEFT = 0.45;
-	/** A step takes this many ticks at the least. */
-	private static final int QUICK = 6;
+	/** A step takes this many ticks at the least; on legs hardly longer than they are thick, which have no knee to fold, so many. */
+	private static final int QUICK = 6, SHORT = 4;
 	/** How high a foot is lifted: of the leg (and in a hurry), and at the least, in texels. Under one it would be seen to scrape. */
 	private static final double LIFT = 0.1, HURRIED = 0.05, LIFTED = 1.7, CLEARS = 1.6, STUBS = 1.4, HOPS = 1.7;
 	/**
@@ -44,6 +44,8 @@ public final class BeastBody {
 	 * is seen as a jerk.
 	 */
 	private static final double FOLDS = 0.384, PICKS = 1.1;
+	/** What a foot clears once the body goes this share of a leg a tick, and the most it is lifted while no other stands (texels). */
+	private static final double GOES = 0.15, HASTES = 1.5, ALONE = 1.6;
 	/** In a hurry a foot goes nowhere for this much of its first tick and of its last. */
 	private static final double SETS = 0.5;
 	/** How much further a leg is drawn up in the air a tick (its own share). */
@@ -892,6 +894,12 @@ public final class BeastBody {
 				swing(i);
 			}
 		}
+		// (and once more when all have moved: the one beside it went, or came down, after it)
+		for (int i = 0; i < 4; i++) {
+			if (up[i] && i != lame) {
+				apart(i);
+			}
+		}
 	}
 
 	/** How much of its reach a foot is from its place (body space): less towards the leg before or behind it. */
@@ -914,7 +922,7 @@ public final class BeastBody {
 		through[i] = held[i] = 0;
 		double speed = Math.sqrt(vx * vx + vz * vz) * TICK;
 		double slow = 6.2 * root * (reel > 0 ? 0.85 : 1.0);
-		takes[i] = Math.max(QUICK, (int) Math.rint(slow - speed / (0.07 * build.leg)));
+		takes[i] = Math.max(build.stubby ? SHORT : QUICK, (int) Math.rint(slow - speed / (0.07 * build.leg)));
 		lifts[i] = build.stubby ? (hops ? HOPS : STUBS) * build.pixel : Math.max(LIFTED * build.pixel, (takes[i] > QUICK ? LIFT : HURRIED) * build.length[i]);
 	}
 
@@ -983,14 +991,18 @@ public final class BeastBody {
 			}
 		}
 		// (with time for it, it's picked up before it goes anywhere, and is over its spot before it's put down)
-		boolean slow = takes[i] > QUICK;
+		boolean slow = takes[i] > (build.stubby ? SHORT : QUICK);
 		double over = slow ? smooth((through[i] - 1.0) / (takes[i] - 2.0)) : smooth((through[i] - SETS) / (takes[i] - 2.0 * SETS));
 		fx[i] = sx[i] + (tx[i] - sx[i]) * over;
 		fz[i] = sz[i] + (tz[i] - sz[i]) * over;
 		double ground = ty[i] > sy[i] ? sy[i] + (ty[i] - sy[i]) * Math.min(1.0, s * 2.4) : sy[i] + (ty[i] - sy[i]) * Math.max(0.0, s * 2.0 - 1.0);
 		// (clear of the ground from its first tick to its last)
 		double lift = s >= 1.0 ? 0.0 : build.stubby ? lifts[i]
-			: Math.min(lifts[i], Math.max(PICKS * build.pixel, build.length[i] * (1.0 - Quat.cos(FOLDS * Math.min(through[i], takes[i] - through[i])))));
+			: Math.min(lifts[i], Math.max((Math.sqrt(vx * vx + vz * vz) * TICK > GOES * build.leg ? HASTES : PICKS) * build.pixel,
+				build.length[i] * (1.0 - Quat.cos(FOLDS * Math.min(through[i], takes[i] - through[i])))));
+		if (!build.stubby && up[0] && up[1] && up[2] && up[3]) {
+			lift = Math.min(lift, ALONE * build.pixel);
+		}
 		if (s < 1.0) {
 			double clear = feet.clear(fx[i], fz[i], ry + 0.7 * build.leg);
 			if (clear != Footholds.NONE) {

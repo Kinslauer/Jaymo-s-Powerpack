@@ -114,6 +114,8 @@ public final class BalanceClient {
 		private double x, y, z, pace, paceFrom;
 		private float weight, weightO, gate = 1.0F, gateO = 1.0F, open, openO, thrown, thrownO;
 		/** The right arm and the left: how far each is left to what it's at, now and a tick ago, and how far it's to be. */
+		/** Where arms folded on its chest come from. */
+		final Tuck tuck = new Tuck();
 		private final float[] arms = new float[2], armsO = new float[2], armsTo = new float[2], armsGo = new float[2];
 		private boolean hid, armsSeen, fresh;
 		/** How its arms were last drawn, if it's one that folds them. */
