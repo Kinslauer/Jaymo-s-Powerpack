@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "jaymospowers:kunai", "required": false},
+    {"id": "jaymospowers:throwing_star", "required": false}
+  ]
+}

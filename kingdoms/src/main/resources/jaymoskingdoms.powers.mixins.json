@@ -1,0 +1,7 @@
+{
+	"required": false,
+	"package": "com.jaymoskingdoms.mixin.powers",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": ["CoatedThrowMixin", "CoatedFlightMixin"],
+	"injectors": { "defaultRequire": 0 }
+}
