@@ -1,23 +1,18 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "72dc085fea7dfa5fcffd425ea7939492970203d5",
+ "new": "24a53c0c1690894bd201759fa5ffcf58c6ea2cb0",
  "cases": [
-  "g_sneak_fantasy",
-  "e_fantasy_sword",
-  "e_fantasy_greatsword",
-  "w_fight_fts",
-  "h_notus_young",
-  "h_atroxiia_walk",
-  "h_atroxiia_turn",
-  "h_aetherion_walk",
-  "h_ignivorus_walk",
-  "h_zephyrus_walk",
-  "h_aether_spin"
+  "a_bash_front",
+  "a_push_side",
+  "a_bash_stairs",
+  "f_cow_side",
+  "g_bash_then_blow",
+  "f_turtle_limp",
+  "f_axolotl_limp",
+  "b_corpse",
+  "g_sneak_bare",
+  "e_spear_level"
  ],
- "cases_per_job": 4,
- "time": {
-  "rounds": 3,
-  "machines": 2
- }
+ "cases_per_job": 5
 }
