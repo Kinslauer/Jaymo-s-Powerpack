@@ -54,10 +54,16 @@
   up and the elbows go out, so the arms and the blade pass the head, which was in them; the blow comes from about as high (up to 1.3 pixels lower) and lands where it did. Each move's way is worked out
   once, beside the game's own work. In chest armour whose arms can't bend, the arms still go round the head and the second hand leaves the hilt for a moment. Checked by numbers outside the game only. (`SharedHilt`, `ArmClear`, `FinisherPose`, `WornFolds`, `WornFoldsHumanoidArmorLayerMixin`)
 - **Hanging from a ledge or a bar, running up a wall, climbing onto a mount, or carrying someone**: a weapon lies across the back for as long and comes
-  back into the hand after; it stuck through the wall, the ground or the head. It stays the held item all the while. Only things about as long as a short sword and longer, and no shields. (`StowedHold`, `StowedItemInHandLayerMixin`)
+  back into the hand after; it stuck through the wall, the ground or the head. It stays the held item all the while. Knives, daggers and other small flat things stay in the hand, turned back along the outside of the forearm. Shields and thick things stay as they are. (`StowedHold`, `StowedItemInHandLayerMixin`)
 - **Hanging arms** go up beside the head, not into it. (`LedgePose`)
 - **Knees while walking up to a finisher** unfold evenly; a nearly straight leg folded 60 degrees in a frame for a lift of a pixel. (`KneelWalk`)
 - **A fall** leaves the feet where it throws them: after getting up they were pulled back to where they stood before. (`StepStance`)
 - **Boots and leg armour set a little to the side** fold with the knee. (`KneeBend`)
 - These last ones were worked out and checked by numbers outside the game, or by reading; they weren't seen in the game yet.
 - **A lunge from a stand, as in a grab**: the foot left behind no longer snaps its shin up and back. Its knee bends only as far as it has to and opens again no faster than a knee can. (`FootHold`)
+- **The knees at the start of a finisher out of a fighting stance** fold with the move; they stayed nearly straight for four ticks and then folded 75 degrees at once. (`BashPose`, `FinisherPose`)
+- **A finisher broken off**: a foot that was just in the air stays where it was for the first moment; it dropped or jumped by up to 3.5 pixels. A knee that is up already no longer throws its foot higher. (`KneelWalk`, `KneelLegs`, `FinisherPose`)
+- **The guard of a greatsword** passes the head too when raised over it in a finisher, and nearly passes a helmet. (`SharedHilt`, `FinisherPose`)
+- **Arms and a blade held in both hands in a finisher** keep out of the legs of a body on one knee: the hands go a little aside. They were up to 3 pixels in them for half a second; the moment
+  of the blow itself still touches. (`SharedHilt`, `KneelWalk`, `FinisherPose`)
+- These four were checked by numbers outside the game, or by reading; they weren't seen in the game yet.

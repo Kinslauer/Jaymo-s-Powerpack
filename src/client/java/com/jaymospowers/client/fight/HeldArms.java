@@ -168,7 +168,39 @@ final class HeldArms {
 		} else if (track.laid) {
 			onto(track, now, held, age, chest, head, 0.0F, null);
 		} else {
+			if (held != null && held.hold == BodyRig.Grip.HAFT) {
+				aside(now, main(held) == RIGHT ? ONE : OTHER);
+			}
 			clear(now, held, fight);
+			if (held != null && held.hold != BodyRig.Grip.FISTS) {
+				int main = main(held);
+				inFist(now, main, main == RIGHT ? right : left, held, held.rig.grip, held.rig.blade);
+				if (held.rig.second != null) {
+					inFist(now, RIGHT + LEFT - main, main == RIGHT ? left : right, held, held.rig.offGrip, held.rig.offBlade);
+				}
+			}
+		}
+	}
+
+	/** How far to its own side, and ahead, the one hand on a haft goes ({@link #aside}, pixels). */
+	private static final float ASIDE = 7.0F, ONWARD = 3.0F;
+	/** So far off its fist a weapon may stay (pixels). */
+	private static final float NEARLY = 0.6F;
+
+	/** A haft's clips have the fist before the belly, for the second hand to help it: with the other hand full it holds the haft at its own side. */
+	private static void aside(PoseEase.Parts now, ArmClear.Limb limb) {
+		Vector3f from = limb.turn.transform(FROM.set(0.0F, BodyRig.FIST, 0.0F)), to = now.turn[1].transform(INWARD.set(limb.side * ASIDE, 0.0F, -ONWARD)).add(from);
+		limb.turn.premul(ROUND.rotationTo(from, to)).normalize();
+	}
+
+	/** A weapon in one hand is where that fist is: a clip made for two hands, or for a wider arm, has it short of there or beside it. */
+	private static void inFist(PoseEase.Parts now, int arm, float[] box, SwingPose.Posed held, Vector3f grip, Quaternionf blade) {
+		BodyRig.Grip hold = held.hold;
+		float along = hold.main() - hold.drawn() + (hold == BodyRig.Grip.HILT ? 0.0F : held.pose[com.jaymospowers.fight.anim.BodyClips.BRACE] * 6.0F);
+		Vector3f miss = OTHERS.set(now, arm, box, 0.0F).at.sub(blade.transform(POINT.set(0.0F, 0.0F, -along))).sub(grip);
+		float far = miss.length();
+		if (far > NEARLY) {
+			grip.fma(1.0F - NEARLY / far, miss);
 		}
 	}
 
@@ -182,16 +214,21 @@ final class HeldArms {
 		track.grip.set(held.rig.grip);
 		track.line.set(held.rig.blade);
 		SHAFT.hand = HANDS.hand = held.hand;
+		float out = 0.0F;
 		if (reach != null) {
 			BodyRig.Grip hold = held.hold;
+			TurnedBox[] body = in(track, now, held.rig, chest, head);
+			// (the weapon goes out through the hands along its own line, and they stay)
+			out = SHAFT.out(track.shaft, age, held.rig.grip, held.rig.blade, reach, body[0], hold.off() - hold.drawn(), blow);
+			held.rig.grip.add(held.rig.blade.transform(POINT.set(0.0F, 0.0F, -out)));
 			shoulder(mine, ON.main);
 			shoulder(others, ON.other);
-			SHAFT.clear(track.shaft, age, held.rig.grip, held.rig.blade, reach, in(track, now, held.rig, chest, head), floor,
-				ON.set(mine.side, now.turn[1], hold.main() - hold.drawn(), hold.off() - hold.drawn()), blow);
+			SHAFT.clear(track.shaft, age, held.rig.grip, held.rig.blade, reach, body, floor,
+				ON.set(mine.side, now.turn[1], hold.main() - hold.drawn() - out, hold.off() - hold.drawn() - out), blow);
 		}
 		Vector3f way = ahead(now);
 		held.rig.grip.fma(HANDS.lay(track.hands, age, CLEAR, mine, others, held.rig.grip, held.rig.blade, way, now.turn[1], held.hold,
-			held.pose[com.jaymospowers.fight.anim.BodyClips.BRACE], left, from, reach), way);
+			held.pose[com.jaymospowers.fight.anim.BodyClips.BRACE], out, left, from, reach), way);
 		if (reach != null) {
 			NEAR[0] = BODY[0].set(chest, now.at[1].x, now.at[1].y, now.at[1].z, now.turn[1]);
 			NEAR[1] = BODY[1].set(head, now.at[0].x, now.at[0].y, now.at[0].z, now.turn[0]);

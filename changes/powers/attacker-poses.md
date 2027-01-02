@@ -133,7 +133,7 @@
   up and the elbows go out, so the arms and the blade pass the head, which was in them; the blow comes from about as high (up to 1.3 pixels lower) and lands where it did. Each move's way is worked out
   once, beside the game's own work. In chest armour whose arms can't bend, the arms still go round the head and the second hand leaves the hilt for a moment. Checked by numbers outside the game only. (`SharedHilt`, `HeldArms`, `PoseGuard`, `FinisherPose`)
 - **Hanging from a ledge or a bar, running up a wall, climbing onto a mount, or carrying someone**: a weapon lies across the back for as long and comes
-  back into the hand after; it stuck through the wall, the ground or the head. It stays the held item all the while. Only things about as long as a short sword and longer, and no shields. (`StowedHold`, `SwingItemInHandLayerMixin`)
+  back into the hand after; it stuck through the wall, the ground or the head. It stays the held item all the while. Knives, daggers and other small flat things stay in the hand, turned back along the outside of the forearm. Shields and thick things stay as they are. (`StowedHold`, `SwingItemInHandLayerMixin`)
 - **Hanging arms** go up beside the head, not into it. (`LedgePose`)
 - **Knees while walking up to a finisher** unfold evenly; a nearly straight leg folded 60 degrees in a frame for a lift of a pixel. (`KneelWalk`)
 - **A fall** leaves the feet where it throws them: after getting up they were pulled back to where they stood before. (`PoseGuard`, `PoseTakeover`)
@@ -143,3 +143,16 @@
 - **Setting off and stopping**, the body sinks until the lower foot is nearly on the ground; it hung in the air for a third of a second. At a steady run nothing changes. (`BodyWeight`)
 - These last ones were worked out and checked by numbers outside the game, or by reading; they weren't seen in the game yet.
 - **A lunge from a stand, as in a grab**: the foot left behind no longer snaps its shin up and back. Its knee bends only as far as it has to and opens again no faster than a knee can. (`FootHold`)
+- **Glaives, greatswords, hammers and staffs in both hands**: the arms give way to each other and to the shaft, with the shoulders, the elbows and a little of where the hands are; they went
+  up to 5 pixels into each other. A glaive is drawn out through the hands in a blow, so its butt stays out of the trunk: its blade is seen up to 6 pixels further ahead than the blow
+  reaches. What a blow or a guard does is as before. (`TwoHands`, `ShaftClear`, `HeldArms`)
+- **A great weapon in one hand** is in the fist; it was drawn 2 to 4 pixels beside it. Skeletons' weapons as well, whose arms are thinner. (`HeldArms`)
+- **A spear, a staff or a glaive with a shield or anything else in the other hand** is held at the side; the shaft and the arm were in the belly the whole time. (`HeldArms`)
+- Those three were checked by numbers outside the game only; they weren't seen in the game yet.
+- **A spear, a glaive or a greatsword as a finisher begins** turns over in the hand in a few ticks; it turned up to 86 degrees at once. The same as it ends. (`PoseGuard`)
+- **A symbiote's execution that's over or broken off** (they died of the first blow): the body stands up and walks back to where it is; it glided back over a block and more at once. The big body eases back as before. (`WebExecutionPose`)
+- **A finisher broken off**: a foot that was just in the air stays where it was for the first moment; it dropped or jumped by up to 3.5 pixels. A knee that is up already no longer throws its foot higher. (`KneelWalk`, `KneelLegs`, `FinisherPose`)
+- **The guard of a greatsword and the head of a hammer** pass the head too when raised over it in a finisher, and nearly pass a helmet. (`SharedHilt`, `FinisherPose`)
+- **Arms and a blade held in both hands in a finisher** keep out of the legs of a body on one knee: the hands go a little aside. They were up to 3 pixels in them for half a second; the moment
+  of the blow itself still touches. (`SharedHilt`, `KneelWalk`, `FinisherPose`)
+- These five were checked by numbers outside the game, or by reading; they weren't seen in the game yet.

@@ -243,8 +243,12 @@ public final class BashPose {
 		}
 	}
 
-	/** How far the right knee (or the left) of a step under way is bent (radians). */
+	/** How far the right knee (or the left) of a step under way, or of a finisher, is bent (radians). */
 	static float knee(LivingEntityRenderState state, boolean right) {
+		com.jaymoskitchen.pw.client.finisher.FinisherPose.Limbs limbs = com.jaymoskitchen.pw.client.finisher.FinisherPose.limbs(state);
+		if (limbs != null) {
+			return limbs.knee(right);
+		}
 		Posed posed = state.getData(KEY);
 		return posed == null ? 0.0F : right == posed.right() ? posed.trunk().trailKnee : posed.trunk().leadKnee;
 	}

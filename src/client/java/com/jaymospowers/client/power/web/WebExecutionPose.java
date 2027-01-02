@@ -368,6 +368,9 @@ public final class WebExecutionPose {
 		Key[] keys = move == null ? null : KEYS.get(move);
 		float t = execution == null ? 0.0F : entity.level().getGameTime() - execution.start() + partialTicks;
 		boolean on = keys != null && t >= 0.0F && t < move.length;
+		if (!on && goesBack(player, avatar, partialTicks)) {
+			return;
+		}
 		float in = WebEase.smooth(IN.to(entity.getId(), on ? 1.0F : 0.0F, BLEND_TICKS));
 		if (in <= 0.001F) {
 			LAST.remove(entity.getId());
@@ -414,6 +417,88 @@ public final class WebExecutionPose {
 			LEGS.computeIfAbsent(move, WebExecutionPose::legs), t, true, big);
 		LAST.put(entity.getId(), run);
 		state.setData(KEY, run);
+		Back back = BACKS.get(entity.getId());
+		if (back == null) {
+			if (BACKS.size() > 64) {
+				BACKS.clear();
+			}
+			BACKS.put(entity.getId(), back = new Back());
+		}
+		back.keys = null;
+		back.seen = now(player, partialTicks);
+		back.yaw = avatar.bodyRot;
+	}
+
+	/** One body's way back from where it stepped to in a move that's over, or was broken off: null till it sets out. */
+	private static final class Back {
+		private Key @Nullable [] keys;
+		private KneelWalk legs;
+		private float seen, yaw, rises;
+	}
+
+	private static final Map<Integer, Back> BACKS = new java.util.HashMap<>();
+	private static final int DAY = 24000;
+	/** A model pixel (blocks). */
+	private static final float PIXEL = 0.9375F / 16.0F;
+	/** It gets up over this long (ticks), and a little longer for every pixel it has to step back, if it was seen in the move no longer ago than this. */
+	private static final float RISES = 8.0F, RISES_FAR = 0.25F, LATELY = 2.0F;
+	/** Nearer to where it is than this (blocks), or to standing than this (model pixels), or going faster than this (blocks a tick), it doesn't. */
+	private static final float NEAR = 0.03F, STOOD = 0.5F, GOES = 0.02F;
+	/** How high the hips of one that stands are (model pixels). */
+	private static final float STANDS = 12.0F;
+
+	private static float now(Player player, float partialTicks) {
+		return player.level().getGameTime() % DAY + partialTicks;
+	}
+
+	/**
+	 * A move that's over, or was broken off (they died of the first blow, or got away), leaves its body where it had stepped to, and down maybe:
+	 * it stands up and steps back to where it is, as after a finisher, and doesn't glide. Whether it does now.
+	 */
+	private static boolean goesBack(Player player, AvatarRenderState state, float partialTicks) {
+		Back back = BACKS.isEmpty() ? null : BACKS.get(player.getId());
+		if (back == null) {
+			return false;
+		}
+		Run last = LAST.get(player.getId());
+		float now = now(player, partialTicks), passed = now - back.seen;
+		double goX = player.getX() - player.xo, goZ = player.getZ() - player.zo;
+		net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
+		// (your own view is back in your head by then)
+		boolean free = last != null && !big(last, state) && passed >= 0.0F && player.isAlive() && player.getPose() == net.minecraft.world.entity.Pose.STANDING
+			&& (player != minecraft.player || !minecraft.options.getCameraType().isFirstPerson())
+			&& player.onGround() && !player.isPassenger() && !player.isCrouching() && !com.jaymospowers.core.wounds.Downed.isDowned(player);
+		if (free && back.keys == null) {
+			float ahead = last.step() + last.key().lunge(), hip = last.legs().hip(last.t());
+			free = passed < LATELY && hip < STANDS + STOOD && (hip < STANDS - STOOD || ahead > NEAR) && (ahead > NEAR || goX * goX + goZ * goZ < GOES * GOES);
+			if (free) {
+				float rises = back.rises = RISES + (ahead < NEAR ? 0.0F : ahead / PIXEL * RISES_FAR), up = 2.0F * rises - 1.0F;
+				// (it has stood as it was left for a while, and then gets up)
+				Key key = last.key().lunge(0.0F);
+				back.keys = new Key[] {key.at(0), key.at(rises), rest(up)};
+				float[] stance = last.legs().stance(last.t());
+				back.legs = new KneelWalk(new float[] {0.0F, rises, up}, new float[][] {stance, stance, KneelLegs.stance(0.0F, 0.0F, 0.0F)}, new float[3],
+					ahead < NEAR ? null : new KneelWalk.Strides(ahead / PIXEL, -2.0F, -1.0F, rises, up - 0.5F));
+				back.seen = now;
+				passed = 0.0F;
+			}
+		} else if (free) {
+			free = goX * goX + goZ * goZ < GOES * GOES || last.step() > NEAR;
+		}
+		if (!free || passed >= back.rises) {
+			BACKS.remove(player.getId());
+			return false;
+		}
+		float t = back.rises + passed, head = state.bodyRot + state.yRot;
+		state.bodyRot = Mth.rotLerp(WebEase.smooth(passed / back.rises), back.yaw, state.bodyRot);
+		state.yRot = Mth.clamp(Mth.wrapDegrees(head - state.bodyRot), -HEAD_TURN, HEAD_TURN);
+		state.walkAnimationSpeed = 0.0F;
+		Run run = new Run(WebEase.smooth(IN.to(player.getId(), 1.0F, BLEND_TICKS)), last.move(), sample(back.keys, t), back.legs.ahead(t) * PIXEL, null, 0.0F, 0.0F,
+			player.level().getGameTime() + partialTicks, back.legs, t, true, false);
+		// (once it's there the pose itself is let go of)
+		LAST.put(player.getId(), new Run(run.in(), run.move(), run.key(), run.step(), null, 0.0F, 0.0F, run.time(), run.legs(), t, false, false));
+		state.setData(KEY, run);
+		return true;
 	}
 
 	/** The moves done kneeling at the head. */

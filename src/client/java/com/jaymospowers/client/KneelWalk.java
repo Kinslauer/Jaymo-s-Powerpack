@@ -36,6 +36,9 @@ public final class KneelWalk {
 	private static final int NEAR = 1, ROUND = 3;
 	/** Knees this near to each other are the same; a knee folds so far from standing in its first moment, quicker and quicker for so many, and no knee folds further (radians). */
 	private static final float SAME = 0.01F, QUICK = 0.07F, GATHERS = 3.0F, MOST_FOLD = 3.0F;
+	/** How many numbers {@link #legs} writes, and how far a hip is from the middle (model pixels). */
+	public static final int LEGS = 16;
+	private static final float ASIDE = 1.9F;
 	private static final float[] LEG = new float[2];
 	private static final Quaternionf TILT = new Quaternionf(), TURN = new Quaternionf(), WAS = new Quaternionf();
 	private static final Vector3f AT = new Vector3f();
@@ -109,13 +112,16 @@ public final class KneelWalk {
 	private static float[] walk(float[] times, float[][] stances, float[] lunges, @Nullable Strides strides) {
 		int n = (Mth.ceil(times[times.length - 1] + STEPS) + 1) * FINE + 1;
 		float[] all = new float[n * WIDE];
+		// (one that was broken off goes on standing as it did, its feet wherever they were, till its second key)
+		boolean left = times.length > 1 && stances[0] == stances[1];
+		float[] at = left ? stances[0].clone() : new float[] {STAND, 0.0F, 0.0F, 0.0F, 0.0F};
 		for (int i = 0; i < n; i++) {
-			all[i * WIDE] = STAND;
+			System.arraycopy(at, 0, all, i * WIDE, KneelLegs.STANCE);
 		}
-		float[] at = {STAND, 0.0F, 0.0F, 0.0F, 0.0F}, free = new float[2];
+		float[] free = new float[2];
 		int swings = -1;
 		// (a move that starts in the middle of a crouch gets there by its next key)
-		int first = times.length > 1 && stances[0][KneelLegs.HIP] < STAND - STEP && times[1] < STEPS ? 1 : 0;
+		int first = left ? 2 : times.length > 1 && stances[0][KneelLegs.HIP] < STAND - STEP && times[1] < STEPS ? 1 : 0;
 		// (and the last step is back to standing, past a key that's halfway to it)
 		int past = times.length > 2 && times[times.length - 1] - times[times.length - 2] < STEPS ? times.length - 2 : -1;
 		for (int i = first; i < times.length; i++) {
@@ -198,7 +204,7 @@ public final class KneelWalk {
 		// (a planted foot keeps its place: the hips come down to it, and not all at once: a straight leg folds far for a hair's breadth, so it's by the fold)
 		float[] least = new float[n], folds = new float[n];
 		// (a move may begin in a crouch, or end in one)
-		float starts = all[0] < STAND - STEP ? -1.0F : 0.0F, ends = stances[times.length - 1][KneelLegs.HIP] < STAND - STEP ? 2.0F * n : times[times.length - 1] * FINE;
+		float starts = left || all[0] < STAND - STEP ? -1.0F : 0.0F, ends = stances[times.length - 1][KneelLegs.HIP] < STAND - STEP ? 2.0F * n : times[times.length - 1] * FINE;
 		for (int k = 0; k < n; k++) {
 			least[k] = fold(Math.min(all[k * WIDE], Math.max(Math.min(reach(all, k, 0), reach(all, k, 1)), CROUCH - STEP)));
 		}
@@ -218,7 +224,9 @@ public final class KneelWalk {
 				if (Mth.abs(folds[k] - least[k]) < SAME) {
 					continue;
 				}
-				float low = 0.0F, high = knee(all, k, foot, 0.0F, leg) >= folds[k] ? 0.0F : LIFT_MOST + STEP;
+				// (up to the height of the hip: over that the leg stretches again)
+				float low = 0.0F, high = knee(all, k, foot, 0.0F, leg) >= folds[k] ? 0.0F
+					: Mth.clamp(all[k * WIDE] - all[k * WIDE + (foot == 0 ? KneelLegs.RIGHT : KneelLegs.LEFT) + 1], 0.0F, LIFT_MOST + STEP);
 				for (int i = 0; i < 9 && high > 0.0F; i++) {
 					float middle = (low + high) * 0.5F;
 					if (knee(all, k, foot, middle, leg) < folds[k]) {
@@ -303,9 +311,40 @@ public final class KneelWalk {
 		for (int i = 0; i < at.length; i++) {
 			at[i] = at(t, i);
 		}
-		at[KneelLegs.RIGHT + 1] += at(t, KneelLegs.STANCE);
-		at[KneelLegs.LEFT + 1] += at(t, KneelLegs.STANCE + 1);
+		for (int foot = 0; foot < 2; foot++) {
+			float lifted = at(t, KneelLegs.STANCE + foot);
+			if (lifted > 0.0F) {
+				// (lifted from where the sole of its leaning shin stood on its edge)
+				int high = (foot == 0 ? KneelLegs.RIGHT : KneelLegs.LEFT) + 1;
+				KneelLegs.solve(at[KneelLegs.HIP], at[high - 1], at[high], lifted, LEG, 0);
+				at[high] = Math.max(at[high], KneelLegs.edge(LEG[0] + LEG[1])) + lifted;
+			}
+		}
 		return at;
+	}
+
+	/**
+	 * Where both legs are in the eyes of the body over them, bent and turned as {@link #leg} has it: of the right and then the left the hip's place,
+	 * the thigh's turn (x, y, z, w) and the knee's fold, {@link #LEGS} numbers from {@code from} on. For any thread.
+	 */
+	public void legs(float t, float pitch, float twist, float splay, float pivot, float[] into, int from) {
+		float[] leg = new float[2];
+		Quaternionf tilt = new Quaternionf().rotationX(-pitch * Mth.DEG_TO_RAD).rotateY(twist * Mth.DEG_TO_RAD), turn = new Quaternionf();
+		Vector3f at = new Vector3f();
+		for (int foot = 0; foot < 2; foot++) {
+			int ankle = foot == 0 ? KneelLegs.RIGHT : KneelLegs.LEFT, i = from + foot * LEGS / 2;
+			KneelLegs.solve(hip(t), at(t, ankle), at(t, ankle + 1), at(t, KneelLegs.STANCE + foot), leg, 0);
+			tilt.transform(at.set(foot == 0 ? -ASIDE : ASIDE, STAND - pivot, 0.0F));
+			turn.rotationY(foot == 0 ? splay : -splay).rotateX(leg[0]).premul(tilt);
+			into[i] = at.x;
+			into[i + 1] = at.y + pivot;
+			into[i + 2] = at.z;
+			into[i + 3] = turn.x;
+			into[i + 4] = turn.y;
+			into[i + 5] = turn.z;
+			into[i + 6] = turn.w;
+			into[i + 7] = leg[1];
+		}
 	}
 
 	/** How high the hips are at tick {@code t} (model pixels, {@link KneelLegs#sunk}). */

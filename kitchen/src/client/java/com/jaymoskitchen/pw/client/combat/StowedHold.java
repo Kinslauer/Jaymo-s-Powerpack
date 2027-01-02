@@ -34,8 +34,10 @@ import org.jspecify.annotations.Nullable;
 public final class StowedHold {
 	/** It goes over the shoulder, or back, in so many ticks, and this far out to the side on the way (pixels). */
 	private static final float TICKS = 6.0F, ROUND = 7.0F;
-	/** Something shorter than this stays in the hand (pixels). */
-	private static final float LEAST = 14.0F;
+	/** Something shorter than this stays in the hand, turned back along the outside of the forearm, unless it's thicker than that (half of it, pixels). */
+	private static final float LEAST = 14.0F, THICK = 1.5F;
+	/** From the middle of a fist the sleeve is so far out, the item's own hand so far ahead (pixels). */
+	private static final float SLEEVE = 2.2F, AHEAD = 2.0F;
 	/** The middle of it lies so far down the back and so far off it, over a chestplate this much further (pixels). */
 	private static final float DOWN = 6.5F, OFF = 3.2F, PLATE = 1.1F;
 	/** Across the back it leans at least so far from upright (radians), and further for its end to stay this near its middle, up or down (pixels). */
@@ -51,7 +53,7 @@ public final class StowedHold {
 	}
 
 	private static final Int2ObjectOpenHashMap<Track> TRACKS = new Int2ObjectOpenHashMap<>();
-	/** For each item in the right and in the left hand: its middle in the hand, and half as long as it is (pixels). */
+	/** For each item in the right and in the left hand: its middle in the hand, half as long as it is, half as wide and half as deep (pixels). */
 	private static final Map<Item, float[]> RIGHTS = new IdentityHashMap<>(), LEFTS = new IdentityHashMap<>();
 	// (the render thread's own)
 	private static final Matrix4f MODEL = new Matrix4f(), HAND = new Matrix4f(), BACK = new Matrix4f();
@@ -122,10 +124,22 @@ public final class StowedHold {
 			return;
 		}
 		float[] size = size(item, stack, right);
+		float way = PoseBlend.smooth(track(state).away[right ? 0 : 1]), side = right ? 1.0F : -1.0F;
 		if (!(size[3] * 2.0F >= LEAST)) {
+			float flat = Math.min(size[4], size[5]);
+			if (size[3] > 0.0F && flat <= THICK) {
+				// (the hand's own frame: the forearm goes off along +z; its flat side on the sleeve)
+				float out = SLEEVE + flat + (((HumanoidRenderState) state).chestEquipment.isEmpty() ? 0.0F : PLATE);
+				TO.rotationX(Mth.HALF_PI);
+				if (size[5] < size[4]) {
+					TO.rotateY(Mth.HALF_PI);
+				}
+				TURN.identity().slerp(TO, way);
+				AT.set(size[0], size[1], size[2]).lerp(THERE.set(side * out, -AHEAD, size[3]), way).div(16.0F);
+				poses.mulPose(BACK.translationRotate(AT.x, AT.y, AT.z, TURN).translate(-size[0] / 16.0F, -size[1] / 16.0F, -size[2] / 16.0F));
+			}
 			return;
 		}
-		float way = PoseBlend.smooth(track(state).away[right ? 0 : 1]), side = right ? 1.0F : -1.0F;
 		float lean = Math.max(LEANS, (float) Math.acos(Math.min(1.0F, ENDS / size[3]))), sin = Mth.sin(lean), cos = Mth.cos(lean);
 		// (the hilt over the shoulder of its own hand, the other end down by the other hip, its flat side on the back)
 		BODY.setIdentity();
@@ -156,7 +170,8 @@ public final class StowedHold {
 				}
 			});
 			// (one that tells nothing of itself stays in the hand)
-			size = box[3] < box[0] ? new float[4] : new float[] {8.0F * (box[0] + box[3]), 8.0F * (box[1] + box[4]), 8.0F * (box[2] + box[5]), 8.0F * (box[4] - box[1])};
+			size = box[3] < box[0] ? new float[6] : new float[] {8.0F * (box[0] + box[3]), 8.0F * (box[1] + box[4]), 8.0F * (box[2] + box[5]), 8.0F * (box[4] - box[1]),
+				8.0F * (box[3] - box[0]), 8.0F * (box[5] - box[2])};
 			sizes.put(stack.getItem(), size);
 		}
 		return size;

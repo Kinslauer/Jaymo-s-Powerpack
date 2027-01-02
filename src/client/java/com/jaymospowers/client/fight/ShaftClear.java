@@ -51,6 +51,8 @@ final class ShaftClear {
 
 	/** One weapon: how far it's turned and moved, and where that's going. */
 	static final class Track {
+		/** How far both hands are back on it from where the pose has them (pixels), and since when. */
+		private float out, outAt = Float.NaN;
 		private float seen = Float.NaN, looked = Float.NaN, wholeAt = Float.NaN, rolledAt = Float.NaN, sought = Float.NaN, roll, rollTo;
 		private final Quaternionf turned = new Quaternionf(), to = new Quaternionf();
 		private final Vector3f moved = new Vector3f(), by = new Vector3f();
@@ -66,6 +68,8 @@ final class ShaftClear {
 
 		void set(Track from) {
 			this.seen = from.seen;
+			this.out = from.out;
+			this.outAt = from.outAt;
 			this.looked = from.looked;
 			this.wholeAt = from.wholeAt;
 			this.rolledAt = from.rolledAt;
@@ -153,6 +157,34 @@ final class ShaftClear {
 			this.otherAt = otherAt;
 			return this;
 		}
+	}
+
+	/**
+	 * So much of a butt is left behind the hands that hold a shaft near its end, and so far they go back on it for that at the most: swung about from
+	 * before the chest, the rest would go through the ribs. How fast they go there and come back (pixels a tick); and hands this near each other are on a hilt.
+	 */
+	private static final float LEFT = 2.5F, DRAWN = 7.0F, OUT = 2.5F, BACK = 1.0F, HILTED = 4.0F;
+
+	/** How much further back than the pose has them both hands hold a weapon, whose other hand is {@code other} ahead of its grip: in a blow, and while its butt would be in {@code chest}. */
+	float out(Track track, float now, Vector3f grip, Quaternionf blade, Reach reach, TurnedBox chest, float other, boolean blow) {
+		float most = reach.behind() - LEFT;
+		if (other < HILTED || reach.behind() <= BUTT || most > DRAWN) {
+			return 0.0F;
+		}
+		boolean drawn = blow;
+		if (!drawn) {
+			this.box[0] = -BROAD;
+			this.box[1] = -THICK;
+			this.box[2] = 0.0F;
+			this.box[3] = BROAD;
+			this.box[4] = THICK;
+			this.box[5] = reach.behind();
+			drawn = TurnedBox.into(chest, this.held.set(this.box, grip.x, grip.y, grip.z, blade)) > GRAZE;
+		}
+		float passed = Math.abs(now - track.outAt), to = drawn ? most : 0.0F;
+		track.out = passed <= LOST ? Mth.clamp(to, track.out - BACK * passed, track.out + OUT * passed) : to;
+		track.outAt = now;
+		return track.out;
 	}
 
 	/** An arm's reach with what its shoulder gives easily (pixels). */

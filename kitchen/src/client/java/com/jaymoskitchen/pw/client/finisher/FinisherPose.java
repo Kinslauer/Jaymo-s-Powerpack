@@ -669,6 +669,8 @@ public final class FinisherPose {
 	/** How the body makes room for both arms in the moves whose two hands hold one thing, and so long a move is looked through for it (ticks). */
 	private static final Map<Key[], SharedHilt> HILTS = new IdentityHashMap<>();
 	private static final float HELD = 240.0F;
+	/** How far either leg is turned outward (radians). */
+	private static final float SPLAY = 0.08F;
 	/** Fists this near to each other hold the same thing: a hilt, a shaft, a bow and its string (model pixels). */
 	private static final float SHARES = 5.0F;
 	/** A move that steps in less than this is done on the spot (blocks). */
@@ -726,11 +728,28 @@ public final class FinisherPose {
 		return false;
 	}
 
+	/** What the weapon of such a move has across it, or null if it's no wider there. */
+	private static float @Nullable [] across(Finishers.Kind kind) {
+		return kind == Finishers.Kind.GREATSWORD || kind == Finishers.Kind.B_CLEAVE ? SharedHilt.GUARD : null;
+	}
+
 	private static void hilt(Key @Nullable [] keys, Finishers.Kind kind) {
 		if (keys != null && shares(keys)) {
-			HILTS.computeIfAbsent(keys, k -> new SharedHilt(Math.min(k[k.length - 1].t(), HELD), kind.beats, t -> {
+			// (as it stands once it's there: the steps to it are taken before the first blow)
+			KneelWalk legs = walk(keys, null).legs();
+			HILTS.computeIfAbsent(keys, k -> new SharedHilt(Math.min(k[k.length - 1].t(), HELD), kind.beats, across(kind), t -> {
 				Key key = sample(k, t);
-				return new float[] {key.rax(), key.ray(), key.raz(), key.lax(), key.lay(), key.laz(), key.head(), key.grip()};
+				float[] at = new float[SharedHilt.LEGS + KneelWalk.LEGS];
+				at[0] = key.rax();
+				at[1] = key.ray();
+				at[2] = key.raz();
+				at[3] = key.lax();
+				at[4] = key.lay();
+				at[5] = key.laz();
+				at[6] = key.head();
+				at[7] = key.grip();
+				legs.legs(t, key.pitch(), key.twist(), SPLAY, PIVOT, at, SharedHilt.LEGS);
+				return at;
 			}));
 		}
 	}
@@ -860,6 +879,8 @@ public final class FinisherPose {
 	private static final float NEVER = 1.0E6F;
 	/** A move cut short gets up over this long (ticks), and a little longer for every pixel it has to step back, if it was seen no longer ago than this. */
 	private static final float RISES = 8.0F, RISES_FAR = 0.25F, LATELY = 2.0F;
+	/** So long before it gets up it still stands as it was left (ticks): its knees set out a little sooner than its keys have them. */
+	private static final float STILL = 3.0F;
 	/** Nearer to standing than this (model pixels), or going faster than this (blocks a tick), it doesn't. */
 	private static final float STOOD = 0.5F, GOES = 0.02F;
 
@@ -882,7 +903,7 @@ public final class FinisherPose {
 		boolean seen = entity != minecraft.player || !minecraft.options.getCameraType().isFirstPerson();
 		boolean free = seen && entity.isAlive() && !com.jaymoskitchen.pw.core.wounds.Downed.isDowned(entity) && entity.onGround() && !entity.isPassenger() && !entity.isCrouching()
 			// (one that walks off at once is still brought back to where it is, and not all in one picture)
-			&& (goX * goX + goZ * goZ < GOES * GOES || shown.walk.ahead(shown.rising ? shown.rises + passed : shown.t) > NEAR);
+			&& (goX * goX + goZ * goZ < GOES * GOES || shown.walk.ahead(shown.rising ? shown.rises - STILL + passed : shown.t) > NEAR);
 		if (!shown.rising && free && passed >= 0.0F && passed < LATELY && (shown.walk.legs().hip(shown.t) < 12.0F - STOOD || shown.walk.ahead(shown.t) > NEAR)) {
 			Key last = sample(shown.keys, shown.t);
 			float ahead = shown.walk.ahead(shown.t);
@@ -898,12 +919,12 @@ public final class FinisherPose {
 			shown.seen = now;
 			passed = 0.0F;
 		}
-		if (!shown.rising || !free || passed < 0.0F || passed >= shown.rises) {
+		if (!shown.rising || !free || passed < 0.0F || passed >= shown.rises + STILL) {
 			SHOWN.remove(entity.getId());
 			return;
 		}
-		turn(state, Mth.rotLerp(PoseBlend.smooth(passed / shown.rises), shown.yaw, state.bodyRot));
-		lay(entity, state, shown, shown.keys, shown.rises + passed);
+		turn(state, Mth.rotLerp(PoseBlend.smooth(Math.min(1.0F, passed / shown.rises)), shown.yaw, state.bodyRot));
+		lay(entity, state, shown, shown.keys, shown.rises - STILL + passed);
 	}
 
 	/** The body facing {@code yaw}, the head still where it looks as far as the neck goes. */
@@ -984,8 +1005,8 @@ public final class FinisherPose {
 		}
 		float w = Mth.clamp(track.memoTime, 0.0F, 1.0F);
 		// (the main hand's leg is the keys' right one)
-		float knee = pose.legs().leg(pose.rightHanded() ? h.rightLeg : h.leftLeg, 0, pose.t(), w, key.pitch(), key.twist() * m, 0.08F * m, PIVOT, 1.0F);
-		float other = pose.legs().leg(pose.rightHanded() ? h.leftLeg : h.rightLeg, 1, pose.t(), w, key.pitch(), key.twist() * m, -0.08F * m, PIVOT, 1.0F);
+		float knee = pose.legs().leg(pose.rightHanded() ? h.rightLeg : h.leftLeg, 0, pose.t(), w, key.pitch(), key.twist() * m, SPLAY * m, PIVOT, 1.0F);
+		float other = pose.legs().leg(pose.rightHanded() ? h.leftLeg : h.rightLeg, 1, pose.t(), w, key.pitch(), key.twist() * m, -SPLAY * m, PIVOT, 1.0F);
 		if (!(track.memo instanceof Limbs)) {
 			track.memo = new Limbs();
 		}
@@ -1001,6 +1022,10 @@ public final class FinisherPose {
 		/** The right elbow and the left (radians, the fist ahead), and where either hand holds things ({@link SharedHilt#arm}), if {@code folded}. */
 		public final float[] elbows = new float[2], held = new float[2 * HOLD];
 		public boolean folded;
+
+		public float knee(boolean right) {
+			return this.knees[right ? 0 : 1];
+		}
 	}
 
 	/** So many numbers say where a hand holds a thing. */

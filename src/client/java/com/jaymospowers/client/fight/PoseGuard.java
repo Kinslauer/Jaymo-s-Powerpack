@@ -734,7 +734,18 @@ public final class PoseGuard {
 			grasp.hold = new ShieldDraw.Hold();
 		}
 		boolean folded = inHand(laid, i);
-		Matrix4f hold = line == null ? HOLD.identity() : HOLD.set(HELD).invert().mul(line), was = WAS.set(hold);
+		Matrix4f hold = line == null ? HOLD.identity() : HOLD.set(HELD).invert().mul(line);
+		if (line == null && laid.raised) {
+			// (a finisher has put it where its own elbows have it, and turned it: the arms themselves may still be on their way there)
+			if (folded) {
+				hold.set(FOLDED).invert();
+			}
+			raised(laid, i, hold);
+			if (arm == state.mainArm && state.getData(com.jaymospowers.client.finisher.FinisherPose.KEY) instanceof com.jaymospowers.client.finisher.FinisherPose.Pose pose) {
+				hold.rotateX(-pose.grip() * net.minecraft.util.Mth.DEG_TO_RAD);
+			}
+		}
+		Matrix4f was = WAS.set(hold);
 		boolean turned = ShieldDraw.turned(grasp.hold, line != null, hold, state.ageInTicks);
 		if (line == null && folded && !laid.raised) {
 			return hold.mulLocal(FOLDED);
@@ -748,10 +759,15 @@ public final class PoseGuard {
 		if (laid == null || !laid.raised) {
 			return;
 		}
+		poses.mulPose(raised(laid, arm == HumanoidArm.RIGHT ? 0 : 1, FROM_ARM.identity()));
+	}
+
+	private static final Matrix4f FROM_ARM = new Matrix4f();
+
+	private static Matrix4f raised(Laid laid, int i, Matrix4f into) {
 		float[] held = laid.track.raised;
-		int of = arm == HumanoidArm.RIGHT ? 0 : RAISED;
-		poses.translate(held[of + 4], held[of + 5], held[of + 6]);
-		poses.rotate(TURN.set(held[of], held[of + 1], held[of + 2], held[of + 3]));
+		int of = RAISED * i;
+		return into.translate(held[of + 4], held[of + 5], held[of + 6]).rotate(TURN.set(held[of], held[of + 1], held[of + 2], held[of + 3]));
 	}
 
 	// ---- elbows and knees --------------------------------------------------------------------------------------------------

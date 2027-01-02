@@ -48,9 +48,24 @@ final class TwoHands {
 	private static final float SLIDES = 1.0F, GOES = 3.0F, COMES = 1.5F, TURNS = 0.6F, BENDS = 0.26F, GIVE = 1.2F;
 	/** Not laid for this long (ticks), a pair of arms starts afresh. */
 	private static final float LOST = 3.0F;
-	/** How far a hand is held to a side of the weapon's middle (still round it), and how far if that leaves the arms this deep in each other or in anything else, how fast it goes there (pixels a tick), what it costs to change, how long until it's looked for again (ticks) and how far a hand or a shoulder has to have gone by then (pixels), and half a shaft's width (pixels). */
-	private static final float BESIDE = 0.8F, WIDE = 1.6F, CROSSED = 0.5F, ASTRIDE = 1.2F, STAY = 0.15F, HELD = 1.6F, OFTEN = 0.9F, STILL = 0.4F, THICK = 0.6F;
+	/** How far a hand is held to a side of the weapon's middle (still round it), and how far if that leaves the arms in each other or in anything else, how long until it's looked for again (ticks) and how far a hand or a shoulder has to have gone by then (pixels), and half a shaft's width (pixels). */
+	private static final float BESIDE = 0.8F, WIDE = 1.6F, OFTEN = 0.9F, STILL = 0.4F, THICK = 0.6F;
 	private static final int WAYS = 8;
+	/**
+	 * What gives for the arms to clear each other, the weapon and the body: where either shoulder is (the chest's frame, x away from the main side),
+	 * how far either elbow goes round its arm, how far either hand goes along the weapon, and how far the main hand is to one side of it and the
+	 * other to the other.
+	 */
+	private static final int SHOULDERS = 0, ELBOWS = 6, ALONG = 8, ASTRIDE = 10, GIVES = 12;
+	/** Of each: how far it's tried at once, the most of it, and how fast it goes (pixels or radians, a tick). */
+	private static final float[] TRIED = {1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 0.4F, 0.4F, 1.0F, 1.0F, 0.8F, 0.8F},
+		MOST = {2.5F, 2.5F, 2.5F, 2.5F, 2.5F, 2.5F, 1.6F, 1.6F, 3.0F, 3.0F, WIDE, WIDE},
+		QUICK = {1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 0.3F, 0.3F, 1.0F, 1.0F, 1.2F, 1.2F};
+	/** What all of one costs and a change of all of it, what a pixel in the body is worth, how little is well enough, how far off the weapon a hand may be, and how often it's gone over (the last half in half steps). */
+	private static final float LIKED = 0.32F, STAY = 0.15F, BODY = 2.5F, WELL = 0.12F, WORSE = 0.1F, LOOSE = 0.3F;
+	private static final int ROUNDS = 4;
+	/** As far as a fist stays from a shaft's end (pixels). */
+	private static final float END = 1.0F;
 
 	/** One body's arms from frame to frame: nothing here goes from one place to another at once. */
 	static final class Track {
@@ -59,9 +74,11 @@ final class TwoHands {
 		private final float[] bent = new float[2];
 		/** How far off each shoulder is set for its guard. */
 		private final float[] out = new float[2];
-		/** How far the main hand is held to one side of the weapon's middle, and the other hand to the other (the weapon's frame, pixels); where that's going, and when it was last looked for. */
-		private final Vector3f beside = new Vector3f(), to = new Vector3f();
+		/** What gives, where that's going, and when it was last looked for. */
+		private final float[] gives = new float[GIVES], to = new float[GIVES];
 		private float looked = Float.NaN;
+		/** What was left over then. */
+		private float cost;
 		/** Where the hands and shoulders were then. */
 		private final Vector3f[] stood = {new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f()};
 		/** How far ahead the weapon was to go when that was last looked for, when that was, and where hands and shoulders were. */
@@ -84,14 +101,15 @@ final class TwoHands {
 			}
 			this.off.set(from.off);
 			this.looked = from.looked;
+			this.cost = from.cost;
 			this.need = from.need;
 			this.neededAt = from.neededAt;
 			for (int i = 0; i < 4; i++) {
 				this.stood[i].set(from.stood[i]);
 				this.needed[i].set(from.needed[i]);
 			}
-			this.beside.set(from.beside);
-			this.to.set(from.to);
+			System.arraycopy(from.gives, 0, this.gives, 0, GIVES);
+			System.arraycopy(from.to, 0, this.to, 0, GIVES);
 		}
 	}
 
@@ -99,6 +117,8 @@ final class TwoHands {
 	private static final class Arm {
 		ArmClear.Limb limb;
 		float mid, bent;
+		/** How far its elbow goes round from where it would be (radians). */
+		float round;
 		/** How far the hand comes short of its place (pixels). */
 		float miss;
 		final Quaternionf turn = new Quaternionf();
@@ -139,7 +159,12 @@ final class TwoHands {
 	private final Vector3f line = new Vector3f(), along = new Vector3f(), side = new Vector3f(), ahead = new Vector3f(), point = new Vector3f();
 	private final Matrix3f axes = new Matrix3f();
 	private final Quaternionf swung = new Quaternionf(), back = new Quaternionf();
-	private final Vector3f last = new Vector3f(), best = new Vector3f(), to = new Vector3f(), step = new Vector3f();
+	private final Vector3f last = new Vector3f();
+	private final Vector3f mainShoulder = new Vector3f(), otherShoulder = new Vector3f(), mainHand = new Vector3f(), otherHand = new Vector3f();
+	private final float[] tried = new float[GIVES], best = new float[GIVES];
+	/** How much room there is for the hands along the weapon (pixels: none on a hilt), and the furthest back either may go. */
+	private float mainBack, otherBack;
+	private boolean hafted;
 	private Quaternionf chest = new Quaternionf();
 	private final TurnedBox held = new TurnedBox(), helmet = new TurnedBox();
 	private final float[] box = new float[6];
@@ -154,15 +179,15 @@ final class TwoHands {
 	/**
 	 * Lays {@code one} (the main hand's arm) and {@code two} on the weapon held at {@code grip} along {@code line}; how far ahead
 	 * along {@code way} it's to be brought with them (pixels). {@code chest}: how the chest is turned;
-	 * {@code brace}: how far the other hand is braced along a blade (0 to 1). {@code left}: how much of a change of pose is still to go, and
+	 * {@code brace}: how far the other hand is braced along a blade (0 to 1); {@code drawnOut}: how much further back on it than that both hands are (pixels). {@code left}: how much of a change of pose is still to go, and
 	 * {@code from}: at its start, where the other hand was on the weapon or off it (the weapon's frame, pixels from the grip).
 	 */
-	float lay(Track track, float now, ArmClear clear, ArmClear.Limb one, ArmClear.Limb two, Vector3f grip, Quaternionf blade, Vector3f way, Quaternionf chest, BodyRig.Grip hold, float brace,
+	float lay(Track track, float now, ArmClear clear, ArmClear.Limb one, ArmClear.Limb two, Vector3f grip, Quaternionf blade, Vector3f way, Quaternionf chest, BodyRig.Grip hold, float brace, float drawnOut,
 		float left, @Nullable Vector3f from, ShaftClear.@Nullable Reach reach) {
 		Vector3f line = blade.transform(this.line.set(0.0F, 0.0F, -1.0F));
 		// (as the rig has them, from where the weapon is drawn: braced, a sword's other hand goes from the hilt out along the blade)
 		float out = brace * 6.0F, hilt = hold == BodyRig.Grip.HILT ? 1.0F : 0.0F;
-		float at = hold.main() - hold.drawn() + out * (1.0F - hilt), on = hold.off() - hold.drawn() + out * (1.0F + hilt);
+		float at = hold.main() - hold.drawn() + out * (1.0F - hilt) - drawnOut, on = hold.off() - hold.drawn() + out * (1.0F + hilt) - drawnOut;
 		this.main.set(one, grip, line, at, chest, this.plated);
 		this.other.set(two, grip, line, on, chest, this.plated);
 		float passed = Math.abs(now - track.seen);
@@ -182,10 +207,12 @@ final class TwoHands {
 			track.elbow[1].zero();
 		}
 		float room = on - at - APART;
+		this.hafted = room > 0.0F;
 		if (room > 0.0F) {
 			float slid = freed(clear, this.main, line, Math.min(SLIDE, room));
 			track.slid = slid = anew ? slid : toward(track.slid, slid, SLIDES * passed);
 			this.main.hand.fma(slid, line);
+			at += slid;
 			room -= slid;
 			float back = freed(clear, this.other, this.point.set(line).negate(), Math.min(SLIDE, room));
 			this.other.hand.fma(-back, line);
@@ -201,25 +228,42 @@ final class TwoHands {
 			on -= back;
 		}
 		if (from != null) {
-			track.off.set(from).add(0.0F, 0.0F, on).add(track.beside);
+			track.off.set(from).add(this.hand * track.gives[ASTRIDE], track.gives[ASTRIDE + 1], on + track.gives[ALONG + 1]);
 		}
 		if (left > 0.0F) {
 			this.other.hand.add(blade.transform(this.point.set(track.off)).mul(left));
 		}
-		track.beside.lerp(track.to, anew ? 1.0F : Math.min(1.0F, ASTRIDE * passed / Math.max(0.01F, track.beside.distance(track.to))));
-		blade.transform(this.point.set(track.beside));
-		this.main.hand.add(this.point);
-		this.other.hand.sub(this.point);
+		float behind = reach == null ? 0.0F : END - reach.behind();
+		this.mainBack = Math.min(0.0F, behind - at);
+		this.otherBack = Math.min(0.0F, behind - on);
+		for (int i = 0; i < GIVES; i++) {
+			if (anew) {
+				track.to[i] = 0.0F;
+				track.cost = 0.0F;
+			}
+			track.gives[i] = anew ? 0.0F : toward(track.gives[i], track.to[i], QUICK[i] * passed);
+		}
+		this.mainShoulder.set(this.main.shoulder);
+		this.otherShoulder.set(this.other.shoulder);
+		this.mainHand.set(this.main.hand);
+		this.otherHand.set(this.other.hand);
 		this.main.stretch(this.straight ? LONG : NEAR);
 		this.other.stretch(this.straight ? LONG : NEAR);
 		if (this.plated) {
 			this.main.aside(chest, this.point);
 			this.other.aside(chest, this.point);
 		}
+		boolean looks = false;
 		if (anew || !(Math.abs(now - track.neededAt) < OFTEN)) {
 			track.need = ahead(clear, way, anew ? 0.0F : track.need);
+			looks = true;
 			track.neededAt = now;
 			stand(track.needed);
+		}
+		give(track.gives, blade);
+		if (looks && in(clear, way, track.need)) {
+			// (and no less than before they gave)
+			track.need = ahead(clear, way, track.need);
 		}
 		float to = track.need;
 		track.ahead = to = anew ? to : Mth.clamp(to, track.ahead - COMES * passed, track.ahead + GOES * passed);
@@ -227,6 +271,10 @@ final class TwoHands {
 			if (anew || stirred(track.stood)) {
 				stand(track.stood);
 				apart(track, clear, way, to, grip, blade, reach);
+				if (anew) {
+					System.arraycopy(track.to, 0, track.gives, 0, GIVES);
+				}
+				give(track.gives, blade);
 			}
 			track.looked = now;
 		}
@@ -348,51 +396,121 @@ final class TwoHands {
 		boxes[at + 3] = this.other.bare;
 	}
 
-	/** Looks to which side of the weapon each hand is best held for the arms to be least in each other, in it and in the body. */
+	/** Puts shoulders, hands and elbows where they give by {@code gives}. */
+	private void give(float[] gives, Quaternionf blade) {
+		this.main.shoulder.set(this.mainShoulder).add(this.chest.transform(this.point.set(this.hand * gives[SHOULDERS], gives[SHOULDERS + 1], gives[SHOULDERS + 2])));
+		this.other.shoulder.set(this.otherShoulder).add(this.chest.transform(this.point.set(this.hand * gives[SHOULDERS + 3], gives[SHOULDERS + 4], gives[SHOULDERS + 5])));
+		this.main.round = gives[ELBOWS];
+		this.other.round = gives[ELBOWS + 1];
+		blade.transform(this.point.set(this.hand * gives[ASTRIDE], gives[ASTRIDE + 1], 0.0F));
+		this.main.hand.set(this.mainHand).fma(gives[ALONG], this.line).add(this.point);
+		this.other.hand.set(this.otherHand).fma(gives[ALONG + 1], this.line).sub(this.point);
+		this.main.stretch(this.straight ? LONG : NEAR);
+		this.other.stretch(this.straight ? LONG : NEAR);
+		if (this.plated) {
+			this.main.aside(this.chest, this.point);
+			this.other.aside(this.chest, this.point);
+		}
+	}
+
+	/** What it's worth for shoulders, hands and elbows to give by {@code gives}: the arms in each other, in the weapon and in the body, and how much that is; {@code most}: more than that is no good. */
+	private float cost(float[] gives, Track track, ArmClear clear, Vector3f way, float by, Quaternionf blade, boolean held, float most) {
+		float cost = 0.0F;
+		for (int i = 0; i < GIVES; i++) {
+			float share = gives[i] / MOST[i];
+			cost += share * share * LIKED + Math.abs(gives[i] - track.to[i]) / MOST[i] * STAY;
+		}
+		if (cost >= most || square(gives, ASTRIDE, 2) > WIDE * WIDE + 0.01F || square(gives, SHOULDERS, 3) > MOST[0] * MOST[0] + 0.01F || square(gives, SHOULDERS + 3, 3) > MOST[0] * MOST[0] + 0.01F) {
+			return Float.MAX_VALUE;
+		}
+		if (this.hafted ? gives[ALONG] < this.mainBack || gives[ALONG + 1] < this.otherBack : gives[ALONG] != 0.0F || gives[ALONG + 1] != 0.0F) {
+			return Float.MAX_VALUE;
+		}
+		give(gives, blade);
+		float near = Math.min(APART, this.otherHand.distance(this.mainHand)) - 0.01F;
+		if (this.other.hand.distanceSquared(this.main.hand) < near * near) {
+			return Float.MAX_VALUE;
+		}
+		reach(this.main, way, by);
+		reach(this.other, way, by);
+		place(this.main);
+		place(this.other);
+		cost += Math.max(0.0F, Math.max(TurnedBox.into(this.main.fore, this.other.fore), Math.max(TurnedBox.into(this.main.upper, this.other.fore),
+			TurnedBox.into(this.main.fore, this.other.upper))) - ArmClear.GRAZE) + Math.max(0.0F, this.main.miss - LOOSE) + Math.max(0.0F, this.other.miss - LOOSE);
+		if (held && cost < most) {
+			cost += Math.max(0.0F, Math.max(TurnedBox.into(this.main.bare, this.held), TurnedBox.into(this.other.bare, this.held)) - ArmClear.GRAZE)
+				+ Math.max(0.0F, Math.max(TurnedBox.into(this.main.upper, this.held), TurnedBox.into(this.other.upper, this.held)) - ArmClear.GRAZE);
+		}
+		return cost >= most ? cost : cost + BODY * Math.max(0.0F, Math.max(clear.depth(this.main.limb), clear.depth(this.other.limb)) - ArmClear.GRAZE);
+	}
+
+	private static float square(float[] of, int from, int count) {
+		float sum = 0.0F;
+		for (int i = from; i < from + count; i++) {
+			sum += of[i] * of[i];
+		}
+		return sum;
+	}
+
+	/** Looks for the least that has to give for the arms to be out of each other, the weapon and the body: from nothing, from what gave last, and from each side of the weapon, then a little of each. */
 	private void apart(Track track, ArmClear clear, Vector3f way, float by, Vector3f grip, Quaternionf blade, ShaftClear.@Nullable Reach reach) {
-		float turns = this.turns, least = Float.MAX_VALUE;
-		this.turns = Mth.PI;
-		if (reach != null) {
+		float turns = this.turns, bends = this.bends;
+		this.turns = this.bends = Mth.PI;
+		boolean held = reach != null;
+		if (held) {
 			this.box[0] = this.box[1] = -THICK;
 			this.box[3] = this.box[4] = THICK;
 			this.box[2] = -reach.ahead();
 			this.box[5] = reach.behind();
 			this.held.set(this.box, grip.x + way.x * by, grip.y + way.y * by, grip.z + way.z * by, blade);
 		}
-		Vector3f best = this.best.zero(), to = this.to, step = this.step;
-		for (int i = -1; i < 2 * WAYS && (i < WAYS || least > CROSSED); i++) {
-			float round = i * Mth.TWO_PI / WAYS;
-			to.set(this.hand * Mth.cos(round), Mth.sin(round), 0.0F).mul(i < 0 ? 0.0F : i < WAYS ? BESIDE : WIDE);
-			blade.transform(step.set(to).sub(track.beside));
-			float cost = to.distance(track.to) * STAY, off = to.length();
-			if (cost >= least) {
-				continue;
+		float[] best = this.best, tried = this.tried;
+		java.util.Arrays.fill(best, 0.0F);
+		float least = cost(best, track, clear, way, by, blade, held, Float.MAX_VALUE), was = cost(track.to, track, clear, way, by, blade, held, least);
+		if (was < least) {
+			least = was;
+			System.arraycopy(track.to, 0, best, 0, GIVES);
+		}
+		// (as good as it was: only a little better is looked for, not everything again)
+		boolean worse = least > track.cost + WORSE;
+		if (least > WELL && worse) {
+			System.arraycopy(best, 0, tried, 0, GIVES);
+			for (int i = 0; i < 2 * WAYS; i++) {
+				float round = i * Mth.TWO_PI / WAYS, off = i < WAYS ? BESIDE : WIDE;
+				tried[ASTRIDE] = Mth.cos(round) * off;
+				tried[ASTRIDE + 1] = Mth.sin(round) * off;
+				float cost = cost(tried, track, clear, way, by, blade, held, least);
+				if (cost < least) {
+					least = cost;
+					best[ASTRIDE] = tried[ASTRIDE];
+					best[ASTRIDE + 1] = tried[ASTRIDE + 1];
+				}
 			}
-			this.main.hand.add(step);
-			this.other.hand.sub(step);
-			reach(this.main, way, by);
-			reach(this.other, way, by);
-			this.main.hand.sub(step);
-			this.other.hand.add(step);
-			place(this.main);
-			place(this.other);
-			cost += Math.max(0.0F, Math.max(TurnedBox.into(this.main.fore, this.other.fore), Math.max(TurnedBox.into(this.main.upper, this.other.fore),
-				TurnedBox.into(this.main.fore, this.other.upper))) - ArmClear.GRAZE);
-			if (reach != null) {
-				cost += Math.max(0.0F, Math.max(TurnedBox.into(this.main.bare, this.held), TurnedBox.into(this.other.bare, this.held)) - ArmClear.GRAZE);
+		}
+		for (int round = 0; round < (worse ? ROUNDS : 1) && least > WELL; round++) {
+			boolean any = false;
+			for (int i = 0; i < 2 * GIVES; i++) {
+				int j = i / 2;
+				for (int n = 0; n < 2; n++) {
+					float from = best[j], to = Mth.clamp(from + ((i & 1) == 0 ? -1.0F : 1.0F) * TRIED[j] * (round < ROUNDS / 2 ? 1.0F : 0.5F), -MOST[j], MOST[j]);
+					best[j] = to;
+					float cost = to == from ? Float.MAX_VALUE : cost(best, track, clear, way, by, blade, held, least);
+					if (cost >= least - 0.005F) {
+						best[j] = from;
+						break;
+					}
+					least = cost;
+					any = true;
+				}
 			}
-			cost += 2.0F * Math.max(0.0F, Math.max(clear.depth(this.main.limb), clear.depth(this.other.limb)) - ArmClear.GRAZE);
-			cost += Math.max(0.0F, off + Math.max(this.main.miss, this.other.miss) - HELD);
-			if (cost < least) {
-				least = cost;
-				best.set(to);
-			}
-			if (i < 0 && cost <= 0.0F) {
+			if (!any && round >= ROUNDS / 2) {
 				break;
 			}
 		}
 		this.turns = turns;
-		track.to.set(best);
+		this.bends = bends;
+		System.arraycopy(best, 0, track.to, 0, GIVES);
+		track.cost = least;
 	}
 
 	/** Where an arm's two halves are, and its forearm short of the fist. */
@@ -490,6 +608,9 @@ final class TwoHands {
 		if (plain > 0.03F || known) {
 			if (plain > 0.03F) {
 				this.side.div(plain);
+				if (arm.round != 0.0F) {
+					this.side.rotateAxis(arm.round * limb.side, this.along.x, this.along.y, this.along.z);
+				}
 			}
 			if (known) {
 				around(arm, plain > 0.03F);

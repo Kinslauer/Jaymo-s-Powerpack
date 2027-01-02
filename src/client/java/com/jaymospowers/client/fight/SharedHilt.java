@@ -19,6 +19,9 @@ public final class SharedHilt {
 		float[] at(float t);
 	}
 
+	/** From here on a move tells where its legs are ({@code KneelWalk.legs}). */
+	public static final int LEGS = 8;
+
 	/**
 	 * What gives: the head's tip and its turn aside (radians), how far it goes up, where the hilt goes (x, y and z), how far the shoulders come up
 	 * and out (pixels), and how far either elbow is turned about the line from its shoulder to its fist (radians).
@@ -31,13 +34,18 @@ public final class SharedHilt {
 	private final int ticks;
 	private final @Nullable Arms arms;
 	private final int[] blows;
+	private final float @Nullable [] across;
 	/** Of every tick, all that gives; null till it's worked out. */
 	private volatile float @Nullable [] table;
 	/** For one that's broken off: how long it stays as it was, and as long again till there's nothing of it. */
 	private final float settles;
 
-	/** {@code blows}: at which ticks it strikes. */
-	public SharedHilt(float end, int[] blows, Arms arms) {
+	/** What a greatsword has across it, its guard, and a hammer, its head, from the hand that holds it (pixels, up the weapon and its edge ahead): far wider than the rest. */
+	public static final float[] GUARD = {-0.5F, 7.5F, -7.0F, 0.5F, 11.8F, 7.0F}, HAMMER = {-1.5F, 4.3F, -3.0F, 1.5F, 10.5F, 3.0F};
+
+	/** {@code blows}: at which ticks it strikes; {@code across}: what the thing in its hands has across it, or null. */
+	public SharedHilt(float end, int[] blows, float @Nullable [] across, Arms arms) {
+		this.across = across;
 		this.arms = arms;
 		this.blows = blows;
 		this.ticks = Mth.ceil(end) + 1;
@@ -47,6 +55,7 @@ public final class SharedHilt {
 	private SharedHilt(float[] as, float settles) {
 		this.arms = null;
 		this.blows = new int[0];
+		this.across = null;
 		this.ticks = 1;
 		this.settles = settles;
 		this.table = as;
@@ -55,7 +64,7 @@ public final class SharedHilt {
 	/** Looks for it: some hundredths of a second for a move. */
 	public void work() {
 		if (this.table == null && this.arms != null) {
-			this.table = new Search(this.arms, this.ticks, this.blows).find();
+			this.table = new Search(this.arms, this.ticks, this.blows, this.across).find();
 		}
 	}
 
@@ -169,9 +178,9 @@ public final class SharedHilt {
 		/** How far each is tried at first, the least and the most of it, how little of it is liked, and how little of a change from one tick to the next. */
 		private static final float[] STEP = {0.105F, 0.105F, 0.25F, 0.4F, 0.4F, 0.4F, 0.3F, 0.25F, 0.175F, 0.175F},
 			LEAST = {-1.31F, -0.785F, 0.0F, -2.0F, -2.0F, -4.0F, 0.0F, 0.0F, -2.6F, -2.6F}, MOST = {0.262F, 0.785F, 1.5F, 2.0F, 4.0F, 4.0F, 2.0F, 1.2F, 2.6F, 2.6F},
-			LITTLE = {0.5F, 0.8F, 0.1F, 0.15F, 0.15F, 0.15F, 0.03F, 0.05F, 0.06F, 0.06F}, SMOOTH = {6.0F, 6.0F, 1.0F, 0.8F, 0.8F, 0.8F, 0.6F, 0.8F, 2.5F, 2.5F};
+			LITTLE = {0.5F, 0.8F, 0.1F, 0.15F, 0.15F, 0.15F, 0.03F, 0.05F, 0.06F, 0.06F}, SMOOTH = {6.0F, 6.0F, 1.0F, 2.5F, 2.5F, 2.5F, 0.6F, 0.8F, 2.5F, 2.5F};
 		/** At a blow the hilt's place is worth so much more. */
-		private static final float STRIKES = 40.0F;
+		private static final float STRIKES = 40.0F, STRIKES_ASIDE = 10.0F;
 		private static final int ROUNDS = 60;
 		/** Where it begins with the arms right up: the head's tip, and the rest. */
 		private static final float BACK = -0.785F, HEAD_UP = 0.8F, DOWN = 1.0F, AHEAD = -3.0F, SHOULDERS_UP = 1.5F, SHOULDERS_OUT = 0.6F;
@@ -179,22 +188,29 @@ public final class SharedHilt {
 		private static final float ARM = 240.0F * 1.6F, NECK = 90.0F * 1.6F, DAMPED = 2.0F * 0.62F;
 		private static final int FINE = 7;
 		/** The head, the chest, both upper arms, a forearm from its elbow down, and a blade from the hand on. */
-		private static final float[] HEAD = {-4, -8, -4, 4, 0, 4}, CHEST = {-4, 0, -2, 4, 12, 2}, FOREARM = {-2, 0, -2, 2, 6, 2}, BLADE = {-0.5F, 2, -1.5F, 0.5F, 24, 1.5F};
+		private static final float[] HEAD = {-4, -8, -4, 4, 0, 4}, HELMET = {-5, -9, -5, 5, 1, 5}, CHEST = {-4, 0, -2, 4, 12, 2}, FOREARM = {-2, 0, -2, 2, 6, 2}, BLADE = {-0.5F, 2, -1.5F, 0.5F, 24, 1.5F},
+			LEG = {-2, 0, -2, 2, 6, 2}, LOW = {-0.5F, -3, -1.2F, 0.5F, 18, 1.2F};
+		private static final float KNEE = 6.0F;
 		private static final float[][] UPPER = {{-3, -2, -2, 1, 4, 2}, {-1, -2, -2, 3, 4, 2}};
 
 		private final float[][] pose, give;
 		private final boolean[] strikes;
-		private final TurnedBox head = new TurnedBox(), chest = new TurnedBox(), blade = new TurnedBox();
+		/** Of every tick both thighs and both shins. */
+		private final TurnedBox[][] legs;
+		private final float @Nullable [] across;
+		private final TurnedBox head = new TurnedBox(), chest = new TurnedBox(), blade = new TurnedBox(), helmet = new TurnedBox();
 		private final TurnedBox[] upper = {new TurnedBox(), new TurnedBox()}, fore = {new TurnedBox(), new TurnedBox()};
 		private final Arm arm = new Arm();
-		private final Quaternionf turn = new Quaternionf();
+		private final Quaternionf turn = new Quaternionf(), aside = new Quaternionf();
 		private final Quaternionf[] keyed = {new Quaternionf(), new Quaternionf()};
 		private final Vector3f at = new Vector3f(), moved = new Vector3f(), by = new Vector3f();
 
-		Search(Arms arms, int ticks, int[] blows) {
+		Search(Arms arms, int ticks, int[] blows, float @Nullable [] across) {
+			this.across = across;
 			this.pose = new float[ticks][];
 			this.give = new float[ticks][COUNT];
 			this.strikes = new boolean[ticks];
+			this.legs = new TurnedBox[ticks][4];
 			this.chest.set(CHEST, 0.0F, 0.0F, 0.0F, this.turn);
 			for (int blow : blows) {
 				for (int t = blow; t <= blow + 1; t++) {
@@ -215,7 +231,18 @@ public final class SharedHilt {
 					now[7] = to[7];
 				}
 				this.pose[t] = now.clone();
+				legs(t, arms.at(t));
 				begin(t);
+			}
+		}
+
+		private void legs(int t, float[] pose) {
+			for (int i = 0; i < 2; i++) {
+				int of = LEGS + 8 * i;
+				Quaternionf thigh = new Quaternionf(pose[of + 3], pose[of + 4], pose[of + 5], pose[of + 6]);
+				this.legs[t][i] = new TurnedBox().set(LEG, pose[of], pose[of + 1], pose[of + 2], thigh);
+				Vector3f knee = thigh.transform(this.at.set(0.0F, KNEE, 0.0F)).add(pose[of], pose[of + 1], pose[of + 2]);
+				this.legs[t][2 + i] = new TurnedBox().set(LEG, knee.x, knee.y, knee.z, thigh.rotateX(pose[of + 7]));
 			}
 		}
 
@@ -257,7 +284,7 @@ public final class SharedHilt {
 
 		private void tick(int t, float fine) {
 			float[] give = this.give[t];
-			float in = in(this.pose[t], give);
+			float in = in(t, give);
 			for (int j = 0; j < COUNT; j++) {
 				float was = give[j], best = was, bestIn = in, least = in + dislike(t, j, was);
 				for (int way = -2; way <= 2; way++) {
@@ -266,7 +293,7 @@ public final class SharedHilt {
 						continue;
 					}
 					give[j] = to;
-					float deep = in(this.pose[t], give), all = deep + dislike(t, j, to);
+					float deep = in(t, give), all = deep + dislike(t, j, to);
 					if (all < least - 1.0E-5F) {
 						least = all;
 						best = to;
@@ -280,12 +307,14 @@ public final class SharedHilt {
 
 		private float dislike(int t, int j, float value) {
 			float before = t > 0 ? this.give[t - 1][j] : 0.0F, after = t < this.give.length - 1 ? this.give[t + 1][j] : value;
-			return LITTLE[j] * value * value * (this.strikes[t] && j >= HILT && j < HILT + 3 ? STRIKES : 1.0F)
+			return LITTLE[j] * value * value * (!this.strikes[t] ? 1.0F : j == HILT ? STRIKES_ASIDE : j == HILT + 1 || j == HILT + 2 ? STRIKES : 1.0F)
 				+ SMOOTH[j] * ((value - before) * (value - before) + (value - after) * (value - after));
 		}
 
 		/** How badly things are in each other. */
-		private float in(float[] pose, float[] give) {
+		private float in(int t, float[] give) {
+			float[] pose = this.pose[t];
+			TurnedBox[] legs = this.legs[t];
 			keyed(pose);
 			this.head.set(HEAD, 0.0F, -give[UP], 0.0F, this.turn.rotationY(give[ASIDE]).rotateX(pose[6] + give[TIP]));
 			this.moved.set(give[HILT], give[HILT + 1], give[HILT + 2]);
@@ -300,12 +329,25 @@ public final class SharedHilt {
 				this.fore[i].set(FOREARM, elbow.x, elbow.y, elbow.z, this.turn.set(this.arm.turn).rotateX(-this.arm.bend));
 				sum += bad(TurnedBox.into(this.head, this.upper[i]), 0.2F) + bad(TurnedBox.into(this.head, this.fore[i]), 0.2F)
 					+ 0.5F * bad(TurnedBox.into(this.chest, this.fore[i]), 0.3F);
+				for (TurnedBox leg : legs) {
+					sum += bad(TurnedBox.into(leg, this.fore[i]), 0.3F);
+				}
 			}
 			this.turn.set(this.keyed[0]).rotateX(-Mth.HALF_PI).rotateY(Mth.PI);
 			Vector3f grip = this.turn.transform(this.at.set(1.0F, 2.0F, -10.0F)).add(-5.0F, 2.0F, 0.0F).add(this.moved);
 			this.blade.set(BLADE, grip.x, grip.y, grip.z, this.turn.rotateX(-pose[7] * Mth.DEG_TO_RAD));
 			sum += bad(TurnedBox.into(this.head, this.blade), 0.1F) + 0.6F * (bad(TurnedBox.into(this.fore[0], this.fore[1]), 0.3F)
 				+ bad(TurnedBox.into(this.upper[0], this.fore[1]), 0.3F) + bad(TurnedBox.into(this.fore[0], this.upper[1]), 0.3F) + bad(lacks, 0.1F));
+			this.blade.set(LOW, grip.x, grip.y, grip.z, this.turn);
+			for (TurnedBox leg : legs) {
+				sum += bad(TurnedBox.into(leg, this.blade), 0.1F);
+			}
+			if (this.across != null) {
+				// (clear of a helmet too)
+				this.helmet.set(HELMET, 0.0F, -give[UP], 0.0F, this.aside.rotationY(give[ASIDE]).rotateX(pose[6] + give[TIP]));
+				this.blade.set(this.across, grip.x, grip.y, grip.z, this.turn);
+				sum += bad(TurnedBox.into(this.helmet, this.blade), 0.1F);
+			}
 			return 4.0F * sum;
 		}
 

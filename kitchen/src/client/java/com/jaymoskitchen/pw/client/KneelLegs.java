@@ -105,7 +105,7 @@ public final class KneelLegs {
 	public static void solve(float hip, float ahead, float high, float lifted, float[] into, int at) {
 		float shin = 0.0F, thigh = 0.0F;
 		for (int i = 0; i < 10; i++) {
-			float leans = Mth.abs(Mth.sin(shin)), down = hip - Math.max(high, THICK * leans - EDGE * (1.0F - leans)) - lifted;
+			float down = hip - Math.max(high, edge(shin)) - lifted;
 			float half = (float) Math.acos(Math.min(1.0F, Mth.sqrt(ahead * ahead + down * down) / (2.0F * HALF)));
 			float way = (float) Mth.atan2(-ahead, down);
 			thigh = way - half;
@@ -114,6 +114,12 @@ public final class KneelLegs {
 		}
 		into[at] = thigh;
 		into[at + 1] = shin - thigh;
+	}
+
+	/** How high over the ground the ankle is of a shin turned by {@code shin} (as the world sees it) that stands on the edge of its sole (model pixels). */
+	static float edge(float shin) {
+		float leans = Mth.abs(Mth.sin(shin));
+		return THICK * leans - EDGE * (1.0F - leans);
 	}
 
 	/** The blocks the body is lowered by with its hips at {@code hip} ({@link #stance}). */
