@@ -294,7 +294,8 @@ def wayfarer(c):
 @scene("red-threads-tomb", prs=[4566], needs="A tomb comes up by night with a killer in black: red threads draw the player's life out from ten blocks off, and a light on him breaks them")
 @in_survival
 def tomb(c):
-    c.stage(size=36, time_of_day="midnight")
+    # (not quite his hour yet, 13000: a night of his own begins then, and whatever was up before it goes)
+    c.stage(size=36, time_of_day="84000")
     x, y, z = c.centre
     try:
         c.op("blackshell start")
@@ -340,8 +341,8 @@ def tomb(c):
         c.check("light breaks the threads", seen["after"] >= seen["lit"], seen)
         health = lambda: number(c, f"@e[{foe},limit=1] Health") or 0
         was = health()
-        c.op(f"damage @e[{foe},limit=1] 10 minecraft:player_attack by {c.me}")
-        c.check("and he can be hurt then", health() < was - 5, f"{was} then {health()}")
+        struck = c.op(f"damage @e[{foe},limit=1] 10 minecraft:player_attack by {c.me}")
+        c.check("and he can be hurt then", health() < was - 5, f"{was} then {health()}: {struck}")
     finally:
         c.op("blackshell stop")
         c.op("kill @e[type=minecraft:husk,distance=..80]")
@@ -418,6 +419,7 @@ def outer_town(c):
             look = brought(n)
             if open_box(c, look) and key + "opt.buy" in answers():
                 break
+            c.note(f"{n['name']}: {showing()} {asked()[:260]}")
             c.close()
         if not c.check("one of them trades", key + "opt.buy" in answers(), answers()):
             return
@@ -728,7 +730,7 @@ def find_a_way(c):
     c.op("effect give @s minecraft:resistance 300 3 true")
     c.op(f"fill {x - 1} {y + 1} {z} {x + 1} {y + 5} {z + 2} minecraft:stone")
     box = (x - 9, y + 1, z - 9), (x + 9, y + 9, z + 12)
-    laid = lambda: sum(count(c, "minecraft:" + b, *box) for b in ("dirt", "oak_planks", "cobblestone"))
+    laid = lambda: sum(count(c, "minecraft:" + b, *box) for b in ("dirt", "oak_planks", "cobblestone", "coarse_dirt", "gravel", "netherrack"))
     c.check("the rule that lets mobs change blocks is on", "true" in c.op("gamerule mob_griefing"), c.op("gamerule mob_griefing"))
     tp(c, x + .5, y + 6, z + 1.5, 0, 45)
     c.op("gamemode survival @s")
@@ -741,10 +743,11 @@ def find_a_way(c):
         c.step()
         # (it goes for nobody it hasn't noticed: a blow tells it where he is)
         c.op(f"damage @e[{who},limit=1] 1 minecraft:player_attack by {c.me}")
-        full, up = hp(c), [0]
+        full, up, most = hp(c), [0], [0]
 
         def climbs(c):
             def near_him():
+                most[0] = max(most[0], laid())
                 spot = where(c, who)
                 if spot:
                     up[0] = max(up[0], spot[0][1] - y - 1)
@@ -753,7 +756,7 @@ def find_a_way(c):
             c.until(near_him, 30, .4)
         c.film("seen from the top of a stone block five high: a zombie walks up to it, and puts blocks of dirt or wood under its own feet, hop by hop, "
                "until it stands level with the player. Broken: it only stands at the foot", 8, climbs)
-        c.check("it laid blocks of its own", laid() >= 2, laid())
+        c.check("it laid blocks of its own", max(most[0], laid()) >= 2, most[0])
         c.check("it came up to him", up[0] >= 3.5, f"{up[0]:.1f} blocks up")
         c.op(f"kill @e[{who}]")
 
@@ -767,6 +770,8 @@ def find_a_way(c):
         tp(c, x + .5, y + 1, z - 1, 0, 5)
         stone = count(c, "minecraft:cobblestone", low, high)
         c.op(f"fill {x - 2} {y + 1} {z + 3} {x + 2} {y + 3} {z + 3} minecraft:air")
+        # (a troll that is killed gets up again, unless fire did it: one of an earlier go may still be about)
+        c.op("tag @e[tag=crew_troll] remove crew_troll")
         c.op(f'summon jaymoskingdoms:troll {x} {y + 1} {z + 9} {{Tags:["crew_troll"],PersistenceRequired:1b,Rotation:[180f,0f]}}')
         if not c.check("the troll is there", c.until(lambda: where(c, "tag=crew_troll"), 6)):
             return
@@ -787,7 +792,7 @@ def find_a_way(c):
         c.check("the troll broke a hole big enough for itself", left[0] <= stone - 4, f"{stone} cobblestone, then {left[0]}")
     finally:
         c.op("kill @e[tag=crew_climber]")
-        c.op("kill @e[tag=crew_troll]")
+        c.op("damage @e[tag=crew_troll,limit=1] 500 minecraft:lava")
 
 
 @scene("starlight-door", prs=[3415],

@@ -63,6 +63,10 @@ public class Peek implements ModInitializer {
 					if (type == null) { c.getSource().sendFailure(Component.literal("nothing is saved as " + id)); return 0; }
 					((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) c.getSource().getPlayerOrException()).removeAttached(type); }
 				c.getSource().sendSuccess(() -> Component.literal("forgotten"), false); return 1; }))));
+		// /crewrested: as if the player it runs as had just slept (he never does, and after two days awake he drops where he stands)
+		CommandRegistrationCallback.EVENT.register((d, a, e) -> d.register(Commands.literal("crewrested").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(c -> {
+			c.getSource().getPlayerOrException().resetStat(net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.TIME_SINCE_REST));
+			c.getSource().sendSuccess(() -> Component.literal("rested"), false); return 1; })));
 		// /crewform <id>: does a weapon form (or "charge") at once as the player it runs as, for a scene about where the move takes them
 		CommandRegistrationCallback.EVENT.register((d, a, e) -> d.register(Commands.literal("crewform").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 			.then(Commands.argument("what", StringArgumentType.word()).executes(c -> form(c.getSource(), StringArgumentType.getString(c, "what"))))));

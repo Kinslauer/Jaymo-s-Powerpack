@@ -209,16 +209,16 @@ def solmeri_grabs(c):
         return
     combat(c)
     grab = lambda: (c.hold(GUARD), time.sleep(.3), c.attack(80), time.sleep(.2), c.let_go(GUARD))
-    # (she wanders and may step aside: aim again each time)
-    arms = lambda: again(c, who) and again(c, who)["dist"] < 1.6 and again(c, who)["pos"][1] > y + 1.3
+    # (the server keeps one who is carried at his feet, and only the picture has her in his arms: another press lets her go)
+    arms = lambda: again(c, who) and math.dist(again(c, who)["pos"][::2], c.state()["pos"][::2]) < .7
     for _ in range(4):
         now = again(c, who)
         if now:
             c.look_at(now); grab()
         if c.until(arms, 2, .2):
             break
-    if c.check("F and left click takes her up in his arms, feet off the floor", arms(), again(c, who)):
-        c.hud(False); c.view("front")
+    if c.check("F and left click takes her up in his arms", arms(), again(c, who)):
+        c.hud(False); c.look(0, 5); c.view("front")
         c.film("seen from the front: a woman lies across his arms, and stays there as he walks. Broken: she stands on the floor again at once, or hangs in the air beside him", 5,
                lambda c: (time.sleep(1), c.key("key.forward", 1500)))
         c.check("she is still in his arms after a walk", arms(), again(c, who))

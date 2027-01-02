@@ -253,7 +253,7 @@ def captive(c):
     try:
         for known, label in ((False, "the captive pleads in words of a strange tongue, then rattles the chains at the player; broken: fluent plain speech from someone whose tongue the player lacks"),
                              (True, "the captive kneels in chains, says they have nowhere to go, and four short answers stand on the right; the first breaks the chains")):
-            c.op("kill @e[type=!player]")
+            c.op("kill @e[type=!player,distance=..80]")
             tongues(c)
             c.op("gamemode survival @s")
             if not known:
