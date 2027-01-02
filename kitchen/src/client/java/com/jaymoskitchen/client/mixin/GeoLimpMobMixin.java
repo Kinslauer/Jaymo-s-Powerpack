@@ -27,6 +27,7 @@ abstract class GeoLimpMobMixin {
 			com.jaymoskitchen.client.ragdoll.BalanceDraw.extract(body, living, partialTicks);
 		}
 		com.jaymoskitchen.client.footing.GeoFooting.extract((GeoEntityRenderer<?, ?>) (Object) this, entity, state);
+		com.jaymoskitchen.client.ragdoll.GeoGround.extract(entity, state);
 	}
 
 	@Inject(method = "adjustRenderPose(Lcom/geckolib/renderer/base/RenderPassInfo;)V", at = @At("TAIL"))
@@ -35,6 +36,7 @@ abstract class GeoLimpMobMixin {
 		com.jaymoskitchen.client.ragdoll.RigMeasure.geo((GeoEntityRenderer<?, ?>) (Object) this, info);
 		com.jaymoskitchen.client.ragdoll.RagdollPose.geo(info);
 		com.jaymoskitchen.client.ragdoll.GeoBalance.legs(info);
+		com.jaymoskitchen.client.ragdoll.GeoGround.apply(info);
 	}
 
 	@Inject(method = "applyRotations", at = @At("HEAD"), cancellable = true)
