@@ -103,6 +103,27 @@ final class ArmClear {
 		return true;
 	}
 
+	/** The furthest two arms are turned off each other, each half of it, and how finely that's looked for (radians). */
+	private static final float CROSS = 40.0F * Mth.DEG_TO_RAD, CLOSER = 1.0F * Mth.DEG_TO_RAD;
+	private final TurnedBox one = new TurnedBox(), other = new TurnedBox();
+	private final Quaternionf first = new Quaternionf(), second = new Quaternionf();
+	private final Vector3f firstOut = new Vector3f(), secondOut = new Vector3f(), down = new Vector3f();
+
+	/** Two arms that go through each other are turned out, both as far, till they only touch. */
+	void cross(Limb one, Limb other) {
+		Vector3f firstOut = toward(one.turn.transform(this.down.set(0, 1, 0)), one.side, 0, 0, this.firstOut),
+			secondOut = toward(other.turn.transform(this.down.set(0, 1, 0)), other.side, 0, 0, this.secondOut);
+		float by = 0.0F;
+		while (by < CROSS && TurnedBox.into(this.one.set(one.box, one.x, one.y, one.z, this.first.rotationAxis(by, firstOut).mul(one.turn)),
+			this.other.set(other.box, other.x, other.y, other.z, this.second.rotationAxis(by, secondOut).mul(other.turn))) > GRAZE) {
+			by += CLOSER;
+		}
+		if (by > 0.0F) {
+			one.turn.set(this.first.rotationAxis(by, firstOut).mul(one.turn));
+			other.turn.set(this.second.rotationAxis(by, secondOut).mul(other.turn));
+		}
+	}
+
 	/** What to turn about to bring an arm that points {@code along} toward a direction. */
 	private static Vector3f toward(Vector3f along, float x, float y, float z, Vector3f into) {
 		Vector3f about = into.set(along).cross(x, y, z);

@@ -16,6 +16,7 @@
 		"FirstPersonModelHandsMixin",
 		"FinisherAvatarRendererMixin",
 		"FinisherItemInHandLayerMixin",
+		"StowedItemInHandLayerMixin",
 		"GrappledInputMixin",
 		"GuardFirstPersonMixin",
 		"GuardKeyHoldMixin",

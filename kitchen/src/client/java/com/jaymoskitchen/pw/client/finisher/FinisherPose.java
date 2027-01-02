@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.finisher;
 
+import com.jaymoskitchen.pw.client.combat.ChinUp;
 import com.jaymoskitchen.pw.client.KneeBend;
 import com.jaymoskitchen.pw.client.KneelLegs;
 import com.jaymoskitchen.pw.client.KneelWalk;
@@ -665,6 +666,9 @@ public final class FinisherPose {
 
 	/** Each move's legs, made once. */
 	private static final Map<Key[], Walk> WALKS = new IdentityHashMap<>();
+	/** How far the chin is up in a move, and so long a move is looked through for it (ticks). */
+	private static final Map<Key[], ChinUp> CHINS = new java.util.WeakHashMap<>();
+	private static final float HELD = 240.0F;
 	/** Fists this near to each other hold the same thing: a hilt, a shaft, a bow and its string (model pixels). */
 	private static final float SHARES = 5.0F;
 	/** A move that steps in less than this is done on the spot (blocks). */
@@ -675,8 +679,8 @@ public final class FinisherPose {
 	private static final float CROUCHED = 10.0F;
 	private static final float PIXEL = 0.9375F / 16.0F;
 
-	/** How a move stands, and whether its two hands hold one thing in it. */
-	private record Walk(KneelWalk legs, boolean shares) {
+	/** How a move stands, and, if its two hands hold one thing in it, how far its chin is up. */
+	private record Walk(KneelWalk legs, @Nullable ChinUp chin) {
 		/** How far ahead of where it began the body is (blocks). */
 		float ahead(float t) {
 			return this.legs.ahead(t) * PIXEL;
@@ -700,7 +704,7 @@ public final class FinisherPose {
 	}
 
 	private static Walk walk(Key[] keys, KneelWalk.@Nullable Strides strides) {
-		int n = keys.length;
+		final int n = keys.length;
 		float[] times = new float[n];
 		float[][] stances = new float[n][];
 		boolean shares = false;
@@ -711,14 +715,17 @@ public final class FinisherPose {
 			Vector3f fist = new Vector3f(-1.0F, 10.0F, 0.0F).rotate(new Quaternionf().rotationZYX(key.raz(), key.ray(), key.rax())).add(-10.0F, 0.0F, 0.0F);
 			shares |= fist.distance(new Vector3f(1.0F, 10.0F, 0.0F).rotate(new Quaternionf().rotationZYX(key.laz(), key.lay(), key.lax()))) < SHARES;
 		}
-		return new Walk(new KneelWalk(times, stances, new float[n], strides), shares);
+		return new Walk(new KneelWalk(times, stances, new float[n], strides), !shares ? null : CHINS.computeIfAbsent(keys, k -> new ChinUp(Math.min(keys[n - 1].t(), HELD), t -> {
+			Key key = sample(keys, t);
+			return new float[] {key.rax(), key.ray(), key.raz(), key.lax(), key.lay(), key.laz(), key.head()};
+		})));
 	}
 
 	/**
 	 * What's drawn: the move's pose at this moment, how far it steps in (blocks), whether the main hand is the right, how its legs stand in
-	 * it at tick {@code t}, and whether both its hands hold one thing.
+	 * it at tick {@code t}, and how far its chin is up if both its hands hold one thing.
 	 */
-	public record Pose(Key key, float step, boolean rightHanded, KneelWalk legs, float t, boolean shares) {
+	public record Pose(Key key, float step, boolean rightHanded, KneelWalk legs, float t, @Nullable ChinUp chin) {
 		/** The held weapon's turn in the hand (degrees, toward the arm's line). */
 		public float grip() {
 			return this.key.grip();
@@ -836,7 +843,7 @@ public final class FinisherPose {
 
 	private static void lay(Avatar entity, AvatarRenderState state, Shown shown, Key[] keys, float t) {
 		state.walkAnimationSpeed = 0.0F;
-		state.setData(KEY, new Pose(sample(keys, t), shown.walk.ahead(t), entity.getMainArm() == HumanoidArm.RIGHT, shown.walk.legs(), t, shown.walk.shares()));
+		state.setData(KEY, new Pose(sample(keys, t), shown.walk.ahead(t), entity.getMainArm() == HumanoidArm.RIGHT, shown.walk.legs(), t, shown.walk.chin()));
 	}
 
 	/** No move now: one that was broken off (a question is over, the downed got up) is stood up from and stepped back from. */

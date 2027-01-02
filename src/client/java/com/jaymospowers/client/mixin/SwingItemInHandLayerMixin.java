@@ -1,5 +1,6 @@
 package com.jaymospowers.client.mixin;
 
+import com.jaymospowers.client.fight.StowedHold;
 import com.jaymospowers.client.fight.SwingPose;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -19,7 +20,8 @@ abstract class SwingItemInHandLayerMixin {
 	@Inject(method = "submitArmWithItem", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$posedBlade(ArmedEntityRenderState state, ItemStackRenderState item, ItemStack stack, HumanoidArm arm, PoseStack poseStack,
 		SubmitNodeCollector collector, int light, CallbackInfo ci) {
-		if (SwingPose.submitItem(state, item, arm, poseStack, collector, light)) {
+		StowedHold.model(poseStack);
+		if (!StowedHold.away(state, arm) && SwingPose.submitItem(state, item, arm, poseStack, collector, light)) {
 			ci.cancel();
 		}
 	}
@@ -30,5 +32,7 @@ abstract class SwingItemInHandLayerMixin {
 	private void jaymospowers$shieldHold(ArmedEntityRenderState state, ItemStackRenderState item, ItemStack stack, HumanoidArm arm, PoseStack poseStack,
 		SubmitNodeCollector collector, int light, CallbackInfo ci) {
 		SwingPose.turnItem(state, item, stack, arm, poseStack);
+		// (or what's put over the back for now)
+		StowedHold.turn(((ItemInHandLayer<?, ?>) (Object) this).getParentModel(), state, item, stack, arm, poseStack);
 	}
 }

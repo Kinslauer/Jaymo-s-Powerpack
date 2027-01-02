@@ -14,6 +14,7 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.player.Player;
@@ -634,7 +635,7 @@ public final class CrawlPose {
 			lower(f, state, ProneTransition.lain(state));
 			track.apply(h, f, 1.6F);
 			ProneTransition.legs(h, state, move);
-			neck(h);
+			neck(h, state);
 			return;
 		}
 		if (!on) {
@@ -838,7 +839,7 @@ public final class CrawlPose {
 			pin(h.rightLeg, f, PoseBlend.RIGHT_LEG, w, sat);
 			pin(h.leftLeg, f, PoseBlend.LEFT_LEG, w, sat);
 		}
-		neck(h);
+		neck(h, state);
 	}
 
 	/** Half the head's width and depth, half the chest's depth, and how deep the one may be in the other (pixels). */
@@ -847,11 +848,46 @@ public final class CrawlPose {
 	private static final org.joml.Quaternionf NECK_TURN = new org.joml.Quaternionf(), CHEST_TURN = new org.joml.Quaternionf();
 	private static final Vector3f NAPE = new Vector3f(), OUT_OF = new Vector3f();
 
+	/** How high a cape's collar lies on the back, and how much less a head over one is tipped back at the most, before it's raised (pixels, radians). */
+	private static final float COLLAR = 1.5F, LESS = 20.0F * Mth.DEG_TO_RAD;
+
 	/** A head tipped far back (on the belly, looking ahead) has its lower edge in the upper back: it's raised off it, as little as does it. */
-	public static void neck(HumanoidModel<?> h) {
+	public static void neck(HumanoidModel<?> h, LivingEntityRenderState state) {
 		if (PosedCopy.of(h)) {
 			return;
 		}
+		float off = CHEST_HALF - NECK_IN;
+		if (h.head.xRot < 0.0F && state instanceof AvatarRenderState avatar && caped(avatar)) {
+			off += COLLAR;
+			float tip = h.head.xRot, less = Math.min(LESS, -tip), in = in(h, off);
+			h.head.xRot = tip + less;
+			if (in <= 0.0F) {
+				h.head.xRot = tip;
+			} else if (in(h, off) <= 0.0F) {
+				float from = 0.0F;
+				for (int i = 0; i < 6; i++) {
+					float half = (from + less) * 0.5F;
+					h.head.xRot = tip + half;
+					if (in(h, off) > 0.0F) {
+						from = half;
+					} else {
+						less = half;
+					}
+				}
+				h.head.xRot = tip + less;
+			}
+		}
+		float in = in(h, off);
+		if (in > 0.0F) {
+			CHEST_TURN.conjugate().transform(OUT_OF.set(0.0F, 0.0F, Math.min(in, CHEST_HALF)));
+			h.head.x += OUT_OF.x;
+			h.head.y += OUT_OF.y;
+			h.head.z += OUT_OF.z;
+		}
+	}
+
+	/** How far the head's lower edge is under {@code off} over the middle of the chest (pixels); {@link #CHEST_TURN} is turned back from it after. */
+	private static float in(HumanoidModel<?> h, float off) {
 		CHEST_TURN.rotationZYX(h.body.zRot, h.body.yRot, h.body.xRot).conjugate();
 		NECK_TURN.rotationZYX(h.head.zRot, h.head.yRot, h.head.xRot);
 		float in = 0.0F;
@@ -859,15 +895,17 @@ public final class CrawlPose {
 			NECK_TURN.transform(NAPE.set(side * HEAD_HALF, 0.0F, HEAD_HALF)).add(h.head.x - h.body.x, h.head.y - h.body.y, h.head.z - h.body.z);
 			CHEST_TURN.transform(NAPE);
 			if (NAPE.y > 0.0F) {
-				in = Math.max(in, CHEST_HALF - NECK_IN - NAPE.z);
+				in = Math.max(in, off - NAPE.z);
 			}
 		}
-		if (in > 0.0F) {
-			CHEST_TURN.conjugate().transform(OUT_OF.set(0.0F, 0.0F, Math.min(in, CHEST_HALF)));
-			h.head.x += OUT_OF.x;
-			h.head.y += OUT_OF.y;
-			h.head.z += OUT_OF.z;
-		}
+		return in;
+	}
+
+	/** Whether a cape lies on its back: its own, a costume's, or one worn in its place. */
+	private static boolean caped(AvatarRenderState state) {
+		com.jaymospowers.costume.CostumeDesign costume = state.getData(com.jaymospowers.client.costume.CostumeClient.KEY);
+		return costume != null && costume.cape() != com.jaymospowers.costume.CostumeDesign.Cape.NONE || state.showCape && state.skin != null && state.skin.cape() != null
+			|| com.jaymospowers.client.baubles.WornLooks.capes(state);
 	}
 
 	/** {@code part} moved {@code t} of the way to where {@code f} has it (laid on by the track's weight {@code w}). */

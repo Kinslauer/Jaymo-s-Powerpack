@@ -89,7 +89,7 @@
   them, and a foot that goes somewhere else is lifted there, one after the other where there's time. A lunge lower than straight legs reach
   bends its knees. Arms raised past the head go round it. (`FinisherPose`, `KneelLegs`, `HeldArms`, `PoseGuard`)
 - **Steps in a finisher take their time**: a foot sets out before the blow it belongs to, about a third of a second for a step, and the knees no longer
-  snap as the move starts or ends. Two hands on one hilt, shaft or bowstring stay on it, even if an arm then touches the head. (`KneelWalk`, `FinisherPose`, `PoseGuard`)
+  snap as the move starts or ends. (`KneelWalk`, `FinisherPose`, `PoseGuard`)
 - **The symbiote's executions** (the thin suit) stand on their feet the same way: no shins in the ground and no sliding, and a leap leaves the ground
   with both feet. The big body keeps its old legs. (`WebExecutionPose`, `WebSuitGrowth`, `KneelWalk`)
 - **A stamp goes up and down on a nearly straight leg**, without the knee folding and opening again on the way, and a body a hair lower than standing keeps its
@@ -128,3 +128,15 @@
 - **In GeckoLib boots** the elbows ease as well when a guard goes up or down; they snapped up to 110 degrees in one frame, as the boots, which have no arms, were asked how the arms
   are bent. (`PoseGuard`, `PoseEase`, `KneeBend`)
 - These last three were checked by numbers outside the game only. The symbiote's held grab and the Darktide moves still use the right arm whichever hand is the main one.
+- **Both hands on one hilt, raised over the head in a finisher**: the arms go up on either side of the head, which was in them and in the blade; for that
+  moment the second hand is further along or off the hilt, and comes back for the blow. Over arms held across the chest the chin goes up, and arms that cross touch and no more. (`ChinUp`, `ArmClear`, `HeldArms`, `PoseGuard`, `FinisherPose`)
+- **Hanging from a ledge or a bar, running up a wall, climbing onto a mount, or carrying someone**: a weapon lies across the back for as long and comes
+  back into the hand after; it stuck through the wall, the ground or the head. It stays the held item all the while. Only things about as long as a short sword and longer, and no shields. (`StowedHold`, `SwingItemInHandLayerMixin`)
+- **Hanging arms** go up beside the head, not into it. (`LedgePose`)
+- **Knees while walking up to a finisher** unfold evenly; a nearly straight leg folded 60 degrees in a frame for a lift of a pixel. (`KneelWalk`)
+- **A fall** leaves the feet where it throws them: after getting up they were pulled back to where they stood before. (`PoseGuard`, `PoseTakeover`)
+- **Boots and leg armour set a little to the side** fold with the knee. (`KneeBend`)
+- **Crawling and getting up**: no frame is left between the two in which the arms lay straight and came back, 100 degrees and more. (`ProneTransition`)
+- **Crawling in a cape**: the head is tipped back a little less and raised off the collar. (`CrawlPose`, `DownedPose`)
+- **Setting off and stopping**, the body sinks until the lower foot is nearly on the ground; it hung in the air for a third of a second. At a steady run nothing changes. (`BodyWeight`)
+- These last ones were worked out and checked by numbers outside the game, or by reading; they weren't seen in the game yet.

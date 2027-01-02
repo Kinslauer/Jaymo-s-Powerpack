@@ -120,64 +120,69 @@ public final class ProneTransition {
 		float now = level.getGameTime();
 		Set<Integer> seen = new HashSet<>();
 		for (Player player : level.players()) {
-			int id = player.getId();
-			seen.add(id);
-			boolean lying = lying(player);
-			boolean was = LYING.contains(id);
-			Float progress = progress(id, now);
-			Float rolled = ROLLED.get(id);
-			if (lying && !was && ON_FEET.contains(id) && progress == null && rolled != null && now - rolled <= ROLL_RECENT
-				&& !com.jaymospowers.freerun.moves.Leap.diving(player)) {
-				// down out of a roll: the slide, from the roll's own (low) eye
-				MOVES.put(id, new Move(now, true, LAST_EYE.getOrDefault(id, player.getEyeHeight(Pose.STANDING)), true));
-			} else if (lying && !was && ON_FEET.contains(id) && !com.jaymospowers.freerun.moves.Leap.diving(player)) {
-				// down from the feet: a crawl that cuts a getting-up short goes on from how far up it got, one from a crouch from
-				// as far into the move's crouch as the body was drawn crouched
-				float from = progress == null ? CROUCH_SHARE * CrouchPose.bendShown(id) : progress;
-				float eye = LAST_EYE.getOrDefault(id, player.getEyeHeight(Pose.STANDING));
-				if (progress == null && from > 0.0F) {
-					// the view starts where the crouch had it: the feet's eye set so the move's own crouch gives that height
-					float g = viewShare(from);
-					float flatEye = player.getEyeHeight(Pose.SWIMMING);
-					eye = g > 0.01F ? flatEye + (eye - flatEye) / g : eye;
-				}
-				MOVES.put(id, new Move(now - from * DOWN_TICKS, true, eye, false));
-			} else if (!lying && was && Crawl.canCrawl(player) && !Downed.isDowned(player)) {
-				float from = progress == null ? 1.0F : progress;
-				Pose up = player.isShiftKeyDown() ? Pose.CROUCHING : Pose.STANDING;
-				MOVES.put(id, new Move(now - (1.0F - from) * UP_TICKS, false, player.getEyeHeight(up), false));
-			} else if (lying != was) {
-				MOVES.remove(id);
-			}
-			Move move = MOVES.get(id);
-			if (move != null && (now - move.start() > move.ticks() + 1.0F
-				|| move.down() != lying || Downed.isDowned(player) || player.isInWater())) {
-				MOVES.remove(id);
-			}
-			if (lying) {
-				LYING.add(id);
-			} else {
-				LYING.remove(id);
-			}
-			// on the feet: standing or crouched on dry land, not sliding (a slide that ends prone is low already); a dodge's
-			// roll counts, as it's drawn upright though its box is low, so a held roll going on into prone goes down gradually
-			Pose pose = player.getPose();
-			if ((pose == Pose.STANDING || pose == Pose.CROUCHING || com.jaymospowers.fight.Dodge.rollingLow(player)) && !player.hasAttached(Slide.SLIDING) && !player.isInWater()
-				&& !com.jaymospowers.freerun.moves.Leap.diving(player)) {
-				ON_FEET.add(id);
-			} else {
-				ON_FEET.remove(id);
-			}
-			LAST_EYE.put(id, player.getEyeHeight());
-			if (com.jaymospowers.fight.Dodge.rollingLow(player)) {
-				ROLLED.put(id, now);
-			}
+			seen.add(player.getId());
+			step(player, now);
 		}
 		ROLLED.keySet().retainAll(seen);
 		MOVES.keySet().retainAll(seen);
 		LYING.retainAll(seen);
 		LAST_EYE.keySet().retainAll(seen);
 		ON_FEET.retainAll(seen);
+	}
+
+	/** What {@code player} does now: a move begun, cut short or done. */
+	private static void step(Player player, float now) {
+		int id = player.getId();
+		boolean lying = lying(player);
+		boolean was = LYING.contains(id);
+		Float progress = progress(id, now);
+		Float rolled = ROLLED.get(id);
+		if (lying && !was && ON_FEET.contains(id) && progress == null && rolled != null && now - rolled <= ROLL_RECENT
+			&& !com.jaymospowers.freerun.moves.Leap.diving(player)) {
+			// down out of a roll: the slide, from the roll's own (low) eye
+			MOVES.put(id, new Move(now, true, LAST_EYE.getOrDefault(id, player.getEyeHeight(Pose.STANDING)), true));
+		} else if (lying && !was && ON_FEET.contains(id) && !com.jaymospowers.freerun.moves.Leap.diving(player)) {
+			// down from the feet: a crawl that cuts a getting-up short goes on from how far up it got, one from a crouch from
+			// as far into the move's crouch as the body was drawn crouched
+			float from = progress == null ? CROUCH_SHARE * CrouchPose.bendShown(id) : progress;
+			float eye = LAST_EYE.getOrDefault(id, player.getEyeHeight(Pose.STANDING));
+			if (progress == null && from > 0.0F) {
+				// the view starts where the crouch had it: the feet's eye set so the move's own crouch gives that height
+				float g = viewShare(from);
+				float flatEye = player.getEyeHeight(Pose.SWIMMING);
+				eye = g > 0.01F ? flatEye + (eye - flatEye) / g : eye;
+			}
+			MOVES.put(id, new Move(now - from * DOWN_TICKS, true, eye, false));
+		} else if (!lying && was && Crawl.canCrawl(player) && !Downed.isDowned(player)) {
+			float from = progress == null ? 1.0F : progress;
+			Pose up = player.isShiftKeyDown() ? Pose.CROUCHING : Pose.STANDING;
+			MOVES.put(id, new Move(now - (1.0F - from) * UP_TICKS, false, player.getEyeHeight(up), false));
+		} else if (lying != was) {
+			MOVES.remove(id);
+		}
+		Move move = MOVES.get(id);
+		if (move != null && (now - move.start() > move.ticks() + 1.0F
+			|| move.down() != lying || Downed.isDowned(player) || player.isInWater())) {
+			MOVES.remove(id);
+		}
+		if (lying) {
+			LYING.add(id);
+		} else {
+			LYING.remove(id);
+		}
+		// on the feet: standing or crouched on dry land, not sliding (a slide that ends prone is low already); a dodge's
+		// roll counts, as it's drawn upright though its box is low, so a held roll going on into prone goes down gradually
+		Pose pose = player.getPose();
+		if ((pose == Pose.STANDING || pose == Pose.CROUCHING || com.jaymospowers.fight.Dodge.rollingLow(player)) && !player.hasAttached(Slide.SLIDING) && !player.isInWater()
+			&& !com.jaymospowers.freerun.moves.Leap.diving(player)) {
+			ON_FEET.add(id);
+		} else {
+			ON_FEET.remove(id);
+		}
+		LAST_EYE.put(id, player.getEyeHeight());
+		if (com.jaymospowers.fight.Dodge.rollingLow(player)) {
+			ROLLED.put(id, now);
+		}
 	}
 
 	/** How far down (0 on the feet, 1 flat) this player's move has them at {@code time}, or null with none under way. */
@@ -206,6 +211,10 @@ public final class ProneTransition {
 
 	/** From {@link CrawlPose#extract}: the move's progress onto the render state. */
 	static void extract(Player player, AvatarRenderState state, float partialTicks) {
+		if (lying(player) != LYING.contains(player.getId())) {
+			// (the word of it may come between two ticks: not a frame is drawn in neither)
+			step(player, player.level().getGameTime());
+		}
 		state.setData(KEY, player.isInWater() ? null : progress(player, partialTicks));
 		state.setData(SLIDE_KEY, sliding(player.getId()) ? Boolean.TRUE : null);
 	}

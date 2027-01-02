@@ -106,7 +106,8 @@ public final class KneeBend {
 		List<ModelPart> parts = all(leg);
 		for (int p = 0; p < parts.size(); p++) {
 			ModelPart part = parts.get(p);
-			if (part != leg && (part.x != 0.0F || part.y != 0.0F || part.z != 0.0F || part.xRot != 0.0F || part.yRot != 0.0F
+			// (a fold ahead or back is the same wherever the part is to the side)
+			if (part != leg && (sideways && part.x != 0.0F || part.y != 0.0F || part.z != 0.0F || part.xRot != 0.0F || part.yRot != 0.0F
 				|| part.zRot != 0.0F)) {
 				continue;
 			}

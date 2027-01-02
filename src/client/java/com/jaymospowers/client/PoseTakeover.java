@@ -280,10 +280,40 @@ public final class PoseTakeover {
 		return false;
 	}
 
+	/** Kitchen's keys of somebody lying limp, and of one getting up from that. */
+	private static final String[][] KITCHEN_FALLS = {{"com.jaymoskitchen.client.ragdoll.RagdollPose", "KEY"}, {"com.jaymoskitchen.client.ragdoll.RisePose", "KEY"}};
+	private static net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<?> @Nullable [] fallKeys;
+
+	/** Whether {@code s} lies limp, or is getting up from that: its feet are where those have them, and not where it stood. */
+	public static boolean fallen(LivingEntityRenderState s) {
+		if (fallKeys == null) {
+			net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<?>[] keys = new net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<?>[KITCHEN_FALLS.length];
+			for (int i = 0; i < keys.length; i++) {
+				try {
+					keys[i] = (net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<?>) Class.forName(KITCHEN_FALLS[i][0]).getField(KITCHEN_FALLS[i][1]).get(null);
+				} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+					// (not in this Kitchen)
+				}
+			}
+			fallKeys = keys;
+		}
+		for (net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<?> key : fallKeys) {
+			if (key != null && s.getData(key) != null) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** Kitchen's keys of somebody dragging or carrying a corpse in both arms, then the one held in a hand. */
 	private static final String[][] KITCHEN_HOLDS = {{"com.jaymoskitchen.client.corpse.DragPose", "KEY"}, {"com.jaymoskitchen.client.corpse.CarryPose", "KEY"},
 		{"com.jaymoskitchen.client.corpse.CarryPose", "ONE_HAND"}};
 	private static net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<?> @Nullable [] holdKeys;
+
+	/** Whether {@code s} has one of Kitchen's corpses in both arms. */
+	public static boolean carriesBoth(LivingEntityRenderState s) {
+		return holding(s, true);
+	}
 
 	/** Whether {@code s} has one of Kitchen's corpses in hand ({@code both}: in both arms). */
 	private static boolean holding(LivingEntityRenderState s, boolean both) {

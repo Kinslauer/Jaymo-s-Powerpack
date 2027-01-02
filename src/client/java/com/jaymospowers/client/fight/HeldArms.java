@@ -341,6 +341,7 @@ final class HeldArms {
 		limb(OTHER, now, LEFT, left, 0.0F);
 		CLEAR.swing(ONE);
 		CLEAR.swing(OTHER);
+		CLEAR.cross(ONE, OTHER);
 		take(now);
 	}
 

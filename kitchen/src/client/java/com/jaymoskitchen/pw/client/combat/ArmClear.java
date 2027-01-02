@@ -51,15 +51,20 @@ public final class ArmClear {
 		if (parts == null || !parts[2].visible && model instanceof IllagerModel<?>) {
 			return; // (an illager's crossed arms are one piece, folded before it)
 		}
-		// (a finisher's hands on one hilt, or on a string, stay there)
 		FinisherPose.Pose finisher = state.getData(FinisherPose.KEY);
-		if (state.getData(BashPose.KEY) == null && (finisher == null || finisher.shares())
+		if (state.getData(BashPose.KEY) == null && finisher == null
 			&& (state instanceof AvatarRenderState avatar ? PoseTakeover.posedOtherwise(avatar) : PoseTakeover.mobPosedOtherwise(state))) {
 			return;
 		}
 		boolean slim = state instanceof AvatarRenderState avatar && avatar.skin != null && avatar.skin.model() == PlayerModelType.SLIM;
+		if (finisher != null && finisher.chin() != null) {
+			parts[0].y -= finisher.chin().at(finisher.t());
+		}
 		clear(parts[0], parts[1], parts[2], 1, slim);
 		clear(parts[0], parts[1], parts[3], -1, slim);
+		if (finisher != null) {
+			apart(parts[2], parts[3], slim);
+		}
 	}
 
 	/** {@code side}: 1 the right arm, -1 the left. */
@@ -81,6 +86,29 @@ public final class ArmClear {
 		}
 		if (by < MOST) {
 			TrunkLean.turn(arm, SWING.rotationAxis(by, way).mul(TrunkLean.read(arm, OWN)));
+		}
+	}
+
+	/** The furthest two arms are turned off each other, each half of it, and how finely that's looked for (radians). */
+	private static final float CROSS = 40.0F * Mth.DEG_TO_RAD, CLOSER = 1.0F * Mth.DEG_TO_RAD;
+	private static final TurnedBox ONE = new TurnedBox(), OTHER = new TurnedBox();
+	private static final Quaternionf RIGHTS = new Quaternionf(), LEFTS = new Quaternionf();
+	private static final Vector3f RIGHT_OUT = new Vector3f(), LEFT_OUT = new Vector3f();
+
+	/** Two arms that go through each other are turned out, both as far, till they only touch. */
+	private static void apart(ModelPart right, ModelPart left, boolean slim) {
+		TrunkLean.read(right, RIGHTS);
+		TrunkLean.read(left, LEFTS);
+		Vector3f rightOut = toward(RIGHTS.transform(ALONG.set(0, 1, 0)), -1, 0, 0, RIGHT_OUT), leftOut = toward(LEFTS.transform(ALONG.set(0, 1, 0)), 1, 0, 0, LEFT_OUT);
+		float[] one = slim ? SLIM_RIGHT : RIGHT, other = slim ? SLIM_LEFT : LEFT;
+		float by = 0.0F;
+		while (by < CROSS && TurnedBox.into(ONE.set(one, right.x, right.y, right.z, SWING.rotationAxis(by, rightOut).mul(RIGHTS)),
+			OTHER.set(other, left.x, left.y, left.z, OWN.rotationAxis(by, leftOut).mul(LEFTS))) > GRAZE) {
+			by += CLOSER;
+		}
+		if (by > 0.0F) {
+			TrunkLean.turn(right, SWING.rotationAxis(by, rightOut).mul(RIGHTS));
+			TrunkLean.turn(left, SWING.rotationAxis(by, leftOut).mul(LEFTS));
 		}
 	}
 

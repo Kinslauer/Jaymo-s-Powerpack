@@ -1,5 +1,7 @@
 package com.jaymoskitchen.pw.client.combat;
 
+import com.jaymoskitchen.client.ragdoll.RagdollPose;
+import com.jaymoskitchen.client.ragdoll.RisePose;
 import com.jaymoskitchen.pw.client.KneeBend;
 import com.jaymoskitchen.pw.client.PoseTakeover;
 import com.jaymoskitchen.pw.client.PosedCopy;
@@ -84,6 +86,12 @@ public final class StepStance {
 		StepClear.Near near = within ? StepClear.near(track, state, poseStack, camera) : null;
 		float passed = state.ageInTicks - track.seen;
 		track.seen = state.ageInTicks;
+		if (state.getData(RagdollPose.KEY) != null || state.getData(RisePose.KEY) != null) {
+			// (its feet are where those have them, and not where it stood)
+			both.feet.leave();
+			track.in[0] = track.in[1] = 0.0F;
+			return;
+		}
 		// (the cheap questions first: what has the body is looked for through every pose there is)
 		boolean may = within && near == null && model instanceof HumanoidModel<?> && state instanceof HumanoidRenderState
 			&& (both.feet.slows(state.walkAnimationSpeed) || both.feet.holds()) && fights(state);

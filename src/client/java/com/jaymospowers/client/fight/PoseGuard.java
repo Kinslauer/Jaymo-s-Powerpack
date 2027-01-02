@@ -404,8 +404,10 @@ public final class PoseGuard {
 		if (clear) {
 			HeldArms.HANDS.plated = com.jaymospowers.client.WornFolds.guarded(state);
 			HeldArms.solve(track.arms, NOW, held ? posed : null, posed, folds, PoseEase.goesOn(track.ease, owner, state.ageInTicks), state.ageInTicks, chest, head, right, leftArm);
-		} else if (near && !folded && !state.isBaby && state.getData(com.jaymospowers.client.finisher.FinisherPose.KEY) instanceof com.jaymospowers.client.finisher.FinisherPose.Pose pose
-			&& !pose.shares()) { // (hands on one hilt, or on a string, stay there)
+		} else if (near && !folded && !state.isBaby && state.getData(com.jaymospowers.client.finisher.FinisherPose.KEY) instanceof com.jaymospowers.client.finisher.FinisherPose.Pose pose) {
+			if (pose.chin() != null) {
+				NOW.at[0].y -= pose.chin().at(pose.t());
+			}
 			HeldArms.apart(NOW, chest, head, right, leftArm);
 		}
 		SOLVED.set(NOW);
@@ -522,6 +524,10 @@ public final class PoseGuard {
 	/** The feet of a body that stands stay where they are on the ground ({@link FootHold}); {@code may}: it can be standing, {@code left}: what is to go of the pose before. */
 	private static void feet(Track track, Model<?> model, HumanoidRenderState state, PoseStack poseStack, CameraRenderState camera, boolean may, float left) {
 		KNEES[0] = KNEES[1] = 0.0F;
+		if (PoseTakeover.fallen(state)) {
+			track.feet.leave();
+			return;
+		}
 		// (one that comes down on its feet has the knees folding for that already)
 		track.feet.steps = !may && any(state, ARMS_FREE)
 			&& !(state.getData(com.jaymospowers.client.finisher.FinisherPose.KEY) instanceof com.jaymospowers.client.finisher.FinisherPose.Pose move && move.lands());

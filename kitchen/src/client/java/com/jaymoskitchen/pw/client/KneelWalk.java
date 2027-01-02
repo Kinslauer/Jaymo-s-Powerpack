@@ -18,8 +18,8 @@ public final class KneelWalk {
 	private static final float LONG = 16.0F;
 	/** The knees give a little on that way, by so much at the hips and within so long (ticks): on straight legs each foot lifted would fold its knee at once. So high a foot goes (model pixels). */
 	private static final float DIPS = 0.3F, DIPS_IN = 3.0F, STRIDE_LIFT = 1.5F;
-	/** A step of that way is so many times as long as its share of it (the other foot sets out before this one is down: no knee is quick enough for one after the other), and in this share of it at either end the foot only goes up, or down. */
-	private static final float OVERLAPS = 2.3F, EARLY = 0.12F;
+	/** A step of that way is so many times as long as its share of it (the other foot sets out before this one is down: no knee is quick enough for one after the other), and in this share of it at either end the foot only goes up, or down, as it does in the first so many ticks of a move. */
+	private static final float OVERLAPS = 2.3F, EARLY = .12F, ROOTED = 1.5F;
 	/** Hips lower than this are a kneel, or as low as one. */
 	private static final float CROUCH = 9.0F;
 	/** From so many ticks between two keys the feet step one after the other; a step takes this long and a drop of the hips this long at least. */
@@ -27,11 +27,15 @@ public final class KneelWalk {
 	/** They're done this long after the key they belong to, if there's too little time before it (ticks). */
 	private static final float LATE = 0.5F, RESTS = 0.5F;
 	/** The legs are the move's own after this (ticks): it sets out from standing, and knees bent before the thighs follow would jump. */
-	private static final float SETTLES = 1.25F;
+	private static final float SETTLES = 0.75F;
 	/** How far a leg reaches from its hip to its ankle (model pixels). */
 	private static final float REACH = 12.0F;
-	/** So many moments of {@link #all} are a tick, this many on each side soften the hips, and so many numbers a moment. */
-	private static final int FINE = 2, SOFT = 1, WIDE = KneelLegs.STANCE + 2;
+	/** So many moments of {@link #all} are a tick, and so many numbers a moment. */
+	private static final int FINE = 2, WIDE = KneelLegs.STANCE + 2;
+	/** What softens the hips and the knees: the most of so many moments on either side, and the middle of so many more. */
+	private static final int NEAR = 1, ROUND = 3;
+	/** Knees this near to each other are the same; a knee folds so far from standing in its first moment, quicker and quicker for so many, and no knee folds further (radians). */
+	private static final float SAME = 0.01F, QUICK = 0.07F, GATHERS = 3.0F, MOST_FOLD = 3.0F;
 	private static final float[] LEG = new float[2];
 	private static final Quaternionf TILT = new Quaternionf(), TURN = new Quaternionf(), WAS = new Quaternionf();
 	private static final Vector3f AT = new Vector3f();
@@ -75,7 +79,7 @@ public final class KneelWalk {
 					int foot = (i + leads) % 2;
 					float step = foot == leads && steps == 3 ? far * 0.5F : far, share = length / steps, middle = start + share * (i + 0.5F);
 					float off = Math.max(start, middle - share * OVERLAPS * 0.5F), down = Math.min(start + length, middle + share * OVERLAPS * 0.5F), early = (down - off) * EARLY;
-					ease(all, foot == 0 ? KneelLegs.RIGHT : KneelLegs.LEFT, off + early, down - early, step);
+					ease(all, foot == 0 ? KneelLegs.RIGHT : KneelLegs.LEFT, Math.max(off + early, Math.min(ROOTED, down - early - STEP)), down - early, step);
 					for (int k = 0; k < n; k++) {
 						float p = Mth.clamp(((float) k / FINE - off) / (down - off), 0.0F, 1.0F);
 						int lift = k * WIDE + KneelLegs.STANCE + foot;
@@ -156,7 +160,8 @@ public final class KneelWalk {
 				float start = blow ? from : Math.max(free[foot], Math.min(off, down + late - STEPS));
 				float done = blow || last ? Math.max(end, start + 1.0F) : Math.max(down, start + STEPS);
 				free[foot] = done;
-				ease(all, leg, start, done, far);
+				float early = blow ? 0.0F : (done - start) * EARLY;
+				ease(all, leg, blow ? start : Math.max(start + early, Math.min(ROOTED, done - early - STEP)), done - early, far);
 				ease(all, leg + 1, start, done, up);
 				for (int k = 0; k < n; k++) {
 					float p = Mth.clamp(((float) k / FINE - start) / (done - start), 0.0F, 1.0F);
@@ -190,25 +195,80 @@ public final class KneelWalk {
 		if (strides != null) {
 			strides.feet(all, n, swings);
 		}
-		// (a planted foot keeps its place: the hips come down to it, and not all at once)
-		float[] least = new float[n], hips = new float[n];
+		// (a planted foot keeps its place: the hips come down to it, and not all at once: a straight leg folds far for a hair's breadth, so it's by the fold)
+		float[] least = new float[n], folds = new float[n];
+		// (a move may begin in a crouch, or end in one)
+		float starts = all[0] < STAND - STEP ? -1.0F : 0.0F, ends = stances[times.length - 1][KneelLegs.HIP] < STAND - STEP ? 2.0F * n : times[times.length - 1] * FINE;
 		for (int k = 0; k < n; k++) {
-			least[k] = Math.min(all[k * WIDE], Math.max(Math.min(reach(all, k, 0), reach(all, k, 1)), CROUCH - STEP));
+			least[k] = fold(Math.min(all[k * WIDE], Math.max(Math.min(reach(all, k, 0), reach(all, k, 1)), CROUCH - STEP)));
 		}
+		soften(least, folds, NEAR, NEAR, 0.5F, starts, ends);
 		for (int k = 0; k < n; k++) {
-			hips[k] = least[k];
-			for (int j = Math.max(0, k - SOFT); j <= Math.min(n - 1, k + SOFT); j++) {
-				hips[k] = Math.min(hips[k], least[j]);
+			// (off the ground there's no fold)
+			all[k * WIDE] = all[k * WIDE] > STAND ? all[k * WIDE] : REACH * Mth.cos(folds[k]);
+		}
+		// (and a foot goes up and comes down no quicker than its knee can: a little sooner, and not so high at first)
+		float[] leg = new float[2];
+		for (int foot = 0; foot < 2; foot++) {
+			for (int k = 0; k < n; k++) {
+				least[k] = knee(all, k, foot, all[k * WIDE + KneelLegs.STANCE + foot], leg);
+			}
+			soften(least, folds, NEAR, ROUND, 1.0F, starts, ends);
+			for (int k = 0; k < n; k++) {
+				if (Mth.abs(folds[k] - least[k]) < SAME) {
+					continue;
+				}
+				float low = 0.0F, high = knee(all, k, foot, 0.0F, leg) >= folds[k] ? 0.0F : LIFT_MOST + STEP;
+				for (int i = 0; i < 9 && high > 0.0F; i++) {
+					float middle = (low + high) * 0.5F;
+					if (knee(all, k, foot, middle, leg) < folds[k]) {
+						low = middle;
+					} else {
+						high = middle;
+					}
+				}
+				all[k * WIDE + KneelLegs.STANCE + foot] = high;
+			}
+		}
+		return all;
+	}
+
+	/**
+	 * {@code from} into {@code to}: the most within {@code most} moments on either side, then the middle of {@code wide} on either side, and no
+	 * more than {@code share} of what a knee folds from standing since the start (unless {@code starts} is below 0) and till {@code ends}.
+	 */
+	private static void soften(float[] from, float[] to, int most, int wide, float share, float starts, float ends) {
+		int n = from.length;
+		float[] near = new float[n];
+		for (int k = 0; k < n; k++) {
+			for (int j = Math.max(0, k - most); j <= Math.min(n - 1, k + most); j++) {
+				near[k] = Math.max(near[k], from[j]);
 			}
 		}
 		for (int k = 0; k < n; k++) {
 			float sum = 0.0F;
-			for (int j = k - SOFT; j <= k + SOFT; j++) {
-				sum += j < 0 ? STAND : hips[Math.min(j, n - 1)];
+			for (int j = k - wide; j <= k + wide; j++) {
+				sum += j < 0 ? 0.0F : near[Math.min(j, n - 1)];
 			}
-			all[k * WIDE] = sum / (2 * SOFT + 1);
+			to[k] = Math.min(sum / (2 * wide + 1), share * Math.min(starts < 0.0F ? MOST_FOLD : quick(k), quick(ends - k)));
 		}
-		return all;
+	}
+
+	/** How far a knee folds from standing in {@code k} moments (radians). */
+	private static float quick(float k) {
+		return k <= 0.0F ? 0.0F : k < GATHERS ? QUICK * k * k : QUICK * GATHERS * (2.0F * k - GATHERS);
+	}
+
+	/** How far a thigh folds (radians) under hips at {@code hip} with its foot under them. */
+	private static float fold(float hip) {
+		return (float) Math.acos(Mth.clamp(hip / REACH, 0.0F, 1.0F));
+	}
+
+	/** How far the knee is bent at moment {@code k} of {@link #walk} with its foot {@code lifted} so high. */
+	private static float knee(float[] all, int k, int foot, float lifted, float[] leg) {
+		int ankle = k * WIDE + (foot == 0 ? KneelLegs.RIGHT : KneelLegs.LEFT);
+		KneelLegs.solve(all[k * WIDE], all[ankle], all[ankle + 1], lifted, leg, 0);
+		return leg[1];
 	}
 
 	/** Whether the leg of a standing body that has its foot {@code ahead} and {@code high} is nearly straight. */

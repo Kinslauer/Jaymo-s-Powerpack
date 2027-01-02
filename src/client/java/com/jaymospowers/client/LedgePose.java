@@ -48,6 +48,8 @@ public final class LedgePose {
 	static final float CLIMB_LEAN_DEGREES = 38.0F;
 	/** Arms up on the edge (radians: straight up is -PI, a little forward toward the wall) and spread apart. */
 	static final float ARM_UP = -2.85F, ARM_SPREAD = 0.2F;
+	/** Hanging they go up beside the head, a little out from it (radians; an arm that's up goes out the other way round from one that's down). */
+	static final float ARM_APART = 0.14F;
 	/** Arms pressing down on the top during the climb, and the knee brought up onto the edge (radians). */
 	static final float ARM_PRESS = -0.45F, KNEE_UP = -1.5F;
 	/** The hands' height over the feet while hanging (blocks): the sway turns about them. */
@@ -209,8 +211,8 @@ public final class LedgePose {
 			float hand = Mth.sin(t * SHUFFLE_RATE);
 			float shuffle = ledge.shuffle();
 			float rightOff = Math.abs(shuffle) * Math.max(0.0F, hand), leftOff = Math.abs(shuffle) * Math.max(0.0F, -hand);
-			set(h.rightArm, ARM_UP + give + jolt + rightOff * SHUFFLE_LIFT, 0.0F, ARM_SPREAD + Math.signum(shuffle) * rightOff * SHUFFLE_REACH);
-			set(h.leftArm, ARM_UP - give + jolt + leftOff * SHUFFLE_LIFT, 0.0F, -ARM_SPREAD + Math.signum(shuffle) * leftOff * SHUFFLE_REACH);
+			set(h.rightArm, ARM_UP + give + jolt + rightOff * SHUFFLE_LIFT, 0.0F, -ARM_APART - Math.signum(shuffle) * rightOff * SHUFFLE_REACH);
+			set(h.leftArm, ARM_UP - give + jolt + leftOff * SHUFFLE_LIFT, 0.0F, ARM_APART - Math.signum(shuffle) * leftOff * SHUFFLE_REACH);
 			set(h.rightLeg, DANGLE * Mth.sin(t * 0.09F) + 0.05F - legs, 0.0F, 0.05F);
 			set(h.leftLeg, DANGLE * Mth.sin(t * 0.09F + 2.1F) - 0.03F - legs * 0.8F, 0.0F, -0.05F);
 			return;
@@ -220,6 +222,9 @@ public final class LedgePose {
 			clip(MANTLE, h.head, "head", p);
 			clip(MANTLE, h.rightArm, "right_arm", p);
 			clip(MANTLE, h.leftArm, "left_arm", p);
+			// (out from the head while they're up, as they are out from the sides once they're down)
+			h.rightArm.zRot *= Mth.cos(h.rightArm.xRot);
+			h.leftArm.zRot *= Mth.cos(h.leftArm.xRot);
 			clip(MANTLE, h.rightLeg, "right_leg", p);
 			clip(MANTLE, h.leftLeg, "left_leg", p);
 			return;
@@ -228,7 +233,7 @@ public final class LedgePose {
 		float pull = smooth(p / 0.55F);
 		float stand = smooth((p - 0.8F) / 0.2F);
 		float arm = Mth.lerp(stand, Mth.lerp(pull, ARM_UP, ARM_PRESS), 0.0F);
-		float spread = Mth.lerp(stand, Mth.lerp(pull, ARM_SPREAD, ARM_SPREAD * 1.6F), 0.05F);
+		float spread = Mth.lerp(stand, Mth.lerp(pull, -ARM_APART, ARM_SPREAD * 1.6F), 0.05F);
 		set(h.rightArm, arm, 0.0F, spread);
 		set(h.leftArm, arm, 0.0F, -spread);
 		// the right knee up onto the edge, then the left after it, both down to stand
@@ -302,7 +307,7 @@ public final class LedgePose {
 		float pull = smooth(p / 0.4F);
 		float reach = smooth((p - 0.45F) / 0.45F);
 		float arm = Mth.lerp(reach, Mth.lerp(pull, ARM_UP, ARM_PRESS), PRONE_REACH);
-		float spread = Mth.lerp(pull, ARM_SPREAD, ARM_SPREAD * 1.6F) * (1.0F - reach) + 0.25F * reach;
+		float spread = Mth.lerp(pull, -ARM_APART, ARM_SPREAD * 1.6F) * (1.0F - reach) + 0.25F * reach;
 		set(h.rightArm, arm, 0.0F, spread);
 		set(h.leftArm, arm, 0.0F, -spread);
 		float knee = smooth((p - 0.2F) / 0.25F) * (1.0F - smooth((p - 0.5F) / 0.35F));
