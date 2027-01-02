@@ -9,6 +9,8 @@ import com.mojang.math.Axis;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.util.Mth;
@@ -46,6 +48,8 @@ public final class ProneTransition {
 	static final float DOWN_TICKS = 13.0F, UP_TICKS = 12.0F;
 	/** The share of the move spent crouching (the rest is the body going down onto the hands, or up off them). */
 	static final float CROUCH_SHARE = 0.3F;
+	/** How far out to its side each leg goes (radians). */
+	private static final float LEGS_OUT = 0.04F;
 	/** The crouch: how far the body sinks (blocks), the lean forward at the hips and the step of the legs (radians). */
 	static final float CROUCH_SINK = 0.18F, CROUCH_LEAN = 0.55F, CROUCH_STEP = 0.5F, CROUCH_KNEEL = 0.35F;
 	/** The arms: reaching down ahead in the crouch, then planted under the shoulders lying flat (radians), and spread. */
@@ -54,6 +58,8 @@ public final class ProneTransition {
 	static final float HEAD_LEVEL = 0.6F;
 	/** Vanilla's crawl, lying flat: the body raised (blocks) and moved back a block along it (swimming tilt and shift). */
 	static final float FLAT_RAISE = 0.3F, FLAT_BACK = 1.0F;
+	/** How far up the body lying flat is drawn: the crawl has it down on the ground. */
+	private static final float LAIN_RAISE = FLAT_RAISE - CrawlPose.GROUND;
 	/** The eye up the body standing (blocks), for how far the view goes with the head. */
 	static final float BODY_EYE = 1.62F;
 	/**
@@ -229,7 +235,7 @@ public final class ProneTransition {
 
 	/**
 	 * After vanilla's {@code setupRotations}: its swimming tilt (and shift) undone, then the body crouched and tipped
-	 * forward about the feet as they slide back, ending (at {@code down} 1) exactly as vanilla lays the crawl.
+	 * forward about the feet as they slide back, ending (at {@code down} 1) where the crawl lies on the ground.
 	 */
 	static void rotate(AvatarRenderState state, PoseStack poseStack, float down) {
 		boolean slide = Boolean.TRUE.equals(state.getData(SLIDE_KEY));
@@ -240,7 +246,7 @@ public final class ProneTransition {
 			poseStack.rotateDegrees(Axis.XP, 90.0F * state.swimAmount);
 		}
 		float c = crouch(down, slide), u = tip(down, slide);
-		poseStack.translate(0.0F, -CROUCH_SINK * c * (1.0F - u) + FLAT_RAISE * u * u, FLAT_BACK * u);
+		poseStack.translate(0.0F, -CROUCH_SINK * c * (1.0F - u) + LAIN_RAISE * u * u, FLAT_BACK * u);
 		poseStack.rotateDegrees(Axis.XP, -90.0F * u);
 	}
 
@@ -250,17 +256,88 @@ public final class ProneTransition {
 	private static final float HALF_LEG = 6.0F, SOLE = 2.0F, UNDER = 0.6F, PIXEL = 15.0F / 16.0F;
 
 	/**
+	 * The feet, going down through a crouch and up again: each goes out behind (or comes in under the hips) in one step of its own, the right one
+	 * from the first of these to the second (of the move, 0 standing), the left one over the other two.
+	 */
+	private static final float[] RIGHT_STEP = {0.3F, 1.0F}, LEFT_STEP = {0.05F, 0.85F};
+	/** How high that step goes (pixels), the share of it at either end in which it only goes up or down, and how soft a leg is about being at full length (pixels). */
+	private static final float STEP_LIFT = 2.5F, STEP_EARLY = 0.18F, SOFT = 2.0F;
+	/** A foot that lies out behind is dragged this far off the ground (pixels); from here on the crawl has the legs (of the move). */
+	private static final float DRAG = 0.8F, CRAWLS = 0.8F;
+	/** The model's feet down it (pixels), and how far under a sole's edge may be. */
+	private static final float FEET = 24.016F, SOLE_UNDER = 0.3F;
+	/** A leg of it: its own pitch, and how far its knee is folded. The render thread's own. */
+	private static final float[] LEG = new float[2];
+
+	/** Where {@code down} has a leg whose hip is at {@code y}, {@code z} of the model, into {@link #LEG}: thigh and shin to its foot. */
+	static float[] leg(float down, boolean right, float y, float z) {
+		float c = crouch(down, false), u = tip(down, false), pitch = u * Mth.HALF_PI, cos = Mth.cos(pitch), sin = Mth.sin(pitch), up = FEET - y;
+		float high = up * cos + z * sin + (-CROUCH_SINK * c * (1.0F - u) + LAIN_RAISE * u * u) * 16.0F / PIXEL, flat = FLAT_BACK * 16.0F / PIXEL, back = flat * u - up * sin + z * cos;
+		float[] step = right ? RIGHT_STEP : LEFT_STEP;
+		float gone = Mth.clamp((down - step[0]) / (step[1] - step[0]), 0.0F, 1.0F);
+		float foot = flat * PoseBlend.smooth(Mth.clamp((gone - STEP_EARLY) / (1.0F - 2.0F * STEP_EARLY), 0.0F, 1.0F)) - back;
+		float lift = STEP_LIFT * Mth.sin(gone * Mth.PI);
+		if (down >= step[1] && step[1] < 1.0F) {
+			lift = Math.max(lift, DRAG * (1.0F - PoseBlend.seg(down, step[1], 1.0F)));
+		}
+		float flatter = 1.0F - PoseBlend.seg(down, CRAWLS, 1.0F), length = 2.0F * HALF_LEG, soft = SOFT * 4.0F * down * (1.0F - down);
+		float shin = 0.0F, thigh = 0.0F, fold = 0.0F;
+		// (the shin's slant takes the foot onto its edge, and that is what stands on the ground)
+		for (int i = 0; i < 3; i++) {
+			float under = high - lift - Math.max(0.0F, SOLE * Mth.abs(Mth.sin(shin)) - SOLE_UNDER) * flatter;
+			float far = Mth.sqrt(under * under + foot * foot), less = length - far;
+			less = (less + Mth.sqrt(less * less + soft * soft)) * 0.5F;
+			fold = less <= 0.0F ? 0.0F : 2.0F * (float) Math.acos(1.0F - less / length);
+			// (out of its reach it lies as far back as it goes)
+			float line = (float) Math.atan2(far > length && under < length ? Mth.sqrt(length * length - under * under) : foot, under);
+			thigh = line - fold * 0.5F;
+			shin = line + fold * 0.5F;
+		}
+		LEG[0] = thigh - pitch;
+		LEG[1] = fold;
+		return LEG;
+	}
+
+	/** Whether the legs step: not in a slide, nor in leggings that don't fold at the knee. */
+	static boolean steps(AvatarRenderState state) {
+		return !Boolean.TRUE.equals(state.getData(SLIDE_KEY)) && !com.jaymospowers.client.fight.PoseGuard.stiffLegs(state);
+	}
+
+	/** After the limbs are laid: the legs where their feet are. */
+	static void legs(HumanoidModel<?> h, AvatarRenderState state, float down) {
+		if (!steps(state)) {
+			return;
+		}
+		float share = 1.0F - PoseBlend.seg(down, CRAWLS, 1.0F);
+		for (int i = 0; i < 2; i++) {
+			ModelPart part = i == 0 ? h.rightLeg : h.leftLeg;
+			part.xRot = Mth.lerp(share, part.xRot, leg(down, i == 0, part.y, part.z)[0]);
+			part.yRot *= 1.0F - share;
+			part.zRot = Mth.lerp(share, part.zRot, i == 0 ? LEGS_OUT : -LEGS_OUT);
+		}
+	}
+
+	/** How far {@code part}, the right or the left leg, is folded on the way down or up (radians). */
+	static float knee(AvatarRenderState state, ModelPart part, boolean right) {
+		Float down = state.getData(KEY);
+		if (down == null) {
+			return 0.0F;
+		}
+		return !steps(state) ? knee(state, part.xRot) : leg(down, right, part.y, part.z)[1] * (1.0F - PoseBlend.seg(down, CRAWLS, 1.0F));
+	}
+
+	/**
 	 * How far a knee gives on the way down (radians) for its foot to stay on the ground instead of going into it as the body sinks:
 	 * {@code thigh} is the leg's own pitch.
 	 */
-	static float knee(AvatarRenderState state, float thigh) {
+	private static float knee(AvatarRenderState state, float thigh) {
 		Float down = state.getData(KEY);
 		if (down == null) {
 			return 0.0F;
 		}
 		boolean slide = Boolean.TRUE.equals(state.getData(SLIDE_KEY));
 		float c = crouch(down, slide), u = tip(down, slide), pitch = u * Mth.HALF_PI;
-		float hip = 2.0F * HALF_LEG * Mth.cos(pitch) + (-CROUCH_SINK * c * (1.0F - u) + FLAT_RAISE * u * u) * 16.0F / PIXEL;
+		float hip = 2.0F * HALF_LEG * Mth.cos(pitch) + (-CROUCH_SINK * c * (1.0F - u) + LAIN_RAISE * u * u) * 16.0F / PIXEL;
 		float above = thigh + pitch, room = hip - HALF_LEG * Mth.cos(above), from = Math.max(0.0F, above), to = Mth.HALF_PI;
 		// (a straight leg folds far for the first bit it sinks: that comes in over the crouch)
 		float share = Mth.sqrt(c);

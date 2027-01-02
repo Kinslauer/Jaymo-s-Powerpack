@@ -50,6 +50,11 @@ final class FootHold {
 			return this.held[0] || this.held[1];
 		}
 
+		/** Whether its feet are seen to. */
+		boolean on() {
+			return !Float.isNaN(this.seen);
+		}
+
 		/** Nothing is asked of it: the next frame that does starts afresh. */
 		void leave() {
 			this.seen = Float.NaN;

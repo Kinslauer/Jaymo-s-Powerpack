@@ -17,7 +17,8 @@
   quarter of a second, and the shaft turned with the wrist. The weapon itself now goes over from one pose to the next, in any hand, and the arms follow it.
 - **Staffs, spears and polearms** went through the trunk, the head or a leg nearly all the time, resting too. They're now turned and moved a little
   out of them, and their ends and a greatsword's tip stay out of a flat floor as a plunge lands. A strike is turned less, to keep pointing where it goes,
-  so a spear still goes into the chest in most of its blows, about half as deep as before. One-handed weapons are turned in the fist the same way.
+  but a spear, a staff or a polearm is moved up to 6 pixels to the side for it, past the hip: a thrust went right through the belly.
+  For a frame or two in a fast sweep it still goes in. One-handed weapons are turned in the fist the same way.
 - **A flinch** no longer pushes an arm into the chest, and what's held or worn flinches along.
 - **Fantasy Armor** takes its wearer's pose (fighting, crawling, downed); it walked on inside it. Nanite suits keep to the corrected arms too.
 - **Going down to crawl or swim**: the arms no longer swing half round through the ground. The game's own swimming stroke turned them over under the pose.
@@ -25,10 +26,11 @@
   weapon points on along the arm, flat; it stood in the ground.
 - **Going down to crawl and getting up**: arms, chest, head and weapon go over to the lying pose on the way, not when it's over; the arms and the
   blade went through the ground first. The knees give as the body sinks, a little at first. At rest the forearms
-  lie beside the face, not in it. A second hand lets go of a long weapon plainly and lies flat.
+  lie beside the face, not in it. A second hand lets go of a long weapon plainly and lies flat. Each foot goes out behind, or comes back under the
+  hips, in one step; they slid along the ground, and a shin whipped round as the body stood. Stiff leggings keep the old way.
 - **Feet stay put**: a player or armed mob that stands keeps each foot where it is on the ground and takes a short step when its pose wants it
   elsewhere. Sneaking no longer pushes the feet along or into the ground: the knees bend for it. Where the body is, and what can hit it, is unchanged.
-  Setting off lets a foot go into the walk without a jump, and a body that turns on the spot steps before its feet cross.
+  Setting off lets a foot go into the walk without a jump, and a body that turns on the spot steps before its feet cross, without the old turning step on top of that.
 - **Sneaking in leggings or boots that don't fold**: the body is drawn bent but no lower; the boots were 2 pixels in the ground and slid.
 - **Armour that doesn't fold at the elbow or knee** is now told by how it's drawn, whichever mod it's from, not by three names: Epic Knights,
   Tinkering plate, Alex's Caves, Alex's Mobs, Chameleon, the hoglin and goat fur and the storm robes' leggings too. The limbs in it stay straight with it.

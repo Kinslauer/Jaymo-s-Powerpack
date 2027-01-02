@@ -633,6 +633,7 @@ public final class CrawlPose {
 			ProneTransition.pose(f, move, Boolean.TRUE.equals(state.getData(ProneTransition.SLIDE_KEY)));
 			lower(f, state, ProneTransition.lain(state));
 			track.apply(h, f, 1.6F);
+			ProneTransition.legs(h, state, move);
 			return;
 		}
 		if (!on) {
@@ -927,7 +928,7 @@ public final class CrawlPose {
 	}
 
 	/** How far vanilla's swimming tilt leaves the belly off the ground (blocks). */
-	private static final float GROUND = 0.16F;
+	static final float GROUND = 0.16F;
 	/** The chest's rise on the elbows, still and crawling; how far down the head follows the look; the arms' reach down for it; the shoulders' turn (radians). */
 	private static final float PROP = 0.38F, PROP_CRAWL = 0.2F, PROP_DOWN = 0.5F, PROP_ARMS = 2.0F, PROP_BLADE = 0.35F;
 
@@ -1058,6 +1059,11 @@ public final class CrawlPose {
 		f.set(PoseBlend.HIP_PITCH, Mth.lerp(w, f.get(PoseBlend.HIP_PITCH), -PROP));
 		f.mix(PoseBlend.HEAD, -Mth.HALF_PI + PROP + Mth.clamp(state.xRot * Mth.DEG_TO_RAD, -GUN_PITCH, PROP_DOWN), 0.0F,
 			-Mth.clamp(state.yRot * Mth.DEG_TO_RAD, -GUN_YAW, GUN_YAW), w);
+	}
+
+	/** Whether someone on the way down into the crawl or up from it takes the steps of that: their feet are seen to. */
+	public static boolean stepping(Object renderState) {
+		return onTheWay(renderState) && ProneTransition.steps((AvatarRenderState) renderState);
 	}
 
 	/** Whether someone is on the way down into the crawl by themselves, or up from it: no hand or foot is at one spot yet. */
@@ -1366,8 +1372,8 @@ public final class CrawlPose {
 			int limp = crawl == null ? 0 : crawl.broken();
 			bendArms(h, state, elbow(state, true) && (limp & Dismember.RIGHT_ARM) == 0 ? fold : 0.0F,
 				elbow(state, false) && (limp & Dismember.LEFT_ARM) == 0 ? -fold : 0.0F);
-			KneeBend.bend(h.rightLeg, ProneTransition.knee(state, h.rightLeg.xRot));
-			KneeBend.bend(h.leftLeg, ProneTransition.knee(state, h.leftLeg.xRot));
+			KneeBend.bend(h.rightLeg, ProneTransition.knee(state, h.rightLeg, true));
+			KneeBend.bend(h.leftLeg, ProneTransition.knee(state, h.leftLeg, false));
 			return;
 		}
 		if (crawl != null && crawl.ground() != null && !crawl.out() && crawl.roll() == null) {

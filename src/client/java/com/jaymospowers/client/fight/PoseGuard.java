@@ -391,7 +391,8 @@ public final class PoseGuard {
 			float bend = posed == null ? 0.0F : i == 0 ? posed.rig.rightLeg.bend : posed.rig.leftLeg.bend;
 			StepClear.leg(track.steps, i, steps, NOW.at[RIGHT + 2 + i], NOW.turn[RIGHT + 2 + i], bend, passed);
 		}
-		feet(track, model, state, poseStack, camera, clear && !state.isPassenger && steps == null && !PoseTakeover.offBalance(state), left);
+		// (going down to crawl and getting up, its feet take the steps of that)
+		feet(track, model, state, poseStack, camera, clear && !CrawlPose.stepping(state) && !state.isPassenger && steps == null && !PoseTakeover.offBalance(state), left);
 		for (int i = 0; i < 2; i++) {
 			HeldArms.stood(track.arms, i, HIPS[i], LEGS[i], NOW.at[RIGHT + 2 + i], NOW.turn[RIGHT + 2 + i], KNEES[i]);
 		}
@@ -494,6 +495,12 @@ public final class PoseGuard {
 				KNEES[i] = FEET.fold[i] - bend;
 			}
 		}
+	}
+
+	/** Whether the feet of the body with that id were kept where they stand when it was last drawn. */
+	public static boolean keepsFeet(int id) {
+		Track track = TRACKS.get(id);
+		return track != null && track.feet.on();
 	}
 
 	/** Whether {@code model} took the body's pose as it stood after all this (so nothing of it is laid on again). */

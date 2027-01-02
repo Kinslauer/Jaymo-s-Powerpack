@@ -116,7 +116,8 @@ public final class BodyAnim {
 		}
 		float ease = Math.min(1.0F, FOOT_EASE * dt);
 		e[0] += (footTarget - e[0]) * ease;
-		float lift = Mth.clamp(Math.abs(footTarget - e[0]) / 10.0F, 0.0F, 1.0F);
+		// (feet that are kept where they stand take their own steps)
+		float lift = com.jaymospowers.client.fight.PoseGuard.keepsFeet(id) ? 0.0F : Mth.clamp(Math.abs(footTarget - e[0]) / 10.0F, 0.0F, 1.0F);
 
 		// the lean into a turn: a sprint round a corner, or a horse round one
 		float leanTarget = 0.0F;

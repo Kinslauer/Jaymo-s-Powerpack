@@ -17,6 +17,8 @@ final class ShaftClear {
 	/** The furthest it's turned and how finely that's looked for (degrees), to how many sides; the furthest it's moved (not at all in a blow), and how finely (pixels). */
 	private static final int ASIDE = 36, LOOK = 6, WAYS = 12;
 	private static final float MOVE = 4.5F, STEP = 1.5F;
+	/** One that reaches further behind the grip than this goes right through whoever thrusts it from the middle: it's moved so far, in a blow too, and it goes past the hip then. */
+	private static final float BUTT = 8.0F, PAST = 6.0F;
 	/** What a pixel in something is worth in degrees of turning, a pixel of moving, and either to somewhere else than it was. */
 	private static final float DEEP = 40.0F, AWAY = 1.5F, OTHER = 0.4F;
 	/** So far it's turned easily (degrees), and in a blow; past that each degree costs so many: a thrust still points where it goes. */
@@ -24,7 +26,7 @@ final class ShaftClear {
 	/** How long it takes to most of a new turn (ticks). */
 	private static final float FOLLOW = 0.45F;
 	/** How fast it's turned (degrees a tick) and moved (pixels a tick) at the most: a blow is never thrown aside. */
-	private static final float TURNS = 9.0F, MOVES = 2.0F;
+	private static final float TURNS = 9.0F, MOVES = 2.5F;
 	/** It isn't looked for anew until this long after the last time (ticks): looking is most of the work. */
 	private static final float OFTEN = 0.9F;
 	/** Nor while nothing has gone further than this since (pixels). */
@@ -142,7 +144,7 @@ final class ShaftClear {
 	}
 
 	/** An arm's reach with what its shoulder gives easily (pixels). */
-	private static final float REACH = 11.0F, NEAR = 4.0F;
+	private static final float REACH = 11.0F, NEAR = 5.5F;
 
 	private final TurnedBox held = new TurnedBox();
 	private final float[] box = new float[6], is = new float[SEEN];
@@ -188,7 +190,7 @@ final class ShaftClear {
 		if (anew || passed > 0.0F) {
 			this.arms = arms;
 			this.easy = blow ? BLOW : EASY;
-			this.most = blow ? 0.0F : MOVE;
+			this.most = reach.behind() > BUTT ? PAST : blow ? 0.0F : MOVE;
 			if ((anew || !(Math.abs(now - track.looked) < OFTEN)) && (stirred(track.stood, grip, blade, reach, body, floor) || anew || track.owed)) {
 				look(track, now, anew, grip, blade, reach, body, floor);
 				track.looked = now;

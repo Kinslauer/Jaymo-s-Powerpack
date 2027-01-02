@@ -275,7 +275,7 @@ public final class SwingAnim {
 		// (a stroke stopping to wait, or going on from there, is the same one: it only eases over what the wire was late by)
 		boolean on = striking && anim.waits && !phase.held() && anim.motion == clip;
 		int blend = phase.held() ? 2 : on ? 1 : fists ? 1 : striking && phase.timed() ? Math.min(5, next.peak() / 2) : striking ? Math.min(next.index() == 0 ? 5 : 4, next.peak() / 3)
-			: clip == Motion.PLUNGE_RECOVERY ? 3 : 2; // (from over the head to the ground: in two ticks that's a jump)
+			: clip == Motion.PLUNGE_RECOVERY ? 4 : 2; // (from over the head to the ground: in fewer ticks that's a jump)
 		anim.transition(clip, tick, phase.elapsed(), phase.elapsed() > 0 && !guarding && !on && !phase.held() ? 0 : blend);
 		anim.ahead = phase.ahead();
 		anim.waits = phase.held();
