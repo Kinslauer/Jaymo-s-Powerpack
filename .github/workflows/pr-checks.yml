@@ -284,8 +284,19 @@ jobs:
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
         run: |
-          sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 libegl1 > /dev/null
-          timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" runClientGameTest --no-daemon --stacktrace
+          sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 libegl1 mesa-vulkan-drivers > /dev/null
+          xvfb-run -a -s "-screen 0 1280x720x24" bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" runClientGameTest --no-daemon --stacktrace &
+          game=$!
+          for i in $(seq 48); do sleep 10; kill -0 $game 2>/dev/null || break; done
+          if kill -0 $game 2>/dev/null; then
+            # eight minutes is a game that has stopped: say what it is waiting for, and how far it came
+            for p in $(pgrep -f devlaunchinjector); do jstack "$p" | grep -A40 -E '^"(Render thread|Server thread|Test thread|main)'; done
+            find . -name '*.png' -path '*screenshots*' | wc -l
+            find . -name latest.log | xargs -r tail -n 60
+            pkill -9 java
+            exit 1
+          fi
+          wait $game
       - name: Show the pictures
         if: always() && steps.changed.outputs.darkscythe == 'true'
         working-directory: ports/dark-scythe

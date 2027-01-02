@@ -24,6 +24,7 @@ public final class ScytheShots implements FabricClientGameTest {
    @Override
    public void runTest(ClientGameTestContext context) {
       context.getInput().resizeWindow(854, 480);
+      context.runOnClient(mc -> mc.options.renderDistance().set(4));
       try (TestSingleplayerContext world = context.worldBuilder().create()) {
          world.getConnection().waitForChunksRender();
          TestServerContext server = world.getServer();
@@ -72,7 +73,8 @@ public final class ScytheShots implements FabricClientGameTest {
          trick(context, server, "d3-front-scythe", BLOW, 4, 1);
          context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
 
-         // the powers
+         // the powers (creative: the great one is ready, and the waits are short)
+         server.runCommand("gamemode creative @a");
          for (int power = 0; power < 4; power++) {
             int slot = power;
             eyes(context, server, 5.0);
@@ -83,9 +85,9 @@ public final class ScytheShots implements FabricClientGameTest {
 
          server.runCommand("kill @e[type=!minecraft:player]");
          context.waitTicks(20);
-         server.runCommand("execute at @a run summon darkscythe:risen ~1.5 ~ ~4 {NoAI:1b}");
-         server.runCommand("execute at @a run summon darkscythe:risen ~-1.5 ~ ~4 {NoAI:1b}");
-         context.waitTicks(30);
+         // (nobody can summon them: they come with the hands, and have climbed out by now)
+         context.getInput().holdKeyFor(o -> SkillKeys.key(2), 12);
+         context.waitTicks(70);
          context.takeScreenshot("f1-risen");
       }
    }

@@ -22,7 +22,8 @@
     "client.PartAccess",
     "client.PlayerAccess",
     "client.PlayerModelMixin",
-    "client.ViewMixin"
+    "client.ViewMixin",
+    "client.WholeBodyMixin"
   ],
   "injectors": {
     "defaultRequire": 1
