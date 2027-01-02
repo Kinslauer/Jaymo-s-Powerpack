@@ -3,11 +3,18 @@
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
  "new": "a4878fa355a01d3e6d6de37af9a9f4ec19de5415",
  "cases": [
-  "g_sneak_fantasy",
-  "w_sneak_epic",
-  "w_greatsword_epic",
-  "w_sneak_immersive",
-  "w_sneak_officer"
+  "h_ignivorus_walk",
+  "h_ignivorus_spin",
+  "h_zephyrus_walk",
+  "h_zephyrus_rise",
+  "h_raevyx_land",
+  "h_raevyx_glide",
+  "h_aether_spin",
+  "h_notus_young"
  ],
- "cases_per_job": 4
+ "cases_per_job": 4,
+ "time": {
+  "rounds": 1,
+  "machines": 1
+ }
 }

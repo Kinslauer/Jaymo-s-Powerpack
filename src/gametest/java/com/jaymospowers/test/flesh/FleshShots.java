@@ -84,7 +84,8 @@ public class FleshShots implements FabricClientGameTest {
 			Mods.set(Mods.call("net.conczin.mca.Config", "getInstance"), "launchIntoDestiny", false);
 		}
 		try (TestSingleplayerContext world = context.worldBuilder().adjustSettings(made -> made.setGenerateStructures(false)).create()) {
-			world.getConnection().waitForChunksRender();
+			this.chunks = () -> world.getConnection().waitForChunksRender();
+			this.chunks.run();
 			Files.createDirectories(this.out);
 			this.server = world.getServer();
 			for (String command : List.of("time set noon", "weather clear", "gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false",
@@ -98,7 +99,11 @@ public class FleshShots implements FabricClientGameTest {
 			// (Kingdoms' towns stand in this world whatever it was made with: well above their roofs then)
 			this.floor = KINGDOMS ? HIGH : this.server.computeOnServer(s -> player(s).getBlockY());
 			if (KINGDOMS) {
-				this.server.runOnServer(s -> Stages.field(player(s).level(), new BlockPos(0, HIGH, 0)));
+				this.server.runOnServer(s -> {
+					Stages.field(player(s).level(), new BlockPos(0, HIGH, 0));
+					player(s).teleportTo(0.5, HIGH, 0.5);
+				});
+				this.drawn();
 			}
 			this.server.runOnServer(s -> FleshBodies.remember(player(s)));
 			context.runOnClient(client -> {
@@ -155,6 +160,14 @@ public class FleshShots implements FabricClientGameTest {
 
 	private static final boolean KINGDOMS = Mods.has("com.jaymoskingdoms.LifeStory");
 
+	private Runnable chunks;
+
+	/** Lets the ground that was just laid come to the client and be drawn: what stands where it isn't yet isn't drawn either. */
+	private void drawn() {
+		this.context.waitTicks(10);
+		this.chunks.run();
+	}
+
 	/** How high a set stands in a world with Kingdoms' towns. */
 	private static final int HIGH = 150;
 
@@ -209,6 +222,9 @@ public class FleshShots implements FabricClientGameTest {
 			this.server.runOnServer(s -> Stages.field(me[0].level(), at));
 		}
 		this.server.runOnServer(s -> Stages.build(me[0].level(), at, text(one, "ground", "flat")));
+		if (KINGDOMS) {
+			this.drawn();
+		}
 		final double top = this.server.computeOnServer(s -> Stages.top(me[0].level(), at.getX() + 0.5, at.getZ() + 0.5, at.getY() + 8));
 		final Vec3 stand = new Vec3(at.getX() + 0.5, top, at.getZ() + 0.5);
 		final JsonObject shover = one.has("shover") ? one.getAsJsonObject("shover") : null;

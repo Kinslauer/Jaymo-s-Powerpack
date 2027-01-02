@@ -24,3 +24,10 @@ for ((round = 0; round < $1; round++)); do
     n=$((n + 1))
   done
 done
+# Once more each with the JVM's own recorder on, for where the time goes; these don't count for the times.
+for side in old new; do
+  rm -rf tools/flesh/rig/run; mkdir -p "out/where/$side"
+  FLESH_JFR="$PWD/out/where/$side.jfr" FLESH_MODS="$PWD/play/$side" FLESH_OUT="$PWD/out/where/$side" xvfb-run -a -s "-screen 0 1280x1024x24" sh ./gradlew -p tools/flesh/rig runFilm --no-daemon --stacktrace > "out/where/$side/log.txt" 2>&1 || { tail -n 80 "out/where/$side/log.txt"; exit 1; }
+  ls -la "out/where/$side.jfr"
+  jfr print --stack-depth 96 --events jdk.ExecutionSample,jdk.ObjectAllocationSample "out/where/$side.jfr" | gzip > "out/where/$side.txt.gz"; rm "out/where/$side.jfr"
+done

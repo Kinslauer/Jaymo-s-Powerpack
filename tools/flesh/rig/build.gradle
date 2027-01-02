@@ -66,6 +66,11 @@ loom {
 			source sourceSets.main
 			runDir "run"
 			vmArg "-Xmx5G"
+			// (where the time goes: see time_runs.sh)
+			if (System.getenv("FLESH_JFR")) {
+				vmArg "-XX:StartFlightRecording=settings=profile,maxsize=400m,dumponexit=true,filename=" + System.getenv("FLESH_JFR")
+				vmArg "-XX:FlightRecorderOptions=stackdepth=96"
+			}
 			// (the name decides the skin: the same on every film)
 			programArgs "--username", "FleshFilm"
 			property "fabric.client.gametest"
