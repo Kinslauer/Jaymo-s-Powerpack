@@ -33652,3 +33652,11 @@ With Complementary on, a lighthouse's beam was drawn as two solid pale tubes: th
 - **Guards and encounter fighters keep their weapon in hand when you walk up to them.** Idle villagers show a player their trades and empty their hand to do it, and armed ones did too: now and then one put his sword away just before a fight and came at you with bare hands (`ShowTradesWeaponMixin`, `BetterCombatBridge.keepsWeapon`). Both are checked by the game test `heLetsYouDraw`, which the old code fails every time.
 - **The full moon festival keeps its people.** Everybody out under the sky at night is sent indoors, and that took dancers off the ring and kept others from coming: somebody called out of bed three times while they were "going in" was left asleep all night. People at the festival stay till it's over, those only on their way in for the night come along, and one with no bed isn't sent off to the tavern meanwhile (`TakeCover`, `MoonFestival`, `HomelessNights`, with a game test).
 - Found by AI players filming the pack. Built; what was played again is said in the pull request.
+
+## 0.28.89 (2027-01-02): Baskets, fishing nets and a boiling pot for the shore (#4670)
+
+- **Basket** (Feudal Chronicles' basket, with its models and art, by permission): 4 from a composter. Up to four stack on one block, as candles do; breaking the pile gives them all back.
+- **Fishing net**: a thin net two blocks tall that hangs across the way you face. Placing it hangs the top too, so it needs room; breaking either half takes the whole net, which drops once. 1 from string between 5 sticks.
+- **Boiling pot**: an iron pot that cooks fish and meat as a smoker does (same fuel, speed and screen, headed Boiling Pot). Put it on the ground and it stands on its legs; put it on the underside of a block and it hangs from it. Either way it falls if what holds it goes. 1 from a chain over a smoker over a water bucket.
+- **The fisheries** now hang a net on their drying rack, keep a pile of baskets by the chest and sometimes a pot by the wall (not in classic villages).
+- Fixed from Feudal's models: eight hidden faces of the pot had no texture and would have drawn the missing-texture pattern.
