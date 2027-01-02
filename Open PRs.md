@@ -1,19 +1,19 @@
 ---
-updated: 2027-01-01 23:33
+updated: 2027-01-01 23:47
 ---
 # Open PRs
 
-3 open, as of 2027-01-01 23:33. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+3 open, as of 2027-01-01 23:47. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4642](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4642) The old fight features are back: lunge, circling, stepping back, punishing, flinching, losing heart (draft)
 - **Branch:** `claude/closing-lunge` · **Updated:** 2027-01-02 (today)
-- **Checks:** ❌ failing: Nanite game tests
+- **Checks:** ⏳ 2 of 11 running
 - **Agent:** no agent note
 
 ## [#4643](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4643) A shoved person catches their balance, and a broken posture staggers instead of flooring (draft)
 - **Branch:** `claude/bodies-like-flesh` · **Updated:** 2027-01-02 (today)
-- **Checks:** ⏳ 8 of 9 running
+- **Checks:** ⏳ 4 of 9 running
 - **Agent:** no agent note
 
 ## [#4670](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4670) Baskets, fishing nets and a boiling pot for the shore (fg-nets) (draft)
