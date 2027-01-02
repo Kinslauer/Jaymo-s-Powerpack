@@ -1,0 +1,15 @@
+{
+  "entity.jaymoskingdoms.songbird": "Songbird",
+  "item.jaymoskingdoms.songbird_spawn_egg": "Songbird Spawn Egg",
+  "entity.jaymoskingdoms.songbird.redstart": "Redstart",
+  "subtitles.jaymoskingdoms.songbird.redstart": "Redstart sings",
+  "entity.jaymoskingdoms.songbird.flycatcher": "Flycatcher",
+  "subtitles.jaymoskingdoms.songbird.flycatcher": "Flycatcher sings",
+  "entity.jaymoskingdoms.songbird.white_eye": "White-Eye",
+  "subtitles.jaymoskingdoms.songbird.white_eye": "White-Eye sings",
+  "entity.jaymoskingdoms.songbird.oriole": "Oriole",
+  "subtitles.jaymoskingdoms.songbird.oriole": "Oriole sings",
+  "entity.jaymoskingdoms.songbird.tit": "Long-Tailed Tit",
+  "subtitles.jaymoskingdoms.songbird.tit": "Long-Tailed Tit sings",
+  "subtitles.jaymoskingdoms.songbird.hurt": "Songbird hurts"
+}

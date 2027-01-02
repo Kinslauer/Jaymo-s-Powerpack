@@ -58,7 +58,7 @@ import org.jspecify.annotations.Nullable;
  * to scrub.</li>
  * </ul>
  */
-final class WildYear {
+public final class WildYear {
 	static final int STEP_EVERY = 20;
 	static final double RUT_RIVAL = 10.0, RUT_ANGRY = 6.0, CHARGE_REACH = 2.2, CHARGE_PACE = 1.6;
 	static final float RUT_SHOVE = 1.0F, CHARGE_BLOW = 4.0F;
@@ -341,7 +341,7 @@ final class WildYear {
 	}
 
 	/** {@code m} has stripped the bush at {@code pos}: it may carry its seeds. */
-	static void ate(Mob m, BlockPos pos) {
+	public static void ate(Mob m, BlockPos pos) {
 		BERRIES.put(m, pos.immutable());
 		BERRY_AT.put(m, m.level().getGameTime());
 	}

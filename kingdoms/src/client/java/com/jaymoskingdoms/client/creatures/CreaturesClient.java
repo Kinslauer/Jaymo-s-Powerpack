@@ -36,6 +36,7 @@ public final class CreaturesClient {
 		creature(com.jaymoskingdoms.blossomland.BlossomAnimals.SHRINE_DEER, "shrine_deer", 0.4F, -1, -1, false);
 		creature(com.jaymoskingdoms.blossomland.BlossomAnimals.RACCOON_DOG, "raccoon_dog", 0.3F, -1, -1, false);
 		creature(com.jaymoskingdoms.blossomland.BlossomAnimals.SEROW, "serow", 0.5F, -1, -1, false);
+		creature(com.jaymoskingdoms.blossomland.BlossomAnimals.SONGBIRD, "songbird", 0.15F, -1, com.jaymoskingdoms.blossomland.Songbird.FLYING, false);
 		creature(com.jaymoskingdoms.blossomland.BlossomAnimals.HORNET, "hornet", 0.1F, -1, 0, false);
 		creature(com.jaymoskingdoms.blossomland.BlossomAnimals.SALAMANDER, "giant_salamander", 0.5F, -1, -1, false);
 		// the wild goose: it flaps in flight, its neck out ahead
