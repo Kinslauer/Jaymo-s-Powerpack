@@ -1,33 +1,13 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "1f50816b8ef67c01e7bf1075edac636985cd0517",
+ "new": "a4878fa355a01d3e6d6de37af9a9f4ec19de5415",
  "cases": [
-  "g_walk_stop",
-  "g_turn_spot",
-  "g_sneak_bare",
   "g_sneak_fantasy",
-  "g_crawl_bare",
-  "g_crawl_sword",
-  "e_spear_level",
-  "e_staff_level",
-  "e_hammer_level",
-  "e_fantasy_sword",
-  "e_fantasy_greatsword",
-  "k_gorgetick_walk",
-  "k_duskstrider_walk",
-  "k_shardback_walk",
-  "k_shard_skitterer_walk",
-  "k_cyclops_walk",
-  "k_bogre_walk",
-  "k_fog_wight_walk",
-  "k_grave_brute_walk",
-  "k_bone_burrower_walk",
-  "k_android_mech_walk",
-  "k_cyclops_blow",
-  "k_minotaur_blow",
-  "k_grave_brute_blow",
-  "k_nehemoth_blow"
+  "w_sneak_epic",
+  "w_greatsword_epic",
+  "w_sneak_immersive",
+  "w_sneak_officer"
  ],
- "cases_per_job": 3
+ "cases_per_job": 4
 }

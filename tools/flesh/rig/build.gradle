@@ -18,8 +18,9 @@ repositories {
 // Mods a set of cases needs beside what the filmed version is built with, the same files as the pack's (build.gradle). Each
 // film job gets them from their own sites: some may not be passed on, so they're never kept with our jars.
 def extras = [
-	// (GeckoLib armour, on its wearer's pose)
-	worn: ["maven.modrinth:fantasy_armor:4VFDvfvz"],
+	// (armour that draws its own model, and what it needs)
+	worn: ["maven.modrinth:fantasy_armor:4VFDvfvz", "maven.modrinth:epic-knights-shields-armor-and-weapons:Z7zQJhDS", "maven.modrinth:immersive-armors:tHoXDaqe",
+		"maven.modrinth:architectury-api:22.0.5+fabric", "maven.modrinth:cloth-config:26.3.159+fabric"],
 	// (the 3D hair Kingdoms puts on people)
 	all: ["curse.maven:immersive-hair-growth-1810536:9738266"],
 	// (animals the census counts)
