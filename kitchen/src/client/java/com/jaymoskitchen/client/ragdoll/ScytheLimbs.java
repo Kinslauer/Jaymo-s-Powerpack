@@ -29,6 +29,8 @@ public final class ScytheLimbs {
 	/** The right and left arm, the right and left leg: those taken from that mod, and how much of its bend is still to be drawn. */
 	private static final ModelPart[] TAKEN = new ModelPart[4];
 	private static final float[] LEFT = new float[4];
+	/** How far that mod had each of the four bent before anything was taken from it. */
+	private static final float[] BENT = new float[4];
 	/** The same four while a piece of the suit is drawn, and how our poses fold them. */
 	private static final ModelPart[] LIMBS = new ModelPart[4];
 	private static final float[] FOLDS = new float[4];
@@ -87,6 +89,7 @@ public final class ScytheLimbs {
 		for (int i = 0; i < 4; i++) {
 			ModelPart limb = limb(body, i);
 			float angle = angle(limb), own = angle == 0.0F ? 1.0F : own(render, i);
+			BENT[i] = angle;
 			if (own < 1.0F) {
 				set(limb, 0.0F, 0.0F);
 				TAKEN[i] = limb;
@@ -99,8 +102,13 @@ public final class ScytheLimbs {
 		return state.getData(RagdollPose.KEY) != null || state.getData(RisePose.KEY) != null || state.getData(BalanceDraw.KEY) != null;
 	}
 
+	/** How far that mod bent the right or the left elbow of the body {@link #take} was last asked about. */
+	static float bent(boolean right) {
+		return BENT[right ? 0 : 1];
+	}
+
 	/** How much of limb {@code i} (0 to 1) is left to the pose under ours. */
-	private static float own(EntityRenderState state, int i) {
+	static float own(EntityRenderState state, int i) {
 		RisePose.Frame rise = state.getData(RisePose.KEY);
 		if (rise != null) {
 			return i < 2 ? RisePose.back(rise) : BalanceDraw.smooth((rise.up() - RisePose.LEGS_BACK) / (1.0F - RisePose.LEGS_BACK));
@@ -225,7 +233,7 @@ public final class ScytheLimbs {
 		}
 	}
 
-	private static void keep(HumanoidModel<?> body, boolean back) {
+	static void keep(HumanoidModel<?> body, boolean back) {
 		for (int i = 0; i < 6; i++) {
 			ModelPart part = i == 4 ? body.head : i == 5 ? body.body : limb(body, i);
 			int at = i * 9;

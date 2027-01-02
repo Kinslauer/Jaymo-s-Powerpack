@@ -6,3 +6,4 @@
 - `ScytheLimbs`, `LimbFolds`, `ScytheLimbsMixin`, `ScytheLimbsFoldMixin`, `ScytheLimbsLayersMixin`, `ScytheSuitMixin`, `ScytheBendMixin`.
 - Compiled only; not yet seen in the game.
 - **Walking, running and striking** with it too: legs both mods bent went missing. (`ScytheBend`, `KneeBend`)
+- The Dark Scythe stays in the hand of whoever holds it as they go limp and get up again, and lies on the ground instead of standing in it.
