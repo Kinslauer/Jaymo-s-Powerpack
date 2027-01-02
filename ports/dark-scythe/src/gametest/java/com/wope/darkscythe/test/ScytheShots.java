@@ -54,7 +54,7 @@ public final class ScytheShots implements FabricClientGameTest {
             server.runCommand("item replace entity @a armor." + piece[0] + " with darkscythe:death_" + piece[1]);
          }
 
-         trick(context, server, "c1-jab", BLOW, 3, 1);
+         trick(context, server, "c1-jab", BLOW, 6, 1);
          trick(context, server, "c2-kick", BLOW + 3, 7, 1);
          server.runCommand("item replace entity @a armor.legs with minecraft:air");
          server.runCommand("item replace entity @a armor.feet with minecraft:air");
@@ -67,10 +67,10 @@ public final class ScytheShots implements FabricClientGameTest {
          server.runCommand("item replace entity @a armor.legs with darkscythe:death_leggings");
          server.runCommand("item replace entity @a armor.feet with darkscythe:death_boots");
          context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
-         trick(context, server, "d1-front-kick", BLOW + 3, 4, 1);
-         trick(context, server, "d2-front-flip", HOP, 4, 3);
+         front(context, server, "d1-front-kick", BLOW + 3, 4, 1);
+         front(context, server, "d2-front-flip", HOP, 4, 3);
          server.runCommand("item replace entity @a weapon.mainhand with darkscythe:dark_scythe");
-         trick(context, server, "d3-front-scythe", BLOW, 4, 1);
+         front(context, server, "d3-front-scythe", BLOW, 4, 1);
          context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
 
          // the powers (creative: the great one is ready, and the waits are short)
@@ -80,6 +80,17 @@ public final class ScytheShots implements FabricClientGameTest {
             eyes(context, server, 5.0);
             context.getInput().holdKeyFor(o -> SkillKeys.key(slot), power == 2 ? 12 : 1);
             frames(context, "e" + (power + 1) + "-power", power == 3 ? 6 : 5, power == 3 ? 12 : 6);
+            if (power == 3 && !context.computeOnClient(mc -> mc.player.isPassenger())) {
+               throw new AssertionError("the giant carries nobody");
+            }
+            if (power == 3) {
+               // he strikes at a click, and then the last hour
+               context.getInput().pressKey(o -> o.keyAttack);
+               frames(context, "e5-giant", 4, 10);
+               context.waitTicks(20);
+               context.getInput().holdKeyFor(o -> SkillKeys.key(slot), 1);
+               frames(context, "e6-hour", 6, 11);
+            }
             context.waitTicks(20);
          }
 
@@ -101,8 +112,17 @@ public final class ScytheShots implements FabricClientGameTest {
       context.waitTicks(12);
    }
 
+   /** With whoever is struck out of the way, behind one's back. */
+   private static void front(ClientGameTestContext context, TestServerContext server, String name, int kind, int shots, int apart) {
+      does(context, server, -6.0, name, kind, shots, apart);
+   }
+
    private static void trick(ClientGameTestContext context, TestServerContext server, String name, int kind, int shots, int apart) {
-      eyes(context, server, 2.6);
+      does(context, server, 2.6, name, kind, shots, apart);
+   }
+
+   private static void does(ClientGameTestContext context, TestServerContext server, double away, String name, int kind, int shots, int apart) {
+      eyes(context, server, away);
       context.runOnClient(mc -> Fighters.seen(mc.player.getId(), kind, 0.0, 1.0));
       frames(context, name, shots, apart);
       context.waitTicks(20);

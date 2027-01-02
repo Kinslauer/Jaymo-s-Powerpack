@@ -26,6 +26,7 @@ public final class DeathWorld {
    private DeathWorld() {
    }
 
+   /** Never saved: {@code Servant} sees to that, as the game lets nobody ride a kind that says so here. */
    private static <T extends Servant> EntityType<T> servant(String name, EntityType.EntityFactory<T> of, float wide, float high, int often) {
       ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, Core.rl(name));
       return Registry.register(
@@ -35,7 +36,6 @@ public final class DeathWorld {
             .sized(wide, high)
             .clientTrackingRange(10)
             .updateInterval(often)
-            .noSave()
             .noSummon()
             .noLootTable()
             .fireImmune()
