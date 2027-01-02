@@ -3,10 +3,9 @@
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
  "new": "053043d70302a97a179b4a5acef5aeef8998b48f",
  "cases": [
-  "g_folk_shove",
-  "g_folk_limp",
-  "g_folk_stays_up",
-  "g_child_stays_up"
+  "g_sprint_bare",
+  "g_sprint_sword",
+  "g_wyrm_leap"
  ],
- "cases_per_job": 2
+ "cases_per_job": 3
 }
