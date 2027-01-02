@@ -971,8 +971,12 @@ public final class RagdollPose {
 			}
 		}
 		Vector3f up = Scratch.vec(body.m01(), -body.m11(), -body.m21());
+		Quaternionf[] out = Scratch.five();
 		for (int n = 0; n < 2; n++) {
-			Quaternionf[] out = {turns[0], Scratch.turn(turns[1]), Scratch.turn(turns[2]), Scratch.turn(turns[3]), Scratch.turn(turns[4])};
+			out[0] = turns[0];
+			for (int l = 1; l < 5; l++) {
+				out[l] = Scratch.turn(turns[l]);
+			}
 			if (Apart.push(root, out, folds, up, true)) {
 				for (int l = 1; l < 5; l++) {
 					turns[l].slerp(out[l], settles);
@@ -1019,7 +1023,7 @@ public final class RagdollPose {
 		// (but for arms still on their way from where the balance had them: those aren't drawn turned so)
 		outsKnown = armsWere == null || rolls <= 0.0F;
 		if (deep > 0.0F) {
-			body.m31(body.m31() + Math.min(deep, LIFTS * size) * settles);
+			body.m31(body.m31() + Math.min(deep, RAISED * size) * settles);
 		}
 	}
 
@@ -1059,6 +1063,8 @@ public final class RagdollPose {
 	private static final float PROPS = 4.0F;
 	/** Nor the whole body further than this (pixels). */
 	private static final float LIFTS = 5.0F;
+	/** Nor a person, who may lie on an arm whose shoulder is drawn out of the trunk, further than this (pixels). */
+	private static final float RAISED = 7.0F;
 
 	/**
 	 * The physics knows a head as a ball, so a big nose goes into the ground under a body lying on its face. Such a head lies on
@@ -1160,9 +1166,12 @@ public final class RagdollPose {
 		java.util.Set<String> spine = chain != null ? ChainSpine.apply(root, body, looseScale, chain) : null;
 		// (humanoids only when their arms aren't the ones the ragdoll knows: a modded brute's, a villager's folded arms)
 		if (loose != null && (shape != RagdollRig.Shape.HUMANOID || find(root, "right_arm") == null)) {
-			java.util.Set<String> skip = new java.util.HashSet<>();
-			for (Limb limb : limbs) {
-				skip.add(limb.part);
+			java.util.Set<String> skip = limbs == QUADRUPED ? BEASTS : new java.util.HashSet<>();
+			if (skip == BEASTS && (stands != null || curl > 0.0F || spine != null)) {
+				skip = new java.util.HashSet<>(BEASTS);
+			}
+			for (int l = 0; l < limbs.length && skip != BEASTS; l++) {
+				skip.add(limbs[l].part);
 			}
 			for (int l = 0; stands != null && l < limbs.length; l++) {
 				if (stands[l] != null && find(root, limbs[l].part) == null) {
@@ -1192,6 +1201,10 @@ public final class RagdollPose {
 			}
 		}
 	}
+
+	/** The parts of one on four legs that are posed as limbs: no others are, with vanilla's names for them. */
+	private static final java.util.Set<String> BEASTS = java.util.Arrays.stream(QUADRUPED).map(limb -> limb.part)
+		.collect(java.util.stream.Collectors.toUnmodifiableSet());
 
 	/** {@code part} posed as {@code as} is. */
 	private static void over(ModelPart part, ModelPart as) {

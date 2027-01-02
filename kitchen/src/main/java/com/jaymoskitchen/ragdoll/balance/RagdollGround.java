@@ -15,6 +15,7 @@ public final class RagdollGround implements Ground {
 	/** More blocks than this aren't all read: which are left out goes by more than the blocks the bounds are in. */
 	private static final long MOST = 4096;
 	private int x0, y0, z0, x1, y1, z1, age = KEEPS;
+	private long reading;
 
 	public RagdollGround(RagdollWorld world) {
 		this.world = world;
@@ -23,6 +24,21 @@ public final class RagdollGround implements Ground {
 	/** What it has read counts no more: for a body at rest, which doesn't ask, so that it starts out on the blocks there are then. */
 	public void forget() {
 		age = KEEPS;
+	}
+
+	@Override
+	public long reading() {
+		return reading;
+	}
+
+	@Override
+	public boolean keeps(long reading, double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
+		boolean same = reading == this.reading && age + 1 < KEEPS && Math.floor(minX) == x0 && Math.floor(minY) == y0 && Math.floor(minZ) == z0 && Math.floor(maxX) == x1
+			&& Math.floor(maxY) == y1 && Math.floor(maxZ) == z1 && (x1 - x0 + 1L) * (y1 - y0 + 1L) * (z1 - z0 + 1L) <= MOST;
+		if (same) {
+			age++;
+		}
+		return same;
 	}
 
 	@Override
@@ -40,6 +56,7 @@ public final class RagdollGround implements Ground {
 			y1 = by;
 			z1 = bz;
 			age = 0;
+			reading++;
 		}
 		for (int b = 0; b < boxes.size(); b++) {
 			if (!boxes.body(b)) {

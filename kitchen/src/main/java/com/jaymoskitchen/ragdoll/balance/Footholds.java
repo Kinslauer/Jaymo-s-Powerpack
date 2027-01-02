@@ -7,6 +7,10 @@ final class Footholds {
 	private final Ground.Solids solids = new Ground.Solids();
 	/** The same with every stack of blocks as one box: that's all {@link #top} has to know of them. */
 	private final Ground.Solids tops = new Ground.Solids();
+	private double highest = NONE;
+	/** Whose boxes these are, and which reading of them. */
+	private Ground from;
+	private long reading;
 	/** Half the side of a sole, blocks. */
 	private final double half;
 	private final double size;
@@ -27,9 +31,14 @@ final class Footholds {
 	}
 
 	void fetch(Ground ground, double cx, double cy, double cz) {
-		solids.clear();
 		double r = 1.9 * size, down = 2.4 * size, up = 2.2 * size;
+		if (ground == from && ground.keeps(reading, cx - r, cy - down, cz - r, cx + r, cy + up, cz + r)) {
+			return;
+		}
+		solids.clear();
 		ground.solids(cx - r, cy - down, cz - r, cx + r, cy + up, cz + r, solids);
+		from = ground;
+		reading = ground.reading();
 		stacks();
 	}
 
@@ -39,6 +48,7 @@ final class Footholds {
 	 */
 	private void stacks() {
 		tops.clear();
+		highest = NONE;
 		double[] d = solids.at;
 		for (int i = 0, o = 0; i < solids.count; i++, o += 6) {
 			double[] t = tops.at;
@@ -48,7 +58,38 @@ final class Footholds {
 			} else {
 				tops.add(d[o], d[o + 1], d[o + 2], d[o + 3], d[o + 4], d[o + 5]);
 			}
+			highest = Math.max(highest, d[o + 4]);
 		}
+		// (and then level ground, as even as it's wide: side by side along z, and those rows along x)
+		rows(2);
+		rows(0);
+	}
+
+	/** Joins boxes of one height, as wide as each other, that lie against each other along {@code way} (0 is x, 2 is z). */
+	private void rows(int way) {
+		double[] t = tops.at;
+		int across = 2 - way, kept = 0;
+		next:
+		for (int i = 0; i < tops.count; i++) {
+			int o = i * 6;
+			for (int k = kept - 1; k >= 0; k--) {
+				int e = k * 6;
+				if (t[e + way + 3] == t[o + way] && t[e + across] == t[o + across] && t[e + across + 3] == t[o + across + 3] && t[e + 1] == t[o + 1] && t[e + 4] == t[o + 4]) {
+					t[e + way + 3] = t[o + way + 3];
+					continue next;
+				}
+			}
+			if (kept < i) {
+				System.arraycopy(t, o, t, kept * 6, 6);
+			}
+			kept++;
+		}
+		tops.count = kept;
+	}
+
+	/** The top of the highest box there is: below it there may be a wall, above it none. */
+	double highest() {
+		return highest;
 	}
 
 	/** The highest top at or below {@code most} under a point; NaN if something solid fills the space just above {@code most}. */
@@ -173,6 +214,9 @@ final class Footholds {
 	 */
 	double wall(double px, double pz, double nx, double nz, double low, double high, double most) {
 		double best = most;
+		if (highest < high) {
+			return best;
+		}
 		double[] d = solids.at;
 		for (int i = 0, o = 0; i < solids.count; i++, o += 6) {
 			if (d[o + 1] > low || d[o + 4] < high) {

@@ -10,7 +10,7 @@ final class BeastFigure {
 	 * the first texel that its foot comes up and by little for the next: so the socket takes most of the first, and the knee bends
 	 * evenly with the height instead ({@link #drawn}).
 	 */
-	private static final double SLIDES = 1.6, SLIDES_OF = 0.14, STUBBY = 1.0;
+	private static final double SLIDES = 0.8, SLIDES_OF = 0.14, STUBBY = 1.0;
 	/** The furthest that a knee bends evenly, radians (the half of it is what the leg's upper part turns). */
 	private static final double EVENLY = 1.3;
 	/** How far a tipped sole's edge may be in the ground before the leg is lifted for it (texels): less than can be seen. */

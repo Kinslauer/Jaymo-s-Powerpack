@@ -282,6 +282,12 @@ final class BeastClient {
 
 		/** Tells the body how the game walks it, for each leg's last step to come down where that has the foot. */
 		private void gait(LivingEntity entity) {
+			BeastDraw.Pace pace = BeastDraw.pace(entity);
+			if (pace.walks()) {
+				this.body.gait(pace.gait);
+				return;
+			}
+			this.body.gait(null);
 			float speed = Math.min(WALK, entity.walkAnimation.speed()), shows = Math.min(speed, this.walk + STEP_TICKS * WALKS);
 			float front = swings(entity, true), hind = swings(entity, false);
 			this.body.gait(entity.walkAnimation.position() * ROUND, front != 0.0F ? speed * ROUND : 0.0F, front * shows, hind * shows);
@@ -332,11 +338,11 @@ final class BeastClient {
 	}
 
 	/** How far round the game's walk goes for each of its steps (radians), and how long one of ours takes (ticks). */
-	private static final float ROUND = 0.6662F;
+	static final float ROUND = 0.6662F;
 	private static final int STEP_TICKS = 5;
 
 	/** How far the game's model swings its front or its hind legs at a full walk (radians), or 0 if it has another walk than that; under 0 if its right front leg starts back instead of forward. */
-	private static float swings(LivingEntity entity, boolean front) {
+	static float swings(LivingEntity entity, boolean front) {
 		if (entity instanceof AbstractHorse && !(entity instanceof Camel)) {
 			return front ? -0.8F : -0.5F;
 		}

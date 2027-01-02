@@ -24,10 +24,10 @@ final class Figure {
 	double hx, hy, hz, sin, cos;
 	final double[] trunk = new double[4], head = new double[4], neck = new double[3];
 	final double[] arm = new double[8], shoulder = new double[6], hand = new double[6];
-	final double[] leg = new double[8], root = new double[6], sole = new double[6], knee = new double[2];
+	final double[] leg = new double[8], root = new double[6], sole = new double[6], knee = new double[2], shin = new double[8];
 	/** How far each shin's tip holds its sole's middle up off the ground, pixels. */
 	final double[] lift = new double[2];
-	private final double[] v = new double[3], q = new double[4], shin = new double[4];
+	private final double[] v = new double[3], q = new double[4];
 
 	void set(Figure o) {
 		x = o.x;
@@ -166,12 +166,12 @@ final class Figure {
 		Quat.axes(xx, xy, xz, yx, yy, yz, zx, zy, zz, leg, i * 4);
 		knee[i] = 2.0 * StrictMath.acos(Math.min(1.0, along / HALF));
 		Quat.turn(knee[i], 0, 0, q, 0);
-		Quat.mul(leg, i * 4, q, 0, shin, 0);
+		Quat.mul(leg, i * 4, q, 0, shin, i * 4);
 		sole[i * 3] = jx + ux * d;
 		sole[i * 3 + 1] = jy + uy * d;
 		sole[i * 3 + 2] = jz + uz * d;
 		// a tipped shin stands on the edge of its box, not sunk in to its middle
-		double qx = shin[0], qy = shin[1], qz = shin[2], qw = shin[3];
+		double qx = shin[i * 4], qy = shin[i * 4 + 1], qz = shin[i * 4 + 2], qw = shin[i * 4 + 3];
 		lift[i] = raise(Math.abs(2.0 * (qx * qy + qz * qw)) + Math.abs(2.0 * (qy * qz - qx * qw)));
 		return lower > 1.0E-6 ? lower : 0.0;
 	}
@@ -222,11 +222,9 @@ final class Figure {
 	double crossing() {
 		for (int i = 0; i < 2; i++) {
 			int t = i * 6, a = i * 18;
-			Quat.turn(knee[i], 0, 0, q, 0);
-			Quat.mul(leg, i * 4, q, 0, low, 0);
 			for (int k = 0; k < 3; k++) {
 				axis(leg, i * 4, k, a + k * 3);
-				axis(low, 0, k, a + 9 + k * 3);
+				axis(shin, i * 4, k, a + 9 + k * 3);
 			}
 			for (int k = 0; k < 3; k++) {
 				double joint = root[i * 3 + k] - axis[a + 3 + k] * HALF;

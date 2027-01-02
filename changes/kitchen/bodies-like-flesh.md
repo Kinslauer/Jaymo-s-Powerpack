@@ -25,6 +25,11 @@
 - **An animal that's caught its balance** goes over to its walk one leg at a time, each on a step, instead of gliding.
 - **Animals running**: a front leg and the hind one behind it no longer swing through each other, in wool, saddle and armour too; they swing
   a little less far towards each other. One that's knocked along faster than it can step runs at once, where its legs whipped from step to step.
+- **Animals walk and run without sliding**: a foot that's down goes back just as fast as the animal goes forward, then lifts and comes round
+  again. Short legs take quicker, shorter steps. (`BeastGait`)
+- **Animals' legs** stay in their hips and shoulders as they catch themselves, where they slid up into the body.
+- **Illagers lying limp or getting up** keep their arms out of their coat, and the coat out of the floor.
+- **Cheaper to work out**: muscles and footholds ask for fewer sums a tick, with the same motion.
 - **A limp body in a web** comes to rest. The web holding it was taken for a shove, and it crept down stairs.
 - **Limp horses**, donkeys and mules that come down on their rump tip over to the side instead of sitting there upright.
 - **Animals lying limp** keep their legs, heads, tails and manes out of their trunks, each other and the ground.
@@ -38,5 +43,4 @@
 - `BalanceShoves`, `RagdollNet.Shoved`, `BalanceClient`, `BalanceDraw`, `BodySigns`, `GeoBalance`, `ClientRagdolls`, `LimbFolds`,
   `BalanceLayersMixin`, `BalanceFoldsMixin`, `BalanceHandMixin`, tag `jaymoskitchen:filmed`;
   `Bash`, `Shove`, `WallBang`, `Tripped`, `StaggerPose`, `PoseTakeover`. Plan: `docs/Flesh-Bodies-Plan.md`.
-- The first version was filmed; what came after it was only checked by numbers. Animals don't have it yet, and of GeckoLib
-  people only film actors, when a film asks, and the tormented villager.
+- Filmed in the game and checked by numbers. Of GeckoLib people only film actors, when a film asks, and the tormented villager have it.

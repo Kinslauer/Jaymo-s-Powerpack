@@ -66,6 +66,8 @@ public final class Joint {
 	double motorX, motorY, motorZ, motorW = 1.0;
 	double motorHertz, motorDamping, motorTorque;
 	final AngleRow motor1 = new AngleRow(), motor2 = new AngleRow(), motor3 = new AngleRow();
+	/** What its rows are solved with in this step: how fast a turn left is made up, two shares, and the most it can push. */
+	double motorBias, motorMass, motorGive, motorMost;
 
 	private Joint(Type type, Body a, Body b) {
 		this.type = type;

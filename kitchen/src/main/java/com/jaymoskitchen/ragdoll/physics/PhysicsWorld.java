@@ -103,8 +103,6 @@ public final class PhysicsWorld {
 	private double jointBias, jointMass, jointImpulse;
 	// Scratch for building a pin's 3×3 matrix.
 	private double k00, k01, k02, k11, k12, k22;
-	/** The substep length of the step being solved. */
-	private double substep;
 
 	/** One direction a contact acts along (its normal, or a friction direction) with everything needed to solve it. */
 	private static final class Row {
@@ -238,9 +236,18 @@ public final class PhysicsWorld {
 
 		double h = STEP / substeps;
 		double invH = 1.0 / h;
-		substep = h;
 		soften(Math.min(contactHertz, 0.25 * invH), 10.0, h, true);
 		soften(Math.min(jointHertz, 0.25 * invH), 2.0, h, false);
+		for (int i = 0; i < n; i++) {
+			Island is = islands.get(i);
+			if (!is.failed && !is.asleep) {
+				for (Joint j : is.joints) {
+					if (j.motorTorque > 0.0) {
+						tense(j, h);
+					}
+				}
+			}
+		}
 
 		for (int s = 0; s < substeps; s++) {
 			for (int i = 0; i < n; i++) {
@@ -1176,28 +1183,45 @@ public final class PhysicsWorld {
 		double sin = Math.sqrt(ex * ex + ey * ey + ez * ez);
 		// As a turn vector: its direction is the axis, its length the angle. No more than a radian at a time.
 		double k = sin > 1.0e-9 ? Math.min(1.0, 2.0 * Math.atan2(sin, ew)) / sin : 0.0;
-		setAngle(j.motor1, a, b, 1.0, 0.0, 0.0);
-		setAngle(j.motor2, a, b, 0.0, 1.0, 0.0);
-		setAngle(j.motor3, a, b, 0.0, 0.0, 1.0);
+		setAxis(j.motor1, a.j00, a.j01, a.j02, b.j00, b.j01, b.j02, a.j00 + b.j00);
+		setAxis(j.motor2, a.j01, a.j11, a.j12, b.j01, b.j11, b.j12, a.j11 + b.j11);
+		setAxis(j.motor3, a.j02, a.j12, a.j22, b.j02, b.j12, b.j22, a.j22 + b.j22);
 		j.motor1.c = -ex * k;
 		j.motor2.c = -ey * k;
 		j.motor3.c = -ez * k;
 	}
 
-	private void solveMuscle(Joint j, Body a, Body b) {
-		double h = substep;
+	/** What a muscle's rows are solved with all through a step. */
+	private static void tense(Joint j, double h) {
 		double omega = 2.0 * Math.PI * Math.min(j.motorHertz, 0.25 / h);
 		double a1 = 2.0 * j.motorDamping + h * omega;
 		double a2 = h * omega * a1;
 		double a3 = 1.0 / (1.0 + a2);
-		double biasRate = omega / a1, massScale = a2 * a3, impulseScale = a3;
-		springRow(j.motor1, a, b, biasRate, massScale, impulseScale);
-		springRow(j.motor2, a, b, biasRate, massScale, impulseScale);
-		springRow(j.motor3, a, b, biasRate, massScale, impulseScale);
+		j.motorBias = omega / a1;
+		j.motorMass = a2 * a3;
+		j.motorGive = a3;
+		j.motorMost = j.motorTorque * h;
+	}
+
+	/** A row about one of the world's own axes: what each of the two answers a turn about it with. */
+	private static void setAxis(Joint.AngleRow r, double ax, double ay, double az, double bx, double by, double bz, double k) {
+		r.uax = ax;
+		r.uay = ay;
+		r.uaz = az;
+		r.ubx = bx;
+		r.uby = by;
+		r.ubz = bz;
+		r.mass = k > 0.0 ? 1.0 / k : 0.0;
+	}
+
+	private void solveMuscle(Joint j, Body a, Body b) {
+		double biasRate = j.motorBias, massScale = j.motorMass, impulseScale = j.motorGive;
+		springRow(j.motor1, a, b, b.wx - a.wx, biasRate, massScale, impulseScale);
+		springRow(j.motor2, a, b, b.wy - a.wy, biasRate, massScale, impulseScale);
+		springRow(j.motor3, a, b, b.wz - a.wz, biasRate, massScale, impulseScale);
 		// The ceiling on the muscle's strength: the three rows together may not exceed its torque.
-		double max = j.motorTorque * h;
-		double total = Math.sqrt(j.motor1.acc * j.motor1.acc + j.motor2.acc * j.motor2.acc + j.motor3.acc * j.motor3.acc);
-		if (total > max) {
+		double max = j.motorMost, total = j.motor1.acc * j.motor1.acc + j.motor2.acc * j.motor2.acc + j.motor3.acc * j.motor3.acc;
+		if (total > max * max && (total = Math.sqrt(total)) > max) {
 			double keep = max / total;
 			turn(j.motor1, a, b, j.motor1.acc * (keep - 1.0));
 			turn(j.motor2, a, b, j.motor2.acc * (keep - 1.0));
@@ -1208,8 +1232,7 @@ public final class PhysicsWorld {
 		}
 	}
 
-	private static void springRow(Joint.AngleRow r, Body a, Body b, double biasRate, double massScale, double impulseScale) {
-		double rel = (b.wx - a.wx) * r.nx + (b.wy - a.wy) * r.ny + (b.wz - a.wz) * r.nz;
+	private static void springRow(Joint.AngleRow r, Body a, Body b, double rel, double biasRate, double massScale, double impulseScale) {
 		double p = -r.mass * massScale * (rel + r.c * biasRate) - impulseScale * r.acc;
 		r.acc += p;
 		turn(r, a, b, p);

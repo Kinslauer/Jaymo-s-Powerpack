@@ -3,6 +3,7 @@ import com.jaymoskitchen.ragdoll.RagdollRig;
 import com.jaymoskitchen.ragdoll.balance.BalanceBody;
 import com.jaymoskitchen.ragdoll.balance.BeastBody;
 import com.jaymoskitchen.ragdoll.balance.BeastBuild;
+import com.jaymoskitchen.ragdoll.balance.BeastGait;
 import com.jaymoskitchen.ragdoll.balance.BeastPose;
 import com.jaymoskitchen.ragdoll.balance.Ground;
 import java.io.BufferedReader;
@@ -729,6 +730,39 @@ public final class BeastSimCheck {
 			catching = true;
 		}
 
+		/** The walk it's drawn with (-Dskate=true: the game's own, whose feet slide). */
+		final BeastGait gait = Boolean.getBoolean("skate") ? null : new BeastGait();
+		double goes;
+		boolean went;
+
+		/** Before the body's own tick, which goes to (nx, nz). */
+		void gait(double nx, double nz) {
+			if (gait == null) {
+				body.gait((at + speed) * 0.6662, speed * 0.6662, swings(0) * shown(), swings(2) * shown());
+				return;
+			}
+			if (!went) {
+				gait.legs(b.build);
+				went = true;
+			}
+			goes += (Math.hypot(nx - x, nz - z) - goes) * 0.7;
+			gait.tick(goes);
+			body.gait(gait);
+		}
+
+		/** How the game's walk, or the one drawn instead, has leg {@code i}: its turn, and how far its joint is up. */
+		double turn(int i, double c, double sp, double partial, double shows) {
+			up = 0;
+			if (gait == null) {
+				return -b.build.walks(i, (i == 0 || i == 3 ? 1 : -1) * c * swings(i) * sp);
+			}
+			double turn = gait.turn(i, partial - 1), share = Math.min(1, sp / Math.max(0.01, shows));
+			up = -gait.lower(i, partial - 1, turn) * share;
+			return turn * share;
+		}
+
+		double up;
+
 		/** How far the game's models swing their legs at a full walk (radians). */
 		double swings(int i) {
 			return b.name.matches(".*(horse|donkey|mule|camel).*") ? i < 2 ? -0.8 : -0.5 : b.name.equals("ravager") ? 0.4 : b.name.matches("hoglin|zoglin") ? -1.2 : 1.4;
@@ -779,9 +813,9 @@ public final class BeastSimCheck {
 			double game = yawO + (yaw - yawO) * partial;
 			p.yaw = (float) (game + Math.IEEEremainder(p.yaw - game, 360) * all);
 			for (int i = 0; i < 4; i++) {
-				double s = w * body.share(i, partial), turn = -b.build.walks(i, (i == 0 || i == 3 ? 1 : -1) * c * swings(i) * sp);
+				double s = w * body.share(i, partial), turn = turn(i, c, sp, partial, speedO + (speed - speedO) * partial);
 				p.legX[i] *= s;
-				p.legY[i] *= s;
+				p.legY[i] = p.legY[i] * s + up * (1 - s);
 				p.legZ[i] *= s;
 				p.bend[i] *= BeastBody.folds((float) s);
 				mix(p.legTurn, i * 4, Math.sin(turn / 2), Math.cos(turn / 2), s);
@@ -792,7 +826,8 @@ public final class BeastSimCheck {
 			double sp = Math.min(speedO + (speed - speedO) * partial, walkO + (walk - walkO) * partial), c = Math.cos((at - speed * (1 - partial)) * 0.6662);
 			p.yaw = (float) (yawO + (yaw - yawO) * partial);
 			for (int i = 0; i < 4; i++) {
-				double turn = -b.build.walks(i, (i == 0 || i == 3 ? 1 : -1) * c * swings(i) * sp);
+				double turn = turn(i, c, sp, partial, speedO + (speed - speedO) * partial);
+				p.legY[i] = up;
 				p.legTurn[i * 4] = Math.sin(turn / 2);
 				p.legTurn[i * 4 + 3] = Math.cos(turn / 2);
 			}
@@ -955,7 +990,7 @@ public final class BeastSimCheck {
 					ez = f[2];
 					yaw = (float) f[3];
 				}
-				body.gait((walk.at + walk.speed) * 0.6662, walk.speed * 0.6662, walk.swings(0) * walk.shown(), walk.swings(2) * walk.shown());
+				walk.gait(ex, ez);
 				body.tickFollowed(world, ex, ey, ez, yaw);
 				walk.tick(ex, ey, ez, yaw);
 			}

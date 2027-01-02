@@ -8,6 +8,19 @@ public interface Ground {
 	/** Adds every solid box overlapping the given bounds to {@code out}. Asked once a tick, and not while at rest. */
 	void solids(double minX, double minY, double minZ, double maxX, double maxY, double maxZ, Solids out);
 
+	/**
+	 * Which reading of the blocks {@link #solids} last gave. A body that still has that one needn't ask again as long as
+	 * {@link #keeps} says so.
+	 */
+	default long reading() {
+		return 0L;
+	}
+
+	/** Whether {@link #solids}, asked for these bounds, would give {@code reading} again. If so, this counts as having asked. */
+	default boolean keeps(long reading, double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
+		return false;
+	}
+
 	/** A growable list of boxes, six numbers each: min x y z, max x y z. */
 	final class Solids {
 		double[] at = new double[6 * 48];

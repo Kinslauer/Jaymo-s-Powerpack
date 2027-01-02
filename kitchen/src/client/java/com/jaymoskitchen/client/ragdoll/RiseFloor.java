@@ -53,9 +53,11 @@ final class RiseFloor {
 			Vector3f v = Scratch.vec();
 			part.visit(new PoseStack(), (pose, path, index, cube) -> {
 				float[] box = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
+				float puffs = deep == TRUNK && !found.isEmpty() ? puffs(cube) : 0.0F;
 				for (int c = 0; c < 8; c++) {
-					pose.pose().transformPosition(((c & 1) == 0 ? cube.minX : cube.maxX) / 16.0F, ((c & 2) == 0 ? cube.minY : cube.maxY) / 16.0F,
-						((c & 4) == 0 ? cube.minZ : cube.maxZ) / 16.0F, v).mul(16.0F);
+					pose.pose().transformPosition(((c & 1) == 0 ? cube.minX - puffs : cube.maxX + puffs) / 16.0F,
+						((c & 2) == 0 ? cube.minY - puffs : cube.maxY + puffs) / 16.0F,
+						((c & 4) == 0 ? cube.minZ - puffs : cube.maxZ + puffs) / 16.0F, v).mul(16.0F);
 					box[0] = Math.min(box[0], v.x);
 					box[1] = Math.min(box[1], v.y);
 					box[2] = Math.min(box[2], v.z);
@@ -72,6 +74,20 @@ final class RiseFloor {
 			out[i] = found.toArray(new float[0][]);
 		}
 		return out;
+	}
+
+	/**
+	 * How far a coat over the trunk is puffed out past the size its box gives: that leaves it out, only the sides drawn have it.
+	 * 0 for a skin's second layer, which hardly is.
+	 */
+	private static float puffs(ModelPart.Cube cube) {
+		float out = 0.0F;
+		for (ModelPart.Polygon polygon : cube.polygons) {
+			for (ModelPart.Vertex vertex : polygon.vertices()) {
+				out = Math.max(out, vertex.x() - cube.maxX);
+			}
+		}
+		return out >= Apart.COAT ? out : 0.0F;
 	}
 
 	/**

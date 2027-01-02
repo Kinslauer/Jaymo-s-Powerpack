@@ -33,7 +33,7 @@ public final class BeastBuild {
 	/** Legs hardly longer than they are thick: there is no room for a knee to do much. */
 	final boolean stubby;
 	/** How far each leg may swing towards the one before or behind it on its side (radians), that one coming as far to meet it. */
-	private final double[] inwards = new double[4];
+	final double[] inwards = new double[4];
 
 	private BeastBuild(MeasuredRig rig, double scale) {
 		double sum = 0.0, high = 0.0, thick = 0.0;

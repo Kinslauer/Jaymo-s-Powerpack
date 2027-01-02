@@ -754,19 +754,20 @@ public final class RisePose {
 					BalanceDraw.turn(root.getChild(LIMBS[i]), i == 1 || i == 2 ? turn.premul(frame.raised()[i - 1]) : turn);
 				}
 			}
-			if (frame.rise().person() && mine(frame) > 0.0F) {
-				Vector3f up = body(frame).getNormalizedRotation(Scratch.turn()).transformInverse(Scratch.vec(0.0F, 1.0F, 0.0F)).mul(-1.0F, -1.0F, 1.0F);
-				for (int i = 1; i < 3; i++) {
-					if (root.hasChild(LIMBS[i])) {
-						ModelPart arm = root.getChild(LIMBS[i]);
-						arm.x += (i == 1 ? -1.0F : 1.0F) * Apart.out(root, i, BalanceDraw.turn(arm), up, null) * mine(frame);
-					}
+			for (int i = 3; i < 5 && frame.rise().person() && mine(frame) > 0.0F; i++) {
+				if (root.hasChild(LIMBS[i])) {
+					ModelPart leg = root.getChild(LIMBS[i]);
+					leg.y += Apart.down(root, i, BalanceDraw.turn(leg)) * frame.lies();
 				}
-				for (int i = 3; i < 5; i++) {
-					if (root.hasChild(LIMBS[i])) {
-						ModelPart leg = root.getChild(LIMBS[i]);
-						leg.y += Apart.down(root, i, BalanceDraw.turn(leg)) * frame.lies();
-					}
+			}
+		}
+		if (frame.rise().person() && mine(frame) > 0.0F) {
+			// (an arm that is set against the ground or held up before it has its shoulder in the trunk as much as one that lies there)
+			Vector3f up = body(frame).getNormalizedRotation(Scratch.turn()).transformInverse(Scratch.vec(0.0F, 1.0F, 0.0F)).mul(-1.0F, -1.0F, 1.0F);
+			for (int i = 1; i < 3; i++) {
+				if (root.hasChild(LIMBS[i])) {
+					ModelPart arm = root.getChild(LIMBS[i]);
+					arm.x += (i == 1 ? -1.0F : 1.0F) * Apart.out(root, i, BalanceDraw.turn(arm), up, null) * mine(frame);
 				}
 			}
 		}

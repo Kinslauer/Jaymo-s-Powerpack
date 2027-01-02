@@ -4,6 +4,7 @@ import com.jaymoskitchen.client.MotionPrefs;
 import com.jaymoskitchen.freerun.KitchenFreerun;
 import com.jaymoskitchen.ragdoll.balance.BeastBody;
 import com.jaymoskitchen.ragdoll.balance.BeastBuild;
+import com.jaymoskitchen.ragdoll.balance.BeastGait;
 import com.jaymoskitchen.ragdoll.balance.BeastPose;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -97,9 +98,79 @@ final class BeastDraw {
 
 	/** How far a body's front legs and its hind ones may swing towards each other (radians), as its own model has them: its wool, saddle and armour go by the same. */
 	private static final RenderStateDataKey<float[]> INWARDS = RenderStateDataKey.create(() -> "jaymoskitchen:beast_inwards");
-	/** That for each model, by its root; empty for one that hasn't four legs, or whose legs never meet. */
+	/** That for each model, by its root, and how long and half how thick its front legs are, and its hind ones (pixels); empty for one that hasn't four. */
 	private static final Map<ModelPart, float[]> ROOMS = new WeakHashMap<>();
 	private static final float[] NONE = {};
+
+	/** How one that walks on four legs goes. */
+	static final class Pace {
+		final BeastGait gait = new BeastGait();
+		/** How far its model swings its front and its hind legs at a full walk, 0 if it has another walk than that ({@link BeastClient#swings}). */
+		private float front, hind;
+		/** A model pixel (blocks). */
+		private double pixel;
+		private int tick = Integer.MIN_VALUE, known;
+		/** How far it goes in a tick (blocks), evened out a little. */
+		private double goes;
+		/** Its model's legs, as {@link #ROOMS} has them, once it has been drawn. */
+		private float @Nullable [] legs;
+		/** This frame's: how far before the last tick it is, and how much of its walk the game has it in. */
+		private float before, speed;
+		/** How much of its walk is ours and not the game's own, at this tick and the one before, and this frame. */
+		private float ours = 1.0F, oursO = 1.0F, shown;
+		private boolean baby;
+
+		/** One tick. */
+		private void tick() {
+			float[] l = legs;
+			gait.legs(l[2] * pixel, l[3] * pixel, l[4] * pixel, l[5] * pixel, l[0], l[1], pixel);
+			gait.tick(goes);
+			// racing on short legs they'd only flicker. The game's own walk throws them out wide, and thin ones hardly touch the ground then
+			boolean thin = l[3] + l[5] < THIN * (l[2] + l[4]);
+			boolean races = thin && goes > (ours < 1.0F ? RACES * 0.9 : RACES) * (l[2] + l[4]) * 0.5 * pixel;
+			oursO = ours;
+			ours = Mth.clamp(ours + (races ? -GIVES : GIVES), 0.0F, 1.0F);
+		}
+
+		/** Whether its walk is ours. */
+		boolean walks() {
+			return front != 0.0F && legs != null && ours > 0.5F;
+		}
+	}
+
+	private static final Map<LivingEntity, Pace> PACES = new WeakHashMap<>();
+	private static final RenderStateDataKey<Pace> PACE = RenderStateDataKey.create(() -> "jaymoskitchen:beast_pace");
+	/** Of the way to how fast it goes now, in a tick. And no leg is ours that's further than this (radians) from where the game's walk has it. */
+	private static final double EVENS = 0.7, OFF = 0.03;
+	/** From so fast (legs a tick) one whose legs are no thicker than this (half of it, of their length) races, as the game has it; and how much of that it takes on in a tick. */
+	private static final double RACES = 0.72, THIN = 0.14;
+	private static final float GIVES = 0.5F;
+
+	/** {@code entity}'s pace at this tick. */
+	static Pace pace(LivingEntity entity) {
+		Pace pace = PACES.computeIfAbsent(entity, e -> new Pace());
+		if (pace.tick != entity.tickCount) {
+			double goes = Math.hypot(entity.getX() - entity.xo, entity.getZ() - entity.zo);
+			pace.goes = entity.tickCount == pace.tick + 1 ? pace.goes + (goes - pace.goes) * EVENS : goes;
+			pace.tick = entity.tickCount;
+			if (--pace.known < 0) {
+				pace.known = 20;
+				pace.front = BeastClient.swings(entity, true);
+				pace.hind = BeastClient.swings(entity, false);
+				pace.pixel = pace.front == 0.0F ? 0.0 : BalanceDraw.whole(entity, entity.getDimensions(net.minecraft.world.entity.Pose.STANDING).height());
+			}
+			if (pace.baby != entity.isBaby()) {
+				// (grown up, it has another model)
+				pace.baby = entity.isBaby();
+				pace.legs = null;
+				pace.known = 0;
+			}
+			if (pace.legs != null) {
+				pace.tick();
+			}
+		}
+		return pace;
+	}
 
 	private BeastDraw() {
 	}
@@ -119,6 +190,15 @@ final class BeastDraw {
 	/** Once a body's render state is filled in: its balance this frame, if it's catching it. */
 	static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
 		BalanceDraw.clear(state, INWARDS);
+		Pace pace = pace(entity);
+		if (pace.front != 0.0F && state.walkAnimationSpeed >= 0.01F) {
+			pace.before = partialTicks - 1.0F;
+			pace.shown = pace.oursO + (pace.ours - pace.oursO) * partialTicks;
+			pace.speed = Math.min(1.0F, state.walkAnimationSpeed);
+			state.setData(PACE, pace);
+		} else {
+			BalanceDraw.clear(state, PACE);
+		}
 		BeastClient.Track track = BeastClient.get(entity);
 		if (track == null) {
 			BeastClient.seen(entity);
@@ -203,7 +283,7 @@ final class BeastDraw {
 	/**
 	 * The game's walk swings a leg as far back as forward, and at a run the front and the hind foot of a side into the same spot: each
 	 * goes no further towards the other than half way ({@link BeastBuild#keeps}), where the two would meet at all. Whatever walks on four
-	 * legs, each time its model has been animated.
+	 * legs, each time its model has been animated. And where we know the game's walk, it gets one whose feet don't slide ({@link BeastGait}).
 	 */
 	static void walks(Model<?> model, EntityRenderState renderState) {
 		if (!(renderState instanceof LivingEntityRenderState state) || state.deathTime > 0.0F || state.walkAnimationSpeed < 0.01F
@@ -223,11 +303,28 @@ final class BeastDraw {
 		if (most.length == 0 || !legs(root) || !standing(root)) {
 			return;
 		}
+		Pace pace = state.getData(PACE);
+		if (pace != null && pace.legs == null) {
+			// (its own model is the first to be drawn)
+			pace.legs = most;
+			pace = null;
+		}
 		for (int i = 0; i < 4; i++) {
 			ModelPart leg = root.getChild(LEGS[i]);
 			float rest = leg.getInitialPose().xRot(), swing = leg.xRot - rest;
 			// (forward is under 0)
-			leg.xRot = rest + (float) (i < 2 ? BeastBuild.keeps(swing, most[0]) : -BeastBuild.keeps(-swing, most[1]));
+			float kept = (float) (i < 2 ? BeastBuild.keeps(swing, most[0]) : -BeastBuild.keeps(-swing, most[1]));
+			if (pace != null && pace.shown > 0.0F) {
+				float shows = Math.min(1.0F, state.walkAnimationSpeed), share = Math.min(1.0F, shows / Math.max(0.01F, pace.speed));
+				float game = (i < 2 ? pace.front : pace.hind) * (i == 0 || i == 3 ? -shows : shows) * Mth.cos(state.walkAnimationPos * BeastClient.ROUND);
+				if (Math.abs(swing - game) < OFF) {
+					double turn = pace.gait.turn(i, pace.before);
+					leg.xRot = rest + Mth.lerp(pace.shown, kept, (float) turn * share);
+					leg.y += (float) (pace.gait.lower(i, pace.before, turn) / pace.pixel) * share * pace.shown;
+					continue;
+				}
+			}
+			leg.xRot = rest + kept;
 		}
 	}
 
@@ -258,11 +355,9 @@ final class BeastDraw {
 			length[i] = down;
 		}
 		float between = Math.min(middle[2] - middle[0], middle[3] - middle[1]);
-		if (between <= half[0] + half[2]) {
-			return NONE;
-		}
-		double[] most = BeastBuild.inwards(between, length[0], half[0], length[2], half[2], 1.0);
-		return Double.isInfinite(most[0]) ? NONE : new float[] {(float) most[0], (float) most[1]};
+		double[] most = between <= half[0] + half[2] ? null : BeastBuild.inwards(between, length[0], half[0], length[2], half[2], 1.0);
+		float none = Float.POSITIVE_INFINITY;
+		return new float[] {most == null ? none : (float) most[0], most == null ? none : (float) most[1], length[0], half[0], length[2], half[2]};
 	}
 
 	/** After the model has animated and every other pose has been set: the head, and the legs against the trunk's lean. */

@@ -114,6 +114,8 @@ public final class BeastBody {
 	private double round, rounds;
 	/** How far that swings its front legs and its hind ones (radians). */
 	private double swingsFront, swingsHind;
+	/** The walk it has instead, if it has one. */
+	private BeastGait gait;
 	/** Which legs are on their last step, that comes down where the game's walk has its foot. */
 	private final boolean[] last = new boolean[4];
 	/** Over how many ticks of that step the leg goes over. */
@@ -1019,7 +1021,7 @@ public final class BeastBody {
 		v[2] = hz + gz * k;
 		if (last[i] && rounds > 0.0) {
 			double swings = Quat.cos(round + rounds * left) * (i < 2 ? swingsFront : swingsHind), a = Math.toRadians(yaw);
-			double ahead = Quat.sin(build.walks(i, i == 0 || i == 3 ? swings : -swings)) * build.length[i];
+			double ahead = gait != null ? gait.ahead(i, left) : Quat.sin(build.walks(i, i == 0 || i == 3 ? swings : -swings)) * build.length[i];
 			home(i, 1.0, w);
 			v[0] = w[0] + vx * TICK * left - Quat.sin(a) * ahead;
 			v[2] = w[2] + vz * TICK * left + Quat.cos(a) * ahead;
@@ -1274,6 +1276,9 @@ public final class BeastBody {
 
 	/** Whether the game's walk has leg {@code i} out in front by the time it comes down from the step it begins. */
 	private boolean goesAhead(int i) {
+		if (gait != null && rounds > 0.0) {
+			return leaving > WAITS || last[0] || last[1] || last[2] || last[3] || gait.ahead(i, takes[i] - 1) > 0.15 * build.length[i];
+		}
 		double ahead = Quat.cos(round + rounds * (takes[i] - 1)) * Math.signum(i < 2 ? swingsFront : swingsHind);
 		// (once one has gone the others follow with their next steps, or they'd walk through each other)
 		return rounds <= 0.0 || leaving > WAITS || last[0] || last[1] || last[2] || last[3] || (i == 0 || i == 3 ? ahead : -ahead) > 0.3;
@@ -1289,6 +1294,12 @@ public final class BeastBody {
 		rounds = by;
 		swingsFront = front;
 		swingsHind = hind;
+	}
+
+	/** The same for a walk that is drawn so instead (null: the game's own is). Say it each tick, before the body's own. */
+	public void gait(BeastGait walk) {
+		gait = walk;
+		rounds = walk == null ? 0.0 : walk.by();
 	}
 
 	/** Standing on three, with nothing to catch. */

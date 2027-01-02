@@ -199,11 +199,11 @@ final class Apart {
 			return 0.0F;
 		}
 		float side = l == 1 ? -1.0F : 1.0F, out = 0.0F, most = up == null ? OUT : Math.min(OUT, DOWN / Math.max(0.01F, -side * up.x));
-		for (int n = 0; n < 3 && out < most; n++) {
+		for (int n = 0; n < 4 && out < most; n++) {
 			// (the arm of one who stands is in its coat as well)
 			float deep = into(arm, trunk, null, apart.way, apart.at) - NEAR, goes = deep > 0.0F ? deep / Math.max(0.5F, Math.abs(apart.way.x)) : 0.0F;
 			if (coat != null) {
-				deep = into(arm, coat, null, apart.way, apart.at) - COAT - NEAR;
+				deep = into(arm, coat, null, apart.way, apart.at) - CLOTH - NEAR;
 				goes = Math.max(goes, deep > 0.0F ? deep / Math.max(0.5F, Math.abs(apart.way.x)) : 0.0F);
 			}
 			for (int i = 0; i < 2; i++) {
@@ -254,8 +254,10 @@ final class Apart {
 	private static final float HIP = 2.6F;
 	private static final Vector3f DOWNWARD = new Vector3f(0.0F, 1.0F, 0.0F);
 
-	/** That far at the most. */
-	private static final float OUT = 2.0F;
+	/** That far at the most: an arm held up past its shoulder has the whole of its thick top in the trunk. */
+	private static final float OUT = 3.2F;
+	/** An arm may be so far (pixels) in the coat over its own trunk: that's cloth, and has no gap under it then. */
+	private static final float CLOTH = 0.3F;
 	/** And no further than this for the head: there would be daylight between it and the trunk. */
 	private static final float GAP = 0.9F;
 	/** And no further down than this. */
@@ -279,7 +281,7 @@ final class Apart {
 	}
 
 	/** So far (pixels). */
-	private static final float COAT = 0.4F;
+	static final float COAT = 0.4F;
 
 	/** The head (0), or the nose on it (1) if it has one. */
 	private @Nullable Box head(int i) {
