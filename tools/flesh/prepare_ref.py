@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Readies a checked-out version of the repo (argument 1) for filming: adds the task that gathers its jars, and points the
 client code's real-time clocks (System.nanoTime, currentTimeMillis) at the game's own (net.minecraft.util.Util), which the
-rig steps 50 ms a picture. Poses that ease over real time then run as in play, though software drawing is slow. Only ever run
+rig steps 50 ms a picture. Poses that ease over real time then run as in play, though software drawing is slow. A player who never made a
+villager look in MCA is drawn, as they have been since: in older versions nobody was under their armour, and an old film of
+somebody has to have them in it to be set beside a new one. Only ever run
 on the throwaway checkout the films are built from, and the same on old and new."""
 import pathlib
 import sys
@@ -22,3 +24,10 @@ for project in (".", "kitchen", "kingdoms"):
             file.write_text(new, encoding="utf-8")
             changed += 1
 print(f"{changed} client files read the game's clock")
+
+body = root / "kingdoms/src/client/java/com/jaymoskingdoms/client/mixin/mca/McaShoulderSurfingBodyMixin.java"
+if body.exists():
+    text = body.read_text(encoding="utf-8")
+    new = text.replace("level.getEntity(avatar.id) instanceof Player;", "level.getEntity(avatar.id) instanceof Player player && player.tickCount < 20;")
+    body.write_text(new, encoding="utf-8")
+    print("a player MCA knows nothing of is drawn" + ("" if new != text else ", as this version has it"))
