@@ -878,8 +878,7 @@ public final class RagdollPose {
 				turned(l, steady.answer[l]);
 			}
 			body.m31(body.m31() + steady.lifted);
-			outs[0] = steady.outs[0];
-			outs[1] = steady.outs[1];
+			System.arraycopy(steady.outs, 0, outs, 0, 4);
 			// (while the arms still come from where the balance had them, they go on moving)
 			outsKnown = armsWere == null || rolls <= 0.0F;
 			return;
@@ -898,20 +897,24 @@ public final class RagdollPose {
 		}
 	}
 
-	/** How far each arm's shoulder is drawn out to its side (pixels): {@link Apart#out}. */
-	private final float[] outs = new float[2];
+	/** How far each arm's shoulder is drawn out to its side, and each leg's hip down (pixels): {@link Apart#out}, {@link Apart#down}. */
+	private final float[] outs = new float[4];
 	private boolean outsKnown;
 
-	/** Draws arm {@code l}'s shoulder out of the chest, as it's turned at last: from the first frame, or one the balance had out would snap in and come out again. */
-	private void out(ModelPart root, int l, ModelPart arm) {
+	/** Draws limb {@code l}'s shoulder or hip out of the trunk, as it's turned at last: from the first frame, or one the balance had out would snap in and come out again. */
+	private void out(ModelPart root, int l, ModelPart limb) {
 		if (!outsKnown && pixel > 0.0F) {
-			outs[l - 1] = Apart.out(root, l, BalanceDraw.turn(arm), Scratch.vec(body.m01(), -body.m11(), -body.m21()));
+			outs[l - 1] = l < 3 ? Apart.out(root, l, BalanceDraw.turn(limb), null, root.hasChild("head") ? turn(0) : null) : Apart.down(root, l, BalanceDraw.turn(limb));
 			if (steady != null) {
 				steady.outs[l - 1] = outs[l - 1];
 			}
-			outsKnown = l == 2;
+			outsKnown = l == 4;
 		}
-		arm.x += l == 1 ? -outs[0] : outs[1];
+		if (l < 3) {
+			limb.x += l == 1 ? -outs[0] : outs[1];
+		} else {
+			limb.y += outs[l - 1];
+		}
 	}
 
 	/** It's drawn as it was the last time: see {@link SteadyLimbs#still}. */
@@ -943,6 +946,9 @@ public final class RagdollPose {
 		out[n + 23] = lying;
 		return out;
 	}
+
+	/** A trunk this far up (the cosine) still stands. */
+	private static final float UPRIGHT = 0.7F;
 
 	/** {@link #settle} for a person. */
 	private void person(ModelPart root) {
@@ -989,7 +995,7 @@ public final class RagdollPose {
 			for (int l = 0; l < 5; l++) {
 				own[l] = l == 0 ? head : turn(l);
 			}
-			steady.right(rights, own, time);
+			steady.right(rights, own, time, body.m11() > UPRIGHT * body.getScale(Scratch.vec(0.0F, 0.0F, 0.0F)).y);
 		}
 		for (int l = 0; l < 5; l++) {
 			// (each one's own turn, as it was before its head was laid on its cheek)
@@ -999,6 +1005,19 @@ public final class RagdollPose {
 		// then the whole of it: on its side it lies on a shoulder that's bigger than its ball
 		float floor = Math.min(Math.min(lows[0], Math.min(lows[1], lows[2])), Math.min(lows[3], lows[4]));
 		float deep = floor - RiseFloor.lowest(root, seen, turns, folds, size, BalanceDraw.ORIGIN);
+		for (int l = 1; l < 5; l++) {
+			// (its shoulders and hips are drawn out of the trunk: one that lies on an arm or sits on its legs is the higher for it)
+			outs[l - 1] = l < 3 ? Apart.out(root, l, turns[l], null, turns[0]) : Apart.down(root, l, turns[l]);
+			if (steady != null) {
+				steady.outs[l - 1] = outs[l - 1];
+			}
+			float goes = outs[l - 1] * (l == 1 ? up.x : l == 2 ? -up.x : -up.y);
+			if (goes > 0.0F) {
+				deep = Math.max(deep, floor - RiseFloor.lowest(root, seen, turns, folds, size, BalanceDraw.ORIGIN, l, l + 1) + goes * size);
+			}
+		}
+		// (but for arms still on their way from where the balance had them: those aren't drawn turned so)
+		outsKnown = armsWere == null || rolls <= 0.0F;
 		if (deep > 0.0F) {
 			body.m31(body.m31() + Math.min(deep, LIFTS * size) * settles);
 		}
@@ -1118,7 +1137,7 @@ public final class RagdollPose {
 				}
 				BalanceDraw.turn(part, turn.mul(Scratch.turn().slerp(armsOff[l - 1], rolls)));
 			}
-			if (shape == RagdollRig.Shape.HUMANOID && (l == 1 || l == 2)) {
+			if (shape == RagdollRig.Shape.HUMANOID && l > 0) {
 				out(root, l, part);
 			}
 			if (tucks > 0.0F && (l == 1 || l == 2)) {

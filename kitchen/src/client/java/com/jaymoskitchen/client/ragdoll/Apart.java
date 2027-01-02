@@ -138,7 +138,7 @@ final class Apart {
 				Box other = switch (o) {
 					case 0 -> box(5, 0, 0);
 					// (the arms are kept out of its coat too; the legs are under that)
-					case 5 -> l < 3 ? l == 0 ? limb(2, 0, true) : coat() : null;
+					case 5 -> l < 3 ? l == 0 ? limb(2, 0, false) : coat() : null;
 					// (a leg that is drawn up to the head is stopped by the belly)
 					case 1, 2 -> l < 3 ? head(o - 1) : null;
 					default -> limb(l == 0 ? 1 + (o - 3) / 2 : beside, (o - 3) % 2, l == 1 || l == 2);
@@ -149,6 +149,8 @@ final class Apart {
 				float deep = into(own, other, up, way, at);
 				// (two limbs in each other each go half the way)
 				deep *= (o == 3 || o == 4) && l > 0 ? 0.5F : 1.0F;
+				// (and a shoulder goes out of the head's way by itself: see #out)
+				deep -= l == 0 && o > 2 && half == 0 ? GAP : 0.0F;
 				if (deep > deepest) {
 					deepest = deep;
 					push.set(way);
@@ -176,9 +178,10 @@ final class Apart {
 	/**
 	 * How far (pixels) the shoulder of arm {@code l} (1 the right, 2 the left) goes out to its side, turned by {@code turn} as it's drawn: the
 	 * corners of its square top come round into the chest as it turns, which no turn of it can help. Only as far as they are in it, so the
-	 * arm still touches the trunk, and hardly down into the ground. {@code up}: see {@link #up}.
+	 * arm still touches the trunk, and hardly down into the ground. {@code up}: see {@link #up}, or null for one that is raised with
+	 * its body, to lie on that arm. {@code head}: how the head is turned, for the shoulder to go out of that too, or null.
 	 */
-	static float out(ModelPart root, int l, Quaternionf turn, Vector3f up) {
+	static float out(ModelPart root, int l, Quaternionf turn, @Nullable Vector3f up, @Nullable Quaternionf head) {
 		Apart apart = ONE;
 		if (!root.hasChild("body") || !root.hasChild(RiseFloor.PARTS[l])) {
 			return 0.0F;
@@ -188,17 +191,27 @@ final class Apart {
 			return 0.0F;
 		}
 		apart.alone[l] = turn;
-		Box arm = apart.limb(l, 0, false), trunk = apart.box(5, 0, 0), coat = apart.coat();
+		if (head != null) {
+			apart.alone[0] = head;
+		}
+		Box arm = apart.limb(l, 0, false), trunk = apart.box(5, 0, 0), coat = apart.coat(), face = head == null ? null : apart.head(0), nose = head == null ? null : apart.head(1);
 		if (arm == null || trunk == null) {
 			return 0.0F;
 		}
-		float side = l == 1 ? -1.0F : 1.0F, out = 0.0F, most = Math.min(OUT, DOWN / Math.max(0.01F, -side * up.x));
+		float side = l == 1 ? -1.0F : 1.0F, out = 0.0F, most = up == null ? OUT : Math.min(OUT, DOWN / Math.max(0.01F, -side * up.x));
 		for (int n = 0; n < 3 && out < most; n++) {
 			// (the arm of one who stands is in its coat as well)
 			float deep = into(arm, trunk, null, apart.way, apart.at) - NEAR, goes = deep > 0.0F ? deep / Math.max(0.5F, Math.abs(apart.way.x)) : 0.0F;
 			if (coat != null) {
 				deep = into(arm, coat, null, apart.way, apart.at) - COAT - NEAR;
 				goes = Math.max(goes, deep > 0.0F ? deep / Math.max(0.5F, Math.abs(apart.way.x)) : 0.0F);
+			}
+			for (int i = 0; i < 2; i++) {
+				Box of = i == 0 ? face : nose;
+				if (of != null && out < GAP) {
+					deep = into(arm, of, null, apart.way, apart.at) - NEAR;
+					goes = Math.max(goes, deep > 0.0F ? Math.min(GAP - out, deep / Math.max(0.5F, Math.abs(apart.way.x))) : 0.0F);
+				}
 			}
 			if (goes < 0.01F) {
 				break;
@@ -210,8 +223,41 @@ final class Apart {
 		return out;
 	}
 
+	/**
+	 * The same for leg {@code l} (3 the right, 4 the left) drawn up towards the belly: how far its hip goes down out of the trunk,
+	 * along that. The trunk of one who sits or lies curled up touches its thighs, and no longer has their square tops in it.
+	 */
+	static float down(ModelPart root, int l, Quaternionf turn) {
+		Apart apart = ONE;
+		if (!root.hasChild("body") || !root.hasChild(RiseFloor.PARTS[l])) {
+			return 0.0F;
+		}
+		apart.take(root, apart.alone, NONE, null);
+		if (apart.boxes[5].length == 0 || apart.boxes[l].length == 0) {
+			return 0.0F;
+		}
+		apart.alone[l] = turn;
+		Box leg = apart.limb(l, 0, false), trunk = apart.box(5, 0, 0);
+		if (leg == null || trunk == null) {
+			return 0.0F;
+		}
+		float foot = trunk.middle.y + reach(trunk, DOWNWARD);
+		// (only what is in it of the thigh's own top: one folded right up against the belly is turned out of that instead)
+		float in = foot - (leg.middle.y - leg.half[1] * Math.abs(leg.ways[1].y) - leg.half[0] * Math.abs(leg.ways[0].y) - leg.half[2] * Math.abs(leg.ways[2].y));
+		if (in <= NEAR || into(leg, trunk, null, apart.way, apart.at) <= NEAR) {
+			return 0.0F;
+		}
+		return Math.min(HIP, in - NEAR);
+	}
+
+	/** That far at the most. */
+	private static final float HIP = 2.6F;
+	private static final Vector3f DOWNWARD = new Vector3f(0.0F, 1.0F, 0.0F);
+
 	/** That far at the most. */
 	private static final float OUT = 2.0F;
+	/** And no further than this for the head: there would be daylight between it and the trunk. */
+	private static final float GAP = 0.9F;
 	/** And no further down than this. */
 	private static final float DOWN = 0.4F;
 	private static final float[] NONE = new float[4];

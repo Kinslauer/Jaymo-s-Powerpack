@@ -1,6 +1,7 @@
 package com.jaymospowers.fight;
 
 import com.jaymoskitchen.ragdoll.MobRagdolls;
+import com.jaymospowers.power.web.KitchenCompat;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -40,7 +41,7 @@ public final class LimpRestTests {
 			husks[i] = husk;
 			check(helper, MobRagdolls.thrown(husk, thrown[i][0], thrown[i][1], thrown[i][2]), "thrown limp");
 			// (or it would get up)
-			check(helper, MobRagdolls.keepDown(husk, true), "kept down");
+			check(helper, KitchenCompat.keepLimp(husk, true), "kept down");
 		}
 		helper.runAfterDelay(RESTS_BY, () -> {
 			for (int i = 0; i < husks.length; i++) {

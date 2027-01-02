@@ -103,22 +103,36 @@ final class SteadyLimbs {
 	/** That changes by no more than this in a tick (radians); after this long (ticks) it starts afresh. */
 	private static final float RIGHTS = 0.26F, WHOLE = 0.45F;
 	private static final double AFRESH = 5.0;
+	/** The head gets to that speed bit by bit: no more than this faster than in the tick before (radians a tick). */
+	private static final float NODS = 0.16F;
+	private float nods;
 
 	/**
 	 * What sets limbs right as they're drawn (out of the ground and the body: {@code rights}, a turn to put before each one's own)
 	 * brought as near to that as it comes by {@code time} (ticks) from what it was the last time. {@code own}: each one's own turn,
-	 * which with that is no further than {@link #WHOLE} a tick from the last one either.
+	 * which with that is no further than {@link #WHOLE} a tick from the last one either. {@code stands}: it's still
+	 * upright as it goes limp, so its head was straight till now, and nods from there.
 	 */
-	void right(Quaternionf[] rights, Quaternionf[] own, double time) {
+	void right(Quaternionf[] rights, Quaternionf[] own, double time, boolean stands) {
 		float passed = (float) (time - when);
 		for (int l = 0; l < rights.length; l++) {
 			if (this.rights[l] == null || passed > AFRESH || passed < -AFRESH) {
+				if (stands && l == 0) {
+					Quaternionf nod = Scratch.turn(rights[0]).mul(own[0]);
+					near(Scratch.turn(), nod, NODS);
+					rights[0].set(nod).mul(Scratch.turn(own[0]).conjugate());
+				}
 				this.rights[l] = new Quaternionf(rights[l]);
 				this.seen[l] = new Quaternionf(rights[l]).mul(own[l]);
+				nods = l == 0 ? 0.0F : nods;
 				continue;
 			}
 			near(this.rights[l], rights[l], RIGHTS * Math.max(0.0F, passed));
-			near(this.seen[l], rights[l].mul(own[l], Scratch.turn()), WHOLE * Math.max(0.0F, passed));
+			Quaternionf was = l == 0 ? Scratch.turn(this.seen[0]) : null;
+			near(this.seen[l], rights[l].mul(own[l], Scratch.turn()), (l == 0 ? Math.min(WHOLE, NODS + nods) : WHOLE) * Math.max(0.0F, passed));
+			if (was != null && passed > 0.01F) {
+				nods = 2.0F * (float) Math.acos(Math.min(1.0F, Math.abs(was.dot(this.seen[0])))) / passed;
+			}
 			this.rights[l].set(this.seen[l]).mul(Scratch.turn(own[l]).conjugate());
 			rights[l].set(this.rights[l]);
 		}
@@ -133,7 +147,7 @@ final class SteadyLimbs {
 	private boolean answered;
 	final Quaternionf[] answer = {new Quaternionf(), new Quaternionf(), new Quaternionf(), new Quaternionf(), new Quaternionf()};
 	float lifted;
-	final float[] outs = new float[2];
+	final float[] outs = new float[4];
 	/** Lying within this (blocks, radians) of how it did for so long (ticks), it lies still: nothing of it is looked at again until it moves. */
 	private static final float LIES = 1.5E-3F;
 	private static final double RESTS = 20.0;

@@ -40,10 +40,8 @@ import org.jspecify.annotations.Nullable;
  * lying pose). A rider knocked limp falls off its mount.
  */
 public final class MobRagdolls {
-	/** Ticks limp at the least and the most, and how still (blocks a tick, for how many ticks) counts as stopped (as players). */
+	/** Ticks limp at the least and the most; between them, how long it lies on once at rest goes by its kind ({@link LyingTime}). */
 	private static final int MIN_LIMP = 30, MAX_LIMP = 140;
-	private static final double STILL_SPEED = 0.02;
-	private static final int STILL_TICKS = 10;
 	/** After getting up, no going limp again for this many ticks. */
 	private static final int GETUP_COOLDOWN = 40;
 	/** The blow's own push away from where it came from, and its lift (blocks a tick): only a topple (as players). */
@@ -83,7 +81,9 @@ public final class MobRagdolls {
 	private static final class Limp {
 		RagdollBody body;
 		final LevelRagdollWorld world;
+		/** {@code still}: ticks its middle has been at rest; {@code lies}: how many of those it takes before it gets up. */
 		int ticks, still, sinceSent;
+		final int lies;
 		boolean wasAsleep, gripped;
 		/** Held to the ground ({@link #keepDown}): it doesn't get up. */
 		boolean kept;
@@ -100,6 +100,7 @@ public final class MobRagdolls {
 
 		Limp(Mob mob, RagdollBody body) {
 			this.body = body;
+			this.lies = LyingTime.wait(body.rig, mob.getRandom().nextFloat());
 			this.world = new LevelRagdollWorld(mob.level(), mob);
 			this.wrotePos = mob.position();
 		}
@@ -810,12 +811,16 @@ public final class MobRagdolls {
 			return false;
 		}
 		limp.ticks++;
-		double fastest = 0.0;
+		double fastest = 0.0, goesX = 0.0, goesY = 0.0, goesZ = 0.0;
 		for (int i = 0; i < body.rig.count; i++) {
 			double ddx = body.x[i] - body.px[i], ddy = body.y[i] - body.py[i], ddz = body.z[i] - body.pz[i];
 			fastest = Math.max(fastest, Math.sqrt(ddx * ddx + ddy * ddy + ddz * ddz));
+			goesX += ddx;
+			goesY += ddy;
+			goesZ += ddz;
 		}
-		limp.still = fastest < STILL_SPEED ? limp.still + 1 : 0;
+		double rests = LyingTime.REST * body.rig.count;
+		limp.still = goesX * goesX + goesY * goesY + goesZ * goesZ > rests * rests ? 0 : limp.still + 1;
 		boolean asleep = body.asleep();
 		write(mob, limp);
 		watchFall(mob, limp);
@@ -827,7 +832,7 @@ public final class MobRagdolls {
 		if (knockedOut || limp.kept) {
 			return true;
 		}
-		boolean settled = asleep || limp.still >= STILL_TICKS;
+		boolean settled = limp.still >= limp.lies && fastest < LyingTime.STIRS;
 		// (Vanilla+ executions) one being finished stays down till it's over (Kitchen's own finishers: off with Powers)
 		return limp.gripped || com.jaymoskitchen.pw.core.finisher.Finishers.targeted(mob)
 			|| (limp.ticks < MAX_LIMP && !(limp.ticks >= MIN_LIMP && settled));
