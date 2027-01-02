@@ -703,6 +703,8 @@ class Rules:
             elif vol[x[0]] > vol[y[0]] or (vol[x[0]] == vol[y[0]] and x[1] == "body" and y[1] != "body"):
                 order = ((y, x), (x, y))
             for child, other in order[:1] if guess else order:
+                if child[1] == "body" and other[1] == "other":
+                    continue  # the body carries what's drawn loose around it (a wing's skin), and doesn't hang from that
                 if guess and child in settled:
                     continue  # it already hangs from something: touching another part is no joint
                 if self._joint(child, other, big[child][1], big[other][1], kin, near, guess):
