@@ -50,6 +50,7 @@
 - **Legs stay out of a stair or block** beside the body: a wide stance's foot is drawn in under its hip.
 - **Armour that poses itself** (Epic Knights, Knight Armor Weapons) now stands, fights, crouches and lies as the body in it does, and bends at the elbow and the knee
   where its plates allow. Surcoats and plumes stay on their own wearer.
+- **Fantasy Armor and other GeckoLib armour** steps with the leg in it, and eases and turns with the body everywhere else: a bare leg came out of its leggings in a crouch.
 - Only the drawing changed: `Shields`, `Guard` and `BodyRig` are as they were.
 - `PoseGuard`, `PoseEase`, `ArmClear`, `HeldArms`, `TwoHands`, `ShaftClear`, `StepClear`, `FootHold`, `WornFolds`, `WornFoldsHumanoidArmorLayerMixin`, `WornFoldsSubmitNodeCollectionMixin`, `Extent`, `HeldKinds`, `HeldLine`, `KneeBend`, `TurnedBox`, `SwingAnim`, `MobSwingPose`, `ShieldDraw`, `SwingPose`, `SwingItemInHandLayerMixin`, `ItemLayerAccessor`,
   `HitReactionsClient`, `HitPoseModelFeatureRendererMixin`, `PoseLayersLivingEntityRendererMixin`, `ModelPoses`, `BodyAnim`, `NpcHolsterClient`, `ModelPartCubesAccessor`, `GeoArmorPoseMixin`, `NanoLook`, `LimbBends`, `CrawlPose`, `ProneTransition`,
