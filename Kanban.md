@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2027-01-01 21:47). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2027-01-01 22:07). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -21,10 +21,10 @@ kanban-plugin: board
 - [ ] [[Inbox/graver-quests-5-light-and-rooms|graver-quests-5-light-and-rooms]] · for any · open
 - [ ] [[Inbox/graver-quests-6-small-errands|graver-quests-6-small-errands]] · for any · open
 - [ ] [[Inbox/uncharted-space-build|uncharted-space-build]] · for any · open
-- [ ] [[Inbox/black-reef-rerecord|black-reef-rerecord]] · for any · open
 - [ ] [[Inbox/far-shore-art-pass|far-shore-art-pass]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/sky-watchers-4-rough-charts|sky-watchers-4-rough-charts]] · for any · open
 - [ ] [[Inbox/gemini-five-mods-build|gemini-five-mods-build]] · for any · open
+- [ ] [[Inbox/black-reef-rerecord|black-reef-rerecord]] · for any · open
 
 
 ## Being built
