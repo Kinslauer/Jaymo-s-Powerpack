@@ -102,7 +102,8 @@ public final class BeastGait {
 
 	/** Which way that leg hangs then (radians, back is over 0). */
 	public double turn(int i, double ticks) {
-		return -StrictMath.asin(Math.max(-0.95, Math.min(0.95, ahead(i, ticks) / (i < 2 ? front : hind))));
+		double length = i < 2 ? front : hind;
+		return length > 0.0 ? -StrictMath.asin(Math.max(-0.95, Math.min(0.95, ahead(i, ticks) / length))) : 0.0;
 	}
 
 	/** How much lower than at rest a leg hanging {@code turn} has its joint (blocks; under 0 higher), for its foot to be where it is. */

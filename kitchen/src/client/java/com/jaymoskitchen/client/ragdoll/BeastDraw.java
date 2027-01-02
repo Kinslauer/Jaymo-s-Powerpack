@@ -307,6 +307,7 @@ final class BeastDraw {
 		if (pace != null && pace.legs == null) {
 			// (its own model is the first to be drawn)
 			pace.legs = most;
+			pace.tick(); // (drawn again before its next tick it would have legs of no length, which are nowhere to be seen)
 			pace = null;
 		}
 		for (int i = 0; i < 4; i++) {
