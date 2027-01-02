@@ -223,11 +223,30 @@ public final class MobRagdolls {
 		return entity instanceof Mob && entity.getAttached(LIMP) != null;
 	}
 
+	/** How a mob getting up lay, and until when (game time) it's still more down than up. */
+	private record Rose(RagdollBody body, long until) {
+	}
+
+	private static final Map<Mob, Rose> ROSE = new WeakHashMap<>();
+	/** That share of a rise. */
+	private static final double STILL_DOWN = 0.5;
+
+	/** How {@code mob} lay, if it was killed before it was halfway up again (a copy, with the blow in it); else null. */
+	private static @Nullable RagdollBody rose(Mob mob) {
+		Rose rose = ROSE.get(mob);
+		if (rose == null || mob.level().getGameTime() >= rose.until()) {
+			return null;
+		}
+		RagdollBody copy = rose.body().copy();
+		takeIn(copy, mob.getDeltaMovement());
+		return copy;
+	}
+
 	/** The body {@code mob} lies in now if it's limp (a copy, moving as it moves), else null: what its corpse starts as. */
 	public static @Nullable RagdollBody body(Entity mob) {
 		Limp limp = mob instanceof Mob m ? LIMPS.get(m) : null;
 		if (limp == null) {
-			return null;
+			return mob instanceof Mob m && !m.isAlive() ? rose(m) : null;
 		}
 		RagdollBody copy = limp.body.copy();
 		// the killing blow's knockback, not yet taken in
@@ -923,7 +942,12 @@ public final class MobRagdolls {
 			mob.setYHeadRot(yaw);
 			mob.setDeltaMovement(Vec3.ZERO);
 			READY_AT.put(mob, mob.level().getGameTime() + GETUP_COOLDOWN);
-			GetUp.start(mob, faceUp(limp.body), yaw);
+			if (GetUp.start(mob, faceUp(limp.body), yaw)) {
+				GetUp.Rise rise = GetUp.of(mob);
+				if (rise != null) {
+					ROSE.put(mob, new Rose(limp.body.copy(), rise.start() + Math.round(rise.ticks() * STILL_DOWN)));
+				}
+			}
 		}
 	}
 

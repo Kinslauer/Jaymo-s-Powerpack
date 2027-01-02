@@ -4,6 +4,8 @@ import com.jaymoskitchen.client.mixin.LivingEntityRendererInvoker;
 import com.jaymoskitchen.ragdoll.GetUp;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.Model;
@@ -277,9 +279,21 @@ public final class RisePose {
 		return player != null && of(player) != null;
 	}
 
+	/** The rise each body in sight is in. */
+	private static final Map<Entity, GetUp.Rise> RISES = new WeakHashMap<>();
+
 	/** Once a body's render state is filled in: its rise this frame, if it's getting up. */
 	public static void extract(Entity entity, EntityRenderState state, float partialTicks) {
 		GetUp.Rise rise = entity instanceof LivingEntity ? of(entity) : null;
+		if (rise != null) {
+			RISES.put(entity, rise);
+		} else if (!RISES.isEmpty() && entity instanceof LivingEntity living) {
+			// (killed as it got up, it's still drawn so until its corpse comes)
+			rise = living.isDeadOrDying() ? RISES.get(entity) : null;
+			if (rise == null) {
+				RISES.remove(entity);
+			}
+		}
 		float age = rise == null ? 0.0F : age(rise, entity, partialTicks);
 		if (rise == null || age >= rise.ticks() || held(entity, age)) {
 			BalanceDraw.clear(state, KEY);
@@ -359,12 +373,20 @@ public final class RisePose {
 			frame.beast()[0] = BeastRise.of(root, frame, pixel(renderer, state, root), BeastRise.hindFirst(state));
 			return;
 		}
-		if (!root.hasChild("body") || !root.hasChild("right_leg") || !root.hasChild("left_leg")) {
-			return;
-		}
+		// (some people are drawn smaller by their renderer, others by their model's own root)
+		poseStack.translate(0.0F, lift(root, frame, pixel(renderer, state, root)), 0.0F);
+	}
+
+	/** How far (blocks) the person under {@code root} is lifted, or set down, for that; {@code pixel}: a model pixel as drawn. */
+	static float lift(ModelPart root, Frame frame, float pixel) {
 		float mine = legs(frame);
 		if (mine <= 0.0F) {
-			return;
+			return 0.0F;
+		}
+		root = RiseFloor.top(root);
+		if (!root.hasChild("body") || !root.hasChild("right_leg") || !root.hasChild("left_leg")) {
+			float low = RiseFloor.whole(root, body(frame), pixel), was = frame.lay() == null ? 0.0F : RiseFloor.whole(root, body(first(frame), 1.0F), pixel) * frame.lies();
+			return low < 10.0F ? (was - low) * mine : 0.0F;
 		}
 		float[] turns = Scratch.floats(15), bends = Scratch.floats(4);
 		limbs(frame, root, turns, bends);
@@ -386,8 +408,6 @@ public final class RisePose {
 				bends[i - 1] = bend(frame, bends, i - 1);
 			}
 		}
-		// (some people are drawn smaller by their renderer, others by their model's own root)
-		float pixel = pixel(renderer, state, root);
 		// (what it wears is under it for as long as it's low, not only while it still comes out of how it lay)
 		WornBulk.Body worn = frame.steady() == null ? null : WornBulk.of(frame.steady(), null, frame.now(), true, root);
 		float plated = plated(frame.up());
@@ -396,13 +416,14 @@ public final class RisePose {
 		arms(root, frame, body, limbs, bends, pixel);
 		float low = lowest(root, body, limbs, bends, pixel, worn, plated);
 		float was = lay ? lowest(root, body(first(frame), 1.0F), lain, folds, pixel, worn, plated) * frame.lies() : 0.0F;
-		if (low < 10.0F) {
-			poseStack.translate(0.0F, (was - low) * mine, 0.0F);
-		}
+		return low < 10.0F ? (was - low) * mine : 0.0F;
 	}
 
 	/** From the foot planted to the other one down beside it (shares of the rise) a body comes off what it wears: standing, it's on its bare soles. */
 	static final float PLATE_FROM = 0.73F, PLATE_TO = 0.895F;
+
+	/** How far an arm under it lifts a body that gets up (pixels). */
+	private static final float ARM_GIVES = 2.0F;
 
 	/** {@link RiseFloor#lowest} with {@code plated} of what's {@code worn}, and no lower for that than {@link WornBulk#GIVES}: a wide sleeve doesn't hold a body up. */
 	static float lowest(ModelPart root, Matrix4f body, Quaternionf[] limbs, float[] bends, float pixel, WornBulk.@Nullable Body worn, float plated) {
@@ -414,6 +435,11 @@ public final class RisePose {
 		RiseFloor.worn = worn;
 		float low = RiseFloor.lowest(root, body, limbs, bends, pixel, BalanceDraw.ORIGIN);
 		return bare - Math.min(bare - low, WornBulk.GIVES * pixel) * plated;
+	}
+
+	/** The lowest of all but the arms: what a body lies or kneels on. */
+	private static float firm(ModelPart root, Matrix4f body, Quaternionf[] limbs, float[] bends, float pixel) {
+		return Math.min(RiseFloor.lowest(root, body, limbs, bends, pixel, BalanceDraw.ORIGIN, 3, 6), RiseFloor.lowest(root, body, limbs, bends, pixel, BalanceDraw.ORIGIN, 0, 1));
 	}
 
 	/** How much of what it wears is under a body that's {@code up} that far (1 all of it). */
@@ -429,7 +455,7 @@ public final class RisePose {
 	}
 
 	/** An arm is raised out of the ground once it moves, and until the way it lay is nearly gone (a share of it), and no further than this (radians). */
-	private static final float RAISES = 4.0F, RAISE_MOST = 1.2F;
+	private static final float RAISES = 4.0F, RAISE_MOST = 1.2F, REACH_MOST = 1.6F;
 
 	/** The arms ({@code limbs} 1 and 2) set right for this frame, and that kept in {@link Frame#raised}: out of the ground, then out of the head and the trunk. */
 	static void arms(ModelPart root, Frame frame, Matrix4f body, Quaternionf[] limbs, float[] bends, float pixel) {
@@ -437,11 +463,20 @@ public final class RisePose {
 		if (frame.lay() != null && frame.lay().shape == com.jaymoskitchen.ragdoll.RagdollRig.Shape.HUMANOID) {
 			raise(root, frame, body, limbs, bends, pixel);
 		}
+		// (and one that reaches further down than the knees and the trunk do goes out along the ground, all through the rise)
+		float firm = firm(root, body, limbs, bends, pixel) - ARM_GIVES * pixel, share = Math.min(1.0F, (1.0F - frame.lies()) * RAISES);
+		for (int i = 1; i < 3; i++) {
+			RiseFloor.raise(root, body, limbs, bends, pixel, BalanceDraw.ORIGIN, i, firm, REACH_MOST, share, false);
+		}
 		Vector3f up = body.getNormalizedRotation(Scratch.turn()).transformInverse(Scratch.vec(0.0F, 1.0F, 0.0F)).mul(-1.0F, -1.0F, 1.0F);
 		Apart.push(root, limbs, bends, up, false);
 		for (int i = 1; i < 3 && frame.steady() != null && frame.rise().person(); i++) {
 			// (rolling over fast, one that lay under the body would be through it and out on the other side at once)
 			frame.steady().arm(i, limbs[i], frame.now());
+		}
+		if (frame.steady() != null && frame.rise().person() && Apart.push(root, limbs, bends, up, false)) {
+			frame.steady().onward(1, limbs[1]);
+			frame.steady().onward(2, limbs[2]);
 		}
 		frame.raised()[0].set(right.premul(limbs[1]));
 		frame.raised()[1].set(left.premul(limbs[2]));
@@ -452,8 +487,7 @@ public final class RisePose {
 	 * so that they slide over it, instead of the whole body being lifted off it.
 	 */
 	private static void raise(ModelPart root, Frame frame, Matrix4f body, Quaternionf[] limbs, float[] bends, float pixel) {
-		float rest = Math.min(RiseFloor.lowest(root, body, limbs, bends, pixel, BalanceDraw.ORIGIN, 3, 6),
-			RiseFloor.lowest(root, body, limbs, bends, pixel, BalanceDraw.ORIGIN, 0, 1));
+		float rest = firm(root, body, limbs, bends, pixel);
 		float share = Math.min(1.0F, Math.min(frame.lies(), 1.0F - frame.lies()) * RAISES);
 		for (int i = 1; i < 3; i++) {
 			RiseFloor.raise(root, body, limbs, bends, pixel, BalanceDraw.ORIGIN, i, rest, RAISE_MOST, share, false);
@@ -528,20 +562,24 @@ public final class RisePose {
 			return;
 		}
 		float[] bends = Scratch.floats(4);
+		ModelPart root = RiseFloor.top(model.root());
 		if (!frame.rise().chosen() && !frame.rise().hoisted()) {
-			limbs(frame, model.root(), Scratch.floats(15), bends);
+			limbs(frame, root, Scratch.floats(15), bends);
 		}
-		ModelPart root = model.root();
 		for (int i = 0; i < 4; i++) {
 			String name = LIMBS[i + 1];
 			float bend = bend(frame, bends, i);
-			if (Math.abs(bend) < 0.01F || !root.hasChild(name)) {
+			if (i > 1) {
+				RobeHem.bent(i - 2, Math.max(0.0F, bend));
+			}
+			ModelPart limb = RiseFloor.part(root, name);
+			if (Math.abs(bend) < 0.01F || limb == null) {
 				continue;
 			}
 			if (i < 2) {
-				LimbFolds.elbow(root.getChild(name), LimbFolds.elbow(bend));
+				LimbFolds.elbow(limb, LimbFolds.elbow(bend));
 			} else {
-				LimbFolds.knee(root.getChild(name), bend);
+				LimbFolds.knee(limb, bend);
 			}
 		}
 	}
@@ -738,6 +776,7 @@ public final class RisePose {
 	}
 
 	private static void applied(ModelPart root, Frame frame) {
+		root = frame.rise().person() ? RiseFloor.top(root) : root;
 		if (frame.beast()[0] != null) {
 			frame.beast()[0].apply(root, frame);
 			return;
@@ -748,7 +787,7 @@ public final class RisePose {
 			if (folded && !plain) {
 				// (folded again once it's up: the arms come up to where they are then)
 				for (int i = 1; i < 3; i++) {
-					root.getChild(LIMBS[i]).setRotation(FOLDED_ARMS, 0.0F, 0.0F);
+					RiseFloor.part(root, LIMBS[i]).setRotation(FOLDED_ARMS, 0.0F, 0.0F);
 				}
 			}
 			limbs(root, frame);
@@ -756,8 +795,8 @@ public final class RisePose {
 				fold(root, frame);
 			}
 			for (int i = 1; i < 3 && frame.lay() == null; i++) {
-				if (root.hasChild(LIMBS[i])) {
-					ModelPart arm = root.getChild(LIMBS[i]);
+				if (RiseFloor.part(root, LIMBS[i]) != null) {
+					ModelPart arm = RiseFloor.part(root, LIMBS[i]);
 					BalanceDraw.turn(arm, BalanceDraw.turn(arm).premul(Scratch.turn().slerp(frame.raised()[i - 1], mine(frame))));
 				}
 			}
@@ -774,14 +813,14 @@ public final class RisePose {
 			float[] turns = Scratch.floats(15);
 			limbs(frame, root, turns, Scratch.floats(4));
 			for (int i = 0; i < 5; i++) {
-				if (root.hasChild(LIMBS[i])) {
+				if (RiseFloor.part(root, LIMBS[i]) != null) {
 					Quaternionf turn = limb(frame, i, turns, firsts);
-					BalanceDraw.turn(root.getChild(LIMBS[i]), i == 1 || i == 2 ? turn.premul(frame.raised()[i - 1]) : turn);
+					BalanceDraw.turn(RiseFloor.part(root, LIMBS[i]), i == 1 || i == 2 ? turn.premul(frame.raised()[i - 1]) : turn);
 				}
 			}
 			for (int i = 3; i < 5 && frame.rise().person() && mine(frame) > 0.0F; i++) {
-				if (root.hasChild(LIMBS[i])) {
-					ModelPart leg = root.getChild(LIMBS[i]);
+				if (RiseFloor.part(root, LIMBS[i]) != null) {
+					ModelPart leg = RiseFloor.part(root, LIMBS[i]);
 					leg.y += Apart.down(root, i, BalanceDraw.turn(leg)) * frame.lies();
 				}
 			}
@@ -793,8 +832,8 @@ public final class RisePose {
 			// (an arm that is set against the ground or held up before it has its shoulder in the trunk as much as one that lies there)
 			Vector3f up = body(frame).getNormalizedRotation(Scratch.turn()).transformInverse(Scratch.vec(0.0F, 1.0F, 0.0F)).mul(-1.0F, -1.0F, 1.0F);
 			for (int i = 1; i < 3; i++) {
-				if (root.hasChild(LIMBS[i])) {
-					ModelPart arm = root.getChild(LIMBS[i]);
+				if (RiseFloor.part(root, LIMBS[i]) != null) {
+					ModelPart arm = RiseFloor.part(root, LIMBS[i]);
 					arm.x += (i == 1 ? -1.0F : 1.0F) * Apart.out(root, i, BalanceDraw.turn(arm), up, null) * mine(frame);
 				}
 			}
@@ -812,11 +851,10 @@ public final class RisePose {
 		limbs(frame, root, turns, Scratch.floats(4));
 		for (int i = 1; i < 3; i++) {
 			ModelPart arm = root.getChild(LIMBS[i]);
-			var rest = arm.getInitialPose();
-			Vector3f at = Scratch.vec();
+			Vector3f rest = BalanceDraw.home(arm, false), at = Scratch.vec();
 			Quaternionf turn = Scratch.turn();
 			Tuck.of(root, i == 1, tuck(frame), at, turn);
-			at.lerp(Scratch.vec(rest.x(), rest.y(), rest.z()), mine);
+			at.lerp(rest, mine);
 			arm.setPos(at.x, at.y, at.z);
 			BalanceDraw.turn(arm, turn.slerp(turn(turns, i), mine));
 		}
@@ -854,7 +892,8 @@ public final class RisePose {
 		float rArm = deg(curve(KEYS, RIGHT_ARM, t)), lArm = deg(curve(KEYS, LEFT_ARM, t)), out = deg(curve(KEYS, ARM_OUT, t));
 		float rLeg = deg(curve(KEYS, LEG, t)), lLeg = rLeg, head = deg(curve(KEYS, HEAD, t));
 		float rLegZ = 0.05F, lLegZ = -0.05F, cheek = 0.0F;
-		if (root.hasChild("head") && root.getChild("head").hasChild("nose")) {
+		ModelPart face = RiseFloor.part(root, "head");
+		if (face != null && face.hasChild("nose")) {
 			cheek = smooth(r) * (1.0F - smooth((t - CHEEK_TO) / (CHEEK_OFF - CHEEK_TO)));
 			head *= 1.0F - cheek;
 		}
@@ -926,15 +965,16 @@ public final class RisePose {
 	}
 
 	static void set(ModelPart root, String name, float x, float y, float z, float mine) {
-		if (!root.hasChild(name)) {
+		ModelPart part = RiseFloor.part(root, name);
+		if (part == null) {
 			return;
 		}
-		ModelPart part = root.getChild(name);
 		// a pose that bent the torso or moved a part (another mod's stances) is undone: the rise moves the whole body
-		var rest = part.getInitialPose();
-		part.x = Mth.lerp(mine, part.x, rest.x());
-		part.y = Mth.lerp(mine, part.y, rest.y());
-		part.z = Mth.lerp(mine, part.z, rest.z());
+		// (a body grown strong has its limbs further out than its model was made)
+		Vector3f rest = BalanceDraw.home(part, false);
+		part.x = Mth.lerp(mine, part.x, rest.x);
+		part.y = Mth.lerp(mine, part.y, rest.y);
+		part.z = Mth.lerp(mine, part.z, rest.z);
 		part.xRot = Mth.lerp(mine, part.xRot, x);
 		part.yRot = Mth.lerp(mine, part.yRot, y);
 		part.zRot = Mth.lerp(mine, part.zRot, z);

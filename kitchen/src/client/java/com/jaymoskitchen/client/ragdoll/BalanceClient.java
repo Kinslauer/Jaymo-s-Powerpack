@@ -135,13 +135,18 @@ public final class BalanceClient {
 
 		/** When its latest pose is the one to be drawn ({@link ClientRagdolls#clock}). */
 		double until;
+		/** How much bigger it's drawn than the game would have it, and how long its legs are against its model's own ({@link WalkDraw#tall}). */
+		final float grown, tall;
 		/** What it's drawn from, the last few looks at it ({@link BalanceDraw#frame}). */
 		BalanceDraw.Frame[] frames;
 		int framed;
 
 		Track(LivingEntity entity, int seed) {
 			double height = entity.getDimensions(Pose.STANDING).height(), width = entity.getDimensions(Pose.STANDING).width();
-			this.build = Build.of(height, width).pixel(BalanceDraw.whole(entity, height));
+			// (the balance knows legs of 12 pixels: one drawn with shorter legs is a smaller body to it, and steps and sways as one)
+			this.grown = WalkDraw.grown(entity);
+			this.tall = WalkDraw.tall(entity);
+			this.build = Build.of(height, width).pixel(BalanceDraw.whole(entity, height) * this.grown * this.tall);
 			this.body = new BalanceBody(this.build, seed);
 			this.id = entity.getId();
 			this.who = entity.getUUID();

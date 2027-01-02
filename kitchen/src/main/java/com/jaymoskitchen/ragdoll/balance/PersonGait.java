@@ -22,20 +22,26 @@ public final class PersonGait {
 	/** No leg is left further behind than this (times its reach), whatever the other does. */
 	private static final double FURTHEST = 1.35;
 	/** How high a foot is lifted (texels), how briskly, and how far it has to go for all of that. */
-	private static final double LIFTS = 1.0, BRISK = 12.0, SHORT = 2.0;
+	private static final double LIFTS = 0.7, BRISK = 12.0, SHORT = 2.0;
 	/** How far a knee folds as its foot comes forward (radians): walking, and at a run. */
-	private static final double FOLDS = 0.6, FOLDED = 1.1;
+	private static final double FOLDS = 0.8, FOLDED = 1.1;
 	/** Stopped, a foot that isn't under its hip (texels) still steps there, in rounds of so many ticks. */
 	private static final double CLOSED = 0.3, CLOSES = 6.0;
 	/** Moved further than this in a tick (blocks) it was put there. */
 	private static final double PUT = 1.0;
 	/** How much of the way to a new spot to come down on a foot in the air finds in a part of a tick: one that stops short brings it in by and by. */
 	private static final double FINDS = 0.2;
+	/** One that turns sets its feet down for where it'll face then, but for no more of a turn than this (radians), and a turn counts as one that lasts only bit by bit; what it'll have turned so many ticks after that counts too. */
+	private static final double FACES = 0.8, TURNS = 0.5, HOLD = 2.0;
+	/** A foot in the air goes round outside the one that's down where they'd meet (so near before or behind it, texels), no further out than this share of the leg. */
+	private static final double MEETS = 4.0, PASSES = 2.0, ROUND = 0.5;
 	/** A tick is gone through in so many parts. */
 	private static final int PARTS = 4;
 
-	private double leg, hip, reach, texel;
+	private double leg, hip, reach, texel, sole;
 	private double vx, vz, at, by, steps, down = 0.5;
+	/** Which way it faced (radians) at the end of the last tick, and how fast that turns. */
+	private double faced, turns;
 	private boolean known, rested = true, stands = true;
 	/** Each foot, the right and the left: where it is in the world, whether it's down, and how much of a round it has been. */
 	private final double[] x = new double[2], z = new double[2], since = new double[2], to = new double[2], back = new double[2];
@@ -56,6 +62,11 @@ public final class PersonGait {
 		this.texel = texel;
 	}
 
+	/** Half how wide its feet are: as the body turns over a foot that's down, that turns on the corner it stands on. */
+	public void soles(double half) {
+		this.sole = half;
+	}
+
 	/** It's somewhere else, or off its feet: it starts afresh. */
 	public void leave() {
 		known = false;
@@ -67,6 +78,16 @@ public final class PersonGait {
 		if (leg <= 0.0) {
 			return;
 		}
+		double faces = Math.toRadians(yaw);
+		if (!known) {
+			faced = faces;
+			turns = 0.0;
+		}
+		double turned = faces - faced;
+		turned -= Math.rint(turned / (2.0 * Math.PI)) * 2.0 * Math.PI;
+		turns += (turned - turns) * TURNS;
+		double from = faces - turned;
+		faced = faces;
 		if (!known || goX * goX + goZ * goZ > PUT * PUT) {
 			known = rested = true;
 			vx = goX * goX + goZ * goZ > PUT * PUT ? 0.0 : goX;
@@ -83,8 +104,16 @@ public final class PersonGait {
 		double dx = stands ? 0.0 : vx / goes, dz = stands ? 0.0 : vz / goes, side = -dx * cos - dz * sin;
 		if (stands) {
 			if (rested) {
-				home(x1, z1, sin, cos);
-				return;
+				if (!away(0, x1, z1, sin, cos) && !away(1, x1, z1, sin, cos)) {
+					keep();
+					return;
+				}
+				// turned on the spot: it steps round after itself, the foot on the side it turns to first
+				rested = false;
+				int first = turned > 0.0 ? 0 : 1;
+				since[first] = 0.5;
+				since[1 - first] = 0.0;
+				at = first == 0 ? 0.5 : 0.0;
 			}
 			by = 1.0 / CLOSES;
 			down = 0.5;
@@ -115,15 +144,14 @@ public final class PersonGait {
 			}
 		}
 		double folds = mix(FOLDS, FOLDED, (far - WALK) / (RUN - WALK));
-		for (int i = 0; i < 2; i++) {
-			keep(i, 0);
-		}
+		keep(0, 0);
+		keep(1, 0);
 		for (int k = 1; k <= PARTS; k++) {
 			at += by / PARTS;
 			at -= Math.floor(at);
 			double u = (double) k / PARTS, cx = x0 + goX * u, cz = z0 + goZ * u;
 			for (int i = 0; i < 2; i++) {
-				part(i, cx + side(i) * -cos, cz + side(i) * -sin, dx, dz, folds);
+				part(i, cx, cz, from + turned * u, turned / PARTS, dx, dz, folds);
 				keep(i, k);
 			}
 		}
@@ -186,6 +214,14 @@ public final class PersonGait {
 		}
 	}
 
+	/** Both stay as they are all through the tick. */
+	private void keep() {
+		for (int k = 0; k <= PARTS; k++) {
+			keep(0, k);
+			keep(1, k);
+		}
+	}
+
 	private void keep(int i, int k) {
 		double[] w = was[i];
 		w[k * 4] = x[i];
@@ -199,10 +235,19 @@ public final class PersonGait {
 		return offX * offX + offZ * offZ > CLOSED * CLOSED * texel * texel;
 	}
 
-	/** A part of a tick for foot {@code i} under a hip that is at {@code hx}, {@code hz} by then. */
-	private void part(int i, double hx, double hz, double dx, double dz, double folds) {
-		double offX = x[i] - hx, offZ = z[i] - hz;
+	/** A part of a tick for foot {@code i} of a body that is at {@code cx}, {@code cz} by then and faces {@code faces}, {@code turned} further round than before. */
+	private void part(int i, double cx, double cz, double faces, double turned, double dx, double dz, double folds) {
+		double cos = Math.cos(faces), sin = Math.sin(faces), hx = cx - side(i) * cos, hz = cz - side(i) * sin, offX = x[i] - hx, offZ = z[i] - hz;
 		if (on[i]) {
+			if (turned != 0.0) {
+				// a leg that leans stands on the edge next to its hip
+				double a = offX * cos + offZ * sin > 0.0 ? -sole : sole, b = offZ * cos - offX * sin > 0.0 ? -sole : sole;
+				double c = Math.cos(faces - turned) - cos, s = Math.sin(faces - turned) - sin;
+				x[i] += a * c - b * s;
+				z[i] += a * s + b * c;
+				offX = x[i] - hx;
+				offZ = z[i] - hz;
+			}
 			since[i] += by / PARTS;
 			double off = offX * offX + offZ * offZ, most = FURTHEST * reach * leg;
 			boolean behind = offX * dx + offZ * dz < back[i] - 1.0E-6 && on[1 - i] || off > most * most;
@@ -227,9 +272,16 @@ public final class PersonGait {
 		aimZ[i] += (nextZ - aimZ[i]) * by;
 		aimVx[i] += (goX - aimVx[i]) * by;
 		aimVz[i] += (goZ - aimVz[i]) * by;
-		double wantX = hx + aimX[i] + aimVx[i] * rest, wantZ = hz + aimZ[i] + aimVz[i] * rest;
+		double then = faces + Math.max(-FACES, Math.min(FACES, turns * (rest + HOLD)));
+		double wantX = cx - side(i) * Math.cos(then) + aimX[i] + aimVx[i] * rest, wantZ = cz - side(i) * Math.sin(then) + aimZ[i] + aimVz[i] * rest;
 		x[i] = fromX[i] + (wantX - fromX[i]) * go;
 		z[i] = fromZ[i] + (wantZ - fromZ[i]) * go;
+		double out = Math.min(across(i, cos, sin), ROUND * leg);
+		if (out > 0.0) {
+			out = i == 0 ? -out : out;
+			x[i] += out * cos;
+			z[i] += out * sin;
+		}
 		if (q >= 1.0 - 1.0E-6) {
 			on[i] = true;
 			since[i] = high[i] = fold[i] = 0.0;
@@ -239,6 +291,13 @@ public final class PersonGait {
 		double up = Math.min(1.0, BRISK * q * (1.0 - q)), bend = 4.0 * q * (1.0 - q);
 		high[i] = LIFTS * texel * up * (2.0 - up) * all;
 		fold[i] = folds * bend * bend * (3.0 - 2.0 * bend) * all;
+	}
+
+	/** How far foot {@code i} would have to go out to its own side to be clear of the other, where the two meet. */
+	private double across(int i, double cos, double sin) {
+		double offX = x[i] - x[1 - i], offZ = z[i] - z[1 - i], ahead = Math.abs(offZ * cos - offX * sin), out = offX * cos + offZ * sin;
+		double meets = Math.max(0.0, Math.min(1.0, 1.0 - (ahead - MEETS * texel) / (PASSES * texel)));
+		return (2.0 * hip - (i == 0 ? -out : out)) * meets;
 	}
 
 	private static double mix(double a, double b, double by) {

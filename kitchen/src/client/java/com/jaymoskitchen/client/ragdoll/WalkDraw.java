@@ -54,6 +54,8 @@ final class WalkDraw {
 		private float made, thick, tall = 1.0F, wide = 1.0F, grown = 1.0F, scaled = 1.0F;
 		/** The model the body itself is drawn with in this frame: what's worn on it, and faces and hair, don't say whose its legs are. */
 		private @Nullable Model<?> body;
+		/** This frame it's only looked at, for how big it's drawn: now and then, and of one that stands or doesn't walk our way too. */
+		private boolean looks;
 		/** This frame's: each foot's way from under its hip on the model's own axes, its height (pixels) and its knee's fold; how much shows; and whether the legs are ours. */
 		private final float[] x = new float[2], z = new float[2], high = new float[2], fold = new float[2];
 		private float shows;
@@ -75,6 +77,7 @@ final class WalkDraw {
 			this.pixel = pixel;
 			this.swings = robed ? ROBED : SWINGS;
 			this.gait.legs(length * pixel, hip * pixel, robed ? REACHES_ROBED : REACHES, pixel);
+			this.gait.soles(half * pixel);
 		}
 
 		/** The body as it's drawn now, if that isn't how it was: {@code state}'s own size, and its legs' places and thickness. */
@@ -145,6 +148,18 @@ final class WalkDraw {
 	}
 
 	private static final double[] FOOT = new double[4];
+	/** Whether a model is one of MCA's people's. */
+	private static final ClassValue<Boolean> TOWNSFOLK = new ClassValue<>() {
+		@Override
+		protected Boolean computeValue(Class<?> type) {
+			for (Class<?> c = type; c != null; c = c.getSuperclass()) {
+				if (c.getName().startsWith("net.conczin.mca.")) {
+					return true;
+				}
+			}
+			return false;
+		}
+	};
 	private static final Map<LivingEntity, Walk> WALKS = new WeakHashMap<>();
 	static final RenderStateDataKey<Walk> KEY = RenderStateDataKey.create(() -> "jaymoskitchen:person_walk");
 
@@ -171,6 +186,7 @@ final class WalkDraw {
 		}
 		walk.body = null;
 		walk.scaled = entity.getScale();
+		walk.looks = false;
 		if (walk.tick != entity.tickCount) {
 			boolean on = entity.tickCount == walk.tick + 1;
 			walk.tick = entity.tickCount;
@@ -204,6 +220,13 @@ final class WalkDraw {
 					walk.gait.onwards(entity.getX(), entity.getZ());
 				}
 			}
+		}
+		if (state.deathTime <= 0.0F && walk.known == 20 && (walk.swings == 0.0F ? entity instanceof Player : walk.length > 0.0F && walk.gait.closed())) {
+			walk.looks = true;
+			walk.ours = false;
+			walk.shows = walk.sinks = 0.0F;
+			state.setData(KEY, walk);
+			return;
 		}
 		if (walk.swings == 0.0F || walk.length > 0.0F && (walk.gait.closed() || walk.weight <= 0.0F && walk.weightO <= 0.0F) || state.deathTime > 0.0F) {
 			BalanceDraw.clear(state, KEY);
@@ -246,9 +269,24 @@ final class WalkDraw {
 			return;
 		}
 		ModelPart right = root.getChild("right_leg"), left = root.getChild("left_leg");
+		if (walk.looks) {
+			if (walk.body != model) {
+				return;
+			}
+			if (walk.swings == 0.0F) {
+				walk.grown = Mth.clamp(state.scale / Math.max(0.01F, walk.scaled), 0.5F, 2.0F);
+				walk.tall = Mth.clamp(right.yScale / right.getInitialPose().yScale(), 0.3F, 3.0F);
+			} else if (alike(right, left)) {
+				walk.fits(state, right, left);
+			}
+			return;
+		}
 		if (walk.length <= 0.0F) {
 			// (the body itself is the first to be drawn)
 			measure(walk, right);
+			if (walk.length > 0.0F && alike(right, left)) {
+				walk.fits(state, right, left);
+			}
 			return;
 		}
 		float game = Mth.cos(state.walkAnimationPos * BeastClient.ROUND) * walk.swings * Math.min(1.0F, state.walkAnimationSpeed);
@@ -257,6 +295,11 @@ final class WalkDraw {
 			return;
 		}
 		if (walk.body == model) {
+			if (TOWNSFOLK.get(model.getClass())) {
+				// (MCA swings its people's legs at a pace of its own, by how tall each is: any one swing of the two, no wider than that, is its walk)
+				float most = walk.swings * Math.min(1.0F, state.walkAnimationSpeed) + OFF;
+				game = Mth.clamp(right.xRot - right.getInitialPose().xRot(), -most, most);
+			}
 			walk.swung = swung(right, game) && swung(left, -game) && alike(right, left);
 			if (walk.swung) {
 				walk.fits(state, right, left);
@@ -343,6 +386,18 @@ final class WalkDraw {
 		walk.lastZ[i] = leg.y;
 	}
 
+	/** How much bigger {@code entity} is drawn than the game would have it (one grown strong), as it was last seen. */
+	static float grown(LivingEntity entity) {
+		Walk walk = WALKS.get(entity);
+		return walk == null ? 1.0F : walk.grown;
+	}
+
+	/** How long its legs are drawn, against its model's own (a goblin's are shorter). */
+	static float tall(LivingEntity entity) {
+		Walk walk = WALKS.get(entity);
+		return walk == null ? 1.0F : walk.tall;
+	}
+
 	/** How far {@code entity}'s leg {@code i} was turned at the hip when last drawn (radians, as the model's xRot), or {@code game} if it isn't ours. */
 	static float turned(LivingEntity entity, int i, float game) {
 		Walk walk = WALKS.get(entity);
@@ -370,6 +425,7 @@ final class WalkDraw {
 		for (int i = 0; i < 2; i++) {
 			if (walk.fold[i] * share > 0.01F) {
 				LimbFolds.knee(root.getChild(i == 0 ? "right_leg" : "left_leg"), walk.fold[i] * share);
+				RobeHem.bent(i, walk.fold[i] * share);
 			}
 		}
 	}

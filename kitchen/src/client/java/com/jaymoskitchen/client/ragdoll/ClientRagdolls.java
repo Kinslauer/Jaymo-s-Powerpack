@@ -764,7 +764,7 @@ public final class ClientRagdolls {
 			return false;
 		}
 		for (Track was : TRACKS.values()) {
-			if (was == track || !track.who.equals(was.who) || was.unseen > GAP_TICKS || was.rig.shape != track.rig.shape || was.rig.count != track.rig.count
+			if (was == track || !track.who.equals(was.who) || was.unseen > (was.asleep ? ASLEEP_GAP : GAP_TICKS) || was.rig.shape != track.rig.shape || was.rig.count != track.rig.count
 				|| minecraft.level.getEntity(was.id) instanceof net.minecraft.world.entity.LivingEntity living && !living.isDeadOrDying()
 				|| minecraft.level.getEntity(was.id) instanceof CorpseEntity || !near(was.now, track.now)) {
 				continue;
@@ -821,10 +821,12 @@ public final class ClientRagdolls {
 		if (balance == null && track.rig.shape == RagdollRig.Shape.HUMANOID && track.who != null && corpse(id)) {
 			balance = BalanceClient.died(track.who);
 		}
-		if (balance == null && track.rig.shape == RagdollRig.Shape.HUMANOID) {
-			LastLook look = LastLook.of(id, track.who != null && corpse(id) ? track.who : null);
-			if (look != null) {
-				track.limbsWere(look.turns(), look.head());
+		LastLook look = track.rig.shape == RagdollRig.Shape.HUMANOID ? LastLook.of(id, track.who != null && corpse(id) ? track.who : null) : null;
+		if (balance == null && look != null) {
+			track.limbsWere(look.turns(), look.head());
+			if (look.armed()) {
+				// (an illager whose arms were out has none to take out of the fold)
+				track.tucks(0.0F);
 			}
 		}
 		Minecraft minecraft = Minecraft.getInstance();
@@ -835,7 +837,12 @@ public final class ClientRagdolls {
 		}
 		track.tucks(1.0F - balance.opened());
 		if (BalanceDraw.shown(balance, 1.0F) > 0.0F) {
-			track.armsWere(BalanceDraw.armWas(balance, true), BalanceDraw.armWas(balance, false));
+			org.joml.Quaternionf right = BalanceDraw.armWas(balance, true), left = BalanceDraw.armWas(balance, false);
+			if (look != null) {
+				track.limbsWere(new org.joml.Quaternionf[] {look.turns()[0], right, left, null, null}, look.head());
+			} else {
+				track.armsWere(right, left);
+			}
 		}
 		track.handOver(balance.body.handover(track.rig), BalanceDraw.shown(balance, 1.0F), balance.until, null);
 	}

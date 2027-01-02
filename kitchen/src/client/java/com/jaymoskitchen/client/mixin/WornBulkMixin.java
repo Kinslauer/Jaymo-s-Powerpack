@@ -26,6 +26,11 @@ abstract class WornBulkMixin {
 	@Inject(method = "submitItem", at = @At("HEAD"), require = 0)
 	private void jaymoskitchen$hat(PoseStack pose, ItemDisplayContext context, int light, int overlay, int outline, int[] tints, ItemQuads quads,
 		ItemStackRenderState.FoilType foil, CallbackInfo ci) {
-		WornBulk.item(quads, pose);
+		if (context == ItemDisplayContext.GUI) {
+			// (only what's carried on the back is drawn on a body as its picture)
+			WornBulk.back(quads, pose);
+		} else {
+			WornBulk.item(quads, pose);
+		}
 	}
 }

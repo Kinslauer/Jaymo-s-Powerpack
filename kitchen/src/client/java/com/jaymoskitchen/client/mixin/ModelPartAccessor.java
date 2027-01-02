@@ -20,4 +20,9 @@ public interface ModelPartAccessor {
 	@Accessor("children")
 	@Mutable
 	void jaymoskitchen$setChildren(Map<String, ModelPart> children);
+
+	/** A long coat's box, cut short for one draw (see RobeHem). */
+	@Accessor("cubes")
+	@Mutable
+	void jaymoskitchen$putCubes(List<ModelPart.Cube> cubes);
 }

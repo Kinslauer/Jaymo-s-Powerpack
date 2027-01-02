@@ -340,7 +340,7 @@ public final class BalanceDraw {
 			clear(state, KEY);
 			return;
 		}
-		Frame frame = frame(track, partialTicks, (float) (track.build.pixel() / Math.max(0.01F, entity.getScale())));
+		Frame frame = frame(track, partialTicks, (float) (track.build.pixel() / Math.max(0.01F, entity.getScale() * track.grown)));
 		track.body.sample(partialTicks, frame.pose);
 		state.setData(KEY, frame);
 	}
@@ -492,7 +492,7 @@ public final class BalanceDraw {
 		if (root.hasChild("head") && !frame.head.put(root.getChild("head"))) {
 			// laid under the way it looks, so it goes on looking there
 			ModelPart head = root.getChild("head");
-			Vector3f at = at(head, pose, BalancePose.HEAD, frame.small);
+			Vector3f at = theirs(home(head, frame.small), frame).add(pose.x[BalancePose.HEAD], pose.y[BalancePose.HEAD], pose.z[BalancePose.HEAD]);
 			Quaternionf turn = turn(pose, BalancePose.HEAD);
 			against(frame.whole, frame.wholeBy, at, turn);
 			if (frame.lags != 0.0F && renderState instanceof LivingEntityRenderState living) {
@@ -500,7 +500,7 @@ public final class BalanceDraw {
 				float looks = Mth.clamp(Mth.wrapDegrees(living.yRot + frame.lags), -NECK, NECK) - living.yRot;
 				turn(head, Scratch.turn().rotationY(looks * Mth.DEG_TO_RAD).mul(turn(head)));
 			}
-			at.sub(home(head, frame.small)).mul(frame.share);
+			ours(at, frame).sub(home(head, frame.small)).mul(frame.share);
 			turn(head, Scratch.turn().slerp(turn, frame.share).mul(turn(head)));
 			head.x += at.x;
 			head.y += at.y;
@@ -572,8 +572,11 @@ public final class BalanceDraw {
 		ModelPart root = model.root();
 		float[] bend = frame.pose.bend;
 		if (frame.share > 0.0F && root.hasChild("right_leg") && root.hasChild("left_leg")) {
-			LimbFolds.knee(root.getChild("right_leg"), bend[BalancePose.R_KNEE] * frame.share + WalkDraw.knee(renderState, 0, frame.share));
-			LimbFolds.knee(root.getChild("left_leg"), bend[BalancePose.L_KNEE] * frame.share + WalkDraw.knee(renderState, 1, frame.share));
+			for (int i = 0; i < 2; i++) {
+				float knee = bend[i == 0 ? BalancePose.R_KNEE : BalancePose.L_KNEE] * frame.share + WalkDraw.knee(renderState, i, frame.share);
+				LimbFolds.knee(root.getChild(i == 0 ? "right_leg" : "left_leg"), knee);
+				RobeHem.bent(i, knee);
+			}
 		}
 		if (folds(frame, true) && root.hasChild("right_arm")) {
 			LimbFolds.elbow(root.getChild("right_arm"), elbow(frame, true));
@@ -787,9 +790,10 @@ public final class BalanceDraw {
 		if (again.put(arm)) {
 			return;
 		}
-		Vector3f at = home.add(frame.pose.x[part], frame.pose.y[part], frame.pose.z[part]);
+		Vector3f at = theirs(home, frame).add(frame.pose.x[part], frame.pose.y[part], frame.pose.z[part]);
 		Quaternionf turn = turn(frame.pose, part);
 		against(frame.whole, frame.wholeBy, at, turn);
+		ours(at, frame);
 		set(arm, at, turn, free);
 		again.went(arm);
 	}
@@ -817,22 +821,32 @@ public final class BalanceDraw {
 	/** As {@link #leg} on a hip {@code at} and its {@code turn} (model space), one that stands at {@code rest}: both are changed. */
 	static void stepped(Frame frame, int part, Vector3f rest, Vector3f at, Quaternionf turn) {
 		BalancePose pose = frame.pose;
-		at.lerp(rest.add(pose.x[part], pose.y[part], pose.z[part]), frame.share);
+		theirs(at, frame).lerp(theirs(rest, frame).add(pose.x[part], pose.y[part], pose.z[part]), frame.share);
 		turn.slerp(turn(pose, part), frame.share);
 		against(frame.turned, frame.turnedBy, at, turn);
+		ours(at, frame);
 	}
 
-	private static Vector3f at(ModelPart part, BalancePose pose, int i, boolean small) {
-		return home(part, small).add(pose.x[i], pose.y[i], pose.z[i]);
+	/** The soles in the model's space. */
+	private static final float SOLES = 24.0F;
+
+	/** A place on a smaller body of another shape as the balance, which knows legs of 12 pixels, has it: the soles are the same in both. */
+	private static Vector3f theirs(Vector3f at, Frame frame) {
+		return frame.small ? at.sub(0.0F, SOLES, 0.0F).div(frame.track.tall).add(0.0F, SOLES, 0.0F) : at;
+	}
+
+	/** And back. */
+	private static Vector3f ours(Vector3f at, Frame frame) {
+		return frame.small ? at.sub(0.0F, SOLES, 0.0F).mul(frame.track.tall).add(0.0F, SOLES, 0.0F) : at;
 	}
 
 	/** Whether a body's leg is drawn longer or shorter than its model was made: the body is another's shape (a goblin's), its parts in other places. */
-	private static boolean reshaped(ModelPart leg) {
+	static boolean reshaped(ModelPart leg) {
 		return Math.abs(leg.yScale - leg.getInitialPose().yScale()) > 0.01F;
 	}
 
 	/** Where a part's joint is on the body standing still: one drawn broader than its model was made (grown strong) has its limbs further out, a {@code small} one everything elsewhere. */
-	private static Vector3f home(ModelPart part, boolean small) {
+	static Vector3f home(ModelPart part, boolean small) {
 		PartPose rest = part.getInitialPose();
 		if (small) {
 			return Scratch.vec(part.x, part.y, part.z);

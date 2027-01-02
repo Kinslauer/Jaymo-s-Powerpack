@@ -316,18 +316,37 @@ final class SteadyLimbs {
 	/** The arms of a body getting up ({@link RisePose}), when each was last seen, and how far one goes in a tick (radians). */
 	private final Quaternionf[] arms = new Quaternionf[TIPS.length];
 	private final double[] risen = new double[TIPS.length];
-	private static final float ARMS = 0.9F;
+	/** Where each was the time before, and how far it could go since (radians; 0: anywhere). */
+	private final Quaternionf[] were = new Quaternionf[TIPS.length];
+	private final float[] could = new float[TIPS.length];
+	private static final float ARMS = 0.69F;
 
 	/** Arm {@code l} (1 the right, 2 the left) of a body getting up, to be turned {@code turn} at {@code time}: brought as near to that as it comes. */
 	void arm(int l, Quaternionf turn, double time) {
 		float passed = (float) (time - risen[l]);
 		if (arms[l] == null || passed > AFRESH || passed < -AFRESH) {
 			arms[l] = new Quaternionf(turn);
+			were[l] = new Quaternionf(turn);
+			could[l] = 0.0F;
 			risen[l] = time;
 			return;
 		}
+		if (passed > 0.0F) {
+			were[l].set(arms[l]);
+			could[l] = ARMS * passed;
+		}
 		near(arms[l], turn, ARMS * Math.max(0.0F, passed));
 		risen[l] = Math.max(risen[l], time);
+	}
+
+	/** That arm, turned a little on from there to {@code turn} (out of what it met on its way): no further in all than it could go. */
+	void onward(int l, Quaternionf turn) {
+		if (could[l] > 0.0F) {
+			arms[l].set(were[l]);
+			near(arms[l], turn, could[l]);
+		} else {
+			turn.set(arms[l]);
+		}
 	}
 
 	/** {@code was} turned toward {@code to}, by {@code most} (radians) at the most; {@code to} is that then too. */

@@ -388,7 +388,7 @@ final class LimbSplitter {
 	}
 
 	/** The part of a side face above the plane (smaller y) or below it, with the texture cut at the same place. */
-	private static ModelPart.Polygon clip(ModelPart.Polygon polygon, float plane, boolean keepAbove) {
+	static ModelPart.Polygon clip(ModelPart.Polygon polygon, float plane, boolean keepAbove) {
 		ModelPart.Vertex[] from = polygon.vertices();
 		ModelPart.Vertex[] to = new ModelPart.Vertex[from.length];
 		for (int i = 0; i < from.length; i++) {

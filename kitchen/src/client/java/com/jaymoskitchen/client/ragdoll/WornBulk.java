@@ -165,6 +165,7 @@ public final class WornBulk {
 	private static final Map<ModelPart, Bulk> HUNG = new WeakHashMap<>();
 	private static final Map<BakedGeoModel, Map<String, Bulk>> GEO = new WeakHashMap<>();
 	private static final Map<ItemQuads, Bulk> HATS = new IdentityHashMap<>();
+	private static final Map<ItemQuads, Back> BACKS = new IdentityHashMap<>();
 	private static final Map<Object, Bulk> OTHERS = new WeakHashMap<>();
 	/** The same thing in another model (the armour of a corpse, the next body's) is the same. */
 	private static final Map<Integer, Bulk> ALIKE = new HashMap<>();
@@ -173,8 +174,8 @@ public final class WornBulk {
 	private static @Nullable Body next, now;
 	private static @Nullable ModelPart nextRoot, nowRoot;
 	private static @Nullable Object nowState;
-	private static final Matrix4f BASE = new Matrix4f(), AT = new Matrix4f(), IN = new Matrix4f();
-	private static final Vector3f POINT = new Vector3f();
+	private static final Matrix4f BASE = new Matrix4f(), AT = new Matrix4f(), IN = new Matrix4f(), TO = new Matrix4f();
+	private static final Vector3f POINT = new Vector3f(), AWAY = new Vector3f();
 
 	private WornBulk() {
 	}
@@ -259,6 +260,75 @@ public final class WornBulk {
 			HATS.put(quads, hat = nearest(points, true));
 		}
 		now.wears(hat);
+	}
+
+	/** A weapon carried on the back, where it was (pixels, from the neck), and the same one in other places. */
+	private static final class Back {
+		private final Vector3f at;
+		private final Bulk thing;
+		private final @Nullable Back other;
+		private final int count;
+
+		private Back(Vector3f at, Bulk thing, @Nullable Back other) {
+			this.at = at;
+			this.thing = thing;
+			this.other = other;
+			this.count = other == null ? 1 : other.count + 1;
+		}
+	}
+
+	/** One in another place by less than this (pixels) is in the same, and no more of them than that are kept apart. */
+	private static final float SAME = 0.5F;
+	private static final int PLACES = 16;
+
+	/** A weapon's picture is drawn flat on the body: it's carried on the back. */
+	public static void back(ItemQuads quads, PoseStack pose) {
+		if (now == null || nowRoot == null || !RiseFloor.top(nowRoot).hasChild("body")) {
+			return;
+		}
+		BASE.mul(AT.set(pose.last().pose()), IN);
+		onto(nowRoot, 5, TO).invert().scale(16.0F).mul(IN, IN);
+		IN.transformPosition(POINT.set(0.5F));
+		float size = IN.getScale(AWAY).x;
+		if (!(size > 4.0F && size < 32.0F) || !(Math.abs(POINT.x) < 16.0F && Math.abs(POINT.y - 6.0F) < 16.0F && Math.abs(POINT.z) < 16.0F)) {
+			// (a picture in a menu, drawn since)
+			return;
+		}
+		Back first = BACKS.get(quads);
+		for (Back back = first; back != null; back = back.other) {
+			if (back.at.distanceSquared(POINT) < SAME * SAME) {
+				now.wears(back.thing);
+				return;
+			}
+		}
+		if (BACKS.size() >= ITEMS) {
+			BACKS.clear();
+		}
+		List<List<Vector3f>> all = none();
+		for (BakedQuad quad : quads.all()) {
+			for (int i = 0; i < 4; i++) {
+				all.get(5).add(IN.transformPosition(quad.position(i), new Vector3f()));
+			}
+		}
+		Back back = new Back(new Vector3f(POINT), bulk(all), first != null && first.count >= PLACES ? null : first);
+		BACKS.put(quads, back);
+		now.wears(back.thing);
+	}
+
+	/** Where {@code root}'s limb {@code i} is now, from where the model is drawn (pixels), in {@code out}. */
+	private static Matrix4f onto(ModelPart root, int i, Matrix4f out) {
+		ModelPart top = RiseFloor.top(root), part = RiseFloor.part(top, RiseFloor.PARTS[i]);
+		posed(out.identity(), root);
+		if (top != root) {
+			posed(out, top);
+		}
+		if (i < 5 && RiseFloor.inTrunk(top, RiseFloor.PARTS[i])) {
+			posed(out, top.getChild("body"));
+		}
+		if (part != null) {
+			posed(out, part);
+		}
+		return out;
 	}
 
 	/** Whether what's drawn now may be worn by a limp body. */
@@ -353,11 +423,12 @@ public final class WornBulk {
 		}
 	}
 
-	private static Bulk made(ModelPart root) {
+	private static Bulk made(ModelPart model) {
+		ModelPart root = RiseFloor.top(model);
 		int shown = 0;
 		for (int i = 0; i < LIMBS.length; i++) {
-			String name = RiseFloor.PARTS[i];
-			if (root.visible && root.hasChild(name) && root.getChild(name).visible) {
+			ModelPart part = RiseFloor.part(root, RiseFloor.PARTS[i]);
+			if (model.visible && root.visible && part != null && part.visible) {
 				shown |= 1 << i;
 			}
 		}
@@ -370,7 +441,7 @@ public final class WornBulk {
 		List<List<Vector3f>> all = none();
 		for (int i = 0; i < LIMBS.length; i++) {
 			if ((shown & 1 << i) != 0) {
-				cubes(root.getChild(RiseFloor.PARTS[i]), new Matrix4f(), all.get(i));
+				cubes(RiseFloor.part(root, RiseFloor.PARTS[i]), new Matrix4f(), all.get(i), i == 5);
 			}
 		}
 		Made made = new Made(shown, bulk(all));
@@ -389,6 +460,11 @@ public final class WornBulk {
 
 	/** The corners of all that's shown of {@code part}, {@code at} being where its own pixels are. */
 	private static void cubes(ModelPart part, Matrix4f at, List<Vector3f> points) {
+		cubes(part, at, points, false);
+	}
+
+	/** {@code trunk}: less the head and the limbs that hang from it. */
+	private static void cubes(ModelPart part, Matrix4f at, List<Vector3f> points, boolean trunk) {
 		ModelPartAccessor access = (ModelPartAccessor) (Object) part;
 		for (ModelPart.Cube cube : access.jaymoskitchen$cubes()) {
 			// (not by its size: that leaves out how far it's puffed out)
@@ -401,7 +477,7 @@ public final class WornBulk {
 		for (Map.Entry<String, ModelPart> entry : access.jaymoskitchen$children().entrySet()) {
 			ModelPart child = entry.getValue();
 			// (not the halves it's cut in to be folded)
-			if (child.visible && !entry.getKey().startsWith("jaymoskitchen_")) {
+			if (child.visible && !entry.getKey().startsWith("jaymoskitchen_") && !(trunk && Arrays.asList(RiseFloor.PARTS).contains(entry.getKey()))) {
 				PartPose rest = child.getInitialPose();
 				cubes(child, new Matrix4f(at).translate(rest.x(), rest.y(), rest.z()).rotateZYX(rest.zRot(), rest.yRot(), rest.xRot())
 					.scale(rest.xScale(), rest.yScale(), rest.zScale()), points);
@@ -424,13 +500,10 @@ public final class WornBulk {
 		float near = NEAR;
 		Matrix4f its = null;
 		for (int i = 0; i < LIMBS.length; i++) {
-			if (!root.hasChild(RiseFloor.PARTS[i])) {
+			if (RiseFloor.part(RiseFloor.top(root), RiseFloor.PARTS[i]) == null) {
 				continue;
 			}
-			Matrix4f to = new Matrix4f();
-			posed(to, root);
-			posed(to, root.getChild(RiseFloor.PARTS[i]));
-			to.invert();
+			Matrix4f to = onto(root, i, new Matrix4f()).invert();
 			to.transformPosition(middle, POINT);
 			float[] limb = LIMBS[i];
 			float x = Math.max(0.0F, Math.max(limb[0] - POINT.x, POINT.x - limb[3])), y = Math.max(0.0F, Math.max(limb[1] - POINT.y, POINT.y - limb[4])),

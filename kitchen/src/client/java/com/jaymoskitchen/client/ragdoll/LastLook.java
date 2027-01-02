@@ -1,5 +1,7 @@
 package com.jaymoskitchen.client.ragdoll;
 
+import com.jaymoskitchen.ragdoll.RagdollRig;
+import com.jaymoskitchen.ragdoll.RagdollShapes;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -19,20 +21,25 @@ import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * How one lying downed (Jaymo's Powers) was last drawn: the ragdoll it becomes, or its corpse does, starts with its head and limbs
- * turned that way. Its points say where a limb goes but not how it's rolled, nor which way a face is turned. Only for people.
+ * How a person near by was last drawn, on its feet, getting up or lying downed (Jaymo's Powers): the ragdoll it becomes, or its
+ * corpse does, starts with its head and limbs turned that way. Its points say where a limb goes but not how it's rolled, nor which
+ * way a face is turned.
  */
 final class LastLook {
 	/** The parts it remembers, in a person's ragdoll's own order. */
 	private static final String[] PARTS = {"head", "right_arm", "left_arm", "right_leg", "left_leg"};
 	/** One not drawn for so long (ticks) is somewhere else by now. */
 	private static final double FRESH = 3.0;
+	/** One further off than this (blocks) isn't remembered: no one sees its head turn from there. */
+	private static final double NEAR = 48.0;
 
 	private static final @Nullable MethodHandle DOWNED = downed();
 	private static final Map<LivingEntity, LastLook> LOOKS = new WeakHashMap<>();
 	static final RenderStateDataKey<LastLook> KEY = RenderStateDataKey.create(() -> "jaymoskitchen:last_look");
 
+	/** Each part's turn against the trunk, and which of them were drawn at all (an illager's own arms aren't while they're folded). */
 	private final Quaternionf[] turns = new Quaternionf[PARTS.length];
+	private final boolean[] shown = new boolean[PARTS.length];
 	/** How far its head is off its neck (pixels). */
 	private final Vector3f head = new Vector3f();
 	private UUID who;
@@ -69,10 +76,11 @@ final class LastLook {
 
 	/** Once a body's render state is filled in. */
 	static void extract(LivingEntity entity, LivingEntityRenderState state) {
-		boolean down = isDowned(entity);
+		boolean down = !entity.isDeadOrDying() && state.distanceToCameraSq < NEAR * NEAR
+			&& RagdollShapes.of(entity.getType(), entity.getBbWidth(), entity.getBbHeight()) == RagdollRig.Shape.HUMANOID || isDowned(entity);
 		LastLook look = down || !LOOKS.isEmpty() ? LOOKS.get(entity) : null;
 		if (!down && (look == null || !entity.isDeadOrDying())) {
-			// (killed where it lay, it's still drawn so until its corpse comes)
+			// (one that's killed is still drawn so until its corpse comes)
 			if (look != null) {
 				LOOKS.remove(entity);
 			}
@@ -97,22 +105,41 @@ final class LastLook {
 		look.taken = true;
 		ModelPart root = model.root();
 		look.any = false;
-		for (int i = 0; i < PARTS.length; i++) {
-			if (!root.hasChild(PARTS[i])) {
-				return;
-			}
-			ModelPart part = root.getChild(PARTS[i]);
-			look.turns[i].rotationZYX(part.zRot, part.yRot, part.xRot);
-			if (i == 0) {
-				var rest = part.getInitialPose();
-				look.head.set(part.x - rest.x(), part.y - rest.y(), part.z - rest.z());
-			}
+		int used = Scratch.open();
+		try {
+			look.any = look.take(root);
+		} finally {
+			Scratch.close(used);
 		}
-		look.any = true;
 		look.when = ClientRagdolls.clock();
 	}
 
-	/** The look of the body {@code id}, or of the one called {@code who} that died; null if it wasn't drawn lying just now. */
+	private boolean take(ModelPart root) {
+		Quaternionf un = root.hasChild("body") ? BalanceDraw.turn(root.getChild("body")).conjugate() : Scratch.turn();
+		for (int i = 0; i < PARTS.length; i++) {
+			ModelPart part = RiseFloor.part(root, PARTS[i]);
+			if (part == null) {
+				return false;
+			}
+			this.turns[i].rotationZYX(part.zRot, part.yRot, part.xRot);
+			if (root.hasChild(PARTS[i])) {
+				this.turns[i].premul(un);
+			}
+			this.shown[i] = part.visible;
+			if (i == 0) {
+				var rest = part.getInitialPose();
+				this.head.set(part.x - rest.x(), part.y - rest.y(), part.z - rest.z());
+			}
+		}
+		return true;
+	}
+
+	/** Whether its own arms were drawn, not a pair folded on its chest. */
+	boolean armed() {
+		return this.shown[1] && this.shown[2];
+	}
+
+	/** The look of the body {@code id}, or of the one called {@code who} that died; null if it wasn't drawn just now. */
 	static @Nullable LastLook of(int id, @Nullable UUID who) {
 		for (LastLook look : LOOKS.values()) {
 			if (look.any && (look.id == id || look.who.equals(who)) && ClientRagdolls.clock() - look.when < FRESH) {
@@ -122,10 +149,11 @@ final class LastLook {
 		return null;
 	}
 
+	/** Each part's turn against the trunk, null for one that wasn't drawn. */
 	Quaternionf[] turns() {
 		Quaternionf[] copy = new Quaternionf[this.turns.length];
 		for (int i = 0; i < copy.length; i++) {
-			copy[i] = new Quaternionf(this.turns[i]);
+			copy[i] = this.shown[i] ? new Quaternionf(this.turns[i]) : null;
 		}
 		return copy;
 	}

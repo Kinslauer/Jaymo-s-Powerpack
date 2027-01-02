@@ -43,7 +43,7 @@ final class Apart {
 	private static final Apart ONE = new Apart();
 
 	private float[][][] boxes;
-	private final PartPose[] rests = new PartPose[6];
+	private PartPose[] rests;
 	private Quaternionf[] turns;
 	private float[] bends;
 	/** Up, in the model's space, or null if there is no ground to keep out of. */
@@ -68,8 +68,8 @@ final class Apart {
 
 	private void take(ModelPart root, Quaternionf[] turns, float[] bends, Vector3f up) {
 		this.boxes = RiseFloor.boxesOf(root);
+		this.rests = RiseFloor.restsOf(root);
 		for (int i = 0; i < 6; i++) {
-			rests[i] = boxes[i].length > 0 ? root.getChild(RiseFloor.PARTS[i]).getInitialPose() : null;
 			java.util.Arrays.fill(fresh[i], false);
 		}
 		turned[0] = turned[1] = 0;
@@ -183,7 +183,7 @@ final class Apart {
 	 */
 	static float out(ModelPart root, int l, Quaternionf turn, @Nullable Vector3f up, @Nullable Quaternionf head) {
 		Apart apart = ONE;
-		if (!root.hasChild("body") || !root.hasChild(RiseFloor.PARTS[l])) {
+		if (!root.hasChild("body") || RiseFloor.part(root, RiseFloor.PARTS[l]) == null) {
 			return 0.0F;
 		}
 		apart.take(root, apart.alone, NONE, null);
@@ -229,7 +229,7 @@ final class Apart {
 	 */
 	static float down(ModelPart root, int l, Quaternionf turn) {
 		Apart apart = ONE;
-		if (!root.hasChild("body") || !root.hasChild(RiseFloor.PARTS[l])) {
+		if (!root.hasChild("body") || RiseFloor.part(root, RiseFloor.PARTS[l]) == null) {
 			return 0.0F;
 		}
 		apart.take(root, apart.alone, NONE, null);
@@ -259,7 +259,8 @@ final class Apart {
 	 * as far as that needs ({@code share} of it). Once the legs are as they're drawn. Its trunk goes with it, and the thighs fill its place.
 	 */
 	static void hem(ModelPart root, float share) {
-		if (!root.hasChild("body")) {
+		if (!root.hasChild("body") || RiseFloor.inTrunk(root, "head") || RiseFloor.inTrunk(root, "right_arm")) {
+			// (what hangs from the trunk would be squashed with it)
 			return;
 		}
 		float[][][] boxes = RiseFloor.boxesOf(root);

@@ -671,10 +671,10 @@ public final class RagdollPose {
 		}
 		RagdollPose pose = renderState.getData(KEY);
 		if (pose != null) {
-			pose.pose(model.root());
+			pose.pose(pose.top(model.root()));
 		} else {
 			// (a model whose limbs were split for a bending body is drawn whole again for anything else)
-			LimbSplitter.rest(model.root());
+			LimbSplitter.rest(RiseFloor.top(model.root()));
 			LooseParts.apply(model, renderState);
 		}
 	}
@@ -754,6 +754,11 @@ public final class RagdollPose {
 			skip.add(limb.part);
 		}
 		return LooseParts.hung(root, body, looseScale, loose, looseTime, skip);
+	}
+
+	/** What its limbs hang from: see {@link RiseFloor#top}. */
+	private ModelPart top(ModelPart root) {
+		return shape == RagdollRig.Shape.HUMANOID ? RiseFloor.top(root) : root;
 	}
 
 	/** The turn of limb {@code l} ({@link #HUMANOID}'s order for a person). */
@@ -878,6 +883,17 @@ public final class RagdollPose {
 			return;
 		}
 		settled = true;
+		for (int l = 1; l < 5 && bends != null && straight != null; l++) {
+			ModelPart limb = bends[l] == 0.0F ? null : find(root, limbs[l].part);
+			if (limb != null && RiseFloor.boxesOf(root)[l].length > 0 && LimbSplitter.split(root, limb) == null) {
+				// (one this model can't cut, too short or built some other way, points straight at its hand or foot)
+				System.arraycopy(straight, l * 3, angles, l * 3, 3);
+				bends[l] = 0.0F;
+				if (l < 3) {
+					stiff[l - 1] = true;
+				}
+			}
+		}
 		if (steady != null && floor == null && pixel > 0.0F) {
 			worn = WornBulk.of(steady, who, time, stands(), root);
 		}
@@ -918,7 +934,7 @@ public final class RagdollPose {
 	/** Draws limb {@code l}'s shoulder or hip out of the trunk, as it's turned at last: from the first frame, or one the balance had out would snap in and come out again. */
 	private void out(ModelPart root, int l, ModelPart limb) {
 		if (!outsKnown && pixel > 0.0F) {
-			outs[l - 1] = l < 3 ? Apart.out(root, l, BalanceDraw.turn(limb), null, root.hasChild("head") ? turn(0) : null) : Apart.down(root, l, BalanceDraw.turn(limb));
+			outs[l - 1] = l < 3 ? Apart.out(root, l, BalanceDraw.turn(limb), null, find(root, "head") != null ? turn(0) : null) : Apart.down(root, l, BalanceDraw.turn(limb));
 			if (steady != null) {
 				steady.outs[l - 1] = outs[l - 1];
 			}
@@ -977,10 +993,16 @@ public final class RagdollPose {
 			rights[l] = turn(l).conjugate();
 		}
 		cheek(root);
-		if (pixel <= 0.0F || lows == null || !root.hasChild("body")) {
+		if (pixel <= 0.0F || lows == null) {
 			return;
 		}
 		Matrix4f seen = Scratch.mat(body).rotateY((float) Math.PI);
+		if (!root.hasChild("body")) {
+			// (in one piece: the whole of it is lifted onto the ground its points lie on)
+			float under = Math.min(Math.min(lows[0], Math.min(lows[1], lows[2])), Math.min(lows[3], lows[4])) - RiseFloor.whole(root, seen, pixel);
+			body.m31(body.m31() + Math.max(0.0F, Math.min(under, RAISED * pixel)) * settles);
+			return;
+		}
 		float size = pixel;
 		float[] folds = Scratch.floats(4);
 		for (int l = 0; l < 5; l++) {
@@ -1098,7 +1120,8 @@ public final class RagdollPose {
 	 * stays down and it never turns faster than the body does.
 	 */
 	private void cheek(ModelPart root) {
-		if (!root.hasChild("head") || !root.getChild("head").hasChild("nose")) {
+		ModelPart face = find(root, "head");
+		if (face == null || !face.hasChild("nose")) {
 			return;
 		}
 		Quaternionf head = turn(0);
@@ -1271,6 +1294,9 @@ public final class RagdollPose {
 				if (l < 3) {
 					stiff[l - 1] = false;
 				}
+			} else if (part != null && straight != null && shape == RagdollRig.Shape.HUMANOID && RiseFloor.above(root, l)) {
+				// (what hangs on its upper half only, a pauldron, or has nothing to draw, as the arms of a cloak's cloth, goes by that half)
+				continue;
 			} else if (part != null && straight != null) {
 				// a limb this model can't cut (too short, or built some other way) points straight at its hand or foot
 				part.xRot = straight[l * 3];
